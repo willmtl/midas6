@@ -1,0 +1,82 @@
+Sell the rip: short-side mean reversion (video APyaYpeG6tg, Quantified Strategies "Sell the Rip"), 2026-12-23.
+
+SPY
+ buy & hold
+  all   Sh +0.40 CAGR  +6.1 DD -56.5 exp 100% top5%  444%
+  00-19 Sh +0.30 CAGR  +4.0 DD -56.5 exp 100% top5%  602%
+  IS    Sh +0.54 CAGR +10.3 DD -34.1 exp 100% top5%  318%
+  OOS   Sh +0.97 CAGR +15.5 DD -19.0 exp 100% top5%  179%
+ bear RSI2>90 exit<low
+  all   Sh +0.35 CAGR  +1.5 DD -12.0 exp  6% top5%  136%
+  00-19 Sh +0.40 CAGR  +1.8 DD  -8.3 exp  6% top5%  123%
+  IS    Sh +0.81 CAGR  +3.8 DD  -4.1 exp  7% top5%   64%
+  OOS   Sh -1.20 CAGR  -3.3 DD -10.0 exp  3% top5%  nan%
+ bear RSI2>95 exit<low
+  all   Sh +0.20 CAGR  +0.5 DD  -6.7 exp  3% top5%  150%
+  00-19 Sh +0.18 CAGR  +0.5 DD  -6.7 exp  3% top5%  171%
+  IS    Sh +0.61 CAGR  +1.8 DD  -3.0 exp  3% top5%   34%
+  OOS   Sh -0.51 CAGR  -0.8 DD  -3.1 exp  1% top5%  nan%
+ bear RSI2>90 exit RSI<50
+  all   Sh +0.33 CAGR  +1.4 DD -12.0 exp  6% top5%  146%
+  00-19 Sh +0.46 CAGR  +1.9 DD  -8.4 exp  5% top5%  105%
+  IS    Sh +0.45 CAGR  +2.2 DD  -9.1 exp  8% top5%  140%
+  OOS   Sh -1.20 CAGR  -3.3 DD -10.0 exp  3% top5%  nan%
+ always RSI2>90 exit<low
+  all   Sh +0.08 CAGR  +0.3 DD -29.2 exp 34% top5% 1476%
+  00-19 Sh +0.07 CAGR  +0.3 DD -27.7 exp 35% top5% 1692%
+  IS    Sh +0.55 CAGR  +4.0 DD  -8.7 exp 32% top5%  234%
+  OOS   Sh -0.71 CAGR  -3.9 DD -19.1 exp 33% top5%  nan%
+
+QQQ
+ buy & hold
+  all   Sh +0.41 CAGR  +7.7 DD -83.0 exp 100% top5%  457%
+  00-19 Sh +0.29 CAGR  +4.3 DD -83.0 exp 99% top5%  655%
+  IS    Sh +0.74 CAGR +17.8 DD -35.6 exp 100% top5%  237%
+  OOS   Sh +0.86 CAGR +18.0 DD -22.9 exp 100% top5%  204%
+ bear RSI2>90 exit<low
+  all   Sh +0.02 CAGR  -0.2 DD -22.4 exp  6% top5% 3169%
+  00-19 Sh -0.01 CAGR  -0.4 DD -22.4 exp  7% top5%  nan%
+  IS    Sh +0.70 CAGR  +4.0 DD  -7.3 exp  6% top5%   67%
+  OOS   Sh -0.85 CAGR  -3.9 DD -14.9 exp  5% top5%  nan%
+ bear RSI2>95 exit<low
+  all   Sh +0.17 CAGR  +0.8 DD -18.2 exp  3% top5%  198%
+  00-19 Sh +0.18 CAGR  +0.9 DD -18.2 exp  3% top5%  200%
+  IS    Sh +0.49 CAGR  +1.7 DD  -5.3 exp  3% top5%   47%
+  OOS   Sh -0.50 CAGR  -1.1 DD  -4.1 exp  1% top5%  nan%
+ bear RSI2>90 exit RSI<50
+  all   Sh +0.19 CAGR  +1.1 DD -14.9 exp  6% top5%  253%
+  00-19 Sh +0.24 CAGR  +1.5 DD -14.1 exp  6% top5%  214%
+  IS    Sh +0.66 CAGR  +2.7 DD  -3.3 exp  5% top5%   56%
+  OOS   Sh -0.85 CAGR  -3.9 DD -14.9 exp  5% top5%  nan%
+ always RSI2>90 exit<low
+  all   Sh -0.20 CAGR  -2.7 DD -66.2 exp 34% top5%  nan%
+  00-19 Sh -0.29 CAGR  -3.6 DD -63.8 exp 33% top5%  nan%
+  IS    Sh +0.37 CAGR  +3.4 DD -12.7 exp 35% top5%  341%
+  OOS   Sh -0.41 CAGR  -3.9 DD -17.9 exp 36% top5%  nan%
+
+IWM
+ buy & hold
+  all   Sh +0.40 CAGR  +6.9 DD -59.9 exp 100% top5%  447%
+  00-19 Sh +0.40 CAGR  +6.8 DD -59.9 exp 100% top5%  447%
+  IS    Sh +0.31 CAGR  +4.9 DD -41.1 exp 100% top5%  539%
+  OOS   Sh +0.55 CAGR  +9.9 DD -27.9 exp 100% top5%  318%
+ bear RSI2>90 exit<low
+  all   Sh +0.49 CAGR  +2.5 DD  -9.9 exp  7% top5%  119%
+  00-19 Sh +0.54 CAGR  +2.7 DD  -8.8 exp  7% top5%  103%
+  IS    Sh +0.47 CAGR  +3.5 DD  -9.9 exp 10% top5%  124%
+  OOS   Sh +0.14 CAGR  +0.3 DD  -3.0 exp  3% top5%  181%
+ bear RSI2>95 exit<low
+  all   Sh +0.25 CAGR  +0.8 DD  -9.5 exp  3% top5%  131%
+  00-19 Sh +0.35 CAGR  +0.9 DD  -4.1 exp  2% top5%   76%
+  IS    Sh +0.18 CAGR  +0.9 DD  -9.5 exp  6% top5%  273%
+  OOS   Sh +0.05 CAGR  +0.1 DD  -2.8 exp  2% top5%  539%
+ bear RSI2>90 exit RSI<50
+  all   Sh +0.50 CAGR  +2.6 DD -10.4 exp  6% top5%  111%
+  00-19 Sh +0.44 CAGR  +2.0 DD  -9.2 exp  6% top5%  112%
+  IS    Sh +0.72 CAGR  +6.1 DD -10.4 exp  9% top5%   85%
+  OOS   Sh +0.58 CAGR  +1.5 DD  -1.6 exp  4% top5%   48%
+ always RSI2>90 exit<low
+  all   Sh +0.10 CAGR  +0.5 DD -42.3 exp 31% top5% 1122%
+  00-19 Sh +0.14 CAGR  +0.8 DD -28.6 exp 33% top5%  843%
+  IS    Sh -0.00 CAGR  -0.7 DD -31.4 exp 28% top5%  nan%
+  OOS   Sh +0.02 CAGR  -0.1 DD -14.7 exp 25% top5% 4903%

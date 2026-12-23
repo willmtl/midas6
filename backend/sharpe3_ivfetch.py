@@ -71,5 +71,6 @@ for d in reversed(ends):  # newest first: the OOS (2023+) months decide the verd
     uni = DV.loc[d][C.loc[d] > 5].dropna().nlargest(200).index
     with ThreadPoolExecutor(2) as ex:
         rows = [r for r in ex.map(lambda t: one(t, d), uni) if r]
-    pd.DataFrame(rows).to_parquet(f)
+    if len(rows) >= .8 * len(uni):  # a failed month is retried on the next run, not saved empty
+        pd.DataFrame(rows).to_parquet(f)
     print(d.date(), len(rows), "of", len(uni), flush=True)

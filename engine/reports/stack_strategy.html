@@ -18,13 +18,32 @@ IS = 2020-03 to 2023-12, OOS = 2024+. Numbers are CAGR % / max drawdown % / Shar
 <div class="leg"><b>Wheel (always 1x)</b>: sell 7-day 0.20-delta puts; on weak days sell 0.50-delta calls. If assigned, hold the
 shares and sell calls until called away. A put whose roll buy-back would land on its expiry day is left to expire; the next put
 is sold the next session (rule adopted 2026-12-22).</div>
-<div class="leg"><b>Held-shares put spread (a)</b>: while shares are held, a put spread protects them. a = 1 or 1.5 times size.
+<div class="leg"><b>Held-shares put spread (a)</b>: while shares are held, sell a 7-day 0.10-delta put and buy the 0.02-delta put
+(a bull put credit spread: extra income, not protection). a = 1 or 1.5 times size.
 This leg is what pushes cash need over 100% of equity.</div>
 <div class="leg"><b>Weekly double calendar (c)</b>: each week sell the near-week put and call at 0.15 delta, buy the same strikes
 ~30 days out. About 1% of equity debit per unit. Earns from the faster decay of the near legs and from volatility rising.
 <b>VIX gate</b>: open a new calendar only if the previous day's VIX close is above the threshold (13 to 18).</div>
 <div class="leg"><b>Monthly put spread (m)</b>: buy a put 2% below the price, sell one 8% below, 30 days. Re-bought after a +3%
 rally; profit taken at 4x the debit. The crash hedge. m = 1 or 2 times size (1x = one equity's notional).</div>
+<p><b>The pick "c3 a1 m1, calendars VIX&gt;13": each leg's real name and gate</b> (gates as in <code>engine/live/wheel_live.py</code>
+and <code>overlays_live.py</code>):</p>
+<table>
+<tr><th>leg</th><th>real name</th><th>trade</th><th>gate</th></tr>
+<tr><td>wheel (1x)</td><td>Cash-secured put wheel (short put, then covered call)</td><td>sell 7-DTE 0.20-delta puts on cash; if
+assigned, sell 7-DTE 0.50-delta calls on the shares</td><td>no new put while AAPL/MSFT/NVDA/AMZN/META/GOOGL report within 10 days;
+calls only on down+intra days (close &lt; EMA50, residual drawdown score vs SPY &lt; 0, close &lt; open); a losing put (stock below
+its level at the sale, ask &lt; premium) is rolled</td></tr>
+<tr><td>c3</td><td>Double calendar spread (short weekly 0.15-delta strangle, long ~30-DTE same strikes)</td><td>3% of equity debit
+(3 units of 1%), rolled each week on the shorts' expiry</td><td>backtest: new calendar only if yesterday's VIX close &gt; 13.
+<b>The live bot has no VIX gate yet</b>: it opens every week (the 2.31 row, not 2.37). Also none while IBKR excess liquidity &lt; 20%
+of net liquidation</td></tr>
+<tr><td>a1</td><td>Bull put credit spread (short 0.10-delta / long 0.02-delta, 7 DTE)</td><td>1x the held shares, capped so the max
+loss is &le; 15% of equity</td><td>only while the wheel holds &ge; 100 shares and has no call open; none while excess liquidity &lt;
+20%; closed on expiry day if the short is within 0.5% of the money</td></tr>
+<tr><td>m1</td><td>Bear put debit spread (long 2% OTM / short 8% OTM, ~30 DTE)</td><td>1x equity notional</td><td>no regime gate: bought
+on the month's first session or after a +3% rally from the last buy; closed at 4x the debit, on the next buy day or at expiry</td></tr>
+</table>
 <p><b>Mixed in (section 5), outside the stack:</b></p>
 <div class="leg"><b>4%-day swing sleeve</b>: after a stock's 4% up day, buy the pullback (pullback10 entry); 5 slots × 6% of
 equity, funded from the stack while a trade is open. Exit at +20% or after 21 days.</div>
@@ -103,6 +122,18 @@ cut drawdown, but cost 6-12 pts of CAGR in OOS because the shell book is weaker 
 </table>
 <div class="warn">At natural fills the calendar loses money: c3 is below no calendar. Break-even is about 0.85 of the spread. Trade it only with patient limit orders near mid; otherwise drop it and run c0 a1 m1.</div>
 
+<h2>5c. Mixed with the RSI(2) carve-out</h2>
+<p class="note">Source: <code>engine/reports/stack_rsi2_mix.md</code>. Stack = "A+3D take 4x, wait" (stack_equity.csv). CAGR / Sharpe / DD. Daily rebalance (shortcut).</p>
+<p><b>RSI(2) carve-out</b>: 15 ETFs (SPY, QQQM, XLU, XLP, XLV, IWM, DIA, XLK, XLF, XLI, XLB, XLY, XLE, EFA, EEM). Buy 1/15 of capital when RSI(2) &lt; 10 and price &gt; 200-day average; sell at the first close above the 5-day average. Money comes out of the wheel's cash while held (12% invested on average). <code>engine/live/rsi2_live.py</code>.</p>
+<table>
+<tr><th>row</th><th>all</th><th>IS 2020-23</th><th>OOS 2024+</th></tr>
+<tr><td>stack alone</td><td>44.90 / 2.36 / -10.98</td><td>46.77 / 2.53 / -7.27</td><td>42.52 / 2.17 / -9.19</td></tr>
+<tr><td>+ 4% sleeve</td><td>47.89 / 2.45 / -10.98</td><td>50.86 / 2.59 / -6.99</td><td>44.14 / 2.27 / -9.19</td></tr>
+<tr><td>+ RSI(2) carve-out (live code)</td><td>43.93 / 2.42 / -9.97</td><td>47.01 / 2.60 / -6.62</td><td>40.03 / 2.20 / -8.70</td></tr>
+<tr><td><b>+ 4% sleeve + RSI(2)</b></td><td><b>46.87 / 2.49 / -9.97</b></td><td>51.09 / 2.64 / -6.57</td><td>41.58 / 2.30 / -8.85</td></tr>
+<tr><td>+ sleeve + RSI(2) + shells 30%, fee 20%</td><td>43.62 / 2.83 / -7.86</td><td>51.81 / 3.05 / -7.86</td><td>33.67 / 2.53 / -7.61</td></tr>
+</table>
+<p class="note">Correlation: stack/sleeve 0.30, stack/RSI(2) 0.14, sleeve/RSI(2) 0.07. Sleeve + RSI(2) by year: 2020 87.9, 2021 19.5, 2022 68.8, 2023 33.2, 2024 4.5, 2025 57.4, 2026 70.0. Both sleeves together leave the stack under half weight on 7.8% of days. Best without shells: sleeve + RSI(2), 2.49 Sharpe (OOS 2.30), -1 CAGR vs the sleeve alone.</p>
 <h2>6. Recommendation and caveats</h2>
 <p><b>Go live with c3 a1 m1 and calendars only when VIX &gt; 13</b> (46.3 / -9.2 / 2.37). Use c6 a1.5 m2 (2.51) only if the
 margin account can take a -31% to -42% hit on a -20% gap. Adding the 4% sleeve and 30% shell shorts lifts live sizes to

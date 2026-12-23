@@ -172,6 +172,16 @@ Report `engine/reports/stock_query.txt`. Query kinds by regex, vs spikes of no l
 - AVGO: 8 stock-search spikes 2024-2026, 60d vs SPY -16% to +17%, 2 of 7 positive. No pattern.
 - Near me: 2016+ 60d median +1.18 but mean ex top 1% -1.20 (a few big wins), before 2016 negative. Not consistent.
   KR / DG near-me wins are single names; DG 'near me' 2023-04-03 60d -29.5%.
+- Near me, full list `engine/reports/near_me_spikes.html`. 10d: 2016+ n 168 median +0.70, mean ex top 1% +0.26,
+  win 56%; before 2016 n 32 median -0.45, win 41%. Same 2016+ spikes at 5d -0.2 / 20d 0.0: a 10d-only bump between
+  two flat horizons, one period only = likely noise. Paper-watch new near-me spikes at 10d before trusting it.
+- Near-me losers are the stock, not the market (vs SPY already subtracts SPY). 20d: 100 lost; SPY fell in 35% of
+  them (winners: 38%); 38 = SPY up and stock down, 35 = both down with the stock down more, 27 = both up, stock less.
+  Losers' median stock -3.05% while SPY +1.7%. 60d: 91 lost, SPY fell in 24% (winners 34%); 55 of 91 = SPY up,
+  stock down; losers' stock -6.7%, SPY +3.8%.
+- Do near-me stocks amplify SPY? No: beta 0.97 (20d) / 0.98 (60d). SPY up: stock median +2.6 vs SPY +2.7 (20d),
+  +4.9 vs +4.75 (60d). SPY down 60d (n 58): stock -2.45 vs SPY -4.1, beat SPY 62% = falls less (stores defensive?);
+  20d SPY down: +0.1, 50%. Small n, one horizon.
 - Is-open / hours: worst kind, negative in both periods.
 - Verdict: no edge in any of the three. The remembered wins are the lucky half.
 

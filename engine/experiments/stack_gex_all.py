@@ -12,6 +12,7 @@ shortcut: an off day is cash at 0 (no T-bill) and the gate is daily (a held posi
 an upper bound for a gated entry rule.
   deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/_run_cached.py engine/experiments/stack_gex_all.py"""
 import dataclasses, glob
+DOC = __doc__
 src = open('engine/experiments/swing_wheel/stack_mix_mr_btc.py').read()
 exec(src[:src.index('print(f"MR K5')])
 from engine.backtest import Backtest
@@ -44,7 +45,7 @@ def mix(core=sr, rs=Rs, sh=SH, fl=FL, btc=BTC, extra=0):
     return .7 * ((1 - S5 * Ns) * core + S5 * rs) + .3 * sh + .1 * fl + .1 * btc - .2 * mr + extra
 key = {'stack c3 fill .5 (core)': 'core', '4%-day swing sleeve (per slot)': 'rs', 'shell shorts': 'sh', 'flagship small caps': 'fl', 'BTC 20d trend': 'btc'}
 M0 = mix()
-out = [__doc__.split('\n')[0], f"full mix: all {fmt(M0[P])}  IS {fmt(M0[IS])}  OOS {fmt(M0[OOS])}   (CAGR/Sharpe/DD)",
+out = [DOC.split('\n')[0], f"full mix: all {fmt(M0[P])}  IS {fmt(M0[IS])}  OOS {fmt(M0[OOS])}   (CAGR/Sharpe/DD)",
        f"GEX < 0 (prior session) on: " + ', '.join(f"{k} {(g[P] < 0).mean():.0%}" for k, g in GX.items()), '']
 for nm, (r, tk) in X.items():
     g = GX[tk]; neg = (g < 0) & P; ok = g.notna() & P

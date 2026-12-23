@@ -1,0 +1,53 @@
+IWM chains: chain_1550; book exposure f > 0 on 32% of sessions, mean f when on 0.24
+
+== cagr / Sharpe / max dd | IS 2020-23 | OOS 2024+ | excess-of-bill Sharpe | worst month
+base                                                  42.15 / 2.49 / -10.98 | IS 2.60 | OOS 2.37 | xs 2.29 | worst mo -3.83
+base + book unhedged                                  48.40 / 2.41 / -12.11 | IS 2.38 | OOS 2.46 | xs 2.24 | worst mo -3.83
+base + book IWM short (x_hedged)                      46.87 / 2.53 / -10.98 | IS 2.57 | OOS 2.47 | xs 2.34 | worst mo -3.83
+base + book + put 1.00/0.90 notional x1               47.04 / 2.46 / -10.98 | IS 2.46 | OOS 2.47 | xs 2.28 | worst mo -3.83
+base + book + put 1.00/0.90 delta x1                  43.49 / 2.41 / -10.98 | IS 2.46 | OOS 2.33 | xs 2.22 | worst mo -3.83
+base + book + put 1.00/0.90 delta x0.5                46.02 / 2.47 / -10.98 | IS 2.49 | OOS 2.45 | xs 2.29 | worst mo -3.83
+base + book + put 0.97/0.87 notional x1               47.16 / 2.45 / -10.98 | IS 2.45 | OOS 2.45 | xs 2.28 | worst mo -3.83
+base + book + put 0.97/0.87 delta x1                  43.07 / 2.38 / -10.98 | IS 2.48 | OOS 2.25 | xs 2.19 | worst mo -3.83
+base + book + put 0.97/0.87 delta x0.5                45.83 / 2.47 / -10.98 | IS 2.51 | OOS 2.41 | xs 2.29 | worst mo -3.83
+base + book + put 1.00/0.95 notional x1               47.48 / 2.44 / -11.15 | IS 2.42 | OOS 2.47 | xs 2.26 | worst mo -3.83
+base + book + put 1.00/0.95 delta x1                  42.60 / 2.35 / -10.98 | IS 2.37 | OOS 2.33 | xs 2.17 | worst mo -3.83
+base + book + put 1.00/0.95 delta x0.5                45.56 / 2.44 / -10.98 | IS 2.44 | OOS 2.45 | xs 2.26 | worst mo -3.83
+
+== book alone (excess of bill): Sharpe all | IS | OOS ; hedge P&L sum all | IS | OOS (pt of equity) ; trades, premium paid
+book unhedged                            0.80 | 0.74 | 1.00
+book + IWM short                         0.79 | 0.75 | 0.88 ; short P&L -8.43 | -6.06 | -2.37
+book + put 1.00/0.90 notional x1         0.72 | 0.70 | 0.81 ; hedge -7.12 | -4.05 | -3.07 ; 32 trades, premium 19.98
+book + put 1.00/0.90 delta x1            0.16 | 0.23 | 0.07 ; hedge -24.45 | -13.59 | -10.86 ; 32 trades, premium 65.29
+book + put 1.00/0.90 delta x0.5          0.57 | 0.60 | 0.54 ; hedge -12.23 | -6.79 | -5.43 ; 32 trades, premium 32.64
+book + put 0.97/0.87 notional x1         0.73 | 0.72 | 0.79 ; hedge -6.47 | -3.22 | -3.25 ; 32 trades, premium 14.12
+book + put 0.97/0.87 delta x1            0.11 | 0.26 | -0.09 ; hedge -26.41 | -12.36 | -14.05 ; 32 trades, premium 59.71
+book + put 0.97/0.87 delta x0.5          0.54 | 0.63 | 0.40 ; hedge -13.20 | -6.18 | -7.02 ; 32 trades, premium 29.86
+book + put 1.00/0.95 notional x1         0.75 | 0.70 | 0.93 ; hedge -4.75 | -3.06 | -1.68 ; 32 trades, premium 13.41
+book + put 1.00/0.95 delta x1            0.07 | 0.08 | 0.07 ; hedge -28.63 | -17.68 | -10.95 ; 32 trades, premium 71.66
+book + put 1.00/0.95 delta x0.5          0.50 | 0.49 | 0.53 ; hedge -14.32 | -8.84 | -5.47 ; 32 trades, premium 35.83
+
+== book's 10 worst weeks (pt of equity): book loss and each hedge's P&L that week
+            book  IWM short  put 1.00/0.90 notional x1  put 1.00/0.90 delta x1  put 1.00/0.90 delta x0.5  put 0.97/0.87 notional x1  put 0.97/0.87 delta x1  put 0.97/0.87 delta x0.5  put 1.00/0.95 notional x1  put 1.00/0.95 delta x1  put 1.00/0.95 delta x0.5
+2020-03-20 -4.09       2.67                       0.57                    2.40                      1.20                       1.18                    5.59                      2.80                       0.10                    0.75                      0.37
+2023-11-10 -2.23       1.12                       0.05                    0.11                      0.06                       0.01                    0.02                      0.01                       0.04                    0.16                      0.08
+2022-01-21 -2.19       1.04                       1.10                    2.90                      1.45                       1.13                    4.72                      2.36                       0.42                    1.68                      0.84
+2020-03-13 -2.17       1.36                       2.59                   10.94                      5.47                       2.68                   12.68                      6.34                       1.18                    8.73                      4.36
+2026-03-13 -2.17       0.53                      -0.01                    0.14                      0.07                      -0.09                   -0.32                     -0.16                       0.04                    0.34                      0.17
+2022-11-18 -1.40       0.28                      -0.09                   -0.25                     -0.13                      -0.05                   -0.19                     -0.10                      -0.07                   -0.32                     -0.16
+2022-03-04 -1.36       0.42                       0.47                    1.39                      0.70                       0.32                    1.29                      0.64                       0.29                    1.47                      0.73
+2022-02-18 -1.11       0.03                      -0.19                   -0.55                     -0.28                      -0.18                   -0.77                     -0.38                      -0.09                   -0.44                     -0.22
+2022-06-10 -1.02       0.38                       0.46                    1.38                      0.69                       0.34                    1.31                      0.66                       0.28                    1.43                      0.71
+2026-04-10 -0.97      -0.97                      -0.62                   -1.76                     -0.88                      -0.44                   -1.74                     -0.87                      -0.37                   -1.74                     -0.87
+
+== hedge P&L ex the 5 best hedge weeks (is it one crash?)
+IWM short                                sum -8.43  top5 weeks +7.84  ex-top5 -16.27
+put 1.00/0.90 notional x1                sum -7.12  top5 weeks +7.00  ex-top5 -14.13
+put 1.00/0.90 delta x1                   sum -24.45  top5 weeks +23.04  ex-top5 -47.49
+put 1.00/0.90 delta x0.5                 sum -12.23  top5 weeks +11.52  ex-top5 -23.74
+put 0.97/0.87 notional x1                sum -6.47  top5 weeks +6.81  ex-top5 -13.28
+put 0.97/0.87 delta x1                   sum -26.41  top5 weeks +29.99  ex-top5 -56.39
+put 0.97/0.87 delta x0.5                 sum -13.20  top5 weeks +14.99  ex-top5 -28.20
+put 1.00/0.95 notional x1                sum -4.75  top5 weeks +3.79  ex-top5 -8.53
+put 1.00/0.95 delta x1                   sum -28.63  top5 weeks +19.94  ex-top5 -48.57
+put 1.00/0.95 delta x0.5                 sum -14.32  top5 weeks +9.97  ex-top5 -24.28

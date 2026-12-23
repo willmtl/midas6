@@ -1,0 +1,31 @@
+SqueezeMetrics DIX, the real series (video dGsAdXFUzIY, Option Omega: "DIX up = off-exchange buyers absorbing selling = SPY up
+
+SPY forward 5d by trailing DIX quintile: mean % (share up)
+  all    Q1 +0.28 (61%)  Q2 +0.18 (59%)  Q3 +0.11 (59%)  Q4 +0.34 (63%)  Q5 +0.31 (60%)   all +0.25
+  12-13  Q1 +0.20 (58%)  Q2 +0.29 (65%)  Q3 +0.51 (66%)  Q4 +0.20 (59%)  Q5 +0.59 (63%)   all +0.37
+  14-19  Q1 +0.07 (59%)  Q2 +0.22 (63%)  Q3 +0.09 (59%)  Q4 +0.35 (63%)  Q5 +0.31 (62%)   all +0.20
+  20-23  Q1 +0.48 (61%)  Q2 +0.14 (54%)  Q3 +0.01 (58%)  Q4 +0.42 (64%)  Q5 +0.19 (58%)   all +0.23
+  24+    Q1 +0.53 (65%)  Q2 +0.11 (54%)  Q3 +0.07 (52%)  Q4 +0.25 (61%)  Q5 +0.44 (59%)   all +0.31
+
+SPY forward 20d by trailing DIX quintile: mean % (share up)
+  all    Q1 +0.88 (64%)  Q2 +0.97 (67%)  Q3 +0.63 (65%)  Q4 +1.10 (68%)  Q5 +1.40 (70%)   all +1.00
+  12-13  Q1 +0.98 (65%)  Q2 +1.71 (79%)  Q3 +1.24 (72%)  Q4 +1.24 (71%)  Q5 +2.66 (93%)   all +1.39
+  14-19  Q1 +0.57 (64%)  Q2 +0.33 (62%)  Q3 +0.60 (62%)  Q4 +1.04 (68%)  Q5 +1.48 (75%)   all +0.83
+  20-23  Q1 +1.31 (66%)  Q2 +1.19 (69%)  Q3 +0.30 (64%)  Q4 +1.03 (68%)  Q5 +1.00 (59%)   all +0.93
+  24+    Q1 +1.08 (64%)  Q2 +1.31 (66%)  Q3 +0.89 (66%)  Q4 +1.28 (65%)  Q5 +1.44 (72%)   all +1.20
+
+  buy and hold                  all    CAGR +12.5% Sharpe +0.79 maxDD -34.1% in 100% CAGR-ex-best10  +7.8%
+  buy and hold                  12-13  CAGR +21.4% Sharpe +1.68 maxDD  -9.7% in 100% CAGR-ex-best10  +9.5%
+  buy and hold                  14-19  CAGR  +9.7% Sharpe +0.77 maxDD -20.2% in 100% CAGR-ex-best10  +4.5%
+  buy and hold                  20-23  CAGR +10.3% Sharpe +0.54 maxDD -34.1% in 100% CAGR-ex-best10  -4.3%
+  buy and hold                  24+    CAGR +15.5% Sharpe +0.97 maxDD -19.0% in 100% CAGR-ex-best10  +2.3%
+  20d after top-quintile DIX    all    CAGR  +8.4% Sharpe +0.61 maxDD -36.9% in  71% CAGR-ex-best10  +4.0%
+  20d after top-quintile DIX    12-13  CAGR  +7.6% Sharpe +0.97 maxDD  -5.2% in  41% CAGR-ex-best10  -1.7%
+  20d after top-quintile DIX    14-19  CAGR  +8.4% Sharpe +0.73 maxDD -16.6% in  76% CAGR-ex-best10  +3.3%
+  20d after top-quintile DIX    20-23  CAGR  +5.5% Sharpe +0.36 maxDD -36.9% in  81% CAGR-ex-best10  -7.6%
+  20d after top-quintile DIX    24+    CAGR +13.0% Sharpe +0.95 maxDD -18.8% in  68% CAGR-ex-best10  +1.6%
+  20d after bottom-quintile DIX all    CAGR  +5.5% Sharpe +0.44 maxDD -41.5% in  72% CAGR-ex-best10  +1.1%
+  20d after bottom-quintile DIX 12-13  CAGR +12.9% Sharpe +1.24 maxDD  -7.8% in  68% CAGR-ex-best10  +1.9%
+  20d after bottom-quintile DIX 14-19  CAGR  -0.2% Sharpe +0.03 maxDD -25.2% in  68% CAGR-ex-best10  -4.8%
+  20d after bottom-quintile DIX 20-23  CAGR  +6.2% Sharpe +0.40 maxDD -34.1% in  66% CAGR-ex-best10  -7.7%
+  20d after bottom-quintile DIX 24+    CAGR +11.7% Sharpe +0.78 maxDD -19.0% in  91% CAGR-ex-best10  -0.7%

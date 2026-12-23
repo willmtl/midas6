@@ -36,11 +36,11 @@ for nm_, reg in (('A only GEX<0', neg), ('A only GEX>0', pos)):
 s = s.replace(old, new).replace('stack_iter_check.txt', 'stack_gex_legs.txt')
 exec(s)
 
-# per-trade P&L by regime: (entry day, % of wheel equity)
+# per-trade P&L by regime: (entry day, % of wheel equity); a trade still open is marked at the last session (asof)
 dc = B6.dcal_weeks(bt, 0.15)   # shortcut: unpatched weeks (a missing quote drops the week), the variants use the patched ones
-legs_ = {'D calendar 1x': [(d, (D0[r.x] - D0[d]) / e[d] * 100) for d, r in dc.iterrows() if r.x in D0.index],
-         'monthly spread': [(a_, (b4[0][b_] - b4[0][a_]) / e[a_] * 100) for a_, b_, *_ in b4[1]],
-         'A held spread': [(a_, (pA[b_] - pA[a_]) / e[a_] * 100) for a_, b_, *_ in logA]}
+legs_ = {'D calendar 1x': [(d, (D0.asof(r.x) - D0[d]) / e[d] * 100) for d, r in dc.iterrows() if r.x in D0.index],
+         'monthly spread': [(a_, (b4[0].asof(b_) - b4[0][a_]) / e[a_] * 100) for a_, b_, *_ in b4[1]],
+         'A held spread': [(a_, (pA.asof(b_) - pA[a_]) / e[a_] * 100) for a_, b_, *_ in logA]}
 out = ['', 'Per-trade P&L, % of wheel equity at entry, by QQQ GEX at entry: n, mean, q05 q25 median q75 q95, min, max, '
        'share of the leg\'s top-10% wins / bottom-10% losses in that bucket']
 for leg, tr in legs_.items():

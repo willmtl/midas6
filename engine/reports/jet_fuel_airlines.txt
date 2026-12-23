@@ -1,0 +1,33 @@
+events: crack 26, crude 24, both within 10 sessions 12
+
+== crack signal: event dates 2015-02 2016-02 2016-04 2017-07 2017-08 2019-02 2020-03 2021-07 2021-08 2021-10 2021-12 2022-01 2022-03 2022-04 2022-05 2022-09 2025-04 2025-06 2025-07 2025-10 2025-11 2026-01 2026-02 2026-03 2026-07 2026-09
+ unhedged UAL/AAL/JBLU
+   5d all n   23 median +0.08% mean -1.86% win 52% p10 -7.79% p90 +4.53% | mean ex-top10% -2.76% || IS n   13 median -2.01% mean -4.04% win 38% p10 -9.39% p90 +1.66% | mean ex-top10% -4.58% || OOS n   10 median +1.56% mean +0.97% win 70% p10 -7.13% p90 +6.84% | mean ex-top10% +0.14%
+  21d all n   23 median -2.25% mean +0.91% win 43% p10 -11.01% p90 +16.19% | mean ex-top10% -0.87% || IS n   13 median -2.88% mean -0.72% win 46% p10 -11.01% p90 +13.06% | mean ex-top10% -2.19% || OOS n   10 median -1.51% mean +3.04% win 40% p10 -8.84% p90 +17.36% | mean ex-top10% +0.88%
+  42d all n   23 median -3.05% mean -1.30% win 43% p10 -18.04% p90 +16.83% | mean ex-top10% -3.32% || IS n   13 median -4.84% mean -5.16% win 23% p10 -21.77% p90 +11.68% | mean ex-top10% -7.00% || OOS n   10 median +7.66% mean +3.72% win 70% p10 -16.03% p90 +17.65% | mean ex-top10% +1.61%
+ hedged LUV/ALK/DAL
+   5d all n   23 median -0.84% mean -0.60% win 43% p10 -6.41% p90 +6.71% | mean ex-top10% -1.51% || IS n   13 median -1.80% mean -2.28% win 31% p10 -6.65% p90 +1.50% | mean ex-top10% -2.81% || OOS n   10 median +0.93% mean +1.57% win 60% p10 -5.39% p90 +7.68% | mean ex-top10% +0.57%
+  21d all n   23 median +2.91% mean +1.32% win 52% p10 -11.39% p90 +13.71% | mean ex-top10% -0.61% || IS n   13 median +2.91% mean -0.40% win 54% p10 -13.91% p90 +10.21% | mean ex-top10% -1.62% || OOS n   10 median +3.17% mean +3.56% win 50% p10 -9.29% p90 +15.74% | mean ex-top10% +0.75%
+  42d all n   23 median -1.84% mean +0.00% win 43% p10 -18.38% p90 +15.20% | mean ex-top10% -1.97% || IS n   13 median -3.39% mean -2.76% win 31% p10 -18.38% p90 +13.35% | mean ex-top10% -4.50% || OOS n   10 median +6.62% mean +3.59% win 60% p10 -14.91% p90 +16.38% | mean ex-top10% +1.40%
+ JETS ETF
+   5d all n   23 median -0.64% mean -1.08% win 43% p10 -5.62% p90 +3.58% | mean ex-top10% -1.75% || IS n   13 median -1.37% mean -2.55% win 38% p10 -6.55% p90 +0.76% | mean ex-top10% -3.00% || OOS n   10 median -0.28% mean +0.82% win 50% p10 -1.74% p90 +5.71% | mean ex-top10% +0.23%
+  21d all n   23 median +0.52% mean +0.69% win 52% p10 -8.81% p90 +11.67% | mean ex-top10% -0.69% || IS n   13 median +1.28% mean -0.32% win 54% p10 -11.09% p90 +10.22% | mean ex-top10% -1.38% || OOS n   10 median -1.09% mean +2.01% win 50% p10 -7.57% p90 +12.51% | mean ex-top10% +0.23%
+  42d all n   23 median -1.22% mean -0.53% win 48% p10 -13.69% p90 +11.79% | mean ex-top10% -1.88% || IS n   13 median -2.18% mean -2.94% win 31% p10 -15.69% p90 +10.96% | mean ex-top10% -4.23% || OOS n   10 median +4.89% mean +2.59% win 70% p10 -10.53% p90 +12.16% | mean ex-top10% +1.25%
+  unhedged 21d by event: 150204 +nan% 160204 +nan% 160428 +nan% 170726 -6.7% 170828 -2.9% 190215 -11.1% 200326 -21.0% 210720 -10.8% 210831 +13.8% 211004 -9.8% 211207 +6.6% 220110 +7.7% 220302 +10.2% 220401 +5.3% 220504 -7.5% 220929 +16.9% 250428 +12.2% 250618 +13.3% 250723 +16.8% 251017 -4.4% 251119 +22.5% 260121 -0.8% 260223 -13.7% 260327 -2.2% 260716 -4.9% 260910 -8.3%
+
+== crude signal: event dates 2015-02 2015-04 2015-08 2016-02 2016-03 2018-04 2018-06 2019-01 2019-06 2019-09 2020-04 2021-10 2022-01 2022-03 2022-10 2023-03 2024-06 2024-10 2025-01 2025-06 2026-03 2026-04 2026-07 2026-09
+ unhedged UAL/AAL/JBLU
+   5d all n   19 median -0.13% mean +0.12% win 47% p10 -4.71% p90 +4.48% | mean ex-top10% -0.75% || IS n   11 median -0.50% mean -0.95% win 36% p10 -4.31% p90 +3.04% | mean ex-top10% -1.38% || OOS n    8 median +1.41% mean +1.59% win 62% p10 -5.96% p90 +10.98% | mean ex-top10% -0.45%
+  21d all n   19 median -1.16% mean -1.77% win 37% p10 -11.04% p90 +8.67% | mean ex-top10% -2.77% || IS n   11 median -0.19% mean -1.39% win 45% p10 -9.80% p90 +8.28% | mean ex-top10% -2.55% || OOS n    8 median -4.41% mean -2.29% win 25% p10 -10.61% p90 +9.49% | mean ex-top10% -4.93%
+  42d all n   19 median -0.89% mean -0.62% win 47% p10 -15.73% p90 +20.57% | mean ex-top10% -2.91% || IS n   11 median +0.04% mean +0.50% win 55% p10 -15.26% p90 +16.91% | mean ex-top10% -3.51% || OOS n    8 median -7.43% mean -2.15% win 38% p10 -19.53% p90 +20.12% | mean ex-top10% -7.49%
+ hedged LUV/ALK/DAL
+   5d all n   19 median -0.08% mean -0.85% win 47% p10 -5.01% p90 +2.83% | mean ex-top10% -1.24% || IS n   11 median -0.62% mean -1.28% win 45% p10 -3.55% p90 +0.12% | mean ex-top10% -1.60% || OOS n    8 median +1.28% mean -0.26% win 50% p10 -6.54% p90 +4.06% | mean ex-top10% -1.17%
+  21d all n   19 median -1.02% mean -2.08% win 47% p10 -11.39% p90 +8.32% | mean ex-top10% -2.88% || IS n   11 median +1.38% mean -2.09% win 64% p10 -15.92% p90 +5.64% | mean ex-top10% -3.10% || OOS n    8 median -4.90% mean -2.06% win 25% p10 -9.38% p90 +10.32% | mean ex-top10% -4.11%
+  42d all n   19 median -0.93% mean -1.28% win 32% p10 -16.35% p90 +16.12% | mean ex-top10% -2.51% || IS n   11 median -0.88% mean -0.60% win 27% p10 -9.59% p90 +14.85% | mean ex-top10% -2.47% || OOS n    8 median -5.71% mean -2.21% win 38% p10 -16.53% p90 +17.20% | mean ex-top10% -5.51%
+ JETS ETF
+   5d all n   19 median +0.52% mean -0.07% win 58% p10 -3.64% p90 +2.50% | mean ex-top10% -0.46% || IS n   11 median +0.52% mean -0.55% win 55% p10 -3.44% p90 +1.17% | mean ex-top10% -0.76% || OOS n    8 median +0.45% mean +0.59% win 62% p10 -4.26% p90 +6.47% | mean ex-top10% -0.31%
+  21d all n   19 median -1.51% mean -0.81% win 42% p10 -8.00% p90 +6.38% | mean ex-top10% -1.75% || IS n   11 median +0.13% mean -1.25% win 55% p10 -11.75% p90 +5.46% | mean ex-top10% -1.93% || OOS n    8 median -4.13% mean -0.21% win 25% p10 -5.67% p90 +11.54% | mean ex-top10% -2.53%
+  42d all n   19 median -2.61% mean -0.64% win 42% p10 -12.78% p90 +13.82% | mean ex-top10% -2.02% || IS n   11 median -2.28% mean -0.08% win 45% p10 -7.72% p90 +12.55% | mean ex-top10% -2.50% || OOS n    8 median -5.58% mean -1.41% win 38% p10 -12.79% p90 +12.72% | mean ex-top10% -4.31%
+  unhedged 21d by event: 150203 +nan% 150401 +nan% 150831 +nan% 160203 +nan% 160307 +nan% 180420 -6.0% 180626 +0.1% 190109 +5.8% 190626 +0.2% 190916 -0.2% 200403 -18.9% 211005 -9.8% 220104 -3.8% 220302 +10.2% 221007 +8.3% 230331 -1.2% 240618 -1.4% 241010 +16.2% 250113 -16.0% 250612 +6.6% 260302 -7.4% 260407 -0.5% 260720 -7.5% 260910 -8.3%
+
+baseline unhedged 21d minus SPY, every day: all n 2489 median -1.43% mean -0.78% win 44% p10 -13.44% p90 +13.14% | mean ex-top10% -3.21% || ex-2020  n 2236 median -1.29% mean -0.64% win 44% p10 -12.59% p90 +12.79% | mean ex-top10% -2.77%

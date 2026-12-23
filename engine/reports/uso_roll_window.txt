@@ -1,0 +1,25 @@
+USO - USL daily return, bp; roll = 4 prospectus roll sessions, after = the next 5 sessions
+
+== 2008-2020-03 (old rule)
+  roll  n   588 mean  -8.49 median  -6.55 t -2.77 | ex top2% |x| mean  -5.12
+  after n   735 mean  -1.01 median  +2.14 t -0.30 | ex top2% |x| mean  +1.26
+  other n  1748 mean  -3.57 median  -4.01 t -1.45 | ex top2% |x| mean  -2.55
+  months 147: corr(roll sum, after sum) +0.25; after when roll < 0: median +12.5, when roll > 0: median +5.7
+
+== 2020-04..2023 IS
+  roll  n   180 mean  -9.13 median  -3.53 t -1.18 | ex top2% |x| mean  +2.25
+  after n   225 mean  -3.88 median  +2.37 t -0.94 | ex top2% |x| mean  +1.87
+  other n   539 mean  -0.09 median  +0.96 t -0.02 | ex top2% |x| mean  +0.83
+  months 45: corr(roll sum, after sum) +0.91; after when roll < 0: median -2.8, when roll > 0: median -2.6
+
+== 2020-05..2023 IS ex Apr-2020
+  roll  n   176 mean  -0.64 median  -3.39 t -0.22 | ex top2% |x| mean  -2.62
+  after n   220 mean  +2.56 median  +3.08 t +1.39 | ex top2% |x| mean  +2.39
+  other n   527 mean  +0.91 median  +1.00 t +0.57 | ex top2% |x| mean  +0.11
+  months 44: corr(roll sum, after sum) -0.14; after when roll < 0: median +2.4, when roll > 0: median -2.6
+
+== 2024+ OOS
+  roll  n   144 mean  -7.19 median  -2.21 t -0.74 | ex top2% |x| mean  -6.34
+  after n   180 mean +10.57 median  +6.26 t +1.66 | ex top2% |x| mean  +5.04
+  other n   423 mean  +7.47 median  +1.81 t +1.47 | ex top2% |x| mean  +2.72
+  months 36: corr(roll sum, after sum) +0.25; after when roll < 0: median -9.2, when roll > 0: median +68.2

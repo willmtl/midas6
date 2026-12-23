@@ -1,0 +1,16 @@
+fixes matched to FXI sessions: 1867 (2019-01-03..2026-12-21); surprise z, + = weaker yuan; FXI returns in %
+
+oc (open->close)
+  2016-19    z>1.5 n   7 median -0.09 up 43% | z<-1.5 n  17 median +0.15 up 53% | rest median +0.00 | rule sum  +2.48 median +0.12 win 54% ex-top10%  -0.27 | rank corr(z, r) +0.003
+  IS 2020-23 z>1.5 n  69 median +0.00 up 49% | z<-1.5 n  83 median -0.20 up 40% | rest median +0.05 | rule sum  -9.42 median -0.08 win 44% ex-top10%  -4.43 | rank corr(z, r) +0.029
+  OOS 2024+  z>1.5 n  63 median +0.00 up 49% | z<-1.5 n  65 median +0.00 up 45% | rest median -0.05 | rule sum  -6.38 median +0.00 win 47% ex-top10%  -1.59 | rank corr(z, r) +0.010
+
+oc2 (open->next close)
+  2016-19    z>1.5 n   7 median +0.02 up 57% | z<-1.5 n  17 median +0.44 up 59% | rest median +0.02 | rule sum  +7.48 median +0.29 win 54% ex-top10%  +7.14 | rank corr(z, r) -0.054
+  IS 2020-23 z>1.5 n  69 median -0.39 up 46% | z<-1.5 n  83 median -0.19 up 47% | rest median -0.04 | rule sum -19.51 median +0.01 win 50% ex-top10%  +8.61 | rank corr(z, r) +0.031
+  OOS 2024+  z>1.5 n  63 median +0.50 up 60% | z<-1.5 n  65 median +0.00 up 49% | rest median +0.00 | rule sum -16.80 median -0.26 win 44% ex-top10%  -2.47 | rank corr(z, r) -0.020
+
+gapo (overnight gap incl. HK, for reference)
+  2016-19    z>1.5 n   7 median +0.24 up 57% | z<-1.5 n  17 median +0.23 up 59% | rest median +0.07 | rule sum  -0.08 median +0.15 win 54% ex-top10%  +5.56 | rank corr(z, r) -0.079
+  IS 2020-23 z>1.5 n  69 median -0.21 up 42% | z<-1.5 n  83 median -0.16 up 46% | rest median -0.11 | rule sum  +4.81 median +0.06 win 51% ex-top10%  +8.11 | rank corr(z, r) +0.035
+  OOS 2024+  z>1.5 n  63 median -0.16 up 44% | z<-1.5 n  65 median +0.23 up 57% | rest median +0.03 | rule sum +33.33 median +0.22 win 56% ex-top10%  +3.19 | rank corr(z, r) -0.063

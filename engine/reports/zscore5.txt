@@ -1,0 +1,142 @@
+5-bar close z-score mean reversion (video 7G8HOUttqIw, "4,360 SPY mean-reversion backtests": the best lead, daily long-only,
+
+SPY
+ buy & hold
+  all   Sh +0.40 CAGR  +6.1 DD -56.5 exp 100% top5%  444%
+  00-19 Sh +0.30 CAGR  +4.0 DD -56.5 exp 100% top5%  602%
+  IS    Sh +0.54 CAGR +10.3 DD -34.1 exp 100% top5%  318%
+  OOS   Sh +0.97 CAGR +15.5 DD -19.0 exp 100% top5%  179%
+ z5 < -1.0
+  all   Sh +0.62 CAGR  +7.7 DD -24.9 exp 41% top5%  202%
+  00-19 Sh +0.52 CAGR  +6.3 DD -24.9 exp 42% top5%  244%
+  IS    Sh +0.88 CAGR +12.9 DD -20.8 exp 41% top5%  137%
+  OOS   Sh +0.98 CAGR +11.0 DD -11.0 exp 38% top5%  121%
+ z5 < -1.5
+  all   Sh +0.46 CAGR  +4.6 DD -28.3 exp 23% top5%  202%
+  00-19 Sh +0.42 CAGR  +4.2 DD -24.9 exp 23% top5%  224%
+  IS    Sh +0.31 CAGR  +3.1 DD -23.6 exp 20% top5%  250%
+  OOS   Sh +0.94 CAGR  +9.4 DD  -8.7 exp 22% top5%   97%
+ z10 < -1.0
+  all   Sh +0.39 CAGR  +4.5 DD -33.0 exp 36% top5%  282%
+  00-19 Sh +0.41 CAGR  +4.7 DD -29.6 exp 37% top5%  279%
+  IS    Sh +0.01 CAGR  -1.0 DD -29.6 exp 33% top5% 10727%
+  OOS   Sh +0.96 CAGR +10.9 DD -16.6 exp 33% top5%  109%
+ z3 < -1.0
+  all   Sh +0.54 CAGR  +6.4 DD -30.4 exp 43% top5%  241%
+  00-19 Sh +0.48 CAGR  +5.6 DD -30.4 exp 44% top5%  275%
+  IS    Sh +0.51 CAGR  +6.1 DD -17.6 exp 40% top5%  242%
+  OOS   Sh +1.09 CAGR +12.3 DD  -8.6 exp 42% top5%  114%
+ z5 < -1 delay+1
+  all   Sh +0.54 CAGR  +6.5 DD -31.0 exp 41% top5%  225%
+  00-19 Sh +0.49 CAGR  +5.7 DD -31.0 exp 42% top5%  254%
+  IS    Sh +0.70 CAGR  +9.9 DD -24.3 exp 41% top5%  163%
+  OOS   Sh +0.70 CAGR  +7.6 DD -12.2 exp 38% top5%  161%
+ every night
+  all   Sh +0.07 CAGR  +0.1 DD -50.4 exp 100% top5% 2522%
+  00-19 Sh -0.02 CAGR  -0.8 DD -44.9 exp 100% top5%  nan%
+  IS    Sh -0.03 CAGR  -1.6 DD -29.9 exp 100% top5%  nan%
+  OOS   Sh +0.89 CAGR  +9.0 DD -17.1 exp 100% top5%  204%
+ night after red
+  all   Sh +0.45 CAGR  +3.4 DD -20.4 exp 46% top5%  276%
+  00-19 Sh +0.45 CAGR  +3.1 DD -19.5 exp 46% top5%  273%
+  IS    Sh +0.30 CAGR  +2.7 DD -18.9 exp 46% top5%  426%
+  OOS   Sh +0.76 CAGR  +5.9 DD  -8.5 exp 45% top5%  151%
+
+QQQ
+ buy & hold
+  all   Sh +0.41 CAGR  +7.7 DD -83.0 exp 100% top5%  457%
+  00-19 Sh +0.29 CAGR  +4.3 DD -83.0 exp 99% top5%  655%
+  IS    Sh +0.74 CAGR +17.8 DD -35.6 exp 100% top5%  237%
+  OOS   Sh +0.86 CAGR +18.0 DD -22.9 exp 100% top5%  204%
+ z5 < -1.0
+  all   Sh +0.60 CAGR +10.1 DD -37.6 exp 42% top5%  214%
+  00-19 Sh +0.48 CAGR  +7.8 DD -37.6 exp 42% top5%  272%
+  IS    Sh +1.16 CAGR +21.0 DD -15.0 exp 41% top5%  106%
+  OOS   Sh +0.82 CAGR +11.6 DD -15.2 exp 42% top5%  143%
+ z5 < -1.5
+  all   Sh +0.50 CAGR  +6.2 DD -21.4 exp 22% top5%  184%
+  00-19 Sh +0.45 CAGR  +5.6 DD -21.4 exp 23% top5%  207%
+  IS    Sh +0.69 CAGR  +7.8 DD -17.7 exp 18% top5%  114%
+  OOS   Sh +0.69 CAGR  +7.7 DD -12.6 exp 23% top5%  133%
+ z10 < -1.0
+  all   Sh +0.46 CAGR  +7.4 DD -40.8 exp 38% top5%  259%
+  00-19 Sh +0.43 CAGR  +6.9 DD -40.8 exp 38% top5%  285%
+  IS    Sh +0.37 CAGR  +5.3 DD -20.8 exp 36% top5%  269%
+  OOS   Sh +0.90 CAGR +13.2 DD -20.1 exp 36% top5%  119%
+ z3 < -1.0
+  all   Sh +0.54 CAGR  +8.4 DD -44.0 exp 43% top5%  249%
+  00-19 Sh +0.43 CAGR  +6.5 DD -44.0 exp 43% top5%  317%
+  IS    Sh +1.10 CAGR +17.8 DD -21.5 exp 43% top5%  116%
+  OOS   Sh +0.72 CAGR  +9.5 DD -16.6 exp 44% top5%  175%
+ z5 < -1 delay+1
+  all   Sh +0.51 CAGR  +8.0 DD -36.5 exp 42% top5%  250%
+  00-19 Sh +0.43 CAGR  +6.7 DD -36.5 exp 42% top5%  295%
+  IS    Sh +0.96 CAGR +16.7 DD -18.8 exp 41% top5%  127%
+  OOS   Sh +0.42 CAGR  +5.4 DD -14.2 exp 42% top5%  270%
+ every night
+  all   Sh +0.38 CAGR  +4.5 DD -39.5 exp 100% top5%  492%
+  00-19 Sh +0.36 CAGR  +4.1 DD -39.5 exp 100% top5%  538%
+  IS    Sh +0.09 CAGR  +0.0 DD -31.4 exp 100% top5% 2016%
+  OOS   Sh +1.01 CAGR +14.5 DD -18.7 exp 100% top5%  181%
+ night after red
+  all   Sh +0.49 CAGR  +4.9 DD -24.3 exp 45% top5%  255%
+  00-19 Sh +0.52 CAGR  +5.0 DD -24.3 exp 46% top5%  245%
+  IS    Sh +0.20 CAGR  +1.7 DD -17.8 exp 45% top5%  627%
+  OOS   Sh +0.78 CAGR  +8.5 DD -12.2 exp 44% top5%  147%
+
+IWM
+ buy & hold
+  all   Sh +0.40 CAGR  +6.9 DD -59.9 exp 100% top5%  447%
+  00-19 Sh +0.40 CAGR  +6.8 DD -59.9 exp 100% top5%  447%
+  IS    Sh +0.31 CAGR  +4.9 DD -41.1 exp 100% top5%  539%
+  OOS   Sh +0.55 CAGR  +9.9 DD -27.9 exp 100% top5%  318%
+ z5 < -1.0
+  all   Sh +0.45 CAGR  +6.1 DD -37.4 exp 43% top5%  274%
+  00-19 Sh +0.42 CAGR  +5.6 DD -37.4 exp 42% top5%  287%
+  IS    Sh +0.49 CAGR  +8.0 DD -32.0 exp 44% top5%  251%
+  OOS   Sh +0.56 CAGR  +7.4 DD -17.1 exp 44% top5%  216%
+ z5 < -1.5
+  all   Sh +0.30 CAGR  +3.2 DD -37.9 exp 24% top5%  295%
+  00-19 Sh +0.35 CAGR  +3.7 DD -37.9 exp 24% top5%  256%
+  IS    Sh +0.04 CAGR  -0.6 DD -32.3 exp 20% top5% 2108%
+  OOS   Sh +0.44 CAGR  +4.9 DD -20.9 exp 28% top5%  216%
+ z10 < -1.0
+  all   Sh +0.36 CAGR  +4.7 DD -46.2 exp 39% top5%  310%
+  00-19 Sh +0.37 CAGR  +4.8 DD -41.2 exp 38% top5%  294%
+  IS    Sh +0.05 CAGR  -1.0 DD -38.7 exp 39% top5% 2160%
+  OOS   Sh +0.78 CAGR +11.7 DD -21.8 exp 42% top5%  152%
+ z3 < -1.0
+  all   Sh +0.50 CAGR  +6.8 DD -33.5 exp 44% top5%  247%
+  00-19 Sh +0.56 CAGR  +7.5 DD -26.0 exp 43% top5%  220%
+  IS    Sh +0.17 CAGR  +1.5 DD -31.7 exp 44% top5%  728%
+  OOS   Sh +0.71 CAGR  +9.4 DD -17.5 exp 47% top5%  177%
+ z5 < -1 delay+1
+  all   Sh +0.36 CAGR  +4.5 DD -45.1 exp 43% top5%  340%
+  00-19 Sh +0.39 CAGR  +5.0 DD -45.1 exp 42% top5%  302%
+  IS    Sh +0.21 CAGR  +2.2 DD -35.1 exp 44% top5%  590%
+  OOS   Sh +0.37 CAGR  +4.6 DD -19.0 exp 44% top5%  343%
+ every night
+  all   Sh +0.52 CAGR  +6.2 DD -35.0 exp 100% top5%  346%
+  00-19 Sh +0.46 CAGR  +4.7 DD -35.0 exp 100% top5%  390%
+  IS    Sh +0.62 CAGR +10.3 DD -29.6 exp 100% top5%  303%
+  OOS   Sh +0.76 CAGR +10.2 DD -20.3 exp 100% top5%  232%
+ night after red
+  all   Sh +0.57 CAGR  +5.2 DD -25.7 exp 47% top5%  210%
+  00-19 Sh +0.63 CAGR  +5.1 DD -25.7 exp 47% top5%  187%
+  IS    Sh +0.48 CAGR  +5.7 DD -19.9 exp 48% top5%  284%
+  OOS   Sh +0.54 CAGR  +5.0 DD -13.5 exp 47% top5%  215%
+
+5-bar z-score < -1 (zscore5.py) as an outside stream on the full mix (stack_gex_all.py's mix(): .7 core + .3 shells + ...),
+full mix: all  60.0/3.02/ -9.7  IS  72.6/3.30/ -9.7  OOS  45.1/2.61/ -8.9   (CAGR/Sharpe/DD)
+SPY z5 < -1: in trade 40% of mix days, corr with mix +0.23 (in-trade days +0.30), with core +0.22; mix top 1% days hit 61%, bottom 1% 61%
+  + 0.1: all  61.3/3.00/ -9.8  IS  74.5/3.31/ -9.8  OOS  45.7/2.56/ -9.3
+  + 0.2: all  62.6/2.97/ -9.8  IS  76.4/3.30/ -9.8  OOS  46.2/2.51/ -9.8
+  + 0.3: all  63.8/2.93/-10.6  IS  78.2/3.26/-10.1  OOS  46.8/2.45/-10.6
+QQQ z5 < -1: in trade 42% of mix days, corr with mix +0.22 (in-trade days +0.30), with core +0.22; mix top 1% days hit 56%, bottom 1% 56%
+  + 0.1: all  62.1/3.02/ -9.9  IS  75.9/3.35/ -9.9  OOS  45.9/2.55/ -9.2
+  + 0.2: all  64.2/3.00/-10.0  IS  79.1/3.35/-10.0  OOS  46.7/2.49/ -9.9
+  + 0.3: all  66.2/2.95/-11.0  IS  82.4/3.33/-10.2  OOS  47.5/2.41/-11.0
+IWM z5 < -1: in trade 44% of mix days, corr with mix +0.21 (in-trade days +0.29), with core +0.20; mix top 1% days hit 50%, bottom 1% 50%
+  + 0.1: all  60.9/2.97/ -9.8  IS  73.9/3.27/ -9.8  OOS  45.4/2.54/ -9.3
+  + 0.2: all  61.6/2.89/-10.3  IS  75.2/3.19/-10.0  OOS  45.6/2.46/-10.3
+  + 0.3: all  62.4/2.80/-11.6  IS  76.4/3.10/-10.5  OOS  45.8/2.37/-11.6

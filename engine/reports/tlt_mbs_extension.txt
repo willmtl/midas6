@@ -1,0 +1,18 @@
+MBB/IEF/TLT 2010-01-04..2026-12-22; MBB beta to IEF median 0.48 (p10 0.18 p90 0.91)
+
+== yield only: 19 events: 130528 130627 130819 150213 161110 180130 181004 190913 210225 211019 220114 220321 220421 220614 220901 221010 260320 260515 260911
+   5d all n   19 median +0.84% mean +0.03% win 58% p10 -2.43% p90 +1.77% | mean ex-top10% -0.11% || IS n   16 median +0.85% mean -0.02% win 56% p10 -2.69% p90 +1.91% | mean ex-top10% -0.19% || OOS n    3 median +0.40% mean +0.29% win 67% p10 -0.61% p90 +1.15% | mean ex-top10% -0.23%
+  21d all n   19 median -2.78% mean -1.51% win 37% p10 -5.59% p90 +2.61% | mean ex-top10% -1.86% || IS n   16 median -2.79% mean -1.78% win 31% p10 -5.62% p90 +2.39% | mean ex-top10% -2.22% || OOS n    3 median +0.21% mean -0.07% win 67% p10 -2.80% p90 +2.56% | mean ex-top10% -1.67%
+  42d all n   19 median -0.69% mean -1.08% win 37% p10 -6.64% p90 +4.52% | mean ex-top10% -1.66% || IS n   16 median -1.31% mean -1.17% win 38% p10 -7.50% p90 +4.95% | mean ex-top10% -1.87% || OOS n    3 median -0.06% mean -0.59% win 33% p10 -2.30% p90 +0.91% | mean ex-top10% -1.46%
+
+== yield + MBB beta up >= .10: 7 events: 130528 130627 161128 210225 220614 260327 260925
+   5d all n    7 median -1.45% mean -1.41% win 14% p10 -3.39% p90 +0.77% | mean ex-top10% -2.00% || IS n    5 median -2.25% mean -1.65% win 20% p10 -3.52% p90 +0.80% | mean ex-top10% -2.59% || OOS n    2 median -0.80% mean -0.80% win 0% p10 -1.32% p90 -0.28% | mean ex-top10% -1.45%
+  21d all n    7 median -2.80% mean -1.12% win 29% p10 -4.98% p90 +4.25% | mean ex-top10% -2.10% || IS n    5 median -3.02% mean -2.25% win 20% p10 -5.21% p90 +1.75% | mean ex-top10% -4.00% || OOS n    2 median +1.71% mean +1.71% win 50% p10 -0.04% p90 +3.46% | mean ex-top10% -0.47%
+  42d all n    7 median -2.41% mean -1.27% win 29% p10 -4.77% p90 +3.85% | mean ex-top10% -2.18% || IS n    5 median -3.13% mean -2.27% win 20% p10 -5.20% p90 +1.53% | mean ex-top10% -3.88% || OOS n    2 median +1.23% mean +1.23% win 50% p10 -0.71% p90 +3.17% | mean ex-top10% -1.20%
+
+== yield + MBB beta down/flat: 15 events: 130819 150213 161110 180130 181004 190913 211019 220114 220321 220421 220901 221010 260320 260515 260911
+   5d all n   15 median +0.86% mean +0.44% win 67% p10 -1.76% p90 +1.67% | mean ex-top10% +0.28% || IS n   12 median +1.11% mean +0.47% win 67% p10 -1.77% p90 +1.68% | mean ex-top10% +0.28% || OOS n    3 median +0.40% mean +0.29% win 67% p10 -0.61% p90 +1.15% | mean ex-top10% -0.23%
+  21d all n   15 median -1.23% mean -1.37% win 40% p10 -5.53% p90 +2.40% | mean ex-top10% -1.69% || IS n   12 median -2.01% mean -1.69% win 33% p10 -5.56% p90 +2.29% | mean ex-top10% -2.07% || OOS n    3 median +0.21% mean -0.07% win 67% p10 -2.80% p90 +2.56% | mean ex-top10% -1.67%
+  42d all n   15 median -0.12% mean -0.77% win 40% p10 -7.72% p90 +5.10% | mean ex-top10% -1.50% || IS n   12 median -0.41% mean -0.82% win 42% p10 -8.63% p90 +5.53% | mean ex-top10% -1.74% || OOS n    3 median -0.06% mean -0.59% win 33% p10 -2.30% p90 +0.91% | mean ex-top10% -1.46%
+
+baseline TLT 21d, every day: all n 3987 median -0.11% mean +0.01% win 49% p10 -4.51% p90 +4.50% | mean ex-top10% -0.76%

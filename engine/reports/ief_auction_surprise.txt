@@ -1,0 +1,160 @@
+
+== 10y->IEF auctions: n 119
+  first move m5, all
+    13:30->16:00           n 119 mean   -2.0bp t -1.36 median   -0.9 win 45% ex-top5%|x|   -2.1
+    close->d+1             n 119 mean   -4.0bp t -0.96 median   +0.0 win 48% ex-top5%|x|   -0.5
+  first move m5, top third |move| (|move| cut 7.0bp)
+    13:30->16:00           n  40 mean   -2.0bp t -0.55 median   -1.6 win 48% ex-top5%|x|   -1.2
+      IS                   n  29 mean   -6.0bp t -1.34 median   -2.7 win 41% ex-top5%|x|   -3.1
+      OOS                  n  11 mean   +8.5bp t +1.62 median   +2.2 win 64% ex-top5%|x|   +4.1
+    close->d+1             n  40 mean   -6.9bp t -0.72 median   +5.4 win 52% ex-top5%|x|   +1.4
+      IS                   n  29 mean   -8.3bp t -0.70 median   -0.9 win 48% ex-top5%|x|   -0.6
+      OOS                  n  11 mean   -3.3bp t -0.20 median  +15.4 win 64% ex-top5%|x|   +6.7
+  first move m30, all
+    13:30->16:00           n 119 mean   -2.2bp t -1.50 median   -0.9 win 47% ex-top5%|x|   -1.6
+    close->d+1             n 119 mean   -6.6bp t -1.57 median   +0.9 win 50% ex-top5%|x|   -3.2
+    close->d+3             n 119 mean   +3.6bp t +0.48 median   -2.1 win 48% ex-top5%|x|   +2.1
+  first move m30, top third |move| (|move| cut 10.2bp)
+    13:30->16:00           n  40 mean   -3.6bp t -1.12 median   -2.4 win 45% ex-top5%|x|   -2.9
+      IS                   n  31 mean   -7.2bp t -2.03 median   -3.3 win 39% ex-top5%|x|   -4.5
+      OOS                  n   9 mean   +8.6bp t +1.29 median   +2.2 win 67% ex-top5%|x|   +3.2
+    close->d+1             n  40 mean   -5.5bp t -0.57 median   +5.4 win 52% ex-top5%|x|   +2.8
+      IS                   n  31 mean   -4.1bp t -0.36 median   +5.1 win 52% ex-top5%|x|   +3.3
+      OOS                  n   9 mean  -10.5bp t -0.57 median  +14.1 win 56% ex-top5%|x|   +1.0
+    close->d+3             n  40 mean   +3.6bp t +0.22 median  +14.5 win 55% ex-top5%|x|   +6.9
+      IS                   n  31 mean   +6.1bp t +0.30 median  +19.2 win 61% ex-top5%|x|  +18.7
+      OOS                  n   9 mean   -5.1bp t -0.22 median  -38.3 win 33% ex-top5%|x|  -24.0
+  auction stat bid_to_cover_ratio_x (strong = +), top third |surprise|: does price follow?
+    13:00->13:30           n  40 mean   +9.4bp t +7.75 median   +8.8 win 88% ex-top5%|x|   +8.6
+    13:30->16:00           n  40 mean   -0.9bp t -0.40 median   -0.7 win 48% ex-top5%|x|   -3.1
+    close->d+1             n  40 mean   -5.3bp t -0.62 median   +2.4 win 50% ex-top5%|x|   +2.7
+    close->d+3             n  40 mean   -7.9bp t -0.85 median   -3.2 win 50% ex-top5%|x|   -7.5
+  auction stat dealer_x (strong = +), top third |surprise|: does price follow?
+    13:00->13:30           n  40 mean   +6.7bp t +3.21 median   +7.7 win 80% ex-top5%|x|   +7.9
+    13:30->16:00           n  40 mean   -2.0bp t -0.61 median   -2.5 win 40% ex-top5%|x|   -3.2
+    close->d+1             n  40 mean   -3.4bp t -0.46 median   +6.2 win 55% ex-top5%|x|   -3.7
+    close->d+3             n  40 mean   -2.3bp t -0.17 median   +3.9 win 55% ex-top5%|x|   -4.5
+
+== IEF placebo (400 random non-auction days): n 395
+  first move m5, all
+    13:30->16:00           n 395 mean   -0.9bp t -1.29 median   +0.0 win 42% ex-top5%|x|   -0.2
+    close->d+1             n 395 mean   +0.0bp t +0.02 median   +0.0 win 46% ex-top5%|x|   -1.2
+  first move m5, top third |move| (|move| cut 1.7bp)
+    13:30->16:00           n 132 mean   -1.7bp t -1.10 median   -1.2 win 42% ex-top5%|x|   -1.6
+      IS                   n  81 mean   -1.8bp t -0.79 median   -2.6 win 38% ex-top5%|x|   -1.7
+      OOS                  n  51 mean   -1.6bp t -0.91 median   +0.0 win 49% ex-top5%|x|   -0.1
+    close->d+1             n 132 mean   +0.8bp t +0.16 median   +4.1 win 52% ex-top5%|x|   -1.3
+      IS                   n  81 mean   -2.8bp t -0.41 median   -2.9 win 46% ex-top5%|x|   -3.2
+      OOS                  n  51 mean   +6.5bp t +0.98 median   +9.4 win 61% ex-top5%|x|   +1.8
+  first move m30, all
+    13:30->16:00           n 395 mean   -0.1bp t -0.20 median   +0.0 win 48% ex-top5%|x|   -0.3
+    close->d+1             n 395 mean   -0.6bp t -0.25 median   +0.0 win 49% ex-top5%|x|   -1.3
+    close->d+3             n 395 mean   -0.9bp t -0.27 median   +0.0 win 49% ex-top5%|x|   -1.7
+  first move m30, top third |move| (|move| cut 4.2bp)
+    13:30->16:00           n 132 mean   -0.1bp t -0.08 median   -0.1 win 48% ex-top5%|x|   +0.1
+      IS                   n  81 mean   +0.3bp t +0.12 median   -2.2 win 46% ex-top5%|x|   +0.5
+      OOS                  n  51 mean   -0.7bp t -0.44 median   +0.5 win 51% ex-top5%|x|   +0.8
+    close->d+1             n 132 mean   -1.3bp t -0.26 median   -3.0 win 47% ex-top5%|x|   -1.0
+      IS                   n  81 mean   -2.1bp t -0.30 median   -3.0 win 47% ex-top5%|x|   +1.5
+      OOS                  n  51 mean   +0.1bp t +0.01 median   -2.2 win 47% ex-top5%|x|   -4.4
+    close->d+3             n 132 mean   +0.5bp t +0.07 median   -2.8 win 48% ex-top5%|x|   -2.7
+      IS                   n  81 mean   -0.7bp t -0.08 median   -5.3 win 48% ex-top5%|x|   -6.5
+      OOS                  n  51 mean   +2.5bp t +0.24 median   -0.7 win 49% ex-top5%|x|   +3.3
+
+== 30y->TLT auctions: n 118
+  first move m5, all
+    13:30->16:00           n 118 mean   +2.6bp t +0.61 median   +4.0 win 55% ex-top5%|x|   +4.4
+    close->d+1             n 118 mean   +3.6bp t +0.43 median   +3.3 win 52% ex-top5%|x|   +0.6
+  first move m5, top third |move| (|move| cut 27.6bp)
+    13:30->16:00           n  40 mean   +2.2bp t +0.20 median  +10.9 win 72% ex-top5%|x|  +14.2
+      IS                   n  30 mean   +6.3bp t +0.46 median  +18.3 win 80% ex-top5%|x|  +19.1
+      OOS                  n  10 mean  -10.3bp t -0.95 median   -2.9 win 50% ex-top5%|x|   -1.5
+    close->d+1             n  40 mean  -18.6bp t -1.28 median  -26.0 win 42% ex-top5%|x|  -19.8
+      IS                   n  30 mean  -25.9bp t -1.51 median  -35.7 win 40% ex-top5%|x|  -34.9
+      OOS                  n  10 mean   +3.2bp t +0.12 median  +14.2 win 50% ex-top5%|x|  +20.6
+  first move m30, all
+    13:30->16:00           n 118 mean   +5.3bp t +1.24 median   +6.9 win 58% ex-top5%|x|   +7.2
+    close->d+1             n 118 mean   -7.0bp t -0.84 median   -8.1 win 47% ex-top5%|x|  -10.5
+    close->d+3             n 118 mean  -12.3bp t -0.96 median   +9.6 win 53% ex-top5%|x|   -5.1
+  first move m30, top third |move| (|move| cut 31.1bp)
+    13:30->16:00           n  40 mean   +7.9bp t +0.71 median  +16.3 win 70% ex-top5%|x|  +15.2
+      IS                   n  35 mean  +10.1bp t +0.79 median  +20.6 win 71% ex-top5%|x|  +21.1
+      OOS                  n   5 mean   -7.2bp t -0.85 median   +0.6 win 60% ex-top5%|x|   +0.9
+    close->d+1             n  40 mean   -8.8bp t -0.59 median  -16.6 win 45% ex-top5%|x|   -9.4
+      IS                   n  35 mean  -14.2bp t -0.88 median  -20.0 win 43% ex-top5%|x|  -21.5
+      OOS                  n   5 mean  +29.4bp t +0.93 median  +43.3 win 60% ex-top5%|x|   +5.4
+    close->d+3             n  40 mean   -3.9bp t -0.14 median  +25.4 win 52% ex-top5%|x|   -4.6
+      IS                   n  35 mean   -9.2bp t -0.31 median   -3.0 win 49% ex-top5%|x|  -24.5
+      OOS                  n   5 mean  +33.1bp t +0.53 median  +33.6 win 80% ex-top5%|x|   -9.6
+  auction stat bid_to_cover_ratio_x (strong = +), top third |surprise|: does price follow?
+    13:00->13:30           n  40 mean  +30.6bp t +6.79 median  +26.1 win 88% ex-top5%|x|  +27.5
+    13:30->16:00           n  40 mean   +5.5bp t +1.24 median   +6.9 win 68% ex-top5%|x|   +5.5
+    close->d+1             n  40 mean   +1.7bp t +0.15 median   +6.0 win 52% ex-top5%|x|   +2.5
+    close->d+3             n  40 mean  +17.2bp t +0.89 median  +34.2 win 57% ex-top5%|x|  +18.6
+  auction stat dealer_x (strong = +), top third |surprise|: does price follow?
+    13:00->13:30           n  40 mean  +17.4bp t +2.22 median  +19.9 win 70% ex-top5%|x|  +21.3
+    13:30->16:00           n  40 mean  +11.3bp t +1.07 median   +3.9 win 55% ex-top5%|x|   -0.5
+    close->d+1             n  40 mean  +17.0bp t +1.32 median  +20.5 win 62% ex-top5%|x|  +16.7
+    close->d+3             n  40 mean   +2.6bp t +0.13 median  +10.6 win 52% ex-top5%|x|   +2.5
+
+== TLT placebo (400 random non-auction days): n 396
+  first move m5, all
+    13:30->16:00           n 396 mean   -2.6bp t -1.71 median   +0.0 win 45% ex-top5%|x|   -0.7
+    close->d+1             n 396 mean   +6.8bp t +1.34 median   +0.0 win 47% ex-top5%|x|   +0.0
+  first move m5, top third |move| (|move| cut 4.3bp)
+    13:30->16:00           n 132 mean   -6.5bp t -1.82 median   -2.1 win 45% ex-top5%|x|   -3.7
+      IS                   n  88 mean   -8.9bp t -1.74 median   -4.8 win 42% ex-top5%|x|   -1.6
+      OOS                  n  44 mean   -1.6bp t -0.54 median   +0.3 win 50% ex-top5%|x|   -1.9
+    close->d+1             n 132 mean  +19.2bp t +1.67 median  +14.5 win 55% ex-top5%|x|   -0.4
+      IS                   n  88 mean  +18.6bp t +1.19 median   +5.9 win 52% ex-top5%|x|   -5.1
+      OOS                  n  44 mean  +20.4bp t +1.39 median  +31.3 win 61% ex-top5%|x|  +10.8
+  first move m30, all
+    13:30->16:00           n 396 mean   +0.6bp t +0.36 median   +0.0 win 47% ex-top5%|x|   -0.5
+    close->d+1             n 396 mean   -6.3bp t -1.23 median   +0.0 win 48% ex-top5%|x|   -2.8
+    close->d+3             n 396 mean   -0.9bp t -0.12 median   +0.0 win 48% ex-top5%|x|   -3.7
+  first move m30, top third |move| (|move| cut 10.0bp)
+    13:30->16:00           n 132 mean   +0.4bp t +0.12 median   -0.3 win 49% ex-top5%|x|   -0.9
+      IS                   n  85 mean   +2.6bp t +0.53 median   -1.6 win 47% ex-top5%|x|   +3.4
+      OOS                  n  47 mean   -3.6bp t -0.96 median   +2.1 win 53% ex-top5%|x|   -0.5
+    close->d+1             n 132 mean  -23.1bp t -1.97 median  -30.1 win 41% ex-top5%|x|  -14.3
+      IS                   n  85 mean  -29.7bp t -1.77 median  -32.2 win 41% ex-top5%|x|  -15.8
+      OOS                  n  47 mean  -11.1bp t -0.87 median  -25.8 win 40% ex-top5%|x|  -11.5
+    close->d+3             n 132 mean  -12.7bp t -0.79 median  -11.0 win 45% ex-top5%|x|   -8.4
+      IS                   n  85 mean  -16.7bp t -0.80 median  -18.5 win 42% ex-top5%|x|  -11.1
+      OOS                  n  47 mean   -5.4bp t -0.22 median  +11.7 win 51% ex-top5%|x|  +12.3
+
+== all->IEF auctions: n 761
+  first move m5, all
+    13:30->16:00           n 761 mean   -0.2bp t -0.37 median   +0.0 win 47% ex-top5%|x|   -0.1
+    close->d+1             n 761 mean   -0.5bp t -0.34 median   +0.0 win 48% ex-top5%|x|   -1.0
+  first move m5, top third |move| (|move| cut 5.2bp)
+    13:30->16:00           n 254 mean   +0.2bp t +0.13 median   +0.8 win 52% ex-top5%|x|   -0.6
+      IS                   n 188 mean   -0.9bp t -0.64 median   +0.0 win 49% ex-top5%|x|   -0.8
+      OOS                  n  66 mean   +3.1bp t +1.69 median   +1.6 win 58% ex-top5%|x|   +0.9
+    close->d+1             n 254 mean   -0.0bp t -0.00 median   -0.4 win 50% ex-top5%|x|   -0.7
+      IS                   n 188 mean   +0.6bp t +0.14 median   +0.4 win 50% ex-top5%|x|   -0.7
+      OOS                  n  66 mean   -1.6bp t -0.30 median   -4.2 win 48% ex-top5%|x|   -3.4
+  first move m30, all
+    13:30->16:00           n 761 mean   +0.1bp t +0.17 median   +0.0 win 48% ex-top5%|x|   -0.1
+    close->d+1             n 761 mean   -3.7bp t -2.53 median   -1.7 win 46% ex-top5%|x|   -2.4
+    close->d+3             n 761 mean   -5.0bp t -1.95 median   -2.1 win 47% ex-top5%|x|   -3.6
+  first move m30, top third |move| (|move| cut 7.4bp)
+    13:30->16:00           n 254 mean   -0.5bp t -0.45 median   +0.2 win 50% ex-top5%|x|   -0.8
+      IS                   n 190 mean   -1.2bp t -0.98 median   +0.0 win 49% ex-top5%|x|   -0.9
+      OOS                  n  64 mean   +1.8bp t +0.92 median   +1.0 win 52% ex-top5%|x|   -0.5
+    close->d+1             n 254 mean   -3.7bp t -1.30 median   -4.3 win 46% ex-top5%|x|   -3.9
+      IS                   n 190 mean   -3.4bp t -0.99 median   -2.2 win 47% ex-top5%|x|   -4.1
+      OOS                  n  64 mean   -4.6bp t -0.93 median   -8.0 win 42% ex-top5%|x|   -5.8
+    close->d+3             n 254 mean   -1.2bp t -0.22 median   +4.2 win 55% ex-top5%|x|   -0.1
+      IS                   n 190 mean   -0.6bp t -0.09 median   +4.9 win 56% ex-top5%|x|   -0.0
+      OOS                  n  64 mean   -3.0bp t -0.36 median   -0.5 win 50% ex-top5%|x|  -10.1
+  auction stat bid_to_cover_ratio_x (strong = +), top third |surprise|: does price follow?
+    13:00->13:30           n 254 mean   +4.6bp t +7.76 median   +3.7 win 70% ex-top5%|x|   +4.0
+    13:30->16:00           n 254 mean   +0.1bp t +0.09 median   +0.5 win 51% ex-top5%|x|   -0.2
+    close->d+1             n 254 mean   +2.7bp t +1.02 median   +3.5 win 52% ex-top5%|x|   +1.5
+    close->d+3             n 254 mean   -8.4bp t -1.91 median  -10.3 win 45% ex-top5%|x|   -7.3
+  auction stat dealer_x (strong = +), top third |surprise|: does price follow?
+    13:00->13:30           n 253 mean   +3.5bp t +6.07 median   +2.6 win 66% ex-top5%|x|   +2.8
+    13:30->16:00           n 253 mean   +0.0bp t +0.02 median   -0.1 win 49% ex-top5%|x|   -0.5
+    close->d+1             n 253 mean   -0.1bp t -0.02 median   +5.2 win 53% ex-top5%|x|   -0.6
+    close->d+3             n 253 mean   -2.4bp t -0.54 median   +1.8 win 51% ex-top5%|x|   -1.4

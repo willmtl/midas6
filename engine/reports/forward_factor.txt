@@ -1,0 +1,65 @@
+Forward factor calendar (video 6ao3uXE5KhU: 30/60 ATM call calendar when FF = (IV_front - IV_fwd) / IV_fwd is high,
+
+== no earnings to back expiry
+ 2020-22
+  FF q1 (-0.30..-0.10)   n    72 mean  -16.3% median  -18.2% win  40% mean w/o top1%  -18.2%
+  FF q2 (-0.10..-0.05)   n    46 mean   -6.0% median   -3.4% win  48% mean w/o top1%   -9.3%
+  FF q3 (-0.04..-0.01)   n    48 mean  -27.4% median  -41.4% win  23% mean w/o top1%  -31.1%
+  FF q4 (-0.00..+0.06)   n    54 mean  -22.0% median  -28.8% win  33% mean w/o top1%  -25.3%
+  FF q5 (+0.06..+0.56)   n    61 mean  -15.3% median  -27.1% win  34% mean w/o top1%  -19.8%
+  FF > 0.2               n    19 mean  -26.8% median  -74.6% win  21% mean w/o top1%  -42.5%
+  every entry            n   281 mean  -17.4% median  -26.1% win  36% mean w/o top1%  -19.3%
+ 2023+
+  FF q1 (-0.34..-0.10)   n    64 mean   -1.0% median   +2.1% win  52% mean w/o top1%   -2.8%
+  FF q2 (-0.10..-0.04)   n    89 mean  -13.9% median  -13.8% win  36% mean w/o top1%  -15.6%
+  FF q3 (-0.04..-0.00)   n    87 mean   +1.3% median   +6.0% win  52% mean w/o top1%   -0.1%
+  FF q4 (-0.00..+0.06)   n    81 mean  -11.9% median  -21.9% win  37% mean w/o top1%  -14.3%
+  FF q5 (+0.06..+0.52)   n    75 mean  -10.8% median  -21.1% win  39% mean w/o top1%  -13.1%
+  FF > 0.2               n    17 mean  -21.0% median  -56.8% win  29% mean w/o top1%  -32.5%
+  every entry            n   396 mean   -7.5% median  -12.0% win  43% mean w/o top1%   -8.8%
+ all years
+  FF q1 (-0.34..-0.10)   n   136 mean   -9.1% median   -7.0% win  46% mean w/o top1%  -10.0%
+  FF q2 (-0.10..-0.04)   n   135 mean  -11.2% median  -13.7% win  40% mean w/o top1%  -12.3%
+  FF q3 (-0.04..-0.00)   n   135 mean   -8.9% median  -19.8% win  41% mean w/o top1%  -10.1%
+  FF q4 (-0.00..+0.06)   n   135 mean  -16.0% median  -22.2% win  36% mean w/o top1%  -17.4%
+  FF q5 (+0.06..+0.56)   n   136 mean  -12.8% median  -25.2% win  37% mean w/o top1%  -14.8%
+  FF > 0.2               n    36 mean  -24.1% median  -58.7% win  25% mean w/o top1%  -32.1%
+  every entry            n   677 mean  -11.6% median  -17.7% win  40% mean w/o top1%  -13.4%
+== all
+ 2020-22
+  FF q1 (-0.46..-0.14)   n   103 mean  -23.0% median  -23.6% win  33% mean w/o top1%  -24.5%
+  FF q2 (-0.14..-0.05)   n   101 mean   -4.1% median   -2.7% win  47% mean w/o top1%   -5.5%
+  FF q3 (-0.05..+0.03)   n   100 mean  -31.0% median  -45.3% win  27% mean w/o top1%  -32.8%
+  FF q4 (+0.03..+0.16)   n   114 mean  -23.8% median  -32.8% win  35% mean w/o top1%  -25.3%
+  FF q5 (+0.17..+1.73)   n   100 mean  -32.6% median  -59.1% win  32% mean w/o top1%  -35.5%
+  FF > 0.2               n    81 mean  -30.0% median  -57.0% win  31% mean w/o top1%  -33.6%
+  every entry            n   518 mean  -22.9% median  -31.4% win  35% mean w/o top1%  -25.1%
+ 2023+
+  FF q1 (-0.46..-0.14)   n   136 mean   +1.4% median   +4.2% win  52% mean w/o top1%   +0.6%
+  FF q2 (-0.14..-0.05)   n   138 mean   -8.4% median   -8.1% win  44% mean w/o top1%   -9.4%
+  FF q3 (-0.05..+0.03)   n   138 mean   -3.1% median   -5.8% win  47% mean w/o top1%   -4.4%
+  FF q4 (+0.03..+0.16)   n   125 mean  -13.4% median  -21.9% win  38% mean w/o top1%  -14.9%
+  FF q5 (+0.17..+0.63)   n   139 mean  -13.3% median  -38.3% win  32% mean w/o top1%  -15.3%
+  FF > 0.2               n   120 mean  -13.4% median  -39.3% win  31% mean w/o top1%  -15.8%
+  every entry            n   676 mean   -7.3% median  -13.6% win  43% mean w/o top1%   -9.0%
+ all years
+  FF q1 (-0.46..-0.14)   n   239 mean   -9.1% median   -9.5% win  44% mean w/o top1%  -10.2%
+  FF q2 (-0.14..-0.05)   n   239 mean   -6.5% median   -7.1% win  45% mean w/o top1%   -7.8%
+  FF q3 (-0.05..+0.03)   n   238 mean  -14.9% median  -25.9% win  39% mean w/o top1%  -16.3%
+  FF q4 (+0.03..+0.16)   n   239 mean  -18.3% median  -23.8% win  36% mean w/o top1%  -19.9%
+  FF q5 (+0.17..+1.73)   n   239 mean  -21.4% median  -46.7% win  32% mean w/o top1%  -23.7%
+  FF > 0.2               n   201 mean  -20.1% median  -46.7% win  31% mean w/o top1%  -22.9%
+  every entry            n  1194 mean  -14.0% median  -20.4% win  39% mean w/o top1%  -16.0%
+== FF > 0.2, no earnings, per ticker
+  AAPL                   n 1
+  AMZN                   n 2
+  AVGO                   n 1
+  COST                   n 1
+  GOOGL                  n     6 mean  -48.1% median  -74.7% win  17% mean w/o top1%  -78.1%
+  IWM                    n     5 mean  -24.3% median  -46.7% win  20% mean w/o top1%  -55.7%
+  META                   n 2
+  MSFT                   n 2
+  NVDA                   n 3
+  QQQ                    n     7 mean  -10.0% median  -60.5% win  43% mean w/o top1%  -38.8%
+  SPY                    n 4
+  TSLA                   n 2

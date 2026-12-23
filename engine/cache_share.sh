@@ -18,7 +18,7 @@ case "$1" in
   seed) link "$STORE" "$CACHE" ;;
   publish) link "$CACHE" "$STORE" ;;
   dedupe)
-    for w in "$STORE"/../rotation-*/engine/.cache; do link "$w" "$STORE" 2>/dev/null; done   # root-owned files: no link allowed, skipped
+    for w in "$STORE"/../rotation-*/engine/.cache; do link "$w" "$STORE" 2>/dev/null; done   # read-only dirs (chmod a-w job stops): skipped
     # -t: mtimes differ between copies; hardlink still requires equal content, owner and mode
     for d in $DIRS; do ls -d "$STORE/$d" "$STORE"/../rotation-*/engine/.cache/"$d" 2>/dev/null; done | xargs -d '\n' hardlink -t -q ;;
   *) echo "usage: $0 seed|publish|dedupe" >&2; exit 2 ;;

@@ -1,0 +1,9 @@
+months with both funds quoted: 46 (GLD rows 46, IAU rows 81)
+cost = round-trip half-spreads + $0.65/contract/leg, % of net-delta gold notional; ATM / +5% call spread ~30d at 15:50
+always GLD          median 0.216% mean 0.240% p90 0.345% | IS median 0.213 OOS median 0.218
+always IAU          median 2.568% mean 4.347% p90 7.615% | IS median 2.569 OOS median 1.479
+cheaper each month  median 0.216% mean 0.240% p90 0.345% | IS median 0.213 OOS median 0.218
+IAU cheaper in 0% of months; saving of cheaper vs always GLD: median 0.0 bp, mean 0.0 bp, p90 0.0 bp per round trip
+short strike achieved (target +5%): GLD median +5.04%, IAU median +4.45%; debit % of spot GLD 1.44% IAU 1.83%
+whole-contract rounding error at $10k delta notional: GLD median 15.3% p90 31.6% | IAU median 2.1% p90 4.6%
+whole-contract rounding error at $50k delta notional: GLD median 3.1% p90 5.2% | IAU median 0.3% p90 0.9%

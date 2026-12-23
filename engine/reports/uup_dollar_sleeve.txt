@@ -1,0 +1,17 @@
+2020-03-03..2026-12-22  corr daily UUP~stack -0.10, UUP~SPY -0.15
+week  IS  worst 10% of st  (n20, mean -2.33%): UUP median +0.39% mean +0.58% up 70% | all weeks UUP median +0.11%
+week  IS  worst 10% of spy (n20, mean -4.95%): UUP median +0.45% mean +0.86% up 85% | all weeks UUP median +0.11%
+week  OOS worst 10% of st  (n16, mean -3.20%): UUP median +0.33% mean +0.23% up 56% | all weeks UUP median +0.14%
+week  OOS worst 10% of spy (n16, mean -3.42%): UUP median +0.43% mean +0.02% up 62% | all weeks UUP median +0.14%
+month IS  worst 10% of st  (n5, mean -3.40%): UUP median +1.69% mean +1.64% up 100% | all months UUP median -0.06%
+month IS  worst 10% of spy (n5, mean -9.97%): UUP median +2.76% mean +2.01% up 80% | all months UUP median -0.06%
+month OOS worst 10% of st  (n4, mean -3.57%): UUP median -0.42% mean +0.01% up 50% | all months UUP median +0.23%
+month OOS worst 10% of spy (n4, mean -4.53%): UUP median +2.37% mean +1.18% up 75% | all months UUP median +0.23%
+w 0.00 uup: all  31.5% Sh 1.77 xsSh 1.59 DD -10.5 | IS  33.5% Sh 1.83 xsSh 1.72 DD -10.5 | OOS  28.9% Sh 1.68 xsSh 1.41 DD -9.5
+w 0.00 tb : all  31.5% Sh 1.77 xsSh 1.59 DD -10.5 | IS  33.5% Sh 1.83 xsSh 1.72 DD -10.5 | OOS  28.9% Sh 1.68 xsSh 1.41 DD -9.5
+w 0.05 uup: all  29.9% Sh 1.78 xsSh 1.59 DD -9.9 | IS  31.8% Sh 1.84 xsSh 1.72 DD -9.9 | OOS  27.5% Sh 1.69 xsSh 1.41 DD -9.1
+w 0.05 tb : all  30.0% Sh 1.78 xsSh 1.59 DD -10.0 | IS  31.8% Sh 1.84 xsSh 1.72 DD -10.0 | OOS  27.6% Sh 1.70 xsSh 1.41 DD -8.8
+w 0.10 uup: all  28.4% Sh 1.79 xsSh 1.59 DD -9.4 | IS  30.1% Sh 1.85 xsSh 1.73 DD -9.4 | OOS  26.2% Sh 1.71 xsSh 1.41 DD -8.7
+w 0.10 tb : all  28.5% Sh 1.79 xsSh 1.59 DD -9.5 | IS  30.1% Sh 1.84 xsSh 1.72 DD -9.5 | OOS  26.3% Sh 1.71 xsSh 1.41 DD -8.2
+w 0.20 uup: all  25.3% Sh 1.81 xsSh 1.58 DD -8.3 | IS  26.6% Sh 1.87 xsSh 1.73 DD -8.3 | OOS  23.6% Sh 1.73 xsSh 1.39 DD -8.1
+w 0.20 tb : all  25.5% Sh 1.81 xsSh 1.59 DD -8.4 | IS  26.8% Sh 1.86 xsSh 1.72 DD -8.4 | OOS  23.8% Sh 1.75 xsSh 1.41 DD -7.2

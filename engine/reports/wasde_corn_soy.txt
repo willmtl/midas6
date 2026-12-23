@@ -1,0 +1,9 @@
+reports parsed 125 (2010-01-12..2026-06-11), with both revisions 104, in CORN/SOYB era 104
+opposite-sign revisions: 34; median |corn rev| 3.6% |soy rev| 6.9%
+opposite, signed reaction (prior close  n   34 mean  +64.9 med  +56.6 t +2.52 win  65% ex-top5%|abs|  +53.6 | pre20  +80.1/ +53.6 n18 IS   +4.1/ +28.8 n10 OOS +120.6/ +65.2 n6
+  same-sign/other, (dc-ds) sign r0 n   61 mean   -0.3 med  +28.2 t -0.02 win  57% ex-top5%|abs|   +7.4 | pre20   -3.7/ +38.4 n16 IS  +10.2/ +26.0 n30 OOS  -17.6/ -12.8 n15
+opposite, signed drift report close ->  n   34 mean  -49.6 med   +1.5 t -1.66 win  50% ex-top5%|abs|  -30.5 | pre20  -30.4/ -21.2 n18 IS -144.2/-147.2 n10 OOS  +50.7/ +72.0 n6
+  same-sign/other, (dc-ds) sign r5 n   61 mean  -27.8 med  -50.5 t -1.53 win  41% ex-top5%|abs|  -22.0 | pre20  -64.7/ -85.9 n16 IS   +0.2/ +12.7 n30 OOS  -44.6/ -38.0 n15
+opposite, signed drift report close ->  n   34 mean  -95.0 med  +10.3 t -1.71 win  53% ex-top5%|abs|  -77.2 | pre20  -83.0/ +35.1 n18 IS -108.8/-149.9 n10 OOS -107.7/  -8.9 n6
+  same-sign/other, (dc-ds) sign r20 n   61 mean  -93.2 med  -14.6 t -1.60 win  49% ex-top5%|abs|  -84.5 | pre20  -16.2/ +31.3 n16 IS -113.2/ -19.0 n30 OOS -135.3/ -86.1 n15
+corr(dc - ds, reaction) all reports +0.276; with drift r5 -0.235 r20 -0.075

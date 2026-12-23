@@ -1,0 +1,29 @@
+release months 95 (approximate dates: last Taiwan session on/before the 10th); control US sessions 1774
+
+IS 2016-23
+release: SMH-QQQ open->close x sign(TSMC xs) n   59 median   +0.6bp hit 51% p10   -90 p90  +113 t +0.62 | trimmed 10/90 mean  +5.0bp
+release: SMH-QQQ open->+5 close x sign       n   59 median  +30.6bp hit 61% p10  -201 p90  +380 t +1.82 | trimmed 10/90 mean +44.8bp
+  big half |TSMC xs|: open->close            n   30 median  +13.3bp hit 57% p10   -95 p90  +112 t +0.75 | trimmed 10/90 mean +11.7bp
+  big half |TSMC xs|: open->+5               n   30 median  +28.0bp hit 63% p10  -164 p90  +377 t +2.02 | trimmed 10/90 mean +62.1bp
+control days: open->close x sign             n 1118 median   +3.6bp hit 52% p10   -99 p90   +99 t +1.00 | trimmed 10/90 mean  +1.4bp
+control days: open->+5 x sign                n 1118 median   -5.5bp hit 49% p10  -300 p90  +291 t -0.62 | trimmed 10/90 mean  -5.4bp
+
+OOS 2024+
+release: SMH-QQQ open->close x sign(TSMC xs) n   36 median   -5.6bp hit 42% p10   -95 p90  +104 t -0.11 | trimmed 10/90 mean  +0.1bp
+release: SMH-QQQ open->+5 close x sign       n   36 median  -15.2bp hit 50% p10  -462 p90  +400 t +0.27 | trimmed 10/90 mean +14.0bp
+  big half |TSMC xs|: open->close            n   18 median   -5.7bp hit 33% p10  -114 p90   +51 t -1.62 | trimmed 10/90 mean -21.0bp
+  big half |TSMC xs|: open->+5               n   18 median   +6.2bp hit 50% p10  -497 p90  +364 t -0.60 | trimmed 10/90 mean -40.8bp
+control days: open->close x sign             n  656 median   -2.7bp hit 49% p10  -113 p90  +114 t -0.52 | trimmed 10/90 mean  -3.4bp
+control days: open->+5 x sign                n  656 median   +9.5bp hit 51% p10  -405 p90  +379 t -0.11 | trimmed 10/90 mean  -1.2bp
+
+largest |TSMC xs| release months: US date, TSMC xs, SMH-QQQ oc, o5
+  2024-02-15 +4.9% -1.10% +1.31%
+  2022-11-11 +4.6% +1.02% +1.54%
+  2022-10-11 -4.0% -0.57% -3.46%
+  2026-05-11 -2.8% +0.65% -3.60%
+  2024-03-11 -2.0% -0.49% -1.73%
+  2024-07-11 +1.8% -2.02% -5.02%
+  2019-01-11 +1.7% +1.23% -0.16%
+  2023-11-13 +1.6% -0.10% +1.80%
+  2019-06-11 +1.5% -0.28% -2.74%
+  2024-05-13 +1.4% -0.13% +2.45%

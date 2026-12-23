@@ -1,0 +1,40 @@
+target trades 71, missing quote legs 58, f = 10% of the realized gain (avg budget 2.04 pt)
+P&L in pt of position (sum over trades). opt = call spread; stk_b = same dollars in stock; stk_d = entry net delta in shares; current exit = 0
+
+== dte 30 long call  n 67, debit avg 6.9% of spot, net delta 0.53
+  opt    sum -53.42 | IS -44.86 (n49) OOS  -8.56 (n18) | median -1.403 win 25% | top5% +10.12 sum ex-top5% -63.54 | worst -2.18 best +3.68
+  stk_b  sum  -1.17 | IS  -1.58 (n49) OOS  +0.41 (n18) | median +0.047 win 66% | top5% +1.06 sum ex-top5% -2.23 | worst -0.69 best +0.39
+  stk_d  sum  +2.74 | IS  -5.38 (n49) OOS  +8.12 (n18) | median +0.444 win 66% | top5% +8.72 sum ex-top5% -5.97 | worst -6.33 best +3.11
+  opt - stk_d (excess over delta shares) sum -56.16 IS -39.48 OOS -16.68 median -1.169
+
+== dte 30 spread ATM/+10%  n 66, debit avg 4.9% of spot, net delta 0.29
+  opt    sum -46.81 | IS -37.59 (n48) OOS  -9.22 (n18) | median -1.224 win 30% | top5% +9.50 sum ex-top5% -56.31 | worst -3.29 best +3.49
+  stk_b  sum  -0.76 | IS  -1.17 (n48) OOS  +0.41 (n18) | median +0.047 win 67% | top5% +1.06 sum ex-top5% -1.82 | worst -0.69 best +0.39
+  stk_d  sum  +4.03 | IS  -3.59 (n48) OOS  +7.61 (n18) | median +0.288 win 67% | top5% +6.81 sum ex-top5% -2.79 | worst -4.70 best +2.52
+  opt - stk_d (excess over delta shares) sum -50.84 IS -34.00 OOS -16.84 median -0.753
+
+== dte 30 spread ATM/+20%  n 66, debit avg 6.2% of spot, net delta 0.41
+  opt    sum -52.52 | IS -44.06 (n48) OOS  -8.45 (n18) | median -1.231 win 26% | top5% +11.38 sum ex-top5% -63.90 | worst -2.88 best +4.57
+  stk_b  sum  -0.76 | IS  -1.17 (n48) OOS  +0.41 (n18) | median +0.047 win 67% | top5% +1.06 sum ex-top5% -1.82 | worst -0.69 best +0.39
+  stk_d  sum  +4.27 | IS  -4.13 (n48) OOS  +8.40 (n18) | median +0.348 win 67% | top5% +7.87 sum ex-top5% -3.61 | worst -5.42 best +2.88
+  opt - stk_d (excess over delta shares) sum -56.78 IS -39.93 OOS -16.85 median -0.976
+
+== dte 60 long call  n 7, debit avg 8.2% of spot, net delta 0.53
+  opt    sum  -4.13 | IS  -4.13 (n7) OOS  +0.00 (n0) | median -0.836 win 29% | top5% +1.89 sum ex-top5% -6.01 | worst -2.00 best +1.89
+  stk_b  sum  +0.11 | IS  +0.11 (n7) OOS  +0.00 (n0) | median +0.076 win 71% | top5% +0.30 sum ex-top5% -0.19 | worst -0.30 best +0.30
+  stk_d  sum  +1.84 | IS  +1.84 (n7) OOS  +0.00 (n0) | median +0.781 win 71% | top5% +1.98 sum ex-top5% -0.13 | worst -1.92 best +1.98
+  opt - stk_d (excess over delta shares) sum -5.97 IS -5.97 OOS +0.00 median -0.776
+
+== dte 60 spread ATM/+10%  n 7, debit avg 5.4% of spot, net delta 0.24
+  opt    sum  -2.34 | IS  -2.34 (n7) OOS  +0.00 (n0) | median -0.622 win 29% | top5% +1.90 sum ex-top5% -4.24 | worst -2.01 best +1.90
+  stk_b  sum  +0.11 | IS  +0.11 (n7) OOS  +0.00 (n0) | median +0.076 win 71% | top5% +0.30 sum ex-top5% -0.19 | worst -0.30 best +0.30
+  stk_d  sum  +1.37 | IS  +1.37 (n7) OOS  +0.00 (n0) | median +0.526 win 71% | top5% +1.40 sum ex-top5% -0.03 | worst -1.34 best +1.40
+  opt - stk_d (excess over delta shares) sum -3.71 IS -3.71 OOS +0.00 median -0.728
+
+== dte 60 spread ATM/+20%  n 7, debit avg 6.8% of spot, net delta 0.36
+  opt    sum  -5.58 | IS  -5.58 (n7) OOS  +0.00 (n0) | median -1.000 win 29% | top5% +2.19 sum ex-top5% -7.77 | worst -2.77 best +2.19
+  stk_b  sum  +0.11 | IS  +0.11 (n7) OOS  +0.00 (n0) | median +0.076 win 71% | top5% +0.30 sum ex-top5% -0.19 | worst -0.30 best +0.30
+  stk_d  sum  +1.51 | IS  +1.51 (n7) OOS  +0.00 (n0) | median +0.587 win 71% | top5% +1.50 sum ex-top5% +0.02 | worst -1.56 best +1.50
+  opt - stk_d (excess over delta shares) sum -7.09 IS -7.09 OOS +0.00 median -0.862
+
+stock after target exit, held to the 30d leg: median +2.36%, mean -0.96%
