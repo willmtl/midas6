@@ -15671,3 +15671,7 @@ Refuted: the holiday effect is noise; weekday-only is a 2020-23 fit. Report `eng
 Skipped (already covered): s4xx_9L_uEY (Quantified Strategies RSI2 <10 / >80, QS exit, RSI14 momentum: RSI2 and QS exit entries above),
 kcvjb7C-emg (in-sample grid of SPY put spreads, best 35 delta / 40 DTE / TP 50% = a short put; wheel and pcs7 cover it),
 MCOiVEBjFnA (Masonson QQQ book: SMA225 = SMA200 family, Nov-June + MACD = Halloween entry, QQQ/TLT 3-month RS = rot4 / QQQ-IEF rotation).
+
+## ovn_oversold: buy the close after 3 down closes / RSI2<10, sell next open or close (video _XVib3RF9sU) (2026-12-23)
+Replicates: SPY/QQQ to-open 12-15 bp (t 2.2-3.7) in 93-13, 35-49 bp (t 3.1-3.4) in 24+ vs 3.5-7.8 bp unconditional; to-close about 2x; 2014-19 weak (t <= 1.5); IWM weaker.
+Already owned: the QQQ wheel's down+intra entry holds these nights (wheel_overnight: +13.1 bp held vs -2.3 bp idle). No new leg. Report `engine/reports/ovn_oversold.md`.
