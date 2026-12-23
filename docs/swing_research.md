@@ -3754,3 +3754,11 @@ Verdict: refuted. Best result unchanged: p4 + .5 EY, OOS 2.62.
   - futures term-structure / carry data (roll yields across commodities and rates);
   - short-interest / borrow data (EODHD has none).
 - **Conclusion.** This is not a proof that Sharpe 3 is impossible. With the data now available, no stream close to the needed Sharpe 1.6 at low correlation has been found. The next step needs one of the data sources above.
+
+## 2026-12-23 — New target: max return with worst drop under -10% (real QQQ chains, engine/.cache/qqq_dte12; swing_cluster/dd1-4.py)
+User changed the goal from Sharpe 2 (not reached honestly; best measured 1.57-1.59) to: most return with max drawdown > -10% on every one of 5 start offsets.
+- Final QQQ wheel, puts sized on lev x cash (rest in T-bills), cagr / Sharpe / avg dd / worst-offset dd: 0.5 15.1 / 1.61 / -7.8 / -8.8; 0.6 17.5 / 1.56 / -9.6 / -10.6; 0.7 20.0 / 1.53 / -12.4; 0.8 22.4 / 1.51 / -14.1; 1.0 27.3 / 1.47 / -16.3 / -17.6. Worst drops: 2024-12-24 -> 2025-04-08 (tariffs) and 2020-03-06 -> 03-16 (one offset).
+- Dynamic put sizing (lagged): min(1, 18/VIX) 20.5 / 1.47 / -15.9; min(0.8, 15/VIX) 17.3 / 1.52 / -12.6; VIX < 20 0.8 else 0.4 16.0 / 1.51 / -12.6; QQQ dd > -5% 1.0 else 0.5 20.7 / 1.40 / worst -17.6. Refuted: the drop comes from shares already assigned, so cutting new puts is too late; flat sizing dominates.
+- Assigned-share stop (stop=(frac, wait)): worst drawdown unchanged at every size (gap days), CAGR -2..-10 pts, Sharpe lower. Refuted.
+- Mixes (wheel lev + k x hedged K20 cluster book + slice of the 70 real wheels, equal weight), worst offset dd > -10%: lev 0.55 + book 0.5 + 20% wheels 17.2 / 1.68 / -9.8 (OOS 16.8 / -8.7); lev 0.5 + book 0.5 16.95 / 1.70 / -9.7 (OOS 16.8 / -7.3); lev 0.6 + book 0.5 + 40% wheels 17.0 / 1.63 / -9.8. Without the book the best is lev 0.6 + 20% wheels 16.3 / 1.58 / -9.6 or lev 0.5 alone 15.1 / 1.61 / -8.8. A full-size book (k >= 1) breaks the cap. Same top picks when chosen on 2020-23 only.
+- RESULT: under a -10% cap the ceiling is ~17% a year. Simplest: puts on half the cash (lev 0.5, rest T-bills) + half-size hedged cluster book: 16.95% / Sharpe 1.70 / worst -9.7% (2024+: 16.8% / -7.3%). Floor+1 (more puts) goes the other way: about -17% worst.
