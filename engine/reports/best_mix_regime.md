@@ -42,3 +42,34 @@ Overlay Sharpe by regime (IS / OOS) shows why it fails:
 - The only market-condition rule with support is the existing sleeve rule: 12% slots when calm, 3% when QQQ < 200d or VIX >= 20 (stack_mix_mr_btc.md).
 - Lead, not tested out of sample: in calm only, shells .2 + BTC .1. It was read off the OOS table, so it is snooped and needs fresh data (2027) before use.
 - Not checked: hysteresis on regime switches, monthly rather than daily regime labels, and transaction costs of switching overlay weights.
+
+## Margin usage and liquidation risk (added 2026-12-23)
+Shortcut model (in the script):
+- Requirement = maintenance rate x notional. Rates: shorts (shells, ATM, VIX short) 100%, BTC 50%, other overlays 30%.
+- The base is sized at its peak cash need of 1.20x NAV (stack_strategy.html sec 2), with a 25% requirement.
+- Notionals stay fixed through the shock. Each overlay unit counts as 1x notional, so the L/S books are under-counted.
+- IBKR house-margin increases are not modelled.
+
+Columns:
+- gross: exposure / NAV.
+- req: maintenance requirement as % of NAV.
+- liq loss: the NAV loss that triggers liquidation.
+- cover: equity / requirement after a -20% overnight QQQ gap.
+
+| mix | max gross | req % NAV | liq loss | worst 1d / 5d / 21d (%) | cover after gap |
+|---|---|---|---|---|---|
+| **base (no margin)** | 1.20x | 30% | **70%** | -6.5 / -9.7 / -6.3 | **2.50x** |
+| base + inv-vol overlays | 1.70x | 49% | 51% | -6.1 / -10.2 / -6.6 | 1.52x |
+| IS-fit no shells cap .25 | 2.20x | 76% | 24% | -5.2 / -10.5 / -8.8 | 1.02x |
+| IS-fit all cap .25 | 2.20x | 86% | 14% | -5.4 / -10.6 / -7.6 | 0.88x (liquidated) |
+| IS-fit no shells cap .5 | 2.70x | 92% | 8% | -5.2 / -10.9 / -9.6 | 0.84x (liquidated) |
+| IS-fit all cap .5 | 2.70x | 106% | none: already under | -5.9 / -11.1 / -9.1 | 0.72x |
+| IS-fit no shells cap 1 | 2.75x | 94% | 6% | -5.2 / -10.9 / -9.8 | 0.83x |
+| IS-fit all cap 1 | 3.15x | 123% | none: already under | -6.3 / -11.4 / -9.8 | 0.62x |
+| regime calm/stress | 2.70x (stress) | 101% | none: already under | -5.5 / -10.0 / -10.1 | 0.76x |
+| regime VIX 3 bands | 2.70x | 160% | none: already under | -10.0 / -11.2 / -13.2 | 0.47x |
+
+- Every mix with overlay gross >= 1.0 either cannot open under Reg-T, or is liquidated by one -20% QQQ gap.
+- The overlays barely hedge that gap. Their QQQ betas are near 0 (CEF L/S -0.01, ETF trend 126 -0.04, shells 0.04), BTC is 0.29 and VIX short 0.59.
+- The base survives a -20% QQQ gap with 2.5x cover. It loses about 25%, and the liquidation point is a 70% NAV loss.
+- The backtest's worst 5 days (-10 to -11%) hide this risk.

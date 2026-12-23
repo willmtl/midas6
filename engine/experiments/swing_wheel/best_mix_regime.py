@@ -38,7 +38,9 @@ def stats(ex):
     cg = e.iloc[-1] ** (252 / len(e)) - 1; dd = (e / e.cummax() - 1).min()
     yr = (1 + t).groupby(t.index.year).prod() - 1; mo = (1 + t).groupby(t.index.to_period('M')).prod() - 1
     return f"{cg*100:5.1f}/{sh(ex):4.2f}/{dd*100:5.1f} wy {yr.min()*100:5.1f} wm {mo.min()*100:5.1f}"
+RES = {}
 def show(name, ex, w=None):
+    RES[name] = (ex, w)
     print(f"{name:34s} all {stats(ex)} | IS {stats(ex[IS])} | OOS {stats(ex[OOS])}"
           + ('' if w is None else f" | gross {w.sum():.2f}: " + ', '.join(f"{k} {v:.2f}" for k, v in w[w > .01].items())))
 print("CAGR/Sharpe(excess)/maxDD, worst year, worst month")
@@ -58,7 +60,7 @@ for rn, lab in REG.items():
     for g_ in np.unique(lab):
         m = lab == g_; w = fit(Z.loc[IS & m, ['base'] + pos]); Ws[g_] = w
         out[m] = port(w, Z.loc[m, ['base'] + pos])
-    show(f"regime {rn}", out)
+    show(f"regime {rn}", out); RES[f"regime {rn}"] = (out, (lab, Ws))
     for g_, w in Ws.items():
         print(f"   {g_:7s} days IS {(IS & (lab == g_)).sum():4d} OOS {(OOS & (lab == g_)).sum():3d} gross {w.sum():.2f}: "
               + ', '.join(f"{k} {v:.2f}" for k, v in w[w > .01].items()))
@@ -67,3 +69,23 @@ for rn, lab in REG.items():
     for g_ in np.unique(lab):
         m = lab == g_
         print(f"  {g_:7s} " + ' '.join(f"{c[:12]} {sh(Z.loc[IS & m, c]):.1f}/{sh(Z.loc[OOS & m, c]):.1f}" for c in ['base'] + pos))
+
+# Margin usage and liquidation risk. shortcut: requirement = fixed maintenance rate x notional, notionals fixed through
+# the shock, base sized at its peak cash need 1.20x (stack_strategy.html sec 2); house margin increases not modelled.
+MR = {'shells 20%': 1.0, "atm short ('small', 21)": 1.0, 'vix short filt': 1.0, 'btc 20d trend': 0.5}  # rest 0.30
+BASE_NEED, BASE_RATE, BASE_GAP = 1.20, 0.25, 0.25   # base loss in a -20% QQQ gap: 23.3% stack (sec 4), rounded up
+beta = {c: Z[c].cov(qc.pct_change().reindex(Z.index)) / qc.pct_change().reindex(Z.index).var() for c in Z.columns[1:]}
+print("\nMargin / liquidation (gross = exposure / NAV, req = maintenance % NAV, liq loss = NAV loss that triggers liquidation)")
+for name, (ex, w) in RES.items():
+    if name == 'stack alone': continue
+    ws = [pd.Series(dtype=float)] if w is None else [w] if not isinstance(w, tuple) else list(w[1].values())
+    rows = []
+    for v in ws:
+        g = BASE_NEED + v.sum(); req = BASE_RATE * BASE_NEED + sum(MR.get(k, .3) * x for k, x in v.items())
+        gap = BASE_GAP + sum(x * beta[k] * .20 for k, x in v.items())   # beta < 0 legs gain in the gap
+        rows.append((g, req, 1 - req, gap, (1 - gap) / req))
+    g, req, liq, gap, cov = max(r[0] for r in rows), max(r[1] for r in rows), min(r[2] for r in rows), max(r[3] for r in rows), min(r[4] for r in rows)
+    l1, l5, l21 = ex.min(), ex.rolling(5).sum().min(), ex.rolling(21).sum().min()
+    print(f"  {name:34s} gross {g:.2f}x req {req*100:4.0f}% liq loss {liq*100:4.0f}% | worst 1d {l1*100:5.1f} 5d {l5*100:5.1f} 21d {l21*100:5.1f}"
+          f" | -20% QQQ gap loss {gap*100:4.1f}% equity/req after {cov:.2f}x")
+print("  betas to QQQ: " + ', '.join(f"{k[:14]} {b:.2f}" for k, b in beta.items()))

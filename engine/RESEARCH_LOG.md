@@ -15473,3 +15473,9 @@ The base is the no-margin stack + 4% sleeve + RSI(2), with 19 overlays (17 combo
 - calm/stress regime weights: all 3.16, IS 3.96, OOS 2.00. VIX 3 bands: IS 4.13, OOS 1.52.
 - Cause: the CEF L/S and ETF trend legs that carry IS stress returns flipped negative OOS.
 - Verdict: keep the base and the existing sleeve slot rule. Regime allocation is refuted again, now with every stream included.
+
+### 2026-12-23 best_mix_regime: margin usage and liquidation risk, plus full HTML (reports/best_mix_regime.html)
+- Shortcut maintenance model: shorts 100%, BTC 50%, other overlays 30%; base at 1.20x peak cash need with a 25% requirement.
+- Base: max gross 1.20x, requirement 30% NAV, liquidation at a 70% NAV loss, cover 2.50x after a -20% QQQ gap.
+- Overlays at gross >= 1.0 need 76-123% of NAV and the regime mixes 101-160%, so they cannot open under Reg-T or are liquidated by one -20% gap (cover 0.47-1.02x).
+- This adds to the OOS verdict: no overlay or regime mix is usable.
