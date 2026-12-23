@@ -15401,3 +15401,9 @@ Top-2/bottom-2 carry from ETF distribution yields vs rf (FRED timed out). Alone 
 
 ## 2026-12-23 CEF discount reversion — REFUTED (`engine/reports/cef_discount.md`)
 EODHD carries CEF NAVs as X<ticker>X.US (free). 81 CEFs 2015-2026, weekly z-score L/S quintile: ex Sharpe 0.57 (2016-19 -0.44, IS 1.91, OOS -0.22), best 3 months = 70% of excess (2020-03 +21.9%). Stack + 1x 2.37 ex all but OOS 1.68 vs 1.91. Tail-driven; OOS negative.
+
+### 2026-12-23: all of today's streams in one IS fit (`swing_wheel/combo_all.py`, `engine/reports/combo_all.md`)
+combo_is_fit's 9 streams + FX carry, 3 CEF books, ETF trend 252/126/63, filtered short VXX; IS-only 0.05-grid weights.
+Fit takes cef L/S quintile 0.65, cef z±1 0.50, etf trend 126 0.30, vix 0.05 on top of rsi2 1.0 / atm 0.05 / 0.10.
+Ex Sharpe all 2.45 / IS 3.26 / OOS 1.41 (stack 2.18 / 2.41 / 1.91; combo_is_fit OOS 2.16). REFUTED: overfit, every
+added IS winner loses OOS. combo_is_fit (OOS 2.16) stays the best legit blend.
