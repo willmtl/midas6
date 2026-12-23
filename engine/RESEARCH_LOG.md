@@ -15541,3 +15541,9 @@ Script `engine/experiments/fda_straddle.py`, report `reports/fda_straddle.md`. T
 - The claimed PF 5-6 does not reproduce: long PF 2.3-3.3 on RSI2/3. The short side is 13-36 trades and sign-unstable.
 - The month filter adds 0.1-0.3 Sharpe and was fitted in-sample. Top 5% of trades = 22-44% of the total.
 - Verdict: the known RSI2 dip-buy plus an overfit month filter. It overlaps the wheel's put-selling into dips. Not adopted.
+
+## 2026-12-23 15m "magic candle" dip-then-1%-bounce, 0DTE calls (video uTqk4MPDiz8): REFUTED
+- Report: `engine/reports/magic15.md`. Script: `engine/experiments/magic15.py`. Data: SPY/QQQ/IWM 1m bars 2020-2026, as 15m bars.
+- The 45-minute MFE reaches +0.3% after 62-69% of signals, but MAE reaches -0.3% after 64-69%.
+- The 45-minute return is about 0 (SPY -0.004%, QQQ -0.037%). Any bar with a range of 1% or more does as well or better (MFE 77-79%).
+- Signals are mostly crash regimes (2020 and 2022). His "doubled every time" is a best-price count with no control group. Not adopted.
