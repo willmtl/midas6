@@ -42,7 +42,7 @@ IWM (buy & hold Sh +0.40; any 5-day hold mean +0.18%)
   OOS   n  29 win  72% PF  5.4 mean +1.21% CAGR +12.2 Sh +1.48 DD  -4.9 exp 19%
   trade % q05/50/95 -3.61 +0.43 +5.00, worst -5.92; top 5% trades +59.6% vs rest +59.1%
 
-Swing signal vs the live QQQ wheel alone. Signals: the scanner's playbook BUY rules on the PIT top-100 universe
+3 down days, hold 5 (three_down.py) as an outside stream on the full mix (stack_gex_all.py's mix(): .7 core + .3 shells + ...),
 full mix: all  60.0/3.02/ -9.7  IS  72.6/3.30/ -9.7  OOS  45.1/2.61/ -8.9   (CAGR/Sharpe/DD)
 SPY 3-down SMA200: in trade 18% of mix days, corr with mix +0.15 (in-trade days +0.40), with core +0.11; mix top 1% days hit 11%, bottom 1% 11%
   + 0.1: all  60.6/3.02/ -9.8  IS  73.7/3.33/ -9.8  OOS  45.2/2.58/ -9.1

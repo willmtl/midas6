@@ -15589,3 +15589,15 @@ Script `engine/experiments/fda_straddle.py`, report `reports/fda_straddle.md`. T
 - 6EgS8Ge-x-Q "TQQQ $10K to $2.5M": the 9Sig plan (60/40 TQQQ/SGOV, quarterly 9% target growth). It is already tested in `experiments/nine_sig.py` (28.3% CAGR / Sh 0.77 / DD -66%); the video claims 40%/yr, Sh 1.0.
 - zjV3Mq3Bct4 "QQQ vs SPY barbell": treasuries plus deep-ITM LEAPS rolled yearly. That is leveraged buy & hold, and choosing QQQ over SPY is a hindsight comparison. No timing rule to test; LEAPS depth is covered by `backend/deep_itm_depth_study.py`.
 - lrGWnZ_GJvU "LCE model": discretionary liquidity reads, no codable rules.
+
+## 2026-12-23 5-bar z-score mean reversion (video 7G8HOUttqIw): replicates standalone, hurts the mix, NOT ADOPTED
+- Report: `engine/reports/zscore5.md`. Scripts: `zscore5.py`, `zscore5_mix.py`.
+- Long when z5 < -1, exit when z >= 0, next-open execution, 1 bp a side.
+- SPY OOS 2024+ Sh 0.98 (the video's holdout: 0.97). 2000-26 Sh 0.62 vs buy & hold 0.40.
+- QQQ 0.60 overall; IWM 0.45.
+- Mix 3.02 -> 2.93-3.02 across weights; OOS lower at every weight.
+- Also tested 3l5YrQl9mnk's overnight-after-red-day: QQQ Sh 0.49, OOS 0.78. Subsumed by the below-VWAP overnight lead.
+- 3l5YrQl9mnk's other claim: post-earnings drift on 20 hindsight-picked stocks; random days get 5.7 of its 6.5%. Not tested.
+- Skipped o0INvuabn7I: a 133k-backtest methodology video (deflated Sharpe, stops reduce DD but are not an edge). No rule to test.
+- Fix: the `*_mix.py` scripts use `MYDOC`, because `stack_gex_all` execs `wheel_swing_switch` and overwrites `DOC`. Mix headers in the .txt files were corrected.
+- RIP Backtest (ripbacktest.com) reports that noise-area breakout passes all gates on NQ only, failing on ES/YM. This matches our noise_band result (QQQ yes, SPY/IWM no).

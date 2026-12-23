@@ -70,7 +70,7 @@ SPY 1m 2020-2026 (1x | IS20-23 | OOS24+):
   look 20 cost 3bp: Sh -0.80 CAGR -5.9% DD -40.8% | Sh -0.39 CAGR -3.4% DD -18.9% | Sh -1.52 CAGR -9.3% DD -29.3%
   5m 2017-2019 look 14 cost 1bp: Sh +0.47 CAGR +2.7% DD -6.6%; by year 2017 -6.5% 2018 +16.7% 2019 -1.9%
 
-Swing signal vs the live QQQ wheel alone. Signals: the scanner's playbook BUY rules on the PIT top-100 universe
+Noise-band intraday momentum (noise_band.py, 1x and vol-targeted) as an outside stream on the full mix (stack_gex_all.py's
 full mix: all  60.0/3.02/ -9.7  IS  72.6/3.30/ -9.7  OOS  45.1/2.61/ -8.9   (CAGR/Sharpe/DD)
 QQQ_2bp noise band r: traded 59% of mix days, corr with mix +0.01, with core +0.02; on the mix's bottom 1% days mean +111bp, top 1% +85bp
   + 0.1: all  60.5/3.03/ -9.8  IS  73.2/3.32/ -9.8  OOS  45.5/2.61/ -8.7
