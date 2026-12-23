@@ -91,7 +91,7 @@ in those dirs. Deleting the store or a worktree loses nothing another worktree s
 - ThetaData: at most 4 concurrent sessions across all worktrees (count other live fetches first), `THREADS=1` per
   job (parallel streams return corrupt data and false gaps that get cached); wrap long `deck-stack exec` jobs in an
   in-container `timeout`, killing the exec leaves the container running. The key is options Standard only: no flat
-  files, no option data before 2020, no intraday stock bars.
+  files, no intraday stock bars.
 - Before fetching, look for the data: `engine/cache_share.sh seed`, then
   `ls -d ../rotation-*/engine/.cache/<dir>/<TK>` for anything the store lacks (root-owned caches of old sessions
   could not be linked).
