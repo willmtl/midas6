@@ -15792,3 +15792,20 @@ Skips from the search:
 - 6foGx7Z1R1E: VIX term-structure system, covered by vix_ts_switch.
 - 0DTE iron condor and butterfly videos (1zPUmjcZD4E, AKHEQ0townI, FvWWkKuSyps, y1MyHpCVMV0, yJsu9PaWS7M, 1Tgw-JMdUg8): 0DTE is covered extensively.
 - McClellan oscillator how-to videos: no testable claim beyond this test.
+More skips (2026-12-23), all covered or not testable:
+- sTc-zwIgqds, k3pUVQMHsP8: buying 52-week highs, covered at line ~4772.
+- wC-A8bVoSOk: new highs and new lows, covered by hindenburg.
+- SDGNF0jHDyg: Sci's gold intraday swing-point strategy. Intraday futures.
+- IaFqlRw59rI: 635k-trade intraday trend/stop rules. Intraday.
+- nLQhKkjkuWI: Claude-tested 9,000 strategies, "mean reversion survives". Generic; RSI2/IBS covered.
+- PFrhmzC7Wtw: 11 leveraged ETFs buy-and-hold, USD the winner. Descriptive.
+- 922_DUd5Ypo: SVXY / gold / VXZ volatility-regime switch on "proprietary" signals. Short-vol ETP filtering is covered (line ~3101, vix_etp).
+- BrkZwvY50z8: Sell in May, covered (Halloween/seasonal).
+- llfx_MIUmBU, XBSjTjGZQUE: overnight returns, covered extensively.
+
+## split_drift: post-split drift (video KayNeFqZoAo) (2026-12-23)
+475 forward splits (>= 1.5:1, ex-date 2000+, cache only, 361 tickers). Excess vs SPY from the ex-date close, vs the same tickers' month-end baseline.
+- 250d: splits -2.62% vs baseline -3.27% overall.
+- By era: 00-13 +5.2 vs +6.6; 14-19 -5.7 vs -3.7; 20-23 -9.6 vs -8.7; 24+ -9.9 vs -2.9.
+- 20d and 60d: no edge either (|t| < 1.5).
+The video's "the drift has disappeared" is confirmed. No trade. Report `engine/reports/split_drift.md`.
