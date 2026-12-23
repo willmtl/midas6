@@ -4,6 +4,7 @@ turn of the month (last session + first 3). Per bucket and month: the summed log
 share of months up, t-stat and the share of years whose mean was positive, for SPY and pooled over the universe
 (each month the names' average). Bars: tv.bars(tk, "D") (fetch with tv/tv_fetch.js <tk> D 3000).
   deck-stack exec backend -- python -m engine.experiments.month_weeks"""
+import os
 import numpy as np
 import pandas as pd
 from engine import tv
@@ -38,5 +39,8 @@ if __name__ == "__main__":
           f"## Universe pooled ({len(per)} names, each month the names' average)", "", md_table(stats(pooled), ".2f"), "",
           "## SPY by year (mean %)", "", md_table(per["SPY"].groupby(per["SPY"].index.year).mean(), ".2f"), ""]
     (OUT / "month_weeks").mkdir(parents=True, exist_ok=True)
-    (OUT / "month_weeks" / "REPORT.md").write_text("\n".join(md))
+    _dst = OUT / "month_weeks" / "REPORT.md"
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    (_tmp).write_text("\n".join(md))
+    os.replace(_tmp, _dst)
     print("\n".join(md))

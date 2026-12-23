@@ -6,6 +6,7 @@ When sector ETF triggers, buy ALL stocks in top 10 that crossed RSI.
 Adds stop loss as exit criteria. Tests with and without fundamentals filters.
 """
 
+import os
 import warnings
 warnings.filterwarnings("ignore")
 
@@ -270,8 +271,11 @@ if __name__ == "__main__":
 
     # Save
     output = {"generated_at": str(time.time()), "count": len(results), "studies": results}
-    with open(RESULTS_DIR / "stock_studies.json", "w") as f:
+    _dst = RESULTS_DIR / "stock_studies.json"
+    _tmp = str(_dst) + ".tmp"
+    with open(_tmp, "w") as f:
         json.dump(output, f)
+    os.replace(_tmp, _dst)
 
     print(f"\n{len(results)} studies saved")
     top5 = sorted(results, key=lambda x: x["stock_avg"], reverse=True)[:5]

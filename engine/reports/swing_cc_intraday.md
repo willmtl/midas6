@@ -1,5 +1,10 @@
 # 1-2 DTE 0.20-delta covered calls on the 4% day pullback10 trades, timed on 1h/4h bars (2026-12-22)
 
+**Current rule (2026-12-22):** at a 1h bar close, sell the 1-2 session call at the higher of the 0.20-delta strike and
+the strike nearest spot +5% when the last 2 1h bars closed green and the bid >= 0.8% of spot, or when the 1h RSI(14) > 78.
+No earnings before expiry, one call at a time, ITM at expiry: buy back at 15:50. IS +35.5, OOS +2.8, worst trade -1.5
+(see "hybrid strike" at the end).
+
 Scripts: `experiments/swing_wheel/swing_cc_fetch.py` (data), `swing_cc_intraday.py` (signal grid, `swing_cc_intraday.txt`),
 `swing_cc_robust.py` (neighbours, per year, combined rule, `swing_cc_robust.txt`).
 

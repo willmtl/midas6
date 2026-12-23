@@ -189,7 +189,7 @@ def build():
     )
     print("\n" + verdict, flush=True)
     return {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "conviction_mult": CONV, "min_dvol": MIN_DVOL, "benchmark": BENCH,
                    "months": int(len(midx)), "etfs_with_flow": int(cov),
                    "flow_source": "Polygon share_class_shares_outstanding (core.ETFFlow), monthly net %"},
@@ -205,7 +205,9 @@ def main():
     if p is None:
         return
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

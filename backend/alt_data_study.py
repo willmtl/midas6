@@ -187,7 +187,7 @@ def build():
 
     il = (cond["insider_buying"]["on"]["mean_pct"] - cond["insider_buying"]["off"]["mean_pct"]) if (ins_on and ins_off) else None
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "benchmark": BENCH, "months": int(len(midx)),
                    "note": "Congress data unusable (0 purchases in window, corrupt dates) — excluded."},
         "conditional": cond, "baseline": base, "insider_tilt": ins_tilt, "avoid_neg_news": avoid,
@@ -203,7 +203,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

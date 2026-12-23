@@ -1,0 +1,2418 @@
+<style>body{font-family:sans-serif}td,th{padding:2px 8px;text-align:right}td:nth-child(-n+4){text-align:left}</style><h3>"near me" spikes: 200, % vs SPY after entry (pre20 = 20 days before), best 60d first</h3><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>ticker</th>
+      <th>brand</th>
+      <th>query</th>
+      <th>week</th>
+      <th>growth</th>
+      <th>period</th>
+      <th>pre20</th>
+      <th>ex5</th>
+      <th>ex20</th>
+      <th>ex60</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>GME</td>
+      <td>GameStop</td>
+      <td>gamestop near me</td>
+      <td>2020-11-09</td>
+      <td>150</td>
+      <td>2016+</td>
+      <td>-19.3</td>
+      <td>16.7</td>
+      <td>12.9</td>
+      <td>326.2</td>
+    </tr>
+    <tr>
+      <td>S</td>
+      <td>Sprint</td>
+      <td>sprint near me</td>
+      <td>2019-12-23</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>-14.0</td>
+      <td>-2.0</td>
+      <td>-14.4</td>
+      <td>83.6</td>
+    </tr>
+    <tr>
+      <td>RAD</td>
+      <td>Rite Aid</td>
+      <td>rite aid near me</td>
+      <td>2019-11-25</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>-13.0</td>
+      <td>-8.8</td>
+      <td>72.3</td>
+      <td>59.5</td>
+    </tr>
+    <tr>
+      <td>CROX</td>
+      <td>Crocs</td>
+      <td>crocs near me</td>
+      <td>2023-12-18</td>
+      <td>120</td>
+      <td>2016+</td>
+      <td>-4.1</td>
+      <td>-6.8</td>
+      <td>1.5</td>
+      <td>36.9</td>
+    </tr>
+    <tr>
+      <td>SVNDY</td>
+      <td>7-Eleven</td>
+      <td>7/11 near me</td>
+      <td>2024-07-08</td>
+      <td>250</td>
+      <td>2016+</td>
+      <td>-14.4</td>
+      <td>1.1</td>
+      <td>5.0</td>
+      <td>35.9</td>
+    </tr>
+    <tr>
+      <td>BAC</td>
+      <td>Bank of America</td>
+      <td>bank of america near me</td>
+      <td>2016-10-03</td>
+      <td>70</td>
+      <td>2016+</td>
+      <td>2.6</td>
+      <td>0.2</td>
+      <td>5.7</td>
+      <td>34.4</td>
+    </tr>
+    <tr>
+      <td>PLNT</td>
+      <td>Planet Fitness</td>
+      <td>planet fitness near me</td>
+      <td>2018-05-14</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-3.2</td>
+      <td>-0.8</td>
+      <td>11.4</td>
+      <td>25.8</td>
+    </tr>
+    <tr>
+      <td>WING</td>
+      <td>Wingstop</td>
+      <td>wingstop near me</td>
+      <td>2022-08-29</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>4.5</td>
+      <td>5.7</td>
+      <td>0.8</td>
+      <td>21.0</td>
+    </tr>
+    <tr>
+      <td>WEN</td>
+      <td>Wendy's</td>
+      <td>wendys near me</td>
+      <td>2016-08-15</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-3.3</td>
+      <td>1.5</td>
+      <td>9.4</td>
+      <td>20.8</td>
+    </tr>
+    <tr>
+      <td>SHAK</td>
+      <td>Shake Shack</td>
+      <td>shake shack locations</td>
+      <td>2017-10-09</td>
+      <td>200</td>
+      <td>2016+</td>
+      <td>3.3</td>
+      <td>3.9</td>
+      <td>10.8</td>
+      <td>20.8</td>
+    </tr>
+    <tr>
+      <td>KR</td>
+      <td>Kroger</td>
+      <td>kroger near me</td>
+      <td>2018-03-26</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>-10.6</td>
+      <td>-0.3</td>
+      <td>5.5</td>
+      <td>19.1</td>
+    </tr>
+    <tr>
+      <td>DRI</td>
+      <td>Red Lobster</td>
+      <td>red lobster locations</td>
+      <td>2009-12-14</td>
+      <td>60</td>
+      <td>before 2016</td>
+      <td>11.7</td>
+      <td>-1.5</td>
+      <td>2.2</td>
+      <td>18.3</td>
+    </tr>
+    <tr>
+      <td>SBUX</td>
+      <td>Starbucks</td>
+      <td>starbucks locations</td>
+      <td>2011-06-06</td>
+      <td>110</td>
+      <td>before 2016</td>
+      <td>1.3</td>
+      <td>2.7</td>
+      <td>10.5</td>
+      <td>18.1</td>
+    </tr>
+    <tr>
+      <td>QSR</td>
+      <td>Popeyes</td>
+      <td>popeyes near me</td>
+      <td>2020-04-13</td>
+      <td>80</td>
+      <td>2016+</td>
+      <td>14.6</td>
+      <td>6.6</td>
+      <td>14.0</td>
+      <td>17.6</td>
+    </tr>
+    <tr>
+      <td>WBA</td>
+      <td>Walgreens</td>
+      <td>walgreens near me</td>
+      <td>2024-11-25</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-10.8</td>
+      <td>-1.6</td>
+      <td>6.8</td>
+      <td>17.5</td>
+    </tr>
+    <tr>
+      <td>DPZ</td>
+      <td>Domino's</td>
+      <td>dominos near me</td>
+      <td>2014-09-29</td>
+      <td>40</td>
+      <td>before 2016</td>
+      <td>4.5</td>
+      <td>1.8</td>
+      <td>12.2</td>
+      <td>16.3</td>
+    </tr>
+    <tr>
+      <td>DNKN</td>
+      <td>Dunkin' Donuts</td>
+      <td>dunkin donuts near me</td>
+      <td>2020-06-22</td>
+      <td>70</td>
+      <td>2016+</td>
+      <td>-1.0</td>
+      <td>-1.7</td>
+      <td>2.5</td>
+      <td>13.8</td>
+    </tr>
+    <tr>
+      <td>SHW</td>
+      <td>Sherwin-Williams</td>
+      <td>sherwin williams near me</td>
+      <td>2020-06-22</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>-2.5</td>
+      <td>1.0</td>
+      <td>6.4</td>
+      <td>13.7</td>
+    </tr>
+    <tr>
+      <td>TMUS</td>
+      <td>MetroPCS</td>
+      <td>metro pcs near me</td>
+      <td>2015-07-20</td>
+      <td>70</td>
+      <td>before 2016</td>
+      <td>-5.2</td>
+      <td>12.2</td>
+      <td>14.5</td>
+      <td>13.3</td>
+    </tr>
+    <tr>
+      <td>DG</td>
+      <td>Dollar General</td>
+      <td>dollar general near me</td>
+      <td>2022-04-11</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>10.4</td>
+      <td>1.5</td>
+      <td>2.2</td>
+      <td>13.0</td>
+    </tr>
+    <tr>
+      <td>QSR</td>
+      <td>Burger King</td>
+      <td>burger king near me</td>
+      <td>2018-12-03</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>1.1</td>
+      <td>0.6</td>
+      <td>4.1</td>
+      <td>12.9</td>
+    </tr>
+    <tr>
+      <td>LOW</td>
+      <td>Lowe's</td>
+      <td>lowes near me</td>
+      <td>2020-06-22</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>3.6</td>
+      <td>-1.9</td>
+      <td>5.1</td>
+      <td>12.8</td>
+    </tr>
+    <tr>
+      <td>KR</td>
+      <td>Kroger</td>
+      <td>kroger near me</td>
+      <td>2017-11-20</td>
+      <td>110</td>
+      <td>2016+</td>
+      <td>11.7</td>
+      <td>14.5</td>
+      <td>17.3</td>
+      <td>12.7</td>
+    </tr>
+    <tr>
+      <td>DPZ</td>
+      <td>Domino's</td>
+      <td>dominos near me</td>
+      <td>2017-03-13</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-3.0</td>
+      <td>1.5</td>
+      <td>-2.6</td>
+      <td>11.5</td>
+    </tr>
+    <tr>
+      <td>BURL</td>
+      <td>Burlington</td>
+      <td>burlington coat factory near me</td>
+      <td>2018-03-19</td>
+      <td>100</td>
+      <td>2016+</td>
+      <td>9.3</td>
+      <td>3.7</td>
+      <td>1.8</td>
+      <td>11.3</td>
+    </tr>
+    <tr>
+      <td>WMT</td>
+      <td>Walmart</td>
+      <td>walmart near me</td>
+      <td>2018-06-11</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-2.7</td>
+      <td>6.2</td>
+      <td>4.8</td>
+      <td>11.1</td>
+    </tr>
+    <tr>
+      <td>BURL</td>
+      <td>Burlington</td>
+      <td>burlington coat factory near me</td>
+      <td>2017-10-30</td>
+      <td>170</td>
+      <td>2016+</td>
+      <td>5.3</td>
+      <td>-0.2</td>
+      <td>10.1</td>
+      <td>11.0</td>
+    </tr>
+    <tr>
+      <td>WMT</td>
+      <td>Sam's Club</td>
+      <td>sams club near me</td>
+      <td>2020-06-29</td>
+      <td>60</td>
+      <td>2016+</td>
+      <td>-1.5</td>
+      <td>9.6</td>
+      <td>5.1</td>
+      <td>10.5</td>
+    </tr>
+    <tr>
+      <td>IMAX</td>
+      <td>IMAX</td>
+      <td>imax near me</td>
+      <td>2023-07-17</td>
+      <td>250</td>
+      <td>2016+</td>
+      <td>-7.0</td>
+      <td>8.2</td>
+      <td>19.1</td>
+      <td>10.5</td>
+    </tr>
+    <tr>
+      <td>HD</td>
+      <td>Home Depot</td>
+      <td>home depot near me</td>
+      <td>2015-07-20</td>
+      <td>70</td>
+      <td>before 2016</td>
+      <td>1.9</td>
+      <td>1.9</td>
+      <td>7.9</td>
+      <td>10.4</td>
+    </tr>
+    <tr>
+      <td>SBH</td>
+      <td>Sally Beauty</td>
+      <td>sally's near me</td>
+      <td>2018-09-17</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>18.5</td>
+      <td>-2.1</td>
+      <td>1.4</td>
+      <td>10.1</td>
+    </tr>
+    <tr>
+      <td>DGX</td>
+      <td>Quest Diagnostics</td>
+      <td>quest diagnostics locations</td>
+      <td>2016-03-28</td>
+      <td>130</td>
+      <td>2016+</td>
+      <td>1.1</td>
+      <td>1.9</td>
+      <td>3.4</td>
+      <td>10.0</td>
+    </tr>
+    <tr>
+      <td>WFC</td>
+      <td>Wells Fargo</td>
+      <td>wells fargo locations</td>
+      <td>2011-10-17</td>
+      <td>50</td>
+      <td>before 2016</td>
+      <td>-1.0</td>
+      <td>-2.3</td>
+      <td>-4.2</td>
+      <td>10.0</td>
+    </tr>
+    <tr>
+      <td>BBBY</td>
+      <td>Bed Bath &amp; Beyond</td>
+      <td>bed bath and beyond near me</td>
+      <td>2018-12-17</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>-5.7</td>
+      <td>6.0</td>
+      <td>25.9</td>
+      <td>9.8</td>
+    </tr>
+    <tr>
+      <td>SVNDY</td>
+      <td>7-Eleven</td>
+      <td>7/11 near me</td>
+      <td>2019-07-08</td>
+      <td>400</td>
+      <td>2016+</td>
+      <td>1.1</td>
+      <td>-3.6</td>
+      <td>2.0</td>
+      <td>9.4</td>
+    </tr>
+    <tr>
+      <td>DPZ</td>
+      <td>Domino's</td>
+      <td>dominos near me</td>
+      <td>2016-07-18</td>
+      <td>60</td>
+      <td>2016+</td>
+      <td>11.6</td>
+      <td>-0.2</td>
+      <td>0.7</td>
+      <td>9.3</td>
+    </tr>
+    <tr>
+      <td>TMUS</td>
+      <td>MetroPCS</td>
+      <td>metropcs near me</td>
+      <td>2018-08-13</td>
+      <td>90</td>
+      <td>2016+</td>
+      <td>10.9</td>
+      <td>-1.5</td>
+      <td>2.2</td>
+      <td>8.7</td>
+    </tr>
+    <tr>
+      <td>SBUX</td>
+      <td>Starbucks</td>
+      <td>starbucks near me</td>
+      <td>2015-07-20</td>
+      <td>40</td>
+      <td>before 2016</td>
+      <td>5.8</td>
+      <td>0.7</td>
+      <td>-3.3</td>
+      <td>8.6</td>
+    </tr>
+    <tr>
+      <td>PLKI</td>
+      <td>Popeyes</td>
+      <td>popeyes near me</td>
+      <td>2016-08-29</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-4.9</td>
+      <td>2.0</td>
+      <td>-1.2</td>
+      <td>8.6</td>
+    </tr>
+    <tr>
+      <td>KR</td>
+      <td>Kroger</td>
+      <td>kroger near me</td>
+      <td>2024-11-25</td>
+      <td>120</td>
+      <td>2016+</td>
+      <td>0.6</td>
+      <td>-4.1</td>
+      <td>4.6</td>
+      <td>7.8</td>
+    </tr>
+    <tr>
+      <td>PLNT</td>
+      <td>Planet Fitness</td>
+      <td>planet fitness near me</td>
+      <td>2017-05-01</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>6.8</td>
+      <td>-1.8</td>
+      <td>-0.0</td>
+      <td>7.7</td>
+    </tr>
+    <tr>
+      <td>CVS</td>
+      <td>CVS</td>
+      <td>cvs pharmacy locations</td>
+      <td>2008-08-25</td>
+      <td>90</td>
+      <td>before 2016</td>
+      <td>0.5</td>
+      <td>1.5</td>
+      <td>-0.3</td>
+      <td>7.7</td>
+    </tr>
+    <tr>
+      <td>DGX</td>
+      <td>Quest Diagnostics</td>
+      <td>quest diagnostics locations</td>
+      <td>2020-02-17</td>
+      <td>750</td>
+      <td>2016+</td>
+      <td>6.2</td>
+      <td>3.9</td>
+      <td>-2.3</td>
+      <td>7.6</td>
+    </tr>
+    <tr>
+      <td>WEN</td>
+      <td>Wendy's</td>
+      <td>wendy's near me</td>
+      <td>2016-11-14</td>
+      <td>70</td>
+      <td>2016+</td>
+      <td>9.8</td>
+      <td>3.9</td>
+      <td>8.7</td>
+      <td>7.5</td>
+    </tr>
+    <tr>
+      <td>TJX</td>
+      <td>Marshalls</td>
+      <td>marshalls near me</td>
+      <td>2020-08-31</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-1.5</td>
+      <td>0.7</td>
+      <td>1.9</td>
+      <td>7.5</td>
+    </tr>
+    <tr>
+      <td>DRI</td>
+      <td>Red Lobster</td>
+      <td>red lobster locations</td>
+      <td>2009-02-09</td>
+      <td>110</td>
+      <td>before 2016</td>
+      <td>14.6</td>
+      <td>3.6</td>
+      <td>8.2</td>
+      <td>7.4</td>
+    </tr>
+    <tr>
+      <td>CMG</td>
+      <td>Chipotle</td>
+      <td>chipotle near me</td>
+      <td>2020-06-29</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>7.6</td>
+      <td>-2.6</td>
+      <td>-1.9</td>
+      <td>7.2</td>
+    </tr>
+    <tr>
+      <td>WMK</td>
+      <td>Weis Markets</td>
+      <td>weis near me</td>
+      <td>2020-11-23</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>-6.0</td>
+      <td>-1.4</td>
+      <td>-2.2</td>
+      <td>7.2</td>
+    </tr>
+    <tr>
+      <td>LOW</td>
+      <td>Lowe's</td>
+      <td>lowes near me</td>
+      <td>2018-12-03</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>-4.2</td>
+      <td>4.4</td>
+      <td>10.8</td>
+      <td>7.1</td>
+    </tr>
+    <tr>
+      <td>UHAL</td>
+      <td>U-Haul</td>
+      <td>uhaul near me</td>
+      <td>2019-07-29</td>
+      <td>60</td>
+      <td>2016+</td>
+      <td>-0.3</td>
+      <td>-3.6</td>
+      <td>-4.5</td>
+      <td>7.1</td>
+    </tr>
+    <tr>
+      <td>LH</td>
+      <td>Labcorp</td>
+      <td>labcorp near me</td>
+      <td>2019-03-25</td>
+      <td>90</td>
+      <td>2016+</td>
+      <td>3.0</td>
+      <td>1.5</td>
+      <td>0.4</td>
+      <td>7.0</td>
+    </tr>
+    <tr>
+      <td>JPM</td>
+      <td>Chase</td>
+      <td>chase near me</td>
+      <td>2024-12-23</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-1.8</td>
+      <td>1.5</td>
+      <td>9.2</td>
+      <td>7.0</td>
+    </tr>
+    <tr>
+      <td>COST</td>
+      <td>Costco</td>
+      <td>costco near me</td>
+      <td>2019-01-21</td>
+      <td>60</td>
+      <td>2016+</td>
+      <td>-1.5</td>
+      <td>-2.9</td>
+      <td>-2.7</td>
+      <td>6.9</td>
+    </tr>
+    <tr>
+      <td>JPM</td>
+      <td>Chase</td>
+      <td>chase bank near me</td>
+      <td>2017-04-03</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-5.0</td>
+      <td>-0.2</td>
+      <td>-0.7</td>
+      <td>6.5</td>
+    </tr>
+    <tr>
+      <td>TMUS</td>
+      <td>T-Mobile</td>
+      <td>tmobile near me</td>
+      <td>2016-07-18</td>
+      <td>110</td>
+      <td>2016+</td>
+      <td>3.0</td>
+      <td>4.4</td>
+      <td>2.8</td>
+      <td>6.5</td>
+    </tr>
+    <tr>
+      <td>YUM</td>
+      <td>Pizza Hut</td>
+      <td>pizza hut near me</td>
+      <td>2017-12-25</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-3.8</td>
+      <td>-0.7</td>
+      <td>-1.2</td>
+      <td>6.4</td>
+    </tr>
+    <tr>
+      <td>DPZ</td>
+      <td>Domino's</td>
+      <td>dominos near me</td>
+      <td>2020-06-22</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>-3.4</td>
+      <td>0.2</td>
+      <td>-1.1</td>
+      <td>6.0</td>
+    </tr>
+    <tr>
+      <td>TMUS</td>
+      <td>MetroPCS</td>
+      <td>metro pcs near me</td>
+      <td>2020-02-24</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>21.7</td>
+      <td>-3.2</td>
+      <td>4.4</td>
+      <td>6.0</td>
+    </tr>
+    <tr>
+      <td>DIN</td>
+      <td>Applebee's</td>
+      <td>applebee's calexico location closure</td>
+      <td>2026-06-01</td>
+      <td>6600</td>
+      <td>2016+</td>
+      <td>5.5</td>
+      <td>5.5</td>
+      <td>13.0</td>
+      <td>5.9</td>
+    </tr>
+    <tr>
+      <td>AZO</td>
+      <td>AutoZone</td>
+      <td>autozone near me</td>
+      <td>2025-06-30</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>-2.9</td>
+      <td>-1.1</td>
+      <td>3.0</td>
+      <td>5.8</td>
+    </tr>
+    <tr>
+      <td>MCD</td>
+      <td>McDonald's</td>
+      <td>mcdonalds near me</td>
+      <td>2021-11-22</td>
+      <td>70</td>
+      <td>2016+</td>
+      <td>0.8</td>
+      <td>3.4</td>
+      <td>4.4</td>
+      <td>5.7</td>
+    </tr>
+    <tr>
+      <td>UHAL</td>
+      <td>U-Haul</td>
+      <td>uhaul near me</td>
+      <td>2016-03-21</td>
+      <td>140</td>
+      <td>2016+</td>
+      <td>-5.9</td>
+      <td>-0.2</td>
+      <td>-1.1</td>
+      <td>5.7</td>
+    </tr>
+    <tr>
+      <td>AZO</td>
+      <td>AutoZone</td>
+      <td>autozone near me</td>
+      <td>2018-04-23</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>-0.9</td>
+      <td>3.0</td>
+      <td>-0.9</td>
+      <td>5.6</td>
+    </tr>
+    <tr>
+      <td>DG</td>
+      <td>Dollar General</td>
+      <td>dollar general near me</td>
+      <td>2021-12-20</td>
+      <td>100</td>
+      <td>2016+</td>
+      <td>-3.9</td>
+      <td>4.7</td>
+      <td>3.3</td>
+      <td>5.6</td>
+    </tr>
+    <tr>
+      <td>LH</td>
+      <td>Labcorp</td>
+      <td>labcorp locations</td>
+      <td>2017-10-09</td>
+      <td>110</td>
+      <td>2016+</td>
+      <td>-4.9</td>
+      <td>1.1</td>
+      <td>-1.1</td>
+      <td>5.6</td>
+    </tr>
+    <tr>
+      <td>PNRA</td>
+      <td>Panera Bread</td>
+      <td>panera bread near me</td>
+      <td>2015-07-20</td>
+      <td>120</td>
+      <td>before 2016</td>
+      <td>6.1</td>
+      <td>8.6</td>
+      <td>5.0</td>
+      <td>5.1</td>
+    </tr>
+    <tr>
+      <td>MCD</td>
+      <td>McDonald's</td>
+      <td>mcdonalds near me</td>
+      <td>2019-03-18</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>1.9</td>
+      <td>-1.0</td>
+      <td>0.2</td>
+      <td>5.1</td>
+    </tr>
+    <tr>
+      <td>DGX</td>
+      <td>Quest Diagnostics</td>
+      <td>quest diagnostics locations</td>
+      <td>2019-07-08</td>
+      <td>300</td>
+      <td>2016+</td>
+      <td>-3.9</td>
+      <td>-2.1</td>
+      <td>3.4</td>
+      <td>5.1</td>
+    </tr>
+    <tr>
+      <td>DIN</td>
+      <td>Applebee's</td>
+      <td>applebee's near me</td>
+      <td>2019-04-15</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-1.2</td>
+      <td>2.8</td>
+      <td>1.9</td>
+      <td>5.1</td>
+    </tr>
+    <tr>
+      <td>QSR</td>
+      <td>Popeyes</td>
+      <td>popeyes near me</td>
+      <td>2021-02-15</td>
+      <td>60</td>
+      <td>2016+</td>
+      <td>0.1</td>
+      <td>0.3</td>
+      <td>4.1</td>
+      <td>4.8</td>
+    </tr>
+    <tr>
+      <td>DGX</td>
+      <td>Quest Diagnostics</td>
+      <td>quest diagnostics locations</td>
+      <td>2019-10-28</td>
+      <td>200</td>
+      <td>2016+</td>
+      <td>-8.2</td>
+      <td>-0.6</td>
+      <td>3.7</td>
+      <td>4.8</td>
+    </tr>
+    <tr>
+      <td>TGT</td>
+      <td>Target</td>
+      <td>target near me</td>
+      <td>2019-04-15</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>0.8</td>
+      <td>-6.4</td>
+      <td>-9.9</td>
+      <td>4.5</td>
+    </tr>
+    <tr>
+      <td>RAD</td>
+      <td>Rite Aid</td>
+      <td>rite aid near me</td>
+      <td>2020-12-21</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>26.5</td>
+      <td>-6.8</td>
+      <td>65.0</td>
+      <td>4.5</td>
+    </tr>
+    <tr>
+      <td>LOW</td>
+      <td>Lowe's</td>
+      <td>lowes near me</td>
+      <td>2015-08-31</td>
+      <td>100</td>
+      <td>before 2016</td>
+      <td>5.9</td>
+      <td>-0.3</td>
+      <td>2.5</td>
+      <td>4.5</td>
+    </tr>
+    <tr>
+      <td>LOW</td>
+      <td>Lowe's</td>
+      <td>lowes near me</td>
+      <td>2016-02-15</td>
+      <td>70</td>
+      <td>2016+</td>
+      <td>-3.7</td>
+      <td>-2.2</td>
+      <td>3.2</td>
+      <td>4.3</td>
+    </tr>
+    <tr>
+      <td>WMK</td>
+      <td>Weis Markets</td>
+      <td>weis near me</td>
+      <td>2019-07-01</td>
+      <td>80</td>
+      <td>2016+</td>
+      <td>-6.0</td>
+      <td>-1.5</td>
+      <td>6.2</td>
+      <td>4.1</td>
+    </tr>
+    <tr>
+      <td>PZZA</td>
+      <td>Papa John's</td>
+      <td>papa johns near me</td>
+      <td>2018-07-09</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-0.6</td>
+      <td>-9.7</td>
+      <td>-19.7</td>
+      <td>3.9</td>
+    </tr>
+    <tr>
+      <td>WING</td>
+      <td>Wingstop</td>
+      <td>wingstop near me</td>
+      <td>2017-05-08</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>5.8</td>
+      <td>-2.7</td>
+      <td>-2.0</td>
+      <td>3.8</td>
+    </tr>
+    <tr>
+      <td>WMT</td>
+      <td>Walmart</td>
+      <td>walmart near me</td>
+      <td>2017-07-31</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>8.7</td>
+      <td>-0.2</td>
+      <td>-1.1</td>
+      <td>3.7</td>
+    </tr>
+    <tr>
+      <td>DNKN</td>
+      <td>Dunkin' Donuts</td>
+      <td>dunkin donuts near me</td>
+      <td>2019-03-25</td>
+      <td>70</td>
+      <td>2016+</td>
+      <td>2.1</td>
+      <td>-2.2</td>
+      <td>-4.1</td>
+      <td>3.7</td>
+    </tr>
+    <tr>
+      <td>BRK.A</td>
+      <td>Dairy Queen</td>
+      <td>dairy queen locations</td>
+      <td>2013-04-01</td>
+      <td>80</td>
+      <td>before 2016</td>
+      <td>1.2</td>
+      <td>0.1</td>
+      <td>0.9</td>
+      <td>3.6</td>
+    </tr>
+    <tr>
+      <td>PZZA</td>
+      <td>Papa John's</td>
+      <td>papa john's near me</td>
+      <td>2020-06-22</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>-1.2</td>
+      <td>4.0</td>
+      <td>10.8</td>
+      <td>3.5</td>
+    </tr>
+    <tr>
+      <td>LVMUY</td>
+      <td>Sephora</td>
+      <td>sephora near me</td>
+      <td>2017-12-18</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-1.9</td>
+      <td>-3.0</td>
+      <td>-1.9</td>
+      <td>3.4</td>
+    </tr>
+    <tr>
+      <td>GNC</td>
+      <td>GNC</td>
+      <td>gnc near me</td>
+      <td>2018-12-24</td>
+      <td>70</td>
+      <td>2016+</td>
+      <td>-10.9</td>
+      <td>10.3</td>
+      <td>19.9</td>
+      <td>3.3</td>
+    </tr>
+    <tr>
+      <td>CMG</td>
+      <td>Chipotle</td>
+      <td>chipotle near me</td>
+      <td>2018-07-30</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>0.0</td>
+      <td>2.9</td>
+      <td>-1.3</td>
+      <td>3.1</td>
+    </tr>
+    <tr>
+      <td>FDX</td>
+      <td>Kinko's</td>
+      <td>kinkos locations</td>
+      <td>2012-04-23</td>
+      <td>110</td>
+      <td>before 2016</td>
+      <td>-3.4</td>
+      <td>3.3</td>
+      <td>7.5</td>
+      <td>3.1</td>
+    </tr>
+    <tr>
+      <td>LH</td>
+      <td>Labcorp</td>
+      <td>labcorp locations</td>
+      <td>2017-04-03</td>
+      <td>80</td>
+      <td>2016+</td>
+      <td>0.5</td>
+      <td>-0.3</td>
+      <td>-2.8</td>
+      <td>3.0</td>
+    </tr>
+    <tr>
+      <td>UPS</td>
+      <td>UPS</td>
+      <td>ups near me</td>
+      <td>2022-12-26</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>-1.0</td>
+      <td>-0.6</td>
+      <td>-2.3</td>
+      <td>3.0</td>
+    </tr>
+    <tr>
+      <td>DGX</td>
+      <td>Quest Diagnostics</td>
+      <td>quest diagnostics locations</td>
+      <td>2015-10-26</td>
+      <td>180</td>
+      <td>before 2016</td>
+      <td>2.8</td>
+      <td>-1.1</td>
+      <td>-0.4</td>
+      <td>2.7</td>
+    </tr>
+    <tr>
+      <td>AAPL</td>
+      <td>Apple</td>
+      <td>iphone near me</td>
+      <td>2023-07-31</td>
+      <td>80</td>
+      <td>2016+</td>
+      <td>-7.7</td>
+      <td>0.9</td>
+      <td>6.4</td>
+      <td>2.7</td>
+    </tr>
+    <tr>
+      <td>MCD</td>
+      <td>McDonald's</td>
+      <td>mcdonald's near me</td>
+      <td>2016-08-15</td>
+      <td>90</td>
+      <td>2016+</td>
+      <td>-10.3</td>
+      <td>0.1</td>
+      <td>3.2</td>
+      <td>2.6</td>
+    </tr>
+    <tr>
+      <td>PZZA</td>
+      <td>Papa John's</td>
+      <td>papa john's near me</td>
+      <td>2019-11-11</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>1.7</td>
+      <td>3.1</td>
+      <td>1.3</td>
+      <td>2.1</td>
+    </tr>
+    <tr>
+      <td>CVS</td>
+      <td>CVS</td>
+      <td>cvs locations</td>
+      <td>2013-04-29</td>
+      <td>50</td>
+      <td>before 2016</td>
+      <td>-0.9</td>
+      <td>-0.0</td>
+      <td>-1.9</td>
+      <td>1.8</td>
+    </tr>
+    <tr>
+      <td>CVS</td>
+      <td>CVS</td>
+      <td>cvs near me</td>
+      <td>2016-11-21</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-14.0</td>
+      <td>4.1</td>
+      <td>3.4</td>
+      <td>1.6</td>
+    </tr>
+    <tr>
+      <td>CMG</td>
+      <td>Chipotle</td>
+      <td>chipotle near me</td>
+      <td>2019-03-25</td>
+      <td>80</td>
+      <td>2016+</td>
+      <td>11.7</td>
+      <td>0.2</td>
+      <td>-5.4</td>
+      <td>1.5</td>
+    </tr>
+    <tr>
+      <td>COST</td>
+      <td>Costco</td>
+      <td>costco near me</td>
+      <td>2017-07-17</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-5.4</td>
+      <td>5.0</td>
+      <td>5.6</td>
+      <td>1.4</td>
+    </tr>
+    <tr>
+      <td>DENN</td>
+      <td>Denny's</td>
+      <td>dennys near me</td>
+      <td>2018-12-24</td>
+      <td>160</td>
+      <td>2016+</td>
+      <td>6.0</td>
+      <td>3.9</td>
+      <td>1.5</td>
+      <td>1.4</td>
+    </tr>
+    <tr>
+      <td>WBA</td>
+      <td>Walgreens</td>
+      <td>walgreens near me</td>
+      <td>2015-11-23</td>
+      <td>60</td>
+      <td>before 2016</td>
+      <td>-1.1</td>
+      <td>1.2</td>
+      <td>3.9</td>
+      <td>1.2</td>
+    </tr>
+    <tr>
+      <td>LOW</td>
+      <td>Lowe's</td>
+      <td>lowes near me</td>
+      <td>2017-08-14</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>1.0</td>
+      <td>-0.8</td>
+      <td>2.0</td>
+      <td>1.2</td>
+    </tr>
+    <tr>
+      <td>HD</td>
+      <td>Home Depot</td>
+      <td>home depot near me</td>
+      <td>2018-02-19</td>
+      <td>60</td>
+      <td>2016+</td>
+      <td>-6.0</td>
+      <td>-1.5</td>
+      <td>-1.8</td>
+      <td>1.1</td>
+    </tr>
+    <tr>
+      <td>MCD</td>
+      <td>McDonald's</td>
+      <td>mcdonalds near me</td>
+      <td>2020-05-25</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>-5.4</td>
+      <td>2.4</td>
+      <td>-2.1</td>
+      <td>0.8</td>
+    </tr>
+    <tr>
+      <td>BBY</td>
+      <td>Best Buy</td>
+      <td>best buy near me</td>
+      <td>2019-04-29</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>-1.2</td>
+      <td>-6.4</td>
+      <td>-10.5</td>
+      <td>0.5</td>
+    </tr>
+    <tr>
+      <td>BAC</td>
+      <td>Bank of America</td>
+      <td>bank of america near me</td>
+      <td>2019-03-18</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-8.1</td>
+      <td>3.9</td>
+      <td>7.1</td>
+      <td>0.5</td>
+    </tr>
+    <tr>
+      <td>NSANY</td>
+      <td>Nissan</td>
+      <td>nissan mechanic near me</td>
+      <td>2026-06-22</td>
+      <td>900</td>
+      <td>2016+</td>
+      <td>-21.6</td>
+      <td>4.1</td>
+      <td>9.7</td>
+      <td>0.4</td>
+    </tr>
+    <tr>
+      <td>BAC</td>
+      <td>Bank of America</td>
+      <td>bank of america near me</td>
+      <td>2018-04-30</td>
+      <td>70</td>
+      <td>2016+</td>
+      <td>-3.0</td>
+      <td>2.7</td>
+      <td>-4.8</td>
+      <td>0.2</td>
+    </tr>
+    <tr>
+      <td>UHAL</td>
+      <td>U-Haul</td>
+      <td>uhaul near me</td>
+      <td>2018-08-27</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-4.6</td>
+      <td>-2.2</td>
+      <td>-4.5</td>
+      <td>0.2</td>
+    </tr>
+    <tr>
+      <td>CVS</td>
+      <td>CVS</td>
+      <td>cvs near me</td>
+      <td>2025-11-24</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>1.5</td>
+      <td>-3.7</td>
+      <td>-0.0</td>
+      <td>0.2</td>
+    </tr>
+    <tr>
+      <td>UHAL</td>
+      <td>U-Haul</td>
+      <td>uhaul near me</td>
+      <td>2019-04-15</td>
+      <td>80</td>
+      <td>2016+</td>
+      <td>-1.9</td>
+      <td>1.9</td>
+      <td>7.0</td>
+      <td>-0.4</td>
+    </tr>
+    <tr>
+      <td>DIN</td>
+      <td>IHOP</td>
+      <td>ihop near me</td>
+      <td>2021-12-20</td>
+      <td>130</td>
+      <td>2016+</td>
+      <td>2.4</td>
+      <td>-4.4</td>
+      <td>-7.0</td>
+      <td>-0.7</td>
+    </tr>
+    <tr>
+      <td>DG</td>
+      <td>Dollar General</td>
+      <td>dollar general near me</td>
+      <td>2021-03-29</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>10.3</td>
+      <td>-0.7</td>
+      <td>1.3</td>
+      <td>-0.8</td>
+    </tr>
+    <tr>
+      <td>PNRA</td>
+      <td>Panera Bread</td>
+      <td>panera bread near me</td>
+      <td>2016-09-12</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-4.6</td>
+      <td>-3.2</td>
+      <td>-4.4</td>
+      <td>-0.9</td>
+    </tr>
+    <tr>
+      <td>MCD</td>
+      <td>McDonald's</td>
+      <td>mcdonald's near me</td>
+      <td>2016-11-21</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>4.9</td>
+      <td>-2.3</td>
+      <td>-1.6</td>
+      <td>-1.8</td>
+    </tr>
+    <tr>
+      <td>PZZA</td>
+      <td>Papa John's</td>
+      <td>papa john's near me</td>
+      <td>2017-05-22</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>0.1</td>
+      <td>5.7</td>
+      <td>-7.6</td>
+      <td>-1.8</td>
+    </tr>
+    <tr>
+      <td>WBA</td>
+      <td>Walgreens</td>
+      <td>walgreens near me</td>
+      <td>2019-04-15</td>
+      <td>80</td>
+      <td>2016+</td>
+      <td>-17.3</td>
+      <td>-2.2</td>
+      <td>-1.2</td>
+      <td>-1.8</td>
+    </tr>
+    <tr>
+      <td>DRI</td>
+      <td>Red Lobster</td>
+      <td>red lobster locations</td>
+      <td>2010-12-20</td>
+      <td>40</td>
+      <td>before 2016</td>
+      <td>-11.0</td>
+      <td>-1.5</td>
+      <td>-1.8</td>
+      <td>-2.4</td>
+    </tr>
+    <tr>
+      <td>BRK.A</td>
+      <td>Dairy Queen</td>
+      <td>dairy queen locations</td>
+      <td>2010-07-05</td>
+      <td>40</td>
+      <td>before 2016</td>
+      <td>8.6</td>
+      <td>-1.9</td>
+      <td>-3.1</td>
+      <td>-2.5</td>
+    </tr>
+    <tr>
+      <td>SSNLF</td>
+      <td>Samsung</td>
+      <td>galaxy phone near me</td>
+      <td>2024-02-26</td>
+      <td>1750</td>
+      <td>2016+</td>
+      <td>-3.6</td>
+      <td>0.2</td>
+      <td>-1.3</td>
+      <td>-2.7</td>
+    </tr>
+    <tr>
+      <td>CVS</td>
+      <td>CVS</td>
+      <td>cvs near me</td>
+      <td>2019-04-29</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>3.2</td>
+      <td>-0.8</td>
+      <td>0.7</td>
+      <td>-2.9</td>
+    </tr>
+    <tr>
+      <td>LH</td>
+      <td>Labcorp</td>
+      <td>labcorp near me</td>
+      <td>2019-07-15</td>
+      <td>60</td>
+      <td>2016+</td>
+      <td>-0.5</td>
+      <td>-4.0</td>
+      <td>-0.2</td>
+      <td>-2.9</td>
+    </tr>
+    <tr>
+      <td>PLKI</td>
+      <td>Popeyes</td>
+      <td>popeyes near me</td>
+      <td>2015-08-31</td>
+      <td>50</td>
+      <td>before 2016</td>
+      <td>3.7</td>
+      <td>0.8</td>
+      <td>-2.9</td>
+      <td>-3.1</td>
+    </tr>
+    <tr>
+      <td>DPZ</td>
+      <td>Domino's</td>
+      <td>domino's near me</td>
+      <td>2018-10-08</td>
+      <td>70</td>
+      <td>2016+</td>
+      <td>4.6</td>
+      <td>-2.1</td>
+      <td>-0.7</td>
+      <td>-3.2</td>
+    </tr>
+    <tr>
+      <td>EAT</td>
+      <td>Chili's</td>
+      <td>chili's near me</td>
+      <td>2018-07-23</td>
+      <td>90</td>
+      <td>2016+</td>
+      <td>-2.4</td>
+      <td>-8.7</td>
+      <td>-14.0</td>
+      <td>-3.2</td>
+    </tr>
+    <tr>
+      <td>BBWI</td>
+      <td>Bath &amp; Body Works</td>
+      <td>bath and body works near me</td>
+      <td>2022-08-15</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>4.7</td>
+      <td>5.7</td>
+      <td>10.0</td>
+      <td>-3.4</td>
+    </tr>
+    <tr>
+      <td>KR</td>
+      <td>Kroger</td>
+      <td>kroger near me</td>
+      <td>2022-04-11</td>
+      <td>70</td>
+      <td>2016+</td>
+      <td>5.1</td>
+      <td>0.2</td>
+      <td>0.7</td>
+      <td>-4.1</td>
+    </tr>
+    <tr>
+      <td>BRK.A</td>
+      <td>Dairy Queen</td>
+      <td>dairy queen locations</td>
+      <td>2010-03-08</td>
+      <td>50</td>
+      <td>before 2016</td>
+      <td>1.0</td>
+      <td>-0.5</td>
+      <td>-5.5</td>
+      <td>-4.2</td>
+    </tr>
+    <tr>
+      <td>KMX</td>
+      <td>CarMax</td>
+      <td>carmax near me</td>
+      <td>2016-08-15</td>
+      <td>120</td>
+      <td>2016+</td>
+      <td>1.1</td>
+      <td>1.0</td>
+      <td>-3.0</td>
+      <td>-4.5</td>
+    </tr>
+    <tr>
+      <td>BBY</td>
+      <td>Best Buy</td>
+      <td>best buy near me</td>
+      <td>2018-07-02</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>4.1</td>
+      <td>-0.2</td>
+      <td>-0.8</td>
+      <td>-4.9</td>
+    </tr>
+    <tr>
+      <td>CMG</td>
+      <td>Chipotle</td>
+      <td>chipotle near me</td>
+      <td>2016-08-22</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>1.5</td>
+      <td>-2.4</td>
+      <td>0.3</td>
+      <td>-5.0</td>
+    </tr>
+    <tr>
+      <td>EAT</td>
+      <td>Chili's</td>
+      <td>chili's near me</td>
+      <td>2017-12-11</td>
+      <td>70</td>
+      <td>2016+</td>
+      <td>6.0</td>
+      <td>4.1</td>
+      <td>-7.8</td>
+      <td>-5.2</td>
+    </tr>
+    <tr>
+      <td>WMK</td>
+      <td>Weis Markets</td>
+      <td>weis near me</td>
+      <td>2020-06-29</td>
+      <td>70</td>
+      <td>2016+</td>
+      <td>-0.7</td>
+      <td>1.2</td>
+      <td>-2.9</td>
+      <td>-5.6</td>
+    </tr>
+    <tr>
+      <td>WFC</td>
+      <td>Wells Fargo</td>
+      <td>wells fargo near me</td>
+      <td>2015-07-20</td>
+      <td>120</td>
+      <td>before 2016</td>
+      <td>1.7</td>
+      <td>-0.9</td>
+      <td>-2.6</td>
+      <td>-6.1</td>
+    </tr>
+    <tr>
+      <td>SHAK</td>
+      <td>Shake Shack</td>
+      <td>shake shack locations</td>
+      <td>2018-10-15</td>
+      <td>550</td>
+      <td>2016+</td>
+      <td>-1.5</td>
+      <td>-4.0</td>
+      <td>-5.7</td>
+      <td>-6.2</td>
+    </tr>
+    <tr>
+      <td>JPM</td>
+      <td>Chase</td>
+      <td>chase bank near me</td>
+      <td>2015-07-20</td>
+      <td>80</td>
+      <td>before 2016</td>
+      <td>0.1</td>
+      <td>-0.7</td>
+      <td>-3.0</td>
+      <td>-6.3</td>
+    </tr>
+    <tr>
+      <td>BRK.A</td>
+      <td>Dairy Queen</td>
+      <td>dairy queen locations</td>
+      <td>2013-08-05</td>
+      <td>80</td>
+      <td>before 2016</td>
+      <td>-0.6</td>
+      <td>0.1</td>
+      <td>-2.9</td>
+      <td>-6.5</td>
+    </tr>
+    <tr>
+      <td>BAC</td>
+      <td>Bank of America</td>
+      <td>bank of america near me</td>
+      <td>2015-07-20</td>
+      <td>70</td>
+      <td>before 2016</td>
+      <td>2.9</td>
+      <td>-0.9</td>
+      <td>-5.1</td>
+      <td>-6.5</td>
+    </tr>
+    <tr>
+      <td>WMT</td>
+      <td>Walmart</td>
+      <td>walmart near me</td>
+      <td>2026-02-09</td>
+      <td>120</td>
+      <td>2016+</td>
+      <td>8.9</td>
+      <td>-2.3</td>
+      <td>-1.2</td>
+      <td>-6.7</td>
+    </tr>
+    <tr>
+      <td>PNRA</td>
+      <td>Panera Bread</td>
+      <td>panera bread near me</td>
+      <td>2016-04-18</td>
+      <td>140</td>
+      <td>2016+</td>
+      <td>2.2</td>
+      <td>-0.2</td>
+      <td>-0.0</td>
+      <td>-6.7</td>
+    </tr>
+    <tr>
+      <td>MCD</td>
+      <td>McDonald's</td>
+      <td>mcdonald's near me</td>
+      <td>2018-04-02</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>8.9</td>
+      <td>-2.2</td>
+      <td>0.1</td>
+      <td>-6.7</td>
+    </tr>
+    <tr>
+      <td>TJX</td>
+      <td>TJ Maxx</td>
+      <td>tj maxx near me</td>
+      <td>2020-12-14</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>7.3</td>
+      <td>0.1</td>
+      <td>-3.2</td>
+      <td>-6.8</td>
+    </tr>
+    <tr>
+      <td>BRK.A</td>
+      <td>Dairy Queen</td>
+      <td>dairy queen locations</td>
+      <td>2009-08-03</td>
+      <td>90</td>
+      <td>before 2016</td>
+      <td>5.4</td>
+      <td>-2.2</td>
+      <td>-8.1</td>
+      <td>-7.0</td>
+    </tr>
+    <tr>
+      <td>KSS</td>
+      <td>Kohl's</td>
+      <td>kohls near me</td>
+      <td>2018-12-17</td>
+      <td>60</td>
+      <td>2016+</td>
+      <td>4.7</td>
+      <td>6.6</td>
+      <td>1.8</td>
+      <td>-7.1</td>
+    </tr>
+    <tr>
+      <td>JPM</td>
+      <td>Chase</td>
+      <td>chase bank near me</td>
+      <td>2015-11-23</td>
+      <td>40</td>
+      <td>before 2016</td>
+      <td>3.4</td>
+      <td>0.6</td>
+      <td>1.2</td>
+      <td>-7.2</td>
+    </tr>
+    <tr>
+      <td>PNRA</td>
+      <td>Panera Bread</td>
+      <td>panera locations</td>
+      <td>2014-05-12</td>
+      <td>70</td>
+      <td>before 2016</td>
+      <td>-9.8</td>
+      <td>-1.4</td>
+      <td>-6.8</td>
+      <td>-7.3</td>
+    </tr>
+    <tr>
+      <td>PLNT</td>
+      <td>Planet Fitness</td>
+      <td>planet fitness near me</td>
+      <td>2022-12-26</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>5.8</td>
+      <td>3.7</td>
+      <td>-0.6</td>
+      <td>-7.9</td>
+    </tr>
+    <tr>
+      <td>LOW</td>
+      <td>Lowe's</td>
+      <td>lowes near me</td>
+      <td>2025-03-10</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-3.3</td>
+      <td>1.9</td>
+      <td>4.2</td>
+      <td>-7.9</td>
+    </tr>
+    <tr>
+      <td>ACI</td>
+      <td>Safeway</td>
+      <td>safeway near me</td>
+      <td>2022-12-19</td>
+      <td>170</td>
+      <td>2016+</td>
+      <td>5.4</td>
+      <td>-1.6</td>
+      <td>-6.6</td>
+      <td>-8.1</td>
+    </tr>
+    <tr>
+      <td>KR</td>
+      <td>Kroger</td>
+      <td>kroger near me</td>
+      <td>2020-06-22</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>5.4</td>
+      <td>-4.4</td>
+      <td>-2.3</td>
+      <td>-8.5</td>
+    </tr>
+    <tr>
+      <td>BRK.A</td>
+      <td>Dairy Queen</td>
+      <td>dairy queen locations</td>
+      <td>2009-04-06</td>
+      <td>80</td>
+      <td>before 2016</td>
+      <td>-2.1</td>
+      <td>-1.0</td>
+      <td>-8.9</td>
+      <td>-8.5</td>
+    </tr>
+    <tr>
+      <td>DGX</td>
+      <td>Quest Diagnostics</td>
+      <td>quest diagnostics locations</td>
+      <td>2012-10-08</td>
+      <td>200</td>
+      <td>before 2016</td>
+      <td>5.2</td>
+      <td>-6.6</td>
+      <td>-6.3</td>
+      <td>-8.7</td>
+    </tr>
+    <tr>
+      <td>CVS</td>
+      <td>CVS</td>
+      <td>cvs near me</td>
+      <td>2017-11-20</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>1.1</td>
+      <td>0.3</td>
+      <td>2.0</td>
+      <td>-8.7</td>
+    </tr>
+    <tr>
+      <td>WEN</td>
+      <td>Wendy's</td>
+      <td>wendy's near me</td>
+      <td>2020-06-22</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-0.7</td>
+      <td>-1.7</td>
+      <td>0.3</td>
+      <td>-9.0</td>
+    </tr>
+    <tr>
+      <td>DPZ</td>
+      <td>Domino's</td>
+      <td>dominos near me</td>
+      <td>2019-01-21</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>6.3</td>
+      <td>-2.7</td>
+      <td>-15.5</td>
+      <td>-9.5</td>
+    </tr>
+    <tr>
+      <td>DGX</td>
+      <td>Quest Diagnostics</td>
+      <td>quest diagnostics locations</td>
+      <td>2018-11-12</td>
+      <td>150</td>
+      <td>2016+</td>
+      <td>-5.0</td>
+      <td>0.7</td>
+      <td>-4.2</td>
+      <td>-9.8</td>
+    </tr>
+    <tr>
+      <td>M</td>
+      <td>Macy's</td>
+      <td>macys near me</td>
+      <td>2023-12-18</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>31.7</td>
+      <td>-5.3</td>
+      <td>-10.0</td>
+      <td>-9.9</td>
+    </tr>
+    <tr>
+      <td>LOW</td>
+      <td>Lowe's</td>
+      <td>lowes near me</td>
+      <td>2018-02-19</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>-6.2</td>
+      <td>-9.4</td>
+      <td>-3.8</td>
+      <td>-10.2</td>
+    </tr>
+    <tr>
+      <td>ACI</td>
+      <td>Albertsons</td>
+      <td>albertsons near me</td>
+      <td>2021-11-22</td>
+      <td>120</td>
+      <td>2016+</td>
+      <td>13.3</td>
+      <td>5.1</td>
+      <td>-18.4</td>
+      <td>-10.3</td>
+    </tr>
+    <tr>
+      <td>DIN</td>
+      <td>Applebee's</td>
+      <td>applebees near me</td>
+      <td>2024-01-08</td>
+      <td>120</td>
+      <td>2016+</td>
+      <td>-14.8</td>
+      <td>2.2</td>
+      <td>-4.1</td>
+      <td>-10.5</td>
+    </tr>
+    <tr>
+      <td>KR</td>
+      <td>Kroger</td>
+      <td>kroger near me</td>
+      <td>2022-11-21</td>
+      <td>160</td>
+      <td>2016+</td>
+      <td>2.6</td>
+      <td>-6.6</td>
+      <td>-2.2</td>
+      <td>-10.5</td>
+    </tr>
+    <tr>
+      <td>LOW</td>
+      <td>Lowe's</td>
+      <td>lowes near me</td>
+      <td>2018-08-20</td>
+      <td>80</td>
+      <td>2016+</td>
+      <td>4.2</td>
+      <td>2.8</td>
+      <td>7.4</td>
+      <td>-10.6</td>
+    </tr>
+    <tr>
+      <td>QSR</td>
+      <td>Popeyes</td>
+      <td>popeyes near me</td>
+      <td>2019-10-28</td>
+      <td>90</td>
+      <td>2016+</td>
+      <td>-13.2</td>
+      <td>3.8</td>
+      <td>0.1</td>
+      <td>-10.6</td>
+    </tr>
+    <tr>
+      <td>KR</td>
+      <td>Kroger</td>
+      <td>kroger near me</td>
+      <td>2023-04-03</td>
+      <td>60</td>
+      <td>2016+</td>
+      <td>-2.3</td>
+      <td>-3.3</td>
+      <td>-0.3</td>
+      <td>-10.6</td>
+    </tr>
+    <tr>
+      <td>AAPL</td>
+      <td>Apple</td>
+      <td>iphone near me</td>
+      <td>2024-01-29</td>
+      <td>100</td>
+      <td>2016+</td>
+      <td>-1.7</td>
+      <td>-2.0</td>
+      <td>-12.3</td>
+      <td>-11.4</td>
+    </tr>
+    <tr>
+      <td>CVS</td>
+      <td>CVS</td>
+      <td>cvs near me</td>
+      <td>2017-08-21</td>
+      <td>60</td>
+      <td>2016+</td>
+      <td>-4.7</td>
+      <td>3.7</td>
+      <td>6.4</td>
+      <td>-11.6</td>
+    </tr>
+    <tr>
+      <td>TMUS</td>
+      <td>T-Mobile</td>
+      <td>t mobile near me</td>
+      <td>2020-12-21</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-1.5</td>
+      <td>-0.6</td>
+      <td>-7.9</td>
+      <td>-11.9</td>
+    </tr>
+    <tr>
+      <td>LOW</td>
+      <td>Lowe's</td>
+      <td>lowes near me</td>
+      <td>2016-07-18</td>
+      <td>120</td>
+      <td>2016+</td>
+      <td>-1.5</td>
+      <td>1.5</td>
+      <td>-5.4</td>
+      <td>-11.9</td>
+    </tr>
+    <tr>
+      <td>UPS</td>
+      <td>UPS</td>
+      <td>ups store near me</td>
+      <td>2019-04-08</td>
+      <td>80</td>
+      <td>2016+</td>
+      <td>-0.0</td>
+      <td>-1.0</td>
+      <td>-9.9</td>
+      <td>-12.3</td>
+    </tr>
+    <tr>
+      <td>WMK</td>
+      <td>Weis Markets</td>
+      <td>weis near me</td>
+      <td>2023-11-20</td>
+      <td>70</td>
+      <td>2016+</td>
+      <td>-16.5</td>
+      <td>0.1</td>
+      <td>1.0</td>
+      <td>-12.5</td>
+    </tr>
+    <tr>
+      <td>WAG</td>
+      <td>Walgreens</td>
+      <td>walgreens locations</td>
+      <td>2010-05-24</td>
+      <td>40</td>
+      <td>before 2016</td>
+      <td>0.5</td>
+      <td>-3.6</td>
+      <td>-14.2</td>
+      <td>-12.6</td>
+    </tr>
+    <tr>
+      <td>SBH</td>
+      <td>Sally Beauty</td>
+      <td>sallys near me</td>
+      <td>2019-10-21</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>10.0</td>
+      <td>-6.1</td>
+      <td>6.1</td>
+      <td>-12.7</td>
+    </tr>
+    <tr>
+      <td>BBY</td>
+      <td>Best Buy</td>
+      <td>best buy near me</td>
+      <td>2022-12-19</td>
+      <td>60</td>
+      <td>2016+</td>
+      <td>3.4</td>
+      <td>-0.5</td>
+      <td>-3.6</td>
+      <td>-13.0</td>
+    </tr>
+    <tr>
+      <td>DLTR</td>
+      <td>Dollar Tree</td>
+      <td>dollar tree near me</td>
+      <td>2023-04-03</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>2.9</td>
+      <td>-5.1</td>
+      <td>0.9</td>
+      <td>-13.0</td>
+    </tr>
+    <tr>
+      <td>CVS</td>
+      <td>CVS</td>
+      <td>cvs near me</td>
+      <td>2015-08-31</td>
+      <td>50</td>
+      <td>before 2016</td>
+      <td>0.3</td>
+      <td>-1.1</td>
+      <td>-2.5</td>
+      <td>-13.1</td>
+    </tr>
+    <tr>
+      <td>SSNLF</td>
+      <td>Samsung</td>
+      <td>galaxy phone near me</td>
+      <td>2023-10-30</td>
+      <td>1600</td>
+      <td>2016+</td>
+      <td>-0.8</td>
+      <td>-1.0</td>
+      <td>-4.8</td>
+      <td>-13.5</td>
+    </tr>
+    <tr>
+      <td>SBUX</td>
+      <td>Starbucks</td>
+      <td>starbucks locations</td>
+      <td>2008-08-25</td>
+      <td>70</td>
+      <td>before 2016</td>
+      <td>9.5</td>
+      <td>-0.7</td>
+      <td>3.8</td>
+      <td>-14.8</td>
+    </tr>
+    <tr>
+      <td>SBH</td>
+      <td>Sally Beauty</td>
+      <td>sally's near me</td>
+      <td>2017-02-27</td>
+      <td>250</td>
+      <td>2016+</td>
+      <td>-8.9</td>
+      <td>-2.9</td>
+      <td>-3.4</td>
+      <td>-16.9</td>
+    </tr>
+    <tr>
+      <td>EAT</td>
+      <td>Chili's</td>
+      <td>chili's near me</td>
+      <td>2017-06-19</td>
+      <td>200</td>
+      <td>2016+</td>
+      <td>-4.5</td>
+      <td>0.4</td>
+      <td>-6.7</td>
+      <td>-17.6</td>
+    </tr>
+    <tr>
+      <td>KR</td>
+      <td>Kroger</td>
+      <td>kroger near me</td>
+      <td>2019-04-15</td>
+      <td>60</td>
+      <td>2016+</td>
+      <td>0.8</td>
+      <td>-1.0</td>
+      <td>-3.4</td>
+      <td>-17.7</td>
+    </tr>
+    <tr>
+      <td>KR</td>
+      <td>Kroger</td>
+      <td>kroger near me</td>
+      <td>2024-03-25</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>14.1</td>
+      <td>-2.2</td>
+      <td>-0.2</td>
+      <td>-17.8</td>
+    </tr>
+    <tr>
+      <td>WBA</td>
+      <td>Walgreens</td>
+      <td>walgreens near me</td>
+      <td>2019-11-25</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>1.5</td>
+      <td>-1.7</td>
+      <td>-3.8</td>
+      <td>-17.9</td>
+    </tr>
+    <tr>
+      <td>DENN</td>
+      <td>Denny's</td>
+      <td>dennys near me</td>
+      <td>2023-11-20</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>4.2</td>
+      <td>1.3</td>
+      <td>7.0</td>
+      <td>-18.0</td>
+    </tr>
+    <tr>
+      <td>WBA</td>
+      <td>Walgreens</td>
+      <td>walgreens near me</td>
+      <td>2022-12-19</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-2.5</td>
+      <td>-2.8</td>
+      <td>-10.8</td>
+      <td>-18.4</td>
+    </tr>
+    <tr>
+      <td>SVNDY</td>
+      <td>7-Eleven</td>
+      <td>7/11 near me</td>
+      <td>2025-07-07</td>
+      <td>200</td>
+      <td>2016+</td>
+      <td>-6.2</td>
+      <td>-13.8</td>
+      <td>-8.1</td>
+      <td>-19.2</td>
+    </tr>
+    <tr>
+      <td>AZO</td>
+      <td>AutoZone</td>
+      <td>autozone auto parts near me</td>
+      <td>2025-09-29</td>
+      <td>200</td>
+      <td>2016+</td>
+      <td>-5.1</td>
+      <td>-0.6</td>
+      <td>-16.1</td>
+      <td>-20.3</td>
+    </tr>
+    <tr>
+      <td>DLTR</td>
+      <td>Dollar Tree</td>
+      <td>dollar tree near me</td>
+      <td>2021-03-29</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>8.7</td>
+      <td>-3.2</td>
+      <td>-5.5</td>
+      <td>-21.8</td>
+    </tr>
+    <tr>
+      <td>ULTA</td>
+      <td>Ulta Beauty</td>
+      <td>ulta near me</td>
+      <td>2017-07-24</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-14.6</td>
+      <td>-1.4</td>
+      <td>-16.4</td>
+      <td>-23.0</td>
+    </tr>
+    <tr>
+      <td>BUD</td>
+      <td>Busch</td>
+      <td>busch apple near me</td>
+      <td>2025-04-28</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-3.2</td>
+      <td>-3.6</td>
+      <td>1.3</td>
+      <td>-24.8</td>
+    </tr>
+    <tr>
+      <td>CVS</td>
+      <td>CVS</td>
+      <td>cvs near me</td>
+      <td>2022-12-19</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-3.7</td>
+      <td>-1.7</td>
+      <td>-11.9</td>
+      <td>-25.0</td>
+    </tr>
+    <tr>
+      <td>TGT</td>
+      <td>Target</td>
+      <td>target near me</td>
+      <td>2022-04-11</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>7.4</td>
+      <td>3.1</td>
+      <td>0.2</td>
+      <td>-25.2</td>
+    </tr>
+    <tr>
+      <td>ULTA</td>
+      <td>Ulta Beauty</td>
+      <td>ulta near me</td>
+      <td>2020-05-04</td>
+      <td>70</td>
+      <td>2016+</td>
+      <td>7.6</td>
+      <td>-8.6</td>
+      <td>-3.5</td>
+      <td>-25.9</td>
+    </tr>
+    <tr>
+      <td>BBWI</td>
+      <td>Bath &amp; Body Works</td>
+      <td>bath and body works near me</td>
+      <td>2022-05-02</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>20.2</td>
+      <td>-4.3</td>
+      <td>-29.6</td>
+      <td>-27.6</td>
+    </tr>
+    <tr>
+      <td>SBH</td>
+      <td>Sally Beauty</td>
+      <td>sally beauty near me</td>
+      <td>2020-06-22</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-6.7</td>
+      <td>1.9</td>
+      <td>-0.7</td>
+      <td>-28.7</td>
+    </tr>
+    <tr>
+      <td>PRTY</td>
+      <td>Party City</td>
+      <td>party city near me</td>
+      <td>2021-10-18</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>-16.6</td>
+      <td>8.6</td>
+      <td>-14.6</td>
+      <td>-29.4</td>
+    </tr>
+    <tr>
+      <td>DG</td>
+      <td>Dollar General</td>
+      <td>dollar general near me</td>
+      <td>2023-04-03</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>-5.8</td>
+      <td>-2.6</td>
+      <td>0.7</td>
+      <td>-29.5</td>
+    </tr>
+    <tr>
+      <td>BBWI</td>
+      <td>Bath &amp; Body Works</td>
+      <td>bath and body works near me</td>
+      <td>2024-05-06</td>
+      <td>60</td>
+      <td>2016+</td>
+      <td>4.0</td>
+      <td>4.2</td>
+      <td>-9.6</td>
+      <td>-35.3</td>
+    </tr>
+    <tr>
+      <td>BBBY</td>
+      <td>Bed Bath &amp; Beyond</td>
+      <td>bed bath and beyond near me</td>
+      <td>2019-12-09</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>4.4</td>
+      <td>9.5</td>
+      <td>-0.1</td>
+      <td>-36.3</td>
+    </tr>
+    <tr>
+      <td>RAD</td>
+      <td>Rite Aid</td>
+      <td>rite aid near me</td>
+      <td>2022-12-19</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>-34.4</td>
+      <td>9.3</td>
+      <td>0.4</td>
+      <td>-38.9</td>
+    </tr>
+    <tr>
+      <td>RAD</td>
+      <td>Rite Aid</td>
+      <td>rite aid near me</td>
+      <td>2019-03-25</td>
+      <td>40</td>
+      <td>2016+</td>
+      <td>-11.7</td>
+      <td>-10.4</td>
+      <td>-29.5</td>
+      <td>-44.7</td>
+    </tr>
+    <tr>
+      <td>DISH</td>
+      <td>Boost Mobile</td>
+      <td>boost mobile near me</td>
+      <td>2023-02-20</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-13.3</td>
+      <td>-12.4</td>
+      <td>-29.2</td>
+      <td>-50.0</td>
+    </tr>
+    <tr>
+      <td>DPZ</td>
+      <td>Domino's</td>
+      <td>dominos near me</td>
+      <td>2026-09-21</td>
+      <td>50</td>
+      <td>2016+</td>
+      <td>-16.0</td>
+      <td>0.5</td>
+      <td>7.2</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>KR</td>
+      <td>Kroger</td>
+      <td>kroger near me</td>
+      <td>2026-11-23</td>
+      <td>80</td>
+      <td>2016+</td>
+      <td>3.5</td>
+      <td>6.5</td>
+      <td></td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>

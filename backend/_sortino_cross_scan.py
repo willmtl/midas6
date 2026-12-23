@@ -108,5 +108,7 @@ if len(df):
               f"{r.srsi:>6.0f}{r.srsi_ema:>6.0f}{(r.dd if r.dd is not None else float('nan')):>6.2f}"
               f"{(r.ulcer or 0):>6.1f}{(r.ohlc4_rsi or 0):>6.0f}{r.dvol_m:>7.0f}  {fl}")
 out = "/app/.data/studies/sortino_cross_scan.csv"
-df.to_csv(out, index=False)
+_tmp = str(out) + ".tmp"
+df.to_csv(_tmp, index=False)
+os.replace(_tmp, out)
 print(f"\nwrote {out}  ({len(df)} rows)")

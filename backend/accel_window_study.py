@@ -165,7 +165,7 @@ def build():
     beats = bool(best_fast and faster[best_fast]["sharpe"] > base.get("sharpe", 0) + 0.03
                  and faster[best_fast]["net"] > base.get("net", 0))
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "benchmark": BENCH, "cost_roundtrip": COST, "months": int(len(ref_spies or []))},
         "results": res, "baseline": "accel_3mo(=6mo)", "best_faster": best_fast,
         "verdict": (
@@ -185,7 +185,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path(f"/app/.data/studies/{KIND}.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path(f"/app/.data/studies/{KIND}.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

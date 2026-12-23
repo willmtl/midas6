@@ -79,8 +79,10 @@ def run(offset=0, limit=None, jobs=16):
         inwin = [o for o in objs if o.date >= "2020-01-01"]
         if len(inwin) < MIN_BARS_INWINDOW:
             thin += 1; continue
-        Candle.objects.filter(ticker=t, interval="1d").delete()
-        Candle.objects.bulk_create(objs, ignore_conflicts=True, batch_size=5000)
+        from django.db import transaction
+        with transaction.atomic():   # a failed insert must not leave the ticker with no candles
+            Candle.objects.filter(ticker=t, interval="1d").delete()
+            Candle.objects.bulk_create(objs, ignore_conflicts=True, batch_size=5000)
         kept += 1
         if kept % 200 == 0:
             print(f"  ...{kept} kept / {tried} tried", flush=True)

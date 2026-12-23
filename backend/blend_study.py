@@ -126,7 +126,7 @@ def build():
     best_dd = max(blends, key=lambda k: blends[k]["dd"])   # least negative
     improves = blends[best_sh]["sharpe"] > blends["0.00"]["sharpe"] + 0.02
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "benchmark": BENCH, "months": int(len(flag))},
         "flagship": fb, "distressed": db, "correlation": round(corr, 3),
         "distressed_in_flagship_down_months_pct": round(dist_when_flag_down, 2),
@@ -148,7 +148,9 @@ def main():
     from pathlib import Path
     OUT = Path(__file__).resolve().parent / ".data" / "studies" / "blend.json"
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

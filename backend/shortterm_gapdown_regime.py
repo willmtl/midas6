@@ -130,7 +130,7 @@ def main():
         print(f"  target VIX {tgt:>3}: gross {r['gross_bps']} | CAGR@5 {r['cagr_5bps']}% DD@5 {r['maxdd_5bps']}% "
               f"| CAGR@10 {r['cagr_10bps']}% DD@10 {r['maxdd_10bps']}%", flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "total_entries": len(ev), "results": out,
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "total_entries": len(ev), "results": out,
                "caveat": "Regime measured at entry-day CLOSE (SPY vs 200sma / SPY day ret, MOC convention) and "
                          "PRIOR-day VIX close (VIX settles ~16:15, after the MOC entry). Nightly equal-weight net, flat spread cost. VIX-scaled "
                          "sizes exposure = clip(target/VIX,0,1), idle capital=0. 1-night holds ~survivorship-insensitive."}

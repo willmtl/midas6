@@ -10,6 +10,7 @@ shortcut: flat vol (no skew, no term structure): put spreads and calendars are m
 VXN term inversion matter most; legs pay 0.02% of spot per share per leg. Ranks the bear-market tail, not a fill model.
 Periods: 2020-03+ (vs the real stack 44.90 / 2.36 / -10.98), 1999-03+, dot-com 2000-03..2002-10, GFC 2007-10..2009-03.
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/stack_synth_bear.py"""
+import os
 import numpy as np
 import pandas as pd
 from engine.experiments.wheel_synth_crash import S, iv, r, norm, sim, cagr
@@ -127,4 +128,6 @@ if __name__ == '__main__':
                    + ", ".join(f"no {lg} {100 * (x[tr] / x[pk] - 1):.1f}%" for lg, x in legs.items())
                    + f"; wheel alone {100 * (sim(m, True, a, b)[tr] / sim(m, True, a, b)[pk] - 1):.1f}%")
         print("\n".join(out[-6:]), flush=True)
-    open('engine/reports/stack_synth_bear.md', 'w').write(__doc__ + "\n```\n" + "\n".join(out) + "\n```\n")
+    _tmp = str('engine/reports/stack_synth_bear.md') + ".tmp"
+    open(_tmp, 'w').write(__doc__ + "\n```\n" + "\n".join(out) + "\n```\n")
+    os.replace(_tmp, 'engine/reports/stack_synth_bear.md')

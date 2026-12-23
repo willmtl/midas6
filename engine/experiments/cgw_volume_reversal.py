@@ -34,7 +34,7 @@ for tk in ('SPY', 'QQQ'):
     print(f"\n{tk}   t of (b: r, c: r x V)   [all | <=2021 | 2022+]")
     for h in (1, 5):
         y = b.adj_close.shift(-h) / b.adj_close - 1
-        d = pd.DataFrame({'r': r, 'rv': r * V, 'y': y}).dropna()['2017':]
+        d = pd.DataFrame({'r': r, 'rv': r * V, 'y': y}).dropna()['2017':].iloc[::h]   # every h-th day: non-overlapping y
         print(f"  next {h}d: " + ' | '.join('b {:+.1f} c {:+.1f}'.format(*ols_t(s[['r', 'rv']].values, s.y.values))
                                            for s in (d, d[:'2021'], d['2022':])))
     hi = V > V.expanding(250).median()

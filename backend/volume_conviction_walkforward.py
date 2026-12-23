@@ -125,7 +125,7 @@ def build():
     h1adv, h2adv = _tot(df['d3'][:h]) - _tot(df['eq'][:h]), _tot(df['d3'][h:]) - _tot(df['eq'][h:])
     robust = (h1adv > 0) and (h2adv > 0) and (adv_pos >= len(peryear) - 1)
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "benchmark": BENCH, "months": int(len(df))},
         "full": full, "half_advantage_pp": {"h1": round(h1adv, 1), "h2": round(h2adv, 1)},
         "per_year_advantage_pp": peryear, "years_div3x_beats_equal": f"{adv_pos}/{len(peryear)}",
@@ -146,7 +146,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/volume_conviction_wf.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/volume_conviction_wf.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

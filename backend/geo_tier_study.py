@@ -156,7 +156,7 @@ def build():
         f"FULL {fu['total']}% (Sh{fu['sharpe']},DD{fu['dd']}%). Full has {out['full']['foreign_share_pct']}% foreign picks "
         f"(avg {out['full']['avg_foreign_ret']}%/mo vs domestic {out['full']['avg_domestic_ret']}%). "
         f"Foreign/CAD names add {fu['total']-us['total']:+.0f}pp of (currency-uncorrected) headline return over US-only.")
-    return {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    return {"computed_at": pd.Timestamp.now("UTC").isoformat(),
             "params": {"top_n": TOP_N, "benchmark": BENCH, "conviction_mult": CONVICTION_MULT, "min_dvol": MIN_DVOL,
                        "months": len(midx), "foreign_in_universe": n_for},
             "results": out, "verdict": verdict,
@@ -167,7 +167,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/geo_tier.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/geo_tier.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

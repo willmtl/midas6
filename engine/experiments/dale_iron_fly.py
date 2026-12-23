@@ -110,7 +110,10 @@ for d in days:
     for cfg in CFG:
         rows += [dict(d=d, fill=cfg, n=i, **o) for i, o in enumerate(day(g, C, FILL, *map(float, cfg.split('/'))))]
 df = pd.DataFrame(rows)
-df.to_parquet(f'engine/.cache/dale_fly_disc_{EM}_{MAXF}' + ('_' + FILL if FILL != 'next' else '') + ('_mid' + os.environ['MID'] if os.environ.get('MID') else '') + '.parquet')
+_dst = f'engine/.cache/dale_fly_disc_{EM}_{MAXF}' + ('_' + FILL if FILL != 'next' else '') + ('_mid' + os.environ['MID'] if os.environ.get('MID') else '') + '.parquet'
+_tmp = str(_dst) + ".tmp"
+df.to_parquet(_tmp)
+os.replace(_tmp, _dst)
 
 sh = lambda r: r.mean() / r.std() * np.sqrt(252)
 print(f"Dale SPXW 0DTE iron flies, EM {EM}, max {MAXF} flies, last entry {LAST}, {df.d.nunique()} days traded")

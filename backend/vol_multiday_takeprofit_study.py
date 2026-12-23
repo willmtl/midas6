@@ -87,7 +87,7 @@ def main():
                           "f21": fwd(i, 21), "f63": fwd(i, 63)})
     dfp = pd.DataFrame(pop5); dfr = pd.DataFrame(runup)
     print(f"names {n_names} | 5d-pop events {len(dfp)} | runup(>=50%) events {len(dfr)}", flush=True)
-    out = {"computed_at": pd.Timestamp.utcnow().isoformat(), "n_names": n_names,
+    out = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "n_names": n_names,
            "n_pop5": int(len(dfp)), "n_runup": int(len(dfr)), "multiday": {}, "takeprofit": {}}
 
     # (A) multi-day pop by vol bucket x threshold
@@ -125,7 +125,9 @@ def main():
               f"{(round(t21,2) if t21 else 0):>8}{(round(t63,2) if t63 else 0):>8}{100*(g63>0).mean():>8.0f}%", flush=True)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(out, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         BacktestResult.objects.update_or_create(kind="vol_multiday_takeprofit",
             defaults={"payload": json.loads(json.dumps(out, default=str)), "computed_at": timezone.now()})

@@ -125,7 +125,9 @@ def main():
                   f"{st.get('maxdd_pct',0):>6.1f}% {st.get('vs_spy_pp',0):>+6.0f} {vq:>+6.0f} "
                   f"{st.get('bull_mean_pct',0):>+5.1f}/{st.get('bear_mean_pct',0):>+4.1f} {ls_st.get('sharpe',0):>6.2f} {hv.get('H1',0):>4.2f}/{hv.get('H2',0):>4.2f}", flush=True)
 
-    open("/app/.data/studies/growth_momentum_book.json", "w").write(json.dumps(res, indent=2, default=float))
+    _tmp = str("/app/.data/studies/growth_momentum_book.json") + ".tmp"
+    open(_tmp, "w").write(json.dumps(res, indent=2, default=float))
+    os.replace(_tmp, "/app/.data/studies/growth_momentum_book.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

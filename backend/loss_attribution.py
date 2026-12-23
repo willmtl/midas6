@@ -127,7 +127,10 @@ def main():
                "upside_wins_median": med(wins.upside)[0], "upside_loss_median": med(losses.upside)[0],
                "pe_buckets": pe_b, "upside_buckets": up_b,
                "upside_coverage": float(df.upside.notna().mean())}
-    Path(OUT).write_text(json.dumps(payload, indent=2, default=float))
+    _dst = Path(OUT)
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=float))
+    os.replace(_tmp, _dst)
     print(f"\nupside coverage of picks: {df.upside.notna().mean()*100:.0f}%   wrote {OUT}", flush=True)
     try:
         from core.models import BacktestResult

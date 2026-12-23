@@ -118,7 +118,7 @@ def main():
         if np.isfinite(qmean.get(4, np.nan)) and np.isfinite(qmean.get(0, np.nan)):
             ls.append(qmean[4] - qmean[0]); spies.append(float(sp))
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "stale_days": STALE_DAYS,
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "stale_days": STALE_DAYS,
                "n_rows": len(rows), "avg_names_ranked": round(float(np.mean(coverage)), 0) if coverage else 0,
                "months": len(spies)}
     print(f"\navg names ranked/month: {payload['avg_names_ranked']:.0f} | months: {payload['months']}\n", flush=True)
@@ -149,7 +149,9 @@ def main():
     print("\nVERDICT:", payload["verdict"], flush=True)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         BacktestResult.objects.update_or_create(kind="analyst_upside_portfolio",
             defaults={"payload": json.loads(json.dumps(payload, default=str)), "computed_at": timezone.now()})

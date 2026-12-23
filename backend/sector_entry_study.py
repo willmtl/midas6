@@ -142,7 +142,7 @@ def build():
 
     best = max(SIGS, key=lambda s: results[s]["vs_spy"])
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "benchmark": BENCH, "months": int(len(midx))},
         "results": results, "best": best,
         "verdict": (f"Best sector signal = {best} ({results[best]['vs_spy']}% vs mom6 {base['vs_spy']}%). "
@@ -157,7 +157,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

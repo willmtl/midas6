@@ -34,7 +34,9 @@ ad_div = ((adl - adl.shift(3)) > 0) & (px.pct_change(3) < 0)
 etf_m = E.resample('ME').last(); accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
 srank = accel.rank(axis=1, ascending=False)
 
-rep = pd.DataFrame.from_records(FinancialReport.objects.filter(ticker__in=tk).values('ticker', 'avail_date', 'total_equity', 'shares_outstanding'))
+rep = pd.DataFrame.from_records(FinancialReport.objects.filter(ticker__in=tk).values('ticker', 'period_end', 'avail_date', 'total_equity', 'shares_outstanding'))
+from pit_fundamentals import repaired_avail_dates   # raw avail_date can be <= period_end (look-ahead)
+rep = rep.dropna(subset=['period_end']); rep['avail_date'] = pd.concat([repaired_avail_dates(x.period_end, x.avail_date) for _, x in rep.groupby('ticker')])
 rep = rep.assign(avail_date=pd.to_datetime(rep.avail_date)).sort_values('avail_date')
 def pit(field):
     p = rep.dropna(subset=[field]).pivot_table(index='avail_date', columns='ticker', values=field, aggfunc='last')

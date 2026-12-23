@@ -80,7 +80,7 @@ def main():
         return "HIGH >4%"
     df["vb"] = df["vol"].apply(bucket)
 
-    out = {"computed_at": pd.Timestamp.utcnow().isoformat(), "n_names": n_names, "n_events": int(len(df)),
+    out = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "n_names": n_names, "n_events": int(len(df)),
            "grid": {}}
     print("\n=== forward return after a single-day pop, by TRAILING-VOL bucket × threshold ===", flush=True)
     print("  (reversion => NEGATIVE forward return; f5 = 5-day fwd; t = t-stat of f5)\n", flush=True)
@@ -113,7 +113,9 @@ def main():
         print("VERDICT:", out["verdict"], flush=True)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(out, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         BacktestResult.objects.update_or_create(kind="vol_pop_reversion",
             defaults={"payload": json.loads(json.dumps(out, default=str)), "computed_at": timezone.now()})

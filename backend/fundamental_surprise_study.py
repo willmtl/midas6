@@ -147,7 +147,7 @@ def build():
            "(revenue growth may already be in the price / P/B; small sample).")
     )
     print("\n" + verdict, flush=True)
-    return {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    return {"computed_at": pd.Timestamp.now("UTC").isoformat(),
             "params": {"top_n": TOP_N, "fwd_months": FWD_M, "n_picks": len(picks), "n_forecast": len(have),
                        "model": "SARIMAX(1,1,0)(1,1,0,4) on quarterly revenue, PIT (avail_date)"},
             "buckets": out_b, "q4_minus_q1_pp": spread, "ic_spearman": round(ic, 4), "verdict": verdict,
@@ -161,7 +161,9 @@ def main():
     if p is None:
         return
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

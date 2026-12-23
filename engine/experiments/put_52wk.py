@@ -55,7 +55,10 @@ for tk in NAMES:
                          put=(r.bid - fee - max(r.strike - t.close.iloc[ix], 0)) / S, itm=t.close.iloc[ix] < r.strike,
                          pos=(a[d] - lo[d]) / (hi[d] - lo[d]), dath=a[d] / ath[d] - 1))
 df = pd.DataFrame(rows)
-df.to_csv(data.ROOT / f"put_52wk_{DTE}.csv", index=False)
+_dst = data.ROOT / f"put_52wk_{DTE}.csv"
+_tmp = str(_dst) + ".tmp"
+df.to_csv(_tmp, index=False)
+os.replace(_tmp, _dst)
 df["pb"] = pd.cut(df.pos, [-.01, .1, .3, .5, .7, .9, 1.01], labels=["0-10% (at low)", "10-30", "30-50", "50-70", "70-90", "90-100 (at high)"])
 df["ab"] = pd.cut(df.dath, [-1, -.3, -.15, -.05, -.01, 0.001], labels=["ATH -30%+", "-15..-30", "-5..-15", "-1..-5", "within 1% of ATH"])
 

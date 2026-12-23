@@ -124,7 +124,7 @@ def build():
 
     firing.sort(key=lambda x: x["min_rsi_7d"])   # most oversold first = the tail
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"universe_n": n, "horizons_days": HORIZONS, "rsi_window": 10,
                    "firing_lookback_bars": FIRING_LOOKBACK,
                    "rule": "RSI(10) crosses UP out of oversold on absolute price; deeper = bigger bounce"},
@@ -148,7 +148,9 @@ def main():
     payload = build()
     out = Path(__file__).resolve().parent / ".data" / "studies" / "oversold_bounce.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = out.with_name(out.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, out)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

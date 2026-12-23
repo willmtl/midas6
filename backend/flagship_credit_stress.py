@@ -117,7 +117,7 @@ def build():
                + "Full-history HYG/LQD proxy (2015-2026) since FRED HY OAS is 2023+ only.")
     print("\n" + verdict, flush=True)
     out["verdict"] = verdict
-    out["computed_at"] = pd.Timestamp.utcnow().isoformat()
+    out["computed_at"] = pd.Timestamp.now("UTC").isoformat()
     out["caveat"] = ("Credit stress proxied by HYG/LQD (HY vs IG bond ETFs), full 2015-2026 history "
                      "(FRED BAMLH0A0HYM2 truncated to 2023+). Whole-book regime overlay on the exact deployed "
                      "flagship (PIT, same survivorship as base). Regime as-of prior month-end (no look-ahead). "
@@ -128,7 +128,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

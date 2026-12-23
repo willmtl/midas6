@@ -1,5 +1,6 @@
 """Option expiring in profit (OTM): sell the next one at that expiry close instead of the next session (exp_same);
 other fills stay next session. Wheel down+intra +roll on QQQ + 8 ETFs, 30- and 7-day options -> wheel/exp_same.csv."""
+import os
 import dataclasses
 import pandas as pd
 from engine.backtest import Backtest
@@ -17,4 +18,6 @@ for tk in E:
             res[f"{tk} {dte}d {nm}"] = stats(e) | {k: sum(l[1] == k for l in log) for k in ("assigned", "called away")} | \
                                      {"puts": sum(l[1] == "sold P" for l in log)}
             print(tk, dte, nm, {k: round(v, 3) for k, v in res[f"{tk} {dte}d {nm}"].items()}, flush=True)
-pd.DataFrame(res).T.to_csv("engine/reports/wheel/exp_same.csv")
+_tmp = str("engine/reports/wheel/exp_same.csv") + ".tmp"
+pd.DataFrame(res).T.to_csv(_tmp)
+os.replace(_tmp, "engine/reports/wheel/exp_same.csv")

@@ -191,7 +191,9 @@ def main():
                   f"{hv.get('H1',{}).get('sharpe',0):>5.2f} {hv.get('H2',{}).get('sharpe',0):>5.2f}", flush=True)
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    open(OUT, "w").write(json.dumps(res, indent=2, default=float))
+    _tmp = str(OUT) + ".tmp"
+    open(_tmp, "w").write(json.dumps(res, indent=2, default=float))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

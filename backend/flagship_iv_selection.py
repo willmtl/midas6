@@ -104,7 +104,9 @@ def main():
            "unoptionable_mean_pct": round(float(unopt["ret"].mean()*100), 2) if len(unopt) else None,
            "iv_terciles": seg, "corr_iv_ret": round(corr, 3),
            "note": "2022-09+ only, optionable subset; small recent sample"}
-    json.dump(res, open("/app/.data/studies/flagship_iv_selection.json", "w"), indent=2, default=str)
+    _tmp = str("/app/.data/studies/flagship_iv_selection.json") + ".tmp"
+    json.dump(res, open(_tmp, "w"), indent=2, default=str)
+    os.replace(_tmp, "/app/.data/studies/flagship_iv_selection.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -18,6 +18,7 @@ import pandas as pd, numpy as np
 from pathlib import Path
 from collections import defaultdict
 from core.models import CorporateAction, FinancialReport
+from pit_fundamentals import repaired_avail_dates
 import price_basis
 
 splits = price_basis.load_splits()                      # {ticker: {date: ratio}} — the cache the flagship relies on
@@ -63,7 +64,7 @@ big = big.dropna(subset=["shares_outstanding"])
 for tk, g in big.groupby("ticker"):
     g = g.sort_values("period_end")
     s = g["shares_outstanding"].astype(float).values
-    dts = pd.to_datetime(g["avail_date"]).values
+    dts = repaired_avail_dates(g["period_end"], g["avail_date"]).values   # raw avail can predate period_end
     for i in range(1, len(s)):
         if s[i - 1] > 0:
             r = s[i] / s[i - 1]

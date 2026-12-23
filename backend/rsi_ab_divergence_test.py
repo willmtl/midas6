@@ -107,6 +107,11 @@ for sk in order:
             if tn < 100:
                 continue
             ts = sum(v[1] for v in m.values()); tw = sum(v[2] for v in m.values()); tr = sum(v[3] for v in m.values())
-            mm = [v[1] / v[0] for v in m.values() if v[0] > 0]
+            step = -(-HZ[hl] // 21)          # an h-day window spans ~h/21 months: t on months >= step apart (non-overlapping)
+            mm, lastm = [], -10 ** 9
+            for ym in sorted(m):
+                mi = int(ym[:4]) * 12 + int(ym[5:7])
+                if m[ym][0] > 0 and mi - lastm >= step:
+                    mm.append(m[ym][1] / m[ym][0]); lastm = mi
             t = (np.mean(mm) / (np.std(mm, ddof=1) / math.sqrt(len(mm)))) if len(mm) >= 6 and np.std(mm, ddof=1) > 0 else float("nan")
             print(f"  {sk:22}{reg:5}{hl:>5}{tn:>8}{ts/tn:>8.2f}{tr/tn:>8.2f}{tw/tn*100:>7.1f}{t:>7.2f}", flush=True)

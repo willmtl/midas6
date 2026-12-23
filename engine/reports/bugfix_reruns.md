@@ -101,3 +101,88 @@ proxy); cot / wiki / splits_all caches copied from sibling worktrees (gitignored
 return_seasonality, split_drift, market_illiq, xs_batch4, xs_52wk_low, ipo_lockup, breakout_entry, xs_batch3, gap_count_month part B.
 **Not started** (lanes stopped): brand_trend_earnings, volume_leadlag, coskew, market_turnover, intraday, breadth_washout, payout_scan,
 orb_news, xs_pocket_vcp, xs_price_delay, xs_volofvol, xs_overnight_jumps, xs_daytime_reversal, xs_buy_lows, xs_cgo, stock_factors.
+
+## Round 3 (2026-12-22, one at a time, timeout inside the container)
+Fixes first: `data._get` no longer retries 4xx (EODHD 402 cost ~7 s per uncached ticker); `data.bars` falls back to a cached
+superset file on 402. Logs: `engine/.cache/runs/long_<name>.log`.
+
+- **xs_52wk_low** (top 500, 2017+), finished. Price / 52-week low quintiles +0.39 +0.60 +0.92 +0.88 +1.24 (was +0.26 +0.35 +0.78 +0.75 +1.10).
+  Q1-Q5 -0.86% t -1.6 (all) | -1.10% t -2.0 (<=2021) | -0.60% t -0.6 (2022+); was -0.84% t -1.3. Range position Q1-Q5 -0.55% t -1.1.
+  Verdict unchanged: stocks at their 52-week low lag a little, never significant OOS; nothing to trade.
+- **ipo_lockup**: dropped at exactly 1 h again (deck-stack exec limit, no PYEXIT); rerun queued with its bars now cached.
+- **gap_count_month** part B: hit the 2 h timeout on 402 retries; rerun queued after the `_get` fix.
+- **breakout_entry**, finished but NOT comparable: 165 breakout events vs 502 in `engine/reports/breakout_entry.txt`. It loads each
+  ticker's bars from 2004 (EODHD history); tickers with no cached 2004 file now get 402 and are skipped (`except: continue`).
+  Kept the old report; rerun needs a paid EODHD plan. In the 165 kept: 60d vs SPY median -2.5% at offset -5 (all 3556 spikes: -0.0%),
+  same direction as before.
+- Caveat on every round-3 rerun of a stock cross-section (xs_52wk_low included): tickers whose pre-Polygon history is not cached
+  are now dropped on 402, so the universe can be smaller than in the original run. Shifts of that size are not evidence of a bug fix.
+- **return_seasonality** (top 500), finished; partial-Dec-2026 fix in. Now 118 months for every signal (5-year signals had 60-84 before).
+  Q5-Q1 next-month, all | <=2021 | 2022+: same month last year +0.53% t +1.2 | +0.51% t +0.9 | +0.55% t +0.8;
+  same month 5y mean +0.05% t +0.1; other months 5y mean +1.11% t +2.0 | +1.51% t +2.1 | +0.70% t +0.8; same minus other -0.31% t -0.8.
+  Verdict unchanged: no same-month seasonality (Heston-Sadka). "Other months" is plain 5-year momentum, t 2.0 overall from the
+  <=2021 half, not significant 2022+; nothing to trade.
+
+### split_drift (rerun 13:26)
+88 forward splits (was 91; 402 universe caveat), prior-252d decile 6.7. Columns [all | <=2021 | 2022+].
+- 21d vs SPY -0.93% t -1.1 | +0.22% t +0.2 | -1.74% t -1.5 (was -1.20% t -1.4); vs momentum decile -0.41% t -0.5.
+- 63d vs SPY -0.36% t -0.2 (was -1.06%); 126d +0.86% t +0.3; 252d +1.12% t +0.2.
+- Calendar-time 126d book minus matched decile: +0.67%/mo t +1.2 Shp 0.37 | +0.98%/mo t +1.5 Shp 0.67 | +0.35%/mo t +0.4 Shp 0.17
+  (was +0.10%/mo t 0.2). Larger mean but no window significant, both halves weaker than t 2. Verdict unchanged: refuted.
+
+### wheel_itm_buyback / wheel_mid_lev / wheel_roll_untested (ThetaData QUOTE=15:50, after the QQQ 2023 strike fix)
+Baseline "final wheel" 25.87/1.49/-11.12 (IS 30.82/1.68, OOS 19.75/1.23); round 2 had 25.92/1.55/-10.48, the 16:15 run 31.22/1.83.
+- itm_buyback: take assignment stays best Sharpe; buy back at expiry 7.45/1.10, close before 15.51/1.20, half 14.46/1.45. Unchanged.
+- mid_lev: leverage still trims Sharpe (1.25x 1.46, 1.5x 1.44, 2x 1.41); mid fills add ~0.1-0.3 CAGR only. Unchanged.
+- roll_untested: ATR rolls 24.73/1.38, 27.44/1.44 (DD -16.3), 21.60/1.15; +1 put on resale 26.50/1.50 (+0.01 Sharpe, within noise,
+  OOS 19.68/1.25); roll up 1/2/3% 1.37/1.11/1.33. None adopted, unchanged.
+
+### QQQ wheel gate / knob reruns (ThetaData QUOTE=15:50, base 25.87/1.49/-11.12)
+All cols [all | IS | OOS]; none now beats the base on Sharpe by more than noise, so no verdict changes.
+- knob_edges: live 25.4/1.46/-14.2 (was 31.3/1.84). Call delta 0.40-0.55 a plateau (1.46-1.49, 0.55 DD -10.9), 0.60 1.39.
+  DTE 7 still the peak (5 1.13, 6 1.36, 8 1.28, 9 1.28). Fill 0.3-0.6 flat (1.45-1.47).
+- ema_gate: sma150 1.30, sma200 1.24, ema25/50 1.16, ema50/100 1.39, ema100/200 1.42, ema50/200 1.40. All below base; refuted.
+- ad_gate: ad63<0 1.33, obv21<0 1.08, ad-tilted deltas 1.31/1.43/1.48. Refuted.
+- ha_gate_final: gate n4 18.54/1.43 vs base at same DD 27.56/1.48. Refuted.
+- dd_gate_final: sizing variants fixed $210k 1.49, quarterly 1.50, fixed $420k 1.51 (lower CAGR); within noise, unchanged.
+- extra_put_boot: put 0.10 x2 1.56 vs wheel 1.53, P(Sharpe > wheel) 68% (not 95%); bull put 35%. Unchanged: not adopted.
+- wheel_ten: put-spread hedges 1.48-1.50, edge -0.2..+1.35 CAGR, pay in 2020-03 and lose in 2022. Unchanged.
+- morning_pm: 8h base 32.87/1.77; morning gates 1.77-1.79, hedges 1.69-1.79, gap gates 1.09-1.61. Nothing adds. Unchanged.
+- held_spread_tiltfix: tilt rules lose to fixed 2 (mean edge -14.71 / -7.96 vs -6.02). Unchanged.
+
+### xs_batch3 (died 14:26)
+No output, no PYEXIT, killed at exactly 1 h, as ipo_lockup was. Both print only at the end; gap_count_month printed early and ran 2 h.
+Likely an idle-output cutoff on deck-stack exec. Both requeued with a heartbeat line every 4 min (/tmp/runs/hb_rerun.sh).
+
+### gap_count_month (rerun 15:08, after the data._get 402 fix)
+Completed in ~40 min (part B had timed out at 2 h on 402 retries). B) top 500 PIT 2021+, 28376 stock-months, q4-q0 next-month excess:
+- up count +0.56% t +0.8 (was +0.68 t 1.0) | 2021-23 +0.53 t 0.6 | 2024+ +0.60 t 0.6.
+- down count +0.01 t 0.0 (was -0.42 t -0.6). Net +0.34 t 0.6 (was +0.66 t 1.0) | +0.51 t 0.8 | +0.16 t 0.2.
+- Best book long up-q4 7.3/0.43/-26.3 vs SPY 12.1/0.83/-20.9. Part A unchanged. Verdict unchanged: no edge.
+
+### ipo_lockup (rerun 15:21 with heartbeat; the quiet run had died at 1 h)
+1087 IPOs, but only 283 events at day 180 (IS <=2023 n 49, OOS n 234): EODHD 402 drops most pre-2024 names, not comparable in size.
+Abnormal return vs IWM (short earns minus this) [all | IS | OOS]:
+- day 180 [-5,+5] +4.06% t +1.9 | +1.73% t +1.1 | +4.55% t +1.7; [0,+5] +1.89% t 1.2; [0,+20] -0.76% t -0.4 | +2.74% | -1.49% t -0.7.
+- placebo day 150 [-5,+5] -1.33% t -0.8 (IS -5.24% t -2.5); day 210 [0,+20] -0.45% t -0.2.
+Lockup names rise into expiry, the wrong sign for a short; the 20-day drift is within placebo range. Verdict unchanged: refuted.
+
+### xs_batch3 (the 14:26 "death" was only the exec's 1 h return timeout; the container finished and wrote its log)
+118 months [all | <=2021 | 2022+], Q5-Q1 = -(Q1-Q5):
+- Echo 12-7 momentum +0.52% t 1.0 | +0.01 | +1.05 t 1.3; standard 12-2 +0.68% t 1.2 (was +0.91 t 1.4); 6-2 +0.36% t 0.7 (was +0.46 t 0.9).
+  12-7 still no better than 12-2: no echo.
+- Correlation with SPY Q1-Q5 -0.68% t -1.4 (was -0.63 t -1.2): low correlation still worse, both halves.
+- 36-13 reversal (94 months) Q1-Q5 +0.28% t 0.5 | -0.37 | +0.69 t 1.0. Verdicts unchanged: all three refuted.
+`deck-stack exec` answers "no answer from Psychosis AI" at 1 h whatever the output, but the container keeps running;
+ipo_lockup's first run also finished in its container (long_ipo_lockup.log). Read script logs under /app, not the exec's return.
+
+### iv_skew (15:50 chains, 2020-03..2026-12; SPY n 1669, QQQ n 1523)
+- CBOE SKEW vs SPX 1990-2026: return IC -0.07..+0.04, no NW t above 1.9; 1990-2009 and 2010-2026 halves agree. SPX out when pct1y > 0.8: Sharpe 0.52 vs 0.55 buy-hold.
+- Raw chain skew 21d: SPY IC +0.14 t 2.25, QQQ +0.15 t 2.44 (was SPY +0.13 t 2.07), still riding the vol level (fwd vol IC +0.40 / +0.46).
+- Normalized pct1y 63d: SPY IC +0.18 t 1.77, QQQ +0.18 t 1.49 (was +0.17 / +0.21); Q5 +5.6% / +7.6% vs Q1 +2.2% / +1.9%; fwd vol IC -0.28 / -0.16.
+- Timing (cash when norm pct1y > 0.8): QQQ Sharpe 0.77 vs 0.68 buy-hold, SPY 0.50 vs 0.77 (was 0.64 vs 0.74): still contradicts across ETFs and the IC sign.
+Verdict unchanged: skew is a vol signal, not a direction signal.
+
+### FRED timeout at the cache rollover (2026-12-23 00:09)
+data.fred caches per calendar day; the first run after midnight refetched CPIAUCSL/VXNCLS, FRED timed out and killed
+dispersion (mid-download, TSLA) and mega_shock_followup. fred now falls back to the newest cached day; both requeued (queue10/11).

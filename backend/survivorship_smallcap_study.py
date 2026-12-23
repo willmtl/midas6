@@ -1277,7 +1277,7 @@ def build():
             continue
         r = _rsi(d["Close"], 10); s = r.rolling(10).mean()
         bull = r > s
-        cross = bull & (~bull.shift(1).fillna(False))    # RSI crossed above its SMA (dashboard's fresh signal)
+        cross = bull & (~bull.shift(1, fill_value=False))    # RSI crossed above its SMA (dashboard's fresh signal)
         rsi_m[t] = r.pipe(_me).reindex(midx)
         rsi14_m[t] = _rsi(d["Close"], 14).pipe(_me).reindex(midx)
         if {"Open", "High", "Low"} <= set(d.columns):
@@ -4098,8 +4098,11 @@ def build():
                         "curve": curve, "calendar": calendar,
                         "final_100k": round(100000 * (1 + rF["total"] / 100))})
             print(f"  {name}: FULL {rF['total']:.0f}% Sh{rF['sharpe']} DD{rF['dd']}% pre{rp['total']:.0f} post{rq['total']:.0f}", flush=True)
-        Path("/app/.data/studies/configs_compare.json").write_text(_j.dumps(
+        _dst = Path("/app/.data/studies/configs_compare.json")
+        _tmp = _dst.with_name(_dst.name + ".tmp")
+        _tmp.write_text(_j.dumps(
             {"configs": out, "spy_curve": _spycurve}, default=str))
+        os.replace(_tmp, _dst)
         print("saved configs_compare.json", flush=True)
         sys.exit(0)
 
@@ -4936,7 +4939,7 @@ def build():
             from core.models import BacktestResult
             from django.utils import timezone
             BacktestResult.objects.update_or_create(kind="analyst_action_overlays",
-                defaults={"payload": {"computed_at": pd.Timestamp.utcnow().isoformat(), "baseline_total": base["total"],
+                defaults={"payload": {"computed_at": pd.Timestamp.now("UTC").isoformat(), "baseline_total": base["total"],
                                       "upside_cov": _cov_up, "netupg_cov": _cov_ng, "arms": rows,
                                       "note": "analyst action/revision overlays (veto downgrades, vetoabove, tiebreak) on full-coverage adaptive flagship"},
                           "computed_at": timezone.now()})
@@ -4973,7 +4976,7 @@ def build():
             from core.models import BacktestResult
             from django.utils import timezone
             BacktestResult.objects.update_or_create(kind="analyst_coverage_unlock",
-                defaults={"payload": {"computed_at": pd.Timestamp.utcnow().isoformat(), "baseline_total": base["total"],
+                defaults={"payload": {"computed_at": pd.Timestamp.now("UTC").isoformat(), "baseline_total": base["total"],
                                       "arms": rows, "note": "analyst overlay/blend vs drift-P/B flagship across stale_days coverage dial"},
                           "computed_at": timezone.now()})
             print("Saved BacktestResult[analyst_coverage_unlock]", flush=True)
@@ -5000,7 +5003,7 @@ def build():
             from core.models import BacktestResult
             from django.utils import timezone
             BacktestResult.objects.update_or_create(kind=f"universe_expand_adr{os.environ.get('ADD_ADRS','0')}",
-                defaults={"payload": {"computed_at": pd.Timestamp.utcnow().isoformat(), "baseline_total": base["total"],
+                defaults={"payload": {"computed_at": pd.Timestamp.now("UTC").isoformat(), "baseline_total": base["total"],
                                       "arms": rows, "add_adrs": os.environ.get("ADD_ADRS", "0"),
                                       "note": "foreign-gate relaxation on adaptive flagship; survivorship-biased upper bound"},
                           "computed_at": timezone.now()})
@@ -5033,7 +5036,7 @@ def build():
             from core.models import BacktestResult
             from django.utils import timezone
             BacktestResult.objects.update_or_create(kind="regime_conditional_selection",
-                defaults={"payload": {"computed_at": pd.Timestamp.utcnow().isoformat(), "baseline_total": base["total"],
+                defaults={"payload": {"computed_at": pd.Timestamp.now("UTC").isoformat(), "baseline_total": base["total"],
                                       "arms": rows, "note": "regime-conditional value-metric/conviction switch on adaptive flagship (_rsig PIT leadership)"},
                           "computed_at": timezone.now()})
             print("Saved BacktestResult[regime_conditional_selection]", flush=True)
@@ -5067,7 +5070,7 @@ def build():
             from core.models import BacktestResult
             from django.utils import timezone
             BacktestResult.objects.update_or_create(kind="si_exclusion_flagship",
-                defaults={"payload": {"computed_at": pd.Timestamp.utcnow().isoformat(),
+                defaults={"payload": {"computed_at": pd.Timestamp.now("UTC").isoformat(),
                                       "baseline_total": base["total"], "arms": rows,
                                       "note": "PIT SI %shares-out exclusion (settlement+10bday) on adaptive flagship"},
                           "computed_at": timezone.now()})
@@ -5113,22 +5116,25 @@ def build():
         _out = dict(live_month)                          # full trace month: date, top_sectors, all_sectors,
         _out["reconciled"] = _ok                          # deactivated, picks — everything the live scanner needs
         _out["reconcile_month"] = _common                 # to build the /rotation table from this single source
-        Path("/app/.data/studies/live_flagship_picks.json").write_text(
+        _dst = Path("/app/.data/studies/live_flagship_picks.json")
+        _tmp = _dst.with_name(_dst.name + ".tmp")
+        _tmp.write_text(
             json.dumps(_out, indent=2, default=str))
+        os.replace(_tmp, _dst)
         print("wrote /app/.data/studies/live_flagship_picks.json", flush=True)
         # forward test: freeze each month's book once its formation date has passed (append-only, first write wins),
         # so picks are on record before their returns exist; forward_score.py scores them from raw closes
         _led = Path("/app/.data/studies/forward_ledger.jsonl")
         _done = {json.loads(l)["date"] for l in _led.read_text().splitlines() if l.strip()} if _led.exists() else set()
         # once the new month has a bar, tr[-1] is that (future) month-end: freeze the latest formation date already passed
-        _today = pd.Timestamp.today().strftime("%Y-%m-%d")
+        _today = pd.Timestamp.now(tz="America/New_York").strftime("%Y-%m-%d")   # NY date: the UTC clock is a day ahead after 20:00 ET
         _frz = next((t for t in reversed(tr) if str(t["date"])[:10] <= _today), None)
         if _frz is not None and str(_frz["date"])[:10] not in _done:
             key = _frz["date"]
             if key not in _bt or _lv[key] != _bt[key]:
                 raise RuntimeError(f"Cannot freeze unreconciled flagship book {key}")
             with _led.open("a") as fh:
-                fh.write(json.dumps({"date": str(_frz["date"])[:10], "recorded_at": pd.Timestamp.utcnow().isoformat(),
+                fh.write(json.dumps({"date": str(_frz["date"])[:10], "recorded_at": pd.Timestamp.now("UTC").isoformat(),
                                      "reconciled": True, "exposure": _frz.get("exposure", 1.0), "params": {k: v for k, v in _base.items() if k != "country_ok"},
                                      "picks": [{k: p.get(k) for k in ("ticker", "weight", "sector", "etf", "conviction")}
                                                for p in _frz["picks"] if p.get("ticker")]}, default=str) + "\n")
@@ -5189,7 +5195,7 @@ def build():
         if os.environ.get("PROFIT"):
             _kw = dict(_kw, profitable=os.environ["PROFIT"] if os.environ["PROFIT"] != "1" else True)   # loss-maker filter A/B: 1 | improving | runway
         perf = run(True, True, country_ok=_is_usca, trace=tr, **{"entry": "tl_support", **_kw})  # tl_support ungated (REGAUNTLET 2026-09-14: +27% net, ties/wins 4/5 periods)
-        out = {"computed_at": pd.Timestamp.utcnow().isoformat(), "arm": f"usca_small_{_ck}", "config": _ck,
+        out = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "arm": f"usca_small_{_ck}", "config": _ck,
                "perf": {k: perf.get(k) for k in ("total", "annual", "vs_spy", "sharpe", "dd", "t_stat", "months",
                                                  "delisted_picks")},
                "params": {"top_n": TOP_N, "small_cap_max": SMALL, "min_dvol": MIN_DVOL, "conv_weight": CONV,
@@ -5233,7 +5239,9 @@ def build():
             suffix += f"_tf{_tf}"                    # thin-book fill A/B -> own file
         fp = Path(f"/app/.data/studies/flagship_history{suffix}.json")
         fp.parent.mkdir(parents=True, exist_ok=True)
-        fp.write_text(json.dumps(out, indent=2, default=str))
+        _tmp = fp.with_name(fp.name + ".tmp")
+        _tmp.write_text(json.dumps(out, indent=2, default=str))
+        os.replace(_tmp, fp)
         print(f"FLAGSHIP_TRACE[{_ck}] written: {fp}  months={len(tr)}  total={perf.get('total')}%", flush=True)
         sys.exit(0)
 
@@ -5451,8 +5459,10 @@ def build():
         _bundle = dict(pb=pb, pe_ttm=pe_ttm, mktcap_usd=mktcap_usd, midx=midx, common=list(common),
                        surv_sector=dict(surv_sector), delisted_sector=dict(delisted_sector),
                        bankrupt_tk=set(bankrupt_tk), bench=BENCH)
-        with open(_path, "wb") as _fh:
+        _aw_tmp = str(_path) + ".tmp"
+        with open(_aw_tmp, "wb") as _fh:
             pickle.dump(_bundle, _fh, protocol=4)
+        os.replace(_aw_tmp, _path)
         print(f"EXPORT_PANELS: wrote {_path} (pb{pb.shape} pe{pe_ttm.shape} mcap{mktcap_usd.shape} "
               f"universe={len(common)} sectors={len(set(surv_sector.values()))})", flush=True)
         sys.exit(0)
@@ -5546,7 +5556,7 @@ def build():
             _oversold = ((_sR.shift(1) < _THR) & (_sR >= _THR)).fillna(False) & (_pr.reindex(_rs.index).fillna(False) if _pr is not None else False)
             _pm = _rs.shift(1).rolling(_BW, min_periods=max(20, _BW // 2)).max()
             _breakout = (_rs > _pm) & (_rs.shift(1) <= _pm)
-            _regd = _reg.reindex(_rs.index, method="ffill").fillna(True)
+            _regd = _reg.reindex(_rs.index, method="ffill").fillna(True).astype(bool)
             _adaptive = (_regd & _oversold.fillna(False)) | ((~_regd) & _breakout.fillna(False))
             _ent = {"oversold": _oversold.fillna(False), "breakout": _breakout.fillna(False), "adaptive": _adaptive.fillna(False)}
             _pbL = pb[_stk].reindex(_rs.index, method="ffill") if _stk in pb.columns else pd.Series(np.nan, index=_rs.index)
@@ -5638,7 +5648,7 @@ def build():
             _green = _hc > _ho
             _s20 = _rc.rolling(20, min_periods=20).mean(); _s50 = _rc.rolling(50, min_periods=50).mean()
             _s100 = _rc.rolling(100, min_periods=100).mean(); _pm = _rc.shift(1).rolling(126, min_periods=100).max()
-            _sig = {"ha_flip": _green & (~_green.shift(1).fillna(False)),
+            _sig = {"ha_flip": _green & (~_green.shift(1, fill_value=False)),
                     "ma_gx": (_s20 > _s50) & (_s20.shift(1) <= _s50.shift(1)),
                     "reclaim100": (_rc > _s100) & (_rc.shift(1) <= _s100.shift(1)),
                     "newhi126": (_rc > _pm) & (_rc.shift(1) <= _pm)}
@@ -6587,7 +6597,7 @@ def build():
            "The proxy fallback HELPS — worth keeping/enabling live.")
     )
     print("\n" + proxy_verdict, flush=True)
-    return {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    return {"computed_at": pd.Timestamp.now("UTC").isoformat(),
             "params": {"top_n": TOP_N, "small_cap_max": SMALL, "min_dvol": MIN_DVOL, "min_price": MIN_PRICE,
                        "months": int(results['survivors_only_all']['months']),
                        "n_survivors": len(surv_sector), "n_delisted_mapped": len(delisted_sector),
@@ -6607,7 +6617,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

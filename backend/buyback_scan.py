@@ -53,7 +53,10 @@ d["mcap"] = sh.val.reindex(d.index) * d.ticker.map(px)
 d["remaining_pct_mcap"] = 100 * d.remaining / d.mcap
 d["bought_2025_pct_mcap"] = 100 * d.bought_2025 / d.mcap
 d = d.dropna(subset=["ticker"]).sort_values("remaining_pct_mcap", ascending=False)
-d.to_csv(os.path.join(os.path.dirname(os.path.abspath(__file__)), "buyback_scan.csv"), index_label="cik")
+_dst = os.path.join(os.path.dirname(os.path.abspath(__file__)), "buyback_scan.csv")
+_tmp = str(_dst) + ".tmp"
+d.to_csv(_tmp, index_label="cik")
+os.replace(_tmp, _dst)
 
 pd.set_option("display.width", 220)
 show = d[(d.mcap > 1e9) & (d.bought_2025 > 0)].copy()  # real companies still buying

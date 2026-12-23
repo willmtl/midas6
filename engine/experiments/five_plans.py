@@ -8,6 +8,7 @@ lizard's naked call, spot for the synthetic). 'high IV' = VIX 1y rank >= 0.5 on 
 Arg `roll`: tested short leg (|delta| >= .5) rolled out ~40 DTE, same strike or .25 delta, once per leg; `roll@exp` rolls a short leg still ITM on its last session instead. Arg `hold`: every plan managed vs held to its first expiry (intrinsic), mid and bid/ask entries. Arg `more`: the second batch (batman, seagull, double fly, reverse jade lizard, call ladder); naked-short ones use
 20% of spot as capital.
   deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/five_plans.py [more|hold|gates|roll|rich]"""
+import os
 import dataclasses, sys, numpy as np, pandas as pd
 from engine import data
 from engine.backtest import Backtest, pick
@@ -252,6 +253,9 @@ for name, p in PLANS.items():
                 if len(g):
                     out.append(dict(plan=name, tk=tk, fill=fill, cut=cut, **summ(g), tried=tried, exits=r.why.value_counts().to_dict() if cut == 'all' else ''))
 o = pd.DataFrame(out)
-o.round(3).to_csv(f"engine/reports/five_plans{'_more' if 'more' in sys.argv else ''}.csv", index=False)
+_dst = f"engine/reports/five_plans{'_more' if 'more' in sys.argv else ''}.csv"
+_tmp = str(_dst) + ".tmp"
+o.round(3).to_csv(_tmp, index=False)
+os.replace(_tmp, _dst)
 pd.set_option('display.width', 300); pd.set_option('display.max_colwidth', 60)
 print(o.round(2).to_string(index=False))

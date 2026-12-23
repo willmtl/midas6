@@ -5,6 +5,7 @@ buy back at the ask once it is worth <= `tp` of the credit. One open put per nam
 slots, each cash-secured (strike*100*n <= equity/slots at entry); cash earns T-bills; marked at the ask.
 Benchmarks: the same signals buying shares for 252 sessions, QQQ buy-hold.
   deck-stack exec backend -- python -m engine.experiments.leaps_dip"""
+import os
 import json, types
 import numpy as np
 import pandas as pd
@@ -159,4 +160,7 @@ if __name__ == "__main__":
     res["QQQ buy-hold"] = stats(qqq.reindex(sess))
     pd.set_option("display.width", 200)
     print(pd.DataFrame(res).T.round(3).to_string())
-    pd.DataFrame(log, columns="dd delta tp tk entry exit strike spot credit last".split()).to_csv(data.ROOT / "leaps_dip_trades.csv", index=False)
+    _dst = data.ROOT / "leaps_dip_trades.csv"
+    _tmp = str(_dst) + ".tmp"
+    pd.DataFrame(log, columns="dd delta tp tk entry exit strike spot credit last".split()).to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)

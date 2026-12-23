@@ -172,7 +172,9 @@ def main():
             h2k = h2e.get(k, {})
             print(f"    {k:>10}  H1 excSleeve {h1e[k]['exc_sew_pct']:+.3f}%  ->  H2 excSleeve {h2k.get('exc_sew_pct','NA')}  excSPY {h2k.get('exc_spy_pct','NA')}", flush=True)
 
-    open("/app/.data/studies/growth_sleeve_pick.json", "w").write(json.dumps(res, indent=2, default=float))
+    _tmp = str("/app/.data/studies/growth_sleeve_pick.json") + ".tmp"
+    open(_tmp, "w").write(json.dumps(res, indent=2, default=float))
+    os.replace(_tmp, "/app/.data/studies/growth_sleeve_pick.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -532,7 +532,9 @@ def run(signal_key, exit_key, limit=None, jobs=1):
         "by_dimension": by_dimension,
     }
     path = STUDIES_DIR / f"seq_fundamental_{signal_key}.json"
-    path.write_text(json.dumps(out, indent=2))
+    _tmp = path.with_name(path.name + ".tmp")
+    _tmp.write_text(json.dumps(out, indent=2))
+    os.replace(_tmp, path)
     print(f"Saved -> {path}")
     return out
 

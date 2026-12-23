@@ -170,7 +170,9 @@ def main():
     payload = {"variants": variants, "STORY": sorted(STORY), "WIDE": sorted(WIDE),
                "note": "index_vs_pick showed cheapest-P/B lags the index in story sectors; test skip vs etf-substitute."}
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

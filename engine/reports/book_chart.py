@@ -1,5 +1,6 @@
 """49-name book, current rule, 10 slots, next-session fills: every trade with the book value after it and the reason,
 per-name price and the indicators the rule uses -> reports/book_chart.json (rendered by chart_html.py)."""
+import os
 import dataclasses, json, sys
 import pandas as pd
 from engine import indicators as ind
@@ -125,9 +126,12 @@ shares, strikes and basis. Idle cash earns the T-bill rate. Open options are mar
 Equity is compared with an equal-weight buy-and-hold of the same 49 names.</p>
 <p><b>Indicators below the chart.</b> RSI and its signal (entry, 60/70 call levels), ADX / +DI / -DI (strong downtrend),
 20-day realized volatility vs its 1-year median (7 vs 30 days), rolling Sortino and its signal (ranking{" and the call filter" if NEWR else ""}).</p>"""
+_dst = f"engine/reports/book_{'new' if NEWR else 'current'}_chart.json"
+_tmp = str(_dst) + ".tmp"
 json.dump(dict(desc=DESC, title="Book: 49 large caps, 10 slots, " + ("new call rule (RSI>=70 and Sortino under its signal), ranked by the Sortino signal" if NEWR else "current rule") + ", no calls under cost (next-session fills)",
                note=f"P&L on start capital: {PL}. {cnt('put')} puts, {cnt('call')} calls, {cnt('assigned')} assigned, {cnt('called away')} called away, {cnt('sold')} shares resold. "
                     "Shaded: SPY in a bear / strong-bear regime (defensive puts, calls from RSI 60). Value after = whole book.",
                stats={"book": stats(e), "equal weight 49": stats(ew)}, dates=[d(v) for v in e.index],
                equity={"book": [round(float(v)) for v in e], "equal weight 49": [round(float(v)) for v in ew]}, names=names),
-          open(f"engine/reports/book_{'new' if NEWR else 'current'}_chart.json", "w"))
+          open(_tmp, "w"))
+os.replace(_tmp, _dst)

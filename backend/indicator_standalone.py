@@ -113,7 +113,7 @@ def build():
     )
     print("\n" + verdict, flush=True)
     return {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"hold_days": HOLD, "min_dvol": MIN_DVOL, "universe": n_names, "benchmark": BENCH,
                    "adjust": "market-adjusted (stock - SPY over same window)", "trades": "non-overlapping >=HOLD apart"},
         "base_rate": br, "results": results, "winners_t2": winners, "verdict": verdict,
@@ -129,7 +129,9 @@ def main():
     if p is None:
         return
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

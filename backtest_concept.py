@@ -339,7 +339,7 @@ def main():
         raise SystemExit("No SPY candles")
     lab = rotation_lab(dfs, spy_df)
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "universe": len(dfs),
         "phase1": {"strategies": lab},   # the sector-rotation lab (ranked)
     }
@@ -349,7 +349,9 @@ def main():
         payload["phase2"] = phase2(dfs, top)
         payload["phase3"] = phase3(dfs, spy_df, top)
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2))
+    os.replace(_tmp, OUT)
     _save_db("rotation_lab", payload)
     print("Rotation lab (ranked by total return):", flush=True)
     for s in lab:

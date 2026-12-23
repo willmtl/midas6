@@ -138,7 +138,7 @@ def build():
           f"{roll['beat_pct']}% rolling windows)", flush=True)
 
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"lookback_months": LOOKBACK, "top_n": TOP_N, "benchmark": BENCH, "months": int(len(midx))},
         "full": full, "halves": halves, "thirds": thirds, "years": years, "rolling_12mo": roll,
         "robust": bool(robust),
@@ -156,7 +156,9 @@ def main():
     if not p["full"]["months"]:
         raise SystemExit("walk_forward: no realized periods (data missing?) -- not overwriting the saved result")
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -57,7 +57,9 @@ def main():
         r["ticker"] = tk
 
     fwd = [r for r in rows if r["ticker"] and dt.date.fromisoformat(r["date"]) >= today and r["outcome"] == "pending"]
-    json.dump({"fetched": today.isoformat(), "rows": rows, "forward_tradeable": fwd}, open(OUT, "w"), indent=1, default=str)
+    _tmp = str(OUT) + ".tmp"
+    json.dump({"fetched": today.isoformat(), "rows": rows, "forward_tradeable": fwd}, open(_tmp, "w"), indent=1, default=str)
+    os.replace(_tmp, OUT)
     print(f"tradeable US/CA rows: {sum(1 for r in rows if r['ticker'])} | FORWARD (future, pending, tradeable): {len(fwd)}", flush=True)
 
     # LIVE SCANNER: trading-days to each future PDUFA (approx via calendar days * 5/7); run-up window = 5..42 td (~7..59 cal days)

@@ -3,6 +3,7 @@
 engine/.cache/tasty/subs/<id>.<lang>.<ext> -> engine/.cache/tasty/text/<id>.txt
 Header line: id, channel, minutes, title (from all.tsv).
 """
+import os
 import json
 import re
 from pathlib import Path
@@ -56,7 +57,9 @@ def main():
         txt = re.sub(r'\s+', ' ', txt).strip()
         ch, dur, title = (meta.get(vid) or ['?', '0', '?'])[:3]
         mins = round(float(dur or 0) / 60) if dur not in ('NA', '') else 0
-        out.write_text(f'{vid} | {ch} | {mins} min | {title}\n{txt}\n')
+        _tmp = out.with_name(out.name + ".tmp")
+        _tmp.write_text(f'{vid} | {ch} | {mins} min | {title}\n{txt}\n')
+        os.replace(_tmp, out)
         n += 1
     print(f'{n} new, {len(list(TEXT.iterdir()))} total')
 

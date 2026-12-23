@@ -4,6 +4,7 @@ Compares stock (excess vs SPY), a cash-secured ~25-delta ~30-DTE put and a cover
 ~30-DTE call), on real closing bid/ask, conditioned on EPS surprise, gap, reaction vs SPY and volume z.
 Also: implied (straddle) vs realized report moves, and a sanity check of the EODHD EPS estimates.
   deck-stack exec backend -- python -m engine.experiments.post_earnings --start 2020-03-02"""
+import os
 import argparse
 import numpy as np
 import pandas as pd
@@ -108,7 +109,10 @@ def main():
     ev = pd.concat([study(tk, spy, cfg, rates, a.start) for tk in a.tickers.split(",")], ignore_index=True)
     out = OUT / "post_earnings"
     out.mkdir(parents=True, exist_ok=True)
-    ev.to_csv(out / "events.csv", index=False)
+    _dst = out / "events.csv"
+    _tmp = str(_dst) + ".tmp"
+    ev.to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)
     t = summarize(ev)
     est = ev.dropna(subset=["eps_estimate", "eps_actual"])
     real = (ev.move.abs() / ev.straddle).dropna()
@@ -126,7 +130,10 @@ def main():
           f"estimate == actual {(est.eps_actual == est.eps_estimate).mean():.2f}; median |surprise| "
           f"{ev.surprise.abs().median():.1f}%. A beat rate far above the ~70% industry norm, or many exact matches, "
           "would suggest revised (not as-of) estimates.", ""]
-    (out / "REPORT.md").write_text("\n".join(md))
+    _dst = out / "REPORT.md"
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    (_tmp).write_text("\n".join(md))
+    os.replace(_tmp, _dst)
     print("\n".join(md))
 
 

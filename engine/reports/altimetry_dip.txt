@@ -1,0 +1,59 @@
+kind
+base all         59179
+dd<=-35%          2588
+dd<=-35% flat     1774
+dd<=-50%          1278
+dd<=-50% flat      865
+
+== excess vs SPY, 126 sessions ==
+base all        IS  n=29586 med  -2.6% hit  42% mean  -2.1% ex-top5%  -5.8% p10 -27.5% p90 +21.8%
+base all        OOS n=26647 med  -3.9% hit  39% mean  -2.5% ex-top5%  -6.8% p10 -30.6% p90 +23.0%
+dd<=-35%        IS  n= 1114 med  -4.5% hit  44% mean  -1.7% ex-top5%  -7.7% p10 -49.4% p90 +45.5%
+dd<=-35%        OOS n= 1280 med  -6.5% hit  41% mean  -1.7% ex-top5%  -8.5% p10 -44.3% p90 +39.3%
+dd<=-35% flat   IS  n=  701 med  -7.2% hit  43% mean  +0.1% ex-top5%  -7.4% p10 -48.7% p90 +51.2%
+dd<=-35% flat   OOS n=  928 med  -8.2% hit  41% mean  -4.5% ex-top5% -10.8% p10 -48.5% p90 +39.3%
+dd<=-50%        IS  n=  519 med  -8.0% hit  43% mean  +2.6% ex-top5%  -7.2% p10 -58.9% p90 +65.2%
+dd<=-50%        OOS n=  635 med -10.8% hit  39% mean  -3.6% ex-top5% -10.3% p10 -51.5% p90 +50.5%
+dd<=-50% flat   IS  n=  321 med -13.4% hit  34% mean  -4.3% ex-top5% -12.8% p10 -58.0% p90 +54.5%
+dd<=-50% flat   OOS n=  453 med  -9.5% hit  38% mean  -4.2% ex-top5% -12.5% p10 -56.3% p90 +47.0%
+by year, dd<=-35% flat:
+  2017 n=   84 med -11.5% hit  38% mean  -8.5% ex-top5% -12.2% p10 -38.4% p90 +26.7%
+  2018 n=  106 med  -0.4% hit  49% mean  +1.0% ex-top5%  -4.8% p10 -38.7% p90 +41.1%
+  2019 n=  127 med -12.1% hit  34% mean  -8.5% ex-top5% -13.9% p10 -46.7% p90 +28.0%
+  2020 n=  244 med +15.3% hit  61% mean +23.3% ex-top5% +14.4% p10 -33.1% p90 +82.6%
+  2021 n=  140 med -33.1% hit  16% mean -28.2% ex-top5% -32.9% p10 -62.1% p90  +6.8%
+  2022 n=  344 med  -5.1% hit  45% mean  -4.3% ex-top5%  -7.6% p10 -40.6% p90 +32.5%
+  2023 n=  170 med -16.1% hit  32% mean -14.0% ex-top5% -18.5% p10 -53.5% p90 +26.1%
+  2024 n=  122 med  -9.4% hit  34% mean  -8.6% ex-top5% -12.3% p10 -41.3% p90 +22.6%
+  2025 n=  180 med  -7.1% hit  47% mean +11.3% ex-top5%  +1.7% p10 -48.6% p90 +89.4%
+  2026 n=  112 med -20.6% hit  37% mean -11.8% ex-top5% -17.8% p10 -56.8% p90 +37.6%
+
+== excess vs SPY, 252 sessions ==
+base all        IS  n=29584 med  -5.9% hit  39% mean  -4.1% ex-top5% -10.0% p10 -43.3% p90 +31.7%
+base all        OOS n=23703 med  -8.8% hit  36% mean  -5.0% ex-top5% -12.0% p10 -46.3% p90 +33.1%
+dd<=-35%        IS  n= 1114 med  -6.6% hit  44% mean  -0.8% ex-top5% -11.1% p10 -68.7% p90 +65.2%
+dd<=-35%        OOS n= 1123 med -12.3% hit  39% mean  -3.2% ex-top5% -14.6% p10 -66.8% p90 +56.6%
+dd<=-35% flat   IS  n=  701 med  -6.4% hit  45% mean  +6.1% ex-top5%  -7.0% p10 -67.8% p90 +83.6%
+dd<=-35% flat   OOS n=  810 med -13.8% hit  36% mean  -6.5% ex-top5% -17.5% p10 -70.8% p90 +52.6%
+dd<=-50%        IS  n=  519 med  -6.6% hit  46% mean +12.6% ex-top5%  -4.5% p10 -76.4% p90 +112.6%
+dd<=-50%        OOS n=  544 med -19.6% hit  38% mean  -6.1% ex-top5% -17.6% p10 -75.2% p90 +65.0%
+dd<=-50% flat   IS  n=  321 med -12.9% hit  42% mean  +6.0% ex-top5%  -8.5% p10 -74.9% p90 +101.5%
+dd<=-50% flat   OOS n=  389 med -22.7% hit  35% mean  -6.2% ex-top5% -20.2% p10 -79.2% p90 +66.1%
+by year, dd<=-35% flat:
+  2017 n=   84 med -13.2% hit  42% mean  -4.3% ex-top5%  -9.1% p10 -58.0% p90 +58.6%
+  2018 n=  106 med -11.0% hit  40% mean  -8.2% ex-top5% -15.9% p10 -66.9% p90 +56.5%
+  2019 n=  127 med -26.1% hit  31% mean -11.0% ex-top5% -22.4% p10 -69.3% p90 +63.4%
+  2020 n=  244 med +32.7% hit  75% mean +52.2% ex-top5% +35.1% p10 -26.2% p90 +142.3%
+  2021 n=  140 med -45.9% hit  11% mean -41.5% ex-top5% -46.0% p10 -76.3% p90  +2.0%
+  2022 n=  344 med  -8.8% hit  39% mean  -5.3% ex-top5% -11.0% p10 -53.2% p90 +45.5%
+  2023 n=  170 med -33.8% hit  22% mean -27.8% ex-top5% -35.2% p10 -89.9% p90 +33.3%
+  2024 n=  122 med -14.1% hit  39% mean  -6.7% ex-top5% -13.5% p10 -64.1% p90 +51.3%
+  2025 n=  174 med -15.7% hit  40% mean +12.0% ex-top5%  -7.6% p10 -74.7% p90 +117.5%
+  2026 n=    0
+
+== the video's names, last bar ==
+URI   2026-12-22 close  1104.27 vs 252d high  -7.9% 21d +13.4%
+DELL  2026-12-22 close   348.72 vs 252d high -40.7% 21d +25.4%
+MTZ   2026-12-22 close   182.85 vs 252d high -58.2% 21d +26.4%
+CRWV  2026-12-22 close    52.27 vs 252d high -62.1% 21d +32.3%
+ORCL  2026-12-22 close   118.06 vs 252d high -52.4% 21d +16.7%

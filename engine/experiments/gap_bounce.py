@@ -5,6 +5,7 @@ close-to-close move <= -DROP (or a 20%+ gap either way, `gap` mode), close in th
 at the close of t (closing auction), sell at the close of t+1, at most K names a day equal weight (biggest drop first),
 cash otherwise; COST per side. Settings are chosen on 2017-2021 only; 2022+ is the out-of-sample check.
   deck-stack exec backend -- python -m engine.experiments.gap_bounce"""
+import os
 import itertools
 import numpy as np
 import pandas as pd
@@ -68,7 +69,10 @@ def main():
     r = book(s, int(best.K), sess)
     print((1 + r).groupby(r.index.year).prod().sub(1).to_string(float_format=lambda v: f"{v:+.1%}"))
     print("overnight (close -> next open) share of the next-day return:", round(s.nxt_open.mean() / s.nxt.mean(), 2))
-    t.to_csv(data.ROOT / "gap_bounce_grid.csv", index=False)
+    _dst = data.ROOT / "gap_bounce_grid.csv"
+    _tmp = str(_dst) + ".tmp"
+    t.to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)
 
 
 if __name__ == "__main__":

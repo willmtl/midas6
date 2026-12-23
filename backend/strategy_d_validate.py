@@ -86,7 +86,7 @@ for i in range(0, len(universe), BATCH):
         liq = (dvol20 >= DVOL_FLOOR) & (c > 5.0)                  # liquid AND >$5 (kills penny junk + most bad bars)
         up = ret1 > 0
         for name, st in state.items():
-            fire = st & (~st.shift(1).fillna(False)) & liq & c.notna() & in_win   # EDGE-trigger: the day it crosses into capitulation
+            fire = st & (~st.shift(1, fill_value=False)) & liq & c.notna() & in_win   # EDGE-trigger: the day it crosses into capitulation
             for d in cal[fire.reindex(cal).fillna(False).values]:
                 pos = cal.get_loc(d)
                 rec = {"ticker": tk, "date": d, "trig": name, "delisted": is_delisted,

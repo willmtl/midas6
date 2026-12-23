@@ -86,7 +86,10 @@ for d in midx:
         for tk in top:
             union.add(tk); membership_months[tk] += 1
 union = sorted(union)
-open(f"/app/.data/pit_top{N}_membership.json", "w").write(json.dumps(membership))
+_dst = f"/app/.data/pit_top{N}_membership.json"
+_tmp = str(_dst) + ".tmp"
+open(_tmp, "w").write(json.dumps(membership))
+os.replace(_tmp, _dst)
 print(f"saved monthly PIT-top-{N} membership -> /app/.data/pit_top{N}_membership.json", flush=True)
 
 recent = set(Candle.objects.filter(interval="1d", date__gte="2026-09-01").values_list("ticker", flat=True).distinct())
@@ -109,5 +112,7 @@ print(f"\nDELISTED former top-{N} (can't get SMC from TV; the true survivorship 
 for i in range(0, len(gone), 8):
     print("  " + "  ".join(gone[i:i + 8]), flush=True)
 
-open("/app/.data/tv_symbols_pit.txt", "w").write("\n".join(listed) + "\n")
+_tmp = str("/app/.data/tv_symbols_pit.txt") + ".tmp"
+open(_tmp, "w").write("\n".join(listed) + "\n")
+os.replace(_tmp, "/app/.data/tv_symbols_pit.txt")
 print(f"\nwrote {len(listed)} fetchable PIT-top-{N} tickers -> /app/.data/tv_symbols_pit.txt", flush=True)

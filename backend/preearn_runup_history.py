@@ -170,11 +170,14 @@ def main():
                   f"{(row['POScagr'] or 0):>9.1f}{(row['POSsh'] or 0):>7.2f}{(row['POSvsSPY'] or 0):>10.1f}"
                   f"{row['NEGn']:>7}{(row['NEGcagr'] or 0):>9.1f}{(row['NEGvsSPY'] or 0):>10.1f}{cc:>8.4f}", flush=True)
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), liq=LIQ, cost_bps=COST_BPS, ks=KS, ns=NS,
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), liq=LIQ, cost_bps=COST_BPS, ks=KS, ns=NS,
                    results=out, caveat="Run-up (buy t-K sell t-1) bucketed by sign of MEAN of last N earnings "
                    "reactions (N=1..10; reaction=close[tp-1]->[tp+1]). Requires full N in-sample history. POS/NEG "
                    "per-trade exSPY + EW book vs SPY; corr(hist_mean, run-up excess). ADV>=100M.")
-    Path("/app/.data/studies/preearn_runup_history.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/preearn_runup_history.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

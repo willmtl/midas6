@@ -15,6 +15,7 @@ Descriptive, not a signal: headlines are written after the move; there is no con
   deck-stack exec backend -- python -m engine.diary <equity.csv> attribution of any saved equity curve
 Writes engine/reports/diary/: index.html (quarters, trait asymmetry, mood flips, wheel attribution), <year>.html,
 weeks.csv. engine.run reports append attribute() for every variant."""
+import os
 import functools, re, sys
 from concurrent.futures import ThreadPoolExecutor
 from html import escape
@@ -272,7 +273,10 @@ CSS = ("<style>body{font:14px system-ui;margin:20px;max-width:1400px}table{borde
 
 def write(x, attribution=""):
     OUT.mkdir(parents=True, exist_ok=True)
-    x.to_csv(OUT / "weeks.csv")
+    _dst = OUT / "weeks.csv"
+    _tmp = str(_dst) + ".tmp"
+    x.to_csv(_tmp)
+    os.replace(_tmp, _dst)
     years = sorted(set(x.index.year))
     nav = " ".join(f'<a href="{y}.html">{y}</a>' for y in years)
     q = rollup(x, "Q")
@@ -282,7 +286,10 @@ def write(x, attribution=""):
            asymmetry(x).to_html(), "<h2>How fast stock-level mood flips (high-beta slope)</h2>", flips(x).to_html()]
     if attribution:
         idx += ["<h2>Live QQQ wheel: P&L joined to the diary</h2><pre>", escape(attribution), "</pre>"]
-    (OUT / "index.html").write_text("".join(idx) + "</body></html>")
+    _dst = OUT / "index.html"
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    (_tmp).write_text("".join(idx) + "</body></html>")
+    os.replace(_tmp, _dst)
     m = rollup(x, "M")
     for y in years:
         h = [f"<html><head><meta charset=utf-8><title>Diary {y}</title>{CSS}</head><body><p><a href=index.html>index</a> {nav}</p><h1>{y}</h1>"]
@@ -299,7 +306,10 @@ def write(x, attribution=""):
                          f"{v.up:.0f}% of stocks up ({v.dup:+.0f}), {v.above10:.0f}% above 10w avg</li>"
                          f"<li>gainers {escape(v.gainers)}</li><li>losers {escape(v.losers)}</li>"
                          f"<li>regime: Fed {v.fed}, {v.yields}, breadth {v.breadth}, VIX {v.vix:.0f}, {v.trend}</li></ul></details>")
-        (OUT / f"{y}.html").write_text("".join(h) + "</body></html>")
+        _dst = OUT / f"{y}.html"
+        _tmp = _dst.with_name(_dst.name + ".tmp")
+        (_tmp).write_text("".join(h) + "</body></html>")
+        os.replace(_tmp, _dst)
     print(OUT / "index.html")
 
 

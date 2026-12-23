@@ -7,7 +7,8 @@ import itertools, pandas as pd
 from engine import data
 
 ETF = ('TLT', 'IEF', 'GLD', 'SLV', 'DBC', 'USO', 'UUP', 'FXE', 'FXY', 'EEM', 'EFA', 'VNQ', 'DBA', 'SPY', 'QQQ')
-P = pd.DataFrame({k: data.bars(k, start='2017-01-01').adj_close for k in ETF})
+from engine.experiments.income_etfs import total_return
+P = pd.DataFrame({k: total_return(k, '2017-01-01')[0] for k in ETF})   # total return: TLT/IEF/EEM/EFA/VNQ pay 2-4%/yr that a long earns and a short pays
 R = P.pct_change()
 vol = R.rolling(60).std() * 252 ** .5
 def trend(names):

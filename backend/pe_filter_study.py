@@ -16,6 +16,7 @@ django.setup()
 
 import config, sector_holdings
 from seq_fundamental_study import load_candles, load_financial_reports
+from pit_fundamentals import repaired_avail_dates
 from trend_stock_studies import _pit_monthly_panel, _available_at, _ret_delist, CRYPTO
 from backtest_lowpb import _monthly_close, BENCH
 import price_basis
@@ -48,7 +49,7 @@ def _ttm_ni(reps, midx, common, days=365):
         d = df.dropna(subset=["period_end"]).copy()
         pe = pd.to_datetime(d["period_end"]).values
         ni = pd.to_numeric(d["net_income"], errors="coerce").values.astype(float)
-        av = pd.to_datetime(d["avail_date"]).values if "avail_date" in d else pe
+        av = repaired_avail_dates(d["period_end"], d["avail_date"]).values if "avail_date" in d else pe   # raw avail can predate period_end (look-ahead)
         col = np.full(len(md), np.nan)
         for j in range(len(md)):
             m = (pe > los[j]) & (pe <= d0[j]) & (av <= d0[j])
@@ -150,7 +151,7 @@ def build():
     best = max((k for k in keys if k != base_k), key=lambda k: res[k]["sharpe"])
     helps = res[best]["sharpe"] > res[base_k]["sharpe"] + 0.03 and res[best]["vs_spy"] > res[base_k]["vs_spy"] - 10
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "caps": [c for c in CAPS], "benchmark": BENCH, "months": int(len(spies))},
         "results": res,
         "verdict": (f"Best P/E cap = {best} (Sh {res[best]['sharpe']} vs flagship {res[base_k]['sharpe']}, vsSPY "
@@ -169,7 +170,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/pe_filter.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/pe_filter.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

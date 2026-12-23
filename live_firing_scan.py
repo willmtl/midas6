@@ -193,7 +193,9 @@ def run(jobs, recent_window=10, top_n=12, save_db=True):
            "universe_size": len(tickers), "n_firing": len(rows), "signals": signal_keys,
            "results": rows}
     path = STUDIES_DIR / "live_firing.json"
-    path.write_text(json.dumps(out, indent=2))
+    _tmp = path.with_name(path.name + ".tmp")
+    _tmp.write_text(json.dumps(out, indent=2))
+    os.replace(_tmp, path)
     print(f"\n{len(rows)} firing hits -> {path}")
     for r in rows[:25]:
         print(f"  {r['ticker']:8} {r['days_ago']}d  {r['signal_key']:22} hist {r['hist_avg_return']:+.1f}%  "

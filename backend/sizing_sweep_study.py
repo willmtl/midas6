@@ -147,7 +147,7 @@ def build():
     best_ret = max(res, key=lambda k: res[k]["total"])
     base = res["top10_equal"]
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_ns": TOP_NS, "schemes": SCHEMES, "benchmark": BENCH, "months": int(len(spies))},
         "results": res, "best_sharpe": best_sh, "best_return": best_ret, "baseline_top10_equal": base,
         "verdict": (f"Best Sharpe = {best_sh} (Sh {res[best_sh]['sharpe']}, total {res[best_sh]['total']}%, DD {res[best_sh]['dd']}%); "
@@ -161,7 +161,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/sizing_sweep.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/sizing_sweep.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

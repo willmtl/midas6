@@ -139,7 +139,7 @@ def main():
               f"{str(r['cagr_5bps']):>7} {str(r['maxdd_5bps']):>7} {str(r['win%']):>5} | "
               f"{str(r['cagr_10bps']):>8} {str(r['maxdd_10bps']):>7}", flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "base": f"liquid>$100M gap<{int(GAP*100)}%",
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "base": f"liquid>$100M gap<{int(GAP*100)}%",
                "total_entries": tot, "results": out,
                "caveat": "P/B = as-traded close * PIT shares / PIT total_equity (latest report avail<=entry). "
                          "Nightly equal-weight net, flat spread cost. Filters reduce entries; watch CAGR vs MAXDD "

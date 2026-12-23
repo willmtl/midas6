@@ -153,7 +153,7 @@ def build():
                + ("An amplifier tilt adds return." if b["total"] > base["total"] + 10 and best != "baseline"
                   else "No amplifier tilt beats baseline — size/PE/growth tilts don't add return here."))
     print("\n" + verdict, flush=True)
-    return {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    return {"computed_at": pd.Timestamp.now("UTC").isoformat(),
             "params": {"top_n": TOP_N, "conv": CONV, "amp_mult": AMP, "months": int(base["months"]),
                        "objective": "MAX TOTAL RETURN"},
             "results": results, "best": best, "verdict": verdict,
@@ -165,7 +165,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -100,9 +100,11 @@ def main():
                 if r and r.get("rows"):
                     good = [x for x in r["rows"] if x.get("total_equity") is not None or x.get("net_income") is not None]
                     if good:
-                        FinancialReport.objects.filter(ticker=tk).delete()
-                        FinancialReport.objects.bulk_create([FinancialReport(**row) for row in good],
-                                                            ignore_conflicts=True, batch_size=2000)
+                        from django.db import transaction
+                        with transaction.atomic():   # a failed insert must not leave the ticker wiped
+                            FinancialReport.objects.filter(ticker=tk).delete()
+                            FinancialReport.objects.bulk_create([FinancialReport(**row) for row in good],
+                                                                ignore_conflicts=True, batch_size=2000)
                         got += 1
             print(f"  got FinancialReport for {got}/{len(need_f)}", flush=True)
 

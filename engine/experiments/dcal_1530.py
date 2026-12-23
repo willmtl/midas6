@@ -57,3 +57,5 @@ for nm, df in (("15:50", a.loc[both]), ("15:30", b.loc[both])):
         r = dcal_ret(df, phi)
         print(f"phi {phi:<4} all {row(r)}\n{'':9}IS  {row(r[r.index < OOS])}\n{'':9}OOS {row(r[r.index >= OOS])}")
         print(f"{'':9}worst 5 {' '.join(f'{v:+.0%}' for v in r.nsmallest(5))}; sum without top 5 {r.sum() - r.nlargest(5).sum():+.2f}")
+        for y, ry in r.groupby(r.index.year):
+            print(f"{'':9}{y} {row(ry)}")

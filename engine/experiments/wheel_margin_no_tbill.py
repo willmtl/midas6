@@ -43,9 +43,11 @@ if os.environ.get('PAGE'):   # chart JSON for the QQQ wheel page's "extra put on
 <p><b>Caveat.</b> About 1.07x leverage: plain leverage at the same DD gives ~33.55, so no extra edge. The extra contract is a shrinking share as the account grows.
 A -20% gap leaves one put with no cash behind it. Without T-bill interest: 31.33 / 1.72 / -12.42.</p>
 <p>Source: <code>PAGE=1 python -m engine.experiments.wheel_margin_no_tbill</code>. Status: candidate, not in live.</p>"""
+    _tmp = str("engine/reports/qqq_wheel_extra_put_chart.json") + ".tmp"
     json.dump(dict(desc=desc, title="QQQ live wheel + one extra put on margin (cash contracts + 1, 2020-03 to 2026-12-16)",
                    note=f"{len(ns['rows'])} wheel trades. Marker = strike.",
                    stats={"wheel + extra put": a, "wheel": c}, dates=[str(d.date()) for d in sess],
                    equity={"wheel + extra put": list(e1.values), "wheel": list(e0.values)},
                    names={"QQQ": dict(px=list(q.close.reindex(sess).values), trades=sorted(ns['rows']), shade=[0] * len(sess), panels=[])}),
-              open("engine/reports/qqq_wheel_extra_put_chart.json", "w"), default=float)
+              open(_tmp, "w"), default=float)
+    os.replace(_tmp, "engine/reports/qqq_wheel_extra_put_chart.json")

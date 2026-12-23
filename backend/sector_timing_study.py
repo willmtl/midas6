@@ -152,7 +152,7 @@ def build():
     fresh_better = (fresh_res.get("fresh_1-2") and fresh_res.get("estab_5+")
                     and fresh_res["fresh_1-2"]["win_pct"] > fresh_res["estab_5+"]["win_pct"] + 2)
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "benchmark": BENCH, "months": int(len(midx)), "lookbacks": LBS},
         "lookback_sweep": lb_res, "freshness": fresh_res, "acceleration": accel_res, "best_lookback": best_lb,
         "verdict": (f"Best sector-momentum lookback = {best_lb} (vsSPY {lb_res[best_lb]['vs_spy']}%). "
@@ -168,7 +168,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -16,6 +16,7 @@ earnings skip, tighter-spread tie rule, mid fills), 2020-03 to 2026-12. Fees: $0
   10 cap     after a put expires worthless with QQQ up >= x since its sale, the next put's strike <= the old strike.
   deck-stack exec backend -- env PYTHONPATH=/app python -W ignore -m engine.experiments.wheel_ideas_batch6 [tests]
 """
+import os
 import dataclasses
 import json
 import inspect
@@ -348,13 +349,15 @@ keep DD at or below the wheel: 5% 35.52 / 2.01 / -9.68.</p>
 <p><b>Risk.</b> Worst week -75% of debit, 1 week in 20 -39% or worse. Flat years 2021 and 2023. Overlay P&amp;L not compounded on itself; margin with the wheel not modelled.</p>
 <p><b>By year ({D:.2f} delta, mid, % of debit per week).</b></p><table><tr><th>year</th><th>weeks</th><th>mean</th><th>hit</th></tr>{yr}</table>
 <p>Source: <code>engine/experiments/wheel_ideas_batch6.py dcalpage</code>, RESEARCH_LOG batch 6 (2026-12-16). Status: candidate, not in live.</p>"""
+    _tmp = str("engine/reports/qqq_wheel_dcal_chart.json") + ".tmp"
     json.dump(dict(desc=desc, title=f"QQQ wheel + double calendar sleeve ({D:.2f}-delta 7d short / ~30d long, {f:.0%} of equity per week, mid fills, 2020-03 to now)",
                    note=f"One double calendar per 7-day cycle, {len(df)} weeks. Marker = calendar opened at its put strike.",
                    stats={f"wheel + calendar {f:.0%}": st(ov), "wheel": st(e0), f"wheel + calendar {2 * f:.0%}": st(ov2)},
                    dates=[str(d.date()) for d in e0.index],
                    equity={f"wheel + calendar {f:.0%}": list(ov.values), "wheel": list(e0.values), f"wheel + calendar {2 * f:.0%}": list(ov2.values)},
                    names={"QQQ": dict(px=list(q.values), trades=tr, shade=[0] * len(q), panels=[])}),
-              open("engine/reports/qqq_wheel_dcal_chart.json", "w"), default=float)
+              open(_tmp, "w"), default=float)
+    os.replace(_tmp, "engine/reports/qqq_wheel_dcal_chart.json")
 
 
 def dcal_test(bt, e0):
