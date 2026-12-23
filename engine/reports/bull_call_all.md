@@ -110,4 +110,17 @@ The Reddit bull put's 90% win rate is real, but the edge is small (+2% of risk p
 
 - 15:50 quotes raise the pass share but not out-of-sample Sharpe: IS-selected sleeves score 1.81 fitted (2.09 at 16:15) and 2.57 equal weight, both below the base's 2.64. Without selection, the fit puts 95% on the base and still loses (2.59). Equal weight w20%/w30% falls to 2.44/2.24 (IS-selected) and 2.12/1.78 (all).
 - Verdict, final: no honest bull call sleeve reaches Sharpe 3, and none beats the base out of sample, whether on index ETFs, hindsight stocks, the ex-ante top-10 or the top-5, at 16:15 or 15:50. The 3.0 full-period numbers all come from choosing sleeves with 2020-23 results.
-  The 15:50 top-10 was not run: no worktree has BRK.B/JPM/V/JNJ/WMT at 15:50, and fetching them would take about 35 h of ThetaData time for a test whose 16:15 version already scored 1.94.
+
+## Top-10 rerun at 15:50 (`QUOTE=15:50 TK=AAPL,MSFT,GOOGL,AMZN,META,BRK.B,JPM,V,JNJ,WMT END=2025-12-31`)
+BRK.B/JPM/V/JNJ/WMT 2020-25 fetched at 15:50 here (about 19 h of ThetaData time, THREADS=1). All 60 year files checked: no dates outside their year.
+- Grid: 2,381 of 41,546 variants with n >= 20 pass (5.7%). Adding the five non-tech names lowers the pass share.
+- Sleeves on the same base (2.89, IS 3.08, OOS 2.64):
+
+| sleeve set | IS-fit mix IS / OOS | equal weight w10% full / IS / OOS | w20% OOS | w30% OOS | hindsight fit |
+|---|---|---|---|---|---|
+| top 150 by IS mean (15:50) | 4.19 / **1.78** (base wt 41%) | 3.00 / 3.28 / **2.60** | 2.50 | 2.35 | 3.57 |
+| top 150 by IS mean (16:15) | - / 1.94 | - / - / 2.59 | - | - | - |
+| all 1,470 ungated rows (15:50) | 1.52 / 0.90 (fit did not converge, base wt 0%) | 2.65 / 2.76 / **2.51** | 2.31 | 2.04 | 3.08 |
+
+- The pattern is the same as top-5: IS selection gives Sharpe 3.0-3.04 for the full period, but every OOS number is below the base's 2.64. The best OOS is equal weight w10% at 2.60. The 1,470-sleeve tangency fit failed (IS 1.52, below the base alone), so for the ungated set use the equal-weight rows. Their median sleeve Sharpe is -0.09.
+- Verdict holds at 15:50 on the full ex-ante top-10: bull call does not beat the stack out of sample, and Sharpe 3 is reached only with sleeves selected on 2020-23 data.
