@@ -1,5 +1,5 @@
 """Sharpe-3 round 30: option-flow signals from sharpe3_flow_fetch.py (_flow/, daily per-stock option volume and quote-rule signed volume).
-On each fetched day d (pass 1 = every 5th trading day) rank the top-100 names, enter at the close of d+1 (EOD option data arrives after the close),
+On each fetched day d (pass 1 = every 5th trading day) rank the top-50 names (top 100 on the first days), enter at the close of d+1 (EOD option data arrives after the close),
 hold 5 trading days. Long-short quintiles, equal weight, 10 bp per side on every rebalance (full turnover assumed).
 1. O/S (Johnson-So 2012): option volume / stock volume; long the lowest quintile, short the highest.
 2. Signed flow: (signed call volume - signed put volume) / total option volume; long the highest quintile, short the lowest.
@@ -12,7 +12,7 @@ django.setup()
 import numpy as np, pandas as pd
 from django.db import connection
 
-F = pd.concat([pd.read_parquet(f).assign(date=pd.Timestamp(os.path.basename(f)[:8])) for f in sorted(glob.glob("_flow/*.parquet"))])
+F = pd.concat([pd.read_parquet(f).assign(date=pd.Timestamp(os.path.basename(f)[:8])) for f in sorted(glob.glob("_flow/*.parquet")) if os.path.getsize(f) > 4])
 px = pd.read_sql("select ticker, date, close, volume from core_candle where date >= '2019-10-01'", connection)
 px["date"] = pd.to_datetime(px["date"])
 C = px.pivot(index="date", columns="ticker", values="close")
@@ -30,7 +30,7 @@ def ls(col, high_long):
     for d, g in F.dropna(subset=[col]).groupby("date"):
         i = days.searchsorted(d)
         hold = days[i + 2: i + 7]  # enter at close d+1, earn the next 5 daily returns
-        if len(g) < 40 or len(hold) == 0:
+        if len(g) < 30 or len(hold) == 0:
             continue
         q = g[col].rank(pct=True)
         lo, hi = g.ticker[q <= .2], g.ticker[q > .8]
