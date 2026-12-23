@@ -15377,3 +15377,6 @@ Stack + 0.2x (all/5) 2.29, every blend below the stack's 2.36. "per share in cas
 ## 2026-12-23 ATM-offering 8-K short as stack overlay (20% borrow): +0.13 Sharpe, post-hoc cell (`engine/reports/atm_short_vs_stack.md`)
 2097 events; alone Sharpe <= 0.53, DD -32% to -83%; corr to stack -0.11 to -0.26. Only small/21 (picked after seeing 2021+): stack + 0.2x
 49.38 / 2.49 / -12.18, IS 2.61, OOS 2.35 vs stack 2.36 (2.53 / 2.17). Not a path to 4. "per share in cash" merger phrase: EDGAR HTTP 500, not run.
+
+## 2026-12-23 Merger arb, 8-K "per share in cash", long target: REFUTED (`engine/reports/merger_arb_cash.md`)
+955 events (all 122 months after retrying EDGAR 500s). Alone Sharpe -0.59 to 0.21, DD -13% to -38%, corr to stack 0.09-0.25; best stack blend 2.29 vs 2.36.
