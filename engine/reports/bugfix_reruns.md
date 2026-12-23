@@ -186,3 +186,75 @@ Verdict unchanged: skew is a vol signal, not a direction signal.
 ### FRED timeout at the cache rollover (2026-12-23 00:09)
 data.fred caches per calendar day; the first run after midnight refetched CPIAUCSL/VXNCLS, FRED timed out and killed
 dispersion (mid-download, TSLA) and mega_shock_followup. fred now falls back to the newest cached day; both requeued (queue10/11).
+
+### macro_timing (rerun 12-23, sample now 2000-01.., split <=2021 | 2022+)
+- The 2000-09 bear markets now in the sample lift every timing rule over buy-and-hold on Sharpe (SPY B&H 0.39), but none beats the 10-month SMA control by more than noise:
+  SPY SMA 0.57 / growth-trend 0.59 / credit 0.55 / NFCI 0.47 / term spread 0.30; QQQ SMA 0.64 / growth-trend 0.61 / credit 0.55 / NFCI 0.45 / term 0.30.
+- 2022+ (the out-of-sample half): every macro rule trails buy-and-hold (QQQ B&H 0.50, SMA 0.66, growth-trend 0.27, credit 0.35, term -0.16).
+Verdict unchanged: refuted; the macro layer adds nothing over a price trend filter, and fails 2022+.
+
+### wheel overlays on QQQ (rerun 12-23, 15:50 chains; control = live wheel, IS 2020-23 Sharpe 1.68 / Omega 1.51, OOS 2024+ 1.23 / 1.36)
+- **wheel_strangle_flat** (add a short call when flat): every variant trails control OOS (Sharpe 1.00-1.15, Omega 1.26-1.33), IS flat (1.62-1.69). Best, "+call 0.10 calm": months 47 better / 26 worse but sum gap -2.33pp; call P&L -23.6k, worst day 2026-05-04 -28.9k, 2026 alone -21.2k. Refuted: the call leg loses on rallies.
+- **wheel_jade_ratio** (call spread / jade lizard / put ratio): every overlay loses money (call spread total -30.2k, worst 2026-11-25 -10.2k; ratio 0.30/0.15 total -36.0k, w/o best 3 -72.1k, months 24 better / 57 worse, sum gap -14.5pp). "ratio 0.40/0.20" OOS Sharpe 1.28 vs 1.23 with lower DD, but CAGR equal and IS no better. "plain put 0.15" has higher Sharpe (1.74 / 1.27) only by taking less risk (CAGR 29.6 / 18.4 vs 30.8 / 19.8). Refuted.
+- **wheel_rsi_intraday** (gate put sales on 1h/4h RSI(14) at 15:45): best rows look good on Sharpe (1h >70 skip OOS 1.42 / Omega 1.48; 4h >70 skip IS 1.74, OOS 1.30) but the gain is a few months: 1h >70 skip sum gap +2.66pp, without best 3 -5.28pp (2026-07 +4.90 alone); 4h >70 skip +4.60pp, without best 3 -4.07pp (2021-12 +5.72 alone). Oversold gates (<30, <35) hurt. Not adopted: fragile, tail-driven.
+- **wheel_pivot_4h** (4h pivot S1/S2 as put strike or entry timing): strike S1/S2 raise OOS CAGR (23.6 / 25.9 vs 19.8) but IS Sharpe collapses (1.18 / 1.08 vs 1.68, DD -19.9 / -17.7 vs -10.5); sum gap +19.7 / +9.4pp turns -12.8 / -22.6pp without the best 3 months (2026-04, 2020-11, 2026-05). Timing gates lose (time <= S1 -93.6pp; skip < S2 -8.6pp, no upside month). Refuted.
+
+### es_smoke (event_study smoke test, rerun 12-23 on 15:50 chains)
+- Crashed twice on missing put/call volume (15:50 chains carry no volume): fixed in event_study.py (pc_v NaN, spy_pc left blank). Now runs: 39 samples, put_bp median 62.8 / mean 103.5, call_bp median 29.4 / mean -211.7 (min -2724), skew_v n 35. Smoke only, no verdict; pc_volume / spy_pc factors are untestable at QUOTE=15:50 (use EOD volume if needed).
+
+### wheel_intraday_late (rerun 12-23, 15:50 chains; crashed once on a new put expiring past the data, fixed in wheel_intraday_move.new_put)
+- Per share, take + re-sell minus hold: up 0.5% n 135 +$1.298 t 8.07 (IS n 58 +$1.136, OOS n 77 +$1.420); up 1% n 58 +$1.115 t 3.17 (IS +$1.140, OOS +$1.097). Placebo (flat day, act 10:30) n 39 -$0.467 t -0.76 (IS -$0.757, OOS -$0.304): the gain is the move, not the extra put.
+- Bull filter (50d > 200d SMA, 76% of rows), up 1%: n 60 +$1.105 t 3.87, win 92%, worst -$11.67; IS +$0.931 t 3.46, OOS +$1.247 t 2.63.
+- Verdict unchanged vs 12-16 (up 0.5% bull-filtered n 117 +$1.075 then): holds IS and OOS; wins small, the tail is a single -$11.67 put.
+
+### wheel_qqq (rerun 12-23, `-m engine.experiments.wheel --tickers QQQ`, 15:50 chains; script's own split 2020-22 / 2023+)
+- Live rule "down+intra +roll" still ranks first: CAGR 27.2, Sharpe 1.21, DD -18.4, 2020-22 24.6, 2023+ 29.1; next "down+vol +roll" 24.5 / 1.21 / -15.5. Buy-hold 18.1 / 0.79 / -35.6. Unchanged.
+
+### pivot_r2 (calls struck at weekly pivot R1/R2, rerun 12-23)
+- Control (0.50 delta) IS 30.81 / Sharpe 1.68 / Omega 1.51 / DD -10.5, OOS 19.83 / 1.23 / 1.36 / -11.1.
+- Weekly R2: IS 24.10 / 1.08 / 1.23 / DD -31.1 (worst month -12.95), OOS 23.89 / 1.25 / 1.27 / DD -21.1. Weekly R1: IS 28.78 / 1.37 / DD -19.5, OOS 19.54 / 1.17. OOS CAGR gain of R2 costs double the drawdown and a worse Omega; IS clearly worse. Refuted, unchanged.
+
+### stack_put_hedge (rerun 12-23, 15:50 chains; all | IS 2020-23 | OOS 2024+ as CAGR / Sharpe / DD)
+- Base stack + sleeve: 40.72 / 2.05 / -16.41 | 45.71 / 2.21 / -16.41 | 34.53 / 1.84 / -11.94.
+- Best of 16 hedges, "QQQ day<-2%, OTM 3% 7d, hold 5, budget 0.25%": 39.88 / 2.07 / -16.10 | 43.75 / 2.18 / -16.10 | 35.03 / 1.92 / -10.40; hedge alone sum -0.046. Always-on weekly hedges cost 5-11 CAGR points.
+- Verdict: marginal. Full-sample DD only -0.3pp better (the 2020-03 / 2026-06 gaps are not covered by a trigger that fires after a -2% day); OOS DD -1.5pp better, IS CAGR -2.0. Not worth a live leg. Known caveat (RESEARCH_LOG 13522): strike set off the 16:00 close for a 15:50 fill.
+
+## hedged_vrp rerun (12-23, 16:15 EOD chains, not 15:50; PYEXIT 0)
+- Hedged ~30 DTE short straddle / 25d put, daily BS-delta hedge, 1 bp hedge cost, 13 tickers. Mean net per ticker is negative everywhere (straddle -0.78, put25 -0.22..-0.24).
+- IWM is the only survivor (rank 1/13 in every cell): monthly straddle net +0.23 t 1.42 (IS +0.18, OOS +0.30), weekly straddle +0.27 t 1.72, worst -9.7%. Best of 13 at t < 2 is a multiple-testing pick; worst trade -20% of margin.
+- Skew terciles: SPY/QQQ risk reversal loses (SPY all t -2.07, OOS t -2.39); QQQ put25 when puts richest (> 2/3) +0.21 t 1.46, OOS +0.13 t 0.53: weak.
+- Verdict: refuted, not adopted. Quotes are 16:15 EOD (chain_eod); a 15:50 recheck would only lower these.
+
+## Live stack at 15:50 quotes: 36.01 vs the 44.90 EOD baseline is the quote time, not a regression (12-23)
+- Diagnosis (cached data, engine/.cache/diag/legs2.py): the current code on EOD quotes gives A+3D base 45.23/2.31/-10.94 (the old CSV is 44.90/2.36/-10.98; 2020-09-04 matches to the dollar). The same code on 15:50 quotes gives 36.01/1.88/-16.41. The code fixes since 12-20 move it by < 1 pt; the data.chain_at float cast changes nothing (QQQ 15:50 files are already float).
+- The -16.41 DD is one A-leg assignment. The 2020-08-31 put spread expiring 09-04 was sized at 2200 shares. At 15:50 the 0.10-delta short is 285 (delta -0.104); at EOD it is 283 (delta -0.0919 vs 284 at -0.1083, a near tie). QQQ closed at 283.58, so the 285 put is assigned and the shares are held over Labor Day (opened at 272.27 on 09-08): -24.9k, -8% that day. Booking is correct (no double count).
+- Tails (15:50, CAGR/Sharpe/DD, Omega):
+
+| curve | all | IS 2020-23 | OOS 2024+ | ex 2020-09-04 | ex best 3 months |
+| --- | --- | --- | --- | --- | --- |
+| wheel alone | 25.90/1.49/-11.12 om 1.44 | 30.81/1.68/-10.48 | 19.83/1.23/-11.12 | 26.16/1.50/-11.12 | 20.70/1.27/-11.12 |
+| A+3D base (mid) | 36.01/1.88/-16.41 om 1.48 | 41.16/2.09/-16.41 | 29.64/1.61/-11.93 | 37.75/1.99/-11.93 | 29.17/1.66/-16.41 |
+| A+3D take 4x, wait | 37.27/1.93/-16.41 om 1.50 | 41.85/2.11/-16.41 | 31.57/1.69/-11.93 | 39.02/2.04/-11.93 | 30.38/1.72/-16.41 |
+
+- Verdict: 36-37% CAGR / Sharpe 1.9 is the honest 15:50 live-stack baseline. The stack beats the wheel alone in every split, including OOS and without the best 3 months. The DD depends on a strike-choice tie, so read the drawdown as roughly -12 to -16%.
+- Open sensitivity checks (not fixes): close A positions before a long weekend; break delta ties toward the lower strike.
+- Separate, small: the 2020-09-08 wheel loss is -15.0k now vs -7.7k in the old CSV (wheel.py fill/roll changes); wheel alone on EOD is 31.48 now vs 31.12 before.
+
+## Stack-based reruns at 15:50 (12-23; all PYEXIT 0, read against the 36-37 baseline above)
+- stack_iter_check: take 4x, wait 37.27/1.93/-16.41 is still best of the take/hold variants (base 36.01).
+- combo_full: live wheel 25.90/1.49/-11.12; A+D+L+H 30.06/1.87/-8.59 (edge +11.22); A+D+L 32.18/1.77/-11.24. Ranking unchanged.
+- stack_sleeve: pullback10 w30% S5 39.51/2.01/-16.41 vs A+3D base 36.01/1.88/-16.41. The sleeve still adds, as before.
+- guard_each: the vol guard lowers CAGR on every piece. It only cuts the DD: stack 37.27/1.93/-16.41, with vol>40% 33.21/2.00/-11.13; best blend (40% shells, guard vol>30%) 31.67/2.54/-9.94, OOS 22.37/2.11/-5.93. Same picture as before: a risk-off trade, not an edge.
+- shell_hold: hold 252 blend 40% 38.70/2.44/-12.34 (IS 47.67, OOS 27.92/2.32/-6.69) beats hold 21 (25.32/2.14) and hold 63 (29.51/2.29). Longer holds still win.
+
+## dispersion rerun (12-23, 15:50 chains, after the FRED fallback fix)
+- Short dispersion (sell names' straddles, buy QQQ's), 60 monthly trades. Implied corr mean 0.31 (0.11..0.67); QQQ IV 0.231 vs names 0.370.
+- Net after costs: -0.047 per trade, t -0.16, win 43%; IS -0.250 (t -0.73), OOS +0.360 (t 0.63). At mid: +0.321, t 1.09 (IS 0.18, OOS 0.59); cost 0.73 per trade eats the whole mid edge. Reverse trade: -0.69.
+- Tails: per-trade results swing from -3.5 to +1.8 (2025 rows), and 20 OOS trades is too few.
+- Verdict: refuted, not adopted. Gross edge not significant, net about zero.
+
+## mega_shock_followup rerun (12-23, after the FRED fallback fix)
+- Unchanged vs 12-16 (568 vs 564 name-days, from data through 12-22). Up-on-earnings x10 +2.73 (t 3.0), 2019-22 +2.40 (t 2.1), 2023+ +2.94 (t 2.3); leave-one-name-out x10 t 2.6-3.4.
+- Book long, 10-day hold: 36.1/1.35/-22.7 (2019-22 23.5/1.07, 2023+ 50.2/1.59); hedged with short QQQ 26.3/1.25/-20.4; QQQ B&H 20.2/0.88.
+- QQQ short straddle after a shock vs control: mid +0.16, t mid-ctrl -0.8; 2023+ t -2.0. No edge.
+- Verdict unchanged: stock follow-through is a lead, not adopted (survivorship: today's large caps; overlapping events). Straddle leg refuted.

@@ -295,7 +295,7 @@ def chain_at(tk, year, hhmm="15:50", max_dte=60):
             parts = [x for x in ex.map(one, days) if x is not None]
             return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=["date", "expiration", "strike", "right", "bid", "ask"])
     df = _cached(_year_key(f"chain_{hhmm.replace(':', '')}", tk, year) + (f"_dte{max_dte}" if max_dte != 60 else ""), build)
-    return df.astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]", "strike": float})
+    return df.astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]", "strike": float, "bid": float, "ask": float})   # some cached days hold None -> object dtype
 
 
 def open_interest(tk, year, max_dte=60):
