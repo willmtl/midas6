@@ -8,6 +8,7 @@ Signals known at d (quantiles expanding over the past only, 250 obs warm-up):
   rich     same, top 20% (the mirror, to see the sign)
   regime   VIX / VIX3M > 1 (backwardation); VIX 5d change top 20%; |1d return| top 10% (shock day)
   combo    cheap IV/HAR and |1d return| top 20% (cheap vol right after a move); corr break (20d corr with QQQ minus its 252d median < -0.3)
+  macro    FOMC decision inside the hold / next session; term: 7 DTE IV / 30 DTE IV bottom 20% (front cheap), and with FOMC
   events   single names: earnings reaction inside the hold; 1..3 sessions after a reaction; corr break without earnings
 Book: non-overlapping blocks of h sessions; a block holds one straddle when its signal is on at the block start, else
 cash. Sharpe = mean / sd of block returns * sqrt(252 / h), median over the h block offsets; premium sizing cancels out.
@@ -90,6 +91,16 @@ E = np.array([e for e in E if e < len(days)], int)
 hi = lambda s, q=0.8: s > s.expanding(250).quantile(q)
 lo = lambda s, q=0.2: s < s.expanding(250).quantile(q)
 
+FOMC = pd.to_datetime(["2020-01-29", "2020-03-03", "2020-03-16", "2020-04-29", "2020-06-10", "2020-07-29", "2020-09-16", "2020-11-05",
+    "2020-12-16", "2021-01-27", "2021-03-17", "2021-04-28", "2021-06-16", "2021-07-28", "2021-09-22", "2021-11-03", "2021-12-15",
+    "2022-01-26", "2022-03-16", "2022-05-04", "2022-06-15", "2022-07-27", "2022-09-21", "2022-11-02", "2022-12-14", "2023-02-01",
+    "2023-03-22", "2023-05-03", "2023-06-14", "2023-07-26", "2023-09-20", "2023-11-01", "2023-12-13", "2024-01-31", "2024-03-20",
+    "2024-05-01", "2024-06-12", "2024-07-31", "2024-09-18", "2024-11-07", "2024-12-18", "2025-01-29", "2025-03-19", "2025-05-07",
+    "2025-06-18", "2025-07-30", "2025-09-17", "2025-10-29", "2025-12-10", "2026-01-28", "2026-03-18", "2026-04-29", "2026-06-17",
+    "2026-07-29", "2026-09-16", "2026-10-28", "2026-12-09"])   # decision days (2020-03-16: Sunday 03-15 cut, first session)
+F = days.searchsorted(FOMC)
+IV = {dte: pd.Series({days[i]: v[2] for i in range(len(days)) if (v := trade(i, dte, 1))}).reindex(days) for dte in (7, 30)}
+term = IV[7] / IV[30]                                    # front straddle IV over 30 DTE: low = front cheap
 rows, tails = [], []
 for dte in (7, 30):
     for h in (1, 5, 10):
@@ -101,7 +112,11 @@ for dte in (7, 30):
                "cheap IV rank": rank < 0.2, "rich IV/HAR": hi(iv / har), "rich IV/RV20": hi(iv / rv20),
                "VIX backwardation": V["^VIX"] / V["^VIX3M"] > 1, "VIX 5d jump": hi(V["^VIX"].diff(5)),
                "shock day |r| top10%": hi(r1, 0.9), "cheap IV/HAR + |r| top20%": lo(iv / har) & hi(r1),
-               "corr break < -0.3": cbrk < -0.3}
+               "corr break < -0.3": cbrk < -0.3,
+               "FOMC inside hold": pd.Series([((F > i) & (F <= i + h)).any() for i in range(len(days))], days),
+               "FOMC 1 session ahead": pd.Series([(F == i + 1).any() for i in range(len(days))], days),
+               "front cheap IV7/IV30 bottom20%": lo(term), "front cheap + FOMC inside hold":
+               lo(term) & pd.Series([((F > i) & (F <= i + h)).any() for i in range(len(days))], days)}
         if len(E):   # report reaction inside the hold (i < e <= i + h); 1..3 sessions after a reaction (IV crushed)
             ix = np.arange(len(days))
             sig["earnings inside hold"] = pd.Series([((E > i) & (E <= i + h)).any() for i in ix], days)
