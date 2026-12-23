@@ -1,0 +1,11 @@
+IS tangency weights {'stack c3 half': 0.277, 'sleeve 4% slots': 0.401, 'shells': 0.081, 'flagship': 0.033, 'BTC trend': 0.04, 'MR K5 above200': 0.016, 'earnings yield': 0.083, 'gross profitability': 0.045, 'momentum 12-1': 0.013, 'composite': 0.006}
+IS-fit: all  17.2/3.21/ -3.2  IS  20.6/3.51/ -3.2  OOS  13.0/2.79/ -2.8  by yr 3.8 3.3 2.8 5.0 1.5 2.7 4.1
+  2021 weights {'stack c3 half': 0.15, 'flagship': 0.1, 'BTC trend': 0.11, 'MR K5 above200': 0.22, 'gross profitability': 0.18, 'momentum 12-1': 0.07, 'reversal 5d weekly': 0.17}
+  2022 weights {'stack c3 half': 0.2, 'sleeve 4% slots': 0.41, 'shells': 0.11, 'flagship': 0.04, 'BTC trend': 0.05, 'MR K5 above200': 0.11, 'gross profitability': 0.07}
+  2023 weights {'stack c3 half': 0.27, 'sleeve 4% slots': 0.33, 'shells': 0.08, 'flagship': 0.04, 'BTC trend': 0.03, 'MR K5 above200': 0.08, 'earnings yield': 0.06, 'gross profitability': 0.02, 'momentum 12-1': 0.02, 'composite': 0.04}
+  2024 weights {'stack c3 half': 0.28, 'sleeve 4% slots': 0.4, 'shells': 0.08, 'flagship': 0.03, 'BTC trend': 0.04, 'earnings yield': 0.08, 'gross profitability': 0.05}
+  2025 weights {'stack c3 half': 0.26, 'sleeve 4% slots': 0.4, 'shells': 0.09, 'flagship': 0.04, 'BTC trend': 0.04, 'earnings yield': 0.07, 'gross profitability': 0.05, 'momentum 12-1': 0.02}
+  2026 weights {'stack c3 half': 0.26, 'sleeve 4% slots': 0.41, 'shells': 0.09, 'flagship': 0.05, 'BTC trend': 0.04, 'earnings yield': 0.06, 'composite': 0.05}
+walk-forward 2021+:  12.0/1.46/-15.2  OOS  12.7/2.79/ -2.8  by yr 0.6 1.4 4.5 1.5 2.7 4.1
+hindsight: tangency fit on OOS itself, OOS Sharpe 3.30 (cheating ceiling) {'stack c3 half': 0.27, 'sleeve 4% slots': 0.25, 'shells': 0.15, 'flagship': 0.04, 'earnings yield': 0.1, 'gross profitability': 0.06, 'momentum 12-1': 0.07, 'reversal 5d weekly': 0.03}
+hindsight full period: Sharpe 3.27  by yr 3.9 3.0 3.1 4.7 1.8 2.8 4.5

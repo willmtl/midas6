@@ -1,0 +1,20 @@
+ref: c0 core 1 flag .2 BTC .1                        all  69.9/2.60/-11.9  IS  78.1/2.74/ -9.8  OOS  59.8/2.41/-11.9  w/o best 10 2.33  by yr 3.5 2.0 2.3 3.9 1.1 2.5 3.6
+ref: flagship mix (c3 .7, shells .3, flag .1, BTC .1) all  60.0/3.01/ -9.7  IS  72.6/3.30/ -9.7  OOS  45.0/2.60/ -8.9  w/o best 10 2.77  by yr 3.7 3.2 2.6 4.8 1.4 2.6 3.8
+best on IS c0: c0 core 0.7 shells 0.3 flag 0.1 BTC 0.1 putratio 0 all  57.3/2.97/ -9.3  IS  69.8/3.24/ -9.3  OOS  42.6/2.59/ -8.2  w/o best 10 2.73  by yr 3.5 3.3 2.6 4.6 1.5 2.4 4.0
+best on IS c3: c3 core 0.7 shells 0.3 flag 0.1 BTC 0.1 putratio 0 all  60.0/3.01/ -9.7  IS  72.6/3.30/ -9.7  OOS  45.0/2.60/ -8.9  w/o best 10 2.77  by yr 3.7 3.2 2.6 4.8 1.4 2.6 3.8
+top 10 on IS:
+  c3 core 0.7 shells 0.3 flag 0.1 BTC 0.1 putratio 0 all  60.0/3.01/ -9.7  IS  72.6/3.30/ -9.7  OOS  45.0/2.60/ -8.9  w/o best 10 2.77  by yr 3.7 3.2 2.6 4.8 1.4 2.6 3.8
+  c3 core 0.7 shells 0.3 flag 0.1 BTC 0.1 putratio 0.1 all  59.9/3.01/ -9.5  IS  72.5/3.29/ -9.5  OOS  45.0/2.60/ -9.0  w/o best 10 2.77  by yr 3.7 3.3 2.6 4.6 1.4 2.5 4.0
+  c3 core 0.7 shells 0.2 flag 0.1 BTC 0.1 putratio 0 all  56.0/2.99/ -9.0  IS  66.2/3.28/ -7.9  OOS  43.7/2.58/ -9.0  w/o best 10 2.75  by yr 3.8 3.0 2.6 5.0 1.4 2.6 3.8
+  c3 core 0.7 shells 0.2 flag 0.1 BTC 0.1 putratio 0.1 all  56.0/2.98/ -8.8  IS  66.1/3.27/ -7.7  OOS  43.7/2.59/ -8.8  w/o best 10 2.75  by yr 3.8 3.1 2.6 4.7 1.3 2.5 3.9
+  c3 core 0.7 shells 0.3 flag 0.1 BTC 0.1 putratio 0.25 all  59.8/2.97/-10.0  IS  72.4/3.25/ -9.2  OOS  44.9/2.57/-10.0  w/o best 10 2.73  by yr 3.7 3.3 2.7 4.2 1.3 2.4 4.1
+  c3 core 0.7 shells 0.2 flag 0 BTC 0.1 putratio 0   all  46.6/2.87/ -8.7  IS  56.7/3.24/ -7.5  OOS  34.5/2.36/ -8.7  w/o best 10 2.61  by yr 3.5 3.1 2.6 5.0 1.1 2.3 3.7
+  c0 core 0.7 shells 0.3 flag 0.1 BTC 0.1 putratio 0 all  57.3/2.97/ -9.3  IS  69.8/3.24/ -9.3  OOS  42.6/2.59/ -8.2  w/o best 10 2.73  by yr 3.5 3.3 2.6 4.6 1.5 2.4 4.0
+  c3 core 0.7 shells 0.3 flag 0 BTC 0.1 putratio 0   all  50.4/2.88/ -9.4  IS  62.7/3.23/ -9.4  OOS  35.7/2.38/ -8.6  w/o best 10 2.62  by yr 3.4 3.2 2.5 4.9 1.1 2.3 3.7
+  c3 core 0.7 shells 0.2 flag 0.1 BTC 0.1 putratio 0.25 all  55.9/2.95/ -9.8  IS  66.0/3.23/ -7.7  OOS  43.6/2.55/ -9.8  w/o best 10 2.70  by yr 3.8 3.1 2.7 4.3 1.3 2.4 4.1
+  c3 core 0.7 shells 0.2 flag 0 BTC 0.1 putratio 0.1 all  46.6/2.87/ -8.6  IS  56.6/3.23/ -7.3  OOS  34.5/2.37/ -8.6  w/o best 10 2.61  by yr 3.5 3.1 2.6 4.8 1.0 2.2 3.8
+up   pick: c3 core 0.7 shells 0.3 flag 0.1 BTC 0.1 putratio 0
+down pick: c3 core 0.7 shells 0.2 flag 0 BTC 0 putratio 0.25
+rotation by QQQ 200d                                 all  58.3/3.20/ -9.7  IS  69.1/3.52/ -9.7  OOS  45.3/2.74/ -8.9  w/o best 10 2.96  by yr 4.0 3.2 3.0 4.5 1.4 2.7 4.1
+ Container deck-rotation-5df245-backend-run-8c4d5391dead Creating 
+ Container deck-rotation-5df245-backend-run-8c4d5391dead Created
