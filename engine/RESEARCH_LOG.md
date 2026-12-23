@@ -15809,3 +15809,18 @@ More skips (2026-12-23), all covered or not testable:
 - By era: 00-13 +5.2 vs +6.6; 14-19 -5.7 vs -3.7; 20-23 -9.6 vs -8.7; 24+ -9.9 vs -2.9.
 - 20d and 60d: no edge either (|t| < 1.5).
 The video's "the drift has disappeared" is confirmed. No trade. Report `engine/reports/split_drift.md`.
+
+## 2026-12-23 Gold/silver ratio > 80: buy silver (video 3ofn1qlxNQM; engine/experiments/gold_silver_ratio.py)
+Test: GLD/SLV 2006-2026, GSR = 10 x GLD/SLV, which matches the 126 peak in 2020-03.
+- Long SLV while GSR > 80: CAGR +12.4%, maxDD -36%. SLV buy and hold: +5.0%, maxDD -76%.
+- Without its 10 best days the rule still makes +8.3%, but the edge comes from avoiding silver's 2008 and 2011-15 crashes.
+- The pure ratio bet (SLV - GLD while GSR > 80) is about zero or negative in every era without its 10 best days.
+- The 252d z-score pair loses (-1.9% CAGR).
+Verdict: a regime filter for silver beta that rests on 2-3 rallies (2020, 2025-26); the ratio itself has no mean-reversion edge. Not adopted.
+Report `engine/reports/gold_silver_ratio.md`.
+Skips:
+- e32cqnu8wVU: no captions.
+- w-bPC7_LuQw (Quantpedia, "delete the 2 best years"): a method, not a strategy; already our no-average rule.
+- WjaPSFGesQg (Indian sector ETF top-2 momentum): already covered by sector_mom2.
+- 7G8HOUttqIw (4,360 SPY mean-reversion grid): reports zero significant after the max-t correction; its lead (5-bar z, 1 sd) is covered by our short-term reversal work.
+- z3DJS3x3fzU (stop-loss backtest: fixed, trailing and ATR stops all lose to buy and hold): consistent with our findings; skipped.
