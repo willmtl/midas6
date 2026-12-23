@@ -15873,3 +15873,7 @@ Skips:
 - VIX > 26, 6-month ATM/half-spot VXX put spread, 5% each: 15 trades, 87% win, median +41%, account +28.1% (+23.3% without the best trade). Replicates the video's 14 trades / +27.9%.
 - Positive per trade in each era; ~3.6%/yr of account; outright put equal. Not adopted standalone; small sleeve candidate.
 - Skip x5g_v-1uZNs (buy before the Fed): covered by pre-FOMC studies.
+
+## 2026-12-23: Forward factor calendar (`engine/reports/forward_factor.md`, video 6ao3uXE5KhU)
+- 30/60 ATM call calendar by FF on 12 liquid names, 2020-2026, half-way fills: every FF quintile loses (median -7% to -25% per cycle); FF > 0.2 is worst (median -59%, both eras). SPY at mid +7.8%/cycle, gone after costs. Refuted.
+- Triage skips: yGwvNBSadsI (SPY put spread, covered), rsAGT5ZWHIg (SPY iron condor, covered), QhGoLgWyUrw (ICT guru, no rules).
