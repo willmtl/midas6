@@ -15703,3 +15703,8 @@ Refuted: the video's 39% is a 2022-26 window where gold and silver made ~3/4 of 
 Video: 3 Quantpedia-rebuilt winners keep 1-5% of profit without their 2 best years (>95% in them vs ~2/3 for a steady edge).
 Our wheel + flagship blend at 1.5x (yearly returns from the blend section above): best 2 years (2020, 2025) = 46% of log growth; CAGR 65.5% all, 46.4% without the best 2, 41.0% without the best 3; no losing year. Passes. Report `engine/reports/drop_best_years.md`.
 Skipped: HkDxgHeYQuY (Kelly leverage on the Nasdaq, 1.5x via QQQ+TQQQ vs cash+TQQQ, annual rebalance): leverage sizing covered (wheel at 1.25-1.5x margin, lines ~931-941).
+
+## vix_stretch: Connors VIX stretch (video HH95xQCKf8A, RIP Backtest) (2026-12-23)
+
+Buy at the close when VIX >= 1.1x its 10-day SMA and the close > SMA200; exit at a close > the prior high; 2 bp. It replicates: SPY PF 2.63 / 1.89 / 1.41 / 1.93 by era, wins 71-78%. But 61-73% of its in-market days are RSI2<10 days, and RSI2<10 alone is as good or better in 3 of 4 eras. Stretch days without RSI2<10: PF 1.00 (SPY 20-23), 1.29 (24+). The 3-day variant is weak since 2014. Redundant with the wheel's down+intra nights; not added. Report `engine/reports/vix_stretch.md`.
+Skip: MjBL60pVsgI (RIP Backtest Santa Claus rally: lost 2023-25, negative without its 10 best years) is covered by seasonal3 (Santa decayed).
