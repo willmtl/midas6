@@ -15308,3 +15308,25 @@ Sim: idle cash earns the 13-week T-bill (^IRX, avg 1.5%/yr 2008-26); K slots of 
 - Drop-aware wheel on real chains (wq2.py; washout days = >= 10 cluster signals in 7 days (154 days) or VIX >= 25 (353); puts sized lev x cash or sold at a higher delta only on those days): lev 1.25 / 1.5 Sharpe 1.42-1.46 (base 1.47), CAGR +1.4..+6.3 pts, dd -16.8..-20.3; put delta 0.30 / 0.40 Sharpe 1.28-1.36; lev 1.25 + delta 0.30 + book 1.38-1.41 (vs base + book 1.57). Refuted: leaning harder into drops adds return and drawdown in proportion, never Sharpe (as in the earlier regime / sleeve-sizing results). Best measured remains wheel + hedged cluster book 1.57 (1.59 with a 20% all-wheels slice).
 
 - 12-23: iv_skew rerun unchanged (vol signal, not direction; SPY timing Sharpe 0.50 vs 0.77). FRED timeout at the midnight cache rollover killed dispersion and mega_shock_followup; data.fred now falls back to the newest cached day, both requeued last.
+
+## 2026-12-23 Box office opening weekend -> studio stock: refuted; exhibitors react on Monday only
+
+Scripts: `engine/experiments/boxoffice_fetch.py` (Box Office Mojo weekend charts 2000-01..2026-12, 1,407 weekends,
+133,967 film rows, cached in engine/.cache/boxoffice), `boxoffice_stocks.py`. Full output: `engine/reports/boxoffice_stocks.md`.
+Design as the brand search study: wide openings (>= 600 theaters) -> distributor's parent as of the weekend (DIS, TFCFA,
+TWX/T/WBD, GE/CMCSA, VIAC/VIAB/PSKY, SNE/SONY, LGF-A/LION); 2,584 ticker-weekend events. No historical tracking, so
+surprise = residual of log(opening) on log(theaters) + year (fit before 2016 only). All vs SPY; IS before 2016, OOS 2016+.
+- Studios, reaction Thu close -> Monday close (median %, IS | OOS): baseline same names all weekends -0.04 | -0.06; all
+  openings -0.05 | -0.10; #1 opening +0.10 | -0.15. Spearman surprise vs reaction +0.046 | +0.001. Surprise Q5 (hit) vs
+  Q1 (flop) medians within 0.3 points, sign flips between periods; tails (<= -5% / >= +5%) at the baseline rate.
+- Monday open->close and drift 5/20/60d: no quintile beats the baseline in both periods. Pure play LGF/LION: OOS
+  drift20 median -2.24 (n 117), IS +1.04: no stable sign.
+- Biggest reactions are other news (Scream 7 / PSKY 2026-02 Skydance-WBD bid, Hacksaw Ridge / LGF 2016-11 election week,
+  Coraline / GE 2009-02), not the film.
+- Exhibitors, industry weekend gross vs the same week a year before (Covid 2020-03..2022-06 dropped), quintile Q5 strong /
+  Q1 weak. Monday open->close vs SPY median (win%): CNK Q5 IS +0.26 (56%) OOS +0.76 (63%); CNK Q1 IS -0.24 OOS -0.25;
+  AMC Q5 OOS +0.29 (56%), Q1 -0.75 (41%); IMAX and MCS ~0. Drift20 after strong weekends is negative
+  (IMAX Q5 OOS -2.51, AMC Q5 -5.47): the Monday move fades. Caveat: quintile edges use each ticker's full sample.
+- Verdict: opening weekends don't predict studio stocks (film is a small share of conglomerate value; tracking prices it
+  in). Exhibitor Monday open->close (CNK ~+0.5% on strong weekends) holds in both periods but is small against costs;
+  not pursued.
