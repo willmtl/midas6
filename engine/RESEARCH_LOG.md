@@ -15832,3 +15832,14 @@ Universe: whole market 2018-2026, 16,954 new 52-week highs after 21 sessions wit
 - The highest-DTC bin is +0.47% in 2018-21 (meme year) but -0.17% in 2022+.
 - The fat right tail of high-DTC names is there on all days, not just at new highs.
 Verdict: the video's "no edge" is confirmed. No trade. Report `engine/reports/short_squeeze_52wh.md`.
+
+## 2026-12-23 Inside-bar breakout on large caps (video 3pXwDPbIie8; engine/experiments/inside_bar.py)
+Universe: top 500 by dollar volume, 2017-2026, 54,999 trades.
+- Rules: buy stop at the mother high, stop at the mother low, exit on a close below the 5-bar low. Win rate 29%.
+- Excess vs the equal-weight universe: -0.55% per trade (t -15), median -1.6%.
+- It is negative in both bull halves and under the SPY > SMA200 filter (-0.40%); top-quintile compression gives -0.43%.
+- The raw mean (+0.15%) is market beta.
+Verdict: refuted. Report `engine/reports/inside_bar.md`.
+Skips:
+- A-4GMsLPxQc: quant history (Simons, Shaw), no rules.
+- Other inside-bar videos (G9hGXjbpZLo, Q2CZxsQ2mS0, LHQGGlLZJDo, xs_-s5C9630, v8A3KLToKeA): same pattern.

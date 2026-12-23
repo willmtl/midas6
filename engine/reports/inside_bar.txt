@@ -1,0 +1,26 @@
+Inside-bar breakout on large caps (video 3pXwDPbIie8, StrategyQuant on S&P 500 stocks: ~10%/yr, DD 24%, then a market
+54999 trades 2017-01..2026-12, mean hold 10.5 sessions; rows: raw trade return | excess vs equal-weight universe
+all
+  raw n  54999 win 29.4% mean  +0.15% median  -1.61% mean-top1%  -0.44% t  +3.8
+  xs  n  54999 win 29.5% mean  -0.55% median  -1.58% mean-top1%  -1.08% t -15.4
+SPY > SMA200
+  raw n  40882 win 28.5% mean  +0.02% median  -1.63% mean-top1%  -0.55% t  +0.5
+  xs  n  40882 win 29.9% mean  -0.40% median  -1.54% mean-top1%  -0.94% t  -9.8
+SPY < SMA200
+  raw n  14117 win 31.9% mean  +0.51% median  -1.52% mean-top1%  -0.10% t  +6.0
+  xs  n  14117 win 28.3% mean  -0.99% median  -1.70% mean-top1%  -1.50% t -13.3
+top-quintile compression
+  raw n  12006 win 31.8% mean  +0.30% median  -1.67% mean-top1%  -0.36% t  +3.3
+  xs  n  12006 win 31.3% mean  -0.43% median  -1.64% mean-top1%  -1.04% t  -5.0
+2017-21
+  raw n  28481 win 30.8% mean  +0.32% median  -1.42% mean-top1%  -0.23% t  +6.4
+  xs  n  28481 win 29.7% mean  -0.52% median  -1.45% mean-top1%  -1.00% t -11.1
+2022+
+  raw n  26518 win 27.8% mean  -0.04% median  -1.83% mean-top1%  -0.66% t  -0.7
+  xs  n  26518 win 29.3% mean  -0.59% median  -1.76% mean-top1%  -1.17% t -10.6
+bull 2017-21
+  raw n  20757 win 29.8% mean  +0.17% median  -1.51% mean-top1%  -0.38% t  +2.9
+  xs  n  20757 win 30.1% mean  -0.40% median  -1.46% mean-top1%  -0.91% t  -7.1
+bull 2022+
+  raw n  20125 win 27.1% mean  -0.14% median  -1.78% mean-top1%  -0.73% t  -2.2
+  xs  n  20125 win 29.7% mean  -0.41% median  -1.63% mean-top1%  -0.97% t  -6.7
