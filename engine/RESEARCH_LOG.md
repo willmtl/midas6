@@ -15445,3 +15445,7 @@ IS-fit weights scored OOS 1.46. Sharpe 4 is out of reach with the tested streams
 ### 2026-12-23: Treasury month-end extension (`swing_wheel/tsy_month_end.py`, `engine/reports/tsy_month_end.md`)
 Long TLT/IEF the month's last 1/3/5 days. Best IEF last 3: ex 0.87 since 2008 (pre-2020 1.01, IS 0.68, OOS 0.57), corr -0.01;
 stack + 1x 2.25 / IS 2.49 / OOS 1.96 vs 2.19 / 2.42 / 1.91. TLT last 1 OOS -0.69. Weak, fading; not material.
+
+### 2026-12-23: overnight/intraday legs on GLD TLT SLV USO EEM EFA HYG XLU + BTC weekend (`swing_wheel/night_day_misc.py`, `engine/reports/night_day_misc.md`)
+No stable leg: best night 2010+ SLV 0.30, GLD 0.16; XLU night OOS 1.38 but 2010+ -0.02 (noise). BTC weekend 0.95 vs weekday 0.98
+(OOS 0.84 / 0.20): BTC beta, no weekend edge. REFUTED.
