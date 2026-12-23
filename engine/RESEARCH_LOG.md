@@ -15534,3 +15534,10 @@ Script `engine/experiments/fda_straddle.py`, report `reports/fda_straddle.md`. T
 - BTC at 5 bp: all Sh 1.09, DD -27%; IS 2020-23 Sh 1.76; OOS 2024+ Sh 0.21 (at 10 bp: -0.27). ETH OOS: 0.64 at 5 bp, 0.09 at 10 bp.
 - Win rate 28%, median trade -0.6%. The top 5% of trades make +508% against -290% for the rest. Yearly sums: 2021-23 +48 to +67%; 2024-26 -1/+9/+8%.
 - Verdict: the trend-era profits are gone since 2024 and the edge is about the size of the costs. The claimed 2500% / 19% DD is not reproduced. Not adopted.
+
+## 2026-12-23 Peak Algo Nasdaq RSI mean reversion + month exclusions (video jsbHljeHh4w): REFUTED as an addition
+- Report: `engine/reports/nq_rsi_month.md`. Script: `engine/experiments/nq_rsi_month.py`. QQQ 2010-2026 as the NQ proxy, grid over RSI 2/3/5/14 and levels.
+- Best (RSI2<15, exit>70, no Feb longs / Apr shorts, stated-close fill): Sh 0.88, DD -16%, IS 0.82, OOS 1.12. At the next-close fill: Sh 0.65. Buy & hold: Sh 0.86, CAGR 17%.
+- The claimed PF 5-6 does not reproduce: long PF 2.3-3.3 on RSI2/3. The short side is 13-36 trades and sign-unstable.
+- The month filter adds 0.1-0.3 Sharpe and was fitted in-sample. Top 5% of trades = 22-44% of the total.
+- Verdict: the known RSI2 dip-buy plus an overfit month filter. It overlaps the wheel's put-selling into dips. Not adopted.
