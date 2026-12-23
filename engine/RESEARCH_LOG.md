@@ -15868,3 +15868,8 @@ Skips:
 - IspOafzN_BQ (Quantpedia, tech bubble): a regime study.
 - Seasonality-chart and gap-fill explainers (2_LjdqRCpfU, ClTPLvFce6U, AbtC8x9xf5k, E3lKVp_DT-U): covered by the seasonality and gap studies.
 - EP4ptjamPYA and xE9ej5yJ5uU (PEAD): covered.
+
+## 2026-12-23: VXX put spread after VIX spike (`engine/reports/vxx_spike_putspread.md`, video 1uiPBgKS2ZY)
+- VIX > 26, 6-month ATM/half-spot VXX put spread, 5% each: 15 trades, 87% win, median +41%, account +28.1% (+23.3% without the best trade). Replicates the video's 14 trades / +27.9%.
+- Positive per trade in each era; ~3.6%/yr of account; outright put equal. Not adopted standalone; small sleeve candidate.
+- Skip x5g_v-1uZNs (buy before the Fed): covered by pre-FOMC studies.
