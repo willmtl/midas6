@@ -15309,6 +15309,34 @@ Sim: idle cash earns the 13-week T-bill (^IRX, avg 1.5%/yr 2008-26); K slots of 
 
 - 12-23: iv_skew rerun unchanged (vol signal, not direction; SPY timing Sharpe 0.50 vs 0.77). FRED timeout at the midnight cache rollover killed dispersion and mega_shock_followup; data.fred now falls back to the newest cached day, both requeued last.
 
+## (149) long_straddle_search: no long straddle gets near Sharpe 3 (2026-12-23)
+Goal: a long-straddle rule with Sharpe 3. `engine/experiments/long_straddle_search.py`, reports `engine/reports/long_straddle_search_<TK>.md`.
+- Data: 15:50 ET NBBO chains copied from other sessions' chain_at caches (QQQ, SPY, IWM, AAPL, MSFT, NVDA, AMZN, META, GOOGL, AVGO, TSLA, COST; 2020..2026, 7 single names end 2025).
+- Trade: ATM straddle, expiry nearest 7 or 30 DTE; buy at the ask, sell at the bid after 1, 5 or 10 sessions. Run both unhedged and delta-hedged at each 15:50 (stock spread not charged).
+- Signals: IV / HAR-RV, IV / RV20 and IV rank (cheap and rich); VIX backwardation; VIX 5d jump; shock day; cheap IV after a move; corr break vs QQQ. Single names add earnings inside the hold, 1..3 sessions after earnings, and corr break without earnings.
+- Book: cash when the signal is off. Sharpe uses h-session blocks with halves 2021..2023 | 2024+.
+- Result: 0 of 1,872 variants pass (Sharpe >= 3 in both halves). The best full-sample Sharpe per ticker is between -0.09 (QQQ) and 0.64 (TSLA "rich IV/RV20", 14 trades). Every best row has a median trade <= +6% and a mean that comes from the top 5% of trades. Trimmed means are near zero, e.g. META earnings-in-hold: median -2.9%, trim +11%, 20 trades.
+- Always-on 30 DTE / 5 sessions unhedged: Sharpe -0.4 (NVDA) to -3.4 (COST); index ETFs -1.8 to -2.4; median trade -7% to -13%. The spread plus theta lose about 9% of the premium every week.
+- Delta hedging does not change the sign. Cheap-IV conditioning does not help: IV / HAR bottom quintile is still negative on every ticker. This matches (earnings straddles -7.7%) and the absence of VRP in 7-day ATM options.
+- Verdict: refuted. Long straddles here are a lottery ticket (right tail, negative median). Sharpe 3 needs the short side, or long vol only as a hedge sized by its tail value.
+
+## (150) long straddles, round 2: FOMC, term structure, VXX, SPXW 0DTE intraday: still nothing near Sharpe 3 (2026-12-23)
+Follow-up to (149). The goal (long-straddle Sharpe 3) was still open, so this round adds the untried angles.
+- Daily grid `long_straddle_search.py` (reports `long_straddle_search_<TK>.md`, QQQ / SPY / IWM rerun) adds four signals:
+  - FOMC decision inside the hold or on the next session;
+  - front cheap: 7 DTE straddle IV / 30 DTE IV in the bottom 20%;
+  - front cheap together with FOMC;
+  - VXX added as an underlying.
+  Result: 0 of 720 pass. Best full-sample Sharpe 0.02 (QQQ) to 0.32 (IWM), on 1 to 12 trades. VXX always-on, 30 DTE / 5 sessions: Sharpe -6.8, median trade -20%.
+- Intraday `engine/experiments/zerodte_straddle.py` (report `zerodte_straddle.md`), SPXW 0DTE 1-minute NBBO, 1,355 days 2021..2026:
+  - Trade: ATM straddle at the ask from 09:35 to 15:30, out at the bid after 5 to 60 minutes, or held to the close; $0.65 a leg.
+  - Signals: realized / implied vol so far, cheap premium, gap, previous-day move, FOMC day (14:00 statement), CPI day.
+  - Result: 0 of 352 pass. Best: 10:00 entry, held to the close, realized/implied top 20%: Sharpe 0.71 | 0.39 (halves), 271 trades, median -6%, trim -8.5%; the top 5% of trades carry the mean.
+- Verdict, combined with (149), the earnings study and event_straddles: 2,944 long-straddle variants, best honest Sharpe ~0.7, none positive after trimming the top 5%.
+  - Dimensions covered: index ETFs, VXX, 9 megacaps, 0DTE SPX; daily and intraday horizons; hedged and unhedged; vol-cheapness, regime, event and corr-break conditioning.
+  - Long straddles at retail cost pay the spread plus the variance premium; their return is a right tail, which caps Sharpe near zero.
+  - Not covered: ratio or backspread structures; single names without cached chains (biotech binaries); paying below the ask (limit fills).
+
 ### 2026-12-23: video PL7LKUsCgIQ (IQCapital, Chris Creamer, Robbins World Cup micro, July, +100%), no new test
 - Rules: MNQ futures, first 90 min of the NY session, 5-minute footprint candles. Plan before the open: 1h/4h value
   structure + naive QQQ/NDX GEX regime (negative = moves amplified, positive = breakouts fail). Location: Fibonacci
