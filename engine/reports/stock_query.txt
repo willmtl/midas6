@@ -133,74 +133,80 @@ before 2016 | store hours / open, rose > 5%      6.0    2.31          -2.32   66
 2016+ | store hours / open, rose > 5%           20.0   -3.33          -6.58   40.00 
 
 AVGO / Broadcom spikes:
-          week           query  growth  pre20    ex5   ex20   ex60
-845 2024-06-10  broadcom stock     300  0.277 -0.131 -0.165 -0.122
-846 2024-12-09      avgo stock     250  0.481 -0.051 -0.057 -0.157
-847 2025-06-02      avgo stock     130  0.111  0.027  0.097  0.171
-848 2025-09-01      avgo stock      50  0.115  0.035 -0.065  0.054
-849 2025-12-08      avgo stock     160 -0.021 -0.001 -0.014 -0.025
-850 2026-06-01      avgo stock     300 -0.080 -0.028 -0.028 -0.109
-851 2026-08-31      avgo stock     110 -0.118 -0.068  0.003 -0.041
-852 2026-12-07      avgo stock      70  0.079  0.100    NaN    NaN
+          week           query  growth  pre20    ex5   ex10   ex20   ex60
+845 2024-06-10  broadcom stock     300  0.277 -0.131 -0.097 -0.165 -0.122
+846 2024-12-09      avgo stock     250  0.481 -0.051 -0.039 -0.057 -0.157
+847 2025-06-02      avgo stock     130  0.111  0.027  0.068  0.097  0.171
+848 2025-09-01      avgo stock      50  0.115  0.035 -0.048 -0.065  0.054
+849 2025-12-08      avgo stock     160 -0.021 -0.001  0.020 -0.014 -0.025
+850 2026-06-01      avgo stock     300 -0.080 -0.028 -0.034 -0.028 -0.109
+851 2026-08-31      avgo stock     110 -0.118 -0.068 -0.021  0.003 -0.041
+852 2026-12-07      avgo stock      70  0.079  0.100    NaN    NaN    NaN
 
 KR spikes:
-           week                                 query  growth  pre20    ex5   ex20   ex60
-5654 2004-03-15                                kroger      40 -0.084 -0.066 -0.022 -0.032
-5655 2004-10-11                                ralphs      60 -0.026 -0.002  0.029  0.041
-5656 2005-11-21                                ralphs      90 -0.055  0.030 -0.038 -0.004
-5657 2006-11-20                                ralphs      60 -0.061  0.018  0.042  0.149
-5658 2007-11-12                                kroger      40  0.034 -0.008 -0.090  0.009
-5659 2008-11-24                                ralphs      50  0.135 -0.097 -0.119 -0.135
-5660 2009-12-21                                kroger      50 -0.122 -0.032  0.064 -0.010
-5661 2010-12-20                                kroger      50 -0.107 -0.008 -0.041  0.039
-5662 2011-11-21                                ralphs      40  0.036 -0.010  0.022 -0.106
-5663 2012-12-24                           food 4 less      80 -0.010 -0.050  0.013  0.174
-5664 2013-12-23                                kroger      60 -0.066 -0.015 -0.043  0.096
-5665 2014-12-22                                kroger      60  0.069  0.022  0.111  0.198
-5666 2015-11-23                                ralphs      60 -0.007  0.102  0.138  0.113
-5667 2016-11-21                                kroger      60  0.039 -0.024  0.019 -0.085
-5668 2017-11-20                        kroger near me     110  0.117  0.145  0.173  0.127
-5669 2018-03-26                        kroger near me      40 -0.106 -0.003  0.055  0.191
-5670 2018-07-02                           food 4 less      50  0.135 -0.032  0.016 -0.038
-5671 2018-11-19                           food 4 less      70  0.064 -0.038  0.017 -0.069
-5672 2019-04-15                        kroger near me      60  0.008 -0.010 -0.034 -0.177
-5673 2019-11-25                          kroger hours     250  0.092 -0.004  0.012  0.063
-5674 2020-03-09                         harris teeter      60  0.391  0.070 -0.151 -0.283
-5675 2020-06-22                        kroger near me      40  0.054 -0.044 -0.023 -0.085
-5676 2020-11-23                                kroger      60 -0.084 -0.082 -0.073 -0.074
-5677 2021-03-08                  kroger covid vaccine      40  0.047  0.019  0.006  0.004
-5678 2021-09-20                       kroger shooting    7150 -0.100  0.018 -0.026  0.045
-5679 2021-12-20                           food 4 less     180 -0.026  0.032  0.120  0.361
-5680 2022-04-11                        kroger near me      70  0.051  0.002  0.007 -0.041
-5681 2022-11-21                        kroger near me     160  0.026 -0.066 -0.022 -0.105
-5682 2023-04-03                        kroger near me      60 -0.023 -0.033 -0.003 -0.106
-5683 2023-11-20                                ralphs      90 -0.114  0.008 -0.021 -0.024
-5684 2024-03-25                        kroger near me      40  0.141 -0.022 -0.002 -0.178
-5685 2024-11-25                        kroger near me     120  0.006 -0.041  0.046  0.078
-5686 2025-03-03            kroger ceo rodney mcmullen    2000  0.109 -0.031  0.082 -0.083
-5687 2025-11-24                                kroger      60  0.064 -0.067 -0.082  0.002
-5688 2026-05-18  kroger cheese garlic croutons recall    2300 -0.070 -0.058 -0.071 -0.143
-5689 2026-08-17     harris teeter 2026 store closures    4500 -0.014 -0.031 -0.022  0.240
-5690 2026-11-23                        kroger near me      80  0.035  0.065    NaN    NaN
+           week                                 query  growth  pre20    ex5   ex10   ex20   ex60
+5654 2004-03-15                                kroger      40 -0.084 -0.066 -0.065 -0.022 -0.032
+5655 2004-10-11                                ralphs      60 -0.026 -0.002 -0.014  0.029  0.041
+5656 2005-11-21                                ralphs      90 -0.055  0.030 -0.021 -0.038 -0.004
+5657 2006-11-20                                ralphs      60 -0.061  0.018  0.078  0.042  0.149
+5658 2007-11-12                                kroger      40  0.034 -0.008 -0.019 -0.090  0.009
+5659 2008-11-24                                ralphs      50  0.135 -0.097 -0.118 -0.119 -0.135
+5660 2009-12-21                                kroger      50 -0.122 -0.032 -0.009  0.064 -0.010
+5661 2010-12-20                                kroger      50 -0.107 -0.008 -0.029 -0.041  0.039
+5662 2011-11-21                                ralphs      40  0.036 -0.010  0.017  0.022 -0.106
+5663 2012-12-24                           food 4 less      80 -0.010 -0.050 -0.029  0.013  0.174
+5664 2013-12-23                                kroger      60 -0.066 -0.015 -0.016 -0.043  0.096
+5665 2014-12-22                                kroger      60  0.069  0.022  0.057  0.111  0.198
+5666 2015-11-23                                ralphs      60 -0.007  0.102  0.139  0.138  0.113
+5667 2016-11-21                                kroger      60  0.039 -0.024 -0.010  0.019 -0.085
+5668 2017-11-20                        kroger near me     110  0.117  0.145  0.123  0.173  0.127
+5669 2018-03-26                        kroger near me      40 -0.106 -0.003 -0.000  0.055  0.191
+5670 2018-07-02                           food 4 less      50  0.135 -0.032 -0.024  0.016 -0.038
+5671 2018-11-19                           food 4 less      70  0.064 -0.038  0.001  0.017 -0.069
+5672 2019-04-15                        kroger near me      60  0.008 -0.010 -0.001 -0.034 -0.177
+5673 2019-11-25                          kroger hours     250  0.092 -0.004 -0.005  0.012  0.063
+5674 2020-03-09                         harris teeter      60  0.391  0.070 -0.138 -0.151 -0.283
+5675 2020-06-22                        kroger near me      40  0.054 -0.044 -0.044 -0.023 -0.085
+5676 2020-11-23                                kroger      60 -0.084 -0.082 -0.059 -0.073 -0.074
+5677 2021-03-08                  kroger covid vaccine      40  0.047  0.019  0.060  0.006  0.004
+5678 2021-09-20                       kroger shooting    7150 -0.100  0.018  0.003 -0.026  0.045
+5679 2021-12-20                           food 4 less     180 -0.026  0.032  0.147  0.120  0.361
+5680 2022-04-11                        kroger near me      70  0.051  0.002 -0.017  0.007 -0.041
+5681 2022-11-21                        kroger near me     160  0.026 -0.066 -0.051 -0.022 -0.105
+5682 2023-04-03                        kroger near me      60 -0.023 -0.033 -0.021 -0.003 -0.106
+5683 2023-11-20                                ralphs      90 -0.114  0.008  0.006 -0.021 -0.024
+5684 2024-03-25                        kroger near me      40  0.141 -0.022  0.005 -0.002 -0.178
+5685 2024-11-25                        kroger near me     120  0.006 -0.041  0.026  0.046  0.078
+5686 2025-03-03            kroger ceo rodney mcmullen    2000  0.109 -0.031 -0.058  0.082 -0.083
+5687 2025-11-24                                kroger      60  0.064 -0.067 -0.073 -0.082  0.002
+5688 2026-05-18  kroger cheese garlic croutons recall    2300 -0.070 -0.058 -0.006 -0.071 -0.143
+5689 2026-08-17     harris teeter 2026 store closures    4500 -0.014 -0.031 -0.035 -0.022  0.240
+5690 2026-11-23                        kroger near me      80  0.035  0.065  0.068    NaN    NaN
 
 DG spikes:
-           week                                   query  growth  pre20    ex5   ex20   ex60
-2703 2014-06-30                          dollar general      70 -0.015 -0.020 -0.013  0.061
-2704 2015-12-21                          dollar general      40  0.128  0.030  0.112  0.176
-2705 2016-12-19                          dollar general      90 -0.079  0.019 -0.052 -0.101
-2706 2017-05-01                       dg customer first     110  0.044 -0.029  0.008 -0.019
-2707 2018-01-15                dollar general warehouse    1150  0.056  0.023 -0.035  0.023
-2708 2018-12-24                          dollar general     150  0.062  0.023 -0.004 -0.019
-2709 2019-12-23                          dollar general     190 -0.022 -0.038 -0.027  0.080
-2710 2020-11-23                          dollar general     120 -0.061 -0.043 -0.059 -0.186
-2711 2021-03-29                  dollar general near me      40  0.103 -0.007  0.013 -0.008
-2712 2021-12-20                  dollar general near me     100 -0.039  0.047  0.033  0.056
-2713 2022-04-11                  dollar general near me      40  0.104  0.015  0.022  0.130
-2714 2022-12-19                          dollar general     160  0.013 -0.021 -0.102 -0.205
-2715 2023-04-03                  dollar general near me      40 -0.058 -0.026  0.007 -0.295
-2716 2023-11-20                          dollar general     100 -0.053  0.068  0.012 -0.000
-2717 2024-03-11           dollar general employees quit    6250  0.074 -0.045 -0.051 -0.253
-2718 2024-11-25                          dollar general      90 -0.106  0.037  0.004 -0.043
-2719 2025-08-11            dollar general coffee recall   13000  0.021  0.002 -0.098 -0.135
-2720 2025-11-24                          dollar general      60  0.111  0.132  0.232  0.421
-2721 2026-11-23  is dollar general open on thanksgiving    2100  0.073  0.028    NaN    NaN
+           week                                   query  growth  pre20    ex5   ex10   ex20   ex60
+2703 2014-06-30                          dollar general      70 -0.015 -0.020 -0.041 -0.013  0.061
+2704 2015-12-21                          dollar general      40  0.128  0.030  0.039  0.112  0.176
+2705 2016-12-19                          dollar general      90 -0.079  0.019 -0.019 -0.052 -0.101
+2706 2017-05-01                       dg customer first     110  0.044 -0.029 -0.016  0.008 -0.019
+2707 2018-01-15                dollar general warehouse    1150  0.056  0.023  0.003 -0.035  0.023
+2708 2018-12-24                          dollar general     150  0.062  0.023 -0.004 -0.004 -0.019
+2709 2019-12-23                          dollar general     190 -0.022 -0.038 -0.016 -0.027  0.080
+2710 2020-11-23                          dollar general     120 -0.061 -0.043 -0.065 -0.059 -0.186
+2711 2021-03-29                  dollar general near me      40  0.103 -0.007  0.021  0.013 -0.008
+2712 2021-12-20                  dollar general near me     100 -0.039  0.047  0.076  0.033  0.056
+2713 2022-04-11                  dollar general near me      40  0.104  0.015 -0.002  0.022  0.130
+2714 2022-12-19                          dollar general     160  0.013 -0.021 -0.079 -0.102 -0.205
+2715 2023-04-03                  dollar general near me      40 -0.058 -0.026  0.019  0.007 -0.295
+2716 2023-11-20                          dollar general     100 -0.053  0.068 -0.015  0.012 -0.000
+2717 2024-03-11           dollar general employees quit    6250  0.074 -0.045 -0.017 -0.051 -0.253
+2718 2024-11-25                          dollar general      90 -0.106  0.037 -0.038  0.004 -0.043
+2719 2025-08-11            dollar general coffee recall   13000  0.021  0.002 -0.012 -0.098 -0.135
+2720 2025-11-24                          dollar general      60  0.111  0.132  0.215  0.232  0.421
+2721 2026-11-23  is dollar general open on thanksgiving    2100  0.073  0.028  0.057    NaN    NaN
+
+near-me spikes: losses vs SPY, split by what the market (SPY) and the stock did on their own
+5d {'lost vs SPY': 107, 'SPY down, stock down more': np.int64(31), 'SPY up, stock down': np.int64(52), 'SPY up, stock up less': np.int64(24), 'SPY down, stock up': np.int64(0), 'median SPY % (losers)': np.float64(0.62), 'median stock % (losers)': np.float64(-1.63), 'median SPY % (winners)': np.float64(0.32)}
+10d {'lost vs SPY': 93, 'SPY down, stock down more': np.int64(23), 'SPY up, stock down': np.int64(47), 'SPY up, stock up less': np.int64(23), 'SPY down, stock up': np.int64(0), 'median SPY % (losers)': np.float64(1.06), 'median stock % (losers)': np.float64(-2.69), 'median SPY % (winners)': np.float64(0.65)}
+20d {'lost vs SPY': 103, 'SPY down, stock down more': np.int64(36), 'SPY up, stock down': np.int64(38), 'SPY up, stock up less': np.int64(29), 'SPY down, stock up': np.int64(0), 'median SPY % (losers)': np.float64(1.73), 'median stock % (losers)': np.float64(-2.93), 'median SPY % (winners)': np.float64(0.81)}
+60d {'lost vs SPY': 91, 'SPY down, stock down more': np.int64(22), 'SPY up, stock down': np.int64(56), 'SPY up, stock up less': np.int64(13), 'SPY down, stock up': np.int64(0), 'median SPY % (losers)': np.float64(3.76), 'median stock % (losers)': np.float64(-6.71), 'median SPY % (winners)': np.float64(3.25)}

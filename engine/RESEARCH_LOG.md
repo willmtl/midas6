@@ -15350,3 +15350,6 @@ Follow-up to (149). The goal (long-straddle Sharpe 3) was still open, so this ro
   doesn't time the wheel (2026-12-14 batch 2: no put when GEX < 0 8.66 / 0.82 vs base 31.31 / 1.83). Value area/Market
   Profile refuted (volume techniques, 2026-12-15). The order-flow core needs tick futures data we don't have.
 - Transcript: player API direct, then captions through the stack's vpn proxy (vpn:8888). Direct captions get HTTP 429.
+- **Near-me spikes 10d (2026-12-23):** 2016+ n 168 median +0.70, mean ex top 1% +0.26, win 56%; before 2016 n 32 -0.45, win 41%; 5d/20d flat. One period, one horizon: likely noise; watch out-of-sample.
+- **Near-me losers: market or stock? (2026-12-23):** stock. 60d: 91 losers, SPY fell in only 24% of them (winners 34%); losers' stock median -6.7% while SPY +3.8%. 20d same picture (SPY fell 35% vs 38%).
+- **Near-me spikes vs market direction (2026-12-23):** beta ~1 (0.97/0.98); no extra rise when SPY rises. 60d when SPY fell (n 58): stock -2.45 vs SPY -4.1, beat 62%; 20d no difference. Not an amplifier.
