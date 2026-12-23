@@ -18,6 +18,6 @@ By SPY vs 200d at month start: above 105 months, median +2.0%, win 65%; below 17
 Recent: 2025-06..2026-06 strong with SPY up (e.g. 2026-05 +21.6% on SPY +5.3%). 2026-07 -8.5% (SPY 0.0), 2026-09 -0.3% (SPY -0.3), 2026-10 -3.6% (SPY -0.9), 2026-11 -6.1% (SPY -3.0), 2026-12 to 12-01 only.
 
 Findings:
-- Partly SPY: flagship needs SPY up months; its big wins come when SPY > +3% (median +8.2%). SPY has been flat to down since June 2026, no +3% month except Aug (flagship +9.6%).
+- Partly SPY: flagship needs SPY up months; its big wins come when SPY > +3% (median +8.2%). SPY has had no +3% month since May 2026 (best Aug +2.7%, flagship +9.6%).
 - But Oct (-3.6% on SPY -0.9%) and July (-8.5% on SPY flat) are worse than its typical flat/down-small month (median +1.2%, win 63%): underperformance beyond beta.
-- SPY never below 200d in this run, so the rotation kept flagship on; the 200d switch would not have cut it.
+- SPY stayed above its 200d Jul-Dec 2026, so the rotation kept flagship on; the 200d switch would not have cut it.
