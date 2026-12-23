@@ -288,3 +288,60 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 - [x] Flag stale marks in forward scoring and distinguish missing quotes from confirmed delistings. Report sensitivity to unresolved recovery values. **Done (minimal):** [forward_marks.py](../backend/forward_marks.py) classifies each missing mark as stale / confirmed delisted (DelistedCompany) / missing and re-scores at recovery 0 / 50 / 100% of the last close; forward_score.py unchanged (test: `backend/test_forward_marks.py`).
 - [x] Add regression cases for duplicate ETF picks, execution timing, financing and partial reporting periods. **Done:** [test_ttt_regressions.py](../backend/test_ttt_regressions.py), 6 cases (same ETF twice = one pick with summed weight, after-close record enters next session, event book enters the close after the signal, cash earns 0 and exposure > 1 rejected, open month flagged, partial-period metrics).
 - [x] Track all tested variants per hypothesis, apply multiple-testing controls and reserve an untouched evaluation period. **Done (minimal):** registry keeps every variant per hypothesis, BH across a hypothesis family, and refuses runs that touch the holdout (2026-12-01 onward: every existing study already used data through 2026-11-30, so only forward data is untouched). [report](../engine/reports/ttt_8_registry.md)
+
+## Options idea batch (2026-12-23)
+
+43 options ideas pasted in five lists, all queued for testing. Rule for each: test the share/ETF effect first, and price options only if it holds IS 2020-23 and OOS 2024+ and the top events don't drive it. Ideas whose data can't be obtained are marked blocked, with what would unblock them.
+
+### List 1
+- [x] Keep upside after the +20% swing target (call or call spread with 10% of the gain). Refuted. [report](../engine/reports/swing_target_upside.md)
+- [x] Sector ETF call spread when the swing slots are full. Refuted. [report](../engine/reports/swing_sector_spread.md)
+- [ ] IWM put-spread hedge for the washout basket. *Running.*
+- [ ] Earnings spillover from chipmakers to peers. *Running.*
+- [x] First mix: base plus the SPY bull-call spread vs T-bills and delta-matched SPY shares. Already covered: the best blend is 2.55 vs 2.46, it fails on QQQ, and the excess over delta shares is negative ungated. [report](../engine/reports/bull_call_all.md)
+
+### List 2
+- [ ] HYG put spread when credit weakens before stocks. *Running.*
+- [x] IEF after a Treasury auction surprise. Refuted. [report](../engine/reports/ief_auction_surprise.md)
+- [ ] Index rebalance volatility. *Running.*
+- [ ] Earnings moved across an expiration. *Running.* [report](../engine/reports/earn_date_move_expiry.md)
+- [x] Call spread when a swing entry gaps away. Refuted. [report](../engine/reports/swing_gap_spread.md)
+- [x] Collateral priority, wheel vs swing sleeve. Refuted. [report](../engine/reports/stack_collateral_priority.md)
+- [x] Price both QQQ hedges together. No change. [report](../engine/reports/stack_hedge_pair.md)
+- [x] Net opposing orders across sleeves. Zero overlap. [report](../engine/reports/stack_netting.md)
+
+### List 3
+- [x] VXX puts in place of QQQ puts after a spike. Not adopted (8 events, all the gain IS). [report](../engine/reports/vxx_qqq_put_swap.md)
+- [ ] Put skew to rank competing 4%-day entries. *Running.*
+- [x] USO second move after the EIA report. Refuted. [report](../engine/reports/eia_uso_second_move.md)
+- [ ] ETF creations to pick sector call spreads. *Running.*
+- [x] EWJ/DXJ after Bank of Japan decisions. Refuted. [report](../engine/reports/boj_ewj_session.md)
+- [ ] Bank capital requirement changes. *Running.*
+- [x] RSP/SPY breadth reversal. Refuted. [report](../engine/reports/rsp_spy_breadth_reversal.md)
+- [x] UUP call spreads as a dollar sleeve. Refuted. [report](../engine/reports/uup_dollar_sleeve.md)
+- [ ] IPO lockups sized by shares released. *Running.*
+- [ ] Debit spreads after news halts. *Running.*
+
+### List 4
+- [ ] Temporary put when the monthly QQQ hedge can't fill (see item above at line 185).
+- [ ] SPY options around buffer-ETF reset dates.
+- [ ] Leveraged-ETF (TQQQ/SQQQ) rebalance demand into the close, QQQ debit spread.
+- [ ] Weekend IBIT put spread hedge for BTC trend exposure (prior: night_day_misc.md).
+- [ ] XHB put spreads when the mortgage rate diverges from the 10y yield (Freddie Mac archive).
+- [ ] Call spread after a discounted secondary offering holds above the offer price.
+- [ ] Corn vs soybeans after opposite USDA ending-stock revisions.
+- [ ] GDX put spread plus GLD call spread after an oil shock with gold flat.
+- [ ] Equity options after a downgrade to junk (fallen angels).
+- [ ] Insurer put spreads after hurricane forecast shifts, one event per storm.
+
+### List 5
+- [ ] Hedge the biggest single-company exposure (QQQ weight + assigned shares + swing sleeve) vs the same premium on QQQ. *Running.*
+- [ ] UNG spreads after winter heating-demand forecast revisions (NOAA GEFS). *Running.*
+- [ ] Power producers after PJM capacity auctions, one event per auction. *Running.*
+- [ ] KRE put spread when SOFR stays above IORB, outside month-/quarter-end. *Running.*
+- [ ] GLD calls when Shanghai gold leads while London is flat. *Running.*
+- [ ] XRT put spreads on first-print Census inventories up / sales down vs sales only. *Running.*
+- [ ] Accelerated buybacks ranked by initial shares delivered / float. *Running.*
+- [ ] Reprice rejected strategies after Penny Interval Program tick changes. *Running.*
+- [ ] Hospital options on the CMS final Medicare rule vs the proposal. *Running.*
+- [ ] Options after a contested board vote is resolved. *Running.*
