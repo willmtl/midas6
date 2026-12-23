@@ -16460,3 +16460,6 @@ Streams available here: real QQQ wheel (lev x cash), RSI(2) 15-ETF carve-out (rs
 - Removes (n 7): long -18.6%, short -3.0%. No edge.
 - Front expiration before the rebalance (n 6) prices about 0 extra event move; the realized move beat implied every time. Too few events.
 - Refuted at ask/bid. Do not short options into adds. Retest only with a larger liquid sample (Russell / Nasdaq-100 changes).
+
+## 2026-12-23 — User decision: keep the BTC OI-reset sleeve next to the BTC 20d trend
+The user takes the OI-reset rule despite the log verdict (+0.01 Sharpe): "id take it still better". In the setup: BTC 20d trend 0.05 + OI reset 0.05 (OOS 43.8 / 2.06 / -8.9 vs trend 0.10 alone 43.4 / 2.04 / -8.8, trend 0.05 42.5 / 2.05 / -8.5). Rule (btc_liq_oi.md, cell X10% L30 S7 H20): Bybit BTCUSDT perp OI <= its level 30 days ago and >= 10% under its 30-day max; then wait up to 30 days until the last 7 days of OI sit within a 5% range; buy BTC at that close, hold 20 days, cash otherwise. 35 trades 2020-26, in market 30%, OOS alone 23.9 / 0.95 / -22.7. Caveats kept: snooped cell, entry 2 days late = trend, 10 bp a side costs ~0.05 Sharpe. Not live code yet.
