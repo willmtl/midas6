@@ -335,12 +335,12 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 - [ ] Insurer put spreads after hurricane forecast shifts, one event per storm. *Blocked: no parsed NHC forecast-cone archive; HURDAT2 landfalls too few.* [report](../engine/reports/hurricane_insurers.md)
 
 ### List 5
-- [ ] Hedge the biggest single-company exposure (QQQ weight + assigned shares + swing sleeve) vs the same premium on QQQ. *Running.*
+- [x] Hedge the biggest single-company exposure (QQQ weight + assigned shares + swing sleeve) vs the same premium on QQQ. Refuted; name 95/85 put spread -421 pt (IS -324, OOS -97), pays only on worst 10%; mean trade +11.85% to +9.05%, 5th pct barely moves. Keep 6% slot size. [report](../engine/reports/swing_name_hedge.md)
 - [x] UNG spreads after winter heating-demand forecast revisions (NOAA GEFS). Refuted; priced when published. [report](../engine/reports/ung_hdd_revision.md)
 - [x] Power producers after PJM capacity auctions, one event per auction. Refuted; 7 auctions, one surprise. [report](../engine/reports/pjm_capacity_auction.md)
-- [ ] KRE put spread when SOFR stays above IORB, outside month-/quarter-end. *Running.*
-- [ ] GLD calls when Shanghai gold leads while London is flat. *Running.*
-- [ ] XRT put spreads on first-print Census inventories up / sales down vs sales only. *Running.*
+- [x] KRE put spread when SOFR stays above IORB, outside month-/quarter-end. Refuted on KRE; 6 episodes, KRE better after signal; real crashes had SOFR below IORB. [report](../engine/reports/sofr_iorb_kre.md)
+- [x] GLD calls when Shanghai gold leads while London is flat. Refuted on GLD; IS GLD falls after Shanghai leads (-9 bp, n 81), OOS open prices ~75%. [report](../engine/reports/sge_gold_lead.md)
+- [x] XRT put spreads on first-print Census inventories up / sales down vs sales only. Refuted on XRT; combined signal -0.68% vs -0.74% when sales rose, OOS n 7. [report](../engine/reports/retail_inv_xrt.md)
 - [x] Accelerated buybacks ranked by initial shares delivered / float. Refuted; no IS drift. [report](../engine/reports/asr_initial_delivery.md)
 - [x] Reprice rejected strategies after Penny Interval Program tick changes. Refuted; no strategy flips. [report](../engine/reports/pip_tick_change.md)
 - [x] Hospital options on the CMS final Medicare rule vs the proposal. Refuted; n=7. [report](../engine/reports/cms_ipps_final_rule.md)
@@ -371,16 +371,16 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 - [x] Wheel decisions on early-close days: execute 15 min before the actual close vs wait for the next session; net credit, idle collateral, overnight exposure (prior: [ttt_67_short_sessions](../engine/reports/ttt_67_short_sessions.md); replay item above, line 200). Done; selling at 12:45 beat next-session 15:50 on all 3 wheel sales (+0.16 to +0.27 pt); keep live rule. [report](../engine/reports/halfday_decisions.md)
 
 ### List 8
-- [ ] Overnight vs Friday protection: on dates with AM- and PM-settled SPX options, same-strike put spreads at Thursday's close, scored on the basket's overnight and full-Friday losses with actual settlement values.
-- [ ] Stock-and-cash benchmark for the whole options book: options' prior-close dollar delta as shares plus cash, same swing positions, rebalancing charged; what options add to return and worst-week protection.
-- [ ] EU carbon put spreads after weak allowance auctions (EEX clearing price vs secondary market), only if follow-through after results are public.
-- [ ] XLU call spreads when utilities hold up much better than their usual yield beta predicts, vs XLU shares and utility momentum.
-- [ ] Debt-ceiling bill spread (bills just before vs after the X-date) to time SPY put spreads; score per impasse.
-- [ ] XLI spreads when ISM new orders strengthen vs inventories, vs headline PMI and XLI shares.
-- [ ] Partial early assignment of deep-ITM puts across the whole cash account (swing + hedges open): reserve cash vs close/reduce assigned shares; forced sales and missed entries (prior: `engine/experiments/wheel_ideas_batch8b.py`).
-- [ ] Spread prices from the exchange package quote (complex order book) vs legged prices for wheel rolls and protective spreads, with displayed size.
-- [ ] Treasury futures options when the cheapest-to-deliver bond changes vs contracts whose deliverable stayed stable, duration-adjusted.
-- [ ] MOVE vs TLT implied vol lag: when MOVE jumps and TLT IV barely moves, does buying TLT vol pay after spreads and delta-hedging.
+- [x] Overnight vs Friday protection: on dates with AM- and PM-settled SPX options, same-strike put spreads at Thursday's close, scored on the basket's overnight and full-Friday losses with actual settlement values. Mixed, no change; AM ATM/-3% spread tracks the overnight drop (corr +0.72) but loses -1.83% of spot; PM +5.24 is driven by 4 bad Fridays. [report](../engine/reports/spx_am_pm.md)
+- [x] Stock-and-cash benchmark for the whole options book: options' prior-close dollar delta as shares plus cash, same swing positions, rebalancing charged; what options add to return and worst-week protection. Done; stack beats delta-matched shares (46.2 vs 33.9 CAGR, Sharpe 2.34 vs 2.18) IS and OOS but loses more in the worst QQQ weeks (-14.2% vs +2.7%; 11 pt from Mar 2020): options add carry, not protection. [report](../engine/reports/stack_delta_benchmark.md)
+- [ ] EU carbon put spreads after weak allowance auctions (EEX clearing price vs secondary market), only if follow-through after results are public. *Blocked: no EEX auction results history (clearing price, cover).* [report](../engine/reports/eu_carbon_auctions.md)
+- [x] XLU call spreads when utilities hold up much better than their usual yield beta predicts, vs XLU shares and utility momentum. Refuted; 12 signals, OOS negative, plain momentum better. [report](../engine/reports/xlu_yield_divergence.md)
+- [x] Debt-ceiling bill spread (bills just before vs after the X-date) to time SPY put spreads; score per impasse. Refuted; 8 impasses, drawdowns came from unrelated shocks. [report](../engine/reports/debt_ceiling_bills.md)
+- [x] XLI spreads when ISM new orders strengthen vs inventories, vs headline PMI and XLI shares. Refuted; rank correlation IS ~0, OOS +0.43 (unstable); revised data. [report](../engine/reports/ism_orders_inventories.md)
+- [x] Partial early assignment of deep-ITM puts across the whole cash account (swing + hedges open): reserve cash vs close/reduce assigned shares; forced sales and missed entries (prior: `engine/experiments/wheel_ideas_batch8b.py`). Refuted; 5/159 puts at risk, -0.17% to -0.46% equity, no cash-account effect. [report](../engine/reports/stack_partial_assign.md)
+- [ ] Spread prices from the exchange package quote (complex order book) vs legged prices for wheel rolls and protective spreads, with displayed size. *Blocked: ThetaData has no complex-order quotes; backtests already use worst legged prices.* [report](../engine/reports/package_vs_legged_quotes.md)
+- [ ] Treasury futures options when the cheapest-to-deliver bond changes vs contracts whose deliverable stayed stable, duration-adjusted. *Blocked: no futures, futures options or per-bond Treasury prices.* [report](../engine/reports/treasury_ctd_switch.md)
+- [x] MOVE vs TLT implied vol lag: when MOVE jumps and TLT IV barely moves, does buying TLT vol pay after spreads and delta-hedging. Refuted; 3 events, catch-up is ordinary mean reversion, TLT RV-IV median -8.9 vol pts. [report](../engine/reports/move_tlt_iv_lag.md)
 
 ### List 9
 - [ ] Wheel at the contract count actually needed: timestamped bid sizes and partial fills, one order vs smaller clips, partly filled rolls (prior bid-size test blocked, RESEARCH_LOG ~line 8801).

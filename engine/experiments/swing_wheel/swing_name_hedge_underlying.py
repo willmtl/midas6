@@ -1,3 +1,4 @@
+# Underlying check for swing_name_hedge.py: per 4% day trade, QQQ return over the hold, worst daily close and worst open gap of the name.
 import numpy as np, pandas as pd, engine.data as D
 from engine.experiments.swing_wheel.swing_cc_fetch import G
 q = D.bars('QQQ', '2019-01-01')

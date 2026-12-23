@@ -1,4 +1,5 @@
-import engine.data as D, pandas as pd
-c = D.chain_eod('AMD', 2023); print(c.columns.tolist(), len(c)); print(c.head(3).to_string())
-for t in ('NVDA','TSM','ASML'):
-    e = D.earnings(t); print(t, len(e)); print(e.tail(4).to_string())
+import pandas as pd
+X = pd.read_csv('engine/reports/earn_spillover_opt_rows.csv', parse_dates=['dL']); X['oos'] = X.dL >= '2024-01-01'
+for c in ('short', 'hold', 'rep'):
+    v = X[c]; w = v.nsmallest(len(v) // 20)
+    print(c, f"mean {v.mean():+.3f} IS {v[~X.oos].mean():+.3f} OOS {v[X.oos].mean():+.3f} | worst5% sum {w.sum():+.1f} of total {v.sum():+.1f} | mean ex-worst5% {v.drop(w.index).mean():+.3f}")

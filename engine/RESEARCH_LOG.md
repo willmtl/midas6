@@ -16367,3 +16367,20 @@ Verdict: refuted. Best result unchanged: p4 + .5 EY, OOS 2.62.
 - Corn vs soy on opposite WASDE revisions (`wasde_corn_soy`): 34 reports; report-day close +65 bp (t 2.5) is before any close entry; after it 5d -50 bp, 20d -95 bp. Refuted.
 - GDX/GLD after oil shock (`gdx_gld_oil_shock`): oil-up shocks GDX beats beta×GLD +92 bp 5d, opposite of the idea; oil-down no effect. Refuted.
 - Blocked (reports written): fallen angels (`fallen_angel_options`, no point-in-time ratings), hurricane insurers (`hurricane_insurers`, no NHC cone archive).
+
+## (177) Batch 4: biggest-name hedge, SOFR-IORB KRE, Shanghai gold lead, retail inventories XRT: refuted (2026-12-23)
+- Biggest single-name exposure (`swing_name_hedge`): it is the open 4%-day slot (6% of equity); QQQ look-through adds ~1-4%. In IS, QQQ was flat on 29 of 31 trades where the name gapped ≤ -5%. A 95/85 name put spread ~30 DTE, bought 15:50 entry, sold 15:50 exit (150/160 priced): -421 pt total (IS -324, OOS -97); +18 on the worst 10% (IS and OOS) where a same-premium QQQ spread loses -10.6. QQQ spread -402 pt, pays only in 8 broad selloffs. Premium 3.4% of position: mean trade +11.85% → +9.05%, 5th pct -7.0% → -6.8%, 10th worse, ~-0.4% equity/yr. Keep the 6% slot size as the single-name control.
+- SOFR above IORB → KRE (`sofr_iorb_kre`): ≥8 of 10 days above, month-end excluded; 6 episodes (2018 x2, 2019 x2, 2025-26). KRE ex-QQQ 21d after signal +0.05% IS / +4.96% OOS vs -0.94% / -1.61% otherwise; COVID and SVB had SOFR below IORB. Refuted.
+- Shanghai gold lead (`sge_gold_lead`): SGE benchmark 2016+ (free JSON) + FRED CNY. IS, Shanghai up with GLD open flat: GLD falls from open (median -9 bp, n 81; 5d -23 bp). OOS, the open prices ~75% of Shanghai's move; flat-open subset 4-10 events, flips. Refuted.
+- Retail inventories up / sales down → XRT (`retail_inv_xrt`): 148 first-print releases (ALFRED) 2013-07..2026-11. Inventories rose in 33/38 IS sales-down months, so ≈ sales-only. XRT ex-SPY 21d: -0.68% vs -0.74% on sales-up; OOS -0.18% (n 7). Refuted.
+- FRED/ALFRED fetched with curl from the session container (backend container times out to fred.stlouisfed.org).
+
+## (178) List 8 batch: SPX AM/PM mixed; stock-and-cash benchmark done; XLU, debt ceiling, ISM, partial assignment, MOVE/TLT refuted; EU carbon, package quotes, CTD blocked (2026-12-23)
+- SPX AM vs PM settled (`spx_am_pm`): 81 monthly expirations 2020-01..2026-12, put spreads bought Thursday 15:50 on identical strikes (ThetaData Standard has AM SPX). AM ATM/-3% tracks QQQ's overnight drop (corr +0.72) but totals -1.83% of spot (IS -2.28, OOS +0.44). PM +5.24 from 4 bad Fridays (tail, not edge). -1/-4% loses in both. AM settlement estimated from SPY Friday open (median 0.50% from close). No change.
+- Stock-and-cash benchmark (`stack_delta_benchmark`): live stack ~+0.31x equity delta. vs delta-matched shares: CAGR 46.2 vs 33.9, Sharpe 2.34 vs 2.18, maxDD -11.0% vs -9.3%; wins IS and OOS. 20 worst QQQ weeks: stack -14.2% vs +2.7% (11 pt from the 2 March-2020 weeks). The options book adds carry, not protection.
+- XLU yield-beta divergence (`xlu_yield_divergence`): 12 signals 2011+, OOS negative, 20d utility momentum better. Refuted.
+- Debt-ceiling bills (`debt_ceiling_bills`): 8 impasses 2011-2025, kink fired 2015/2017/2023/2025; later drawdowns from unrelated shocks, SPY +7.9% after 2023. Refuted (too few, confounded).
+- ISM new orders minus inventories → XLI (`ism_orders_inventories`): 59 releases; rank corr +0.04 IS vs +0.43 OOS, unstable; top third ≈ holding XLI; revised data. Refuted.
+- Partial early assignment (`stack_partial_assign`): 5/159 wheel puts at risk, all 1-2 sessions before expiry, -0.17% to -0.46% equity; cash account forces nothing. Refuted (margin-account only).
+- MOVE vs TLT IV lag (`move_tlt_iv_lag`): 3 events; VXTLT catch-up = mean reversion; TLT RV-IV median -8.9 vol pts. Refuted.
+- Blocked (reports written): EU carbon (`eu_carbon_auctions`, no EEX results history), package vs legged quotes (`package_vs_legged_quotes`, no complex-order data; backtests already use worst legged price), Treasury CTD (`treasury_ctd_switch`, no futures/per-bond prices).

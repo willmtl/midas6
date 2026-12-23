@@ -13,7 +13,10 @@ def vint(s):
         out[pd.Timestamp(f.rsplit('_', 1)[1][:10])] = v
     return out
 I, S = vint('RETAILIMSA'), vint('RETAILSMSA')
-x = D.bars('XRT', '2012-01-01'); y = D.bars('SPY', '2012-01-01')
+x = D.bars('XRT', '2012-01-01')[['open', 'close']].copy(); y = D.bars('SPY', '2012-01-01')
+for d, v in (x.close / x.close.shift()).items():   # Polygon leaves XRT's 2015-09-11 2:1 split unadjusted: back-adjust split-sized jumps
+    for f in (1 / 2, 1 / 3, 2, 3):
+        if abs(v / f - 1) < .03: x.loc[:d - pd.Timedelta(days=1)] *= f
 lx, ly = np.log(x.close).diff(), np.log(y.close).diff()
 beta = (lx.rolling(252).cov(ly) / ly.rolling(252).var()).shift()
 rows = []

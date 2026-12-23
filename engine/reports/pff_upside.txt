@@ -1,0 +1,15 @@
+PFF 5d drops in the bottom tenth (non-overlapping): 64 (2020-02..2026-11), stable BBB OAS 46; PFF 21d all-session median +0.19%
+  stable credit    2010-19    n 0
+  stable credit    IS 2020-23 p21 n 29 median +1.35% win 62% sum +14.60 ex-top10%  -4.92 worst -8.79 best +10.05
+  stable credit    IS 2020-23 x21 n 29 median +1.55% win 62% sum +10.72 ex-top10% +10.85 worst -9.54 best +9.42
+  stable credit    IS 2020-23 p10 n 29 median +0.50% win 55% sum +15.37 ex-top10%  +1.21 worst -4.13 best +7.27
+  stable credit    OOS 2024+  p21 n 17 median -0.97% win 29% sum -10.40 ex-top10%  -6.13 worst -4.26 best +4.23
+  stable credit    OOS 2024+  x21 n 17 median -0.71% win 29% sum -12.07 ex-top10% -16.95 worst -4.11 best +4.88
+  stable credit    OOS 2024+  p10 n 17 median -0.03% win 47% sum  +5.17 ex-top10%  +1.38 worst -1.35 best +3.80
+  credit widening  2010-19    n 0
+  credit widening  IS 2020-23 p21 n 12 median -0.08% win 50% sum  +2.00 ex-top10% -25.69 worst -24.68 best +27.70
+  credit widening  IS 2020-23 x21 n 12 median -0.70% win 42% sum  +0.71 ex-top10% -27.15 worst -24.84 best +27.86
+  credit widening  IS 2020-23 p10 n 12 median -0.41% win 50% sum -18.39 ex-top10%  +6.72 worst -25.11 best +18.01
+  credit widening  OOS 2024+  p21 n  6 median -0.50% win 50% sum  -3.18 ex-top10%  -0.88 worst -2.30 best +1.33
+  credit widening  OOS 2024+  x21 n  6 median +0.03% win 50% sum  -3.77 ex-top10%  -1.30 worst -2.47 best +0.52
+  credit widening  OOS 2024+  p10 n  6 median -0.95% win 33% sum  -7.27 ex-top10%  -1.60 worst -5.67 best +1.64
