@@ -15433,3 +15433,7 @@ shares same days 0.92 / 0.51 / 1.74, 2.15%/yr. Stack + 1x: puts 2.22, shares 2.4
 ### 2026-12-23: RSI(2) on single stocks, PIT top 500 (`swing_wheel/rsi2_stocks.py`, `engine/reports/rsi2_stocks.md`)
 Ex -0.04 (IS -0.04, OOS -0.04), 1.58%/yr, maxDD -41.35%, 81% invested, corr 0.28; stack + 0.5x 1.58 (OOS 1.37). By year
 2020 +32.05%, 2022 -24.48%, 2026 -10.65%. REFUTED: stock dips are market beta; the ETF version's edge does not carry.
+
+### 2026-12-23: RSI(2) short side on the live 15 ETFs (`swing_wheel/rsi2_short.py`, `engine/reports/rsi2_short.md`)
+Short when RSI(2) > 90 (below SMA200 / any), cover < SMA5, 0.5%/yr borrow. Ex below SMA200 0.01 (IS 0.31, OOS -1.38), any -0.40
+(OOS -0.94); corr stack -0.15. Stack + long + short 2.29 / OOS 1.92 vs stack + long 2.26 / 2.01. REFUTED: no short-side edge.
