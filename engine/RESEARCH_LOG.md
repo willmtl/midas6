@@ -16147,6 +16147,10 @@ Found adopted but not live: VIX > 13 calendar gate, 4% swing sleeve, floor+1 siz
 
 ## (159) net opposing orders across sleeves: zero overlap (2026-12-23)
 - 2,727 option orders (wheel 245, A 246, D 1,614, H 622): no exact contract was bought by one sleeve and sold by another on the same day, and no near miss within $2. Savings $0. Strikes and expiries never meet. Covered calls are not in the dump (same side as D's short calls). Report `engine/reports/stack_netting.md`.
+## 2026-12-23: 30 DTE SPY iron condor, 10 delta, VIX 15-25, 50% target (`engine/reports/condor_30dte.md`, video BlvQLYEz3JY)
+- The video's pick of about 100 configs: claimed +$18,186 over 5 years. On our 15:50 chains 2020-26 (half-spread fills plus fees, one condor at a time): 82 trades, -0.9% mean on risk, median +4.5%, 89% win. Total +$135 a lot. The Feb 2020 and Apr 2022 full losses erase about 40 wins.
+- The video's choices invert. The VIX 15-25 filter is the worst filter; 20 delta is the best delta, not break-even; holding to expiry (+3.1%) beats the 50% target. Every variant is under about $400 a lot a year. Refuted.
+- Triage skips (ys17): 395YbI3c_tg / zMxwxKQQsXg seasonality (covered), A47MKDm0ip4 (Indian algo platform ad), Em-Ri9IHEmw iron butterfly (butterflies covered), EIQoqercSKA MACD mean reversion (RSI2-type, covered), suaMYTxZIC4 (tooling), NheeZ94_A futures calendar (no futures data).
 
 ### 2026-12-23 Best allocation across all positive techniques, static and by regime (best_mix_regime.md)
 The base is the no-margin stack + 4% sleeve + RSI(2), with 19 overlays (17 combo_all_X streams, BTC 20d trend, shells) and IS-fit weights.
@@ -16217,9 +16221,6 @@ engine/experiments/lazy_portfolios.py, engine/reports/lazy_portfolios.md/.txt.
   - ys23: 22TBDnsyHDA is generic, covered. A1GHNgP6l0E is data-mined NQ futures breakouts, futures only.
   - ys24: qevQhWaHAtg overnight edge (covered, line 87 overnight vs session). yK1iQgNDdlA is a backtesting tutorial, no rule. AI1sI4sPj70 has no transcript.
   - ys24, the rest: crypto/Freqtrade (71EA1u4K_Zk, xA4hvyLAg5c), an ML course, a pitch.
-## (159) net opposing orders across sleeves: zero overlap (2026-12-23)
-- 2,727 option orders (wheel 245, A 246, D 1,614, H 622): no exact contract was bought by one sleeve and sold by another on the same day, and no near miss within $2. Savings $0. Strikes and expiries never meet. Covered calls are not in the dump (same side as D's short calls). Report `engine/reports/stack_netting.md`.
-
 ## (160) VXX puts in place of QQQ wheel puts after a spike: not adopted (2026-12-23)
 - 15 VXX spike entries (VIX > 26, VIX/VIX3M <= 1.15). Only 8 fall in a week with a wheel put sale. At s=1 the swap gains +7.48 pt in total: IS +7.65, OOS -0.17, median +0.48, win rate 50%. One event is half the sum.
 - The "vol keeps rising" split has n=1. Too few events, and all the gain is IS. Report `engine/reports/vxx_qqq_put_swap.md`.
@@ -16284,3 +16285,9 @@ engine/experiments/lazy_portfolios.py, engine/reports/lazy_portfolios.md/.txt.
 - **Near-me spikes 10d (2026-12-23):** 2016+ n 168 median +0.70, mean ex top 1% +0.26, win 56%; before 2016 n 32 -0.45, win 41%; 5d/20d flat. One period, one horizon: likely noise; watch out-of-sample.
 - **Near-me losers: market or stock? (2026-12-23):** stock. 60d: 91 losers, SPY fell in only 24% of them (winners 34%); losers' stock median -6.7% while SPY +3.8%. 20d same picture (SPY fell 35% vs 38%).
 - **Near-me spikes vs market direction (2026-12-23):** beta ~1 (0.97/0.98); no extra rise when SPY rises. 60d when SPY fell (n 58): stock -2.45 vs SPY -4.1, beat 62%; 20d no difference. Not an amplifier.
+
+## 2026-12-23 BTC OI reset to a past plateau level, then stable — REFUTED (`engine/reports/btc_oi_plateau.md`)
+- The user's follow-up: reset target = any past level where OI stabilised (P-day 5% range before the 30d max), instead of OI 30/90 days ago. 256 cells.
+- OOS Sharpe grid median 0.15 (S7 0.32) vs 0.70-1.00 for the four L30/L90 X10 S7 cells; best plateau cell OOS 0.95 but IS 0.25 (L30/L90 IS 0.75-0.83), 80% of its gain from 3 trades.
+- Overlay trend 0.05 + plateau 0.05 OOS 43.8/2.06/-8.9 = the L30 version (corr 0.94, same trades). Keep L30/L90.
+- Tradability (`btc_oi_reset_tradable.py`): 10 bp a side costs ~0.05 Sharpe; entry 1 day late keeps OOS 0.75-0.83, 2 days late 0.63-0.68 (= trend). Every OOS year positive. Tradable at 0.05 weight; gain over trend alone is +0.01 Sharpe, so paper-trade first.
