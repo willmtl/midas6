@@ -1,0 +1,27 @@
+Intraday pairs (video Y-xX2Vv-rgc: S&P 500 pairs on 5-minute bars, 2017-12..2026-08 OOS, 9,007 trades, 17bp/trade
+BAR 15m, 8795 trades 2017-07..2026-09, median hold 8.2h
+
+cost  0bp/leg: mean   +2.5bp/trade median  +20.9 win  71% w/o top1%   -3.5bp  monthly-book Sharpe +0.38 CAGR +1.5%
+cost  2bp/leg: mean   -1.5bp/trade median  +16.9 win  66% w/o top1%   -7.5bp  monthly-book Sharpe -0.23 CAGR -1.0%
+cost  5bp/leg: mean   -7.5bp/trade median  +10.9 win  57% w/o top1%  -13.5bp  monthly-book Sharpe -1.15 CAGR -4.7%
+cost 10bp/leg: mean  -17.5bp/trade median   +0.9 win  51% w/o top1%  -23.5bp  monthly-book Sharpe -2.70 CAGR -10.5%
+
+by year, gross bp/trade | net at 5bp/leg | trades
+  2017    +1.4    -8.6    479
+  2018    -1.1   -11.1    964
+  2019    +9.8    -0.2   1033
+  2020    +4.9    -5.1   1091
+  2021    +0.1    -9.9    932
+  2022    -6.9   -16.9    965
+  2023    +2.9    -7.1    910
+  2024    -7.9   -17.9    890
+  2025    +8.6    -1.4    887
+  2026   +16.1    +6.1    644
+
+top pairs by gross P&L share
+  top 10 pairs 155% of gross P&L, 357 pairs total
+  AABA/BABA    n   31 mean +192.1bp
+  GOOG/GOOGL   n 1222 mean   +4.5bp
+  MA/V         n  261 mean  +14.9bp
+  GS/LRCX      n   51 mean  +59.9bp
+  DDOG/TEAM    n   32 mean  +92.7bp

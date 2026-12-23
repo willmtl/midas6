@@ -16101,9 +16101,29 @@ Found adopted but not live: VIX > 13 calendar gate, 4% swing sleeve, floor+1 siz
 
   Dispersion by year: 2022 0.33, 2023 −0.33, 2024 −1.31, 2025 −0.64, 2026 1.47. Verdict rounds 25-27: all refuted. Best result unchanged: p4 + .5 earnings yield, OOS 2.62.
 
+## 2026-12-23: Intraday pairs, 5m vs 15m (`engine/reports/intraday_pairs.md`, video Y-xX2Vv-rgc)
+- Video's rule: rolling 18-session log hedge ratio, 7-session z, enter at 1.5, exit at 0.5, best 15 pairs picked every quarter on the prior 6 months. Our universe: top-200 US names each January, 2017-2026.
+- 5m: 10,670 trades at +6.4bp gross (video 17bp), median +19.1, 75% win, +0.4bp without the top 1%. Book Sharpe 0.99 gross, 0.38 at 2bp a leg, -0.57 at 5bp. 15m: +2.5bp gross, -3.5bp without the top 1%. Faster bars are better, as claimed, but net of costs there is no edge. Top 10 of 317 pairs make 66% of gross. Refuted, not adopted.
+- New cache: `engine/.cache/m5y/` (5-minute bars, top-200 names, 2017-2026).
+- Triage skips: 2CwM3u_8daY (Connors Double 7, covered by connors3), pAqir3dQfQs (10 viral strategies; its one winner is the 15-minute ORB, covered), mBR-63Wbang (rolling weekly bar stop-and-reverse, forex), jAI6s1WuEus / C-U6PGvZ18o / dp7SAVRbZ6A / 9hn68C9Q_G8 (indicator mean reversion, covered by RSI2 / Bollinger), 79l98gqd_YM (S&P inclusion pop, covered by index_inclusion), and the other search results (tutorials, live streams, crypto/forex pairs).
 ## (153) keep upside after the +20% swing target with calls: refuted (2026-12-23)
 - 71 target exits of the 4% day pullback10 trades (2020-03+). Spending 10% of the gain on 30 DTE calls at 15:50 on the exit day (ATM, ATM/+10%, ATM/+20%) loses -47..-53 pt in total (IS -38..-45, OOS -8.5..-9.2). Median -1.2..-1.4 pt per trade, win rate 25-30%; excess over delta-matched shares -51..-56.
 - The stock after a target exit: median +2.4% over 30 days, mean -1.0%. No continuation. 60 DTE has only 7 trades with quotes. Keep the current exit. Report `engine/reports/swing_target_upside.md`.
+
+## 2026-12-23: SPY volume reverter (`engine/reports/volume_reverter.md`, video II_NU7lTSWw)
+- Video's rule: buy the next open when volume is below its 5-day mean and the close is the lowest of the last 5. Exit at a limit of entry + 2.5 × ATR14, or after 5 bars. Claimed for 2004-2025: 221 trades, +0.8% per trade, 62.9% win rate, 8.3% CAGR at 20% exposure.
+- Ours, 2004-2026, no costs: 224 trades, +0.78% mean, +0.67% median, 62% win rate, PF 2.25, 7.5% CAGR at 22% exposure, max DD -13.7%. Removing the best 5% of trades cuts CAGR to 3.6%. Halves: 2004-14 +0.82% per trade, 2015-26 +0.73%. Without the volume filter: +0.35% per trade. A 5-bar SPY hold from any day: +0.19%. Most of the return came in 2008 (+44.8%) and 2022 (+23.8%).
+- Other indexes: IWM +0.80% per trade (+0.52% in 2015+, max DD -33%), QQQ +0.52%, DIA +0.23%.
+- Verdict: the claim replicates and the edge is real but lumpy. It trails SPY buy-and-hold after 2015 (6.3% vs 11.3%) and doesn't fit the wheel stack. Not adopted.
+- Triage skips from the same searches:
+  - 8vufTzGZqiI (opening-range reversal): discretionary hammer candle.
+  - 976jcCTwHIM (turn of month), OPEX-week videos, intraday momentum videos: already covered by earlier tests (the momentum ones by the noise-band test).
+  - 8QmuOlOprO8 (QQQ RSI + EMA + rolling VWAP): RSI2-type, covered.
+
+## 2026-12-23: SPY wave chaser (`engine/reports/wave_chaser.md`, video zzLYYoVRQ-Y)
+- Rule: close above the close 15 bars ago and below the close 10 bars ago, buy the next open. Target +2.5 ATR, stop -5 ATR, otherwise out after 5 bars.
+- SPY 2004-26: 240 trades, +0.35% a trade (video: +0.41%), 63% win, 3.5% CAGR at 24% exposure, 1.3% without the best 5% of trades. Any 5-bar hold averages +0.19%.
+- Edge fades after 2015 (+0.27% a trade). QQQ after 2015: -0.01%. Half the volume reverter's per-trade return, and the same pullback idea. Not adopted.
 
 ## (154) sector ETF call spread when the swing slots are full: refuted (2026-12-23)
 - Under the live 5-slot rule, 78 of 143 trades from 2020-03 on are skipped. Events with >= 2 signals from one sector and >= 1 skipped: 17, on only 6 entry days (mostly 2020-03, one 2022 day, 2025-04-11).
