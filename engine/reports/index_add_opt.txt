@@ -1,0 +1,25 @@
+events 220 (added 109, removed 111); legs with quotes 156; liquid (straddle spread <= 20% of mid) 89
+
+== added event: IV 42.4% implied straddle/spot 7.01% |move a->eff| median 5.22% (p90 15.37%), spread 11.1%
+  long  n  17 median  -10.1% win  47% ex-top5% mean  +10.2 worst   -41 best  +154 | IS med  -15.1 n10 OOS med  +12.5 n7
+  short n  17 median  -25.5% win   6% ex-top5% mean  -53.3 worst  -194 best   +12 | IS med  -17.9 n10 OOS med  -43.7 n7
+  mid   n  17 median   +1.6% win  53% ex-top5% mean  +24.4 worst   -28 best  +173 | IS med   -2.3 n10 OOS med  +27.7 n7
+
+== added control: IV 43.3% implied straddle/spot 5.56% |move a->eff| median 2.03% (p90 7.45%), spread 9.5%
+  long  n  43 median  -18.4% win  30% ex-top5% mean  -22.0 worst   -94 best  +299 | IS med  -23.1 n23 OOS med  -17.8 n20
+  short n  43 median   -1.1% win  49% ex-top5% mean  -21.2 worst  -322 best   +91 | IS med   +4.3 n23 OOS med   -1.7 n20
+  mid   n  43 median   -9.1% win  42% ex-top5% mean  -10.6 worst   -93 best  +310 | IS med  -14.2 n23 OOS med   -8.8 n20
+  paired event - control (n 10): IV +2.5 pts, long +22.2%, short -37.0% (medians)
+  front expiry before the rebalance (n 6): extra implied event move median 0.00%, realized |move a->eff| 7.45%; realized > implied in 100%
+
+== removed event: IV 57.8% implied straddle/spot 9.54% |move a->eff| median 2.35% (p90 8.82%), spread 10.1%
+  long  n   7 median  -18.6% win  14% ex-top5% mean  -28.5 worst   -61 best    +2 | IS med  -16.2 n4 OOS med  -23.1 n3
+  short n   7 median   -3.0% win  29% ex-top5% mean   -4.1 worst   -20 best   +45 | IS med   -6.0 n4 OOS med   -3.0 n3
+  mid   n   7 median   -6.5% win  29% ex-top5% mean  -18.3 worst   -53 best   +11 | IS med   -5.7 n4 OOS med  -11.1 n3
+
+== removed control: IV 43.7% implied straddle/spot 6.92% |move a->eff| median 2.80% (p90 6.77%), spread 11.7%
+  long  n  22 median  -39.3% win  14% ex-top5% mean  -37.6 worst   -87 best  +119 | IS med  -39.5 n12 OOS med  -39.3 n10
+  short n  22 median  +13.1% win  68% ex-top5% mean   +0.7 worst  -162 best   +74 | IS med  +12.4 n12 OOS med  +17.6 n10
+  mid   n  22 median  -24.4% win  23% ex-top5% mean  -25.6 worst   -77 best  +140 | IS med  -24.2 n12 OOS med  -26.4 n10
+  paired event - control (n 4): IV +11.5 pts, long -4.1%, short -3.0% (medians)
+  front expiry before the rebalance (n 1): extra implied event move median 0.00%, realized |move a->eff| 2.30%; realized > implied in 100%
