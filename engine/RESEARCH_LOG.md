@@ -15392,3 +15392,6 @@ Stack + 0.2x (all/5) 2.29, every blend below the stack's 2.36. "per share in cas
 
 ## 2026-12-23 All overlays, IS-fit weights, OOS check (`engine/reports/combo_is_fit.md`)
 RSI2 + short QQQ + 6 ATM-short cells + ETF resid, weights fit 2020-23. Picks rsi2 1.0, atm all/63 0.05, atm small/21 0.10. Ex Sharpe all 2.39 (stack 2.18), IS 2.60 (2.41), OOS 2.16 (1.91); raw all 2.57; CAGR 51.18%, DD -11.33%. Real OOS gain, Sharpe 4 not reached.
+
+## 2026-12-23 Managed-futures trend proxy on 22 asset-class ETFs — REFUTED (`engine/reports/etf_trend.md`)
+TSMOM L=252/126/63, 10% vol target, weekly. Alone ex Sharpe 0.18 / 0.07 / -0.20 (OOS 0.04 / -0.69 / -0.71), corr -0.10..0.05. Stack + 0.5x = 1.99-2.10 ex vs 2.18. Futures-data purchase for trend not justified.
