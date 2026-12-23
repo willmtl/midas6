@@ -15465,3 +15465,11 @@ IS 2.54, OOS 44.51/2.35/-8.44; hedge alone sum -0.046. Always-on weekly hedges c
 ### 2026-12-23: engine/techniques.md, every successful technique in one file
 Curated live / adopted-not-live / excluded / open-contradiction tables + the full sweep of RESEARCH_LOG.md and engine/reports/*.md.
 Found adopted but not live: VIX > 13 calendar gate, 4% swing sleeve, floor+1 sizing, swing/hybrid covered calls.
+
+### 2026-12-23 Best allocation across all positive techniques, static and by regime (best_mix_regime.md)
+The base is the no-margin stack + 4% sleeve + RSI(2), with 19 overlays (17 combo_all_X streams, BTC 20d trend, shells) and IS-fit weights.
+- Base: 47.7 / 2.34 excess / -10.0, OOS 2.03. Stack alone: OOS 1.91.
+- IS-fit static mixes: IS 3.49-3.82, OOS 1.50-1.95.
+- calm/stress regime weights: all 3.16, IS 3.96, OOS 2.00. VIX 3 bands: IS 4.13, OOS 1.52.
+- Cause: the CEF L/S and ETF trend legs that carry IS stress returns flipped negative OOS.
+- Verdict: keep the base and the existing sleeve slot rule. Regime allocation is refuted again, now with every stream included.
