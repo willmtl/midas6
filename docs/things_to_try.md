@@ -409,13 +409,13 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 - [ ] Investor-day revisions to multi-year targets: debit spreads vs same-size moves where targets were reiterated. *Blocked: needs targets extracted from 8-K exhibits and labelled.* [report](../engine/reports/investor_day_targets.md)
 
 ### List 11
-- [ ] Sell one fewer QQQ put when protection is expensive vs a hedge sized to the same modeled 5%-gap loss limit; net carry, actual drawdown, 10% gap.
-- [ ] NUE/STLD spreads on finished-steel price vs scrap (calls when the margin widens, puts when it compresses) vs steel price alone.
-- [ ] Auto-lender put spreads after a large drop in wholesale used-car prices (Manheim), separate rule when delinquencies also rise; vs a broad financial ETF.
-- [ ] IEF/TLT debit spreads after strong Treasury buyback take-up vs ordinary buyback days.
-- [ ] Analyst forecast dispersion changes vs realized range, controlling for consensus changes; bounded option position after spreads (backlog item above, line 90).
-- [ ] PFF call spreads when preferreds fall while issuers' senior bond spreads stay stable vs PFF shares and a duration-matched bond; check option liquidity first.
-- [ ] After-tax break-even between SPY and XSP spreads: same signal, real quotes, whole contracts, settlement rules; tax-rate gap needed to offset execution (tax backlog, RESEARCH_LOG ~line 12776).
-- [ ] Strip borrow costs out of the single-name put screen (put-call parity, dividends, borrow fees) vs the plain IV-vs-RV screen.
-- [ ] SPX option pricing around clustered autocall dates (live notes near redemption thresholds), matched for expiry and month-end effects.
-- [ ] FXI after an unexpected yuan fixing (fixing vs a frozen forecast), after the U.S. open, net of the Hong Kong session.
+- [x] Sell one fewer QQQ put when protection is expensive vs a hedge sized to the same modeled 5%-gap loss limit; net carry, actual drawdown, 10% gap. No effect; CAGR 46.22 to 46.29 (trim) / 46.31 (hedge), maxDD unchanged; dollar gains from one week; hedge covers ~72% of a 10% gap. [report](../engine/reports/stack_put_trim.md)
+- [x] NUE/STLD spreads on finished-steel price vs scrap (calls when the margin widens, puts when it compresses) vs steel price alone. Refuted (BLS PPI proxy); margin signal negative ex-top 10% IS and OOS. [report](../engine/reports/steel_scrap.md)
+- [x] Auto-lender put spreads after a large drop in wholesale used-car prices (Manheim), separate rule when delinquencies also rise; vs a broad financial ETF. Refuted; IS -19.7 pt, OOS gain matches ordinary months; delinquency filter changes nothing. [report](../engine/reports/used_car_lenders.md)
+- [x] IEF/TLT debit spreads after strong Treasury buyback take-up vs ordinary buyback days. Refuted (small); 69 ops since 2024-11, TLT 5d -0.35% strong vs -0.27% ordinary. [report](../engine/reports/treasury_buyback.md)
+- [ ] Analyst forecast dispersion changes vs realized range, controlling for consensus changes; bounded option position after spreads (backlog item above, line 90). *Blocked: needs point-in-time analyst estimate snapshots (I/B/E/S, Zacks, FactSet).* [report](../engine/reports/analyst_dispersion.md)
+- [x] PFF call spreads when preferreds fall while issuers' senior bond spreads stay stable vs PFF shares and a duration-matched bond; check option liquidity first. Refuted; IS median +1.55% (62% win), OOS -0.71% (29%). [report](../engine/reports/pff_upside.md)
+- [x] After-tax break-even between SPY and XSP spreads: same signal, real quotes, whole contracts, settlement rules; tax-rate gap needed to offset execution (tax backlog, RESEARCH_LOG ~line 12776). Done; at the bid SPY wins after tax at every bracket IS and OOS; at mid XSP wins for 32%+ from 2024. Fill quality decides; paper-trade XSP limits near mid. [report](../engine/reports/spy_xsp_tax.md)
+- [x] Strip borrow costs out of the single-name put screen (put-call parity, dividends, borrow fees) vs the plain IV-vs-RV screen. Refuted on mega caps (borrow moves IV ~0.12 pts, rho 0.999), both lose OOS. *Hard-to-borrow part blocked: needs borrow-fee history.* [report](../engine/reports/borrow_put_screen.md)
+- [ ] SPX option pricing around clustered autocall dates (live notes near redemption thresholds), matched for expiry and month-end effects. *Blocked: needs autocall note terms at scale (SRP/Bloomberg or a 424B2 parser).* [report](../engine/reports/spx_autocall.md)
+- [x] FXI after an unexpected yuan fixing (fixing vs a frozen forecast), after the U.S. open, net of the Hong Kong session. Refuted; no follow-through after the US open (|rho| < 0.08), OOS sign reversed. [report](../engine/reports/fxi_yuan_fix.md)

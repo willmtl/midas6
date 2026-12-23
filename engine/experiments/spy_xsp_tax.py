@@ -49,7 +49,7 @@ for d in fri:
 R = pd.DataFrame(rows)
 both = R.pivot_table(index='d', columns='tk', values='pnl').dropna()
 R = R[R.d.isin(both.index)]
-out = [f'Fridays with both chains and a 7-day expiry: {len(both)} ({both.index.min():%Y-%m-%d}..{both.index.max():%Y-%m-%d}); 1 put ~3% OTM each, bid at 16:15, held to expiry']
+out = [f'Fridays with both chains and a 7-day expiry: {len(both)} ({both.index.min():%Y-%m-%d}..{both.index.max():%Y-%m-%d}); 1 put ~3% OTM each, bid at {"15:50" if Q1550 else "16:15"}, held to expiry']
 for tk, g in R.groupby('tk'):
     out.append(f"  {tk}: half-spread median {(g.half / g.K * 1e4).median():.2f}bp of strike (p90 {(g.half / g.K * 1e4).quantile(.9):.2f}), "
                f"bid/mid median {(g.bid / ((g.bid + g.ask) / 2)).median():.3f}, moneyness median {g.mny.median():+.2%}")
