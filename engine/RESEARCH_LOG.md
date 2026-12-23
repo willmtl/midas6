@@ -14557,3 +14557,4 @@ entry date, path starts at entry = 1); forward/nearest merges (news_market_study
 spinoff cik->ticker map); every `sqrt(252)` annualization is on daily series; pandas-3 chained assignment / `.values`
 writes: none. No rerun needed.
 - 2026-12-22: QQQ wheel variants (put delta 0.10/0.20/0.35 x 3/14/30 DTE, 15:50) refuted as Sharpe-4 streams: 0.97-1.25 Sharpe, corr 0.35-0.56; no stack blend above 2.36 full. reports/qqq_wheel_variants.md.
+- 2026-12-23: RSI(2) 15-ETF dip-buy charted: 832 trades since 2020-03 (~120/yr), 72% win, median +0.82%, p5 -3.17%, 1.77 ETFs held avg. reports/rsi2_dipbuy.md/.html.

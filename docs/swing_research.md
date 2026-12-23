@@ -3136,3 +3136,4 @@ Per year, IS+OOS sum, pt (2020 / 2021 / 2022 / 2023 / 2024 / 2025 / 2026): rule 
 - Hybrid +5%, 0.8%: IS +0.6, OOS +0.7, worst trade -1.5 instead of -2.4, no OOS trade hurt. ex-2020 -0.3. Same top-3. A small but clean improvement on tails, not a profit jump: the +9.4 IS extra of pure +6% OTM came from taking the FDX-type risk.
 - Bid floor 0.5% loses with any hybrid (more sales at the lower strike floor in 2020).
 - 2026-12-22: QQQ wheel variants (put delta 0.10/0.20/0.35 x 3/14/30 DTE, 15:50) refuted as Sharpe-4 streams: 0.97-1.25 Sharpe, corr 0.35-0.56; no stack blend above 2.36 full. reports/qqq_wheel_variants.md.
+- 2026-12-23: RSI(2) 15-ETF dip-buy charted: 832 trades since 2020-03 (~120/yr), 72% win, median +0.82%, p5 -3.17%, 1.77 ETFs held avg. reports/rsi2_dipbuy.md/.html.
