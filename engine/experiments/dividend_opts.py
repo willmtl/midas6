@@ -6,6 +6,7 @@ running year is re-fetched daily). Per ex-date E (first session on/after the ex 
   call on ex-day  ~30 DTE ATM call bought at the ask at E, sold at the bid 10 sessions later
 Each against a control: the same trade on every 5th session at least 15 sessions from any ex-date. Stock legs pay
 10 bps a side (shortcut, no borrow / tax)."""
+import os
 import numpy as np
 import pandas as pd
 from engine import data
@@ -49,7 +50,9 @@ for tk in NAMES:
     print(tk, len(E), flush=True)
 
 df = pd.DataFrame(rows)
-df.to_csv('engine/.cache/dividend_opts.csv', index=False)
+_tmp = str('engine/.cache/dividend_opts.csv') + ".tmp"
+df.to_csv(_tmp, index=False)
+os.replace(_tmp, 'engine/.cache/dividend_opts.csv')
 lab = {'s_run': 'stock run-up (E-10 -> P)', 's_cap': 'stock capture (P -> E, + div)', 'c_run': 'call run-up (E-10 -> P)',
        'c_ex': 'call bought on ex-day (E -> E+10)'}
 print(f"{len(df[df.kind == 'event'])} ex-dates, {df.tk.nunique()} names. mean / median / win / t   [event | control]")

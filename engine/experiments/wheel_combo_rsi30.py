@@ -1,12 +1,13 @@
 """Best combo CAGR (no liquidation risk) S5+D = live wheel + held-shares 0.20/0.05 put spread + 1% double calendar, plus hold QQQ while RSI(14) < 30.
 shortcut: splices daily returns (whole account in QQQ on signal days, overlays paused); ignores the switch and buying back open options; mid fills. 2026-12-20."""
 import numpy as np, pandas as pd
+from engine.experiments.income_etfs import total_return
 DOC = __doc__                                        # exec below overwrites __doc__
 src = open('engine/experiments/wheel_combo_full.py').read()
 exec(src.split('print("cagr/sharpe/dd')[0])          # e (live wheel) and rows: every stack's dollar P&L (A, S5, S0, D, L, H)
 C = bt.t['QQQ'].close
 d = C.diff(); RSI = 100 - 100 / (1 + d.clip(lower=0).ewm(alpha=1 / 14).mean() / (-d.clip(upper=0)).ewm(alpha=1 / 14).mean())
-q = C.pct_change().reindex(e.index).fillna(0)
+q = total_return('QQQ', '2019-01-01')[0].pct_change().reindex(e.index).fillna(0)   # total return: holding QQQ earns its dividends (bars are split-adjusted only)
 def st(x):
     r = x.pct_change().dropna(); f = lambda r: "%.2f / %.2f / %.2f" % (((1 + r).prod() ** (252 / len(r)) - 1) * 100, r.mean() / r.std() * 252 ** .5, ((1 + r).cumprod() / (1 + r).cumprod().cummax().clip(lower=1) - 1).min() * 100)
     return f"{f(r)} | {f(r[:'2023'])} | {f(r['2024':])}"

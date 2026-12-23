@@ -107,7 +107,10 @@ def main(start):
     base = pd.concat(base).dropna(subset=["ret_60"])
     own = base.groupby("ticker")[COLS].apply(lambda x: x.astype(float).mean())
     (OUT / "mega_news").mkdir(parents=True, exist_ok=True)
-    ev.to_csv(OUT / "mega_news" / "earnings.csv", index=False)
+    _dst = OUT / "mega_news" / "earnings.csv"
+    _tmp = str(_dst) + ".tmp"
+    ev.to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)
     print(f"{uni.ticker.nunique()} tickers ever $50B+, {len(ev)} earnings releases with revenue and 60 sessions after")
     fmt = lambda v: f"{v:+.1%}" if abs(v) < 10 else f"{v:.0f}"
     print("\nbaseline any day: " + "  ".join(f"{c} {base[c].astype(float).mean():.1%}" for c in COLS))

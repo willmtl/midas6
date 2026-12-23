@@ -15,8 +15,11 @@ RO = {k: sorted((pd.Timestamp(p) + pd.Timedelta(days=60), v) for p, v in d.items
 TK = sorted({t for k in RO for _, v in RO[k] for t in v})
 rows = [r for i in range(0, len(TK), 200) for r in Candle.objects.filter(ticker__in=TK[i:i + 200], interval='1d', date__gte='2019-06-01').values_list('ticker', 'date', 'close')]
 C = pd.DataFrame(rows, columns=['t', 'd', 'c']).assign(d=lambda x: pd.to_datetime(x.d)).pivot_table('c', 'd', 't').reindex(sess).ffill(limit=5)
-fr = pd.DataFrame(list(FinancialReport.objects.filter(ticker__in=list(C.columns), shares_outstanding__gt=0).values_list('ticker', 'avail_date', 'shares_outstanding', 'total_equity')),
-                  columns=['t', 'a', 'sh', 'eq']).assign(a=lambda x: pd.to_datetime(x.a)).dropna().sort_values('a').drop_duplicates(['t', 'a'], keep='last')
+fr = pd.DataFrame(list(FinancialReport.objects.filter(ticker__in=list(C.columns), shares_outstanding__gt=0).values_list('ticker', 'period_end', 'avail_date', 'shares_outstanding', 'total_equity')),
+                  columns=['t', 'p', 'a', 'sh', 'eq']).dropna(subset=['p'])
+from pit_fundamentals import repaired_avail_dates   # raw avail_date can be <= period_end (look-ahead); per ticker (frequency floor)
+fr['a'] = pd.concat([repaired_avail_dates(x.p, x.a) for _, x in fr.groupby('t')])
+fr = fr.assign(a=lambda x: pd.to_datetime(x.a)).dropna().sort_values(['a', 'p']).drop(columns='p').drop_duplicates(['t', 'a'], keep='last')
 asof = lambda col: fr.pivot_table(col, 'a', 't').reindex(sess.union(fr.a.unique())).ffill().reindex(sess)
 from price_basis import as_traded_close   # as-traded price: split-adjusted C x as-reported shares makes future splitters look cheap
 PB = as_traded_close(C) * asof('sh') / asof('eq').where(lambda x: x > 0)   # price-to-book, positive equity only

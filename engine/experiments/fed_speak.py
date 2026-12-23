@@ -23,7 +23,8 @@ def month_news(m):
         [{"t": r["published_utc"], "title": r["title"], "pub": r.get("publisher", {}).get("name")}
          for r in _polygon("/v2/reference/news", limit=1000, order="asc", sort="published_utc",
                            **{"published_utc.gte": str(a.start_time.date()),
-                              "published_utc.lt": str((a + 1).start_time.date())})]))
+                              "published_utc.lt": str((a + 1).start_time.date())})]),
+        final=a < pd.Timestamp.now(tz="America/New_York").tz_localize(None).to_period("M"))   # never cache the current partial month
 
 
 def events():

@@ -31,19 +31,33 @@ HORIZONS = [1, 3, 5, 10, 21, 63]                                     # forward h
 PRE_WINDOWS = [5, 10, 20]                                            # relative run-up before the cross
 
 
-def _tstat(a):
-    a = np.asarray(a, float); a = a[~np.isnan(a)]
-    if len(a) < 3 or a.std(ddof=1) == 0:
+def _tstat(per_date, h=1):
+    """t on the PER-DATE mean series (sector ETFs cross together on market days -> correlated), with
+    effective n capped at the number of non-overlapping h-day windows the sample spans."""
+    s = per_date.dropna()
+    if len(s) < 3 or s.std(ddof=1) == 0:
         return None
-    return round(float(a.mean() / (a.std(ddof=1) / np.sqrt(len(a)))), 2)
+    n_eff = float(len(s))
+    if h > 1:
+        span = np.busday_count(s.index[0].date(), s.index[-1].date()) + 1
+        n_eff = min(n_eff, span / h)
+    if n_eff < 2:
+        return None
+    return round(float(s.mean() / (s.std(ddof=1) / np.sqrt(n_eff))), 2)
 
 
-def _agg(vals):
-    a = np.asarray(vals, float); a = a[~np.isnan(a)]
-    if not len(a):
+def _agg(series_list, h=1):
+    """series_list: date-indexed event Series (one per sector). mean/pos pooled over events."""
+    parts = [x for x in series_list if len(x)]
+    if not parts:
         return {"n": 0}
+    s = pd.concat(parts).dropna()
+    if not len(s):
+        return {"n": 0}
+    a = s.values.astype(float)
     return {"n": int(len(a)), "mean_pct": round(float(a.mean()) * 100, 2),
-            "pos_pct": round(float((a > 0).mean()) * 100, 1), "t": _tstat(a)}
+            "pos_pct": round(float((a > 0).mean()) * 100, 1),
+            "t": _tstat(s.groupby(level=0).mean().sort_index(), h)}
 
 
 def build():
@@ -77,17 +91,17 @@ def build():
             f, s = rs.rolling(fast).mean(), rs.rolling(slow).mean()
             bull = f > s
             ok = s.notna() & s.shift(1).notna()          # warmup: NaN SMA -> False is not a death state / cross
-            cross_up = bull & ~bull.shift(1).fillna(False) & ok
+            cross_up = bull & ~bull.shift(1, fill_value=False) & ok
             cross_dn = (~bull) & bull.shift(1).fillna(False) & ok
             for h in HORIZONS:
                 fwd_rs = rs.shift(-h) / rs - 1                 # relative fwd return (etf minus spy)
                 fwd_abs = etf_close.shift(-h) / etf_close - 1  # absolute etf fwd return
-                pool[(fast, slow)]["up"][h] += list(fwd_rs[cross_up].dropna().values)
-                pool[(fast, slow)]["dn"][h] += list(fwd_rs[cross_dn].dropna().values)
-                pool_abs[(fast, slow)]["up"][h] += list(fwd_abs[cross_up].dropna().values)
+                pool[(fast, slow)]["up"][h].append(fwd_rs[cross_up].dropna())
+                pool[(fast, slow)]["dn"][h].append(fwd_rs[cross_dn].dropna())
+                pool_abs[(fast, slow)]["up"][h].append(fwd_abs[cross_up].dropna())
             for w in PRE_WINDOWS:
                 pre_rs = rs / rs.shift(w) - 1                  # relative run-up over the w days INTO the cross
-                pool_pre[(fast, slow)][w] += list(pre_rs[cross_up].dropna().values)
+                pool_pre[(fast, slow)][w].append(pre_rs[cross_up].dropna())
             state_ret[(fast, slow)]["bull"] += list(rs_logret[bull.shift(1).fillna(False)].dropna().values)
             state_ret[(fast, slow)]["bear"] += list(rs_logret[((~bull) & s.notna()).shift(1).fillna(False)].dropna().values)
             # live snapshot
@@ -105,10 +119,10 @@ def build():
     pairs_out = []
     for (fast, slow) in PAIRS:
         row = {"pair": f"{fast}/{slow}",
-               "cross_up": {f"{h}d": _agg(pool[(fast, slow)]["up"][h]) for h in HORIZONS},
-               "cross_dn": {f"{h}d": _agg(pool[(fast, slow)]["dn"][h]) for h in HORIZONS},
-               "abs_after_golden": {f"{h}d": _agg(pool_abs[(fast, slow)]["up"][h]) for h in HORIZONS},
-               "pre_cross": {f"{w}d": _agg(pool_pre[(fast, slow)][w]) for w in PRE_WINDOWS}}
+               "cross_up": {f"{h}d": _agg(pool[(fast, slow)]["up"][h], h) for h in HORIZONS},
+               "cross_dn": {f"{h}d": _agg(pool[(fast, slow)]["dn"][h], h) for h in HORIZONS},
+               "abs_after_golden": {f"{h}d": _agg(pool_abs[(fast, slow)]["up"][h], h) for h in HORIZONS},
+               "pre_cross": {f"{w}d": _agg(pool_pre[(fast, slow)][w], w) for w in PRE_WINDOWS}}
         b = np.asarray(state_ret[(fast, slow)]["bull"], float); b = b[~np.isnan(b)]
         e = np.asarray(state_ret[(fast, slow)]["bear"], float); e = e[~np.isnan(e)]
         # annualized mean relative drift while in each state (252 trading days)
@@ -123,7 +137,7 @@ def build():
         pairs_out.append(row)
 
     return {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"n_synthetic_candles": n_candles, "benchmark": BENCH,
                    "ma_pairs": [f"{f}/{s}" for f, s in PAIRS], "horizons_days": HORIZONS,
                    "pre_windows_days": PRE_WINDOWS,
@@ -140,7 +154,9 @@ def main():
     payload = build()
     out = Path(__file__).resolve().parent / ".data" / "studies" / "synthetic_ma_cross.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = out.with_name(out.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, out)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

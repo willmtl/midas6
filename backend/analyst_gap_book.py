@@ -17,6 +17,7 @@ from core.models import Candle, Sector
 import sys
 sys.path.insert(0, "/app")
 from seq_fundamental_study import load_financial_reports
+from pit_fundamentals import repaired_avail_dates
 
 DVOL_FLOOR = 5e6
 etfs = set(Sector.objects.values_list("etf", flat=True)) | {"SPY", "QQQ"}
@@ -92,9 +93,11 @@ def _pit_panel(field, flow):
         d = r[["period_end", "avail_date", field]].dropna(subset=[field]).copy()
         if d.empty:
             continue
-        d = d.sort_values("period_end")
+        d = d.assign(period_end=pd.to_datetime(d["period_end"])).sort_values("period_end", kind="stable")
+        d = d.drop_duplicates("period_end", keep="last")
         v = d[field].rolling(4).sum() if flow else d[field]
-        s = pd.Series(v.values, index=pd.to_datetime(d["avail_date"])).dropna()
+        # raw avail dates can predate period_end (look-ahead) -> repair
+        s = pd.Series(v.values, index=pd.DatetimeIndex(repaired_avail_dates(d["period_end"], d["avail_date"]))).dropna()
         if s.empty:
             continue
         s = s[~s.index.duplicated(keep="last")].sort_index()

@@ -5,6 +5,7 @@ wheel at mid fills (fill=0.5): same trades and the same equity means the live sc
 
   deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/live/replay.py
 """
+import os
 import contextlib
 import dataclasses
 import io
@@ -113,6 +114,7 @@ def main():
     want, wlog = wheel(bt, "QQQ", rules(bt, "QQQ")["down+intra"], True, pd_=0.20, dte=7, exp_same=False, cd=0.5, cap=CAP, puts=~blk, fill=0.5)
 
     W.STATE = pathlib.Path("/tmp/wheel_state.json"); W.STATE.unlink(missing_ok=True)
+    W.OVL = pathlib.Path("/tmp/replay_no_overlays.json"); W.OVL.unlink(missing_ok=True)   # never the live overlays legs
     W.earnings_soon = lambda d: ["block"] if blk.get(pd.Timestamp(d), False) else []
     W.now_ny = lambda: (W.CAL.session_close(ib.d) - pd.Timedelta(minutes=15)).tz_convert(W.NY).to_pydatetime()  # 15:45, 12:45 on early closes (else allowed() blocks them)
     ib, eq, log, out = FakeIB(bt), {}, [], io.StringIO()
@@ -143,7 +145,10 @@ def main():
     print("largest gaps:\n", r.assign(diff=diff).nlargest(6, "diff").round(4).to_string())
     print("max equity gap %", f"{(got / want.reindex(got.index) - 1).abs().max() * 100:.2f}")
     pathlib.Path("engine/live/state").mkdir(exist_ok=True)
-    pathlib.Path("engine/live/state/replay.txt").write_text(out.getvalue() + "\n".join(map(str, wlog)))
+    _dst = pathlib.Path("engine/live/state/replay.txt")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(out.getvalue() + "\n".join(map(str, wlog)))
+    os.replace(_tmp, _dst)
     print({k: out.getvalue().count(k) for k in ("No liquid", "+roll flagged", "assignment", "no call signal", "No put")})
 
 

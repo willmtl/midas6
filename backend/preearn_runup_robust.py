@@ -16,6 +16,7 @@ from pathlib import Path
 from collections import defaultdict
 from seq_fundamental_study import load_candles, load_financial_reports, MIN_BARS, _chunk
 from signal_discovery import _universe, PRICE_FLOOR
+from pit_fundamentals import repaired_avail_dates
 
 LIQ = 100e6
 COST_HALF = (5 / 2) / 1e4
@@ -77,6 +78,8 @@ def main():
             # PIT fundamentals arrays
             r = reps.get(tk); av = ni = te = sh = None
             if r is not None and len(r):
+                # raw avail_date can be <= period_end (look-ahead): repair before as-of lookups
+                r = r.assign(avail_date=repaired_avail_dates(r["period_end"], r["avail_date"]).values)
                 rr = r.dropna(subset=["avail_date"]).sort_values("avail_date")
                 av = pd.to_datetime(rr["avail_date"]).values
                 ni = rr["net_income"].values if "net_income" in rr else None
@@ -232,11 +235,14 @@ def main():
         out["overlay"][label] = dict(events=nev, book=bp, spy=sp)
         print(f"  {label:22}{nev:>8}{bp['cagr']:>8.1f}{bp['sharpe']:>6.2f}{bp['maxdd']:>8.1f}{bp['cagr']-sp['cagr']:>8.1f}", flush=True)
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), liq=LIQ, cost_bps=5, ks=KS_SWEEP,
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), liq=LIQ, cost_bps=5, ks=KS_SWEEP,
                    headline_k=HEADLINE_K, pb_median=pbmed, results=out,
                    caveat="Robustness for pre-earnings run-up stock book. K-sweep, subperiods+ex-2020, and PIT "
                    "value/quality overlay (TTM net_income>0; P/B=as-traded mktcap/total_equity vs expanding median of earlier events). EW, net 5bps.")
-    Path("/app/.data/studies/preearn_runup_robust.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/preearn_runup_robust.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

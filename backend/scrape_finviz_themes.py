@@ -7,6 +7,7 @@ if the tree is recognizable, a normalized .data/finviz_themes.json.
 Run in the celery worker (has egress + chromium):
   MSYS_NO_PATHCONV=1 docker exec rotation-celery-worker-1 python -u /app/scrape_finviz_themes.py
 """
+import os
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -73,7 +74,9 @@ def main():
     print(f"captured {len(captured)} JSON-ish payloads", flush=True)
     for c in captured:
         print(f"  {len(c['body']):>8}B  {c['url'][:110]}", flush=True)
-    RAW.write_text(json.dumps(captured)[:5_000_000], encoding="utf-8")
+    _tmp = RAW.with_name(RAW.name + ".tmp")
+    _tmp.write_text(json.dumps(captured)[:5_000_000], encoding="utf-8")
+    os.replace(_tmp, RAW)
     print(f"raw -> {RAW}", flush=True)
 
     # try to normalize: find the payload that parses into a nested name/children tree with tickers
@@ -88,7 +91,9 @@ def main():
             best = j
             break
     if best is not None:
-        OUT.write_text(json.dumps(best), encoding="utf-8")
+        _tmp = OUT.with_name(OUT.name + ".tmp")
+        _tmp.write_text(json.dumps(best), encoding="utf-8")
+        os.replace(_tmp, OUT)
         print(f"normalized tree -> {OUT}", flush=True)
     else:
         print("no obvious nested tree found — inspect the raw payloads", flush=True)

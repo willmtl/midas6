@@ -100,7 +100,9 @@ def main():
     res["all_months"] = _grp("ALL flagship months", f["ret"])
 
     print(json.dumps(res, indent=1, default=str))
-    json.dump(res, open(OUT, "w"), indent=1, default=str)
+    _tmp = str(OUT) + ".tmp"
+    json.dump(res, open(_tmp, "w"), indent=1, default=str)
+    os.replace(_tmp, OUT)
     try:
         from django.utils import timezone
         BacktestResult.objects.update_or_create(

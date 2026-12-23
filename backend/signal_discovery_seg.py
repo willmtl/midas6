@@ -17,6 +17,7 @@ from collections import defaultdict
 from studies import SIGNALS, EXITS, _episode_starts
 from all_on_all_study import _prepare_indicators, _prepare_alt
 from seq_fundamental_study import load_candles, load_insider, load_filings, load_financial_reports, MIN_BARS, _chunk
+from pit_fundamentals import repaired_avail_dates
 from signal_discovery import _universe, _ew_index, _wins, DVOL_FLOOR, PRICE_FLOOR, SKIP
 
 EXIT_SET = ["2w", "4w", "12w", "6m"]
@@ -66,9 +67,10 @@ def _worker(payload):
         shares_al = None
         r = reps.get(tk)
         if r is not None and "shares_outstanding" in r.columns:
-            d = r[["avail_date", "shares_outstanding"]].dropna().sort_values("avail_date")
+            d = r[["period_end", "avail_date", "shares_outstanding"]].dropna(subset=["period_end", "shares_outstanding"])
+            d = d.assign(period_end=pd.to_datetime(d["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
             if not d.empty:
-                s = pd.Series(d["shares_outstanding"].values, index=pd.to_datetime(d["avail_date"]))
+                s = pd.Series(d["shares_outstanding"].values, index=pd.DatetimeIndex(repaired_avail_dates(d["period_end"], d["avail_date"])))   # raw avail can predate period_end (look-ahead)
                 s = s[~s.index.duplicated(keep="last")].sort_index()
                 # filed shares -> today's split basis, matching the split-adjusted close (else pre-split caps read ~1/N)
                 s = s * price_basis._future_split_factor(SPL.get(tk, {}), s.index).values
@@ -167,10 +169,13 @@ def run(jobs, limit=None, save_db=True):
             _mrg(f.result())
             print(f"  chunk {i+1}/{len(chunks)} merged (keys {len(acc)})", flush=True)
     rows = _finalize(acc)
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), arm="daily_segmented", universe=len(universe),
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), arm="daily_segmented", universe=len(universe),
                    exits=EXIT_SET, rows=rows, caveat="Segmented by cap-bucket (PIT shares x price) AND Finviz sector. "
                    "Survivorship-aware, cross-sectionally demeaned vs EW-universe, winsorized, yearly-panel t, bull/bear.")
-    Path("/app/.data/studies/signal_discovery_seg.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/signal_discovery_seg.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     # LEADERBOARD: top POSITIVE-LONG cells (the hidden edges the average erased)
     pos = [r for r in rows if r["direction"] == "long" and r["t"] and r["t"] >= 3 and r["months"] >= 4
            and r["demeaned"] > 0 and r["abs_ret"] > 0 and r["seg"] not in ("cap?", "sec?")]

@@ -93,8 +93,10 @@ def main():
     print(tail.to_string(), flush=True)
 
     # persist the panels for the next step (signal/backtest)
-    with open("/app/.data/studies/sortino_rsi_panel.pkl", "wb") as fh:
+    _tmp = str("/app/.data/studies/sortino_rsi_panel.pkl") + ".tmp"
+    with open(_tmp, "wb") as fh:
         pickle.dump(dict(rel_sortino=sortino, rsi_of_sortino=rsi_sort, win=WIN, rsi_n=RSI_N, bench=BENCH), fh, protocol=4)
+    os.replace(_tmp, "/app/.data/studies/sortino_rsi_panel.pkl")
     print("\nsaved /app/.data/studies/sortino_rsi_panel.pkl", flush=True)
 
 

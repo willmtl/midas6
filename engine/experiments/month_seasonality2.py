@@ -2,6 +2,7 @@
 decennial cycle, turn-of-month and day-of-month (daily ^GSPC 1950+), a naive-Bayes down-month score built IS and
 scored OOS (AUC, hit rate in the top score decile), and combined skip-to-cash strategies. IS 1950-89 / OOS 1990+.
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/month_seasonality2.py"""
+import os
 import numpy as np
 import pandas as pd
 import yfinance as yf
@@ -12,7 +13,7 @@ IS, OOS = PERIODS["IS 1950-89"], PERIODS["OOS 1990+"]
 
 px = yf.download("^GSPC", start="1927-01-01", auto_adjust=True, progress=False)["Close"].squeeze()
 m = px[px.index < px.index[-1].to_period("M").to_timestamp()].resample("ME").last().pct_change().dropna()   # drop the (possibly partial) last month
-m = m[m.index < pd.Timestamp.today().normalize().replace(day=1)]
+m = m[m.index < pd.Timestamp.now("America/New_York").normalize().tz_localize(None).replace(day=1)]
 df = frame(m)
 df["ny"] = (df.index + pd.offsets.MonthEnd(1)).year                # year of the month being predicted
 df["cyc"] = (df.ny - 1) % 4 + 1                                      # 1 = post-election (1929, 1953, ... 2025)
@@ -159,5 +160,7 @@ for k, (a, b) in PERIODS.items():
         say(f"{name:<32} CAGR={eq[-1] ** (1 / yrs) - 1:+.2%} maxDD={dd_:+.1%} inMkt={1 - skip.loc[a:b].mean():.0%} "
             f"skipped mean={missed.mean() * 100 if len(missed) else 0:+.2f}% skipped P<-5%={(missed < -.05).mean() if len(missed) else 0:.0%}")
 
-open(OUT, "w").write("```text\n" + "\n".join(lines) + "\n```\n")
+_tmp = str(OUT) + ".tmp"
+open(_tmp, "w").write("```text\n" + "\n".join(lines) + "\n```\n")
+os.replace(_tmp, OUT)
 print("wrote", OUT)

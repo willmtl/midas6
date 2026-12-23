@@ -122,14 +122,17 @@ def main():
                              abs_ret=round(s * tot_raw / tot_n, 3),
                              win=round((tot_w if direction == "long" else tot_n - tot_w) / tot_n * 100, 1),
                              t=None if t is None else round(s * t, 2)))
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), arm="h4", universe=len(frames),
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), arm="h4", universe=len(frames),
                    horizons_bars=HBARS, rows=rows,
                    caveat="H4/4h intraday arm. SURVIVOR-BIASED: only ~562 liquid large/mid-cap names have 4h data, "
                           "NO delisted -> NOT survivorship-corrected (unlike daily arm). Cross-sectionally demeaned "
                           "vs 4h EW-universe index, winsorized, episode-deduped, monthly-panel t, regime-split, "
                           "LONG+SHORT. Horizons in 4h bars (~2/trading-day). Candidate generator only.")
     Path("/app/.data/studies").mkdir(parents=True, exist_ok=True)
-    Path("/app/.data/studies/signal_discovery_h4.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/signal_discovery_h4.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     # leaderboards: POSITIVE-long tradeable (bull) + strongest overall by |demeaned|
     def show(title, subset):
         print(f"\n=== {title} ===", flush=True)

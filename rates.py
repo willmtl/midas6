@@ -14,6 +14,7 @@ Yield curve:
   - INVERTED: 10Y < short rate (negative slope)
 """
 
+import os
 import warnings
 import time
 warnings.filterwarnings("ignore")
@@ -117,7 +118,9 @@ def get_rates(period="5y"):
     # Save cache
     try:
         CACHE_DIR.mkdir(exist_ok=True)
-        df.to_pickle(cache_file)
+        _tmp = str(cache_file) + ".tmp"
+        df.to_pickle(_tmp)
+        os.replace(_tmp, cache_file)
     except Exception:
         pass
 

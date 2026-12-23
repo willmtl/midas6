@@ -38,6 +38,16 @@ def split_adjusted(tk, ch):
     a = (ch.date >= d0) & ~grid(ch.strike) & grid(k0)
     return ch[~a], ch[a].assign(strike=k0[a])
 
+
+def _on_session(index, day):
+    """A corporate-action date that is not one of the bars' sessions (holiday/weekend-dated record, missing bar)
+    takes effect on the next session; dates outside the bars' span are kept as they are."""
+    day = pd.Timestamp(day)
+    if len(index) == 0 or day in index or day < index[0] or day > index[-1]:
+        return day
+    return index[index.searchsorted(day)]
+
+
 class Ticker:
     def __init__(self, tk, spy_adj, cfg, years):
         self.tk = tk
@@ -54,9 +64,10 @@ class Ticker:
         dv = data.dividends(tk)
         self.divs = {}   # ex-date -> total cash; a regular + special paid on one ex-date are both owed
         for d, x in zip(dv["ex_dividend_date"], dv["cash_amount"]):
-            self.divs[pd.Timestamp(d)] = self.divs.get(pd.Timestamp(d), 0.0) + float(x)
+            d = _on_session(b.index, d)
+            self.divs[d] = self.divs.get(d, 0.0) + float(x)
         sp = data.splits(tk)
-        self.splits = {pd.Timestamp(d): f_to / f_from for d, f_from, f_to in
+        self.splits = {_on_session(b.index, d): f_to / f_from for d, f_from, f_to in   # a repeated record is one split
                        zip(sp["execution_date"], sp["split_from"], sp["split_to"])}
         sessions = list(b.index)
         self.events = None
@@ -354,10 +365,21 @@ class Backtest:
     def _spot(self, d):
         return {tk: t.close.get(d, np.nan) for tk, t in self.t.items()}
 
-    def _ask(self, d):
+    def _ask(self, d, carry=None, spot=None):
+        """Short's ask at d. carry (dict) + spot: a contract missing from today's chain keeps its last seen ask
+        (floored at intrinsic on spot) instead of falling to intrinsic alone (an OTM short would mark at 0)."""
         def f(s):
             q = self.t[s.tk].quote(d, s.right, s.strike, s.expiration)
-            return q[1] if q else None
+            k = (s.tk, s.right, s.strike, s.expiration)
+            if q:
+                if carry is not None:
+                    carry[k] = q[1]
+                return q[1]
+            if carry is None or k not in carry:
+                return None
+            S = spot.get(s.tk, math.nan) if spot is not None else math.nan
+            iv = max(0.0, (s.strike - S) if s.right == "P" else (S - s.strike)) if math.isfinite(S) else 0.0
+            return max(carry[k], iv)
         return f
 
     def run(self, pol):
@@ -365,7 +387,7 @@ class Backtest:
         P = Portfolio(cfg.capital, cfg.costs)
         eq, gross, pending, held_since, marks, stress_d = {}, {}, [], {}, {}, {}
         hwm, cool, halved = cfg.capital, 0, False
-        prev, last = None, {}
+        prev, last, asks = None, {}, {}                    # asks: last seen ask per held contract (marks over a quote gap)
         for i, d in enumerate(self.sessions):
             spot = self._spot(d)
             if pol.sleeve:
@@ -405,7 +427,7 @@ class Backtest:
                 if pol.sleeve_cap and i > 0:                           # regime known at yesterday's close
                     rt = REGIME_TABLE.get(self.regime.get(self.sessions[i - 1]))
                     active = sum(P.exposure(tk, spot[tk]) for tk in self.t if not math.isnan(spot[tk]))
-                    tgt = min(tgt, max(0, int(((rt[4] if rt else 0.0) * P.value(last, self._ask(d)) - active) / px)))
+                    tgt = min(tgt, max(0, int(((rt[4] if rt else 0.0) * P.value(last, self._ask(d, asks, last)) - active) / px)))
                 if tgt < held:
                     P.sell(d, SLEEVE, held - tgt, px)
                 elif tgt > held and P.free_cash() > 2 * buf:
@@ -422,7 +444,7 @@ class Backtest:
                     q = t.quote(d, "C", s.strike, s.expiration)
                     if q is None or q[0] - (spot[s.tk] - s.strike) < t.divs[nxt]:   # holder sells at bid
                         P.assign(d, s, spot[s.tk])
-            marks[d] = P.marks(last, self._ask(d))
+            marks[d] = P.marks(last, self._ask(d, asks, last))
             v = P.cash + sum(stock + options for stock, options in marks[d].values())
             eq[d] = v
             near = [(tk, t) for tk, t in self.t.items() if tk in marks[d] and t.events and d in t.sidx
@@ -499,6 +521,8 @@ class Backtest:
             elif kind == "liquidate":
                 for s in list(P.shorts):
                     q = self.t[s.tk].quote(d, s.right, s.strike, s.expiration)
+                    if q is None and math.isnan(spot[s.tk]):              # no quote, no bar: keep it (not bought back at 0)
+                        continue
                     intrinsic = max(0.0, (s.strike - spot[s.tk]) if s.right == "P" else (spot[s.tk] - s.strike))
                     P.buy_back(d, s, q[1] if q else intrinsic)
                 for tk, n in list(P.shares.items()):

@@ -7,11 +7,13 @@ survivorship flatters every rule and buy-hold alike). Trend rules also long/shor
 Signal at the close, held from the next session, 1 bp a side, cash earns 0, no borrow cost. Polygon daily from 2016-12:
 in-sample 2017-2021, out-of-sample 2022+. Overfitting check: the top in-sample picks vs random picks, out of sample.
   deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/reddit_mass.py"""
+import os
 import itertools
 import warnings
 import numpy as np
 import pandas as pd
 from engine import data
+from engine.experiments.income_etfs import total_return
 
 COST, IS, OOS = 1e-4, slice('2017-01-01', '2021-12-31'), slice('2022-01-01', None)
 ETFS = ('SPY QQQ IWM DIA MDY TLT IEF SHY TIP GLD SLV USO UNG DBA DBC CPER UUP FXE FXY FXB FXA HYG LQD EMB EEM EFA EWJ '
@@ -153,7 +155,7 @@ for tk in ETFS + STOCKS:
         print(tk, 'skip', e); continue
     k = raw.adj_close / raw.close
     b = pd.DataFrame({c: raw[c] * k for c in ('open', 'high', 'low', 'close')}).assign(volume=raw.volume / k)   # raw volume -> split-adjusted
-    r = b.close.pct_change().fillna(0)
+    r = total_return(tk, "2016-12-01")[0].reindex(b.index).pct_change().fillna(0)   # with dividends (bond / dividend ETFs)
     grp = 'ETF' if tk in ETFS else 'stock'
     rows.append(dict(tk=tk, grp=grp, fam='buy-hold', p='', side='long', is_shp=sharpe(r[IS]), oos_shp=sharpe(r[OOS]),
                      is_cagr=cagr(r[IS]), oos_cagr=cagr(r[OOS]), expo=1.0))
@@ -172,7 +174,9 @@ bh = df[df.fam == 'buy-hold'].set_index('tk')
 df = df[df.fam != 'buy-hold'].copy()
 df['is_ex'] = df.is_shp - df.tk.map(bh.is_shp)
 df['oos_ex'] = df.oos_shp - df.tk.map(bh.oos_shp)
-df.to_parquet('/app/engine/.cache/mass.parquet')
+_tmp = str('/app/engine/.cache/mass.parquet') + ".tmp"
+df.to_parquet(_tmp)
+os.replace(_tmp, '/app/engine/.cache/mass.parquet')
 print(f"{len(RULES)} rule configs, {len(df)} rule x ticker x side strategies on {df.tk.nunique()} tickers")
 print(f"rank corr in-sample vs out-of-sample Sharpe excess over buy-hold: {df.is_ex.rank().corr(df.oos_ex.rank()):+.2f}")
 print(f"share beating buy-hold Sharpe: IS {(df.is_ex > 0).mean() * 100:.0f}%  OOS {(df.oos_ex > 0).mean() * 100:.0f}%")

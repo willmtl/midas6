@@ -574,8 +574,10 @@ def main():
             if isinstance(o, np.bool_):
                 return bool(o)
             return str(o)
-        with open("/app/.data/studies/sortino_entries.json", "w") as _fh:
+        _aw_tmp = str("/app/.data/studies/sortino_entries.json") + ".tmp"
+        with open(_aw_tmp, "w") as _fh:
             _json.dump(entries, _fh, default=_conv)
+        os.replace(_aw_tmp, "/app/.data/studies/sortino_entries.json")
         print(f"DUMP_ENTRIES: wrote {len(entries)} entries -> sortino_entries.json", flush=True)
 
     n_ent = len(entries)
@@ -744,9 +746,15 @@ def main():
         portfolio_equity=_equity_export(books, spy, qqq, days),
         as_of=str(days[-1].date()), live_buys=live_buys, live_buys_tuned=[r for r in live_buys if r.get("tuned")],
         live_armed=live_armed)
-    json.dump(payload, open(f"{OUT_DIR}/sortino_dd_scanner.json", "w"), indent=0)
+    _dst = f"{OUT_DIR}/sortino_dd_scanner.json"
+    _tmp = str(_dst) + ".tmp"
+    json.dump(payload, open(_tmp, "w"), indent=0)
+    os.replace(_tmp, _dst)
     # full entries table (for later re-analysis / re-tuning)
-    pd.DataFrame(entries).to_csv(f"{OUT_DIR}/sortino_dd_entries.csv", index=False)
+    _dst = f"{OUT_DIR}/sortino_dd_entries.csv"
+    _tmp = str(_dst) + ".tmp"
+    pd.DataFrame(entries).to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)
     print(f"\nwrote {OUT_DIR}/sortino_dd_scanner.json  (+ sortino_dd_entries.csv, {n_ent} rows)", flush=True)
     try:
         from core.models import BacktestResult as BR

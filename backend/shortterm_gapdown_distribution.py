@@ -76,7 +76,7 @@ def main():
             print(f"  equity-curve MAX DRAWDOWN {maxdd:.1f}%   longest losing streak {mx} nights", flush=True)
             print(f"  worst 8 nights: " + ", ".join(f"{d} {r}%" for d, r in worst), flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "dist": out, "liq_min": LIQ,
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "dist": out, "liq_min": LIQ,
                "caveat": "Nightly equal-weight net returns, flat quoted-spread cost. Overnight tail = gap-down "
                          "names that gap down AGAIN on continued bad news (neg skew). No news/halt filter applied."}
     try:

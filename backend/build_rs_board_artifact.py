@@ -2,6 +2,7 @@
 """Generate the self-contained Synthetic Relative-Strength board artifact (HTML content, no doctype/head/body) from
 synthetic_rs_board.json. Diverging RSI heat (oversold cool -> 50 gray -> overbought warm), QQQ/SPY regime hero,
 oversold/overbought ranked columns with sparklines, full 144-sector heatmap. Writes to the given out path."""
+import os
 import json, sys
 
 BOARD = "C:/workspace/rotation/.data/studies/synthetic_rs_board.json"
@@ -172,5 +173,7 @@ sorted.forEach(s=>{const bg=heat(s.rd),fg=ink(bg);const c=document.createElement
   heatEl.appendChild(c);});
 </script>"""
 
-open(OUT, "w", encoding="utf-8").write(HTML.replace("__DATA__", J))
+_tmp = str(OUT) + ".tmp"
+open(_tmp, "w", encoding="utf-8").write(HTML.replace("__DATA__", J))
+os.replace(_tmp, OUT)
 print("wrote", OUT, len(HTML) + len(J), "bytes")

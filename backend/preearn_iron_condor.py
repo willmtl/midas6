@@ -53,9 +53,9 @@ def build_worklist():
     have = set(EarningsEvent.objects.values_list("ticker", flat=True).distinct())
     names = [t for t in universe if t in have]
     edates = defaultdict(list)
-    for tk, rd in EarningsEvent.objects.filter(report_date__gte=COV_START).values_list("ticker", "report_date"):
+    for tk, rd, ba in EarningsEvent.objects.filter(report_date__gte=COV_START).values_list("ticker", "report_date", "before_after"):
         if tk in have:
-            edates[tk].append(pd.Timestamp(rd))
+            edates[tk].append((pd.Timestamp(rd), "Before" in (ba or "")))
     work = []
     for ch in _chunk(names, 40):
         candles = load_candles(ch)
@@ -66,7 +66,7 @@ def build_worklist():
             dvol20 = pd.Series(close * vol).rolling(20, min_periods=10).mean().values; di = dates.values
             # spot series for expiry lookup
             cser = pd.Series(close, index=dates)
-            for rd in edates.get(tk, []):
+            for rd, bmo in edates.get(tk, []):
                 t = int(np.searchsorted(di, np.datetime64(rd), side="left"))
                 if t < 1 or t + 1 >= n:
                     continue
@@ -77,7 +77,7 @@ def build_worklist():
                     continue
                 mult = _future_split_mult(tk, dates[t - 1])        # adjusted -> as-traded (strike basis)
                 work.append(dict(tk=tk, report=str(pd.Timestamp(rd).date()), t1=str(dates[t - 1].date()),
-                                 spot=round(spot * mult, 4), mult=mult, liq=liq_tier(float(dvol20[t - 1]))))
+                                 spot=round(spot * mult, 4), mult=mult, bmo=bmo, liq=liq_tier(float(dvol20[t - 1]))))
     return work
 
 
@@ -106,8 +106,10 @@ def spot_on(tk, day):
 def fetch_event(w):
     tk, report, t1, spot = w["tk"], w["report"], w["t1"], w["spot"]
     rd = dt.date.fromisoformat(report)
+    # after-close / unknown-timing prints: a report-day expiry settles BEFORE the print -> need expiry > report
+    exp_lo = report if w.get("bmo") else str(rd + dt.timedelta(days=1))
     cons = _polygon_paginate("/v3/reference/options/contracts", cap=3000, underlying_ticker=tk, as_of=t1,
-        limit=1000, **{"expiration_date.gte": report, "expiration_date.lte": str(rd + dt.timedelta(days=EXP_MAXDAYS))})
+        limit=1000, **{"expiration_date.gte": exp_lo, "expiration_date.lte": str(rd + dt.timedelta(days=EXP_MAXDAYS))})
     if not cons:
         return None
     exps = sorted(set(c["expiration_date"] for c in cons))
@@ -167,7 +169,7 @@ def run_fetch(workers=12):
     done = load_done()
     todo = [w for w in work if (w["tk"], w["report"]) not in done]
     print(f"already {len(done)} | to fetch {len(todo)}", flush=True)
-    fh = OUT.open("a"); ok = miss = 0; t0 = pd.Timestamp.utcnow()
+    fh = OUT.open("a"); ok = miss = 0; t0 = pd.Timestamp.now("UTC")
 
     def one(w):
         try:
@@ -180,7 +182,7 @@ def run_fetch(workers=12):
             rec = {"tk": w["tk"], "report": w["report"], "t1": w["t1"], "spot": w["spot"], "liq": w["liq"], "r": r}
             fh.write(json.dumps(rec) + "\n"); ok += 1 if r else 0; miss += 0 if r else 1
             if (i + 1) % 200 == 0:
-                fh.flush(); el = (pd.Timestamp.utcnow() - t0).total_seconds()
+                fh.flush(); el = (pd.Timestamp.now("UTC") - t0).total_seconds()
                 print(f"  {i+1}/{len(todo)}  ok {ok} miss {miss}  {(i+1)/max(el,1):.1f}/s  cache {len(_bar_cache)}", flush=True)
     fh.close()
     print(f"DONE ok {ok} miss {miss}", flush=True)
@@ -206,7 +208,9 @@ def condor_pnl(spot, exp_spot, lg, haircut):
 
 def summarize():
     rows = [json.loads(l) for l in OUT.read_text().splitlines() if l.strip()]
-    from core.models import Candle
+    from core.models import Candle, EarningsEvent
+    bmo = {(tk, str(rd)) for tk, rd, ba in EarningsEvent.objects.filter(report_date__gte=COV_START)
+           .values_list("ticker", "report_date", "before_after") if "Before" in (ba or "")}
     last_bar = str(Candle.objects.filter(ticker="SPY", interval="1d").order_by("-date").values_list("date", flat=True).first())
     recs = []
     for row in rows:
@@ -217,6 +221,8 @@ def summarize():
             continue
         if r.get("basis") != "as_traded" and _future_split_mult(row["tk"], row.get("t1", row["report"])) != 1.0:
             continue                                  # legacy row: strikes picked off split-adjusted spot
+        if r.get("exp") == row["report"] and (row["tk"], row["report"]) not in bmo:
+            continue                                  # legacy row: report-day expiry settled before an after-close print
         for m, lg in r.get("legs", {}).items():
             for hc, tag in ((0.0, "gross"), (LEG_HAIRCUT, "net")):
                 res = condor_pnl(row["spot"], r["exp_spot"], lg, hc)
@@ -260,12 +266,15 @@ def summarize():
         yr[y] = dict(n=len(a), win=round((a > 0).mean() * 100, 1), mean=round(float(np.mean(a)) * 100, 1))
         print(f"  {y}  n{len(a):>5}  win {yr[y]['win']:>5.1f}%  meanROR {yr[y]['mean']:>+6.1f}%", flush=True)
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), m_grid=M_GRID, wing=WING,
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), m_grid=M_GRID, wing=WING,
                    leg_haircut=LEG_HAIRCUT, cov_start=COV_START, cells=out, by_year_m1_net=yr,
                    caveat="Iron condor sold t-1 (peak IV), held to expiry; short strikes at spot+/-m*EM (EM=ATM "
                    "straddle/spot), wings WING*EM further OTM; strikes snapped to listed. ROR=P&L/(width-credit). "
                    "Real Polygon closes; net = per-leg 5% spread haircut. Coverage 2022-06+.")
-    Path("/app/.data/studies/preearn_iron_condor.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/preearn_iron_condor.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

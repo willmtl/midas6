@@ -103,7 +103,7 @@ def _entry_panels(daily, midx):
         rsi = ta.momentum.rsi(c, window=10)
         rsi_sma = rsi.rolling(10).mean()
         above = rsi > rsi_sma
-        cross = (above & (~above.shift(1).fillna(False)) & (rsi < 50)).rolling(5).max().fillna(0).astype(bool)
+        cross = (above & (~above.shift(1, fill_value=False)) & (rsi < 50)).rolling(5).max().fillna(0).astype(bool)
         macd_h = ta.trend.macd_diff(c)
         low20 = c.rolling(20).min()
         # Sortino-RSI cross (the TradingView/scanner signal): RSI(14) of the smoothed rolling
@@ -113,7 +113,7 @@ def _entry_panels(daily, midx):
         srsi = ta.momentum.rsi(sortino.ffill().fillna(0.0), window=14)
         srsi_ema = srsi.ewm(span=14, adjust=False).mean()
         s_above = srsi > srsi_ema
-        s_cross = (s_above & (~s_above.shift(1).fillna(False))).rolling(5).max().fillna(0).astype(bool)
+        s_cross = (s_above & (~s_above.shift(1, fill_value=False))).rolling(5).max().fillna(0).astype(bool)
 
         def _me(s):  # month-end value of a boolean/price series on the ETF calendar
             return s.reindex(midx, method="ffill")
@@ -408,7 +408,7 @@ def build():
     }
 
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"lookback_months": LOOKBACK, "top_n_sectors": TOP_N_SECTORS, "benchmark": BENCH,
                    "selection": "arm3_lowpb (top-momentum sectors -> cheapest positive-P/B pick), entry gate varies",
                    "holds": HOLDS, "months": int(len(midx)), "limit": limit,
@@ -447,8 +447,14 @@ def _line(tag, r):
 
 def main():
     payload = build()
+    if payload["params"].get("limit"):
+        # A --limit subset must not overwrite the full-universe entry_signal payload.
+        print("--limit run: not persisting JSON/DB.", flush=True)
+        return
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

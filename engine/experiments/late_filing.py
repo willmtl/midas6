@@ -11,6 +11,7 @@ import pandas as pd
 from engine import data
 from engine.metrics import stats
 from engine.experiments.gap_news import panel
+from engine.experiments.income_etfs import total_return
 from engine.experiments import insider_cluster as ic
 from engine.experiments.activist_13d import QS, filings13d, issuers
 
@@ -42,7 +43,7 @@ def main():
     px = p.set_index(["ticker", "date"])
     cl = p.pivot(index="date", columns="ticker", values="close").reindex(sess)
     op = p.pivot(index="date", columns="ticker", values="open").reindex(sess)
-    spy = cl["SPY"].pct_change().fillna(0)
+    spy = total_return("SPY", "2016-01-01")[0].reindex(sess).ffill().pct_change().fillna(0)   # panel close is price-only
     e["i"] = sess.searchsorted(e.filed, side="right")
     e = e[e.i < len(sess)]
     e["d_in"] = sess[e.i]

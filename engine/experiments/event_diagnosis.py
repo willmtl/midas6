@@ -25,10 +25,16 @@ for lab, days in ((k, v) for k, v in ev.items() if v is not None):  # "any day" 
     post = {h: p.values[pos + h] / p.values[pos] - 1 for h in (10, 40)}
     pre = p.values[pos - 1] / p.values[pos - 21] - 1
     vol = np.array([r.values[i + 1:i + 21].std() / r.values[i - 60:i - 20].std() for i in pos])
-    t = lambda x, b: f"{x.mean() * 100 - b:+.1f} ({(x.mean() * 100 - b) / (x.std() * 100 / np.sqrt(len(x))):+.1f})"
+    def apart(h):   # events are >= 30 calendar days apart, so h-session windows can still overlap: t on events >= h sessions apart
+        keep, last = [], -h
+        for i in np.argsort(pos, kind="stable"):
+            if (q := pos[i]) - last >= h:
+                keep.append(i); last = q
+        return np.array(keep)
+    t = lambda x, b, h: f"{x.mean() * 100 - b:+.1f} ({(x[apart(h)].mean() * 100 - b) / (x[apart(h)].std() * 100 / np.sqrt(len(apart(h)))):+.1f})"
     rows[lab] = {"n": len(pos), "|day0| x": np.abs(d0).mean() / base_abs, "vol x": np.median(vol),
-                 "pre20 % (t)": t(pre, base20), "day0 %": d0.mean() * 100,
-                 "post10 % (t)": t(post[10], fwd[10]), "post40 % (t)": t(post[40], fwd[40]),
+                 "pre20 % (t)": t(pre, base20, 20), "day0 %": d0.mean() * 100,
+                 "post10 % (t)": t(post[10], fwd[10], 10), "post40 % (t)": t(post[40], fwd[40], 40),
                  **{f"cont{h}": (post[h][d0 < 0].mean() - post[h][d0 > 0].mean()) * -100 for h in (10, 40)}}
 pd.set_option("display.width", 250)
 print("## Where event influence goes (S&P, 1985+; t in brackets; base |day0| 1.0x, vol x 1.0 means no change)\n",

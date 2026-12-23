@@ -85,7 +85,7 @@ def main():
     cal = spy.index
     tmap = _tdom_maps(cal)
     spy_ret = spy.pct_change().dropna()
-    out = {"computed_at": pd.Timestamp.utcnow().isoformat()}
+    out = {"computed_at": pd.Timestamp.now("UTC").isoformat()}
 
     # (A) SPY (the market)
     spy_by_date = {dt: [float(spy_ret[dt])] for dt in spy_ret.index}
@@ -110,6 +110,9 @@ def main():
         r = w.pct_change().dropna()
         for dt, rv in r.items():
             fh_by_date.setdefault(dt, []).append(float(rv))
+    # same-day returns of co-held names are cross-correlated: pooling them as independent obs inflates n and t.
+    # Collapse to one equal-weight basket return per date.
+    fh_by_date = {dt: [float(np.mean(v))] for dt, v in fh_by_date.items()}
     _bucket_report(fh_by_date, tmap, "FLAGSHIP holds", out)
 
     # verdict
@@ -123,7 +126,9 @@ def main():
         print("\nVERDICT:", out["verdict"], flush=True)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(out, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         BacktestResult.objects.update_or_create(kind="intramonth_seasonality",
             defaults={"payload": json.loads(json.dumps(out, default=str)), "computed_at": timezone.now()})

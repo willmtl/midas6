@@ -84,7 +84,7 @@ def build():
     px = stock_m[common]
     shares, equity, ni, debt = map(R, (shares, equity, ni, debt))
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     print(f"months {len(midx)} | stocks {len(common)}", flush=True)
     warmup = 12
@@ -116,23 +116,22 @@ def build():
                 ld = [c for c in cands if bool(low_debt.loc[date, c])]
                 use = ld or cands
                 passed = gate(variant, etf, date)
-                if passed and use:
-                    pick = pb.loc[date, use].idxmin()
-                    r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
-                    if r is not None and np.isfinite(r):
-                        slots.append(float(r)); invested += 1; continue
-                # gate failed (or no pick): cash for this slot, unless a "drop" variant
-                if variant.endswith("_drop"):
-                    if use:                                  # had a pick but gate failed -> drop slot
-                        continue
-                    else:
-                        continue
-                slots.append(RF_M)                            # cash slot
+                if not passed:
+                    # gate failed: cash for this slot, unless a "drop" variant (concentrate in survivors)
+                    if not variant.endswith("_drop"):
+                        slots.append(RF_M)
+                    continue
+                if not use:                                  # no eligible pick: skipped in EVERY variant (as the
+                    continue                                 # validated baseline does), never booked as cash
+                pick = pb.loc[date, use].idxmin()
+                r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
+                if r is not None and np.isfinite(r):
+                    slots.append(float(r)); invested += 1
             if not slots:
                 continue
             port = float(np.mean(slots))
             rets.append(port); spies.append(float(sp))
-            exps.append(invested / max(len(ranks), 1))
+            exps.append(invested / len(slots))               # invested share of the book (drop variants stay 100%)
             (bear_r if (pd.notna(spy_t6.iloc[i]) and spy_t6.iloc[i] < 0) else bull_r).append(port)
         s = _stats(rets, spies)
         s["avg_exposure"] = round(float(np.mean(exps)) * 100, 1) if exps else 0
@@ -160,7 +159,7 @@ def build():
                 and (s["bear_mo_avg_%"] or -9) > (base["bear_mo_avg_%"] or -9))
     winners = [v for v in VARIANTS if v != "baseline" and better(v)]
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"lookback_months": LOOKBACK, "top_n": TOP_N, "rf_monthly": RF_M, "benchmark": BENCH,
                    "months": int(len(midx)), "bear_def": "SPY 6mo return < 0"},
         "results": results, "baseline": base, "winners": winners,
@@ -175,8 +174,12 @@ def build():
 
 def main():
     p = build()
+    if not p["baseline"]["periods"]:
+        raise SystemExit("bear_defense: no realized periods (data missing?) -- not overwriting the saved result")
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

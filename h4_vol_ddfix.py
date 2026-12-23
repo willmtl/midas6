@@ -129,14 +129,17 @@ def main():
         rows.append({"variant": name, **m})
         print(f"  {name:38} total {m['total_return_pct']:>8}%  DD {m['max_dd_pct']:>7} @{m['dd_start']}->{m['dd_end']}  Sh {m['sharpe']:>5}", flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "rows": rows, "n_trades": len(trades),
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "rows": rows, "n_trades": len(trades),
                "params": {"sizing": "vol_parity_x_conv", "regime_mult": REGIME_MULT,
                           "breaker": [BREAKER_ON, BREAKER_OFF, BREAKER_MULT]},
                "note": ("DD-control sweep on the broad high-vol dip-buy (vol_parity x conviction sizing). QQQ "
                         "hedge (stress vs CONTINUOUS beta-neutral), slow-regime de-risk (shrink adds while QQQ "
                         "< 100d MA), and a -20% DD breaker. Goal: DD < ~30% keeping return. Gross of fees.")}
     Path("/app/.data/studies").mkdir(parents=True, exist_ok=True)
-    Path("/app/.data/studies/h4_vol_ddfix.json").write_text(json.dumps(payload, indent=2, default=str))
+    _dst = Path("/app/.data/studies/h4_vol_ddfix.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

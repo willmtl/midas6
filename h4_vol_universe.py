@@ -96,7 +96,7 @@ def main():
     }
     overall_C = _agg(rets[inC]); overall_notC = _agg(rets[~inC])
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(),
                "n_names": n_names, "n_entries": len(entries), "hold_bars": HOLD,
                "by_vol_quintile": by_vol, "vol_x_membership": grid,
                "overall_in_C": overall_C, "overall_not_C": overall_notC,
@@ -105,7 +105,10 @@ def main():
                         "and by C-membership. Tests whether the edge is driven by VOLATILITY vs the C value "
                         "selector. Gross of fees; cached-4h universe only.")}
     Path("/app/.data/studies").mkdir(parents=True, exist_ok=True)
-    Path("/app/.data/studies/h4_vol_universe.json").write_text(json.dumps(payload, indent=2, default=str))
+    _dst = Path("/app/.data/studies/h4_vol_universe.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

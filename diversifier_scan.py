@@ -31,7 +31,6 @@ def build():
     etfs = {n: e for n, e in config.SECTOR_ETFS.items() if e}
     data = load_candles(list(etfs.values()) + [BENCH])
     spy = data[BENCH]["Close"]
-    spy_ret = np.log(spy / spy.shift(1)).dropna()
     spy_5y = round(float(spy.iloc[-1] / spy.iloc[0] - 1) * 100, 1)
 
     rows = []
@@ -41,7 +40,10 @@ def build():
             continue
         c = df["Close"]
         r = np.log(c / c.shift(1)).dropna()
-        al = pd.DataFrame({"e": r, "s": spy_ret}).dropna()
+        # Align PRICES first, then take returns: aligning each series' own returns paired a
+        # multi-day sleeve return (after a missing bar) with SPY's single-day return.
+        px = pd.DataFrame({"e": c, "s": spy}).dropna()
+        al = np.log(px / px.shift(1)).dropna()
         if len(al) < 250:
             continue
         corr = round(float(al["e"].corr(al["s"])), 2)
@@ -60,7 +62,7 @@ def build():
     comm = [r for r in rows if r["commodity"]]
     divs = [r for r in rows if r["good_diversifier"]]
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"benchmark": BENCH, "spy_5y_return": spy_5y, "n_sleeves": len(rows),
                    "lowcorr_threshold": LOWCORR,
                    "rule": "rank by correlation to SPY (low = diversifier); good_diversifier = corr<0.35 AND ret5y>0"},
@@ -87,7 +89,9 @@ def main():
     payload = build()
     out = Path(__file__).resolve().parent / ".data" / "studies" / "diversifier.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = out.with_name(out.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, out)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

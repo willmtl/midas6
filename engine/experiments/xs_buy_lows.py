@@ -3,7 +3,7 @@
 before the low), (4) a waterfall decline (bought late, after the first up day). Fundamentals (4M, DCF) and sentiment
 (analyst cuts, capitulation posts) are not testable here. Top 500 by dollar volume (xs_cgo.py loader), stocks down >= 30%
 from their 252-day high; first signal per stock per 60 sessions; excess next 20/60-session return vs the equal-weight
-live universe, t from monthly means of events (clustering), vs buying the same fallen stocks on any day (control).
+live universe, t from monthly means of events (clustering; Newey-West for the overlapping windows), vs buying the same fallen stocks on any day (control).
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/xs_buy_lows.py"""
 import numpy as np
 import pandas as pd
@@ -20,6 +20,12 @@ def members(year):   # same as volume_batch.py
             break
     g = [r for r in g if r['T'].isalpha() and r['c'] >= 5]
     return [r['T'] for r in sorted(g, key=lambda r: -r['c'] * r['v'])[:TOP]]
+
+
+def nw(m, lag):   # t of the mean, Newey-West: monthly means of h-session forward returns overlap the next months
+    e = m.values - m.mean(); n = len(e)
+    s = e @ e + 2 * sum((1 - k / (lag + 1)) * (e[k:] @ e[:-k]) for k in range(1, min(lag, n - 1) + 1))
+    return m.mean() * n / np.sqrt(s)
 
 
 cols = {}
@@ -68,5 +74,5 @@ for h in (20, 60):
         for a, b in (('2017', '2026'), ('2017', '2021'), ('2022', '2026')):
             z = x.loc[a:b]
             mm = z.groupby(z.index.get_level_values(0).to_period('M')).mean()
-            out.append(f"{z.mean() * 100:+.2f}% (win {(z > 0).mean():.0%}, t {mm.mean() / mm.std() * len(mm) ** .5:+.1f}, n {len(z)})")
+            out.append(f"{z.mean() * 100:+.2f}% (win {(z > 0).mean():.0%}, t {nw(mm, int(np.ceil(h / 21))):+.1f}, n {len(z)})")
         print(f"next {h}d excess  {lab:50s} " + ' | '.join(out), flush=True)

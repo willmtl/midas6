@@ -132,5 +132,7 @@ const mo=new MutationObserver(draw); mo.observe(document.documentElement,{attrib
 html = (html.replace("__DATA__", data_json).replace("__STATS__", stats_json)
         .replace("__SPAN__", span).replace("__CFG__", cfgtxt))
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
-open(OUT, "w", encoding="utf-8").write(html)
+_tmp = str(OUT) + ".tmp"
+open(_tmp, "w", encoding="utf-8").write(html)
+os.replace(_tmp, OUT)
 print(f"wrote {OUT}  {len(html):,} bytes")

@@ -32,7 +32,7 @@ print("gold/platinum ratio: log GLD/PPLT minus trailing 12m mean  [all | <=2021 
 for tk in ('SPY', 'QQQ'):
     for h in (1, 3):
         x = pd.DataFrame({'x': sig, 'y': m[tk].shift(-h) / m[tk] - 1}).dropna()
-        print(f"  {tk} next {h}m slope t " + ' | '.join(f"{tstat(s.x, s.y):+.1f}" for s in (x, x[:'2021'], x['2022':])) + f" (n {len(x)})")
+        print(f"  {tk} next {h}m slope t " + ' | '.join(f"{tstat(s.x, s.y) / h ** .5:+.1f}" for s in (x, x[:'2021'], x['2022':])) + f" (n {len(x)})")   # overlapping h-month windows: t / sqrt(h) (rough)
     x = pd.DataFrame({'x': sig, 'y': m[tk].pct_change().shift(-1)}).dropna()
     for lab, s in (('buy-and-hold', x.y), ('long when ratio high', x.y.where(x.x > 0, 0)), ('long when ratio low', x.y.where(x.x <= 0, 0))):
         print(f"    {lab:22s} {show(s, 12)}")
