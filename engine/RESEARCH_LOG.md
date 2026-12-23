@@ -15373,3 +15373,7 @@ corr to stack 0.18 / 0.11 / 0.18. Stack + 0.5x (N=5) 47.23 / 2.30 / -11.07, OOS 
 ## 2026-12-23 Merger arb via 8-K "definitive agreement to be acquired", long target: REFUTED (`engine/reports/merger_arb.md`)
 179 events. Alone: all/5 -1.03 Sharpe, all/21 -0.14, all/63 0.30 (OOS 0.83 raw, ex 0.32), small/63 0.20; corr to stack 0.08-0.29.
 Stack + 0.2x (all/5) 2.29, every blend below the stack's 2.36. "per share in cash" phrase not run (EDGAR HTTP 500).
+
+## 2026-12-23 ATM-offering 8-K short as stack overlay (20% borrow): +0.13 Sharpe, post-hoc cell (`engine/reports/atm_short_vs_stack.md`)
+2097 events; alone Sharpe <= 0.53, DD -32% to -83%; corr to stack -0.11 to -0.26. Only small/21 (picked after seeing 2021+): stack + 0.2x
+49.38 / 2.49 / -12.18, IS 2.61, OOS 2.35 vs stack 2.36 (2.53 / 2.17). Not a path to 4. "per share in cash" merger phrase: EDGAR HTTP 500, not run.

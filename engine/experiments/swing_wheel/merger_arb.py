@@ -10,12 +10,13 @@ def st(x, f):
         y = x[a:b_]; ex = y - f[y.index]; eq = (1 + y).cumprod()
         out.append(f"{(eq.iloc[-1] ** (252 / len(y)) - 1) * 100:6.2f}/{y.mean() / y.std() * 252 ** .5:5.2f}/{(eq / eq.cummax() - 1).min() * 100:6.2f} ex {ex.mean() / ex.std() * 252 ** .5:5.2f}")
     return " | ".join(out)
-for q in ('"definitive agreement to be acquired"',):  # "per share in cash": EDGAR 500 on 2026-12-23, not cached
+# "per share in cash": EDGAR HTTP 500 past the first months (2026-12-23), not run. ATM-offering short (RESEARCH_LOG 2026-12-16 lead, side -1) pays a 20%/yr borrow fee on full exposure
+for q, side in (('"definitive agreement to be acquired"', 1), ('"at-the-market offering"', -1)):
     with contextlib.redirect_stdout(io.StringIO()):
-        b, spy, e = buyback_8k.main(1, q)
-    print(q, "events", len(e))
+        b, spy, e = buyback_8k.main(side, q)
+    print(q, "side", side, "events", len(e))
     for cell, x in b.items():
-        x = x[~x.index.duplicated()]; ix = r.index.intersection(x.index); y, rr, f = x.reindex(ix).fillna(0), r[ix], rf.reindex(ix).fillna(0)
+        x = x[~x.index.duplicated()] - (.20 / 252 if side < 0 else 0); ix = r.index.intersection(x.index); y, rr, f = x.reindex(ix).fillna(0), r[ix], rf.reindex(ix).fillna(0)
         print(f"  {str(cell):14s} alone {st(y, f)} corr {y.corr(rr):5.2f}")
         for w in (.2, .4):
             print(f"  {'   stack+%.1fx' % w:14s}       {st(rr + w * (y - f), f)}")
