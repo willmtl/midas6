@@ -15571,3 +15571,10 @@ Script `engine/experiments/fda_straddle.py`, report `reports/fda_straddle.md`. T
 - Report: `engine/reports/ema58_15m.md`. Script: `engine/experiments/ema58_15m.py`. SPY/QQQ/IWM 15m, 2020-01..2026-11.
 - Claimed version (SPY, first 2h, 10-bar-low stop, 1:1): 510 trades, win 49%, -0.064R (t -1.3), OOS -0.124R, CAGR -10.7% at 2% risk (claim +46%).
 - All 12 SPY variants are at or below zero after 1 bp. QQQ +0.044R IS only; IWM about zero. Same in bp as a random-bar control.
+
+## 2026-12-23 Noise-area intraday momentum (video 0R9pRVGbnY8; Zarattini-Aziz-Barbon 2024): LEAD on QQQ only, cost-fragile
+- Report: `engine/reports/noise_band.md`. Scripts: `noise_band.py`, `noise_band_mix.py`, `noise_band_robust.py`. 1m 2020-2026 (+5m 2017-19).
+- QQQ 1x at 1 bp: Sh 0.87 (IS 0.90, OOS 0.83), every year positive, 2017-19 Sh 1.31. SPY OOS -0.28; IWM -1.23.
+- Tails: QQQ top 5% of days +106% vs the rest -50%; long-vol profile, +220 bp (vol-targeted) on the mix's worst 1% of days.
+- Full mix: +0.3 vol-targeted at 1 bp gives Sh 3.02 -> 3.18, OOS 2.61 -> 2.74. At 2 bp no gain; at 3 bp it hurts.
+- Next: paper-trade QQQ signals to measure the cost actually achieved. Also fixed `__doc__` headers in the stack_gex_all / deep_pullback_mix outputs.
