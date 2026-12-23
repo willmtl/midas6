@@ -1,0 +1,7 @@
+orders 2727: A 246, D 1614, H 622, wheel 245
+sessions with orders from 2+ sleeves 131 of 732
+exact crosses 0, contracts 0.0, savings $0 (IS 2020-23 $0, OOS 2024+ $0)
+same-contract same-side orders across sleeves (no netting, could share one order) 2
+near misses (strike within $2, same expiry, opposite side) 0: 
+opposite positions in the same contract held by two sleeves at once: 4 pairs
+median days to expiry at order: A 7, D 22, H 28, wheel 7

@@ -1,0 +1,44 @@
+gap P&L as % of equity, every session 2020-03.. (median / 5th pct / worst; share of sessions > 0)
+  gap -3% H         median  +0.85 p5  +0.26 worst  +0.00 best  +2.81 >0  95%
+  gap -3% Dlongput  median  +1.39 p5  +0.00 worst  +0.00 best  +4.84 >0  76%
+  gap -3% D         median  -0.25 p5  -0.99 worst  -2.09 best  +1.34 >0   6%
+  gap -3% A         median  +0.00 p5  -1.43 worst  -4.74 best  +0.23 >0   0%
+  gap -3% wheel     median  +0.00 p5  -1.64 worst  -3.61 best  +0.00 >0   0%
+  gap -3% shares    median  +0.00 p5  -3.00 worst  -3.00 best  +0.00 >0   0%
+  gap -3% book      median  -1.66 p5  -4.13 worst  -9.20 best  +2.10 >0  28%
+  gap -3% H+D      median  +0.58 p5  -0.22 worst  -1.96; D>0 on 6% of sessions; H=0 (no spread on) 5%
+  gap -5% H         median  +1.57 p5  +0.33 worst  +0.00 best  +4.08 >0  95%
+  gap -5% Dlongput  median  +2.70 p5  +0.00 worst  +0.00 best  +8.83 >0  76%
+  gap -5% D         median  -0.62 p5  -1.94 worst  -2.96 best  +1.06 >0   3%
+  gap -5% A         median  +0.00 p5  -3.43 worst  -7.05 best  +0.00 >0   0%
+  gap -5% wheel     median  +0.00 p5  -3.42 worst  -5.50 best  +0.00 >0   0%
+  gap -5% shares    median  +0.00 p5  -5.00 worst  -5.00 best  +0.00 >0   0%
+  gap -5% book      median  -3.20 p5  -8.06 worst -14.61 best  +2.77 >0  22%
+  gap -5% H+D      median  +0.87 p5  -0.39 worst  -2.59; D>0 on 3% of sessions; H=0 (no spread on) 5%
+  gap -10% H         median  +3.40 p5  +0.41 worst  +0.00 best  +5.65 >0  95%
+  gap -10% Dlongput  median  +7.40 p5  +0.00 worst  +0.00 best +20.85 >0  76%
+  gap -10% D         median  -2.08 p5  -2.99 worst  -4.76 best  +0.80 >0   0%
+  gap -10% A         median  +0.00 p5  -7.92 worst -10.91 best  +0.00 >0   0%
+  gap -10% wheel     median  +0.00 p5  -8.20 worst -10.21 best  +0.00 >0   0%
+  gap -10% shares    median  +0.00 p5 -10.00 worst -10.00 best  +0.00 >0   0%
+  gap -10% book      median  -7.26 p5 -16.51 worst -22.45 best  +4.43 >0  18%
+  gap -10% H+D      median  +1.30 p5  -0.54 worst  -3.13; D>0 on 0% of sessions; H=0 (no spread on) 5%
+
+H buys 161; duplicated (D gains at -5% on the buy day) 13 (IS 8, OOS 5)
+
+                   CAGR / Sharpe / maxDD  full | IS 2020-23 | OOS 2024+
+current            46.22 / 2.34 / -10.95 | 48.48 / 2.47 / -8.24 | 43.35 / 2.17 / -10.95
+narrow 2%/5%       46.40 / 2.35 / -10.95 | 48.57 / 2.48 / -8.24 | 43.63 / 2.18 / -10.95
+  premium/yr $ current {2020: 102024.0, 2021: 84185.0, 2022: 127269.0, 2023: 141552.0, 2024: 134083.0, 2025: 163740.0, 2026: 243822.0}
+  premium/yr $ new     {2020: 102071.0, 2021: 84185.0, 2022: 127104.0, 2023: 141608.0, 2024: 134227.0, 2025: 163740.0, 2026: 243875.0}
+  gap -3% book median  -1.66 (cur  -1.66) worst  -9.20 (cur  -9.20) | worse than current on 3% of sessions, by up to -0.41% (IS -0.41, OOS -0.08); better up to +0.71
+  gap -5% book median  -3.20 (cur  -3.20) worst -14.61 (cur -14.61) | worse than current on 5% of sessions, by up to -0.78% (IS -0.78, OOS -0.23); better up to +0.78
+  gap -10% book median  -7.29 (cur  -7.26) worst -22.45 (cur -22.45) | worse than current on 8% of sessions, by up to -1.10% (IS -1.10, OOS -1.07); better up to +0.00
+  daily diff sum +0.81pt IS +0.24 OOS +0.57; top1% days carry +0.53, rest +0.27
+wide 2%/12%        46.01 / 2.33 / -10.95 | 48.22 / 2.47 / -8.24 | 43.21 / 2.17 / -10.95
+  premium/yr $ current {2020: 102024.0, 2021: 84185.0, 2022: 127269.0, 2023: 141552.0, 2024: 134083.0, 2025: 163740.0, 2026: 243822.0}
+  premium/yr $ new     {2020: 101878.0, 2021: 84185.0, 2022: 127268.0, 2023: 141570.0, 2024: 134268.0, 2025: 163740.0, 2026: 243762.0}
+  gap -3% book median  -1.66 (cur  -1.66) worst  -9.20 (cur  -9.20) | worse than current on 1% of sessions, by up to -0.28% (IS -0.28, OOS -0.21); better up to +0.27
+  gap -5% book median  -3.18 (cur  -3.20) worst -14.61 (cur -14.61) | worse than current on 1% of sessions, by up to -0.35% (IS -0.35, OOS -0.30); better up to +0.56
+  gap -10% book median  -7.22 (cur  -7.26) worst -22.45 (cur -22.45) | worse than current on 0% of sessions, by up to -0.38% (IS -0.00, OOS -0.38); better up to +1.29
+  daily diff sum -0.99pt IS -0.69 OOS -0.30; top1% days carry -0.43, rest -0.56

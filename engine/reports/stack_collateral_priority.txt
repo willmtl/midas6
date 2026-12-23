@@ -1,0 +1,16 @@
+mu swing 69.54bp/slot-dollar/session vs stack 16.35bp/collateral-dollar/session (IS 2020-23, L 0.96) -> priority = swing-first
+                       CAGR / Sharpe / maxDD  full 2020-03..  | IS 2020-23            | OOS 2024+
+bench (fractional)     47.93 / 2.45 / -10.98 | 50.81 / 2.60 / -6.99 | 44.29 / 2.28 / -9.19
+stack alone            44.84 / 2.36 / -10.98 | 46.77 / 2.53 / -7.27 | 42.39 / 2.16 / -9.19
+wheel-first            45.03 / 2.36 / -10.98 | 47.09 / 2.52 / -7.33 | 42.41 / 2.17 / -9.19
+                       {'sig': 163, 'sig_contest': 157, 'sig_held': 68, 'sale': 159, 'sale_contest': 3, 'buyback': 0, 'closed': 3, 'lots_sold': 0, 'cost': np.float64(411.86474961835535), 'swing_pnl': np.float64(9640.416473483881), 'phi_avg': 0.9999999999999889}
+                       daily diff vs bench sum -13.66pt IS -9.90 OOS -3.76 | top1% |days| (17) carry -6.25pt, rest -7.41pt | worst day -2.13 best +2.79
+swing-first            40.77 / 2.31 / -10.41 | 41.82 / 2.44 / -6.57 | 39.42 / 2.16 / -9.19
+                       {'sig': 73, 'sig_contest': 56, 'sig_held': 15, 'sale': 159, 'sale_contest': 45, 'buyback': 48, 'closed': 0, 'lots_sold': 24, 'cost': np.float64(1445.9340000000002), 'swing_pnl': np.float64(332492.97925384564), 'phi_avg': 0.9007960413568149}
+                       daily diff vs bench sum -35.07pt IS -24.50 OOS -10.56 | top1% |days| (17) carry -6.31pt, rest -28.75pt | worst day -1.29 best +1.51
+priority (IS const)    40.77 / 2.31 / -10.41 | 41.82 / 2.44 / -6.57 | 39.42 / 2.16 / -9.19
+                       {'sig': 73, 'sig_contest': 56, 'sig_held': 15, 'sale': 159, 'sale_contest': 45, 'buyback': 48, 'closed': 0, 'lots_sold': 24, 'cost': np.float64(1445.9340000000002), 'swing_pnl': np.float64(332492.97925384564), 'phi_avg': 0.9007960413568149}
+                       daily diff vs bench sum -35.07pt IS -24.50 OOS -10.56 | top1% |days| (17) carry -6.31pt, rest -28.75pt | worst day -1.29 best +1.51
+priority (quote)       41.95 / 2.37 / -10.45 | 44.09 / 2.54 / -6.82 | 39.23 / 2.15 / -9.19
+                       {'sig': 118, 'sig_contest': 101, 'sig_held': 18, 'sale': 159, 'sale_contest': 46, 'buyback': 37, 'closed': 0, 'lots_sold': 30, 'cost': np.float64(1399.7759999999998), 'swing_pnl': np.float64(311379.64333132573), 'phi_avg': 0.9092639253407495}
+                       daily diff vs bench sum -29.39pt IS -18.42 OOS -10.97 | top1% |days| (17) carry -5.57pt, rest -23.82pt | worst day -1.95 best +2.65
