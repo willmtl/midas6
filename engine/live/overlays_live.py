@@ -11,6 +11,11 @@ D  every week: sell the ~7-DTE 0.15-delta put and call, buy the same strikes ~30
 S  put spread, buy days = first session of the month, or QQQ >= 3% above the last buy day's spot (re-strike after a rally):
    buy the ~30-DTE put nearest 2% below spot, sell the same expiry nearest 8% below, equity / (100 x spot) spreads; closed on
    the next buy day, on its expiry day, or once its mid is >= 4x the debit paid (then none until the next buy day).
+P  QQQ below its 200-day average at the last close (Down regime, RESEARCH_LOG (110) rotation): first session of each week,
+   buy the ~7-DTE put nearest 1% below spot, sell 2 x the same expiry's put nearest 4% below, P_UNITS x equity / (100 x spot)
+   ratios (backtest weight 0.25 x its 10%-vol scale 2.15); closed on its expiry day. Below 4% the second short is naked.
+   Each run also prints the rotation's target weights of net liquidation for the parts the bot does not trade (shells,
+   flagship gated on SPY > 200d, BTC, wheel+sleeve), to be placed by hand.
 H  retired 2026-12-19 (replaced by S): an H still open is only closed, on the next first session or its expiry day.
 Equity = USD cash + SGOV + QQQ shares at spot (the wheel's capital, the backtest's e). Needs a margin account (spreads,
 calendars); A and D open nothing while IBKR's excess liquidity is under 20% of net liquidation.
@@ -36,6 +41,9 @@ import wheel_live as W
 
 TK = W.TK
 PUT_R, CALL_R = (0.70, 1.0), (0.97, 1.20)                            # strike ranges for the overlay picks (x spot)
+P_UNITS = 0.54                                                       # put ratios per $ of equity / (100 x spot)
+TARGETS = {True: {"wheel+sleeve (slots 12%)": .7, "shells": .3, "flagship": .1, "BTC if > its 20d mean": .1},   # QQQ > 200d
+           False: {"wheel+sleeve (slots 3%)": .7, "shells": .2, "put ratio P (this bot)": .25}}
 
 
 def load():
@@ -94,12 +102,12 @@ def send(ib, args, st, sleeve, tag, legs, n, why, today):
         return 0
     mid = round(sum(s * (bid(t) + t.ask) / 2 for t, s in legs), 2)
     far = sum(s * (t.ask if s > 0 else t.bid) for t, s in legs)
-    desc = ", ".join(f"{'+' if s > 0 else '-'}{t.contract.lastTradeDateOrContractMonth} {t.contract.strike}{t.contract.right}" for t, s in legs)
+    desc = ", ".join(f"{s:+d} {t.contract.lastTradeDateOrContractMonth} {t.contract.strike}{t.contract.right}" for t, s in legs)
     print(f"{'ORDER' if args.live else 'DRAFT'} {ref} {n} x [{desc}] @ {mid:+.2f} ({'debit' if mid > 0 else 'credit'}): {why}")
     if args.dry:
         return n
     bag = Contract(symbol=TK, secType="BAG", currency="USD", exchange="SMART", comboLegs=[
-        ComboLeg(conId=t.contract.conId, ratio=1, action="BUY" if s > 0 else "SELL", exchange="SMART") for t, s in legs])
+        ComboLeg(conId=t.contract.conId, ratio=abs(s), action="BUY" if s > 0 else "SELL", exchange="SMART") for t, s in legs])
     o = LimitOrder("BUY", n, mid, tif="DAY", deactivate=not args.live, orderRef=ref, account=args.account)
     st["sent"] = st["sent"][-100:] + [[today.isoformat(), ref]]
     save(st)                                                         # logged before it is sent: a crash cannot repeat it
@@ -149,13 +157,16 @@ def run(ib, args, today):
             print(" ", o.contract.localSymbol, o.order.action, o.order.totalQuantity, o.order.lmtPrice, o.order.orderRef)
         return
     stk = ib.qualifyContracts(Stock(TK, "SMART", "USD"))[0]
-    q = W.bars(ib, stk, "TRADES", "1 M")
+    q = W.bars(ib, stk, "TRADES", "1 Y")
     completed = q.index[q.index.date < today]
     if not len(completed) or not W.CAL.is_session(today) or completed[-1].date() != W.CAL.previous_session(today).date():
         print("Missing previous session data. No overlay orders.")
         return
     last = completed[-1]
     first = last.month != today.month                                # first session of the month
+    new_week = last.date().isocalendar()[:2] != today.isocalendar()[:2]
+    c = q.close[completed]
+    regime = None if len(c) < 200 else bool(c.iloc[-1] > c.iloc[-200:].mean())   # True: QQQ above its 200d (Up)
     t = ib.reqMktData(stk); ib.sleep(2)
     spot = t.marketPrice()
     if not W.fresh(t) or not (0 < spot < math.inf and 0 < q.close[last] < math.inf):
@@ -182,6 +193,17 @@ def run(ib, args, today):
     print(f"{today}: {TK} {spot:.2f}, {sh:.0f} shares, equity ${eq:,.0f}, wheel call open {wheel_call}, first of month {first}, "
           f"margin thin {thin} {av}")
 
+    nl = av.get("NetLiquidation", 0)
+    if regime is not None and nl > 0:
+        sp = W.bars(ib, ib.qualifyContracts(Stock("SPY", "SMART", "USD"))[0], "TRADES", "1 Y").close
+        sp = sp[sp.index.date < today]
+        tw = {k: 0 if k == "flagship" and not (len(sp) >= 200 and sp.iloc[-1] > sp.iloc[-200:].mean()) else w
+              for k, w in TARGETS[regime].items()}
+        print(f"Regime {'Up' if regime else 'Down'} (QQQ vs 200d), targets of net liq ${nl:,.0f}: "
+              + ", ".join(f"{k} {w:.0%} ${w * nl:,.0f}" for k, w in tw.items()))
+    else:
+        print("Regime unknown (< 200 sessions of QQQ bars or no net liq): no P, no targets.")
+
     held = {}                                                        # sleeve -> contracts held now (from IBKR)
     for s, rec in list(st["legs"].items()):
         qty = [pos[i].position if i in pos else 0 for i, *_ in rec["legs"]]
@@ -189,13 +211,14 @@ def run(ib, args, today):
             if rec["day"] < today.isoformat():                      # expired, closed by hand, or a draft never transmitted
                 del st["legs"][s]
             continue
-        if len({abs(x) for x in qty}) > 1 or any(x * sg < 0 for x, (*_, sg) in zip(qty, rec["legs"])):
+        units = [abs(x) / abs(sg) for x, (*_, sg) in zip(qty, rec["legs"])]   # P holds 2 shorts per long
+        if len(set(units)) > 1 or any(x * sg < 0 for x, (*_, sg) in zip(qty, rec["legs"])):
             print(f"{s}: legs {qty} do not match {rec['legs']}: fix by hand, {s} left alone."); held[s] = -1; continue
         if rec.get("draft") and s == "S":
             st["s_last"] = rec["spot"]
             st.pop("s_due", None)
         rec["draft"] = False
-        held[s] = abs(qty[0])
+        held[s] = int(units[0])
     if not args.dry:
         save(st)
 
@@ -293,6 +316,19 @@ def run(ib, args, today):
                 print("D: no ~30-DTE long at the short strikes.")
         else:
             print("D: no 0.15-delta put and call in one ~7-DTE expiry.")
+
+    # P: weekly 1x2 put ratio, Down regime only, held to its expiry day
+    if held.get("P", 0) > 0 and exp_today("P"):
+        if close("P", "expires today"):
+            st["legs"].pop("P", None)
+    if regime is False and new_week and "P" not in st["legs"] and not thin and 0 < eq < math.inf:
+        lo, so = near(ib, stk, "P", 0.99 * spot, 7, today), near(ib, stk, "P", 0.96 * spot, 7, today)
+        n = int(P_UNITS * eq / (100 * spot))
+        if lo and so and lo.contract.lastTradeDateOrContractMonth == so.contract.lastTradeDateOrContractMonth \
+                and lo.contract.strike > so.contract.strike and n:
+            opened("P", [(lo, 1), (so, -2)], n, f"QQQ below 200d: put ratio 1x2, {P_UNITS} x equity")
+        else:
+            print("P: no ~7-DTE 1%/4% OTM put pair in one expiry, or no size.")
 
     # A: bull put spread on held-share days
     a_closed = held.get("A", 0) > 0 and exp_today("A") and spot < st["legs"]["A"]["legs"][0][2] * 1.005 \

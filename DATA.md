@@ -99,7 +99,7 @@ files already sit at that cap from `hardlink`, so they stay separate copies (~2K
   in-container `timeout`, killing the exec leaves the container running. The key is options Standard only: no flat
   files, no intraday stock bars.
 - Before fetching, look for the data: `engine/cache_share.sh seed`, then
-  `ls -d ../rotation-*/engine/.cache/<dir>/<TK>` for anything the store lacks (root-owned caches of old sessions
-  could not be linked).
+  `ls -d ../rotation-*/engine/.cache/<dir>/<TK>` for anything the store lacks (fetched in
+  another worktree but not yet published).
 - `.data/` is mounted read-only for the `deck-stack exec` user; scripts run through exec write to `engine/.cache`.
 - Findings go to `engine/reports/<name>.md` + `engine/RESEARCH_LOG.md`, not to data folders.
