@@ -15380,3 +15380,6 @@ Stack + 0.2x (all/5) 2.29, every blend below the stack's 2.36. "per share in cas
 
 ## 2026-12-23 Merger arb, 8-K "per share in cash", long target: REFUTED (`engine/reports/merger_arb_cash.md`)
 955 events (all 122 months after retrying EDGAR 500s). Alone Sharpe -0.59 to 0.21, DD -13% to -38%, corr to stack 0.09-0.25; best stack blend 2.29 vs 2.36.
+
+## 2026-12-23 ETF-residual stat arb (Avellaneda-Lee style) — REFUTED (`engine/reports/etf_resid_statarb.md`)
+14 ETFs, residual vs SPY (60d beta), cross-sectional reversal L=1/3/5/10/21, gross 1, 5bp/side. Gross Sharpe -0.62..0.79, sign flips IS/OOS; net alone Sharpe -2.91 (L=1) to -0.60 (L=10); momentum net -1.78..-0.22. No blend beats the stack's 2.36.
