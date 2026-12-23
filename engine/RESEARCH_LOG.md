@@ -16145,6 +16145,7 @@ engine/experiments/lazy_portfolios.py, engine/reports/lazy_portfolios.md/.txt.
   - 2004-15: every mix at least matches SPY's 7.2% a year.
   - 2016-26: SPY 14.4% against 6-8% for the mixes.
 - Without the best 5% of months: SPY 4.9%, Golden Butterfly 4.3%.
+- Sharpe (rf 0) 2004-26: SPY 0.76, 60/40 0.84, All Weather 0.86, Permanent 0.93, Golden Butterfly 0.93. None reaches 1.0. Golden Butterfly holds about 0.9 in both halves; All Weather goes from 1.00 in 2004-15 to 0.74 in 2016-26.
 - Allocation baseline only, nothing to adopt.
 - Triage skips:
   - ys21 vol targeting / 200-day MA, ys22 BWB: covered.

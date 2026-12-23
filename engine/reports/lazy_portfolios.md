@@ -21,6 +21,18 @@ In 2022, 60/40 lost 23.3%, All Weather 18.6% and Golden Butterfly 12.6%.
 
 The 2022 results match the video: -23.4% for 60/40, -18.6% for All Weather, -12.7% for Golden Butterfly.
 
+**Sharpe** (monthly returns, risk-free rate 0; the video's 0.43 for Golden Butterfly subtracts a flat 4%, which overstates cash because T-bills were near 0% in 2009-21):
+
+| | 2004-26 | 2004-15 | 2016-26 |
+|---|---|---|---|
+| SPY | 0.76 | 0.55 | 1.01 |
+| 60/40 | 0.84 | 0.92 | 0.80 |
+| All Weather | 0.86 | 1.00 | 0.74 |
+| Permanent | 0.93 | 0.96 | 0.90 |
+| Golden Butterfly | 0.93 | 0.91 | 0.94 |
+
+All of these are poor. None reaches 1.0 over the full period. Golden Butterfly is the most stable, at about 0.9 in both halves. All Weather and SPY swap places between the halves.
+
 **Verdict.** The video's numbers replicate to within about 4%. The ranking is not stable across periods:
 - 2004-15: every diversified mix beat SPY, and All Weather had the best Sharpe (1.00).
 - 2016-26: SPY earned 14.4% a year against 6-8% for the mixes, and All Weather was the worst.
