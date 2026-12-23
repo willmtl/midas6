@@ -149,13 +149,16 @@ def bucket(values, edges):
     return np.searchsorted(np.asarray(edges), np.asarray(values, float), side="right")
 
 
-def iv_zscore(df, lookback_sessions=20, min_samples=10, robust=False, smooth=3):
+def iv_zscore(df, lookback_sessions=20, min_samples=10, robust=False, smooth=3, *, sessions=None):
     """df columns: session (date), slot (time-of-day key), right, dbucket, tbucket, iv.
     df must be time-sorted within each session (EMA runs across slots). For each row: z of iv vs the same key's observations from the previous `lookback_sessions`
     sessions only (never the current session). Returns a Series aligned with df (EMA-smoothed per
     key within each session)."""
     key = ["right", "dbucket", "tbucket", "slot"]
     w = df.groupby(["session"] + key)["iv"].mean().unstack(key).sort_index()   # sessions a key missed stay NaN
+    if sessions is not None:
+        # Count even sampled sessions with no usable quote against the lookback.
+        w = w.reindex(pd.Index(sessions, name="session").unique().sort_values())
     past = w.shift(1).rolling(lookback_sessions, min_samples)                  # window counts sessions, not rows
     if robust:
         mu = past.median()
