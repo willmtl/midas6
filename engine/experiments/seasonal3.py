@@ -1,4 +1,4 @@
-"""Three calendar trades (video AX8g8iy1CJE, Quantified Strategies "5 seasonal trading strategies"; turn of month, Thanksgiving and pre-holiday are already logged):
+"""Three calendar trades (video AX8g8iy1CJE, Quantified Strategies "5 seasonal trading strategies"; turn of month,
 Thanksgiving and pre-holiday are already in RESEARCH_LOG): close to close, no costs.
   Santa: buy the first Friday on/after Dec 15, sell the 3rd session of January (claim S&P +1.34% since 1960).
   Russell recon: buy the first session after June 23, sell the first session of July (claim R2000 +1.3% since 1987).
