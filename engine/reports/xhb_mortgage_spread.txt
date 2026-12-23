@@ -1,0 +1,17 @@
+weeks 1042, spread mean 1.93 pp, 4w change sd 0.17 pp
+
+== horizon 5 sessions, XHB - beta x SPY, bp (weekly events overlap at h=20)
+all weeks                          n 1017 mean   +1.1 med  -10.6 t +0.11 win  47% ex-top5%|abs|   -9.7 | pre20   -0.2/ -18.3 n657 IS  +20.6/ +20.9 n209 OOS  -20.6/ -20.4 n151
+spread 4w change top 20% (widen)   n  209 mean   +5.5 med  -18.7 t +0.22 win  47% ex-top5%|abs|   +4.3 | pre20  +18.8/ -28.7 n123 IS  -20.1/ -23.4 n58 OOS   -0.2/ +12.1 n28
+spread 4w change bottom 20%        n  208 mean   +2.2 med   -4.0 t +0.09 win  49% ex-top5%|abs|   -3.0 | pre20   -2.4/ -14.6 n126 IS  +57.5/ +53.1 n40 OOS  -36.6/ -21.0 n42
+mortgage up, 10y flat/down         n   28 mean   +7.5 med  -42.4 t +0.11 win  46% ex-top5%|abs|  -24.3 | pre20   +0.6/ -60.1 n13 IS  -23.0/-137.8 n9 OOS  +68.1/ +95.7 n6
+mortgage down, 10y flat/up         n   39 mean  +91.6 med  +54.9 t +1.29 win  56% ex-top5%|abs|  +41.4 | pre20 +126.4/ +58.8 n24 IS  +35.2/  +7.2 n7 OOS  +36.6/ +18.9 n8
+  corr(dsp, ex) all +0.005 pre20 +0.045 IS -0.145 OOS +0.046
+
+== horizon 20 sessions, XHB - beta x SPY, bp (weekly events overlap at h=20)
+all weeks                          n 1017 mean   -2.0 med  -26.8 t -0.11 win  48% ex-top5%|abs|  -18.5 | pre20   -2.1/ -36.2 n657 IS  +71.2/ +89.2 n209 OOS -103.1/-107.2 n151
+spread 4w change top 20% (widen)   n  209 mean  +30.6 med  -22.8 t +0.62 win  49% ex-top5%|abs|   +5.5 | pre20  +44.4/ -25.7 n123 IS  +37.5/ +88.9 n58 OOS  -44.1/ -66.7 n28
+spread 4w change bottom 20%        n  208 mean  +52.8 med  +68.1 t +1.22 win  54% ex-top5%|abs|  +32.8 | pre20  +25.8/ +33.7 n126 IS +190.0/+166.0 n40 OOS   +3.1/ +12.7 n42
+mortgage up, 10y flat/down         n   28 mean +268.1 med  -20.8 t +1.44 win  50% ex-top5%|abs| +157.1 | pre20 +918.8/+790.4 n13 IS -403.9/-300.4 n9 OOS -133.7/-214.9 n6
+mortgage down, 10y flat/up         n   39 mean +119.5 med +176.2 t +1.42 win  62% ex-top5%|abs|  +80.6 | pre20 +149.4/+154.8 n24 IS +131.0/+176.2 n7 OOS  +19.7/ +86.2 n8
+  corr(dsp, ex) all +0.013 pre20 +0.057 IS -0.117 OOS -0.005

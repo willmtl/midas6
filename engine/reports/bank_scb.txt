@@ -1,0 +1,73 @@
+y     2020  2021  2022  2023  2024  2025
+t                                       
+ALLY   3.5   3.5   2.5   2.5   2.6   2.6
+AXP    2.5   2.5   2.5   2.5   2.5   2.5
+BAC    2.5   2.5   3.4   2.5   3.2   2.5
+BK     2.5   2.5   2.5   2.5   2.5   2.5
+C      2.5   3.0   4.0   4.3   4.1   3.6
+CFG    3.4   3.4   3.4   4.0   4.5   4.5
+COF    5.6   2.5   3.1   4.8   5.5   4.5
+DFS    3.5   3.6   2.5   2.5   3.1   NaN
+FITB   2.5   2.5   2.5   2.5   3.2   3.2
+GS     NaN   6.4   6.3   5.5   6.1   3.4
+HBAN   2.5   2.5   3.3   3.2   2.5   2.5
+JPM    3.3   3.2   4.0   2.9   3.3   2.5
+KEY    2.5   2.5   2.5   2.5   3.1   3.2
+MS     NaN   5.7   5.8   5.4   6.0   4.3
+MTB    2.5   2.5   4.7   4.0   3.8   2.7
+NTRS   2.5   2.5   2.5   2.5   2.5   2.5
+PNC    2.5   2.5   2.9   2.5   2.5   2.5
+RF     3.0   2.5   2.5   2.5   2.5   2.5
+SCHW   NaN   NaN   2.5   2.5   2.5   2.5
+STT    2.5   2.5   2.5   2.5   2.5   2.5
+TFC    2.7   2.5   2.5   2.9   2.8   2.5
+USB    2.5   2.5   2.5   2.5   3.1   2.6
+WFC    2.5   3.1   3.2   2.9   3.7   2.5
+
+== event: first session after results, return prior close -> close d+0 (pt), bank minus KBE
+  2021: n 20, dSCB range -3.1..+0.6, fell-most +0.33 rose-most +0.43 long-short -0.10  rank corr(dSCB, abn) +0.37  (want negative)
+  2022: n 22, dSCB range -1.1..+2.2, fell-most +1.19 rose-most +0.64 long-short +0.55  rank corr(dSCB, abn) -0.40  (want negative)
+  2023: n 23, dSCB range -1.1..+1.7, fell-most +0.82 rose-most -0.88 long-short +1.70  rank corr(dSCB, abn) -0.72  (want negative)
+  2024: n 23, dSCB range -0.7..+0.8, fell-most -0.39 rose-most -1.55 long-short +1.16  rank corr(dSCB, abn) -0.32  (want negative)
+  2025: n 22, dSCB range -2.7..+0.1, fell-most +0.54 rose-most +0.57 long-short -0.03  rank corr(dSCB, abn) -0.02  (want negative)
+  years long-short > 0: 3/5, mean +0.65, t +1.89; IS 2021-23 +0.71, OOS 2024-25 +0.56
+
+== event: first session after results, return prior close -> close d+4 (pt), bank minus KBE
+  2021: n 20, dSCB range -3.1..+0.6, fell-most +1.57 rose-most +1.27 long-short +0.30  rank corr(dSCB, abn) -0.35  (want negative)
+  2022: n 22, dSCB range -1.1..+2.2, fell-most -0.30 rose-most -0.97 long-short +0.67  rank corr(dSCB, abn) -0.31  (want negative)
+  2023: n 23, dSCB range -1.1..+1.7, fell-most +1.39 rose-most +0.09 long-short +1.29  rank corr(dSCB, abn) -0.24  (want negative)
+  2024: n 23, dSCB range -0.7..+0.8, fell-most +0.06 rose-most +0.43 long-short -0.37  rank corr(dSCB, abn) +0.14  (want negative)
+  2025: n 22, dSCB range -2.7..+0.1, fell-most -1.04 rose-most +0.01 long-short -1.05  rank corr(dSCB, abn) +0.39  (want negative)
+  years long-short > 0: 3/5, mean +0.17, t +0.42; IS 2021-23 +0.76, OOS 2024-25 -0.71
+
+== event: first session after results, return prior close -> close d+19 (pt), bank minus KBE
+  2021: n 20, dSCB range -3.1..+0.6, fell-most +3.46 rose-most +3.36 long-short +0.10  rank corr(dSCB, abn) -0.06  (want negative)
+  2022: n 22, dSCB range -1.1..+2.2, fell-most -1.45 rose-most -0.28 long-short -1.16  rank corr(dSCB, abn) +0.10  (want negative)
+  2023: n 23, dSCB range -1.1..+1.7, fell-most -4.29 rose-most -7.47 long-short +3.18  rank corr(dSCB, abn) -0.23  (want negative)
+  2024: n 23, dSCB range -0.7..+0.8, fell-most -8.64 rose-most -9.44 long-short +0.79  rank corr(dSCB, abn) -0.17  (want negative)
+  2025: n 22, dSCB range -2.7..+0.1, fell-most -1.13 rose-most +1.90 long-short -3.03  rank corr(dSCB, abn) +0.25  (want negative)
+  years long-short > 0: 3/5, mean -0.02, t -0.02; IS 2021-23 +0.71, OOS 2024-25 -1.12
+
+== event: first session after bank SCB disclosure, return prior close -> close d+0 (pt), bank minus KBE
+  2021: n 20, dSCB range -3.1..+0.6, fell-most +0.03 rose-most -0.26 long-short +0.29  rank corr(dSCB, abn) -0.47  (want negative)
+  2022: n 22, dSCB range -1.1..+2.2, fell-most +0.24 rose-most -0.10 long-short +0.33  rank corr(dSCB, abn) -0.07  (want negative)
+  2023: n 23, dSCB range -1.1..+1.7, fell-most -0.36 rose-most -0.08 long-short -0.28  rank corr(dSCB, abn) +0.24  (want negative)
+  2024: n 23, dSCB range -0.7..+0.8, fell-most -0.30 rose-most -0.13 long-short -0.17  rank corr(dSCB, abn) +0.13  (want negative)
+  2025: n 22, dSCB range -2.7..+0.1, fell-most -0.24 rose-most +0.11 long-short -0.35  rank corr(dSCB, abn) +0.35  (want negative)
+  years long-short > 0: 2/5, mean -0.03, t -0.24; IS 2021-23 +0.11, OOS 2024-25 -0.26
+
+== event: first session after bank SCB disclosure, return prior close -> close d+4 (pt), bank minus KBE
+  2021: n 20, dSCB range -3.1..+0.6, fell-most +1.42 rose-most +1.01 long-short +0.40  rank corr(dSCB, abn) -0.31  (want negative)
+  2022: n 22, dSCB range -1.1..+2.2, fell-most -1.39 rose-most -1.88 long-short +0.49  rank corr(dSCB, abn) -0.46  (want negative)
+  2023: n 23, dSCB range -1.1..+1.7, fell-most -1.83 rose-most -0.42 long-short -1.41  rank corr(dSCB, abn) +0.33  (want negative)
+  2024: n 23, dSCB range -0.7..+0.8, fell-most +0.98 rose-most +0.53 long-short +0.45  rank corr(dSCB, abn) -0.09  (want negative)
+  2025: n 22, dSCB range -2.7..+0.1, fell-most -1.93 rose-most -0.28 long-short -1.66  rank corr(dSCB, abn) +0.54  (want negative)
+  years long-short > 0: 3/5, mean -0.34, t -0.71; IS 2021-23 -0.17, OOS 2024-25 -0.60
+
+== event: first session after bank SCB disclosure, return prior close -> close d+19 (pt), bank minus KBE
+  2021: n 20, dSCB range -3.1..+0.6, fell-most +2.92 rose-most +2.85 long-short +0.07  rank corr(dSCB, abn) -0.06  (want negative)
+  2022: n 22, dSCB range -1.1..+2.2, fell-most -3.90 rose-most -1.72 long-short -2.18  rank corr(dSCB, abn) +0.30  (want negative)
+  2023: n 23, dSCB range -1.1..+1.7, fell-most -6.42 rose-most -6.67 long-short +0.25  rank corr(dSCB, abn) -0.05  (want negative)
+  2024: n 23, dSCB range -0.7..+0.8, fell-most -7.45 rose-most -8.30 long-short +0.85  rank corr(dSCB, abn) -0.15  (want negative)
+  2025: n 22, dSCB range -2.7..+0.1, fell-most +1.69 rose-most +3.42 long-short -1.73  rank corr(dSCB, abn) +0.05  (want negative)
+  years long-short > 0: 3/5, mean -0.55, t -0.92; IS 2021-23 -0.62, OOS 2024-25 -0.44

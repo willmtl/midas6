@@ -1,0 +1,12 @@
+abnormal gap = bill after X minus bill before X, less the pair's pre-impasse median (bp); signal = first day >= 15 bp
+SPY % : return / maxDD from impasse start to signal | signal to resolution | signal +20 sessions ; stack same where available
+2011-05-16..2011-08-02 X 2011-08-02 | gap days 34, max 2 bp on 2011-06-07 | no signal | SPY whole impasse -5.8 / -7.3
+2013-05-20..2013-10-17 X 2013-10-17 | gap days 85, max 2 bp on 2013-06-28 | no signal | SPY whole impasse +3.8 / -6.0
+2015-03-16..2015-11-02 X 2015-11-03 | gap days 143, max 18 bp on 2015-08-10 | signal 2015-08-07 (87d before resolution) | SPY pre -0.3/-4.2 post +1.2/-11.1 +20 -7.4/-11.1
+2017-03-16..2017-09-08 X 2017-10-02 | gap days 119, max 17 bp on 2017-07-25 | signal 2017-07-25 (45d before resolution) | SPY pre +3.7/-2.5 post -0.3/-2.1 +20 -0.8/-2.1
+2019-03-04..2019-08-02 X 2019-09-06 | gap days 107, max 3 bp on 2019-07-01 | no signal | SPY whole impasse +4.7 / -6.6
+2021-08-02..2021-12-16 X 2021-10-18,2021-12-15 | gap days 55, max 2 bp on 2021-08-17 | no signal | SPY whole impasse +6.6 / -5.4
+2023-01-19..2023-06-03 X 2023-06-01,2023-06-05 | gap days 74, max 132 bp on 2023-04-21 | signal 2023-03-27 (68d before resolution) | SPY pre +2.0/-7.5 post +7.9/-2.6 +20 +2.4/-2.0 | stack pre +7.8/-1.6 post +1.4/-0.9
+2025-01-21..2025-07-04 X 2025-08-15 | gap days 114, max 26 bp on 2025-02-12 | signal 2025-01-21 (164d before resolution) | SPY pre +nan/nan post +3.7/-19.0 +20 +1.6/-2.0 | stack pre +nan/nan post +30.9/-7.5
+
+reference: SPY 40-session maxDD, all windows 2011-25: median -4.1, 25th pct -6.8

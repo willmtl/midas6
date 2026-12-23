@@ -1,0 +1,9 @@
+159 wheel puts 2020-26, 5 flagged deep-ITM (tv <= K r T + 0.1% spot) at 15:50; 5 still ITM at the put's actual close (assigned/rolled anyway)
+per flagged put, % of strike notional per assigned share (x f for partial assignment f); vs holding the put to its close
+  2022-06-13 K 296 S 275.41 exp 2022-06-15 close 2022-06-15 sessions left 2 tv -0.65 | keep +2.35% sell-next +0.02% | notional 1.01x equity
+  2022-10-11 K 270 S 262.75 exp 2022-10-12 close 2022-10-12 sessions left 1 tv -0.24 | keep -0.12% sell-next -0.13% | notional 1.00x equity
+  2022-11-03 K 268 S 260.49 exp 2022-11-07 close 2022-11-07 sessions left 2 tv +0.36 | keep +1.46% sell-next +0.37% | notional 0.97x equity
+  2023-09-22 K 362 S 357.91 exp 2023-09-26 close 2023-09-26 sessions left 2 tv +0.34 | keep -1.38% sell-next +0.10% | notional 0.98x equity
+  2025-04-04 K 457 S 422.67 exp 2025-04-08 close 2025-04-08 sessions left 2 tv +0.46 | keep -2.44% sell-next -0.78% | notional 1.02x equity
+keep vs hold put: sum -0.13% median -0.12% worst -2.44% best +2.35% | IS +2.31 (n4) OOS -2.44 (n1) | stack equity impact at f=1: sum -0.17% , f=0.5: -0.09%
+sell vs hold put: sum -0.43% median +0.02% worst -0.78% best +0.37% | IS +0.35 (n4) OOS -0.78 (n1) | stack equity impact at f=1: sum -0.46% , f=0.5: -0.23%
