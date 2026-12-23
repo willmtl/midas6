@@ -405,3 +405,15 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 - [ ] Overnight index put spread when futures cross a loss threshold: buy before the close vs SPX overnight session after the trigger vs the U.S. open, same premium, including losses before the first overnight quote.
 - [ ] Recovery spread after a short-seller report once the stock reclaims its first post-report session high vs shares vs matched selloffs without a report (prior headline study, RESEARCH_LOG ~line 8526).
 - [ ] Investor-day revisions to multi-year targets: debit spreads vs same-size moves where targets were reiterated.
+
+### List 11
+- [ ] Sell one fewer QQQ put when protection is expensive vs a hedge sized to the same modeled 5%-gap loss limit; net carry, actual drawdown, 10% gap.
+- [ ] NUE/STLD spreads on finished-steel price vs scrap (calls when the margin widens, puts when it compresses) vs steel price alone.
+- [ ] Auto-lender put spreads after a large drop in wholesale used-car prices (Manheim), separate rule when delinquencies also rise; vs a broad financial ETF.
+- [ ] IEF/TLT debit spreads after strong Treasury buyback take-up vs ordinary buyback days.
+- [ ] Analyst forecast dispersion changes vs realized range, controlling for consensus changes; bounded option position after spreads (backlog item above, line 90).
+- [ ] PFF call spreads when preferreds fall while issuers' senior bond spreads stay stable vs PFF shares and a duration-matched bond; check option liquidity first.
+- [ ] After-tax break-even between SPY and XSP spreads: same signal, real quotes, whole contracts, settlement rules; tax-rate gap needed to offset execution (tax backlog, RESEARCH_LOG ~line 12776).
+- [ ] Strip borrow costs out of the single-name put screen (put-call parity, dividends, borrow fees) vs the plain IV-vs-RV screen.
+- [ ] SPX option pricing around clustered autocall dates (live notes near redemption thresholds), matched for expiry and month-end effects.
+- [ ] FXI after an unexpected yuan fixing (fixing vs a frozen forecast), after the U.S. open, net of the Hong Kong session.
