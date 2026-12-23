@@ -347,16 +347,17 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 - [ ] Options after a contested board vote is resolved. *Blocked: no vote-outcome dataset (SharkRepellent/ISS) or hand-labelled 8-K 5.07 results.* [report](../engine/reports/proxy_contest_outcome.md)
 
 ### List 6
-- [ ] Enter the 4%-day swing with a cash-secured put near the entry price vs shares or a stock limit order (same cash, same exit date; missed rallies, premium, losses after assignment).
-- [ ] Treasury month-end signal in IEF call spreads vs IEF shares at the same initial dollar delta (prior: [tsy_month_end](../engine/reports/tsy_month_end.md)).
-- [ ] HYG below NAV, confirmed by trades in the underlying bonds; call spreads on the discount.
-- [ ] SLV options after CME silver margin hikes (announced and effective times) vs equally volatile selloffs with no margin change.
-- [ ] Put spreads after expensive refinancing (new coupon vs replaced coupon, extra interest vs cash flow); cheaper refinancers as controls (related: debt-maturity item above, line 156).
-- [ ] Call spreads after a stock joins the Reg SHO threshold list vs equally shorted breakouts that did not join.
-- [ ] Railroad options when intermodal and carload traffic diverge (weekly AAR data), ranked by freight mix; vs a stock pair.
-- [ ] Wheel strike selector vs saved IBKR model deltas and quotes, run side by side in paper (prior: [ttt_65_american_european](../engine/reports/ttt_65_american_european.md)). Needs live data collected going forward.
-- [ ] USO futures roll: do the affected WTI maturities move during the transfer and reverse afterward; can USO options capture it after costs.
-- [ ] Same gold signal priced in GLD and IAU spreads; pick the cheaper executable spread vs always GLD (commissions, whole contracts).
+- [x] Enter the 4%-day swing with a cash-secured put near the entry price vs shares or a stock limit order (same cash, same exit date; missed rallies, premium, losses after assignment). Refuted; shares at next open +1840 pt vs puts +915/+1126; puts miss 58-63 of 80 big rallies, assigned left tail to -56%. [report](../engine/reports/swing_csp_entry.md)
+- [x] Treasury month-end signal in IEF call spreads vs IEF shares at the same initial dollar delta (prior: [tsy_month_end](../engine/reports/tsy_month_end.md)). Refuted; ATM call median -0.41% vs shares +0.19% per $ delta, loses in 93% of months. [report](../engine/reports/ief_month_end_calls.md)
+- [ ] HYG below NAV, confirmed by trades in the underlying bonds; call spreads on the discount. *Blocked: TRACE needs FINRA licence/WRDS; no HYG NAV history.* [report](../engine/reports/hyg_nav_discount.md)
+- [ ] SLV options after CME silver margin hikes (announced and effective times) vs equally volatile selloffs with no margin change. *Blocked: CME notices 403; 8 hikes from news, 1 in IS.* Partial: hikes after ≥10% rallies followed by -2.6 to -28.5% next day. [report](../engine/reports/slv_margin_hike.md)
+- [ ] Put spreads after expensive refinancing (new coupon vs replaced coupon, extra interest vs cash flow); cheaper refinancers as controls (related: debt-maturity item above, line 156). *Blocked: needs per-issuer new vs replaced coupon (Mergent FISD or parsed 424B).* [report](../engine/reports/refi_coupon.md)
+- [x] Call spreads after a stock joins the Reg SHO threshold list vs equally shorted breakouts that did not join. Refuted as a squeeze; bearish instead: 20d excess median -15.6% (t -4.6, IS -4.1, OOS -22.0, ex-top5% -15.0), mostly days-to-cover ≤ 3; optionable ≥$10 names -5.3%. [report](../engine/reports/regsho_threshold_breakout.md)
+- [ ] Railroad options when intermodal and carload traffic diverge (weekly AAR data), ranked by freight mix; vs a stock pair. *Blocked: AAR weekly per-railroad data behind JS/PDF; FRED monthly only.* [report](../engine/reports/rail_traffic_divergence.md)
+- [ ] Wheel strike selector vs saved IBKR model deltas and quotes, run side by side in paper (prior: [ttt_65_american_european](../engine/reports/ttt_65_american_european.md)). Needs live data collected going forward. *Blocked: live state saves only date/action/conId/fill; needs a forward candidate-chain + modelGreeks logger.* [report](../engine/reports/ibkr_delta_replay.md)
+- [x] USO futures roll: do the affected WTI maturities move during the transfer and reverse afterward; can USO options capture it after costs. Refuted; pre-2020 roll drag -5 bp/day (t -2.8) gone since the April 2020 rule change. [report](../engine/reports/uso_roll_window.md)
+- [x] Same gold signal priced in GLD and IAU spreads; pick the cheaper executable spread vs always GLD (commissions, whole contracts). Done; always GLD: round trip median 0.22% vs IAU 2.57% of delta notional, IAU never cheaper. [report](../engine/reports/gld_iau_spread_choice.md)
+- [ ] Follow-up to the Reg SHO lead (line 355): price 30-day put spreads on optionable ≥$10 names joining the threshold list; IS/OOS, ex-top events. [prior](../engine/reports/regsho_threshold_breakout.md)
 
 ### List 7
 - [x] Replay the whole basket through actual gap-day option repricing: historical IV, skew and spread changes from prior close to open instead of fixed IV; does the monthly hedge still cover the wheel and swing sleeve (prior: [stack_hedge_pair](../engine/reports/stack_hedge_pair.md)). Done; hedge covers only median 24% of other losses on gap-downs (shares and wheel dominate); same-IV shortcut is fine (-0.03 pt median error). [report](../engine/reports/gapday_basket.md)
