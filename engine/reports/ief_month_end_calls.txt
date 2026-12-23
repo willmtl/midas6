@@ -1,0 +1,17 @@
+IEF month-end (last 3 sessions), 83 months 2020+; P&L in % of delta notional, summed over months
+opt = call spread per share of delta; shr = IEF shares 15:50 -> 15:50 (no 2 bp cost); ex = opt - shr
+
+== bare call ATM  n 83, dte median 11d, short strike +nan%, net delta 0.50, debit 1.1% of delta notional, long-leg spread 0.09% of spot
+  opt sum -43.36 | IS -32.90 OOS -10.47 | median -0.407 win 31% | top5% +6.01 ex-top5% -49.37 | worst -8.07 best +1.67
+  shr sum +15.91 | IS +10.04 OOS  +5.87 | median +0.189 win 57% | top5% +6.39 ex-top5% +9.52 | worst -1.26 best +1.71
+  ex  sum -59.27 | IS -42.94 OOS -16.33 | median -0.353 win 7% | top5% +0.37 ex-top5% -59.64 | worst -8.28 best +0.17
+
+== ATM / +1 strike  n 83, dte median 11d, short strike +1.5%, net delta 0.33, debit 1.5% of delta notional, long-leg spread 0.09% of spot
+  opt sum -453.21 | IS -426.26 OOS -26.95 | median -0.835 win 22% | top5% +3.03 ex-top5% -456.25 | worst -206.54 best +0.79
+  shr sum +15.91 | IS +10.04 OOS  +5.87 | median +0.189 win 57% | top5% +6.39 ex-top5% +9.52 | worst -1.26 best +1.71
+  ex  sum -469.12 | IS -436.31 OOS -32.82 | median -0.753 win 4% | top5% +0.04 ex-top5% -469.16 | worst -206.75 best +0.09
+
+== ATM / +2 strike  n 80, dte median 11d, short strike +1.6%, net delta 0.35, debit 1.4% of delta notional, long-leg spread 0.09% of spot
+  opt sum -209.05 | IS -183.42 OOS -25.62 | median -0.838 win 25% | top5% +4.58 ex-top5% -213.63 | worst -73.71 best +1.42
+  shr sum +15.77 | IS  +9.90 OOS  +5.87 | median +0.190 win 56% | top5% +6.39 ex-top5% +9.38 | worst -1.26 best +1.71
+  ex  sum -224.81 | IS -193.32 OOS -31.49 | median -0.748 win 1% | top5% -0.03 ex-top5% -224.78 | worst -73.90 best +0.12

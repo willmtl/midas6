@@ -28,8 +28,9 @@ def h_exec():
     for _, h in HL.iterrows():
         q1, q2 = t.quote(h.d, 'P', h.k1, h.X), t.quote(h.d, 'P', h.k2, h.X)
         deb = (q1[1] - q2[0]) if q1 and q2 else h.deb
-        prem += deb * 100 * h.n; prev = deb * 100 * h.n
-        pnl[h.d] -= prev + 2 * FEE * h.n
+        prem += deb * 100 * h.n
+        prev = max(q1[0] - q2[1], 0) * 100 * h.n if q1 and q2 else deb * 100 * h.n   # held value at entry: exec bid mark
+        pnl[h.d] += prev - deb * 100 * h.n - 2 * FEE * h.n
         for d in sess[(sess > h.d) & (sess <= h.end)]:
             if d >= h.X: v = max(h.k1 - S[d], 0) - max(h.k2 - S[d], 0)
             else:

@@ -297,14 +297,14 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 - [x] Keep upside after the +20% swing target (call or call spread with 10% of the gain). Refuted. [report](../engine/reports/swing_target_upside.md)
 - [x] Sector ETF call spread when the swing slots are full. Refuted. [report](../engine/reports/swing_sector_spread.md)
 - [x] IWM put-spread hedge for the washout basket. Refuted; the IWM short is better. [report](../engine/reports/washout_iwm_putspread.md)
-- [ ] Earnings spillover from chipmakers to peers. *Running.*
+- [x] Earnings spillover from chipmakers to peers. Refuted; peer straddles are already overpriced for their own move, the leader report adds nothing. [report](../engine/reports/earn_spillover_opt.md)
 - [x] First mix: base plus the SPY bull-call spread vs T-bills and delta-matched SPY shares. Already covered: the best blend is 2.55 vs 2.46, it fails on QQQ, and the excess over delta shares is negative ungated. [report](../engine/reports/bull_call_all.md)
 
 ### List 2
 - [x] HYG put spread when credit weakens before stocks. Refuted; signal does not lead QQQ. [report](../engine/reports/hyg_credit_putspread.md)
 - [x] IEF after a Treasury auction surprise. Refuted. [report](../engine/reports/ief_auction_surprise.md)
 - [ ] Index rebalance volatility. *Running.*
-- [ ] Earnings moved across an expiration. *Running.* [report](../engine/reports/earn_date_move_expiry.md)
+- [ ] Earnings moved across an expiration. *Blocked: needs point-in-time earnings-calendar revision timestamps (e.g. Wall Street Horizon).* [report](../engine/reports/earn_date_move_expiry.md)
 - [x] Call spread when a swing entry gaps away. Refuted. [report](../engine/reports/swing_gap_spread.md)
 - [x] Collateral priority, wheel vs swing sleeve. Refuted. [report](../engine/reports/stack_collateral_priority.md)
 - [x] Price both QQQ hedges together. No change. [report](../engine/reports/stack_hedge_pair.md)
@@ -316,11 +316,12 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 - [x] USO second move after the EIA report. Refuted. [report](../engine/reports/eia_uso_second_move.md)
 - [x] ETF creations to pick sector call spreads. Refuted at the ETF level. [report](../engine/reports/etf_creation_follow.md)
 - [x] EWJ/DXJ after Bank of Japan decisions. Refuted. [report](../engine/reports/boj_ewj_session.md)
-- [ ] Bank capital requirement changes. *Running.*
+- [x] Bank capital requirement changes. Refuted; 5 releases, only the untradable overnight gap is positive, 5/20d gone (OOS -0.7/-1.1 pt). [report](../engine/reports/bank_scb.md)
 - [x] RSP/SPY breadth reversal. Refuted. [report](../engine/reports/rsp_spy_breadth_reversal.md)
 - [x] UUP call spreads as a dollar sleeve. Refuted. [report](../engine/reports/uup_dollar_sleeve.md)
-- [ ] IPO lockups sized by shares released. *Running.*
-- [ ] Debit spreads after news halts. *Running.*
+- [x] IPO lockups sized by shares released. Refuted; largest-release third no 5d drop, 20d OOS drop matches the day-210 placebo; size doesn't rank (|rho| ≤ 0.13). [report](../engine/reports/ipo_lockup_shares.md)
+- [x] Debit spreads after news halts. Refuted; up reopens fade like ordinary gaps; put debit spreads lose 75-104% of debit (legs' bid-ask ~16% of spot). [report](../engine/reports/halt_resume.md)
+- [ ] Follow-ups from halts/lockups: (a) stocks keep falling after a down volatility pause (~+3 pt both halves), up pauses fade 5-12 pt; needs borrow cost and fills. (b) IPO day 150 down in every size group, both halves (-1.6 to -4.3 pt); needs real lockup dates from 424B4. [halts](../engine/reports/halt_resume.md) [lockups](../engine/reports/ipo_lockup_shares.md)
 
 ### List 4
 - [x] Temporary put when the monthly QQQ hedge can't fill (see item above at line 185). Works; bridge put tracks the missed spread (+1.8/-0.8/-4.6 bp at 1/3/5-day delay) and covers crashes (+143 vs +96 bp on QQQ ≤ -2% windows). Adopt as an operational rule; fill-failure rate unknown. [report](../engine/reports/hedge_bridge_put.md)
@@ -347,16 +348,17 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 - [ ] Options after a contested board vote is resolved. *Blocked: no vote-outcome dataset (SharkRepellent/ISS) or hand-labelled 8-K 5.07 results.* [report](../engine/reports/proxy_contest_outcome.md)
 
 ### List 6
-- [ ] Enter the 4%-day swing with a cash-secured put near the entry price vs shares or a stock limit order (same cash, same exit date; missed rallies, premium, losses after assignment).
-- [ ] Treasury month-end signal in IEF call spreads vs IEF shares at the same initial dollar delta (prior: [tsy_month_end](../engine/reports/tsy_month_end.md)).
-- [ ] HYG below NAV, confirmed by trades in the underlying bonds; call spreads on the discount.
-- [ ] SLV options after CME silver margin hikes (announced and effective times) vs equally volatile selloffs with no margin change.
-- [ ] Put spreads after expensive refinancing (new coupon vs replaced coupon, extra interest vs cash flow); cheaper refinancers as controls (related: debt-maturity item above, line 156).
-- [ ] Call spreads after a stock joins the Reg SHO threshold list vs equally shorted breakouts that did not join.
-- [ ] Railroad options when intermodal and carload traffic diverge (weekly AAR data), ranked by freight mix; vs a stock pair.
-- [ ] Wheel strike selector vs saved IBKR model deltas and quotes, run side by side in paper (prior: [ttt_65_american_european](../engine/reports/ttt_65_american_european.md)). Needs live data collected going forward.
-- [ ] USO futures roll: do the affected WTI maturities move during the transfer and reverse afterward; can USO options capture it after costs.
-- [ ] Same gold signal priced in GLD and IAU spreads; pick the cheaper executable spread vs always GLD (commissions, whole contracts).
+- [x] Enter the 4%-day swing with a cash-secured put near the entry price vs shares or a stock limit order (same cash, same exit date; missed rallies, premium, losses after assignment). Refuted; shares at next open +1840 pt vs puts +915/+1126; puts miss 58-63 of 80 big rallies, assigned left tail to -56%. [report](../engine/reports/swing_csp_entry.md)
+- [x] Treasury month-end signal in IEF call spreads vs IEF shares at the same initial dollar delta (prior: [tsy_month_end](../engine/reports/tsy_month_end.md)). Refuted; ATM call median -0.41% vs shares +0.19% per $ delta, loses in 93% of months. [report](../engine/reports/ief_month_end_calls.md)
+- [ ] HYG below NAV, confirmed by trades in the underlying bonds; call spreads on the discount. *Blocked: TRACE needs FINRA licence/WRDS; no HYG NAV history.* [report](../engine/reports/hyg_nav_discount.md)
+- [ ] SLV options after CME silver margin hikes (announced and effective times) vs equally volatile selloffs with no margin change. *Blocked: CME notices 403; 8 hikes from news, 1 in IS.* Partial: hikes after ≥10% rallies followed by -2.6 to -28.5% next day. [report](../engine/reports/slv_margin_hike.md)
+- [ ] Put spreads after expensive refinancing (new coupon vs replaced coupon, extra interest vs cash flow); cheaper refinancers as controls (related: debt-maturity item above, line 156). *Blocked: needs per-issuer new vs replaced coupon (Mergent FISD or parsed 424B).* [report](../engine/reports/refi_coupon.md)
+- [x] Call spreads after a stock joins the Reg SHO threshold list vs equally shorted breakouts that did not join. Refuted as a squeeze; bearish instead: 20d excess median -15.6% (t -4.6, IS -4.1, OOS -22.0, ex-top5% -15.0), mostly days-to-cover ≤ 3; optionable ≥$10 names -5.3%. [report](../engine/reports/regsho_threshold_breakout.md)
+- [ ] Railroad options when intermodal and carload traffic diverge (weekly AAR data), ranked by freight mix; vs a stock pair. *Blocked: AAR weekly per-railroad data behind JS/PDF; FRED monthly only.* [report](../engine/reports/rail_traffic_divergence.md)
+- [ ] Wheel strike selector vs saved IBKR model deltas and quotes, run side by side in paper (prior: [ttt_65_american_european](../engine/reports/ttt_65_american_european.md)). Needs live data collected going forward. *Blocked: live state saves only date/action/conId/fill; needs a forward candidate-chain + modelGreeks logger.* [report](../engine/reports/ibkr_delta_replay.md)
+- [x] USO futures roll: do the affected WTI maturities move during the transfer and reverse afterward; can USO options capture it after costs. Refuted; pre-2020 roll drag -5 bp/day (t -2.8) gone since the April 2020 rule change. [report](../engine/reports/uso_roll_window.md)
+- [x] Same gold signal priced in GLD and IAU spreads; pick the cheaper executable spread vs always GLD (commissions, whole contracts). Done; always GLD: round trip median 0.22% vs IAU 2.57% of delta notional, IAU never cheaper. [report](../engine/reports/gld_iau_spread_choice.md)
+- [ ] Follow-up to the Reg SHO lead (line 355): price 30-day put spreads on optionable ≥$10 names joining the threshold list; IS/OOS, ex-top events. [prior](../engine/reports/regsho_threshold_breakout.md)
 
 ### List 7
 - [x] Replay the whole basket through actual gap-day option repricing: historical IV, skew and spread changes from prior close to open instead of fixed IV; does the monthly hedge still cover the wheel and swing sleeve (prior: [stack_hedge_pair](../engine/reports/stack_hedge_pair.md)). Done; hedge covers only median 24% of other losses on gap-downs (shares and wheel dominate); same-IV shortcut is fine (-0.03 pt median error). [report](../engine/reports/gapday_basket.md)
@@ -395,25 +397,25 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 - [ ] Commodity-index reweights: pressure from target weight vs pre-implementation weight, options on the largest changes vs volume; priced before the rebalance starts?
 
 ### List 10
-- [ ] One longer-dated QQQ put reused across several wheel cycles in place of the monthly put spread, on the full basket with the 4%-day sleeve, equal premium, daily executable marks (prior bare-wheel result, RESEARCH_LOG ~line 8673).
-- [ ] Collateral through the actual IBKR cash ledger: cash vs SGOV vs reserve plus SGOV with IBKR interest tiers and settlement dates; forced sales, lost entries, extra income after costs (prior estimate, RESEARCH_LOG ~line 2032).
-- [ ] ETP premium after the issuer publishes a firm date to resume creations: put spread; split P&L into premium closing vs index falling.
-- [ ] Material federal contract obligations (USAspending, committed dollars, not ceiling) vs segment revenue: call spreads after first disclosure vs headline-only awards.
-- [ ] Pharma put spreads after a major generic actually launches vs patent expiries with delayed entry.
-- [ ] GLD call spreads when real yields fall while nominal yields barely move (breakevens offset) vs a falling-rate rule, dollar controlled.
-- [ ] Stock-borrow data (fee up, availability down before the signal) to split 4%-day recoveries: shares vs call spreads vs skip.
-- [ ] Overnight index put spread when futures cross a loss threshold: buy before the close vs SPX overnight session after the trigger vs the U.S. open, same premium, including losses before the first overnight quote.
-- [ ] Recovery spread after a short-seller report once the stock reclaims its first post-report session high vs shares vs matched selloffs without a report (prior headline study, RESEARCH_LOG ~line 8526).
-- [ ] Investor-day revisions to multi-year targets: debit spreads vs same-size moves where targets were reiterated.
+- [x] One longer-dated QQQ put reused across several wheel cycles in place of the monthly put spread, on the full basket with the 4%-day sleeve, equal premium, daily executable marks (prior bare-wheel result, RESEARCH_LOG ~line 8673). Refuted; 6 long-put variants lose 15-17 pt CAGR vs monthly H, maxDD -17 to -20% vs -11%; 2022 decay. H holds at real fills (44.06 vs 46.22 at mid). [report](../engine/reports/stack_long_put_reuse.md)
+- [x] Collateral through the actual IBKR cash ledger: cash vs SGOV vs reserve plus SGOV with IBKR interest tiers and settlement dates; forced sales, lost entries, extra income after costs (prior estimate, RESEARCH_LOG ~line 2032). Marginal; SGOV adds ~$600-900/yr (0.06% equity); cash used for assignments 48% of days. 10-20% reserve cuts forced sales 115-169 to 16. [report](../engine/reports/ibkr_cash_ledger.md)
+- [ ] ETP premium after the issuer publishes a firm date to resume creations: put spread; split P&L into premium closing vs index falling. *Blocked: few suspension/resumption events, no iNAV/premium history.* [report](../engine/reports/etp_resumption_premium.md)
+- [ ] Material federal contract obligations (USAspending, committed dollars, not ceiling) vs segment revenue: call spreads after first disclosure vs headline-only awards. *Blocked: needs contractor segment revenue + first-disclosure dates.* [report](../engine/reports/federal_contract_obligations.md)
+- [ ] Pharma put spreads after a major generic actually launches vs patent expiries with delayed entry. *Blocked: needs confirmed launch dates and branded-drug revenue share.* [report](../engine/reports/generic_launch_puts.md)
+- [x] GLD call spreads when real yields fall while nominal yields barely move (breakevens offset) vs a falling-rate rule, dollar controlled. Inconclusive, leaning refuted; IS n16 median +0.82% at 10d, OOS n3; sign flips. [report](../engine/reports/gld_real_yield.md)
+- [ ] Stock-borrow data (fee up, availability down before the signal) to split 4%-day recoveries: shares vs call spreads vs skip. *Blocked: IBKR borrow file is a current snapshot; start daily logging (auditor_scan.ibkr_borrow) or buy Ortex/S3 history.* [report](../engine/reports/swing_borrow_split.md)
+- [ ] Overnight index put spread when futures cross a loss threshold: buy before the close vs SPX overnight session after the trigger vs the U.S. open, same premium, including losses before the first overnight quote. *Blocked: no SPX overnight-session quote history on our ThetaData tier.* [report](../engine/reports/overnight_spx_put_trigger.md)
+- [x] Recovery spread after a short-seller report once the stock reclaims its first post-report session high vs shares vs matched selloffs without a report (prior headline study, RESEARCH_LOG ~line 8526). Refuted; 48 events, reclaim rate 50% vs 52% controls, OOS ex-top negative. [report](../engine/reports/short_report_recovery.md)
+- [ ] Investor-day revisions to multi-year targets: debit spreads vs same-size moves where targets were reiterated. *Blocked: needs targets extracted from 8-K exhibits and labelled.* [report](../engine/reports/investor_day_targets.md)
 
 ### List 11
-- [ ] Sell one fewer QQQ put when protection is expensive vs a hedge sized to the same modeled 5%-gap loss limit; net carry, actual drawdown, 10% gap.
-- [ ] NUE/STLD spreads on finished-steel price vs scrap (calls when the margin widens, puts when it compresses) vs steel price alone.
-- [ ] Auto-lender put spreads after a large drop in wholesale used-car prices (Manheim), separate rule when delinquencies also rise; vs a broad financial ETF.
-- [ ] IEF/TLT debit spreads after strong Treasury buyback take-up vs ordinary buyback days.
-- [ ] Analyst forecast dispersion changes vs realized range, controlling for consensus changes; bounded option position after spreads (backlog item above, line 90).
-- [ ] PFF call spreads when preferreds fall while issuers' senior bond spreads stay stable vs PFF shares and a duration-matched bond; check option liquidity first.
-- [ ] After-tax break-even between SPY and XSP spreads: same signal, real quotes, whole contracts, settlement rules; tax-rate gap needed to offset execution (tax backlog, RESEARCH_LOG ~line 12776).
-- [ ] Strip borrow costs out of the single-name put screen (put-call parity, dividends, borrow fees) vs the plain IV-vs-RV screen.
-- [ ] SPX option pricing around clustered autocall dates (live notes near redemption thresholds), matched for expiry and month-end effects.
-- [ ] FXI after an unexpected yuan fixing (fixing vs a frozen forecast), after the U.S. open, net of the Hong Kong session.
+- [x] Sell one fewer QQQ put when protection is expensive vs a hedge sized to the same modeled 5%-gap loss limit; net carry, actual drawdown, 10% gap. No effect; CAGR 46.22 to 46.29 (trim) / 46.31 (hedge), maxDD unchanged; dollar gains from one week; hedge covers ~72% of a 10% gap. [report](../engine/reports/stack_put_trim.md)
+- [x] NUE/STLD spreads on finished-steel price vs scrap (calls when the margin widens, puts when it compresses) vs steel price alone. Refuted (BLS PPI proxy); margin signal negative ex-top 10% IS and OOS. [report](../engine/reports/steel_scrap.md)
+- [x] Auto-lender put spreads after a large drop in wholesale used-car prices (Manheim), separate rule when delinquencies also rise; vs a broad financial ETF. Refuted; IS -19.7 pt, OOS gain matches ordinary months; delinquency filter changes nothing. [report](../engine/reports/used_car_lenders.md)
+- [x] IEF/TLT debit spreads after strong Treasury buyback take-up vs ordinary buyback days. Refuted (small); 69 ops since 2024-11, TLT 5d -0.35% strong vs -0.27% ordinary. [report](../engine/reports/treasury_buyback.md)
+- [ ] Analyst forecast dispersion changes vs realized range, controlling for consensus changes; bounded option position after spreads (backlog item above, line 90). *Blocked: needs point-in-time analyst estimate snapshots (I/B/E/S, Zacks, FactSet).* [report](../engine/reports/analyst_dispersion.md)
+- [x] PFF call spreads when preferreds fall while issuers' senior bond spreads stay stable vs PFF shares and a duration-matched bond; check option liquidity first. Refuted; IS median +1.55% (62% win), OOS -0.71% (29%). [report](../engine/reports/pff_upside.md)
+- [x] After-tax break-even between SPY and XSP spreads: same signal, real quotes, whole contracts, settlement rules; tax-rate gap needed to offset execution (tax backlog, RESEARCH_LOG ~line 12776). Done; at the bid SPY wins after tax at every bracket IS and OOS; at mid XSP wins for 32%+ from 2024. Fill quality decides; paper-trade XSP limits near mid. [report](../engine/reports/spy_xsp_tax.md)
+- [x] Strip borrow costs out of the single-name put screen (put-call parity, dividends, borrow fees) vs the plain IV-vs-RV screen. Refuted on mega caps (borrow moves IV ~0.12 pts, rho 0.999), both lose OOS. *Hard-to-borrow part blocked: needs borrow-fee history.* [report](../engine/reports/borrow_put_screen.md)
+- [ ] SPX option pricing around clustered autocall dates (live notes near redemption thresholds), matched for expiry and month-end effects. *Blocked: needs autocall note terms at scale (SRP/Bloomberg or a 424B2 parser).* [report](../engine/reports/spx_autocall.md)
+- [x] FXI after an unexpected yuan fixing (fixing vs a frozen forecast), after the U.S. open, net of the Hong Kong session. Refuted; no follow-through after the US open (|rho| < 0.08), OOS sign reversed. [report](../engine/reports/fxi_yuan_fix.md)
