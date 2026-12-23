@@ -15708,3 +15708,8 @@ Skipped: HkDxgHeYQuY (Kelly leverage on the Nasdaq, 1.5x via QQQ+TQQQ vs cash+TQ
 
 Buy at the close when VIX >= 1.1x its 10-day SMA and the close > SMA200; exit at a close > the prior high; 2 bp. It replicates: SPY PF 2.63 / 1.89 / 1.41 / 1.93 by era, wins 71-78%. But 61-73% of its in-market days are RSI2<10 days, and RSI2<10 alone is as good or better in 3 of 4 eras. Stretch days without RSI2<10: PF 1.00 (SPY 20-23), 1.29 (24+). The 3-day variant is weak since 2014. Redundant with the wheel's down+intra nights; not added. Report `engine/reports/vix_stretch.md`.
 Skip: MjBL60pVsgI (RIP Backtest Santa Claus rally: lost 2023-25, negative without its 10 best years) is covered by seasonal3 (Santa decayed).
+
+## turtle_soup: Raschke turtle soup (video wQY5BEw8yLs, RIP Backtest) (2026-12-23)
+
+Buy the close when the low breaks the prior 20-day low and the close reclaims it; exit at a close > the prior high or after 3 days; short mirror at 20-day highs; 2 bp; SPY/QQQ 1993+. SPY long PF 1.00-1.49 by era, but without its 10 best trades 0.15-0.48 since 2014. The 3-day hold is negative in 14-19 and 20-23, and the short mirror loses in every era since 2014. It overlaps RSI2<10 only 17-42%. Refuted, as in the video. Report `engine/reports/turtle_soup.md`.
+Skip: 7dJ9HvjzrSs (RIP Backtest "buy SPY the day before every Fed meeting") is covered by the existing pre-FOMC/fomc entries.
