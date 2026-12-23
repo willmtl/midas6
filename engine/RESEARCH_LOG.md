@@ -15441,3 +15441,7 @@ Short when RSI(2) > 90 (below SMA200 / any), cover < SMA5, 0.5%/yr borrow. Ex be
 ### 2026-12-23: hindsight Sharpe bound over stack + 17 streams (`swing_wheel/tangency_bound.py`, `engine/reports/tangency_bound.md`)
 Tangency (any weights, shorts, leverage) fitted on its own window: all 3.10, IS 3.89, OOS 3.40 (stack alone 2.19 / 2.42 / 1.91);
 IS-fit weights scored OOS 1.46. Sharpe 4 is out of reach with the tested streams even in hindsight.
+
+### 2026-12-23: Treasury month-end extension (`swing_wheel/tsy_month_end.py`, `engine/reports/tsy_month_end.md`)
+Long TLT/IEF the month's last 1/3/5 days. Best IEF last 3: ex 0.87 since 2008 (pre-2020 1.01, IS 0.68, OOS 0.57), corr -0.01;
+stack + 1x 2.25 / IS 2.49 / OOS 1.96 vs 2.19 / 2.42 / 1.91. TLT last 1 OOS -0.69. Weak, fading; not material.
