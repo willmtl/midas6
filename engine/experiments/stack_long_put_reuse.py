@@ -3,11 +3,16 @@
 # with H swapped: tot - H + alt / equity. Every hedge is bought at the ask, marked daily at the executable bid (spread:
 # long bid - short ask) and sold at the bid; expiry pays intrinsic; $0.65 a contract a leg. Equal premium budget: the
 # alternative's contracts are scaled so the premium it pays over 2020-03..2026 equals H's (linear scaling, rounding ignored).
+# The long puts use ThetaData EOD put quotes up to 800 DTE (leaps_dip.chain_day / marks; the stack's 15:50 chains stop at
+# 60 DTE), so they are marked at the close bid, H at 15:50. Fetch is serial (one ThetaData session).
 # Variants: put otm below spot, ~dte days, sold and re-bought when <= left days remain or at k x the entry price.
 # Output: engine/reports/stack_long_put_reuse.txt
 import dataclasses, pickle, numpy as np, pandas as pd
 from engine.backtest import Backtest
 from engine.config import Config
+from engine import data
+_src = open('engine/experiments/leaps_dip.py').read()   # its module import needs top10_pit.json: take only the fetch helpers
+exec(_src[_src.index('def _puts'):_src.index('def trades')], globals())
 
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
 t, S = bt.t['QQQ'], bt.t['QQQ'].close
@@ -16,7 +21,6 @@ sess, e, HL = ns['sess'], ns['e'], ns['HL']
 e0 = e.shift(1).bfill().reindex(sess)
 legs = pd.read_parquet('engine/.cache/studies/ttt_stack_legs.parquet').reindex(sess).fillna(0)
 FEE = 0.65
-bid = lambda d, K, X: (lambda q: q[0] if q and q[1] > 0 else None)(t.quote(d, 'P', K, X))
 
 def h_exec():
     """H re-marked at executable prices: entry ask(long) - bid(short), daily bid(long) - ask(short), floored at 0."""
@@ -43,20 +47,20 @@ def long_put(otm, dte, left, k=None):
             if d >= pos['x']:
                 pnl[d] += max(pos['k'] - S[d], 0) * 100 * pos['n'] - prev; LOG[-1][1] = d; pos, prev = None, 0.0
             else:
-                b = bid(d, pos['k'], pos['x'])
+                b = pos['bid'].get(d)
                 m = b * 100 * pos['n'] if b is not None else prev
                 pnl[d] += m - prev; prev = m
                 if (pos['x'] - d).days <= left or (k and b is not None and b >= k * pos['p']):
                     pnl[d] -= FEE * pos['n']; LOG[-1][1] = d; pos, prev = None, 0.0
         if pos is None:
-            s = t.surface(d, 'P', bt.rate.get(d, 0))
+            s = chain_day('QQQ', d)
             if s is None or not len(s): continue
-            s = s[(s.ask > 0) & (s.dte > left + 5)]
+            s = s.assign(dte=(s.expiration - d).dt.days); s = s[(s.ask > 0) & (s.bid > 0) & (s.dte > left + 5)]
             if not len(s): continue
             c = s[(s.dte - dte).abs() == (s.dte - dte).abs().min()]
             c = c.iloc[(c.strike - (1 - otm) * S[d]).abs().argmin()]
             n = max(1, round(e0[d] / (100 * S[d])))
-            pos = dict(k=c.strike, x=c.expiration, n=n, p=c.ask); prem += c.ask * 100 * n
+            pos = dict(k=c.strike, x=c.expiration, n=n, p=c.ask, bid=marks('QQQ', c.expiration, c.strike, d, c.expiration, {}, col='bid')); prem += c.ask * 100 * n
             pnl[d] -= FEE * n; prev = c.bid * 100 * n; pnl[d] += prev - c.ask * 100 * n
             LOG.append([d, None, c.strike, c.expiration, n, c.ask, c.dte])
     return pnl, prem, LOG

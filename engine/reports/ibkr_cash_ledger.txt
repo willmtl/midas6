@@ -1,0 +1,12 @@
+equity $208,627 -> $2,761,105; share-held days 48%; C < 0 on 35% of days; avg positive cash 51% of equity
+
+policy                         income $/yr (and % of equity/yr): full | IS 2020-23 | OOS 2024+ | extra vs cash, full  | SGOV sales / buys / days short before settle / trade cost $
+cash at IBKR                   $  13,171 (1.14%) | $   7,503 (1.01%) | $  20,510 (1.31%) | $       0 (0.00%) IS $       0 (0.00%) OOS $       0 (0.00%) | 0 / 0 / 0 / $0
+SGOV, no reserve, band 2%      $  13,989 (1.20%) | $   8,412 (1.13%) | $  21,210 (1.29%) | $     818 (0.06%) IS $     910 (0.12%) OOS $     700 (-0.02%) | 169 / 61 / 169 / $3,048
+SGOV, no reserve, band 5%      $  13,971 (1.20%) | $   8,391 (1.13%) | $  21,197 (1.29%) | $     800 (0.06%) IS $     888 (0.12%) OOS $     687 (-0.02%) | 115 / 32 / 115 / $2,964
+reserve 5% + SGOV, band 5%     $  13,918 (1.19%) | $   8,333 (1.12%) | $  21,150 (1.29%) | $     748 (0.05%) IS $     831 (0.11%) OOS $     640 (-0.02%) | 16 / 28 / 16 / $2,697
+reserve 10% + SGOV, band 5%    $  13,884 (1.19%) | $   8,286 (1.11%) | $  21,132 (1.29%) | $     713 (0.05%) IS $     783 (0.11%) OOS $     622 (-0.02%) | 16 / 27 / 16 / $2,539
+reserve 20% + SGOV, band 5%    $  13,803 (1.19%) | $   8,202 (1.10%) | $  21,056 (1.29%) | $     633 (0.05%) IS $     700 (0.10%) OOS $     546 (-0.02%) | 16 / 25 / 16 / $2,252
+
+IBKR credit minus SGOV yield (pp), yearly mean: 2020 -0.01, 2021 +0.00, 2022 -0.64, 2023 -0.45, 2024 -0.23, 2025 -0.26, 2026 -0.48
+Lost option entries: none in a margin account (SGOV is marginable, puts are margined, not cash-secured); the 'days short' column is the T+1 gap a cash account would have to wait out.
