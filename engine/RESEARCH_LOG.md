@@ -15855,4 +15855,5 @@ Skips:
 - FtX1JshVLvg (earnings IV crush): covered by the earnings straddle studies.
 - 7Ueh0r2GwJw (one-rule SPY story): no rules.
 - -gWe_bAVoac (noise band, "-22% after the paper"): our noise_band lead already priced the cost.
+- excSwLapUVs (Supertrend ETF filter): covered by reddit_mass.
 - Dividend capture (6VO4SvPV4YA, 8oXNF7zASk4, 5Jjjr7RUr58, BuGpSFf09u4, scYaA4jsAQ0): ex-dividend drops are covered in the ex-div studies.
