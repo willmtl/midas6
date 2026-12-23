@@ -15362,3 +15362,6 @@ No calendar, no shells. Regime sleeve 12%/3% + flagship 0.2 + BTC 0.1 = 69.9/2.6
 
 ## (110) Full grid + QQQ-200d rotation (2026-12-23)
 Simple stack + calendar + shells + put ratio, 216 combos picked on IS. Static best = flagship mix 3.01 / OOS 2.60. Rotation (below 200d: drop flagship/BTC, shells .2, put ratio .25) = 58.3/3.20/-9.7, IS 3.52, OOS 2.74, best honest OOS so far. Shells carry the lift over the simple stack; calendar adds ~0.04. Report: engine/reports/stack_full_grid.md
+
+## (111) Flagship doubt + rotation without flagship (2026-12-23)
+Flagship Oct-Dec 2026 run (-9.5%/3m) is its 3rd 3-month losing run and 2nd worst (2021-11 -15.5%). Rotation without flagship = 47.9/2.96/-8.7, OOS 2.44 (with flagship 3.20 / 2.74). Report: engine/reports/stack_no_flag.md

@@ -1,0 +1,10 @@
+flagship months 82 losing 28 | runs of >=3 losing months end: ['2021-11', '2023-10', '2026-11']
+flagship DD now -14.9%  worst -28.3% on 2020-03-16  last 3m -9.5%
+flagship Sharpe by yr 2020:2.9 2021:0.6 2022:1.1 2023:1.1 2024:1.4 2025:2.6 2026:1.5
+worst 3-month returns: {Period('2021-11', 'M'): -15.5, Period('2026-11', 'M'): -9.8, Period('2023-10', 'M'): -9.6, Period('2026-12', 'M'): -9.5, Period('2021-10', 'M'): -9.3}
+static best IS, no flagship: c3 core 0.7 shells 0.2 flag 0 BTC 0.1 putratio 0 all  46.6/2.87/ -8.7  IS  56.7/3.24/ -7.5  OOS  34.5/2.36/ -8.7  w/o best 10 2.61  by yr 3.5 3.1 2.6 5.0 1.1 2.3 3.7
+up   pick: c3 core 0.7 shells 0.2 flag 0 BTC 0.1 putratio 0
+down pick: c3 core 0.7 shells 0.2 flag 0 BTC 0 putratio 0.25
+rotation by QQQ 200d, no flagship                    all  47.9/2.96/ -8.7  IS  58.1/3.33/ -7.5  OOS  35.7/2.44/ -8.7  w/o best 10 2.71  by yr 3.5 3.1 3.0 4.6 1.1 2.3 3.9
+ Container deck-rotation-5df245-backend-run-06e2ebb3d8e5 Creating 
+ Container deck-rotation-5df245-backend-run-06e2ebb3d8e5 Created
