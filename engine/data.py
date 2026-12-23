@@ -165,7 +165,13 @@ def earnings(tk):
 def fred(series):
     """Daily FRED series (DTB3 in %, DEXCAUS in CAD per USD), forward-filled over holidays."""
     def build():
-        df = pd.read_csv(io.BytesIO(_get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}")))
+        try:
+            df = pd.read_csv(io.BytesIO(_get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}")))
+        except Exception:   # FRED down/timing out: reuse the newest earlier day's copy rather than kill the run
+            old = sorted((ROOT / "fred").glob(f"{series}_*.parquet"))
+            if not old:
+                raise
+            return pd.read_parquet(old[-1])
         df.columns = ["date", "value"]
         return df.assign(date=pd.to_datetime(df["date"]), value=pd.to_numeric(df["value"], errors="coerce"))
     return _cached(f"fred/{series}_{dt.date.today():%Y%m%d}", build).set_index("date")["value"].ffill()
