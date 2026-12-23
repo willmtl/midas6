@@ -15892,3 +15892,8 @@ first hour QQQ 77% (high 37%, low 44%), SPY 68%, vs random walk 51% (25.5% each)
 - GauJp7JqDZE (head and shoulders, patternswizard): self-refuting, 2:1 target hit ~1 in 6 vs 1 in 3 needed. Same bench, same skip: NjC9dXeAJU4 (cup and handle), GNHrX8slW0M (10 chart patterns), sLhLNQaAGqE (measured moves), 0JnvQpAB058 (candlesticks; covered by the candlestick studies).
 - 0f2kr2iOXzg (45-DTE put selling), Mfv8KZgsGe0 (options on an S&P account, +13.8% claimed), DBEMZWmStaQ / EEbgB4OWm4Q / TOc1XyCu83I (put selling income): covered by the wheel / put-spread / covered-call work.
 - 1Ct_EGrYBZU, 9AL41xON3hA, ExvoIqNglOk, 3iWFB0nxhWk, RbQaARxEW9o: opinion or no testable rules (box day trading, VWAP+BB+RSI scalping on 1-minute data we do not hold).
+
+## 2026-12-23: Magic formula (`engine/reports/magic_formula.md`, video SNKRYjuQVtw)
+- Greenblatt top 30 by EBIT/EV + ROC (TTM operating income, PIT, US, financials and utilities excluded, mktcap >= $500M), 12 staggered yearly sleeves, 2017-2026.
+- CAGR +11.5% vs EW pool +12.7% and SPY +14.5%; maxDD -37%. Magic minus pool: -4.5%/yr in 2017-21, +3.6%/yr in 2022+ (t 1.0), and the 2022+ lead is all from 2025 (+36% vs +19%). 2022: -13% vs pool -12%, so no protection. Refuted, not adopted.
+- Triage skips: _rnjunWaDu4 (noise-area breakout, covered by noise-band), 54PMBYXA3e0 (Man AHL trend following, covered), w-bPC7_LuQw (Quantpedia: "delete the two best years" check, which is our no-average rule already), and the other Quantpedia explainers and paper-trading tutorials (no rules).
