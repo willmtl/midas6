@@ -1,0 +1,4 @@
+"""Swing playbook on high-volatility growth names (today's list: survivor bias). 4% vs 8% up day, volume, depth."""
+import pandas as pd, numpy as np, yfinance as yf
+from swing_scanner import scan
+U = "RKLB HOOD COIN PLTR SOFI IONQ MSTR AFRM UPST SNOW NET SHOP ROKU TSLA MARA RIOT RIVN LCID DKNG CVNA U ASTS OKLO SMCI APP SQ PYPL ZM DOCU CRWD DDOG MDB TTD ENPH SEDG FUBO PLUG NIO XPEV BILI SE MELI RBLX PATH AI CHWY ETSY W PINS SNAP LYFT UBER ABNB DASH NVDA AMD MU ARM CELH HIMS RDDT TOST S ZS OKTA TWLO BYND SPCE OPEN QS ACHR JOBY LUNR RGTI QBTS SOUN BBAI NU GME AMC".split()
