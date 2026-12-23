@@ -18,6 +18,9 @@ CAGR % / Sharpe / maxDD %, IS 2020-23, OOS 2024+, from the log as written. When 
 | floor+1 put sizing | 33.59 / 1.81 / -10.56 | a later log line says keep rounding down |
 | swing covered call (1-2 DTE), hybrid strike max(0.20 delta, spot +5%) | see tables below | |
 | 15:50 option quotes in backtests | - | data rule; live enforces only 15:30-16:00 |
+| BTC sleeve, main (user adopted 2026-12-23): hold BTC when close > close 20d ago AND NUPL > its 180d SMA (Coin Metrics MVRV -> NUPL = 1 - 1/MVRV), only while QQQ > 200d; signals at the prior close; 15% | BTC alone Sharpe 1.44 / 1.60 / 0.88 (2014-19 / 2020-23 / 2024+) vs trend 1.19 / 1.39 / 0.47; mix (wheel lev 0.5 + RSI2 + cluster .5) 27.4 / 2.15 / -9.7, OOS 23.3 / 2.01 | `experiments/onchain_btc/`; no live code |
+| BTC sleeve, OI reset (user adopted 2026-12-23): Bybit OI <= its level 30d ago and >= 10% under its 30d max, then 7 days within a 5% range, buy, hold 20d; 5%, separate from the main sleeve | trend .05 + reset .05 OOS 43.8 / 2.06 / -8.9 vs trend alone 42.5 / 2.05 | snooped cell; `reports/btc_liq_oi.md`; tracked by hand |
+| BTC capitulation sleeve (optional, 0-5%): hold BTC while NUPL < 0 | corr 0.06 with the main sleeve; mix +0.05: 27.8 / 2.14 vs 27.4 / 2.15 (neutral) | not adopted as required |
 
 ## Works but excluded or needs margin
 | technique | numbers | why not |
