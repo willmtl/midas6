@@ -16153,3 +16153,19 @@ Found adopted but not live: VIX > 13 calendar gate, 4% swing sleeve, floor+1 siz
 
 ## (159) net opposing orders across sleeves: zero overlap (2026-12-23)
 - 2,727 option orders (wheel 245, A 246, D 1,614, H 622): no exact contract was bought by one sleeve and sold by another on the same day, and no near miss within $2. Savings $0. Strikes and expiries never meet. Covered calls are not in the dump (same side as D's short calls). Report `engine/reports/stack_netting.md`.
+
+## (160) VXX puts in place of QQQ wheel puts after a spike: not adopted (2026-12-23)
+- 15 VXX spike entries (VIX > 26, VIX/VIX3M <= 1.15). Only 8 fall in a week with a wheel put sale. At s=1 the swap gains +7.48 pt in total: IS +7.65, OOS -0.17, median +0.48, win rate 50%. One event is half the sum.
+- The "vol keeps rising" split has n=1. Too few events, and all the gain is IS. Report `engine/reports/vxx_qqq_put_swap.md`.
+
+## (161) RSP/SPY breadth reversal: refuted at the ETF level (2026-12-23)
+- Extreme RSP-SPY spreads do not revert enough to fund an options trade; no option leg priced. Report `engine/reports/rsp_spy_breadth_reversal.md`.
+
+## (162) UUP call spreads as a dollar sleeve: refuted (2026-12-23)
+- Same Sharpe as T-bills (1.79) and no protection in OOS equity drawdowns. Report `engine/reports/uup_dollar_sleeve.md`.
+
+## (163) USO second move after the EIA report: refuted (2026-12-23)
+- The first move is priced by 11:00. From 11:00 to the close: -12.0 bp, t -1.25, with no follow-through in either half. No option leg priced. Report `engine/reports/eia_uso_second_move.md`.
+
+## (164) EWJ/DXJ after Bank of Japan decisions: refuted (2026-12-23)
+- 71 BOJ days. EWJ session -5.6 bp, t -0.8. BOJ days do not have bigger gaps (median 47 vs 50 bp); the yen leg is larger, but the DXJ/yen split is unstable between IS and OOS. Report `engine/reports/boj_ewj_session.md`.
