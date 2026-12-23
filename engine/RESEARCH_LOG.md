@@ -16104,3 +16104,27 @@ Found adopted but not live: VIX > 13 calendar gate, 4% swing sleeve, floor+1 siz
 ## (153) keep upside after the +20% swing target with calls: refuted (2026-12-23)
 - 71 target exits of the 4% day pullback10 trades (2020-03+). Spending 10% of the gain on 30 DTE calls at 15:50 on the exit day (ATM, ATM/+10%, ATM/+20%) loses -47..-53 pt in total (IS -38..-45, OOS -8.5..-9.2). Median -1.2..-1.4 pt per trade, win rate 25-30%; excess over delta-matched shares -51..-56.
 - The stock after a target exit: median +2.4% over 30 days, mean -1.0%. No continuation. 60 DTE has only 7 trades with quotes. Keep the current exit. Report `engine/reports/swing_target_upside.md`.
+
+## (154) sector ETF call spread when the swing slots are full: refuted (2026-12-23)
+- Under the live 5-slot rule, 78 of 143 trades from 2020-03 on are skipped. Events with >= 2 signals from one sector and >= 1 skipped: 17, on only 6 entry days (mostly 2020-03, one 2022 day, 2025-04-11).
+- Sector-ETF ATM/+10% call spread, first expiry after the 21-session stop: +9.88 per $1 of premium (IS +5.08 / OOS +4.80). The entry net delta held in ETF shares does better in both halves (+12.36). The spread is beta at a cost (-2.5..-7.5 per $ vs shares).
+- 6 days cannot tell an edge from luck. Use matched-delta ETF shares if overflow is ever used. Report `engine/reports/swing_sector_spread.md`.
+
+## (155) call spread when a swing entry gaps away: refuted (2026-12-23)
+- Entry open >= 1% above the signal close on 40 of 157 trades (OOS 4). Gapped trades are not worse: shares-at-open median +15.3 pt vs +15.0 without a gap.
+- Gap >= 1%, pt of one slot: shares at the open +478 (win 85%), limit at the signal close for 5 days +463 (65%), ATM/+20% spread with 10% of the slot +58.5, skip 0. Without its top 10% of trades the spread is -2.4; against delta-matched shares it is negative in every gap bucket in-sample. Keep buying shares at the open. Report `engine/reports/swing_gap_spread.md`.
+
+## (156) IEF/TLT after a Treasury auction surprise: refuted (2026-12-23)
+- The surprise is priced within 30 min: 10y bid-to-cover vs the trailing 6 auctions predicts 13:00->13:30 at t 7.8 (30y t 6.8). After 13:30 nothing follows: 10y big first move, IEF 13:30->16:00 -3.6 bp t -1.1, sign flips IS/OOS; d+1 -5.5 bp. All coupon auctions |t| <= 1.3.
+- No IEF spread priced. 2016 dropped (no Polygon 5m bars). Report `engine/reports/ief_auction_surprise.md`.
+
+## (157) collateral priority, wheel vs swing entry: refuted (2026-12-23)
+- The wheel uses ~0.96x equity in strike notional, so 157 of 163 swing signals are contested. Whole contracts: wheel-first 45.03 / 2.36 (IS 2.52, OOS 2.17), swing-first 40.77 / 2.31, put-yield priority 41.95 / 2.37. The IS-fit return-per-dollar rule picks swing-first.
+- All lag the fractional benchmark (47.93 / 2.45) by 13.7-35.1 pt of summed daily return in both halves. The swing sleeve adds only with its own cash or margin. Report `engine/reports/stack_collateral_priority.md`.
+
+## (158) price both QQQ hedges together: no change (2026-12-23)
+- At -5% / -10% gaps the monthly H put spread gains +1.57 / +3.40% of equity. D's long 30d puts gain, but D as a whole loses (-0.62 / -2.08%) because its short legs cancel them. D duplicates H on only 13 of 161 H buy days.
+- 2%/5% spread on those days at the same premium: +0.81 pt (IS +0.24, OOS +0.57), Sharpe +0.01, but a hole at -10% gaps (up to 1.10% of equity worse). 2%/12%: -0.99 pt. Keep it. Report `engine/reports/stack_hedge_pair.md`.
+
+## (159) net opposing orders across sleeves: zero overlap (2026-12-23)
+- 2,727 option orders (wheel 245, A 246, D 1,614, H 622): no exact contract was bought by one sleeve and sold by another on the same day, and no near miss within $2. Savings $0. Strikes and expiries never meet. Covered calls are not in the dump (same side as D's short calls). Report `engine/reports/stack_netting.md`.
