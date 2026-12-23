@@ -357,3 +357,15 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 - [ ] Wheel strike selector vs saved IBKR model deltas and quotes, run side by side in paper (prior: [ttt_65_american_european](../engine/reports/ttt_65_american_european.md)). Needs live data collected going forward.
 - [ ] USO futures roll: do the affected WTI maturities move during the transfer and reverse afterward; can USO options capture it after costs.
 - [ ] Same gold signal priced in GLD and IAU spreads; pick the cheaper executable spread vs always GLD (commissions, whole contracts).
+
+### List 7
+- [ ] Replay the whole basket through actual gap-day option repricing: historical IV, skew and spread changes from prior close to open instead of fixed IV; does the monthly hedge still cover the wheel and swing sleeve (prior: [stack_hedge_pair](../engine/reports/stack_hedge_pair.md)).
+- [ ] SMH call spreads after TSMC monthly sales releases (seasonally strong), SMH vs QQQ control, from the first executable U.S. quote.
+- [ ] IBIT call spreads after a funding washout (perp funding very negative, BTC stops making new lows) vs IBIT shares and the BTC trend rule (prior: [stack_crypto_carry](../engine/reports/stack_crypto_carry.md)).
+- [ ] FCX call spreads when LME copper stocks fall across several warehouses at once vs a copper breakout alone, with the publication lag.
+- [ ] Listed calls near a disclosed capped-call strike after convertible pricing vs adjacent strikes and deals without capped calls, net of bid-ask.
+- [ ] Parent options after a spin-off, once standard parent-only series quote: does the first post-separation move continue; vs parent shares (prior: `engine/experiments/spinoff.py`).
+- [ ] EWJ on U.S. days when Tokyo is closed: fair move from Japanese index futures and yen; debit spread on divergence; what happens after Tokyo reopens.
+- [ ] Complete option spreads as a flow signal: link legs of large opening trades, classify, test opening put-spread demand for the next QQQ wheel decision vs plain put volume (Cboe data, actual delivery time).
+- [ ] Which midpoint fills are worth getting: actual filled/canceled wheel orders, waiting vs repricing vs skipping, including P&L of missed trades (execution item above, line 28).
+- [ ] Wheel decisions on early-close days: execute 15 min before the actual close vs wait for the next session; net credit, idle collateral, overnight exposure (prior: [ttt_67_short_sessions](../engine/reports/ttt_67_short_sessions.md); replay item above, line 200).
