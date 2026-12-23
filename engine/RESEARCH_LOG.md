@@ -15883,3 +15883,7 @@ QQQ / SPY 5-min 2017-2026, 2,487 sessions. Direction: no. corr(h1, 10:30->close)
 SPY +0.03; same sign 53.6% / 51.4%. Follow trade 1bp a side QQQ +1.5bp t 0.8 (2021+ +5.1 t 2.1, mostly 2022), SPY -1.5bp;
 without top 2% |P&L| days QQQ +2.8bp t 1.8. |h1| > 1% tails flip sign by half. Range: yes. Day's high or low set in the
 first hour QQQ 77% (high 37%, low 44%), SPY 68%, vs random walk 51% (25.5% each). Report `engine/reports/first_hour.md`.
+
+## (153) keep upside after the +20% swing target with calls: refuted (2026-12-23)
+- 71 target exits of the 4% day pullback10 trades (2020-03+). Spending 10% of the gain on 30 DTE calls at 15:50 on the exit day (ATM, ATM/+10%, ATM/+20%) loses -47..-53 pt in total (IS -38..-45, OOS -8.5..-9.2). Median -1.2..-1.4 pt per trade, win rate 25-30%; excess over delta-matched shares -51..-56.
+- The stock after a target exit: median +2.4% over 30 days, mean -1.0%. No continuation. 60 DTE has only 7 trades with quotes. Keep the current exit. Report `engine/reports/swing_target_upside.md`.
