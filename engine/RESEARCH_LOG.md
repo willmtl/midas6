@@ -15417,3 +15417,7 @@ correlation caps the blend at 3.12. Not built.
 Excess = spot - BITO - fee - 0.5%/yr roll. OOS 2024+ (IBIT vs BITO, clean): 2.87%/yr, vol 2.70%, Sharpe 1.06; by year
 2024 +5.31%, 2025 +1.82%, 2026 -0.53% (basis closing). IS 2021-23 uses Yahoo BTC-USD with a 4h clock gap: vol 25.6%,
 -0.46, not trustworthy. Corr to stack -0.05; stack + 4x OOS 1.97 vs 1.68. REFUTED for Sharpe 4 (needs >= 3.21).
+
+### 2026-12-23: blend weights up to 3x (`swing_wheel/combo_lev.py`, `engine/reports/combo_lev.md`)
+rsi2 sat at the 1.0 cap in combo_is_fit. Cap 3: 9 streams ex 2.43 / IS 2.62 / OOS 2.23 (cap 1: 2.44 / 2.63 / 2.23);
+all 17 streams 2.41 / 3.25 / 1.31 (overfit). Leverage does not lift Sharpe. Best legit stays ~2.4 ex.
