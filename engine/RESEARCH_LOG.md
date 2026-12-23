@@ -15687,3 +15687,10 @@ Santa/Easter refuted (decayed). Russell recon: weak candidate, 5 days/yr, overla
 SPY/QQQ 1993-2026, exit close > yesterday's high, 2 bp/round trip: all positive every era (2014-19 weakest). Stochastic and RSI3+SMA200 share 69-100% of in-market days with RSI(2)<10; similar Sharpe (SPY 24+: 0.96 / 1.03 / 1.28, n 31-39). KAMA(5) = looser, PF 1.4-1.8.
 No new edge: the RSI(2) dip buy family, already covered (and in the wheel's down+intra entry). Report `engine/reports/mr_entries.md`.
 Skipped: HHJ6VOG2xBI (covered calls vs buy and hold, 10-delta best: covered, BXM/BXMD and further-OTM covered calls above); 034h7qvVCPs (no captions).
+
+## Skipped videos, already covered (2026-12-23)
+- 7G8HOUttqIw (4,360 SPY mean-reversion backtests, lead = 5-bar close z-score): tested as zscore5 above.
+- z3DJS3x3fzU (fixed / trailing / ATR stop losses on SPY, sectors, stocks lose to buy and hold): stop grids already tested (flagship_stop, wheel_stop_grid, tick_stops).
+- qOsjfj5z_58 (rolling-OLS pairs trading): pairs_ggr, kalman_pairs, pairs_reddit.
+- wL6_enAheIs (Kessel Trader SPX/SPY bull put spread, ~8 delta, take profit 80%, stop 200-300%): pcs7 and the put-spread stop entries.
+- SCSrFjp2ks4 (3 down days), 1DVPvbubZa8 / cPcAi6vQ528 (Connors RSI-2), dRrNRc_aUS4 (NQ RSI-2): RSI2 / ovn_oversold / mr_entries.
