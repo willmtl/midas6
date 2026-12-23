@@ -1,0 +1,27 @@
+trades 160, priced 150, missing 10; premium avg 3.37% of position (median 2.92%). P&L in pt of position
+
+all: n 150 (IS 107 OOS 43)  trade r mean +11.85%
+  name hedge sum -421.16 IS -324.30 OOS  -96.86 | median -2.57 win 6% | top10% +25.59 ex-top10% -446.75 | best +5.24
+  qqq  hedge sum -401.82 IS -303.06 OOS  -98.76 | median -2.54 win 5% | top10% +13.22 ex-top10% -415.04 | best +5.62
+
+name gap <= -5%: n 34 (IS 29 OOS 5)  trade r mean +12.27%
+  name hedge sum -115.00 IS -105.39 OOS   -9.61 | median -3.47 win 6% | top10% +4.40 ex-top10% -119.40 | best +4.95
+  qqq  hedge sum -111.73 IS -102.17 OOS   -9.57 | median -3.51 win 6% | top10% +3.99 ex-top10% -115.73 | best +4.92
+
+QQQ hold <= -5%: n 8 (IS 7 OOS 1)  trade r mean -8.13%
+  name hedge sum   +9.83 IS  +11.93 OOS   -2.09 | median +2.05 win 62% | top10% +4.95 ex-top10% +4.88 | best +4.95
+  qqq  hedge sum  +18.15 IS  +17.83 OOS   +0.33 | median +1.53 win 88% | top10% +5.62 ex-top10% +12.53 | best +5.62
+
+worst 10% trades: n 15 (IS 11 OOS 4)  trade r mean -9.63%
+  name hedge sum  +18.08 IS  +13.65 OOS   +4.43 | median +1.78 win 60% | top10% +5.24 ex-top10% +12.84 | best +5.24
+  qqq  hedge sum  -10.64 IS   -2.47 OOS   -8.17 | median -1.64 win 33% | top10% +5.62 ex-top10% -16.26 | best +5.62
+
+rest: n 110 (IS 72 OOS 38)  trade r mean +12.71%
+  name hedge sum -313.14 IS -225.88 OOS  -87.25 | median -2.44 win 3% | top10% +5.19 ex-top10% -318.33 | best +5.24
+  qqq  hedge sum -302.99 IS -213.80 OOS  -89.19 | median -2.41 win 0% | top10% -10.36 ex-top10% -292.62 | best -0.22
+
+hedged with r   : mean +11.85% worst -28.07% 5th pct -7.01% 10th -3.03% | IS mean +11.69% OOS mean +12.25%
+
+hedged with name: mean +9.05% worst -23.12% 5th pct -6.82% 10th -5.29% | IS mean +8.66% OOS mean +9.99%
+
+hedged with qqq : mean +9.17% worst -23.15% 5th pct -8.01% 10th -4.92% | IS mean +8.86% OOS mean +9.95%

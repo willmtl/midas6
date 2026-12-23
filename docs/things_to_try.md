@@ -335,12 +335,12 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 - [ ] Insurer put spreads after hurricane forecast shifts, one event per storm. *Blocked: no parsed NHC forecast-cone archive; HURDAT2 landfalls too few.* [report](../engine/reports/hurricane_insurers.md)
 
 ### List 5
-- [ ] Hedge the biggest single-company exposure (QQQ weight + assigned shares + swing sleeve) vs the same premium on QQQ. *Running.*
+- [x] Hedge the biggest single-company exposure (QQQ weight + assigned shares + swing sleeve) vs the same premium on QQQ. Refuted; name 95/85 put spread -421 pt (IS -324, OOS -97), pays only on worst 10%; mean trade +11.85% to +9.05%, 5th pct barely moves. Keep 6% slot size. [report](../engine/reports/swing_name_hedge.md)
 - [x] UNG spreads after winter heating-demand forecast revisions (NOAA GEFS). Refuted; priced when published. [report](../engine/reports/ung_hdd_revision.md)
 - [x] Power producers after PJM capacity auctions, one event per auction. Refuted; 7 auctions, one surprise. [report](../engine/reports/pjm_capacity_auction.md)
-- [ ] KRE put spread when SOFR stays above IORB, outside month-/quarter-end. *Running.*
-- [ ] GLD calls when Shanghai gold leads while London is flat. *Running.*
-- [ ] XRT put spreads on first-print Census inventories up / sales down vs sales only. *Running.*
+- [x] KRE put spread when SOFR stays above IORB, outside month-/quarter-end. Refuted on KRE; 6 episodes, KRE better after signal; real crashes had SOFR below IORB. [report](../engine/reports/sofr_iorb_kre.md)
+- [x] GLD calls when Shanghai gold leads while London is flat. Refuted on GLD; IS GLD falls after Shanghai leads (-9 bp, n 81), OOS open prices ~75%. [report](../engine/reports/sge_gold_lead.md)
+- [x] XRT put spreads on first-print Census inventories up / sales down vs sales only. Refuted on XRT; combined signal -0.68% vs -0.74% when sales rose, OOS n 7. [report](../engine/reports/retail_inv_xrt.md)
 - [x] Accelerated buybacks ranked by initial shares delivered / float. Refuted; no IS drift. [report](../engine/reports/asr_initial_delivery.md)
 - [x] Reprice rejected strategies after Penny Interval Program tick changes. Refuted; no strategy flips. [report](../engine/reports/pip_tick_change.md)
 - [x] Hospital options on the CMS final Medicare rule vs the proposal. Refuted; n=7. [report](../engine/reports/cms_ipps_final_rule.md)

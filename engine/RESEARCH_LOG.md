@@ -16226,3 +16226,10 @@ Found adopted but not live: VIX > 13 calendar gate, 4% swing sleeve, floor+1 siz
 - Corn vs soy on opposite WASDE revisions (`wasde_corn_soy`): 34 reports; report-day close +65 bp (t 2.5) is before any close entry; after it 5d -50 bp, 20d -95 bp. Refuted.
 - GDX/GLD after oil shock (`gdx_gld_oil_shock`): oil-up shocks GDX beats beta×GLD +92 bp 5d, opposite of the idea; oil-down no effect. Refuted.
 - Blocked (reports written): fallen angels (`fallen_angel_options`, no point-in-time ratings), hurricane insurers (`hurricane_insurers`, no NHC cone archive).
+
+## (177) Batch 4: biggest-name hedge, SOFR-IORB KRE, Shanghai gold lead, retail inventories XRT: refuted (2026-12-23)
+- Biggest single-name exposure (`swing_name_hedge`): it is the open 4%-day slot (6% of equity); QQQ look-through adds ~1-4%. In IS, QQQ was flat on 29 of 31 trades where the name gapped ≤ -5%. A 95/85 name put spread ~30 DTE, bought 15:50 entry, sold 15:50 exit (150/160 priced): -421 pt total (IS -324, OOS -97); +18 on the worst 10% (IS and OOS) where a same-premium QQQ spread loses -10.6. QQQ spread -402 pt, pays only in 8 broad selloffs. Premium 3.4% of position: mean trade +11.85% → +9.05%, 5th pct -7.0% → -6.8%, 10th worse, ~-0.4% equity/yr. Keep the 6% slot size as the single-name control.
+- SOFR above IORB → KRE (`sofr_iorb_kre`): ≥8 of 10 days above, month-end excluded; 6 episodes (2018 x2, 2019 x2, 2025-26). KRE ex-QQQ 21d after signal +0.05% IS / +4.96% OOS vs -0.94% / -1.61% otherwise; COVID and SVB had SOFR below IORB. Refuted.
+- Shanghai gold lead (`sge_gold_lead`): SGE benchmark 2016+ (free JSON) + FRED CNY. IS, Shanghai up with GLD open flat: GLD falls from open (median -9 bp, n 81; 5d -23 bp). OOS, the open prices ~75% of Shanghai's move; flat-open subset 4-10 events, flips. Refuted.
+- Retail inventories up / sales down → XRT (`retail_inv_xrt`): 148 first-print releases (ALFRED) 2013-07..2026-11. Inventories rose in 33/38 IS sales-down months, so ≈ sales-only. XRT ex-SPY 21d: -0.68% vs -0.74% on sales-up; OOS -0.18% (n 7). Refuted.
+- FRED/ALFRED fetched with curl from the session container (backend container times out to fred.stlouisfed.org).
