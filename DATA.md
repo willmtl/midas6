@@ -69,6 +69,12 @@ Only the write-once dirs above are linked. `engine/data.py` writes tmp + rename,
 never alters the shared copy. Never write into a cached file in place (`open(..., "w")`, `to_csv` on an existing path)
 in those dirs. Deleting the store or a worktree loses nothing another worktree still links.
 
+Second pass, 2026-12-23: parquet files whose table equals the store copy but whose bytes differ (schema metadata only)
+were linked too: 19,487 files, 244G -> 232G used on the vwt volume (~12G; other sessions were writing meanwhile).
+13,355 files hold different data and were left alone: bars 6,756, chain_1550 3,636, chain5m 816, m15 594, bars5m 520,
+earnings 348, chain_eod 270, bars1m 208 (rest < 70). ext4 caps an inode at 65,000 links: 4,723 tiny identical `splits/`
+files already sit at that cap from `hardlink`, so they stay separate copies (~2KB each).
+
 ## .data (project folder, legacy scripts)
 
 | Path | Content | Written / read by |

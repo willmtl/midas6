@@ -15471,3 +15471,12 @@ Script `engine/experiments/fda_straddle.py`, report `reports/fda_straddle.md`. T
 - Result: win rate 16-37%, PF mostly below 1, median trade negative everywhere.
 - Best: N26 reclaim (SPY Sh +0.24, OOS +0.05). Its total profit is the top 5% of trades (+18.7% vs rest -8.0%).
 - No DAX data; no volume profile or footprint; his discretion is untested.
+
+## 2026-12-23 Cache dedupe, second pass: parquet table-equal files linked (data infra, not a study)
+- `cache_share.sh dedupe` (hardlink -t) only merges byte-identical files. A pyarrow `Table.equals` pass across all 112
+  worktrees linked 19,487 more files whose data matches the store copy: 244G -> 232G used (~12G).
+- 13,355 files differ in data, not just metadata (revised bars, refetched chains): bars 6,756, chain_1550 3,636,
+  chain5m 816, m15 594, bars5m 520. Left alone. bars and chain_1550 need a study of which version is right before any
+  study trusts a worktree copy over the store.
+- 4,723 `splits/` files skipped: their store inode is at ext4's 65,000-link cap.
+- Also: `.gitattributes` now checks out *.sh with LF (the project folder's cache_share.sh had CRLF and failed).
