@@ -16135,3 +16135,19 @@ Found adopted but not live: VIX > 13 calendar gate, 4% swing sleeve, floor+1 siz
 - QQQ 5m, 1 bp a side: PF 1.24 in the video window, 1.13 over 2017-26. 2017-21 is PF 1.00, 2020 -24%. Without the best 5% of days, -13% CAGR. SPY loses: PF 0.89, -43% in 2020.
 - Same family as the noise-band momentum lead, nothing new. Not adopted.
 - Triage skips: ys18 (covered calls, ORB, generic breakout videos: all covered); ys19 gap videos (gap fade already tested; 9s7jYZVKNAM is a forecast-service pitch, no rules); other Larry Williams videos (same rule, or on futures).
+
+### Lazy portfolios, video 7m3BJB_qaKw (2026-12-23): replicates, no edge, not adopted
+engine/experiments/lazy_portfolios.py, engine/reports/lazy_portfolios.md/.txt.
+- Mixes: SPY, 60/40, All Weather 30/40/15/15, Permanent, Golden Butterfly. Built from SPY/VBR/TLT/SHY/GLD total returns, rebalanced each January, 2004-11..2026-11.
+- Matches the video to within about 4%. $10k ends at: SPY $92.7k, 60/40 $55.9k, Golden Butterfly $48.5k, Permanent $42.5k, All Weather $41.1k. 2022 matches too: 60/40 -23.4%, Golden Butterfly -12.7%.
+- Max drawdown: Golden Butterfly -20% and Permanent -18%, against SPY -55%.
+- Halves flip:
+  - 2004-15: every mix at least matches SPY's 7.2% a year.
+  - 2016-26: SPY 14.4% against 6-8% for the mixes.
+- Without the best 5% of months: SPY 4.9%, Golden Butterfly 4.3%.
+- Allocation baseline only, nothing to adopt.
+- Triage skips:
+  - ys21 vol targeting / 200-day MA, ys22 BWB: covered.
+  - ys23: 22TBDnsyHDA is generic, covered. A1GHNgP6l0E is data-mined NQ futures breakouts, futures only.
+  - ys24: qevQhWaHAtg overnight edge (covered, line 87 overnight vs session). yK1iQgNDdlA is a backtesting tutorial, no rule. AI1sI4sPj70 has no transcript.
+  - ys24, the rest: crypto/Freqtrade (71EA1u4K_Zk, xA4hvyLAg5c), an ML course, a pitch.
