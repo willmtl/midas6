@@ -27,3 +27,19 @@ QQQ's worst day is about -12% (2020-03-16); the 1987 S&P day was -20%. The -20% 
 
 - The gap limit never binds: the IS Sharpe stops rising after these weights. Loosening it buys nothing.
 - Base levered +0.25 passes (1.42x at -30%) but adds no Sharpe (OOS 2.01). Base +0.50 fails both limits (0.97x at -30%; at -25% 1.18x but under 1.5x at -20%).
+
+## No shorts (the user, 2026-12-23): base + BTC 20d trend only
+BTC 20d trend = hold BTC while its close is above the close 20 days earlier (prior day's signal), else cash. Margin spread 1.5%/yr on its weight.
+
+| mix | IS | OOS | cover -20% / -30% |
+|---|---|---|---|
+| base | 52.5/2.58/-6.6 | 41.5/2.03/-8.8 | 2.50x / (1.67x at -40%) |
+| + btc 0.05 | 57.2/2.71/-6.6 | 42.5/2.05/-8.5 | 2.30x / 1.91x |
+| + btc 0.10 | 61.9/2.79/-6.8 | 43.4/2.04/-8.8 | 2.13x / 1.76x |
+| + btc 0.15 | 66.7/2.82/-6.9 | 44.2/2.03/-9.2 | 1.98x / 1.63x |
+| + btc 0.20 | 71.5/2.81/-7.5 | 45.1/1.99/-9.6 | 1.85x / 1.52x |
+| + btc 0.30 | 81.3/2.72/-9.8 | 46.7/1.89/-11.5 | 1.63x / 1.33x |
+
+- The long-only IS-fit (base leverage, rsi2, cef long cheap q, btc) picks btc 0.15 only.
+- OOS Sharpe is flat from 0.05 to 0.15 (2.03-2.05) and falls after; IS gains are inflated by the 2020-21 BTC run.
+- Pick: btc 0.05 (best OOS Sharpe, lowest OOS drawdown); 0.10 adds 0.9 CAGR for -0.01 Sharpe.

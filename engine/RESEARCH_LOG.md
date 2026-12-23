@@ -15502,3 +15502,4 @@ The base is the no-margin stack + 4% sleeve + RSI(2), with 19 overlays (17 combo
 - OOS 45.1/2.19/-8.8 vs base 41.5/2.03/-8.8; IS 64.6/3.01/-6.2 vs 52.6/2.58/-6.6. Cover 1.59x at -20%, 1.07x at -40%.
 - Base levered +0.25: OOS 51.6/2.01/-11.9, cover 1.00x at -40%; +0.50 fails. Squeeze: shorts +200% gives a margin call (0.90x).
 - Looser limits (-30%, -25%): same IS-fit weights, same OOS 45.1/2.19/-8.8; the gap limit does not bind. Base +0.50 still fails.
+- No shorts: base + btc 20d trend 0.05 OOS 42.5/2.05/-8.5, 0.10 43.4/2.04/-8.8, 0.15 44.2/2.03/-9.2 (long-only IS-fit choice), 0.30 46.7/1.89/-11.5. Chosen: 0.05.

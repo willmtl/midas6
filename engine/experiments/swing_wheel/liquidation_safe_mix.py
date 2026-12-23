@@ -42,3 +42,12 @@ for LIM in (-.30, -.25):   # 'no call down to LIM' looser than -40% (QQQ worst d
         w = np.zeros(len(cols)); w[0] = L_
         show2(f"base levered +{L_:.2f}", w) if ok(w) else print(f"base levered +{L_:.2f}: fails ({cover(w, LIM):.2f}x at {LIM*100:.0f}%)")
     show2(f"IS-fit, safe to {LIM*100:.0f}%", fit(Z.loc[IS, cols]))
+# no shorts (2026-12-23, the user): long-only overlays, BTC at fixed weights, then an IS-fit on long-only streams
+LIM = -.30
+for b_ in (.05, .10, .15, .20, .30):
+    w = np.zeros(len(cols)); w[cols.index('btc 20d trend')] = b_
+    show2(f"base + btc {b_:.2f}", w) if ok(w) else print(f"base + btc {b_:.2f}: fails")
+longs = ['base'] + [c for c in pos if S[c][1] == 0]
+print("long-only candidates:", ', '.join(longs))
+w = fit(Z.loc[IS, cols].mul(pd.Series({c: c in longs for c in cols}), axis=1))
+show2("IS-fit, long-only, safe to -30%", w * np.array([c in longs for c in cols]))
