@@ -34,7 +34,7 @@ output or scratch, rewritten in place by its script: worktree-local, never share
 ### Sharing the cache between worktrees
 
 Each session works in its own worktree, so each used to refetch the same data (110 worktrees held 140G for 25G of
-unique files). `engine/cache_share.sh` keeps one copy through hard links in a store beside the worktrees
+unique files; the first `dedupe`, 2026-12-23, freed 97G in 13 min). `engine/cache_share.sh` keeps one copy through hard links in a store beside the worktrees
 (`.claude-deck/vwt/.rotation-cache`), run from the session container at the worktree root:
 
 ```sh
