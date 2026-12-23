@@ -312,9 +312,9 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 
 ### List 3
 - [x] VXX puts in place of QQQ puts after a spike. Not adopted (8 events, all the gain IS). [report](../engine/reports/vxx_qqq_put_swap.md)
-- [ ] Put skew to rank competing 4%-day entries. *Running.*
+- [x] Put skew to rank competing 4%-day entries. Refuted; only 15 days with competing signals. [report](../engine/reports/swing_skew_rank.md)
 - [x] USO second move after the EIA report. Refuted. [report](../engine/reports/eia_uso_second_move.md)
-- [ ] ETF creations to pick sector call spreads. *Running.*
+- [x] ETF creations to pick sector call spreads. Refuted at the ETF level. [report](../engine/reports/etf_creation_follow.md)
 - [x] EWJ/DXJ after Bank of Japan decisions. Refuted. [report](../engine/reports/boj_ewj_session.md)
 - [ ] Bank capital requirement changes. *Running.*
 - [x] RSP/SPY breadth reversal. Refuted. [report](../engine/reports/rsp_spy_breadth_reversal.md)

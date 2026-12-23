@@ -16177,3 +16177,11 @@ Found adopted but not live: VIX > 13 calendar gate, 4% swing sleeve, floor+1 siz
 ## (166) HYG put spread when credit weakens ahead of stocks: refuted (2026-12-23)
 - Signal (HYG/IEF 20d change in the bottom 10%, QQQ within 3% of its 63d high): 68 days, no QQQ drop follows. The worst 10% of 21d QQQ moves after a signal: IS -0.91% vs -6.85% for all days, OOS -4.46% vs -5.13%. HYG rises after the signal.
 - The HYG spreads lost on 9 of 9 trades (-4.3..-5.2 pt), Sharpe 2.44-2.45 vs 2.49 (OOS 2.37 down to 2.28-2.32). The same premium in QQQ gives 2.51, but from 1-2 of 9 trades. Monthly unconditional: -19.9 pt, Sharpe 2.18. Proxy is HYG/IEF because FRED BAMLH0A0HYM2 starts only in 2023-12 (corr 0.75); EOD HYG quotes. Report `engine/reports/hyg_credit_putspread.md`.
+
+## (167) put skew to rank competing 4%-day entries: refuted (2026-12-23)
+- 157 pullback10 trades with a 15:50 chain (IS 113, OOS 44). Expensive puts go with stronger rebounds: top skew quintile median +20%, win 94%, vs +9% and 72% for the bottom; rank corr +0.28 IS, +0.40 OOS. Mostly 2020 (31 of 32 top-quintile trades IS); within the same day +0.11, and the effect fades against each name's own history.
+- Slot replay at S=3/5/10: no tie-break order beats random IS or OOS. Only 15 days ever had more than one signal, so ranking can't move the sleeve. Keep file order. Report `engine/reports/swing_skew_rank.md`.
+
+## (168) ETF creations to pick sector call spreads: refuted at the ETF level (2026-12-23)
+- core.ETFFlow was empty, so daily shares outstanding came from Polygon (20 sector ETFs, 2019-2026). Signal: creations >= 2 sd with a small price move, 549 days; entry at the close after publication; return in excess of SPY.
+- 5 sessions: +15 bp median vs matched days (t 2.7), same sign IS/OOS, but the mean is ~0 without the top 5% of events. 20 sessions: median -51 bp, 13 of 20 ETFs negative (SMH, GDX, XOP carry the mean). Too small to pay a spread's costs; no option leg priced. Report `engine/reports/etf_creation_follow.md`.
