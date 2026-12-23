@@ -13899,3 +13899,4 @@ Nothing rerun. test_strategy_g.py (fixed CAGR 27-32 / DD -27..-22 bounds) needs 
 - `deck-stack exec` returns "no answer from Psychosis AI" at 1 h whatever the output, but the container finishes; ThetaData runs now carry
   an in-container 55 min limit so the resume loop never overlaps a live session.
 - Still running at writing: dispersion and the rest of the ThetaData queue (stack dump, put_hedge, combo_full, hedged_vrp after chain backfill).
+- 12-23: iv_skew rerun unchanged (vol signal, not direction; SPY timing Sharpe 0.50 vs 0.77). FRED timeout at the midnight cache rollover killed dispersion and mega_shock_followup; data.fred now falls back to the newest cached day, both requeued last.
