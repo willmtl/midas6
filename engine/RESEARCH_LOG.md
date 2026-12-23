@@ -15887,3 +15887,8 @@ first hour QQQ 77% (high 37%, low 44%), SPY 68%, vs random walk 51% (25.5% each)
 ## 2026-12-23: Low-volatility anomaly (`engine/reports/low_vol_anomaly.md`, video 3OZULDiezUA)
 - EW monthly vol quintiles 2018-2026, price only: Q1 +2.2%/yr, Q3 +6.4, Q4 +7.3, Q5 +3.1 (DD -52%, -8.6% w/o best 5% months). Wildest is tail-only, calmest lags the middle even after dividends. Lottery stocks: 54% down a year later, median -8%, mean +26%. Partial, not adopted.
 - Triage skips: EjDQCeUty0E, 15JoLK0PbMU, Dx0tYAqXLrU, IU8ejxUgCVg, HULMs-Ld7v8, BD0KOQSnMvg (VIX timing / term structure, covered); 6SxLXeE1gI8, yOvQBxyqX2E, vf1OcK0P2dY, zyEK-aWgtoM, JvJLYhB8YI0 (ETF/sector rotation, covered); ueVIjmC9glg (overnight, covered); I5O2HAuK3o4, 6Lr_xwNw6PA (holiday / January effect, covered); 3N9haKwdAY0 (yen carry, covered).
+
+## 2026-12-23: Triage skips (chart patterns, options income)
+- GauJp7JqDZE (head and shoulders, patternswizard): self-refuting, 2:1 target hit ~1 in 6 vs 1 in 3 needed. Same bench, same skip: NjC9dXeAJU4 (cup and handle), GNHrX8slW0M (10 chart patterns), sLhLNQaAGqE (measured moves), 0JnvQpAB058 (candlesticks; covered by the candlestick studies).
+- 0f2kr2iOXzg (45-DTE put selling), Mfv8KZgsGe0 (options on an S&P account, +13.8% claimed), DBEMZWmStaQ / EEbgB4OWm4Q / TOc1XyCu83I (put selling income): covered by the wheel / put-spread / covered-call work.
+- 1Ct_EGrYBZU, 9AL41xON3hA, ExvoIqNglOk, 3iWFB0nxhWk, RbQaARxEW9o: opinion or no testable rules (box day trading, VWAP+BB+RSI scalping on 1-minute data we do not hold).
