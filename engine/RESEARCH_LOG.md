@@ -16129,3 +16129,46 @@ Found adopted but not live: VIX > 13 calendar gate, 4% swing sleeve, floor+1 siz
 - The video's pick of about 100 configs: claimed +$18,186 over 5 years. On our 15:50 chains 2020-26 (half-spread fills plus fees, one condor at a time): 82 trades, -0.9% mean on risk, median +4.5%, 89% win. Total +$135 a lot. The Feb 2020 and Apr 2022 full losses erase about 40 wins.
 - The video's choices invert. The VIX 15-25 filter is the worst filter; 20 delta is the best delta, not break-even; holding to expiry (+3.1%) beats the 50% target. Every variant is under about $400 a lot a year. Refuted.
 - Triage skips (ys17): 395YbI3c_tg / zMxwxKQQsXg seasonality (covered), A47MKDm0ip4 (Indian algo platform ad), Em-Ri9IHEmw iron butterfly (butterflies covered), EIQoqercSKA MACD mean reversion (RSI2-type, covered), suaMYTxZIC4 (tooling), NheeZ94_A futures calendar (no futures data).
+
+### 2026-12-23 Best allocation across all positive techniques, static and by regime (best_mix_regime.md)
+The base is the no-margin stack + 4% sleeve + RSI(2), with 19 overlays (17 combo_all_X streams, BTC 20d trend, shells) and IS-fit weights.
+- Base: 47.7 / 2.34 excess / -10.0, OOS 2.03. Stack alone: OOS 1.91.
+- IS-fit static mixes: IS 3.49-3.82, OOS 1.50-1.95.
+- calm/stress regime weights: all 3.16, IS 3.96, OOS 2.00. VIX 3 bands: IS 4.13, OOS 1.52.
+- Cause: the CEF L/S and ETF trend legs that carry IS stress returns flipped negative OOS.
+- Verdict: keep the base and the existing sleeve slot rule. Regime allocation is refuted again, now with every stream included.
+
+### 2026-12-23 best_mix_regime: margin usage and liquidation risk, plus full HTML (reports/best_mix_regime.html)
+- Shortcut maintenance model: shorts 100%, BTC 50%, other overlays 30%; base at 1.20x peak cash need with a 25% requirement.
+- Base: max gross 1.20x, requirement 30% NAV, liquidation at a 70% NAV loss, cover 2.50x after a -20% QQQ gap.
+- Overlays at gross >= 1.0 need 76-123% of NAV and the regime mixes 101-160%, so they cannot open under Reg-T or are liquidated by one -20% gap (cover 0.47-1.02x).
+- This adds to the OOS verdict: no overlay or regime mix is usable.
+
+### 2026-12-23 Liquidation risk of every technique and combo (swing_wheel/liquidation_all.py, reports/liquidation_risk.md/.html)
+- Shortcut maintenance model with a -20% overnight QQQ gap. Cover = equity / requirement after the gap.
+- Risk is low (cover 2.50x) for the live stack and for base + sleeve + RSI(2).
+- Risk is HIGH:
+  - Adding shells 30%: cover 1.25x.
+  - Every margin overlay or regime mix: cover 0.30-1.38x.
+  - Standalone short books: shells, ATM shorts, VXX short (0x under VXX +100%), and CEF L/S (1.25x at 2x gross).
+- Medium: BTC trend (1.88x). Low: rsi2, ETF trend, ETF resid, fx carry, short QQQ (3.3-4.0x).
+- Techniques with no stream on disk are rated by structure only; techniques.md has the family table.
+
+## 2026-12-23 Liquidation: full model of the live stack (`swing_wheel/liquidation_model.py`, `engine/reports/liquidation_risk.md` / `.html` section 6b)
+- Black-Scholes marks, IV 0.21 before and 0.40-0.95 after a -10 to -40% gap; Reg-T, Reg-T with the put assigned, PM, crisis house; CAD cash funding.
+- Put phase, Reg-T: cover 2.48x at -20%, 1.75x at -30%, 1.26x at -40%; a margin call needs a -47% gap before the 7-DTE put expires.
+- Put assigned (hold the stock): 4.14-4.17x, no liquidation to -70%. PM: 3.30-3.44x, none. Shares + call / shares + A: none to -70% under any rule set.
+- USD/CAD beta to QQQ 0.004, mean -0.10% on QQQ < -4% days (n 28), worst 5-day USD rise 4.9%: cover down about 0.1x.
+- fx carry gross 1.0x. ETF trend gross mean 4.0x, max 8.4x: correction to the entry above, ETF trend is HIGH (cover 0.43x at 1 unit); margin mixes now need 79-251% (were 97-169%).
+
+## 2026-12-23 Best mix with margin allowed, no liquidation down to a -40% gap (`engine/reports/liquidation_safe_mix.md`)
+- IS-fit under cover >= 1 at -40% and >= 1.5 at -20%: atm short 0.05, btc 20d trend 0.05, shells 20% 0.10 (no base leverage chosen).
+- OOS 45.1/2.19/-8.8 vs base 41.5/2.03/-8.8; IS 64.6/3.01/-6.2 vs 52.6/2.58/-6.6. Cover 1.59x at -20%, 1.07x at -40%.
+- Base levered +0.25: OOS 51.6/2.01/-11.9, cover 1.00x at -40%; +0.50 fails. Squeeze: shorts +200% gives a margin call (0.90x).
+- Looser limits (-30%, -25%): same IS-fit weights, same OOS 45.1/2.19/-8.8; the gap limit does not bind. Base +0.50 still fails.
+- No shorts: base + btc 20d trend 0.05 OOS 42.5/2.05/-8.5, 0.10 43.4/2.04/-8.8, 0.15 44.2/2.03/-9.2 (long-only IS-fit choice), 0.30 46.7/1.89/-11.5. Chosen: 0.05.
+
+## 2026-12-23 BTC after a liquidation flush, entry when OI is back — REFUTED (`engine/reports/btc_liq_oi.md`)
+- Bybit daily OI 2020-08+; 5-17 flushes; most cells have no OOS trade (OI did not recover within 60 days).
+- Best standalone (20%/5% H40) 14.1/0.79/-32.9 vs BTC 20d trend 38.3/1.02/-55.8. Overlays OOS 2.01-2.02 at 0.05 vs base 2.03 and btc 20d trend 0.05 2.05. Keep btc 20d trend.
+- The user's version (OI back down to a previous level, then 7 stable days, then buy): X10% cells OOS Sharpe 0.70-1.00 vs BTC 20d trend 0.61; S3 fails. Overlay: trend 0.05 + reset 0.05 OOS 43.8/2.06/-8.9 vs trend alone 42.5/2.05/-8.5. Candidate, snooped cell (X10% L30 S7 H20).

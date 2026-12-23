@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Best allocation across all techniques, static and by market condition (2026-12-23)</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:1050px;margin:24px auto;padding:0 16px;color:#1d1d1f;background:#fafafa}
+h1{font-size:24px}h2{font-size:19px;margin-top:32px;border-bottom:1px solid #ddd;padding-bottom:4px}h3{font-size:16px;margin-top:20px}
+table{border-collapse:collapse;width:100%;margin:10px 0;background:#fff;font-size:13.5px}
+th,td{border:1px solid #ddd;padding:5px 7px;text-align:left;vertical-align:top}th{background:#f0f0f3}
+tr.best td{background:#eaf6ea;font-weight:600}tr.warn td{background:#fff6e6}
+.pos{color:#167c2c}.neg{color:#b3261e}.box{background:#fff;border-left:4px solid #3a6ea5;padding:10px 14px;margin:12px 0}
+.bad{border-left-color:#b3261e}.good{border-left-color:#167c2c}code{background:#eee;padding:1px 4px;border-radius:3px;font-size:13px}
+small{color:#666}
+</style></head><body>
+
+<h1>Best allocation across all our techniques, static and by market condition</h1>
+<p><small>Study date 2026-12-23. Script <code>engine/experiments/swing_wheel/best_mix_regime.py</code>, output
+<code>engine/.cache/best_mix_regime.txt</code>, short report <code>engine/reports/best_mix_regime.md</code>.
+Window 2020-03 to 2026-12. IS = 2020-2023 (fitting), OOS = 2024+ (judging).</small></p>
+
+<div class="box good"><b>Answer.</b> The best allocation is still the <b>base</b>: the live stack + the 4%-day swing sleeve + the RSI(2)
+carve-out, with no margin. Its OOS Sharpe over bills is 2.03, against 1.91 for the stack alone. Every overlay mix and every market-condition
+(regime) switch scored higher in 2020-23, but lower in 2024+: they reached 3.5-4.1 in IS and only 1.50-2.00 in OOS, with
+2-7 points more drawdown.</div>
+
+<h2>1. The question</h2>
+<ul>
+<li>"Find the best mixed technique or portfolio allocation between all our positive techniques."</li>
+<li>"Choosing a different setup depending on market condition is going to be key."</li>
+</ul>
+<p>So we test two things:</p>
+<ol>
+<li>One fixed (static) weight set across every stream with a positive Sharpe.</li>
+<li>Different weight sets per market regime, switched daily using only the prior close.</li>
+</ol>
+<p>Both are fitted on 2020-23 and judged on 2024+. A rule that only works on the years it was fitted to is not a gain we can trade.</p>
+
+<h2>2. The streams (what each technique is)</h2>
+<h3>2a. Base, no margin: what we run or plan to run</h3>
+<table>
+<tr><th>part</th><th>what it does</th><th>source</th></tr>
+<tr><td>Stack "A+3D take 4x, wait"</td><td>The live QQQ wheel with overlays A+D+S, taking calendar profit at 4x, priced at 15:50.
+Alone: 44.90 / 2.36 / -10.98 total-return Sharpe (2.19 over bills).</td><td><code>.cache/stack_equity.csv</code></td></tr>
+<tr><td>4%-day swing sleeve</td><td>Buys "pullback10" setups after +4% days, 5 slots, 30% of capital, funded from the stack's cash while a trade is open.</td><td><code>swing_wheel/swing_sleeve.py</code></td></tr>
+<tr><td>RSI(2) carve-out</td><td>Across 15 ETFs (SPY, QQQ, XLU, XLP, XLV, IWM, DIA, XLK, XLF, XLI, XLB, XLY, XLE, EFA, EEM): buys 1/15 of capital when RSI(2) &lt; 10 and price
+is above the 200-day average, sells on a close above the 5-day average, 5 bp a side. It is invested 12% of the time on average, paid from the wheel's cash.</td><td><code>swing_wheel/stack_rsi2_mix.py</code>, live draft <code>rsi2_live.py</code></td></tr>
+</table>
+<p>Weights: stack <code>(1 - 0.3·N_sleeve - n_rsi2)</code>, sleeve <code>0.3·R</code>, RSI(2) at its own weight, rebalanced daily.
+The three are close to uncorrelated: stack/sleeve 0.30, stack/RSI2 0.14, sleeve/RSI2 0.07.</p>
+
+<h3>2b. Overlays: need margin, charged T-bill + 1.5%/yr on their weight</h3>
+<p>These are excess-over-bills return streams from <code>.cache/combo_all_X.parquet</code> (built by <code>combo_all.py</code>), plus two added here.
+Only overlays with an IS Sharpe above 0 were allowed (11 of 19):</p>
+<table>
+<tr><th>overlay</th><th>what it is</th></tr>
+<tr><td>rsi2</td><td>RSI(2) ETF mean reversion as a stream of its own, i.e. extra RSI(2) on top of the carve-out (like the "2x shares" lead).</td></tr>
+<tr><td>atm short (small, 21)</td><td>Short small caps after an at-the-market share offering, held 21 days.</td></tr>
+<tr><td>cef L/S quintile / cef long cheap q / cef L/S z&lt;-1</td><td>Closed-end fund discount trades: long the cheapest discount quintile and short the richest; long the cheap quintile only; long/short on a discount z-score below -1.</td></tr>
+<tr><td>etf trend 252 / 126 / 63</td><td>Time-series trend on ETFs (long when above their 252-, 126- or 63-day price).</td></tr>
+<tr><td>vix short filt</td><td>Filtered short VIX ETP.</td></tr>
+<tr><td>btc 20d trend</td><td>Long BTC when it is above its price 20 days ago (signal from the prior day), otherwise cash.</td></tr>
+<tr><td>shells 20%</td><td>Shell-company short book (<code>auditor_scan.book</code>, entry price &ge; $5, 20% fee on borrow and slippage).</td></tr>
+</table>
+<p>Dropped for IS Sharpe &le; 0: short QQQ, the other ATM variants, ETF residual L10, FX carry.</p>
+
+<h2>3. Method</h2>
+<ul>
+<li><b>Sharpe</b> is the excess-over-bills Sharpe (BIL daily returns), so the 2.36 total-return figure for the stack shows here as 2.19.
+<b>CAGR</b> and <b>maxDD</b> use total return (excess + bills). Each cell also shows the worst calendar year and worst month.</li>
+<li><b>Portfolio</b> = base at weight 1 + Σ w<sub>i</sub>·overlay<sub>i</sub> − 1.5%/yr × Σ w<sub>i</sub>.
+Each overlay is capped (0.25, 0.5 or 1.0), and the overlay total ("gross") is capped at 1.0, 1.5 or 3.0.</li>
+<li><b>Fitting</b>: the weights that maximize IS Sharpe, found by coordinate ascent on a 0.05 grid. The backend image has no scipy;
+this matches the 0.05 grid in <code>combo_is_fit.py</code>.</li>
+<li><b>Equal-risk benchmark</b>: inverse-vol weights on IS volatility, scaled to a total overlay weight of 0.5. No fitting to returns.</li>
+<li><b>Regimes</b>, known at the prior close:
+  <ul><li><b>calm / stress</b>: calm = QQQ above its 200-day average and VIX &lt; 20; stress = everything else
+  (IS 371 calm / 595 stress days, OOS 583 / 162).</li>
+  <li><b>3 VIX bands</b>: VIX &lt; 15 (IS 92 / OOS 183 days), 15-25 (568 / 514), &gt; 25 (306 / 48).</li></ul>
+  Each regime gets its own weights, fitted on that regime's IS days only (cap 0.5, gross 1.5). The OOS result applies those weights
+  day by day as the regime label changes.</li>
+</ul>
+
+<h2>4. Results</h2>
+<p>Cells are CAGR % / Sharpe / maxDD %.</p>
+<table>
+<tr><th>mix</th><th>all</th><th>IS 2020-23</th><th>OOS 2024+</th><th>worst yr / mo (all)</th><th>overlay gross</th></tr>
+<tr><td>stack alone</td><td>44.9/2.19/-11.0</td><td>46.7/2.42/-7.3</td><td>42.5/1.91/-9.2</td><td>4.7 / -5.1</td><td>0</td></tr>
+<tr class="best"><td>base: stack + sleeve + RSI(2), no margin</td><td>47.7/2.34/-10.0</td><td>52.6/2.58/-6.6</td><td>41.5/2.03/-8.8</td><td>4.5 / -3.8</td><td>0</td></tr>
+<tr><td>base + inverse-vol overlays</td><td>51.5/2.42/-11.8</td><td>60.3/2.83/-6.7</td><td>40.7/1.90/-11.8</td><td>3.6 / -5.1</td><td>0.50</td></tr>
+<tr><td>IS-fit, no shells, cap .25, gross 1</td><td>63.5/2.77/-13.5</td><td>83.7/3.49/-8.0</td><td>40.5/1.83/-13.5</td><td>1.4 / -6.0</td><td>1.00</td></tr>
+<tr><td>IS-fit, all, cap .25, gross 1</td><td>69.9/2.95/-12.5</td><td>94.0/3.67/-8.5</td><td>43.0/1.95/-12.5</td><td>5.3 / -5.0</td><td>1.00</td></tr>
+<tr><td>IS-fit, no shells, cap .5, gross 1.5</td><td>70.9/2.71/-15.7</td><td>103.4/3.57/-10.0</td><td>36.4/1.53/-15.7</td><td>2.4 / -5.7</td><td>1.50</td></tr>
+<tr><td>IS-fit, all, cap .5, gross 1.5</td><td>79.2/2.93/-14.4</td><td>116.5/3.80/-10.2</td><td>40.2/1.70/-14.4</td><td>7.2 / -5.4</td><td>1.50</td></tr>
+<tr><td>IS-fit, no shells, cap 1, gross 3</td><td>71.5/2.70/-15.6</td><td>104.9/3.57/-10.2</td><td>36.1/1.51/-15.6</td><td>2.7 / -5.7</td><td>1.55</td></tr>
+<tr><td>IS-fit, all, cap 1, gross 3</td><td>85.1/2.87/-15.9</td><td>132.8/3.82/-11.0</td><td>37.4/1.50/-15.9</td><td>7.5 / -5.8</td><td>1.95</td></tr>
+<tr class="warn"><td>regime calm / stress</td><td>77.0/3.16/-10.3</td><td>109.7/3.96/-10.3</td><td>42.0/2.00/-9.9</td><td>9.5 / -6.1</td><td>calm 0.40, stress 1.50</td></tr>
+<tr class="warn"><td>regime 3 VIX bands</td><td>77.1/2.94/-15.4</td><td>114.8/4.13/-9.8</td><td>37.9/1.52/-15.4</td><td>4.1 / -10.6</td><td>1.10-1.50</td></tr>
+</table>
+
+<h3>IS vs OOS Sharpe (the gap is the overfit)</h3>
+<svg viewBox="0 0 1000 330" width="100%" style="background:#fff;border:1px solid #ddd" font-family="system-ui" font-size="11">
+<g id="bars"></g></svg>
+<p><small>Blue = IS 2020-23, orange = OOS 2024+. The dashed line is the base's OOS 2.03.</small></p>
+
+<h2>5. What the fits chose</h2>
+<table>
+<tr><th>fit</th><th>weights (above 0.01)</th></tr>
+<tr><td>inverse-vol (0.5)</td><td>rsi2 0.17, cef L/S quintile 0.07, cef L/S z&lt;-1 0.04, cef long cheap 0.03, etf trend 252/126/63 0.04 each, atm 0.02, rest small</td></tr>
+<tr><td>IS-fit no shells, cap .25</td><td>atm short 0.20, cef L/S quintile 0.20, cef L/S z&lt;-1 0.25, etf trend 126 0.25, btc 20d 0.10</td></tr>
+<tr><td>IS-fit all, cap .25</td><td>atm short 0.15, cef L/S quintile 0.10, cef L/S z&lt;-1 0.25, etf trend 126 0.20, btc 20d 0.10, shells 0.20</td></tr>
+<tr><td>IS-fit no shells, cap .5</td><td>atm 0.20, cef quintile 0.35, cef z&lt;-1 0.45, etf trend 126 0.35, btc 0.15</td></tr>
+<tr><td>IS-fit all, cap .5</td><td>atm 0.15, cef quintile 0.25, cef z&lt;-1 0.40, etf trend 126 0.30, btc 0.15, shells 0.25</td></tr>
+<tr><td>IS-fit no shells, cap 1</td><td>atm 0.20, cef quintile 0.40, cef z&lt;-1 0.45, etf trend 126 0.35, btc 0.15</td></tr>
+<tr><td>IS-fit all, cap 1</td><td>atm 0.15, cef quintile 0.50, cef z&lt;-1 0.45, etf trend 126 0.40, btc 0.15, shells 0.30</td></tr>
+<tr><td>regime: calm</td><td>atm 0.10, btc 0.10, shells 0.20 (gross 0.40)</td></tr>
+<tr><td>regime: stress</td><td>atm 0.15, cef quintile 0.10, cef z&lt;-1 0.50, etf trend 126 0.45, btc 0.10, shells 0.20 (gross 1.50)</td></tr>
+<tr><td>regime: VIX &lt; 15</td><td>atm 0.40, vix short filt 0.30, btc 0.20, shells 0.50 (gross 1.40)</td></tr>
+<tr><td>regime: VIX 15-25</td><td>atm 0.05, cef quintile 0.50, cef z&lt;-1 0.25, etf trend 126 0.10, btc 0.05, shells 0.15 (gross 1.10)</td></tr>
+<tr><td>regime: VIX &gt; 25</td><td>cef z&lt;-1 0.45, etf trend 126 0.45, atm 0.15, btc 0.15, shells 0.30 (gross 1.50)</td></tr>
+</table>
+<p>Even with a cap of 1 and a gross limit of 3, the fit stops at a gross of 1.55-1.95, so more leverage doesn't help. Every fit leans
+on the same legs: the two CEF long/short versions and ETF trend 126.</p>
+
+<h2>6. Each stream's Sharpe by market regime (IS / OOS)</h2>
+<p>This table shows why the switching fails: the legs the fit relies on in stress flipped sign in 2024+.</p>
+<table>
+<tr><th>stream</th><th>calm</th><th>stress</th><th>VIX &lt; 15</th><th>VIX 15-25</th><th>VIX &gt; 25</th></tr>
+<tr><td><b>base</b></td><td>1.9 / 1.2</td><td class="pos"><b>3.0 / 4.0</b></td><td>1.7 / -0.6</td><td>2.9 / 2.7</td><td class="pos">2.9 / 3.6</td></tr>
+<tr><td>rsi2</td><td>0.0 / 0.0</td><td class="pos">1.1 / 3.3</td><td>1.5 / -0.2</td><td>0.4 / 1.0</td><td class="pos">1.2 / 4.4</td></tr>
+<tr><td>atm short (small, 21)</td><td>0.5 / 1.3</td><td class="neg">0.3 / -2.6</td><td>1.1 / 0.1</td><td>0.4 / 1.1</td><td class="neg">0.4 / -2.6</td></tr>
+<tr><td>cef L/S quintile</td><td>0.6 / 0.0</td><td class="neg">2.7 / -0.8</td><td>-2.0 / 0.9</td><td class="neg">2.1 / -0.5</td><td class="neg">2.7 / -1.1</td></tr>
+<tr><td>cef long cheap q</td><td>0.3 / 0.4</td><td>0.7 / 0.6</td><td>1.0 / 0.0</td><td>1.0 / 0.2</td><td>0.5 / 1.9</td></tr>
+<tr><td>cef L/S z&lt;-1</td><td>0.3 / -0.8</td><td class="neg">2.4 / -1.2</td><td>-0.7 / -0.9</td><td class="neg">1.6 / -0.7</td><td class="neg">2.3 / -2.4</td></tr>
+<tr><td>etf trend 252</td><td>0.1 / -0.2</td><td>0.3 / 0.7</td><td>0.1 / -0.4</td><td>0.1 / 0.1</td><td>0.4 / 0.7</td></tr>
+<tr><td>etf trend 126</td><td>-0.6 / -0.6</td><td class="neg">1.0 / -0.9</td><td>-1.8 / -1.1</td><td>0.8 / -0.1</td><td class="neg">0.6 / -3.8</td></tr>
+<tr><td>etf trend 63</td><td>-0.7 / -0.6</td><td>0.3 / -0.9</td><td>0.3 / -0.7</td><td>0.1 / -0.2</td><td class="neg">-0.1 / -4.3</td></tr>
+<tr><td>vix short filt</td><td>0.4 / -0.7</td><td>0.6 / 0.7</td><td class="neg">3.2 / -1.0</td><td>0.0 / -0.2</td><td>0.9 / -2.0</td></tr>
+<tr><td>btc 20d trend</td><td class="pos">1.0 / 0.7</td><td>1.5 / -0.3</td><td class="pos">1.9 / 1.7</td><td>1.1 / -0.1</td><td>1.8 / -1.0</td></tr>
+<tr><td>shells 20%</td><td class="pos">1.3 / 1.5</td><td>1.7 / -0.6</td><td class="pos">3.4 / 1.4</td><td class="pos">1.3 / 1.2</td><td>2.0 / -0.8</td></tr>
+</table>
+<ul>
+<li><b>Held in both periods:</b> in stress, the base itself and RSI(2); in calm, shells and BTC 20-day trend.</li>
+<li><b>Broke out of sample:</b> CEF long/short (stress 2.7 to -0.8 and 2.4 to -1.2), ETF trend 126 (1.0 to -0.9) and ATM shorts in stress (0.3 to -2.6).
+These are the legs the fits weighted most.</li>
+<li>The OOS VIX &gt; 25 regime has only 48 days (mostly April 2025), so its numbers are noisy. A rule fitted to
+306 IS days of 2020 and 2022 crashes then traded 48 days of a different kind of crash.</li>
+</ul>
+
+<h2>7. Why the regime idea doesn't work here</h2>
+<ol>
+<li><b>The base already adapts.</b> The stack earns most in stress (Sharpe 3.0 IS / 4.0 OOS) because option premiums are high, and RSI(2) only
+buys after dips. The good market-condition behavior is already inside the base.</li>
+<li><b>Few independent regime episodes.</b> 2020-23 has about two stress episodes (the 2020 crash and the 2022 bear). A weight set per
+regime is fitted to one or two events, which is why IS Sharpe reaches 4 and OOS falls back.</li>
+<li><b>The overlays are weak on their own</b> (IS 0.1-1.3 overall). Their IS strength in one regime is mostly noise, and noise doesn't repeat.</li>
+<li>This is the third independent test with the same answer:
+<code>stack_regime_alloc.md</code> (stack + sleeve + shells, regime k/w: OOS no better than static),
+<code>combo_is_fit.md</code> / <code>combo_lev.md</code> (IS-fit over 9-17 streams: OOS 2.16-2.23 vs a 1.91 stack, all with margin),
+and <code>tangency_bound.md</code> (even the hindsight optimum is 3.10 overall; IS-fit weights score 1.46 OOS).</li>
+</ol>
+
+<h2>7b. Maximum margin usage and liquidation risk</h2>
+<p>Computed at the end of <code>best_mix_regime.py</code> (block "Margin / liquidation"). Assumptions, all deliberately simple:</p>
+<ul>
+<li><b>Gross:</b> total exposure / NAV, taken at the peak. The base counts at its peak cash need of 1.20x (stack_strategy.html section 2; this includes the calendar debits). Each overlay counts at its weight. For regime mixes, the gross is the highest any regime uses.</li>
+<li><b>Maintenance requirement</b>, roughly the Reg-T style, as % of notional:
+  <ul>
+  <li>base: 25%</li>
+  <li>shorts (shells, ATM-offering shorts) and short VXX: 100%. IBKR charges these hard-to-borrow, low-priced, squeeze-prone names far more than 30%.</li>
+  <li>BTC: 50%</li>
+  <li>CEF / ETF trend / FX: 30%</li>
+  </ul></li>
+<li><b>Liquidation loss</b> = 1 - requirement. This is the NAV loss, with positions unchanged, at which equity hits the maintenance requirement and IBKR starts selling. A negative value means the mix is over its requirement on day one, so it can't be held under these rates.</li>
+<li><b>-20% QQQ gap:</b> the base loses 25% (the stack's -23.3% from stack_strategy.html section 4, rounded up). Each overlay loses its weight x its QQQ beta x 20%. The table shows equity / requirement after the gap; below 1.0x means forced liquidation.</li>
+</ul>
+<table>
+<tr><th>mix</th><th>max gross</th><th>maint. req % NAV</th><th>NAV loss to liquidation</th><th>in CAD on 600k</th><th>worst 1d / 5d / 21d (backtest)</th><th>-20% QQQ gap: loss / equity&divide;req after</th></tr>
+<tr class="best"><td>base (stack + sleeve + RSI2)</td><td>1.20x</td><td>30%</td><td>70%</td><td>420,000</td><td>-6.5 / -9.7 / -6.3</td><td>25.0% / 2.50x</td></tr>
+<tr><td>base + inverse-vol overlays</td><td>1.70x</td><td>49%</td><td>51%</td><td>306,000</td><td>-6.1 / -10.2 / -6.6</td><td>25.4% / 1.52x</td></tr>
+<tr><td>IS-fit, no shells, cap .25</td><td>2.20x</td><td>76%</td><td>24%</td><td>144,000</td><td>-5.2 / -10.5 / -8.8</td><td>22.6% / 1.02x</td></tr>
+<tr class="warn"><td>IS-fit, all, cap .25</td><td>2.20x</td><td>86%</td><td>14%</td><td>84,000</td><td>-5.4 / -10.6 / -7.6</td><td>23.5% / <b>0.88x</b></td></tr>
+<tr class="warn"><td>IS-fit, no shells, cap .5</td><td>2.70x</td><td>92%</td><td>8%</td><td>48,000</td><td>-5.2 / -10.9 / -9.6</td><td>22.8% / <b>0.84x</b></td></tr>
+<tr class="warn"><td>IS-fit, all, cap .5</td><td>2.70x</td><td>106%</td><td><b>none (over on day 1)</b></td><td>-</td><td>-5.9 / -11.1 / -9.1</td><td>23.7% / <b>0.72x</b></td></tr>
+<tr class="warn"><td>IS-fit, no shells, cap 1</td><td>2.75x</td><td>94%</td><td>6%</td><td>36,000</td><td>-5.2 / -10.9 / -9.8</td><td>22.8% / <b>0.83x</b></td></tr>
+<tr class="warn"><td>IS-fit, all, cap 1</td><td>3.15x</td><td>123%</td><td><b>none (over on day 1)</b></td><td>-</td><td>-6.3 / -11.4 / -9.8</td><td>23.6% / <b>0.62x</b></td></tr>
+<tr class="warn"><td>regime calm/stress</td><td>2.70x (stress)</td><td>101%</td><td><b>none in stress</b></td><td>-</td><td>-5.5 / -10.0 / -10.1</td><td>24.4% / <b>0.76x</b></td></tr>
+<tr class="warn"><td>regime VIX 3 bands</td><td>2.70x</td><td>160% (VIX &lt; 15: shells .50 + ATM .40)</td><td><b>none</b></td><td>-</td><td>-10.0 / -11.2 / -13.2</td><td>24.8% / <b>0.47x</b></td></tr>
+</table>
+<ul>
+<li><b>Only the base and the inverse-vol mix survive a -20% QQQ gap.</b> Every IS-fit and regime mix ends below its requirement after the gap (0.47-1.02x), and the three heaviest are already over it on day one.</li>
+<li><b>The backtest hides this.</b> Its worst 5 days are only -10 to -11% for every mix: 2020-26 contains no overnight -20% gap and no house-margin increase.
+  The overlays' QQQ betas are near 0 (CEF L/S -0.01, ETF trend 126 -0.04, shells 0.04; BTC 0.29, VIX short 0.59, ATM shorts -0.2 to -0.9), so they hedge little in a gap, but they eat the margin cushion.</li>
+<li><b>Short books add risks the model can't see:</b> recall / buy-in on hard-to-borrow shells, borrow fees spiking, squeezes, and IBKR raising requirements to 100%+ or refusing shorts on low-priced names. Any of these can force a sale at the worst price.</li>
+<li><b>Model limits:</b>
+  <ul>
+  <li>The 17 cached streams are excess returns without their own gross. A long/short leg (CEF L/S) has about 2x notional per unit of weight, so the real gross and requirement for those mixes are <i>higher</i> than shown.</li>
+  <li>Under IBKR portfolio margin, broad-ETF requirements are lower (about 15%), so the cushions are larger. Concentrated shorts stay expensive, though, and IBKR can switch an account back to Reg-T-like rates in stress.</li>
+  </ul></li>
+<li>The base's 1.20x peak cash need comes from the calendar debits on top of cash-secured puts. The no-extra-margin wheel is 1.03x. The base's 70% loss to liquidation assumes the short puts are margined (25%) rather than cash-secured. In a cash account there is no liquidation risk, only assignment.</li>
+</ul>
+
+<p>Every stream, combo and technique family: see <a href="liquidation_risk.html">liquidation_risk.html</a>.</p>
+
+<h2>8. What we do with this</h2>
+<table>
+<tr><th>decision</th><th>reason</th></tr>
+<tr class="best"><td>Run the base: stack + 4%-day sleeve (30%, funded from the stack) + RSI(2) 1/15 per ETF</td><td>Best OOS (2.03 over bills, 2.30 total-return Sharpe), lowest worst month (-3.8%), no margin.</td></tr>
+<tr><td>Keep the one market-condition rule we have: sleeve slots 12% when calm, 3% when QQQ &lt; 200d or VIX &ge; 20</td><td>Fitted on IS, it also held OOS (+0.05-0.08 Sharpe; <code>stack_mix_mr_btc.md</code>).
+On 2026-12-22, QQQ was 2.4% below its 200d, so the rule says 3% slots.</td></tr>
+<tr><td>Don't add overlay mixes or regime switching</td><td>They fail OOS by 0.03-0.53 Sharpe, add 2-7 points of drawdown and need margin. The user dislikes leverage.</td></tr>
+<tr class="warn"><td>Lead only: in calm markets, add shells 0.2 + BTC 20-day trend 0.1</td><td>This was read off the OOS table, so it is snooped. It needs fresh data (2027) before any use. Shells are shorts on margin.</td></tr>
+</table>
+
+<h2>9. Context: what else is in the record</h2>
+<ul>
+<li><b>Highest Sharpe figures</b> (<code>best_sharpe_summary.md</code>):
+  <ul>
+  <li>Live stack: 44.90 / 2.36 / -10.98.</li>
+  <li>+ sleeve: 47.89 / 2.45.</li>
+  <li>+ sleeve + RSI(2): 46.87 / 2.49 (OOS 2.30).</li>
+  <li>+ shells 30%: 43.62 / 2.83 (OOS 2.53).</li>
+  <li>Full margin mix (stack + sleeve + 30% shells + flagship 0.1 + BTC 0.1): 60.0 / 3.01 / -9.7, OOS 2.60, gross about 1.5-1.6.</li>
+  </ul></li>
+<li><b>Sharpe 4</b> is out of reach with our data: even the hindsight tangency is 3.10 overall (IS 3.89, OOS 3.40).</li>
+<li><b>Put hedge</b> (<code>stack_put_hedge.md</code>), QQQ day &lt; -2%, 3% OTM, 7 days, budget 0.25%:
+  46.91 / 2.46 / -10.98 (OOS 2.35 vs 2.27). The maxDD is unchanged, so it was not adopted.</li>
+<li><b>Technique catalogue</b>: <code>engine/techniques.md</code> lists every technique with a positive Sharpe. It includes 24 rows found by the full-project scan
+of 776 paths; under realistic fills, none of them beats the live stack.</li>
+</ul>
+
+<h2>10. Caveats and what was not checked</h2>
+<ul>
+<li>Not tested:
+  <ul>
+  <li>hysteresis (to stop the regime label flip-flopping)</li>
+  <li>monthly instead of daily regime labels</li>
+  <li>a 20-day realized-vol regime</li>
+  <li>trading costs of changing overlay weights daily</li>
+  <li>a per-stream trend filter</li>
+  </ul></li>
+<li>No scipy: weights come from a 0.05-grid coordinate ascent, which can stop at a local optimum. A finer fit would only raise IS further, not OOS.</li>
+<li>Overlay margin is a flat 1.5% over bills. Shell borrow fees for hard-to-borrow names can be higher.</li>
+<li>The RSI(2) stream uses yfinance closes on QQQ (live trades QQQM) at 5 bp a side.</li>
+<li>OOS is about 3 years with only 162 stress days. The base's OOS lead (2.03 vs 1.90-2.00 for the best alternatives) is small.
+What the results do show clearly is that the alternatives don't beat it.</li>
+<li><code>rsi2_live.py</code> has never run against IBKR. Run it with <code>--dry</code> on paper first. No live changes are made without your confirmation.</li>
+</ul>
+
+<h2>11. Files</h2>
+<ul>
+<li>Script: <code>engine/experiments/swing_wheel/best_mix_regime.py</code>. Run it with
+<code>deck-stack exec backend -- timeout 25m sh -c 'PYTHONPATH=/app python -u -W ignore engine/experiments/_run_cached.py engine/experiments/swing_wheel/best_mix_regime.py'</code></li>
+<li>Output: <code>engine/.cache/best_mix_regime.txt</code> (not committed). Reports: this page and <code>engine/reports/best_mix_regime.md</code>.</li>
+<li>Log: <code>engine/RESEARCH_LOG.md</code> (2026-12-23 entry). Catalogue: <code>engine/techniques.md</code>. Strategy page: <code>engine/reports/stack_strategy.html</code> section 5d.</li>
+</ul>
+
+<script>
+const d=[["stack",2.42,1.91],["base",2.58,2.03],["inv-vol",2.83,1.90],["fit ns .25",3.49,1.83],["fit all .25",3.67,1.95],
+["fit ns .5",3.57,1.53],["fit all .5",3.80,1.70],["fit ns 1",3.57,1.51],["fit all 1",3.82,1.50],["calm/stress",3.96,2.00],["VIX bands",4.13,1.52]];
+const g=document.getElementById('bars'),S=60,H=270,ns='http://www.w3.org/2000/svg',y=v=>H-v*S+20;
+const el=(t,a,txt)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);if(txt)e.textContent=txt;g.appendChild(e)};
+for(let v=0;v<=4;v++){el('line',{x1:40,x2:990,y1:y(v),y2:y(v),stroke:'#eee'});el('text',{x:10,y:y(v)+4},v)}
+d.forEach(([n,a,b],i)=>{const x=50+i*86;
+ el('rect',{x,y:y(a),width:34,height:a*S,fill:'#3a6ea5'});el('text',{x:x+2,y:y(a)-3},a.toFixed(2));
+ el('rect',{x:x+36,y:y(b),width:34,height:b*S,fill:'#e07b39'});el('text',{x:x+38,y:y(b)-3},b.toFixed(2));
+ el('text',{x:x,y:H+36},n)});
+el('line',{x1:40,x2:990,y1:y(2.03),y2:y(2.03),stroke:'#167c2c','stroke-dasharray':'5 4'});
+</script>
+</body></html>
