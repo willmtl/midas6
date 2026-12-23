@@ -15412,3 +15412,8 @@ added IS winner loses OOS. combo_is_fit (OOS 2.16) stays the best legit blend.
 No free membership history (iShares holdings CSV returns HTML). Reaching 4 from 2.39 needs an uncorrelated stream with
 Sharpe >= 3.21; a one-event-a-year trade would need no losing year with tiny dispersion. Added Sharpe 2 at zero
 correlation caps the blend at 3.12. Not built.
+
+### 2026-12-23: BTC cash-and-carry, spot minus BITO (`swing_wheel/btc_basis.py`, `engine/reports/btc_basis.md`)
+Excess = spot - BITO - fee - 0.5%/yr roll. OOS 2024+ (IBIT vs BITO, clean): 2.87%/yr, vol 2.70%, Sharpe 1.06; by year
+2024 +5.31%, 2025 +1.82%, 2026 -0.53% (basis closing). IS 2021-23 uses Yahoo BTC-USD with a 4h clock gap: vol 25.6%,
+-0.46, not trustworthy. Corr to stack -0.05; stack + 4x OOS 1.97 vs 1.68. REFUTED for Sharpe 4 (needs >= 3.21).
