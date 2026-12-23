@@ -296,12 +296,12 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 ### List 1
 - [x] Keep upside after the +20% swing target (call or call spread with 10% of the gain). Refuted. [report](../engine/reports/swing_target_upside.md)
 - [x] Sector ETF call spread when the swing slots are full. Refuted. [report](../engine/reports/swing_sector_spread.md)
-- [ ] IWM put-spread hedge for the washout basket. *Running.*
+- [x] IWM put-spread hedge for the washout basket. Refuted; the IWM short is better. [report](../engine/reports/washout_iwm_putspread.md)
 - [ ] Earnings spillover from chipmakers to peers. *Running.*
 - [x] First mix: base plus the SPY bull-call spread vs T-bills and delta-matched SPY shares. Already covered: the best blend is 2.55 vs 2.46, it fails on QQQ, and the excess over delta shares is negative ungated. [report](../engine/reports/bull_call_all.md)
 
 ### List 2
-- [ ] HYG put spread when credit weakens before stocks. *Running.*
+- [x] HYG put spread when credit weakens before stocks. Refuted; signal does not lead QQQ. [report](../engine/reports/hyg_credit_putspread.md)
 - [x] IEF after a Treasury auction surprise. Refuted. [report](../engine/reports/ief_auction_surprise.md)
 - [ ] Index rebalance volatility. *Running.*
 - [ ] Earnings moved across an expiration. *Running.* [report](../engine/reports/earn_date_move_expiry.md)

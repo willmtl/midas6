@@ -1,0 +1,32 @@
+signal days 2020-03+: 68 (43 IS, 25 OOS); first days of runs: 19
+proxy check 2024+: corr(-20d HYG/IEF change, 20d OAS change) 0.75; OAS 20d change on signal days median +0.09 vs all -0.03
+QQQ fwd 21d IS: signal median +2.42% p10 -0.91% (n 43) | all median +2.81% p10 -6.85%
+QQQ fwd 21d OOS: signal median +0.54% p10 -4.46% (n 25) | all median +1.50% p10 -5.13%
+HYG fwd 21d IS: signal median +0.26% p10 -0.62% (n 43) | all median +0.04% p10 -3.00%
+HYG fwd 21d OOS: signal median +0.72% p10 -0.26% (n 25) | all median +0.06% p10 -1.45%
+
+== trades: return on premium (pnl / premium); n, IS sum, OOS sum, median, win, best, top-2 share of total, worst
+HYG ATM/-4% on signal        [chain_eod] n 9 IS -3.67 (n5) OOS -4.92 (n4) median -1.01 win 0% best -0.18 top-2 share nan worst -1.98; equity P&L -4.29 pt, premium 4.50 pt
+HYG 98/94 on signal          [chain_eod] n 9 IS -5.32 (n5) OOS -5.00 (n4) median -1.04 win 0% best -1.01 top-2 share nan worst -1.96; equity P&L -5.16 pt, premium 4.50 pt
+QQQ ATM/-10% on signal       [chain_1550] n 9 IS -3.22 (n5) OOS +3.25 (n4) median -1.00 win 33% best +4.30 top-2 share 185.55 worst -1.00; equity P&L +0.01 pt, premium 4.50 pt
+QQQ 97/87 on signal          [chain_1550] n 9 IS -5.07 (n5) OOS +3.53 (n4) median -1.00 win 11% best +6.52 top-2 share nan worst -1.06; equity P&L -0.77 pt, premium 4.50 pt
+HYG ATM/-4% every month      [chain_eod] n 38 IS -13.44 (n24) OOS -25.54 (n14) median -1.02 win 8% best +3.11 top-2 share nan worst -4.84; equity P&L -19.94 pt, premium 19.00 pt
+
+== beside the benchmark: cagr / Sharpe / max dd | IS 2020-23 | OOS 2024+ | excess-of-bill Sharpe | worst month
+base                              42.15 / 2.49 / -10.98 | IS 2.60 | OOS 2.37 | xs 2.29 | worst mo -3.83
+base + HYG ATM/-4% on signal      41.24 / 2.44 / -10.98 | IS 2.58 | OOS 2.28 | xs 2.24 | worst mo -4.32
+base + HYG 98/94 on signal        41.09 / 2.45 / -10.98 | IS 2.56 | OOS 2.32 | xs 2.25 | worst mo -4.53
+base + QQQ ATM/-10% on signal     42.17 / 2.51 / -10.98 | IS 2.59 | OOS 2.42 | xs 2.31 | worst mo -3.63
+base + QQQ 97/87 on signal        41.99 / 2.49 / -10.98 | IS 2.58 | OOS 2.39 | xs 2.29 | worst mo -4.06
+base + HYG ATM/-4% every month    37.90 / 2.18 / -11.67 | IS 2.45 | OOS 1.91 | xs 1.99 | worst mo -5.88
+
+== base's 8 worst months (pct of equity): hedge P&L in that month
+            base  HYG ATM/-4% on signal  HYG 98/94 on signal  QQQ ATM/-10% on signal  QQQ 97/87 on signal  HYG ATM/-4% every month
+2024-07-31 -3.83                  -0.50                -0.73                    0.39                -0.26                    -2.16
+2024-04-30 -3.63                   0.00                 0.00                    0.00                 0.00                     0.00
+2020-11-30 -2.41                   0.00                 0.00                    0.00                 0.00                    -0.44
+2022-01-31 -2.25                   0.00                 0.00                    0.00                 0.00                     1.12
+2021-09-30 -2.08                  -0.05                -0.05                   -0.04                -0.03                     0.02
+2024-01-31 -1.88                   0.00                 0.00                    0.00                 0.00                    -0.50
+2025-11-30 -1.66                  -0.10                -0.12                    0.17                -0.08                    -0.47
+2024-11-30 -1.52                   0.00                 0.00                    0.00                 0.00                     0.00

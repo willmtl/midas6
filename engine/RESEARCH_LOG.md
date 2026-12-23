@@ -16169,3 +16169,11 @@ Found adopted but not live: VIX > 13 calendar gate, 4% swing sleeve, floor+1 siz
 
 ## (164) EWJ/DXJ after Bank of Japan decisions: refuted (2026-12-23)
 - 71 BOJ days. EWJ session -5.6 bp, t -0.8. BOJ days do not have bigger gaps (median 47 vs 50 bp); the yen leg is larger, but the DXJ/yen split is unstable between IS and OOS. Report `engine/reports/boj_ewj_session.md`.
+
+## (165) IWM put-spread hedge on the washout cluster book: refuted (2026-12-23)
+- Beside the stack (Sharpe 2.49): the book unhedged gives 2.41, with an IWM short 2.53 (IS 2.57, OOS 2.47). The best put spread (1.00/0.90, half-delta or full-notional) reaches 2.47; the cheapest hedge costs -4.75 pt (1.00/0.95).
+- Excluding the 5 best weeks (mostly 2020-03), every put-spread variant loses -8.5 to -56 pt, and none improves max DD (-10.98). The IWM short stays the better hedge, at only +0.04 Sharpe. Book rebuilt from cluster_sleeve.csv (no generating script found). Report `engine/reports/washout_iwm_putspread.md`.
+
+## (166) HYG put spread when credit weakens ahead of stocks: refuted (2026-12-23)
+- Signal (HYG/IEF 20d change in the bottom 10%, QQQ within 3% of its 63d high): 68 days, no QQQ drop follows. The worst 10% of 21d QQQ moves after a signal: IS -0.91% vs -6.85% for all days, OOS -4.46% vs -5.13%. HYG rises after the signal.
+- The HYG spreads lost on 9 of 9 trades (-4.3..-5.2 pt), Sharpe 2.44-2.45 vs 2.49 (OOS 2.37 down to 2.28-2.32). The same premium in QQQ gives 2.51, but from 1-2 of 9 trades. Monthly unconditional: -19.9 pt, Sharpe 2.18. Proxy is HYG/IEF because FRED BAMLH0A0HYM2 starts only in 2023-12 (corr 0.75); EOD HYG quotes. Report `engine/reports/hyg_credit_putspread.md`.
