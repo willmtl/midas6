@@ -15425,3 +15425,7 @@ all 17 streams 2.41 / 3.25 / 1.31 (overfit). Leverage does not lift Sharpe. Best
 ### 2026-12-23: RSI(2) on 30-45 ETFs (`swing_wheel/rsi2_wide.py`, `engine/reports/rsi2_wide.md`)
 Live 15 stream ex 0.92 (IS 0.76, OOS 1.12), stack + 1x 2.43 / 2.59 / 2.24. + countries 0.76, blend OOS 2.08; + industries
 0.77, blend OOS 2.07; all 45 0.65, blend OOS 1.92. REFUTED: wider universes dilute; the live 15 stay best.
+
+### 2026-12-23: RSI(2) dip as a short ATM put (`swing_wheel/rsi2_puts.py`, `engine/reports/rsi2_puts.md`)
+8 ETFs with chains, 2020+. Puts at bid/ask: ex -0.75 (IS -0.75, OOS -0.77), -1.21%/yr; at mid 0.93 / 0.52 / 1.68, 1.45%/yr;
+shares same days 0.92 / 0.51 / 1.74, 2.15%/yr. Stack + 1x: puts 2.22, shares 2.42. REFUTED: no extra premium, spread kills it.
