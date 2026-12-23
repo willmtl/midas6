@@ -15713,3 +15713,11 @@ Skip: MjBL60pVsgI (RIP Backtest Santa Claus rally: lost 2023-25, negative withou
 
 Buy the close when the low breaks the prior 20-day low and the close reclaims it; exit at a close > the prior high or after 3 days; short mirror at 20-day highs; 2 bp; SPY/QQQ 1993+. SPY long PF 1.00-1.49 by era, but without its 10 best trades 0.15-0.48 since 2014. The 3-day hold is negative in 14-19 and 20-23, and the short mirror loses in every era since 2014. It overlaps RSI2<10 only 17-42%. Refuted, as in the video. Report `engine/reports/turtle_soup.md`.
 Skip: 7dJ9HvjzrSs (RIP Backtest "buy SPY the day before every Fed meeting") is covered by the existing pre-FOMC/fomc entries.
+
+## vix_ts_switch: standalone VIX/VIX3M switch for SPY/QQQ (YouTube staple) (2026-12-23)
+
+Hold the next day if VIX < VIX3M (90% of days), else cash; 2 bp; 2008+. It wins only in 08-13 (2008): QQQ CAGR 12.5% vs 9.4%. Since 2014 it trails buy and hold: QQQ 11.2 / 14.2 / 10.0% vs 15.9 / 17.8 / 18.0%, with no better Sharpe in 20-23 or 24+. The backwardation days it sits out are positive bounce days. The 0.9 cut-off is worse (QQQ 24+ -2.6%). Refuted, consistent with wheel_vixts. Report `engine/reports/vix_ts_switch.md`.
+RIP Backtest shorts triage (2026-12-23):
+- Already covered: epns0YWt-74 (Williams %R(2), see line ~3764), SG_S7gxDsa0 (RSI2 dip), e--FLEF-3P4 (overnight, ovn_split), DQZKxH2LztI (noise-area breakout, noise_band), juBw8jE345w (ORB), qRUxrYgoxnI (Holy Grail).
+- Meta, no rule to test: at7jru_z8y4 ("flip losing strategies": flipping still pays costs).
+- Intraday futures/gold-only (not our instruments; the video reports them all as failed): 5whUD2owFcw (morning star, gold), 7NwV3IK1O14 (80% rule, ES), 9oMB8w7ogsI (bull flag, NQ 5m), HkK-x_5xKRU (ICT silver bullet), LfFxaO_kJ8g (UT Bot, gold), mj21VAUZwOw (liquidity sweep, NQ), rHTfCF891Oo (Supertrend, gold 1h), ue4D3ppUy6g (Asian range, gold 1m).
