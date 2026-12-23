@@ -15675,3 +15675,10 @@ MCOiVEBjFnA (Masonson QQQ book: SMA225 = SMA200 family, Nov-June + MACD = Hallow
 ## ovn_oversold: buy the close after 3 down closes / RSI2<10, sell next open or close (video _XVib3RF9sU) (2026-12-23)
 Replicates: SPY/QQQ to-open 12-15 bp (t 2.2-3.7) in 93-13, 35-49 bp (t 3.1-3.4) in 24+ vs 3.5-7.8 bp unconditional; to-close about 2x; 2014-19 weak (t <= 1.5); IWM weaker.
 Already owned: the QQQ wheel's down+intra entry holds these nights (wheel_overnight: +13.1 bp held vs -2.3 bp idle). No new leg. Report `engine/reports/ovn_oversold.md`.
+
+## seasonal3: Santa rally, Russell June reconstitution, Easter eve (video AX8g8iy1CJE) (2026-12-23)
+Video's other two (turn of month, Thanksgiving) already logged. SPY/QQQ/IWM 1993-2026, close to close vs a random hold of equal length:
+- Russell recon (first session after Jun 23 -> first session of July): IWM +1.45% vs +0.18% (t 2.9), positive in every era incl. 2014+ (n 13); SPY t 2.5, QQQ t 1.7.
+- Santa (first Fri >= Dec 15 -> 3rd January session): SPY t 2.8 but 93-13 carries it; QQQ 20-23 0 of 4.
+- Easter eve (Wed -> Thu before Good Friday): t 2.2-2.3, 93-13 carries it; ~0 in 24+ on SPY/QQQ.
+Santa/Easter refuted (decayed). Russell recon: weak candidate, 5 days/yr, overlaps the stack's long equity; not added. Report `engine/reports/seasonal3.md`.
