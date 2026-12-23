@@ -1,0 +1,55 @@
+EMA 5/8 crossover on 15m index ETFs (video RqrE532m-MY, "simple EMA crossover, hundreds of trades over 5 years"), 2026-12-23.
+
+SPY 2020-01..2026-11; buy & hold +125%, CAGR +12.5%
+  hold all day tp1                   n 1134 win 52% mean -0.016R (t -0.4) ret/trade +2.8bp | 2%risk CAGR -10.4% DD -76% | IS20-23 +0.016R n676 OOS24+ -0.062R n458 | top5% +129R rest -147R
+  hold all day tp1 CONTROL           n 4390 win 40% mean -0.825R (t -3.5) ret/trade -0.5bp | 2%risk CAGR +nan% DD -100% | IS20-23 -0.580R n2599 OOS24+ -1.182R n1791 | top5% +307R rest -3930R
+  hold all day tp1.5                 n  922 win 43% mean +0.020R (t +0.4) ret/trade +4.7bp | 2%risk CAGR -1.5% DD -60% | IS20-23 +0.015R n552 OOS24+ +0.028R n370 | top5% +139R rest -120R
+  hold all day tp2                   n  724 win 39% mean +0.070R (t +1.1) ret/trade +7.5bp | 2%risk CAGR +9.0% DD -66% | IS20-23 +0.051R n452 OOS24+ +0.102R n272 | top5% +119R rest -68R
+  hold first 2h tp1                  n  510 win 49% mean -0.064R (t -1.3) ret/trade -1.7bp | 2%risk CAGR -10.7% DD -65% | IS20-23 -0.021R n300 OOS24+ -0.124R n210 | top5% +43R rest -75R
+  hold first 2h tp1 CONTROL          n 2464 win 41% mean -0.919R (t -2.2) ret/trade +0.4bp | 2%risk CAGR +nan% DD -100% | IS20-23 -0.409R n1493 OOS24+ -1.704R n971 | top5% +147R rest -2412R
+  hold first 2h tp1.5                n  445 win 41% mean -0.013R (t -0.2) ret/trade +2.2bp | 2%risk CAGR -4.1% DD -51% | IS20-23 -0.003R n258 OOS24+ -0.028R n187 | top5% +52R rest -58R
+  hold first 2h tp2                  n  375 win 35% mean +0.000R (t +0.0) ret/trade +3.6bp | 2%risk CAGR -2.8% DD -53% | IS20-23 +0.053R n231 OOS24+ -0.084R n144 | top5% +50R rest -50R
+  EOD exit all day tp1               n 1522 win 50% mean -0.056R (t -2.9) ret/trade -1.2bp | 2%risk CAGR -23.9% DD -88% | IS20-23 -0.038R n883 OOS24+ -0.081R n639 | top5% +75R rest -160R
+  EOD exit all day tp1 CONTROL       n 8327 win 40% mean -0.712R (t -5.8) ret/trade -2.3bp | 2%risk CAGR +nan% DD -100% | IS20-23 -0.566R n4810 OOS24+ -0.911R n3517 | top5% +403R rest -6331R
+  EOD exit all day tp1.5             n 1504 win 47% mean -0.055R (t -2.6) ret/trade -1.1bp | 2%risk CAGR -23.7% DD -89% | IS20-23 -0.024R n875 OOS24+ -0.099R n629 | top5% +110R rest -193R
+  EOD exit all day tp2               n 1498 win 47% mean -0.052R (t -2.3) ret/trade -1.1bp | 2%risk CAGR -22.8% DD -89% | IS20-23 -0.013R n873 OOS24+ -0.106R n625 | top5% +144R rest -221R
+  EOD exit first 2h tp1              n  651 win 51% mean -0.063R (t -2.0) ret/trade -2.5bp | 2%risk CAGR -12.4% DD -66% | IS20-23 -0.043R n375 OOS24+ -0.091R n276 | top5% +31R rest -73R
+  EOD exit first 2h tp1 CONTROL      n 4418 win 42% mean -0.731R (t -3.2) ret/trade -2.2bp | 2%risk CAGR +nan% DD -100% | IS20-23 -0.406R n2526 OOS24+ -1.165R n1892 | top5% +214R rest -3444R
+  EOD exit first 2h tp1.5            n  651 win 48% mean -0.061R (t -1.8) ret/trade -2.3bp | 2%risk CAGR -12.2% DD -66% | IS20-23 -0.028R n375 OOS24+ -0.107R n276 | top5% +47R rest -87R
+  EOD exit first 2h tp2              n  651 win 47% mean -0.058R (t -1.6) ret/trade -1.9bp | 2%risk CAGR -11.9% DD -63% | IS20-23 -0.009R n375 OOS24+ -0.125R n276 | top5% +62R rest -100R
+
+QQQ 2020-01..2026-11; buy & hold +204%, CAGR +17.5%
+  hold all day tp1                   n 1165 win 53% mean +0.011R (t +0.3) ret/trade +3.5bp | 2%risk CAGR -2.7% DD -65% | IS20-23 +0.057R n698 OOS24+ -0.057R n467 | top5% +139R rest -126R
+  hold all day tp1 CONTROL           n 4529 win 40% mean -0.485R (t -21.6) ret/trade -1.2bp | 2%risk CAGR -99.9% DD -100% | IS20-23 -0.483R n2702 OOS24+ -0.487R n1827 | top5% +340R rest -2535R
+  hold all day tp1.5                 n  959 win 43% mean -0.009R (t -0.2) ret/trade +3.8bp | 2%risk CAGR -9.4% DD -82% | IS20-23 +0.039R n570 OOS24+ -0.080R n389 | top5% +138R rest -147R
+  hold all day tp2                   n  795 win 37% mean +0.009R (t +0.1) ret/trade +6.3bp | 2%risk CAGR -5.3% DD -70% | IS20-23 +0.076R n488 OOS24+ -0.097R n307 | top5% +125R rest -117R
+  hold first 2h tp1                  n  548 win 53% mean +0.044R (t +0.9) ret/trade +5.5bp | 2%risk CAGR +5.2% DD -34% | IS20-23 +0.097R n320 OOS24+ -0.031R n228 | top5% +44R rest -20R
+  hold first 2h tp1 CONTROL          n 2754 win 42% mean -0.410R (t -15.3) ret/trade +0.6bp | 2%risk CAGR -96.9% DD -100% | IS20-23 -0.381R n1639 OOS24+ -0.452R n1115 | top5% +167R rest -1296R
+  hold first 2h tp1.5                n  475 win 44% mean +0.092R (t +1.5) ret/trade +10.2bp | 2%risk CAGR +10.7% DD -40% | IS20-23 +0.123R n277 OOS24+ +0.048R n198 | top5% +54R rest -10R
+  hold first 2h tp2                  n  404 win 36% mean +0.041R (t +0.5) ret/trade +9.8bp | 2%risk CAGR +2.1% DD -43% | IS20-23 +0.105R n240 OOS24+ -0.052R n164 | top5% +51R rest -34R
+  EOD exit all day tp1               n 1506 win 51% mean -0.020R (t -1.0) ret/trade +0.6bp | 2%risk CAGR -10.5% DD -69% | IS20-23 +0.017R n875 OOS24+ -0.070R n631 | top5% +74R rest -104R
+  EOD exit all day tp1 CONTROL       n 8066 win 41% mean -0.470R (t -26.8) ret/trade -2.3bp | 2%risk CAGR +nan% DD -100% | IS20-23 -0.460R n4794 OOS24+ -0.485R n3272 | top5% +394R rest -4187R
+  EOD exit all day tp1.5             n 1483 win 49% mean -0.024R (t -1.2) ret/trade +0.2bp | 2%risk CAGR -12.2% DD -76% | IS20-23 +0.013R n863 OOS24+ -0.076R n620 | top5% +109R rest -144R
+  EOD exit all day tp2               n 1480 win 48% mean -0.018R (t -0.8) ret/trade +0.5bp | 2%risk CAGR -10.2% DD -71% | IS20-23 +0.022R n861 OOS24+ -0.075R n619 | top5% +141R rest -168R
+  EOD exit first 2h tp1              n  684 win 52% mean +0.002R (t +0.1) ret/trade +2.5bp | 2%risk CAGR -0.8% DD -36% | IS20-23 +0.047R n390 OOS24+ -0.057R n294 | top5% +34R rest -32R
+  EOD exit first 2h tp1 CONTROL      n 4533 win 43% mean -0.403R (t -16.4) ret/trade -1.4bp | 2%risk CAGR +nan% DD -100% | IS20-23 -0.382R n2633 OOS24+ -0.432R n1900 | top5% +222R rest -2049R
+  EOD exit first 2h tp1.5            n  684 win 50% mean -0.000R (t -0.0) ret/trade +2.3bp | 2%risk CAGR -1.5% DD -40% | IS20-23 +0.044R n390 OOS24+ -0.060R n294 | top5% +50R rest -50R
+  EOD exit first 2h tp2              n  684 win 49% mean -0.004R (t -0.1) ret/trade +2.2bp | 2%risk CAGR -2.3% DD -44% | IS20-23 +0.040R n390 OOS24+ -0.062R n294 | top5% +66R rest -68R
+
+IWM 2020-01..2026-11; buy & hold +65%, CAGR +7.5%
+  hold all day tp1                   n 1181 win 50% mean -0.043R (t -1.1) ret/trade +0.1bp | 2%risk CAGR -18.5% DD -86% | IS20-23 -0.024R n717 OOS24+ -0.071R n464 | top5% +137R rest -188R
+  hold all day tp1 CONTROL           n 4084 win 39% mean -0.541R (t -22.8) ret/trade -2.1bp | 2%risk CAGR -99.9% DD -100% | IS20-23 -0.500R n2728 OOS24+ -0.623R n1356 | top5% +293R rest -2503R
+  hold all day tp1.5                 n  968 win 40% mean -0.050R (t -1.0) ret/trade -0.9bp | 2%risk CAGR -18.2% DD -83% | IS20-23 -0.014R n584 OOS24+ -0.104R n384 | top5% +133R rest -181R
+  hold all day tp2                   n  805 win 35% mean -0.003R (t -0.0) ret/trade +3.0bp | 2%risk CAGR -6.8% DD -64% | IS20-23 -0.005R n498 OOS24+ +0.002R n307 | top5% +129R rest -131R
+  hold first 2h tp1                  n  535 win 50% mean -0.016R (t -0.3) ret/trade -0.9bp | 2%risk CAGR -4.2% DD -51% | IS20-23 -0.042R n314 OOS24+ +0.022R n221 | top5% +46R rest -54R
+  hold first 2h tp1 CONTROL          n 2438 win 39% mean -0.442R (t -17.1) ret/trade -1.7bp | 2%risk CAGR -96.1% DD -100% | IS20-23 -0.397R n1580 OOS24+ -0.526R n858 | top5% +148R rest -1226R
+  hold first 2h tp1.5                n  467 win 39% mean -0.049R (t -0.8) ret/trade -2.9bp | 2%risk CAGR -8.8% DD -56% | IS20-23 -0.092R n273 OOS24+ +0.012R n194 | top5% +57R rest -80R
+  hold first 2h tp2                  n  417 win 31% mean -0.079R (t -1.1) ret/trade -1.1bp | 2%risk CAGR -11.7% DD -69% | IS20-23 -0.139R n249 OOS24+ +0.010R n168 | top5% +58R rest -91R
+  EOD exit all day tp1               n 1521 win 50% mean -0.029R (t -1.5) ret/trade -1.4bp | 2%risk CAGR -14.0% DD -76% | IS20-23 -0.019R n888 OOS24+ -0.043R n633 | top5% +75R rest -119R
+  EOD exit all day tp1 CONTROL       n 8547 win 40% mean -0.530R (t -10.9) ret/trade -3.3bp | 2%risk CAGR +nan% DD -100% | IS20-23 -0.471R n4997 OOS24+ -0.614R n3550 | top5% +418R rest -4951R
+  EOD exit all day tp1.5             n 1497 win 47% mean -0.035R (t -1.7) ret/trade -1.9bp | 2%risk CAGR -16.5% DD -78% | IS20-23 -0.031R n873 OOS24+ -0.041R n624 | top5% +109R rest -162R
+  EOD exit all day tp2               n 1492 win 47% mean -0.033R (t -1.6) ret/trade -2.0bp | 2%risk CAGR -15.9% DD -77% | IS20-23 -0.033R n870 OOS24+ -0.034R n622 | top5% +141R rest -191R
+  EOD exit first 2h tp1              n  674 win 51% mean -0.019R (t -0.6) ret/trade -1.9bp | 2%risk CAGR -4.7% DD -50% | IS20-23 -0.042R n385 OOS24+ +0.012R n289 | top5% +33R rest -45R
+  EOD exit first 2h tp1 CONTROL      n 4831 win 41% mean -0.498R (t -5.9) ret/trade -3.5bp | 2%risk CAGR +nan% DD -100% | IS20-23 -0.383R n2800 OOS24+ -0.658R n2031 | top5% +236R rest -2644R
+  EOD exit first 2h tp1.5            n  673 win 49% mean -0.025R (t -0.8) ret/trade -2.4bp | 2%risk CAGR -6.1% DD -58% | IS20-23 -0.054R n384 OOS24+ +0.013R n289 | top5% +49R rest -66R
+  EOD exit first 2h tp2              n  673 win 48% mean -0.018R (t -0.5) ret/trade -2.3bp | 2%risk CAGR -4.9% DD -56% | IS20-23 -0.060R n384 OOS24+ +0.037R n289 | top5% +65R rest -77R

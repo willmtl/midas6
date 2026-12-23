@@ -15566,3 +15566,8 @@ Script `engine/experiments/fda_straddle.py`, report `reports/fda_straddle.md`. T
 - Fee 0.10%: Sh 1.17 vs B&H 0.85, IS 1.52, OOS 0.63 (B&H 0.18). DD -61%, against the claimed 18.5%.
 - Tails: win 19%, top 5% of trades +4588% vs the rest -981%. Pure trend tails; 2025 -17%, 2026 -10%.
 - Far below the wheel (Sh 3.0), and outside the stack's instruments.
+
+## 2026-12-23 EMA 5/8 crossover on 15m (video RqrE532m-MY): REFUTED
+- Report: `engine/reports/ema58_15m.md`. Script: `engine/experiments/ema58_15m.py`. SPY/QQQ/IWM 15m, 2020-01..2026-11.
+- Claimed version (SPY, first 2h, 10-bar-low stop, 1:1): 510 trades, win 49%, -0.064R (t -1.3), OOS -0.124R, CAGR -10.7% at 2% risk (claim +46%).
+- All 12 SPY variants are at or below zero after 1 bp. QQQ +0.044R IS only; IWM about zero. Same in bp as a random-bar control.
