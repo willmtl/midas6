@@ -15328,3 +15328,7 @@ User chose "Add it anyway" despite the small gain (live stack 44.90/2.36/-10.98 
 `engine/live/rsi2_live.py` + compose service `rsi2`: 15 ETFs (QQQM for QQQ), buy RSI(2) < 10 above SMA200 with 1/15 of capital,
 sell close > SMA5, limit at mid, drafts by default (`--live` transmits), SGOV sell drafted for any cash shortfall, buys skipped when
 excess liquidity < 20% of net liq. `engine/tests/test_rsi2_live.py` checks signal() against the backtest rule path. Not yet run against IBKR.
+
+## 2026-12-23 Stack hedged with short QQQ futures + leverage: REFUTED (`engine/reports/stack_beta_hedge.md`)
+Beta 0.28, corr 0.43. Excess Sharpe: stack 2.18 (IS 2.41 / OOS 1.91); b=0.25 2.11 (2.26 / 1.92); b=0.5 1.69; rolling-63d b 1.94 (2.32 / 1.48).
+Levering the hedged stack back to stack vol leaves Sharpe the same. Worst-5% stack days -2.23% -> -1.66% hedged, best-5% 2.74% -> 2.18%: the hedge cuts both tails about equally.
