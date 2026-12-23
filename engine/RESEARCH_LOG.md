@@ -15336,3 +15336,6 @@ Follow-up to (149). The goal (long-straddle Sharpe 3) was still open, so this ro
   - Dimensions covered: index ETFs, VXX, 9 megacaps, 0DTE SPX; daily and intraday horizons; hedged and unhedged; vol-cheapness, regime, event and corr-break conditioning.
   - Long straddles at retail cost pay the spread plus the variance premium; their return is a right tail, which caps Sharpe near zero.
   - Not covered: ratio or backspread structures; single names without cached chains (biotech binaries); paying below the ask (limit fills).
+- (150) addendum, upper bound: `FILL=mid` (in and out at mid, no spread paid; report `zerodte_straddle_mid.md`). Still 0 of 352 pass.
+  - Best: 12:00 entry, out 5 minutes later, previous-day move top 20%: Sharpe 0.94 | 0.83 (halves), 198 trades, median -0.5%, trim -0.1%.
+  - The bid/ask spread is not what blocks Sharpe 3: even free of spread, the long-vol edge is about zero.
