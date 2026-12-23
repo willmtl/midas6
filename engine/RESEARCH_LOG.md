@@ -15332,3 +15332,20 @@ excess liquidity < 20% of net liq. `engine/tests/test_rsi2_live.py` checks signa
 ## 2026-12-23 Stack hedged with short QQQ futures + leverage: REFUTED (`engine/reports/stack_beta_hedge.md`)
 Beta 0.28, corr 0.43. Excess Sharpe: stack 2.18 (IS 2.41 / OOS 1.91); b=0.25 2.11 (2.26 / 1.92); b=0.5 1.69; rolling-63d b 1.94 (2.32 / 1.48).
 Levering the hedged stack back to stack vol leaves Sharpe the same. Worst-5% stack days -2.23% -> -1.66% hedged, best-5% 2.74% -> 2.18%: the hedge cuts both tails about equally.
+
+## (150) long straddles, round 2: FOMC, term structure, VXX, SPXW 0DTE intraday: still nothing near Sharpe 3 (2026-12-23)
+Follow-up to (149). The goal (long-straddle Sharpe 3) was still open, so this round adds the untried angles.
+- Daily grid `long_straddle_search.py` (reports `long_straddle_search_<TK>.md`, QQQ / SPY / IWM rerun) adds four signals:
+  - FOMC decision inside the hold or on the next session;
+  - front cheap: 7 DTE straddle IV / 30 DTE IV in the bottom 20%;
+  - front cheap together with FOMC;
+  - VXX added as an underlying.
+  Result: 0 of 720 pass. Best full-sample Sharpe 0.02 (QQQ) to 0.32 (IWM), on 1 to 12 trades. VXX always-on, 30 DTE / 5 sessions: Sharpe -6.8, median trade -20%.
+- Intraday `engine/experiments/zerodte_straddle.py` (report `zerodte_straddle.md`), SPXW 0DTE 1-minute NBBO, 1,355 days 2021..2026:
+  - Trade: ATM straddle at the ask from 09:35 to 15:30, out at the bid after 5 to 60 minutes, or held to the close; $0.65 a leg.
+  - Signals: realized / implied vol so far, cheap premium, gap, previous-day move, FOMC day (14:00 statement), CPI day.
+  - Result: 0 of 352 pass. Best: 10:00 entry, held to the close, realized/implied top 20%: Sharpe 0.71 | 0.39 (halves), 271 trades, median -6%, trim -8.5%; the top 5% of trades carry the mean.
+- Verdict, combined with (149), the earnings study and event_straddles: 2,944 long-straddle variants, best honest Sharpe ~0.7, none positive after trimming the top 5%.
+  - Dimensions covered: index ETFs, VXX, 9 megacaps, 0DTE SPX; daily and intraday horizons; hedged and unhedged; vol-cheapness, regime, event and corr-break conditioning.
+  - Long straddles at retail cost pay the spread plus the variance premium; their return is a right tail, which caps Sharpe near zero.
+  - Not covered: ratio or backspread structures; single names without cached chains (biotech binaries); paying below the ask (limit fills).
