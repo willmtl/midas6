@@ -1,0 +1,38 @@
+19 daily futures strategies stacked (video SpyfHeZ0cNM "Here, Have My Holy Grail Trading Strategy", 2026-12-11: $1.28M on
+1 contract each, 2008-2026, every year green, max drawdown $17k; the 19 were picked from 42 for the smoothest stacked curve),
+2026-12-23. No futures data here, so ETF / ETN proxies: ZN IEF, ZB TLT, 6J FXY, corn CORN, soybeans SOYB, cotton BAL and coffee JO
+(2017-2023 only, delisted), sugar CANE, crude USO, natgas UNG, gold GLD, Dow DIA, Nasdaq QQQ. Daily split-adjusted bars.
+Rules as read out: signal at the daily close, market order at the next open, stop (and target) intrabar from the fill (a gap
+through fills at the open, stop checked first), close-based exits at the next open. "Strong close exit" = a close above the prior
+bar's high. Dollar stops / targets become % of a typical contract notional (shortcut: fixed %, the futures' $ amount is a smaller %
+when prices are high; ETF price levels can't stand in because USO / UNG decay): ZN 125k, ZB 150k, 6J 105k, corn 25k, soy 60k,
+cotton 40k, coffee 55k, sugar 19k, crude 70k, natgas 35k, gold 160k; the Dow ($5/pt) and Nasdaq (250 pt) stops use DIA x 100 and
+QQQ x 40.6 at the fill. Cost 2 bp a side (commodity ETNs / small ETFs 5 bp). Bars not dividend-adjusted (bond funds' coupons
+missing: the long-bond legs are understated by ~3%/yr of their in-market time).
+Each strategy holds 1x notional while in a trade (daily mark to market); the stack sums them, scaled to 10% annual vol.
+'drift' = the proxy's mean daily return x direction over all days, so in-market mean minus drift is the timing edge.
+  deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/holy_grail19.py
+1 ZN ema65 cross           IEF  n   73 win  49% mean +0.07% total   +5.0% top5%   +5.9% rest   -0.9% | in mkt  23% edge  +0.3bp/d Sh +0.09 | 08-16 +0.18 17-23 +0.31 24-26 -0.51
+2 ZB 5/140 cross           TLT  n   41 win  34% mean -0.17% total   -7.1% top5%   +2.9% rest  -10.0% | in mkt   2% edge  -8.3bp/d Sh -0.30 | 08-16 -0.22 17-23 -0.55 24-26 -0.11
+3 6J slope60 long          FXY  n   65 win  52% mean -0.01% total   -0.4% top5%   +6.1% rest   -6.5% | in mkt   5% edge  +0.6bp/d Sh -0.01 | 08-16 -0.41 17-23 +0.48 24-26 +0.08
+4 6J inside-bar short      FXY  n   86 win  50% mean +0.02% total   +1.9% top5%   +6.9% rest   -5.1% | in mkt  10% edge  -0.4bp/d Sh +0.05 | 08-16 -0.09 17-23 +0.20 24-26 +0.14
+5 corn 4 down closes       CORN n   71 win  59% mean -0.01% total   -0.4% top5%  +12.7% rest  -13.1% | in mkt   7% edge  -0.1bp/d Sh -0.00 | 08-16 +0.01 17-23 +0.21 24-26 -0.52
+6 corn outside short       CORN n   69 win  58% mean +0.65% total  +44.6% top5%  +39.1% rest   +5.5% | in mkt  40% edge  +2.5bp/d Sh +0.20 | 08-16 +0.30 17-23 +0.04 24-26 +0.25
+7 soy 20d breakout         SOYB n   70 win  27% mean -0.10% total   -7.3% top5%  +35.0% rest  -42.3% | in mkt  32% edge  -1.6bp/d Sh -0.06 | 08-16 -0.03 17-23 -0.05 24-26 -0.11
+8 soy sma45 short          SOYB n   47 win  70% mean +0.21% total   +9.7% top5%   +5.7% rest   +4.0% | in mkt   4% edge  +7.0bp/d Sh +0.20 | 08-16 +0.54 17-23 +0.10 24-26 -0.27
+9 cotton outside long      BAL  n   28 win  43% mean +0.15% total   +4.1% top5%   +6.5% rest   -2.4% | in mkt  17% edge  -2.0bp/d Sh +0.09 | 08-16 +0.00 17-23 +0.09 24-26 +0.00
+10 cotton failed bo short  BAL  n   32 win  44% mean +0.33% total  +10.7% top5%   +6.0% rest   +4.6% | in mkt   5% edge +17.6bp/d Sh +0.37 | 08-16 +0.00 17-23 +0.37 24-26 +0.00
+11 coffee ema60 short      JO   n   15 win  67% mean +0.36% total   +5.4% top5%   +5.2% rest   +0.2% | in mkt   3% edge +26.5bp/d Sh +0.19 | 08-16 +0.00 17-23 +0.19 24-26 +0.00
+12 sugar 50d breakout      CANE n   50 win  72% mean +0.51% total  +25.6% top5%  +13.1% rest  +12.5% | in mkt   4% edge +18.1bp/d Sh +0.30 | 08-16 +0.33 17-23 +0.20 24-26 +0.74
+13 crude 70d high          USO  n  107 win  58% mean +0.39% total  +41.3% top5%  +47.4% rest   -6.0% | in mkt   6% edge +13.2bp/d Sh +0.32 | 08-16 +0.13 17-23 +0.39 24-26 +0.56
+14 crude short dip         USO  n  448 win  43% mean +0.11% total  +50.1% top5% +129.7% rest  -79.6% | in mkt  19% edge  +5.3bp/d Sh +0.24 | 08-16 +0.53 17-23 -0.08 24-26 +0.34
+15 natgas weak close       UNG  n  220 win  45% mean +0.50% total +110.2% top5% +135.8% rest  -25.7% | in mkt  12% edge +26.5bp/d Sh +0.38 | 08-16 +0.69 17-23 -0.49 24-26 +0.92
+16 gold 120d up, chop      GLD  n 1010 win  52% mean +0.04% total  +44.6% top5% +157.1% rest -112.4% | in mkt  57% edge  -1.9bp/d Sh +0.23 | 08-16 +0.08 17-23 +0.20 24-26 +0.69
+17 Dow rsi30 x50           DIA  n  111 win  56% mean +0.13% total  +14.9% top5%   +8.2% rest   +6.6% | in mkt   5% edge  +2.7bp/d Sh +0.37 | 08-16 +0.69 17-23 +0.02 24-26 -0.11
+18 Nasdaq FVG long         QQQ  n  114 win  61% mean +1.24% total +141.9% top5%  +80.3% rest  +61.6% | in mkt  48% edge  -0.3bp/d Sh +0.57 | 08-16 +0.51 17-23 +1.18 24-26 -0.10
+19 Nasdaq outside short    QQQ  n  124 win  39% mean +0.01% total   +0.8% top5%  +19.6% rest  -18.7% | in mkt   7% edge  +6.7bp/d Sh +0.01 | 08-16 +0.03 17-23 -0.13 24-26 +0.42
+
+STACK (sum of 19 at 1x, scaled to 10% vol): Sh +0.84 CAGR +8.2% DD -14.6% | 08-16 +1.04 17-23 +0.42 24-26 +1.14
+  green years 16/19: 2008:-1 2009:+40 2010:+0 2011:+10 2012:+4 2013:+16 2014:+3 2015:+7 2016:+23 2017:+6 2018:-9 2019:+4 2020:+6 2021:+11 2022:+18 2023:-9 2024:+16 2025:+8 2026:+11
+  top 1% days 79% of total, bottom 1% -58%; without top 1% days Sh +0.20
+  strategies with Sh > 0: 15/19; 17-26 Sh > 0: 14/19; mean pairwise corr -0.00

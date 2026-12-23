@@ -15487,3 +15487,38 @@ Script `engine/experiments/fda_straddle.py`, report `reports/fda_straddle.md`. T
   study trusts a worktree copy over the store.
 - 4,723 `splits/` files skipped: their store inode is at ext4's 65,000-link cap.
 - Also: `.gitattributes` now checks out *.sh with LF (the project folder's cache_share.sh had CRLF and failed).
+
+## 2026-12-23 QQQ dealer GEX as a gate on every technique (video PL7LKUsCgIQ follow-up): REFUTED
+- Question (user): does the GEX filter help our other techniques? Report: `engine/reports/stack_gex.md`;
+  `engine/experiments/stack_gex_all.py` (every stream of the full mix) and `stack_gex_legs.py` (each leg of the live
+  A+3D stack, 15:50 quotes, via `_run_1550.py`).
+- Full mix 60.0/3.02/-9.7 (IS 3.30, OOS 2.61). Gating any stream on GEX lowers the mix Sharpe or moves it by <= 0.03:
+  core stack off GEX<0 2.78, off GEX>=0 2.72; shell shorts 2.76 / 2.94; swing sleeve 3.02 / 2.92.
+- GEX<0 days (57-58% of QQQ sessions) hold most tails both ways (core stack: 89% of top-1% days, 78% of bottom-1% days).
+  GEX marks volatile days, not bad days.
+- Live stack legs at 1.25x, base "take 4x, wait" 48.55/1.95/-19.83 (OOS 1.62):
+  - D calendar 4x GEX>0 / 2x GEX<0: 1.97 (OOS 1.61);
+  - monthly spread +1x on GEX<0: 1.98 (OOS 1.74), DD -21.1;
+  - spread only GEX<0 1.86; A gated 1.90 / 1.94.
+- Monthly spread per trade: GEX<0 mean +0.21% vs GEX>=0 -0.13%, but the medians are about equal (-0.69 vs -0.54). The
+  whole gap is q95 (+4.3 vs +3.0): the crash payoff happens on GEX<0 days. Quintiles are not monotonic (Q1 -0.10, Q2 +0.29).
+- D calendar per trade: the same mean in both regimes (+0.043 / +0.048).
+- Verdict: no gate adopted. The +1x spread overlay is extra crash leverage with a deeper drawdown, not an edge.
+- Fix: `_run_1550.py` now also renames os.replace and append-mode report writes (a tmp+replace writer crashed it).
+
+## 2026-12-23 "Holy Grail" 19 stacked daily futures strategies (video SpyfHeZ0cNM): REFUTED as stated
+- Claim: 19 simple daily strategies on 13 futures, 1 contract each, $1.28M 2008-2026, every year green, max DD $17k.
+  The 19 were picked from 42 for the smoothest combined curve, so the whole window is in-sample.
+- Our test (`engine/experiments/holy_grail19.py`, report `engine/reports/holy_grail19.md`):
+  - ETF proxies: IEF, TLT, FXY, CORN, SOYB, BAL, JO, CANE, USO, UNG, GLD, DIA, QQQ.
+  - Dollar stops become % of a typical contract notional; NQ/YM point stops use live QQQ x 40.6 / DIA x 100.
+  - Next-open fills; stop checked first; 2-5 bp a side.
+- Stack (1x each, scaled to 10% vol): Sh +0.84, CAGR +8.2%, DD -14.6%; 2008-16 +1.04, 2017-23 +0.42, 2024-26 +1.14.
+  16/19 years green (2008, 2018, 2023 red).
+- Tails: the top 1% of days = 79% of total P&L; without them Sh +0.20.
+- The best single legs are mostly drift: Nasdaq FVG long Sh +0.57 but edge vs QQQ's own drift -0.3 bp/day (48% in market);
+  gold edge -1.9 bp/day.
+- Real edge vs drift only in rare-trade legs (sugar +18, natgas +26, crude 70d high +13 bp/day), each with tens of
+  trades and top-5%-of-trades shares of 50-120%.
+- 4/19 negative even on their own fitted history. Pairwise corr 0.00: the diversification is real, the per-leg edges are not.
+- Verdict: not adopted. At Sh ~0.8 on proxies, mostly tail days, it would not lift our mix (3.0).
