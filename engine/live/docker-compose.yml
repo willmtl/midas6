@@ -1,6 +1,6 @@
 # Gateway runs all the time (IBC logs in, restarts it daily; approve the IBKR Mobile 2FA push about weekly);
 # the wheel runs once a day near the close:  docker compose run --rm wheel [--dry], then the A+D+H overlays:
-# docker compose run --rm overlays [--dry]
+# docker compose run --rm overlays [--dry], then the RSI(2) dip-buy: docker compose run --rm rsi2 [--dry]
 services:
   gateway:
     build: gateway
@@ -20,5 +20,11 @@ services:
     env_file: .env
     volumes: [./state:/data]           # overlays_state.json, next to wheel_state.json
     entrypoint: ["python", "/app/overlays_live.py"]
+  rsi2:
+    build: .
+    profiles: [run]
+    network_mode: service:gateway
+    env_file: .env
+    entrypoint: ["python", "/app/rsi2_live.py"]
 volumes:
   jts-settings:
