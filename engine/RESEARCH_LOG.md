@@ -16159,7 +16159,7 @@ Found adopted but not live: VIX > 13 calendar gate, 4% swing sleeve, floor+1 siz
 - The "vol keeps rising" split has n=1. Too few events, and all the gain is IS. Report `engine/reports/vxx_qqq_put_swap.md`.
 
 ## (161) RSP/SPY breadth reversal: refuted at the ETF level (2026-12-23)
-- Extreme RSP-SPY spreads do not revert enough to fund an options trade; no option leg priced. Report `engine/reports/rsp_spy_breadth_reversal.md`.
+- The reversal does not hold IS 2020-23 (or 2011-19) except in one 3-signal cell, so no option leg was priced. Report `engine/reports/rsp_spy_breadth_reversal.md`.
 
 ## (162) UUP call spreads as a dollar sleeve: refuted (2026-12-23)
 - Same Sharpe as T-bills (1.79) and no protection in OOS equity drawdowns. Report `engine/reports/uup_dollar_sleeve.md`.
