@@ -16124,3 +16124,8 @@ Found adopted but not live: VIX > 13 calendar gate, 4% swing sleeve, floor+1 siz
 - Rule: close above the close 15 bars ago and below the close 10 bars ago, buy the next open. Target +2.5 ATR, stop -5 ATR, otherwise out after 5 bars.
 - SPY 2004-26: 240 trades, +0.35% a trade (video: +0.41%), 63% win, 3.5% CAGR at 24% exposure, 1.3% without the best 5% of trades. Any 5-bar hold averages +0.19%.
 - Edge fades after 2015 (+0.27% a trade). QQQ after 2015: -0.01%. Half the volume reverter's per-trade return, and the same pullback idea. Not adopted.
+
+## 2026-12-23: 30 DTE SPY iron condor, 10 delta, VIX 15-25, 50% target (`engine/reports/condor_30dte.md`, video BlvQLYEz3JY)
+- The video's pick of about 100 configs: claimed +$18,186 over 5 years. On our 15:50 chains 2020-26 (half-spread fills plus fees, one condor at a time): 82 trades, -0.9% mean on risk, median +4.5%, 89% win. Total +$135 a lot. The Feb 2020 and Apr 2022 full losses erase about 40 wins.
+- The video's choices invert. The VIX 15-25 filter is the worst filter; 20 delta is the best delta, not break-even; holding to expiry (+3.1%) beats the 50% target. Every variant is under about $400 a lot a year. Refuted.
+- Triage skips (ys17): 395YbI3c_tg / zMxwxKQQsXg seasonality (covered), A47MKDm0ip4 (Indian algo platform ad), Em-Ri9IHEmw iron butterfly (butterflies covered), EIQoqercSKA MACD mean reversion (RSI2-type, covered), suaMYTxZIC4 (tooling), NheeZ94_A futures calendar (no futures data).
