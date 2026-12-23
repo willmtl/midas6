@@ -60,6 +60,8 @@ see RESEARCH_LOG). Upgrading ThetaData to Standard would add pre-2020 history an
 
 ## Data schema (parquet cache)
 
+Cache layout and sharing it between worktrees (`engine/cache_share.sh`): [../DATA.md](../DATA.md).
+
 | File | Columns |
 |---|---|
 | `bars/<TK>_<start>_<end>` | index date; open, high, low, close, volume (raw); adj_open/high/low/close (split-adjusted) |
