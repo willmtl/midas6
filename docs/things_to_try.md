@@ -336,15 +336,15 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 
 ### List 5
 - [ ] Hedge the biggest single-company exposure (QQQ weight + assigned shares + swing sleeve) vs the same premium on QQQ. *Running.*
-- [ ] UNG spreads after winter heating-demand forecast revisions (NOAA GEFS). *Running.*
-- [ ] Power producers after PJM capacity auctions, one event per auction. *Running.*
+- [x] UNG spreads after winter heating-demand forecast revisions (NOAA GEFS). Refuted; priced when published. [report](../engine/reports/ung_hdd_revision.md)
+- [x] Power producers after PJM capacity auctions, one event per auction. Refuted; 7 auctions, one surprise. [report](../engine/reports/pjm_capacity_auction.md)
 - [ ] KRE put spread when SOFR stays above IORB, outside month-/quarter-end. *Running.*
 - [ ] GLD calls when Shanghai gold leads while London is flat. *Running.*
 - [ ] XRT put spreads on first-print Census inventories up / sales down vs sales only. *Running.*
-- [ ] Accelerated buybacks ranked by initial shares delivered / float. *Running.*
-- [ ] Reprice rejected strategies after Penny Interval Program tick changes. *Running.*
-- [ ] Hospital options on the CMS final Medicare rule vs the proposal. *Running.*
-- [ ] Options after a contested board vote is resolved. *Running.*
+- [x] Accelerated buybacks ranked by initial shares delivered / float. Refuted; no IS drift. [report](../engine/reports/asr_initial_delivery.md)
+- [x] Reprice rejected strategies after Penny Interval Program tick changes. Refuted; no strategy flips. [report](../engine/reports/pip_tick_change.md)
+- [x] Hospital options on the CMS final Medicare rule vs the proposal. Refuted; n=7. [report](../engine/reports/cms_ipps_final_rule.md)
+- [ ] Options after a contested board vote is resolved. *Blocked: no vote-outcome dataset (SharkRepellent/ISS) or hand-labelled 8-K 5.07 results.* [report](../engine/reports/proxy_contest_outcome.md)
 
 ### List 6
 - [ ] Enter the 4%-day swing with a cash-secured put near the entry price vs shares or a stock limit order (same cash, same exit date; missed rallies, premium, losses after assignment).

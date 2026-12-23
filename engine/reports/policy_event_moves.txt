@@ -1,0 +1,22 @@
+== PJM: excess over XLU, close before release -> close of the next session (2 sessions)
+  2021-06-02 [50.00 vs 140.00]  CEG n/a  VST +4.5% (z +1.3)  TLN n/a  NRG +5.1% (z +1.9)  PEG -1.6% (z -1.3)  EXC +0.3% (z +0.2)
+  2022-06-21 [34.13 vs 50.00]  CEG n/a  VST -0.9% (z -0.4)  TLN n/a  NRG -1.7% (z -0.7)  PEG -1.0% (z -1.1)  EXC -0.3% (z -0.1)
+  2023-02-28 [28.92 vs 34.13]  CEG -1.8% (z -0.5)  VST +0.9% (z +0.4)  TLN n/a  NRG +3.4% (z +1.2)  PEG -1.5% (z -1.5)  EXC -0.7% (z -0.6)
+  2024-07-30 [269.92 vs 28.92]  CEG +8.1% (z +2.2)  VST +9.4% (z +2.6)  TLN +11.2% (z +3.9)  NRG -0.7% (z -0.3)  PEG +1.9% (z +1.9)  EXC -1.0% (z -0.8)
+  2025-07-22 [329.17 cap vs 269.92]  CEG +1.4% (z +0.3)  VST +5.9% (z +1.0)  TLN +8.9% (z +1.8)  NRG +4.9% (z +1.1)  PEG +2.2% (z +1.8)  EXC -1.0% (z -0.8)
+  2025-12-17 [333.44 cap vs 329.17]  CEG -1.6% (z -0.3)  VST -4.5% (z -0.9)  TLN -1.7% (z -0.3)  NRG -3.8% (z -0.9)  PEG +0.6% (z +0.5)  EXC +0.9% (z +0.7)
+  2026-07-14 [325.00 cap vs 333.44]  CEG +1.3% (z +0.4)  VST +2.4% (z +0.7)  TLN +2.0% (z +0.4)  NRG -0.0% (z -0.0)  PEG -0.2% (z -0.2)  EXC -1.8% (z -1.6)
+  per-event basket mean z: 2021-06-02 +0.5, 2022-06-21 -0.6, 2023-02-28 -0.2, 2024-07-30 +1.6, 2025-07-22 +0.9, 2025-12-17 -0.2, 2026-07-14 -0.0
+  IS 2020-23: events 3, basket excess median +0.08%, |z| > 2 in 0
+  OOS 2024+: events 4, basket excess median +2.17%, |z| > 2 in 0
+== CMS: excess over XLV, close before release -> close of the next session (2 sessions)
+  2020-09-02 [2.9 vs 3.1]  HCA +2.6% (z +0.6)  THC +4.8% (z +0.6)  UHS +2.2% (z +0.5)  CYH +4.3% (z +0.4)
+  2021-08-02 [2.5 vs 2.8]  HCA +0.6% (z +0.2)  THC -1.1% (z -0.3)  UHS -1.4% (z -0.5)  CYH -1.4% (z -0.2)
+  2022-08-01 [4.3 vs 3.2]  HCA +0.6% (z +0.2)  THC -0.7% (z -0.2)  UHS -1.2% (z -0.5)  CYH -3.3% (z -0.5)
+  2023-08-01 [3.1 vs 2.8]  HCA -0.8% (z -0.4)  THC -0.4% (z -0.1)  UHS -1.3% (z -0.4)  CYH -5.2% (z -0.6)
+  2024-08-01 [2.9 vs 2.6]  HCA -2.7% (z -1.4)  THC -6.1% (z -1.9)  UHS -1.1% (z -0.5)  CYH -6.0% (z -0.9)
+  2025-07-31 [2.6 vs 2.4]  HCA +2.8% (z +1.2)  THC +0.5% (z +0.1)  UHS +0.8% (z +0.3)  CYH -0.9% (z -0.2)
+  2026-07-31 [2.3 vs ?]  HCA +3.5% (z +1.4)  THC -0.3% (z -0.1)  UHS +4.3% (z +1.6)  CYH +6.2% (z +1.2)
+  per-event basket mean z: 2020-09-02 +0.5, 2021-08-02 -0.2, 2022-08-01 -0.2, 2023-08-01 -0.4, 2024-08-01 -1.2, 2025-07-31 +0.4, 2026-07-31 +1.0
+  IS 2020-23: events 4, basket excess median -0.98%, |z| > 2 in 0
+  OOS 2024+: events 3, basket excess median +0.81%, |z| > 2 in 0

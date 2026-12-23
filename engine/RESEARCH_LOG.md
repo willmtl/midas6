@@ -16185,3 +16185,24 @@ Found adopted but not live: VIX > 13 calendar gate, 4% swing sleeve, floor+1 siz
 ## (168) ETF creations to pick sector call spreads: refuted at the ETF level (2026-12-23)
 - core.ETFFlow was empty, so daily shares outstanding came from Polygon (20 sector ETFs, 2019-2026). Signal: creations >= 2 sd with a small price move, 549 days; entry at the close after publication; return in excess of SPY.
 - 5 sessions: +15 bp median vs matched days (t 2.7), same sign IS/OOS, but the mean is ~0 without the top 5% of events. 20 sessions: median -51 bp, 13 of 20 ETFs negative (SMH, GDX, XOP carry the mean). Too small to pay a spread's costs; no option leg priced. Report `engine/reports/etf_creation_follow.md`.
+
+## (169) UNG after winter heating-demand forecast revisions: refuted (2026-12-23)
+- Open-Meteo archived GFS runs, 12 metros population-weighted (2021-04+; ECMWF only 2024+), 533 winter sessions (IS 252, OOS 281). UNG moves with the revision on the same day (corr ~0.10 both halves), while earlier runs are public.
+- Next open to close, cold minus warm revisions: IS -0.03%, OOS -0.14%; 5d drift |t| < 1. Priced as it's published; no option leg. Report `engine/reports/ung_hdd_revision.md`.
+
+## (170) power producers after PJM capacity auctions: refuted, untestable (2026-12-23)
+- 7 auctions (IS 3, OOS 4). Only 2024-07 surprised: CEG +8.1% (z 2.2), VST +9.4% (z 2.6), TLN +11.2% (z 3.9) vs XLU. The OOS median +2.17% is just the 2024-07 and 2025-07 auctions; no IS auction comes close. There's no free pre-auction consensus to measure the surprise. Event dates come from web search. Report `engine/reports/pjm_capacity_auction.md`.
+
+## (171) accelerated buybacks ranked by initial shares delivered: refuted (2026-12-23)
+- 219 ASRs from 8-K text plus XBRL shares outstanding; median initial delivery 2.5% of shares. The size is priced on the filing day (top third up 84% IS, median +1.5%).
+- From the next open, the top third has no IS drift (+5d -0.08%, +21d -0.61%, +63d -2.24%); positive only OOS (+5d +2.3%, n 22). Fails the IS gate; no option leg. Report `engine/reports/asr_initial_delivery.md`.
+
+## (172) Penny Interval Program tick changes: refuted, no strategy flips (2026-12-23)
+- 207 tickers from cached chains. Names moving onto penny ticks: spreads narrower by a median 1.9% vs unchanged-tick controls (n 22); moving off: -0.5% (n 16). Every near-miss underlying (QQQ, SPY, IWM, mega-caps) was always on penny ticks; GOOGL/AVGO nickel periods are split artefacts. No rejected strategy changes. Report `engine/reports/pip_tick_change.md`.
+
+## (173) hospitals on the CMS final Medicare inpatient rule vs proposal: refuted, n=7 (2026-12-23)
+- HCA, THC, UHS, CYH vs XLV: no event > 2 sd for the basket or any name; the move doesn't follow the surprise (biggest beat FY23 +1.1 pt, z -0.2). Releases overlap late-July earnings weeks. Final-vs-proposed figures before FY26 are unverified. Report `engine/reports/cms_ipps_final_rule.md`.
+
+## (174) contested proxy votes resolved: blocked (2026-12-23)
+- SEC full-text search: 1,760 documents, mostly bylaws and settlements; 694 mention both a contest and a result. The text classifier found 12 events, mostly false (Dominion tagged a "win" 6 times). No verdict. No years skipped in the final run (all 10 years x 6 queries returned).
+- Unblock with a vote-outcome dataset (SharkRepellent, ISS Voting Analytics, Diligent/Insightia) or ~150 hand-labelled 8-K Item 5.07 results. Report `engine/reports/proxy_contest_outcome.md`.
