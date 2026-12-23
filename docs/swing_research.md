@@ -3774,3 +3774,48 @@ Streams available here: real QQQ wheel (lev x cash), RSI(2) 15-ETF carve-out (rs
 Adopted (user: "ok thats good lets save that"): (1) main BTC sleeve 15% = BTC 20d trend AND NUPL > its 180d SMA, only while QQQ > 200d (one combined sleeve, not separate trend/NUPL sleeves); (2) BTC OI-reset sleeve 5%, run separately; (3) capitulation sleeve (BTC while NUPL < 0) optional 0-5%, neutral in tests. Level-based cycle-phase switcher rejected. Recorded in engine/techniques.md (adopted, no live code yet). State on 2026-12-22: NUPL -0.03 (below 0 since 2026-12-04), main sleeve out.
 
 - User decision (2026-12-23): main BTC sleeve = trend AND NUPL>SMA180 AND +DI(14) > -DI(14), 25% (replaces the 15% version). techniques.md updated.
+
+## BTC sleeve from the CryptoQuant dashboards (summary, 2026-12-23)
+Sources: dashboards 660c262f9c77df1a3a45412d (37 charts) and 669fdb8d0a078b098fffce8c (19 charts). Rebuilt from free data (Coin Metrics, Binance, BGeometrics, yfinance). Scripts and details: `engine/experiments/onchain_btc/`, RESEARCH_LOG 2026-12-23. Signals use the prior close, 10 bp a switch.
+
+### The rule (saved by the user)
+Hold BTC only when **all** are true at the prior close:
+1. BTC close > its close 20 days ago (trend).
+2. NUPL > its 180-day average (NUPL = 1 - 1/MVRV, Coin Metrics).
+3. +DI(14) > -DI(14) (Wilder DMI on daily high/low/close).
+4. Crowd short: Binance all-account long/short ratio < its 90-day average (data from 2021-12).
+5. QQQ > its 200-day average (portfolio gate).
+
+Size: 25% of the account; **1.5x (37.5%) while BTC is within 20% of its 155-day average price** (near the short-term holders' cost).
+Separate sleeves: BTC open-interest reset 5% (Bybit OI rule, see RESEARCH_LOG); optional capitulation sleeve 0-5% (BTC while NUPL < 0, neutral in tests).
+
+### Evidence
+BTC Sharpe by period:
+
+| BTC rule | 2014-19 | 2020-23 | 2022-23 | 2024+ |
+|---|---|---|---|---|
+| Buy and hold | 0.88 | 1.01 | 0.19 | 0.33 |
+| 20-day trend (old) | 1.19 | 1.39 | 0.35 | 0.47 |
+| + NUPL filter | 1.44 | 1.60 | | 0.88 |
+| + DI filter | 1.47 | 1.73 | 1.47 | 1.00 |
+| + near-cost 1.5x | 1.51 | 1.89 | 1.62 | 1.03 |
+| + crowd short | 1.47 | 1.77 | 1.62 | 1.36 |
+| **+ both (saved)** | **1.51** | **1.92** | **1.74** | **1.33** |
+
+In the portfolio (real QQQ wheel on half the cash + RSI(2) 15 ETFs + cluster book half size, BTC 25% base, 5 start offsets):
+
+| BTC sleeve | CAGR | Sharpe | Worst DD | 2024+ |
+|---|---|---|---|---|
+| 20-day trend, 10% | 24.7 | 2.05 | -9.7 | 21.3 / 1.92 |
+| trend + NUPL, 15% | 27.4 | 2.15 | -9.7 | 23.3 / 2.01 |
+| + DI, 25% | 33.7 | 2.24 | -9.7 | 26.4 / 2.04 |
+| **+ near-cost sizing + crowd short, 25% (37.5% max)** | **38.1** | **2.37** | **-9.7** | **30.1 / 2.20** |
+
+Robustness: NUPL average 90-365d, DI 14-28d, near-cost 1.1-1.5x and averages 100-365d, crowd window 60-180d all hold. Crowd filter has 5 years of data only (Binance accounts). BTC can reach 37.5% of the account: a -30% BTC day costs about -11%.
+
+### Tested, no edge
+MVRV > 1 / NUPL > 0 / investor cap (same signal), MVRV zones, Bull-Bear cycle indicator (fails 2024+), Bitcoin Composite Index (good alone, adds nothing), exchange supply and netflow (IFP proxy), miner Puell / profit-loss sustainability, hash ribbon, 1m and Garman-Klass volatility, Bitcoin Sharpe zones, USDT market cap, taker buy/sell, futures sentiment index (rebuilt), futures market power, OI % change bands and flush zone, top-trader L/S, ADX strength, drawdown zones, top exits in overheated zones (rare since 2021), cycle-phase switcher by NUPL level (overfits, 2022+ 1.7%/yr), separate trend/NUPL sleeves (worse than one combined rule). Holder metrics (SOPR, STH/LTH, CDD/VDD) only exist free from 2022-12: nothing clear.
+Not testable free: age-band PnL, UTXO P/L models, BTC Risk Index, miner outflows, sentiment vote, retail demand.
+
+### State on 2026-12-22
+NUPL -0.03 (below 0 since 2026-12-04), crowd long (L/S 2.59 vs 2.21 avg): main sleeve out.
