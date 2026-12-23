@@ -15308,3 +15308,16 @@ Sim: idle cash earns the 13-week T-bill (^IRX, avg 1.5%/yr 2008-26); K slots of 
 - Drop-aware wheel on real chains (wq2.py; washout days = >= 10 cluster signals in 7 days (154 days) or VIX >= 25 (353); puts sized lev x cash or sold at a higher delta only on those days): lev 1.25 / 1.5 Sharpe 1.42-1.46 (base 1.47), CAGR +1.4..+6.3 pts, dd -16.8..-20.3; put delta 0.30 / 0.40 Sharpe 1.28-1.36; lev 1.25 + delta 0.30 + book 1.38-1.41 (vs base + book 1.57). Refuted: leaning harder into drops adds return and drawdown in proportion, never Sharpe (as in the earlier regime / sleeve-sizing results). Best measured remains wheel + hedged cluster book 1.57 (1.59 with a 20% all-wheels slice).
 
 - 12-23: iv_skew rerun unchanged (vol signal, not direction; SPY timing Sharpe 0.50 vs 0.77). FRED timeout at the midnight cache rollover killed dispersion and mega_shock_followup; data.fred now falls back to the newest cached day, both requeued last.
+
+### 2026-12-23: video PL7LKUsCgIQ (IQCapital, Chris Creamer, Robbins World Cup micro, July, +100%), no new test
+- Rules: MNQ futures, first 90 min of the NY session, 5-minute footprint candles. Plan before the open: 1h/4h value
+  structure + naive QQQ/NDX GEX regime (negative = moves amplified, positive = breakouts fail). Location: Fibonacci
+  0.705/0.788/0.886 pullback outside the value area, in the trend's discount zone. Entry: absorption (heavy negative delta
+  at the candle's low with no progress), a 400% buy-side imbalance flip, then a second seller failure at a higher level.
+  Stop beyond the failure. Needs buyers back into the value area, else breakeven. Target: swing high or POC, trailed.
+  Skip the trade when MNQ volume < 20k contracts per 5-minute candle. Self-reported 60-65% win rate, PF ~1.8, 1.5-2R, no
+  backtest.
+- Testable part already refuted: GEX predicts vol (QQQ next-day |ret| 1.37% when GEX < 0 vs 0.79% when GEX > 0) but
+  doesn't time the wheel (2026-12-14 batch 2: no put when GEX < 0 8.66 / 0.82 vs base 31.31 / 1.83). Value area/Market
+  Profile refuted (volume techniques, 2026-12-15). The order-flow core needs tick futures data we don't have.
+- Transcript: player API direct, then captions through the stack's vpn proxy (vpn:8888). Direct captions get HTTP 429.
