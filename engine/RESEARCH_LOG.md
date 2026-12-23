@@ -15487,3 +15487,9 @@ Script `engine/experiments/fda_straddle.py`, report `reports/fda_straddle.md`. T
   study trusts a worktree copy over the store.
 - 4,723 `splits/` files skipped: their store inode is at ext4's 65,000-link cap.
 - Also: `.gitattributes` now checks out *.sh with LF (the project folder's cache_share.sh had CRLF and failed).
+
+### 2026-12-23: does the first hour (09:30-10:30) dictate the rest of the day? (`engine/experiments/first_hour.py`)
+QQQ / SPY 5-min 2017-2026, 2,487 sessions. Direction: no. corr(h1, 10:30->close) QQQ +0.04 (<2021 -0.04, 2021+ +0.09),
+SPY +0.03; same sign 53.6% / 51.4%. Follow trade 1bp a side QQQ +1.5bp t 0.8 (2021+ +5.1 t 2.1, mostly 2022), SPY -1.5bp;
+without top 2% |P&L| days QQQ +2.8bp t 1.8. |h1| > 1% tails flip sign by half. Range: yes. Day's high or low set in the
+first hour QQQ 77% (high 37%, low 44%), SPY 68%, vs random walk 51% (25.5% each). Report `engine/reports/first_hour.md`.
