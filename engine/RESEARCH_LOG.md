@@ -15725,3 +15725,11 @@ RIP Backtest shorts triage (2026-12-23):
 ## dix_real: real SqueezeMetrics DIX (video dGsAdXFUzIY, Option Omega) (2026-12-23)
 
 Free DIX.csv 2011+ (cached in engine/.cache/squeeze), ranked vs its trailing 252 days. SPY forward 5d: no pattern. Forward 20d: top quintile +1.40% vs +1.00% overall, best in 3 of 4 eras but not 20-23 (overlapping windows). A book holding SPY 20 days after a top-quintile day trails buy and hold in every era (20-23 5.5% vs 10.3%; 24+ 13.0% vs 15.5%). Refuted as a timing switch; consistent with the earlier proxy test. Report `engine/reports/dix_real.md`.
+
+## tqqq_dip_regime: TQQQ dip buying + 60% SPY (video 6F95jzSCeTY) (2026-12-23)
+
+3 down QQQ closes, exit at a close > the prior high, synthetic 3x QQQ from 1999. The dip replicates: 1x PF 1.70-3.36 above SMA200 in every era. It is the same dip the wheel holds (down+intra). Below SMA200 the 3x mean is higher (+4.33% vs +1.90%), but the worst trade is -48% and there are only 9/20/2 trades per era since 2014 (14-19 PF 0.76 at 1x). The video's 60 SPY + 40/50 3x-dip book beats 60/40 hold except in 14-19, but without its 10 best days it gets 0.3 / 2.7 / -1.8% CAGR since 2014. Nothing new for the stack; not added. Report `engine/reports/tqqq_dip_regime.md`.
+Skips (same search):
+- Already covered: HbV4sTEyoBM (SPY 7-DTE put credit spread sweep: 7-DTE puts / SPY put spreads, lines ~224-236 and many put-spread entries), ZF8uKPqAu8M (ORB + pullback, futures; SPY/QQQ ORB at line ~7688).
+- No testable rule: Q_1ZIqu-cB0 ("I backtested 1,000 strategies", process talk).
+- Covered as a plain mix: i1QFL8qjY5c (TQQQ 90/10 rule: 90% VOO + 10% TQQQ buy and hold; lev_tests / tqqq_switch).
