@@ -3571,3 +3571,6 @@ Corr 0.47. Flagship median +8.2% in SPY >+3% months, -2.2% in SPY <-3%, +1.2% in
 
 ## (113) Faster trend gates on flagship (2026-12-23)
 QQQ 50d/100d, 50d>200d, flagship equity >50d/100d: all lower rotation Sharpe (3.10-3.16 vs 3.20; OOS 2.66-2.73 vs 2.74), no DD gain. Rotation made +11.4% Jul-Nov 2026 despite flagship. Keep ungated at 0.1. Report: engine/reports/stack_flag_gate.md
+
+## (114) Flagship gate on SPY / IWM (2026-12-23)
+SPY >200d/100d gates neutral (3.18-3.19 vs 3.20, OOS 2.74-2.75), never triggered Jul-Nov 2026. IWM >100d equal Sharpe, DD -9.4, +12.0% Jul-Nov. Fast (50d) gates lose. Report: engine/reports/stack_flag_gate_spy.md
