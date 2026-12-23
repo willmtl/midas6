@@ -43,8 +43,8 @@ This uses a Reg-T-style shortcut model with a -20% overnight QQQ gap. Per-stream
 
 | technique family (techniques.md) | how it is funded | liquidation risk | why |
 |---|---|---|---|
-| Wheel: cash-secured puts, covered calls, swing / hybrid CC | cash; peak need 1.03x | none to low | Puts are cash-secured; assignment buys shares with that cash. The calls are covered. |
-| Live stack: wheel + overlays A+D+S (put spreads, calendars), VIX>13 gate, take-4x | peak 1.16x (1.20x with debits), about 25% of days over cash | low | Defined-risk spreads. A -20% gap costs about 25%; cover after it is 2.50x. |
+| Wheel: cash-secured puts, covered calls, swing / hybrid CC | cash; peak need 1.03x | none once assigned; low before expiry | Once assigned the shares are fully paid and cannot be liquidated. Before expiry the short-put formula needs a -47% overnight gap to trigger a call (liquidation_model.py). |
+| Live stack: wheel + overlays A+D+S (put spreads, calendars), VIX>13 gate, take-4x | peak 1.16x (1.20x with debits), about 25% of days over cash | low | Defined-risk spreads. A -20% gap costs about 25%; cover after it is 2.48x (Reg-T, put phase). A margin call needs a -47% gap before the 7-DTE put expires; none once assigned or under PM. CAD funding cuts cover by about 0.1x. |
 | Stack variants with a > 1 or m > 1 (e.g. c6 a1.5 m2) | borrows more | medium | Bigger gap losses (stack_strategy.html section 4). Not adopted. |
 | Long-only sleeves funded from the stack: 4%-day sleeve, RSI(2) 1/15, floor+1 sizing, Mag7 / buyback books without margin | cash taken from the stack | none extra | No added borrowing: same 1.20x, 30% requirement and 2.50x cover as the stack alone. |
 | RSI(2) 2x shares, any long book on margin | margin loan | low to medium | Long ETFs need 25%. RSI(2) is only about 12% invested on average, but peak days double that. |
@@ -54,7 +54,8 @@ This uses a Reg-T-style shortcut model with a -20% overnight QQQ gap. Per-stream
 | Short books: shells, ATM-offering shorts, short VXX, short QQQ | margin, 30-100%+ requirement | HIGH | Unlimited loss, squeezes and buy-ins. Short VXX loses 100% in a Feb-2018-type spike. |
 | Long/short books at 1 long + 1 short (CEF L/S quintile, CEF z<-1) | margin, 2x gross | HIGH at 1 unit | 80% requirement per unit; cover only 1.25x. |
 | BTC 20d trend overlay | margin or cash | medium on margin | 50% requirement; worst 21 days -31.7%. |
-| Any overlay mix on top of the stack (combo_is_fit, combo_lev, best_mix_regime, flagship + BTC + shells 60/3.01) | margin, 1.5-3.2x | HIGH | 97-169% requirement: these either can't open under Reg-T or are liquidated by a single -20% gap. |
+| ETF trend 252 / 126 / 63 (vol-targeted, mostly bond ETFs) | margin, 4.0x gross on average, 8.4x at most | HIGH at 1 unit | 231% requirement per unit; usable only at a small weight. |
+| Any overlay mix on top of the stack (combo_is_fit, combo_lev, best_mix_regime, flagship + BTC + shells 60/3.01) | margin, 1.5-3.2x | HIGH | 79-251% requirement (ETF trend at its real 8.4x gross): these either can't open under Reg-T or are liquidated by a single -20% gap. |
 
 ---
 # Full sweep (all rows; may repeat across base versions)

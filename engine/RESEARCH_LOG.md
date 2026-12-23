@@ -15489,3 +15489,10 @@ The base is the no-margin stack + 4% sleeve + RSI(2), with 19 overlays (17 combo
   - Standalone short books: shells, ATM shorts, VXX short (0x under VXX +100%), and CEF L/S (1.25x at 2x gross).
 - Medium: BTC trend (1.88x). Low: rsi2, ETF trend, ETF resid, fx carry, short QQQ (3.3-4.0x).
 - Techniques with no stream on disk are rated by structure only; techniques.md has the family table.
+
+## 2026-12-23 Liquidation: full model of the live stack (`swing_wheel/liquidation_model.py`, `engine/reports/liquidation_risk.md` / `.html` section 6b)
+- Black-Scholes marks, IV 0.21 before and 0.40-0.95 after a -10 to -40% gap; Reg-T, Reg-T with the put assigned, PM, crisis house; CAD cash funding.
+- Put phase, Reg-T: cover 2.48x at -20%, 1.75x at -30%, 1.26x at -40%; a margin call needs a -47% gap before the 7-DTE put expires.
+- Put assigned (hold the stock): 4.14-4.17x, no liquidation to -70%. PM: 3.30-3.44x, none. Shares + call / shares + A: none to -70% under any rule set.
+- USD/CAD beta to QQQ 0.004, mean -0.10% on QQQ < -4% days (n 28), worst 5-day USD rise 4.9%: cover down about 0.1x.
+- fx carry gross 1.0x. ETF trend gross mean 4.0x, max 8.4x: correction to the entry above, ETF trend is HIGH (cover 0.43x at 1 unit); margin mixes now need 79-251% (were 97-169%).

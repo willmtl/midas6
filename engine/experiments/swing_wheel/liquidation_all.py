@@ -1,6 +1,7 @@
 # Liquidation risk of every stream and combo we have daily returns for (2026-12-23). Reuses best_mix_regime.py.
 # shortcut: Reg-T style maintenance = rate x gross notional, notionals fixed through the shock, no house-margin increases,
 # gross per unit weight read off each stream's construction (L/S books normalised to 1 long + 1 short = 2).
+# etf trend gross from liquidation_model.py: mean 4.0x, max 8.4x per unit (vol-targeted bonds); the max is used, split 4.2 / 4.2.
 import contextlib, io
 with contextlib.redirect_stdout(io.StringIO()):
     exec(open('engine/experiments/swing_wheel/best_mix_regime.py').read())
@@ -8,8 +9,8 @@ q = qc.pct_change().reindex(Z.index)
 # stream: (long gross, short gross, long rate, short rate, gap loss override or None)
 S = {'rsi2': (1, 0, .25, 0, None), 'short QQQ': (0, 1, 0, .30, None), 'etf resid L10': (.5, .5, .25, .30, None),
      'fx carry': (.5, .5, .25, .30, None), 'cef L/S quintile': (1, 1, .30, .50, None), 'cef long cheap q': (1, 0, .30, 0, None),
-     'cef L/S z<-1 vs ': (1, 1, .30, .50, None), 'etf trend 252': (1, 0, .25, .30, None), 'etf trend 126': (1, 0, .25, .30, None),
-     'etf trend 63': (1, 0, .25, .30, None), 'vix short filt': (0, 1, 0, 1.0, 1.0),   # VXX +100% overnight (Feb 2018 type)
+     'cef L/S z<-1 vs ': (1, 1, .30, .50, None), 'etf trend 252': (4.2, 4.2, .25, .30, None), 'etf trend 126': (4.2, 4.2, .25, .30, None),
+     'etf trend 63': (4.2, 4.2, .25, .30, None), 'vix short filt': (0, 1, 0, 1.0, 1.0),   # VXX +100% overnight (Feb 2018 type)
      'btc 20d trend': (1, 0, .50, 0, None), 'shells 20%': (0, 1, 0, 1.0, None)}
 for c in Z.columns:
     if c.startswith('atm short'): S[c] = (0, 1, 0, 1.0, None)

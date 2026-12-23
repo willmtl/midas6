@@ -48,7 +48,7 @@ Shortcut model (in the script):
 - Requirement = maintenance rate x notional. Rates: shorts (shells, ATM, VIX short) 100%, BTC 50%, other overlays 30%.
 - The base is sized at its peak cash need of 1.20x NAV (stack_strategy.html sec 2), with a 25% requirement.
 - Notionals stay fixed through the shock. Each overlay unit counts as 1x notional, so the L/S books are under-counted.
-- IBKR house-margin increases are not modelled.
+- IBKR house-margin increases: modelled as a crisis house case in liquidation_model.py (liquidation_risk.md, full model section).
 
 Columns:
 - gross: exposure / NAV.
