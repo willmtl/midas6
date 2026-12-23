@@ -1,5 +1,5 @@
 """Sharpe-3 round 30 data: daily option volume / signed flow per stock from ThetaData (STANDARD: option_history_eod, whole chain, one day per call, 0.4 s).
-Universe per day = top 100 by 60d median dollar volume with price > $5 at the previous month-end (DB candles, incl. delisted).
+Universe per day = top 50 by 60d median dollar volume with price > $5 at the previous month-end (DB candles, incl. delisted).
 Per (stock, day): call / put volume, and signed volume = volume x sign(last trade price - mid of the closing quote), a daily quote-rule proxy for
 buyer- vs seller-initiated flow (tick trade_quote takes ~60 s per name-day, too slow). One parquet per day under backend/_flow/; days run in passes
 (every 5th trading day first, then the gaps), so a partial run already covers 2020-2026. A day is saved only if >= 80% of names returned."""
@@ -64,11 +64,11 @@ def one(tk, d):
 for p in range(5):
     for d in days[p::5]:
         f = OUT / f"{d:%Y%m%d}.parquet"
-        if f.exists() or d.date() >= dt.date.today():
+        if (f.exists() and f.stat().st_size > 4) or d.date() >= dt.date.today():  # 4-byte STOP files stop an older run
             continue
         m = ME[ME < d][-1]
         m = C.index[C.index <= m][-1]
-        uni = DV.loc[m][C.loc[m] > 5].dropna().filter(regex=r"^[^-]+$").nlargest(100).index  # no crypto pairs
+        uni = DV.loc[m][C.loc[m] > 5].dropna().filter(regex=r"^[^-]+$").nlargest(50).index  # no crypto pairs; 50 not 100: ThetaData is shared and slow (~12 s per call)
         with ThreadPoolExecutor(2) as ex:
             rows = [r for r in ex.map(lambda t: one(t, d), uni) if r]
         if len(rows) >= .8 * len(uni):
