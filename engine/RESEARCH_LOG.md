@@ -15733,3 +15733,16 @@ Skips (same search):
 - Already covered: HbV4sTEyoBM (SPY 7-DTE put credit spread sweep: 7-DTE puts / SPY put spreads, lines ~224-236 and many put-spread entries), ZF8uKPqAu8M (ORB + pullback, futures; SPY/QQQ ORB at line ~7688).
 - No testable rule: Q_1ZIqu-cB0 ("I backtested 1,000 strategies", process talk).
 - Covered as a plain mix: i1QFL8qjY5c (TQQQ 90/10 rule: 90% VOO + 10% TQQQ buy and hold; lev_tests / tqqq_switch).
+
+## connors3: Connors Double Seven, %b, cumulative RSI (video gX8FjjKR7ec) (2026-12-23)
+
+All with close > SMA200; SPY/QQQ 1993+; 2 bp. They replicate:
+- %b<0.2 x3: SPY PF 3.18 / 1.64 / 3.32 / 4.39 by era.
+- Cumulative RSI2<35: PF 3.91 / 1.50 / 2.25 / 3.49.
+- Double Seven: PF 2.88 / 2.10 / 1.25 / 2.70, but in the market 24-40% of days with buy-and-hold-like Sharpe; 20-23 PF without the top 5 is 0.74.
+
+58-76% (cumulative RSI) and 43-71% (%b) of entries are RSI2<10 days. Same pullback trade the wheel already holds; not added. The video's other three (RSI2, R3, TPS) were tested earlier. Report `engine/reports/connors3.md`.
+Skips (TQQQ and mean-reversion searches):
+- jMfvWrTSMDk, rxN-pJuChec: TQQQ above/below SMA200 switch, covered at line ~3735 (QQQ > SMA200 -> TQQQ else BIL).
+- WzH_T2Hbvp8: the same SMA200 rule as a DCA schedule; DCA timing is not an edge.
+- ydOnL4xOA3I: Nasdaq stocks mean reversion; rules behind a paywall.
