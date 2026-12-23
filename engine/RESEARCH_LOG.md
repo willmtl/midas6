@@ -15547,3 +15547,10 @@ Script `engine/experiments/fda_straddle.py`, report `reports/fda_straddle.md`. T
 - The 45-minute MFE reaches +0.3% after 62-69% of signals, but MAE reaches -0.3% after 64-69%.
 - The 45-minute return is about 0 (SPY -0.004%, QQQ -0.037%). Any bar with a range of 1% or more does as well or better (MFE 77-79%).
 - Signals are mostly crash regimes (2020 and 2022). His "doubled every time" is a best-price count with no control group. Not adopted.
+
+## 2026-12-23 QuantifiedStrategies "deep pullback" (video eV8YhMUpk3Q): replicated on SPY, not adopted
+- Report: `engine/reports/deep_pullback.md`. Scripts: `engine/experiments/deep_pullback.py`, `deep_pullback_mix.py`.
+- SPY 2000-26: 103 trades, win 76%, PF 2.8, Sh 0.50 (B&H 0.40), DD -14%, 6% exposure, OOS Sh 0.97. Top 5% of trades = 28% of the total (broad-based).
+- QQQ is weaker (OOS Sh 0.09 on the 15d version), IWM Sh 0.29, DIA tail-driven.
+- Added to the full mix at 0.1-0.3: Sharpe 3.02 -> 2.99-3.01 (SPY), 2.93-2.99 (QQQ); OOS 2.61 -> 2.41-2.58; DD worse.
+- Correlation with the mix is +0.45 on in-trade days: the same dips the wheel already sells puts into.
