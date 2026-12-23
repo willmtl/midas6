@@ -15618,3 +15618,13 @@ Script `engine/experiments/fda_straddle.py`, report `reports/fda_straddle.md`. T
 - Skipped videos:
   - rcFaAWRE32E: TQQQ above SMA250, already tested.
   - qtCHyCX5Yk0: transcript fetch failed.
+
+## 2026-12-23 Sell the rip, RSI(2) short below SMA200 (video APyaYpeG6tg, Quantified Strategies): REFUTED
+- Report: `engine/reports/sell_rip.md`. Script: `sell_rip.py`.
+- Sources were unavailable (no captions; the site blocks fetches), so I used the standard rules, fixed before the run: short on RSI(2) > 90 while close < SMA200; cover on a close below the prior low, or on RSI(2) < 50.
+- Results by ETF:
+  - SPY: Sh 0.35 overall, IS +0.81, OOS -1.20.
+  - QQQ: about 0 overall, OOS -0.85.
+  - IWM: 0.49; the RSI<50 exit gives OOS 0.58, but only about 6% exposure and +2.6% CAGR.
+- Without the bear filter it loses (QQQ -0.20, DD -66%).
+- Not tested in the mix: its exposure is too small.
