@@ -18,13 +18,32 @@ IS = 2020-03 to 2023-12, OOS = 2024+. Numbers are CAGR % / max drawdown % / Shar
 <div class="leg"><b>Wheel (always 1x)</b>: sell 7-day 0.20-delta puts; on weak days sell 0.50-delta calls. If assigned, hold the
 shares and sell calls until called away. A put whose roll buy-back would land on its expiry day is left to expire; the next put
 is sold the next session (rule adopted 2026-12-22).</div>
-<div class="leg"><b>Held-shares put spread (a)</b>: while shares are held, a put spread protects them. a = 1 or 1.5 times size.
+<div class="leg"><b>Held-shares put spread (a)</b>: while shares are held, sell a 7-day 0.10-delta put and buy the 0.02-delta put
+(a bull put credit spread: extra income, not protection). a = 1 or 1.5 times size.
 This leg is what pushes cash need over 100% of equity.</div>
 <div class="leg"><b>Weekly double calendar (c)</b>: each week sell the near-week put and call at 0.15 delta, buy the same strikes
 ~30 days out. About 1% of equity debit per unit. Earns from the faster decay of the near legs and from volatility rising.
 <b>VIX gate</b>: open a new calendar only if the previous day's VIX close is above the threshold (13 to 18).</div>
 <div class="leg"><b>Monthly put spread (m)</b>: buy a put 2% below the price, sell one 8% below, 30 days. Re-bought after a +3%
 rally; profit taken at 4x the debit. The crash hedge. m = 1 or 2 times size (1x = one equity's notional).</div>
+<p><b>The pick "c3 a1 m1, calendars VIX&gt;13": each leg's real name and gate</b> (gates as in <code>engine/live/wheel_live.py</code>
+and <code>overlays_live.py</code>):</p>
+<table>
+<tr><th>leg</th><th>real name</th><th>trade</th><th>gate</th></tr>
+<tr><td>wheel (1x)</td><td>Cash-secured put wheel (short put, then covered call)</td><td>sell 7-DTE 0.20-delta puts on cash; if
+assigned, sell 7-DTE 0.50-delta calls on the shares</td><td>no new put while AAPL/MSFT/NVDA/AMZN/META/GOOGL report within 10 days;
+calls only on down+intra days (close &lt; EMA50, residual drawdown score vs SPY &lt; 0, close &lt; open); a losing put (stock below
+its level at the sale, ask &lt; premium) is rolled</td></tr>
+<tr><td>c3</td><td>Double calendar spread (short weekly 0.15-delta strangle, long ~30-DTE same strikes)</td><td>3% of equity debit
+(3 units of 1%), rolled each week on the shorts' expiry</td><td>backtest: new calendar only if yesterday's VIX close &gt; 13.
+<b>The live bot has no VIX gate yet</b>: it opens every week (the 2.31 row, not 2.37). Also none while IBKR excess liquidity &lt; 20%
+of net liquidation</td></tr>
+<tr><td>a1</td><td>Bull put credit spread (short 0.10-delta / long 0.02-delta, 7 DTE)</td><td>1x the held shares, capped so the max
+loss is &le; 15% of equity</td><td>only while the wheel holds &ge; 100 shares and has no call open; none while excess liquidity &lt;
+20%; closed on expiry day if the short is within 0.5% of the money</td></tr>
+<tr><td>m1</td><td>Bear put debit spread (long 2% OTM / short 8% OTM, ~30 DTE)</td><td>1x equity notional</td><td>no regime gate: bought
+on the month's first session or after a +3% rally from the last buy; closed at 4x the debit, on the next buy day or at expiry</td></tr>
+</table>
 <p><b>Mixed in (section 5), outside the stack:</b></p>
 <div class="leg"><b>4%-day swing sleeve</b>: after a stock's 4% up day, buy the pullback (pullback10 entry); 5 slots × 6% of
 equity, funded from the stack while a trade is open. Exit at +20% or after 21 days.</div>

@@ -3612,3 +3612,6 @@ Losses are cash: the bot closes P as a combo on expiry day (no assignment by des
 - Even before costs, no stream reaches the 1.74 needed at zero correlation with p4, and none is positive both IS and OOS above 1.1. The last-half-hour momentum documented for 1993-2013 is gone in 2020-2026 SPY (gross ≈ 0). The overnight drift is real but small (gross about 1.0-1.25) and the daily round trip costs more than it earns. No IS weight would be picked, so no p4 blend was run. Verdict: refuted.
 - Best result unchanged: p4 + .5 earnings yield, OOS 2.62.
 - Update, all 12 ETFs (adds GLD SLV USO XLE XLF EEM): basket first 30m net IS −3.27 / OOS −5.49 (gross −0.20 / 0.53); basket open to 15:30 net −2.36 / −6.33 (gross 1.06 / −0.98); basket overnight net −0.20 / −0.01 (gross 0.53 / 1.04). Best single stream GLD overnight net IS −0.16 / OOS 0.92 (gross 0.45 / 1.39); GLD first 30m gross 0.93 / 1.44 but net −2.42 / −1.56. Verdict unchanged: refuted.
+
+### Live gap: calendar VIX gate (2026-12-23)
+The pick "c3 a1 m1, calendars VIX>13" (2.37) gates new calendars on yesterday's VIX close > 13, but overlays_live.py opens D every week (the 2.31 row). Real names and gates per leg: engine/reports/stack_strategy.html section 1. A is a bull put credit spread (income), not protection.
