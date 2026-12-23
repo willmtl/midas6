@@ -15754,3 +15754,12 @@ Skips:
 - 3QVb9uUK9Sw: Ali Casey RSI2 on SPY; no captions, and RSI2 is covered.
 - c9-SIpy3dEw: 1-hour Bollinger mean reversion, not our instruments.
 - The other earnings-drift videos (ZyxLqU5DjaY, I7DD4q_6Gog, 6psgGoergSE, 0njyqJm20i8) are PEAD, covered (pead.py, ann_premium_volume, line ~11606).
+
+## 2026-12-23 triage: skips from the ETF rotation, leveraged ETF, seasonality and overnight searches
+These videos have nothing new to test:
+- s9HV_jyeUDk: guru market-structure strategies; DZEVxR7slnM: IFVG. Both are discretionary intraday ICT/SMC.
+- PqJiSdf5DUg: Trade with Pat's 15-minute New York open + Fibonacci. Intraday futures ORB; ORB is covered.
+- XLMG6-SATRk: 10,000 prop-firm intraday strategies. Not our instruments.
+- NTXeS3N-y4c: 50/50 SPY/TQQQ, rebalanced quarterly. This is leverage sizing, already covered (HkDxgHeYQuY skip, wheel_mix).
+- N7PnyY132fk: four bond trading strategies. TLT month-end and TLT timing are covered (line ~11594, wheel_tlt, tlt_lead).
+- WVYS_Of0qSY: per-stock seasonality across 1,300 stocks. Covered by return_seasonality (Heston-Sadka).
