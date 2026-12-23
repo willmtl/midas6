@@ -397,16 +397,16 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 - [ ] Commodity-index reweights: pressure from target weight vs pre-implementation weight, options on the largest changes vs volume; priced before the rebalance starts?
 
 ### List 10
-- [ ] One longer-dated QQQ put reused across several wheel cycles in place of the monthly put spread, on the full basket with the 4%-day sleeve, equal premium, daily executable marks (prior bare-wheel result, RESEARCH_LOG ~line 8673).
-- [ ] Collateral through the actual IBKR cash ledger: cash vs SGOV vs reserve plus SGOV with IBKR interest tiers and settlement dates; forced sales, lost entries, extra income after costs (prior estimate, RESEARCH_LOG ~line 2032).
-- [ ] ETP premium after the issuer publishes a firm date to resume creations: put spread; split P&L into premium closing vs index falling.
-- [ ] Material federal contract obligations (USAspending, committed dollars, not ceiling) vs segment revenue: call spreads after first disclosure vs headline-only awards.
-- [ ] Pharma put spreads after a major generic actually launches vs patent expiries with delayed entry.
-- [ ] GLD call spreads when real yields fall while nominal yields barely move (breakevens offset) vs a falling-rate rule, dollar controlled.
-- [ ] Stock-borrow data (fee up, availability down before the signal) to split 4%-day recoveries: shares vs call spreads vs skip.
-- [ ] Overnight index put spread when futures cross a loss threshold: buy before the close vs SPX overnight session after the trigger vs the U.S. open, same premium, including losses before the first overnight quote.
-- [ ] Recovery spread after a short-seller report once the stock reclaims its first post-report session high vs shares vs matched selloffs without a report (prior headline study, RESEARCH_LOG ~line 8526).
-- [ ] Investor-day revisions to multi-year targets: debit spreads vs same-size moves where targets were reiterated.
+- [x] One longer-dated QQQ put reused across several wheel cycles in place of the monthly put spread, on the full basket with the 4%-day sleeve, equal premium, daily executable marks (prior bare-wheel result, RESEARCH_LOG ~line 8673). Refuted; 6 long-put variants lose 15-17 pt CAGR vs monthly H, maxDD -17 to -20% vs -11%; 2022 decay. H holds at real fills (44.06 vs 46.22 at mid). [report](../engine/reports/stack_long_put_reuse.md)
+- [x] Collateral through the actual IBKR cash ledger: cash vs SGOV vs reserve plus SGOV with IBKR interest tiers and settlement dates; forced sales, lost entries, extra income after costs (prior estimate, RESEARCH_LOG ~line 2032). Marginal; SGOV adds ~$600-900/yr (0.06% equity); cash used for assignments 48% of days. 10-20% reserve cuts forced sales 115-169 to 16. [report](../engine/reports/ibkr_cash_ledger.md)
+- [ ] ETP premium after the issuer publishes a firm date to resume creations: put spread; split P&L into premium closing vs index falling. *Blocked: few suspension/resumption events, no iNAV/premium history.* [report](../engine/reports/etp_resumption_premium.md)
+- [ ] Material federal contract obligations (USAspending, committed dollars, not ceiling) vs segment revenue: call spreads after first disclosure vs headline-only awards. *Blocked: needs contractor segment revenue + first-disclosure dates.* [report](../engine/reports/federal_contract_obligations.md)
+- [ ] Pharma put spreads after a major generic actually launches vs patent expiries with delayed entry. *Blocked: needs confirmed launch dates and branded-drug revenue share.* [report](../engine/reports/generic_launch_puts.md)
+- [x] GLD call spreads when real yields fall while nominal yields barely move (breakevens offset) vs a falling-rate rule, dollar controlled. Inconclusive, leaning refuted; IS n16 median +0.82% at 10d, OOS n3; sign flips. [report](../engine/reports/gld_real_yield.md)
+- [ ] Stock-borrow data (fee up, availability down before the signal) to split 4%-day recoveries: shares vs call spreads vs skip. *Blocked: IBKR borrow file is a current snapshot; start daily logging (auditor_scan.ibkr_borrow) or buy Ortex/S3 history.* [report](../engine/reports/swing_borrow_split.md)
+- [ ] Overnight index put spread when futures cross a loss threshold: buy before the close vs SPX overnight session after the trigger vs the U.S. open, same premium, including losses before the first overnight quote. *Blocked: no SPX overnight-session quote history on our ThetaData tier.* [report](../engine/reports/overnight_spx_put_trigger.md)
+- [x] Recovery spread after a short-seller report once the stock reclaims its first post-report session high vs shares vs matched selloffs without a report (prior headline study, RESEARCH_LOG ~line 8526). Refuted; 48 events, reclaim rate 50% vs 52% controls, OOS ex-top negative. [report](../engine/reports/short_report_recovery.md)
+- [ ] Investor-day revisions to multi-year targets: debit spreads vs same-size moves where targets were reiterated. *Blocked: needs targets extracted from 8-K exhibits and labelled.* [report](../engine/reports/investor_day_targets.md)
 
 ### List 11
 - [ ] Sell one fewer QQQ put when protection is expensive vs a hedge sized to the same modeled 5%-gap loss limit; net carry, actual drawdown, 10% gap.
