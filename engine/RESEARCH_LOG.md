@@ -15389,3 +15389,6 @@ Stack + 0.2x (all/5) 2.29, every blend below the stack's 2.36. "per share in cas
 
 ## 2026-12-23 IV term-slope long-short (Vasquez) — REFUTED (`engine/reports/iv_slope_ls.md`)
 97 stocks, monthly quintile L/S on ATM-straddle IV55 - IV30. Alone -10.75%/yr Sharpe -0.56 (IS -0.47, OOS -0.68); reversed 0.11; corr -0.09; stack + 0.5x = 1.91 vs 2.36.
+
+## 2026-12-23 All overlays, IS-fit weights, OOS check (`engine/reports/combo_is_fit.md`)
+RSI2 + short QQQ + 6 ATM-short cells + ETF resid, weights fit 2020-23. Picks rsi2 1.0, atm all/63 0.05, atm small/21 0.10. Ex Sharpe all 2.39 (stack 2.18), IS 2.60 (2.41), OOS 2.16 (1.91); raw all 2.57; CAGR 51.18%, DD -11.33%. Real OOS gain, Sharpe 4 not reached.
