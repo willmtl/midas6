@@ -15349,3 +15349,6 @@ Follow-up to (149). The goal (long-straddle Sharpe 3) was still open, so this ro
   doesn't time the wheel (2026-12-14 batch 2: no put when GEX < 0 8.66 / 0.82 vs base 31.31 / 1.83). Value area/Market
   Profile refuted (volume techniques, 2026-12-15). The order-flow core needs tick futures data we don't have.
 - Transcript: player API direct, then captions through the stack's vpn proxy (vpn:8888). Direct captions get HTTP 429.
+
+## 2026-12-23 Nasdaq overnight move vs next session (`engine/experiments/overnight_predicts_day.py`), refuted
+QQQ 1999-2026, overnight (open/prior close) vs day (close/open): corr -0.016, same sign 49.6%, follow-the-night book -1.1bp/day t -0.6; every era |t| <= 1.3, no overnight bucket (tails split) stable across eras. Report: engine/reports/overnight_predicts_day.md.
