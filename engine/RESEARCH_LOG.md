@@ -14233,6 +14233,7 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 ## (99) 2026-12-22 Sharpe 3 goal: MR / BTC / QQQ trend on the new mix (`swing_wheel/stack_mix_mr_btc.py`, report engine/reports/stack_mix_mr_btc.md)
 - MR K5 above200 + BTC 20d trend: IS 3.07-3.14, OOS 2.21-2.32 (mix alone 2.31). QQQ>200d long lowers OOS. Refuted.
 - **Sharpe 3 not reached OOS with any allocation of current streams.** 2024 is the bottleneck (Sharpe ~1 in every row). Best full period c0 mix + BTC 0.1: 46.3 / 2.77 / -8.9 (OOS 2.32).
+- **Brand spikes by query kind (2026-12-23):** `engine/experiments/stock_query.py`. "<x> stock" spikes (n 377, 2016+) lag other spikes (20d -1.90 vs -0.56), also after a >15% fall (-2.02): no bounce. "near me" 60d 2016+ median +1.18 but mean ex top 1% -1.20, before 2016 -0.58: not consistent. "is open / hours" worst both periods. No edge.
 - By year at 15:30 natural (median): 2020 +0.37, 2021 -6.89 (win 28%), 2022 +0.64, 2023 +3.93, 2024 +2.55, 2025 +5.70, 2026 -1.06. Sample is 2020-2026 (IS = 2020-23). 2021 low-vol grind loses every fill; expect losing years. `dcal_1530.md`
 - 2026-12-22: SPY/IWM wheel at 15:50 refuted as diversifier: SPY 14.55/0.83 (corr 0.43), IWM 11.17/0.76 (corr 0.28); best blend stack 80 + IWM 20 2.33 full / 2.46 IS / 2.16 OOS vs stack 2.36/2.53/2.17. reports/etf_wheels_1550.md.
 
@@ -14568,6 +14569,7 @@ entry date, path starts at entry = 1); forward/nearest merges (news_market_study
 spinoff cik->ticker map); every `sqrt(252)` annualization is on daily series; pandas-3 chained assignment / `.values`
 writes: none. No rerun needed.
 - 2026-12-22: QQQ wheel variants (put delta 0.10/0.20/0.35 x 3/14/30 DTE, 15:50) refuted as Sharpe-4 streams: 0.97-1.25 Sharpe, corr 0.35-0.56; no stack blend above 2.36 full. reports/qqq_wheel_variants.md.
+- 2026-12-23: RSI(2) 15-ETF dip-buy charted: 832 trades since 2020-03 (~120/yr), 72% win, median +0.82%, p5 -3.17%, 1.77 ETFs held avg. reports/rsi2_dipbuy.md/.html.
 
 
 ## (105) 2026-12-22 intraday-stream screen (engine/reports/stack_intraday_streams.md)
@@ -15310,6 +15312,7 @@ Sim: idle cash earns the 13-week T-bill (^IRX, avg 1.5%/yr 2008-26); K slots of 
 - Drop-aware wheel on real chains (wq2.py; washout days = >= 10 cluster signals in 7 days (154 days) or VIX >= 25 (353); puts sized lev x cash or sold at a higher delta only on those days): lev 1.25 / 1.5 Sharpe 1.42-1.46 (base 1.47), CAGR +1.4..+6.3 pts, dd -16.8..-20.3; put delta 0.30 / 0.40 Sharpe 1.28-1.36; lev 1.25 + delta 0.30 + book 1.38-1.41 (vs base + book 1.57). Refuted: leaning harder into drops adds return and drawdown in proportion, never Sharpe (as in the earlier regime / sleeve-sizing results). Best measured remains wheel + hedged cluster book 1.57 (1.59 with a 20% all-wheels slice).
 
 - 12-23: iv_skew rerun unchanged (vol signal, not direction; SPY timing Sharpe 0.50 vs 0.77). FRED timeout at the midnight cache rollover killed dispersion and mega_shock_followup; data.fred now falls back to the newest cached day, both requeued last.
+- 2026-12-23: RSI(2) 15-ETF carve-out from guarded stack+sleeve (slot 1/15): 41.80 / 2.59 raw, excess 2.38 (IS 2.56, OOS 2.16) vs base 42.21 / 2.49, excess 2.29; same Sharpe as the 50% blend at ~18 pts more CAGR. Bigger slots worse. Sharpe 4 not reached. reports/rsi2_carveout.md.
 
 ## (107) 2026-12-23 crypto funding carry (engine/reports/stack_crypto_carry.md)
 - BTC/ETH spot-perp carry: raw Sharpe 6-6.5, excess of T-bill 4.1 all / 1.7-1.9 OOS. 75% carry + 25% mix: raw 4.58 (OOS 3.68) but excess 3.85 / 2.52, CAGR 20%. Cash artefact, exchange tail risk; on margin adds nothing.
@@ -15326,6 +15329,17 @@ Goal: a long-straddle rule with Sharpe 3. `engine/experiments/long_straddle_sear
 - Always-on 30 DTE / 5 sessions unhedged: Sharpe -0.4 (NVDA) to -3.4 (COST); index ETFs -1.8 to -2.4; median trade -7% to -13%. The spread plus theta lose about 9% of the premium every week.
 - Delta hedging does not change the sign. Cheap-IV conditioning does not help: IV / HAR bottom quintile is still negative on every ticker. This matches (earnings straddles -7.7%) and the absence of VRP in 7-day ATM options.
 - Verdict: refuted. Long straddles here are a lottery ticket (right tail, negative median). Sharpe 3 needs the short side, or long vol only as a hedge sized by its tail value.
+- 2026-12-23: RSI2 carve-out on the live stack alone (slot 1/15): 43.96 / 2.42 / -9.97 (OOS 40.02 / 2.20) vs 44.90 / 2.36 / -10.98 (OOS 42.52 / 2.17); +0.03 OOS Sharpe for -2.5 OOS CAGR, not worth live code. reports/rsi2_carveout.md.
+
+## 2026-12-23 RSI2 carve-out added to live (drafts)
+User chose "Add it anyway" despite the small gain (live stack 44.90/2.36/-10.98 -> 43.96/2.42/-9.97; OOS Sharpe 2.17 -> 2.20).
+`engine/live/rsi2_live.py` + compose service `rsi2`: 15 ETFs (QQQM for QQQ), buy RSI(2) < 10 above SMA200 with 1/15 of capital,
+sell close > SMA5, limit at mid, drafts by default (`--live` transmits), SGOV sell drafted for any cash shortfall, buys skipped when
+excess liquidity < 20% of net liq. `engine/tests/test_rsi2_live.py` checks signal() against the backtest rule path. Not yet run against IBKR.
+
+## 2026-12-23 Stack hedged with short QQQ futures + leverage: REFUTED (`engine/reports/stack_beta_hedge.md`)
+Beta 0.28, corr 0.43. Excess Sharpe: stack 2.18 (IS 2.41 / OOS 1.91); b=0.25 2.11 (2.26 / 1.92); b=0.5 1.69; rolling-63d b 1.94 (2.32 / 1.48).
+Levering the hedged stack back to stack vol leaves Sharpe the same. Worst-5% stack days -2.23% -> -1.66% hedged, best-5% 2.74% -> 2.18%: the hedge cuts both tails about equally.
 
 ## (150) long straddles, round 2: FOMC, term structure, VXX, SPXW 0DTE intraday: still nothing near Sharpe 3 (2026-12-23)
 Follow-up to (149). The goal (long-straddle Sharpe 3) was still open, so this round adds the untried angles.
@@ -15344,6 +15358,9 @@ Follow-up to (149). The goal (long-straddle Sharpe 3) was still open, so this ro
   - Long straddles at retail cost pay the spread plus the variance premium; their return is a right tail, which caps Sharpe near zero.
   - Not covered: ratio or backspread structures; single names without cached chains (biotech binaries); paying below the ask (limit fills).
 
+## 2026-12-23 RSI(2) dip-buy hedged with short SPY, levered overlay on stack: REFUTED (`engine/reports/rsi2_hedged_overlay.md`)
+15 ETFs, 1/15 slots (11.8% invested on average), each paired with short SPY. Overlay alone: b=1 -1.46%/yr Sharpe -0.89 (IS -1.55, OOS -0.32);
+rolling-beta -1.32%/yr Sharpe -0.96 (IS -1.38, OOS -0.49); corr to stack about 0. Its long-only edge was market drift; stack + k*overlay only lowers Sharpe.
 ### 2026-12-23: video PL7LKUsCgIQ (IQCapital, Chris Creamer, Robbins World Cup micro, July, +100%), no new test
 - Rules: MNQ futures, first 90 min of the NY session, 5-minute footprint candles. Plan before the open: 1h/4h value
   structure + naive QQQ/NDX GEX regime (negative = moves amplified, positive = breakouts fail). Location: Fibonacci
@@ -15356,6 +15373,23 @@ Follow-up to (149). The goal (long-straddle Sharpe 3) was still open, so this ro
   doesn't time the wheel (2026-12-14 batch 2: no put when GEX < 0 8.66 / 0.82 vs base 31.31 / 1.83). Value area/Market
   Profile refuted (volume techniques, 2026-12-15). The order-flow core needs tick futures data we don't have.
 - Transcript: player API direct, then captions through the stack's vpn proxy (vpn:8888). Direct captions get HTTP 429.
+
+### 2026-12-23: video Hk2kAEa9phM (IQCapital, Dan Cooke, VWAP scalp), refuted
+- **Claim:** fade a failed opening-range breakout when price closes back through VWAP. Stop at the session extreme; target the other side of the range. Filters: NVDA/AAPL and the Magnificent 7 on the same side of their own VWAP, and no chasing. Claimed win rate 70-80%.
+- **Test:** `engine/experiments/vwap_fade.py` on QQQ/SPY 1-minute bars, 2020-11/2026, 1 bp a side. Report: `engine/reports/vwap_fade.md`.
+- **Result:**
+  - All 12 variants have negative Sharpe overall, from -0.23 to -1.06. Win rate is 53-61%.
+  - The best is the m7 filter: QQQ -0.34, IS -0.63, OOS +0.08.
+  - The tails are symmetric, with a median trade of +0.10% against q05 -0.65%. No edge.
+- The discretionary order-flow part of the method can't be tested (no futures tick data).
+
+## 2026-12-23 Nasdaq overnight move vs next session (`engine/experiments/overnight_predicts_day.py`), refuted
+
+QQQ 1999-2026, overnight (open/prior close) vs day (close/open): corr -0.016, same sign 49.6%, follow-the-night book -1.1bp/day t -0.6; every era |t| <= 1.3, no overnight bucket (tails split) stable across eras. Report: engine/reports/overnight_predicts_day.md.
+
+## 2026-12-23 Short TQQQ + SQQQ decay pair, overlay on stack: REFUTED (`engine/reports/lev_etf_decay.md`)
+Reset every 5 / 21 / 63 sessions: pair alone 3.53% Sharpe 0.44 (IS 1.01, OOS -0.97) / 1.01% 0.08 (0.32, -0.47) / 8.88% 0.51 (0.63, 0.34);
+corr to stack 0.18 / 0.11 / 0.18. Stack + 0.5x (N=5) 47.23 / 2.30 / -11.07, OOS ex 1.73 vs stack 2.36; larger sizes worse.
 
 ## (109) Simple stack c0 a1 m1 + add-ons (2026-12-23)
 No calendar, no shells. Regime sleeve 12%/3% + flagship 0.2 + BTC 0.1 = 69.9/2.60/-11.9, IS 2.74, OOS 2.41 (base c0+4% sleeve 2.26 / OOS 2.06). Flagship carries OOS; BTC mostly IS. Report: engine/reports/stack_c0_simple.md
@@ -15380,3 +15414,100 @@ engine/live/overlays_live.py: QQQ 200d regime at the last close; new sleeve P = 
 
 ## (116) Rotation improvements (2026-12-23)
 Down stream: 1x1 put spread 1/4% (w .1) = 3.19 / OOS 2.73 vs 1x2 ratio 3.20 / 2.74, without the naked short tail. No Down stream: 3.14 / 2.68 (stream adds ~0.06). Regime QQQ 150/200/250d and SPY 150/200/250d: 3.09-3.24, OOS 2.64-2.74; QQQ 200d robust, keep. Report: engine/reports/stack_rot_improve.md
+## Sharpe-3 round 23: intraday momentum / overnight drift on ETF 1m bars (EODHD) — refuted
+- Data: EODHD 1-minute bars (EODHD_API_KEY), regular hours, 2020-01-02 to 2026-12-11, about 680k bars and 1746 days per ETF. Fetch `backend/sharpe3_intraday_fetch.py` → `backend/_intraday/<T>.parquet`; endpoint probe `backend/eodhd_probe.py` (intraday 1m OK from 2020, news sentiment and insider transactions OK; US options marketplace 403, short interest 404).
+- Test: `backend/sharpe3_intraday.py` → `_intraday_sig.csv`. Judged on SPY QQQ IWM DIA TLT IEF (the other 6 ETFs were still downloading).
+- Rules, flat overnight unless stated, 1.5 bp per side (3 bp per trading day):
+  - first 30m: sign(prior close → 10:00) × return 15:30 → 16:00 (Gao-Han-Li-Zhou intraday momentum).
+  - open to 15:30: sign(open → 15:30) × return 15:30 → 16:00.
+  - overnight: always long close → next open.
+  - basket = per-ETF streams scaled by IS vol, averaged.
+- Sharpe (IS 2020-03-03..2022, OOS 2023+):
+
+| stream | net IS | net OOS | gross IS | gross OOS |
+|---|---|---|---|---|
+| SPY first 30m | −1.34 | −1.85 | −0.33 | 0.27 |
+| SPY open to 15:30 | −1.00 | −3.47 | 0.02 | −1.33 |
+| SPY overnight | −0.05 | 0.42 | 0.39 | 1.19 |
+| QQQ overnight | −0.03 | 0.69 | 0.37 | 1.25 |
+| IWM overnight | 0.66 | 0.47 | 1.03 | 1.04 |
+| TLT first 30m | −1.47 | −2.43 | 0.33 | 1.36 |
+| basket first 30m | −2.94 | −5.77 | −0.33 | 0.52 |
+| basket open to 15:30 | −1.74 | −6.37 | 0.93 | −0.65 |
+| basket overnight | −0.69 | −0.55 | 0.21 | 0.63 |
+
+- Even before costs, no stream reaches the 1.74 needed at zero correlation with p4, and none is positive both IS and OOS above 1.1. The last-half-hour momentum documented for 1993-2013 is gone in 2020-2026 SPY (gross ≈ 0). The overnight drift is real but small (gross about 1.0-1.25) and the daily round trip costs more than it earns. No IS weight would be picked, so no p4 blend was run. Verdict: refuted.
+- Best result unchanged: p4 + .5 earnings yield, OOS 2.62.
+- Update, all 12 ETFs (adds GLD SLV USO XLE XLF EEM): basket first 30m net IS −3.27 / OOS −5.49 (gross −0.20 / 0.53); basket open to 15:30 net −2.36 / −6.33 (gross 1.06 / −0.98); basket overnight net −0.20 / −0.01 (gross 0.53 / 1.04). Best single stream GLD overnight net IS −0.16 / OOS 0.92 (gross 0.45 / 1.39); GLD first 30m gross 0.93 / 1.44 but net −2.42 / −1.56. Verdict unchanged: refuted.
+
+- (150) addendum, upper bound: `FILL=mid` (in and out at mid, no spread paid; report `zerodte_straddle_mid.md`). Still 0 of 352 pass.
+  - Best: 12:00 entry, out 5 minutes later, previous-day move top 20%: Sharpe 0.94 | 0.83 (halves), 198 trades, median -0.5%, trim -0.1%.
+  - The bid/ask spread is not what blocks Sharpe 3: even free of spread, the long-vol edge is about zero.
+## 2026-12-23 Nasdaq overnight move vs next session (`engine/experiments/overnight_predicts_day.py`), refuted
+
+QQQ 1999-2026, overnight (open/prior close) vs day (close/open): corr -0.016, same sign 49.6%, follow-the-night book -1.1bp/day t -0.6; every era |t| <= 1.3, no overnight bucket (tails split) stable across eras. Report: engine/reports/overnight_predicts_day.md.
+## 2026-12-23 Short TQQQ + SQQQ decay pair, overlay on stack: REFUTED (`engine/reports/lev_etf_decay.md`)
+Reset every 5 / 21 / 63 sessions: pair alone 3.53% Sharpe 0.44 (IS 1.01, OOS -0.97) / 1.01% 0.08 (0.32, -0.47) / 8.88% 0.51 (0.63, 0.34);
+corr to stack 0.18 / 0.11 / 0.18. Stack + 0.5x (N=5) 47.23 / 2.30 / -11.07, OOS ex 1.73 vs stack 2.36; larger sizes worse.
+
+
+## (151) earnings straddles bought only when the implied move is cheap: refuted (2026-12-23)
+Script `engine/experiments/earnings_straddle_cheap.py`, report `reports/earnings_straddle_cheap.md`. This is the binary-event follow-up to (149) and (150).
+- Data: the chain_evt cache (57 high-event names, ThetaData closing quotes the session before each report and on the reaction session). 972 reports with at least 4 earlier ones, 2021..2026.
+- Trade: ATM straddle bought at the ask before the report, sold at the bid after it. Weekly book, Sharpe × sqrt(52), halves 2020..2022 | 2023+.
+- All reports: Sharpe −2.36 | −2.35. The move beats the implied move in only 29% of reports (median implied 0.114 vs actual 0.069). Per trade: q10 −0.65, q50 −0.30, q90 +0.52, trimmed mean −0.24.
+- Conditioning, using each name's own past reports only:
+  - "implied / mean past move < 0.8": 0.29 | −0.57 (71 trades).
+  - "< 0.6": negative.
+  - "hits ≥ 0.6": negative.
+  - "last beat": negative.
+  - "< 0.8 + hits ≥ 0.6": best overall at about 0.08 (19 trades).
+  - 0 rows pass.
+- Verdict: options price earnings too richly for a long straddle on these names, and filtering for cheap implied moves does not flip the sign. Shortcut: today's names only (survivorship), which if anything flatters the long side.
+- Overall verdict after (149), (150) and (151), about 3,900 variants: daily index and single-name straddles, FOMC/CPI, term structure, VXX, SPXW 0DTE intraday (with the spread removed too), and conditioned earnings. None reaches Sharpe 3, and the best rows sit below 1 in at least one half. Long vol alone pays a variance risk premium. The only use left for it is as a hedge inside the short-vol stack, not as a standalone Sharpe-3 strategy.
+
+## (152) long straddles over FDA approvals of small/mid-cap biotechs: refuted (2026-12-23)
+Script `engine/experiments/fda_straddle.py`, report `reports/fda_straddle.md`. This is the binary-event test that (151) left open.
+- Events: openFDA drugsfda, original NDA (new molecular entity) and BLA approvals 2020+, mapped to ~90 listed small/mid-cap sponsors. 112 approvals, of which 73 could be traded (ThetaData had no chain for some delisted names and for windows too recent to have quotes).
+- Trade: ATM straddle bought at the ask on the close before the approval date, sold at the bid on day d or d+1.
+- Sharpe on the weekly book:
+  - d+1, all: −1.62 | −2.89.
+  - d, all: −1.03 | −2.95.
+  - Filtering on an implied move below the past median, or a premium below 15% of spot, stays between −0.4 and −2.2.
+- Tails per trade (d+1): q10 −0.73, q50 −0.41, q90 −0.05. Even the top decile loses. The move beat the implied move in 5% of events (median implied 0.229 vs actual 0.071).
+- Shortcuts, both of which flatter the long side and still fail:
+  - The entry assumes the decision date is known in advance.
+  - The sample has approvals only: openFDA does not publish rejection letters, and a rejection moves the stock more, so this one understates the long side.
+- Verdict: the market prices biotech approval risk even more richly than earnings. Binary events do not rescue the long straddle.
+
+## 2026-12-23 Patrick Nill 15-minute range setups (video 2hyqdVF0JVk): REFUTED (`engine/reports/range_pbd.md`)
+- Source: IQCapital, 12x Robbins Cup top 5, trades DAX and oil.
+- His claims: P / b / D ranges valid after 3 touches; trades the range edge, a confirmed breakout, and a failed-breakdown
+  reclaim; RR 3+; 60-75% win rate; PF ~2. His zone rules are secret.
+- Our test: a mechanical stand-in (`engine/experiments/range_pbd.py`) on 15m QQQ, SPY and USO 2020-2026, with N13 and N26
+  ranges, 24 variants.
+- Result: win rate 16-37%, PF mostly below 1, median trade negative everywhere.
+- Best: N26 reclaim (SPY Sh +0.24, OOS +0.05). Its total profit is the top 5% of trades (+18.7% vs rest -8.0%).
+- No DAX data; no volume profile or footprint; his discretion is untested.
+
+## 2026-12-23 Altimetry "buy the AI dip" (MarketBeat video lBnUjkG25pI): price rule REFUTED (`engine/reports/altimetry_dip.md`)
+- Source: Joel Litman and Rob Spivey (Altimetry) on MarketBeat. AI capex continues. Buy URI, DELL, MTZ; avoid CRWV, ORCL. Buy dips that have "leveled off" and leg in over a few months.
+- Our test (`engine/experiments/altimetry_dip.py`): top-500 stocks 2017-2026 after a 35% or 50% drop from their 252-session high, optionally "flat" (no lower than 21 sessions ago). Measured: excess vs SPY over the next 126 and 252 sessions.
+- Result: every dip variant trails SPY and the random-stock baseline at the median (dd -35% flat, 252 sessions: -6.4% IS, -13.8% OOS vs a baseline of -5.9% and -8.8%), and also with the top 5% of events removed.
+- The positive IS means come only from 2020 and the top 5% of events. 2021, 2023 and 2026 are deeply negative.
+- Their buys (DELL, MTZ) and avoids (CRWV, ORCL) are in the same price state today; their ROA call is untestable here. URI is not in a dip (-8%).
+
+## 2026-12-23 Cache dedupe, second pass: parquet table-equal files linked (data infra, not a study)
+- `cache_share.sh dedupe` (hardlink -t) only merges byte-identical files. A pyarrow `Table.equals` pass across all 112
+  worktrees linked 19,487 more files whose data matches the store copy: 244G -> 232G used (~12G).
+- 13,355 files differ in data, not just metadata (revised bars, refetched chains): bars 6,756, chain_1550 3,636,
+  chain5m 816, m15 594, bars5m 520. Left alone. bars and chain_1550 need a study of which version is right before any
+  study trusts a worktree copy over the store.
+- 4,723 `splits/` files skipped: their store inode is at ext4's 65,000-link cap.
+- Also: `.gitattributes` now checks out *.sh with LF (the project folder's cache_share.sh had CRLF and failed).
+
+### 2026-12-23: does the first hour (09:30-10:30) dictate the rest of the day? (`engine/experiments/first_hour.py`)
+QQQ / SPY 5-min 2017-2026, 2,487 sessions. Direction: no. corr(h1, 10:30->close) QQQ +0.04 (<2021 -0.04, 2021+ +0.09),
+SPY +0.03; same sign 53.6% / 51.4%. Follow trade 1bp a side QQQ +1.5bp t 0.8 (2021+ +5.1 t 2.1, mostly 2022), SPY -1.5bp;
+without top 2% |P&L| days QQQ +2.8bp t 1.8. |h1| > 1% tails flip sign by half. Range: yes. Day's high or low set in the
+first hour QQQ 77% (high 37%, low 44%), SPY 68%, vs random walk 51% (25.5% each). Report `engine/reports/first_hour.md`.
