@@ -15435,3 +15435,17 @@ Script `engine/experiments/earnings_straddle_cheap.py`, report `reports/earnings
   - 0 rows pass.
 - Verdict: options price earnings too richly for a long straddle on these names, and filtering for cheap implied moves does not flip the sign. Shortcut: today's names only (survivorship), which if anything flatters the long side.
 - Overall verdict after (149), (150) and (151), about 3,900 variants: daily index and single-name straddles, FOMC/CPI, term structure, VXX, SPXW 0DTE intraday (with the spread removed too), and conditioned earnings. None reaches Sharpe 3, and the best rows sit below 1 in at least one half. Long vol alone pays a variance risk premium. The only use left for it is as a hedge inside the short-vol stack, not as a standalone Sharpe-3 strategy.
+
+## (152) long straddles over FDA approvals of small/mid-cap biotechs: refuted (2026-12-23)
+Script `engine/experiments/fda_straddle.py`, report `reports/fda_straddle.md`. This is the binary-event test that (151) left open.
+- Events: openFDA drugsfda, original NDA (new molecular entity) and BLA approvals 2020+, mapped to ~90 listed small/mid-cap sponsors. 112 approvals, of which 73 could be traded (ThetaData had no chain for some delisted names and for windows too recent to have quotes).
+- Trade: ATM straddle bought at the ask on the close before the approval date, sold at the bid on day d or d+1.
+- Sharpe on the weekly book:
+  - d+1, all: −1.62 | −2.89.
+  - d, all: −1.03 | −2.95.
+  - Filtering on an implied move below the past median, or a premium below 15% of spot, stays between −0.4 and −2.2.
+- Tails per trade (d+1): q10 −0.73, q50 −0.41, q90 −0.05. Even the top decile loses. The move beat the implied move in 5% of events (median implied 0.229 vs actual 0.071).
+- Shortcuts, both of which flatter the long side and still fail:
+  - The entry assumes the decision date is known in advance.
+  - The sample has approvals only: openFDA does not publish rejection letters, and a rejection moves the stock more, so this one understates the long side.
+- Verdict: the market prices biotech approval risk even more richly than earnings. Binary events do not rescue the long straddle.
