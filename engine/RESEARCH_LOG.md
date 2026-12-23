@@ -16100,3 +16100,9 @@ Found adopted but not live: VIX > 13 calendar gate, 4% swing sleeve, floor+1 siz
 | long stock straddles (2022+) | −0.57 | −0.25 | | | |
 
   Dispersion by year: 2022 0.33, 2023 −0.33, 2024 −1.31, 2025 −0.64, 2026 1.47. Verdict rounds 25-27: all refuted. Best result unchanged: p4 + .5 earnings yield, OOS 2.62.
+
+## 2026-12-23: Intraday pairs, 5m vs 15m (`engine/reports/intraday_pairs.md`, video Y-xX2Vv-rgc)
+- Video's rule: rolling 18-session log hedge ratio, 7-session z, enter at 1.5, exit at 0.5, best 15 pairs picked every quarter on the prior 6 months. Our universe: top-200 US names each January, 2017-2026.
+- 5m: 10,670 trades at +6.4bp gross (video 17bp), median +19.1, 75% win, +0.4bp without the top 1%. Book Sharpe 0.99 gross, 0.38 at 2bp a leg, -0.57 at 5bp. 15m: +2.5bp gross, -3.5bp without the top 1%. Faster bars are better, as claimed, but net of costs there is no edge. Top 10 of 317 pairs make 66% of gross. Refuted, not adopted.
+- New cache: `engine/.cache/m5y/` (5-minute bars, top-200 names, 2017-2026).
+- Triage skips: 2CwM3u_8daY (Connors Double 7, covered by connors3), pAqir3dQfQs (10 viral strategies; its one winner is the 15-minute ORB, covered), mBR-63Wbang (rolling weekly bar stop-and-reverse, forex), jAI6s1WuEus / C-U6PGvZ18o / dp7SAVRbZ6A / 9hn68C9Q_G8 (indicator mean reversion, covered by RSI2 / Bollinger), 79l98gqd_YM (S&P inclusion pop, covered by index_inclusion), and the other search results (tutorials, live streams, crypto/forex pairs).
