@@ -15386,3 +15386,6 @@ Stack + 0.2x (all/5) 2.29, every blend below the stack's 2.36. "per share in cas
 
 ## 2026-12-23 SPAC trust arbitrage (long only) — REFUTED (`engine/reports/spac_trust_arb.md`)
 980 SPAC commons from Polygon grouped bars (unit + warrant siblings), buy < $9.80-9.95, sell >= $10.00-10.10, 20bp/side. Alone CAGR -1.3% to -3.2%, ex-bills Sharpe negative in every era; stack blends 1.90-2.01 ex vs 2.18. Optimistic bound (crash days floored -3%) gross excess +1.50%/yr Sharpe 1.77 (OOS 0.81), cost 5.05%/yr. Far below the 3.2 needed for Sharpe 4.
+
+## 2026-12-23 IV term-slope long-short (Vasquez) — REFUTED (`engine/reports/iv_slope_ls.md`)
+97 stocks, monthly quintile L/S on ATM-straddle IV55 - IV30. Alone -10.75%/yr Sharpe -0.56 (IS -0.47, OOS -0.68); reversed 0.11; corr -0.09; stack + 0.5x = 1.91 vs 2.36.
