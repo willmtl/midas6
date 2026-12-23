@@ -15824,3 +15824,11 @@ Skips:
 - WjaPSFGesQg (Indian sector ETF top-2 momentum): already covered by sector_mom2.
 - 7G8HOUttqIw (4,360 SPY mean-reversion grid): reports zero significant after the max-t correction; its lead (5-bar z, 1 sd) is covered by our short-term reversal work.
 - z3DJS3x3fzU (stop-loss backtest: fixed, trailing and ATR stops all lose to buy and hold): consistent with our findings; skipped.
+
+## 2026-12-23 Short squeeze at new 52-week highs (video 9LdnwbS5ALA; engine/experiments/short_squeeze_52wh.py)
+Universe: whole market 2018-2026, 16,954 new 52-week highs after 21 sessions without one. Bins by FINRA days to cover; there is no float data.
+- 21-session excess, mean by bin, from low to high DTC: +0.53, -0.15, -0.17, +0.19%. Medians are all about -0.1 to -0.2%.
+- Without the top 1%, every bin is negative.
+- The highest-DTC bin is +0.47% in 2018-21 (meme year) but -0.17% in 2022+.
+- The fat right tail of high-DTC names is there on all days, not just at new highs.
+Verdict: the video's "no edge" is confirmed. No trade. Report `engine/reports/short_squeeze_52wh.md`.
