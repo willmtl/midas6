@@ -13,7 +13,8 @@ def cover(w, g):  # base weight 1 plus w (w['base'] = extra leverage)
     loss = 1.25 * -g * (1 + w[0]) + sum(x * (S[k][4] if S[k][4] is not None else -B[k] * g) for k, x in zip(cols[1:], w[1:]))
     req = .25 * 1.20 * (1 + w[0]) + sum(x * (S[k][0] * S[k][2] + S[k][1] * S[k][3]) for k, x in zip(cols[1:], w[1:]))
     return (1 - loss) / req
-ok = lambda w: cover(w, -.40) >= 1 and cover(w, -.20) >= 1.5
+LIM = -.40
+ok = lambda w: cover(w, LIM) >= 1 and cover(w, -.20) >= 1.5
 def fit(Zs, step=.05, cap=1.0, lever=True):
     O = Zs.values; w = np.zeros(O.shape[1]); best = sh(pd.Series(O[:, 0]))
     while True:
@@ -28,7 +29,7 @@ def fit(Zs, step=.05, cap=1.0, lever=True):
         best = s_; w[i] += d
 def show2(name, w):
     ex = Z['base'] + Z[cols] @ w - SP * w.sum()
-    print(f"{name:30s} all {stats(ex)} | IS {stats(ex[IS])} | OOS {stats(ex[OOS])} | cover -20% {cover(w, -.2):.2f}x -40% {cover(w, -.4):.2f}x"
+    print(f"{name:30s} all {stats(ex)} | IS {stats(ex[IS])} | OOS {stats(ex[OOS])} | cover -20% {cover(w, -.2):.2f}x {LIM*100:.0f}% {cover(w, LIM):.2f}x"
           + " | " + ', '.join(f"{k} {x:.2f}" for k, x in zip(cols, w) if x > .01))
 show2('base (no margin)', np.zeros(len(cols)))
 for L_ in (.25, .5, 1.0):
@@ -36,3 +37,8 @@ for L_ in (.25, .5, 1.0):
     show2(f"base levered +{L_:.2f}", w) if ok(w) else print(f"base levered +{L_:.2f}: fails the gap constraint ({cover(w, -.4):.2f}x at -40%)")
 show2('IS-fit, liquidation-safe', fit(Z.loc[IS, cols]))
 show2('IS-fit, safe, no base lever', fit(Z.loc[IS, cols], lever=False))
+for LIM in (-.30, -.25):   # 'no call down to LIM' looser than -40% (QQQ worst day about -12%, 1987 S&P -20%)
+    for L_ in (.25, .5):
+        w = np.zeros(len(cols)); w[0] = L_
+        show2(f"base levered +{L_:.2f}", w) if ok(w) else print(f"base levered +{L_:.2f}: fails ({cover(w, LIM):.2f}x at {LIM*100:.0f}%)")
+    show2(f"IS-fit, safe to {LIM*100:.0f}%", fit(Z.loc[IS, cols]))

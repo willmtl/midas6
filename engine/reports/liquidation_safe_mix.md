@@ -16,3 +16,14 @@ Shortcut: base gap loss = 1.25 x |gap|; other streams beta x gap; VIX short -100
 - Squeeze check (arithmetic, QQQ flat): requirement 47.5% of NAV. Shorts +100% leaves equity 85% vs requirement 62.5% (1.36x). Shorts +200% leaves 70% vs 77.5% (0.90x): a margin call. So the short book must stay diversified so the whole book cannot triple.
 - Base leverage +0.25 adds CAGR but no Sharpe, and it sits exactly at the -40% limit: not adopted.
 - Not modelled: borrow recalls / buy-ins on shells and ATM names, real IBKR positions, skew.
+
+## Looser limit: no call down to -30% or -25% (the user: -40% QQQ is unlikely)
+QQQ's worst day is about -12% (2020-03-16); the 1987 S&P day was -20%. The -20% check (cover >= 1.5) stays.
+
+| limit | IS-fit mix | OOS | cover -20% / limit |
+|---|---|---|---|
+| -30% | same: atm short 0.05, btc 0.05, shells 0.10 | 45.1/2.19/-8.8 | 1.59x / 1.33x |
+| -25% | same | 45.1/2.19/-8.8 | 1.59x / 1.46x |
+
+- The gap limit never binds: the IS Sharpe stops rising after these weights. Loosening it buys nothing.
+- Base levered +0.25 passes (1.42x at -30%) but adds no Sharpe (OOS 2.01). Base +0.50 fails both limits (0.97x at -30%; at -25% 1.18x but under 1.5x at -20%).
