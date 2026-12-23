@@ -9,13 +9,17 @@ import pandas as pd
 from engine import data
 
 
-def run(b, use_vol=True):
+def run(b, use_vol=True, sig=None, stop=None):
+    """sig: own signal array (default the volume reverter); stop: ATR multiple for a stop below entry (filled at
+    min(stop, open) on a gap down; on a day touching both, the stop is assumed first)."""
     o, h, l, c, v = (b[k].values for k in ("open", "high", "low", "close", "volume"))
     tr = np.maximum(h - l, np.maximum(abs(h - np.roll(c, 1)), abs(l - np.roll(c, 1))))
     atr = pd.Series(tr).rolling(14).mean().values
-    low5 = pd.Series(c).rolling(5).min().values
-    vma = pd.Series(v).rolling(5).mean().values
-    sig = (c <= low5) & ((v < vma) if use_vol else True) & ~np.isnan(atr)
+    if sig is None:
+        low5 = pd.Series(c).rolling(5).min().values
+        vma = pd.Series(v).rolling(5).mean().values
+        sig = (c <= low5) & ((v < vma) if use_vol else True)
+    sig = sig & ~np.isnan(atr)
     out, i, n = [], 15, len(c)
     while i < n - 1:
         if not sig[i]:
@@ -23,8 +27,12 @@ def run(b, use_vol=True):
             continue
         e = i + 1
         px, tgt = o[e], o[e] + 2.5 * atr[i]
+        sl = o[e] - stop * atr[i] if stop else -np.inf
         x, xp = None, None
         for k in range(e, min(e + 5, n)):
+            if l[k] <= sl:
+                x, xp = k, min(sl, o[k])
+                break
             if k > e and o[k] >= tgt:
                 x, xp = k, o[k]
                 break

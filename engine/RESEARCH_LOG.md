@@ -16119,3 +16119,8 @@ Found adopted but not live: VIX > 13 calendar gate, 4% swing sleeve, floor+1 siz
   - 8vufTzGZqiI (opening-range reversal): discretionary hammer candle.
   - 976jcCTwHIM (turn of month), OPEX-week videos, intraday momentum videos: already covered by earlier tests (the momentum ones by the noise-band test).
   - 8QmuOlOprO8 (QQQ RSI + EMA + rolling VWAP): RSI2-type, covered.
+
+## 2026-12-23: SPY wave chaser (`engine/reports/wave_chaser.md`, video zzLYYoVRQ-Y)
+- Rule: close above the close 15 bars ago and below the close 10 bars ago, buy the next open. Target +2.5 ATR, stop -5 ATR, otherwise out after 5 bars.
+- SPY 2004-26: 240 trades, +0.35% a trade (video: +0.41%), 63% win, 3.5% CAGR at 24% exposure, 1.3% without the best 5% of trades. Any 5-bar hold averages +0.19%.
+- Edge fades after 2015 (+0.27% a trade). QQQ after 2015: -0.01%. Half the volume reverter's per-trade return, and the same pullback idea. Not adopted.
