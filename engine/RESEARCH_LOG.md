@@ -16429,3 +16429,8 @@ User changed the goal from Sharpe 2 (not reached honestly; best measured 1.57-1.
 - Assigned-share stop (stop=(frac, wait)): worst drawdown unchanged at every size (gap days), CAGR -2..-10 pts, Sharpe lower. Refuted.
 - Mixes (wheel lev + k x hedged K20 cluster book + slice of the 70 real wheels, equal weight), worst offset dd > -10%: lev 0.55 + book 0.5 + 20% wheels 17.2 / 1.68 / -9.8 (OOS 16.8 / -8.7); lev 0.5 + book 0.5 16.95 / 1.70 / -9.7 (OOS 16.8 / -7.3); lev 0.6 + book 0.5 + 40% wheels 17.0 / 1.63 / -9.8. Without the book the best is lev 0.6 + 20% wheels 16.3 / 1.58 / -9.6 or lev 0.5 alone 15.1 / 1.61 / -8.8. A full-size book (k >= 1) breaks the cap. Same top picks when chosen on 2020-23 only.
 - RESULT: under a -10% cap the ceiling is ~17% a year. Simplest: puts on half the cash (lev 0.5, rest T-bills) + half-size hedged cluster book: 16.95% / Sharpe 1.70 / worst -9.7% (2024+: 16.8% / -7.3%). Floor+1 (more puts) goes the other way: about -17% worst.
+
+## 2026-12-23 Stack without calendars, a/m grid (`engine/reports/stack_nocal_grid.md`)
+- c0 OOS Sharpe 1.91-1.96 for a 1-2, m 1-2; best c0 a1.5 m2 OOS 36.4/1.96/-9.6 (IS 47.7/2.37/-8.1); c0 a2.0 m2 OOS 40.4/1.94/-11.8.
+- m3 worse in both halves (OOS Sharpe 1.70-1.76). Live c3 VIX>13 mid OOS 43.2/2.18/-10.9; c6 a1.5 m2 53.8/2.29/-13.8.
+- c0 roughly ties c3 if calendar fills are about half spread (c3 half-spread OOS Sharpe 1.97). Gap rows not run.
