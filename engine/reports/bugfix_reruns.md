@@ -175,3 +175,14 @@ Lockup names rise into expiry, the wrong sign for a short; the 20-day drift is w
 - 36-13 reversal (94 months) Q1-Q5 +0.28% t 0.5 | -0.37 | +0.69 t 1.0. Verdicts unchanged: all three refuted.
 `deck-stack exec` answers "no answer from Psychosis AI" at 1 h whatever the output, but the container keeps running;
 ipo_lockup's first run also finished in its container (long_ipo_lockup.log). Read script logs under /app, not the exec's return.
+
+### iv_skew (15:50 chains, 2020-03..2026-12; SPY n 1669, QQQ n 1523)
+- CBOE SKEW vs SPX 1990-2026: return IC -0.07..+0.04, no NW t above 1.9; 1990-2009 and 2010-2026 halves agree. SPX out when pct1y > 0.8: Sharpe 0.52 vs 0.55 buy-hold.
+- Raw chain skew 21d: SPY IC +0.14 t 2.25, QQQ +0.15 t 2.44 (was SPY +0.13 t 2.07), still riding the vol level (fwd vol IC +0.40 / +0.46).
+- Normalized pct1y 63d: SPY IC +0.18 t 1.77, QQQ +0.18 t 1.49 (was +0.17 / +0.21); Q5 +5.6% / +7.6% vs Q1 +2.2% / +1.9%; fwd vol IC -0.28 / -0.16.
+- Timing (cash when norm pct1y > 0.8): QQQ Sharpe 0.77 vs 0.68 buy-hold, SPY 0.50 vs 0.77 (was 0.64 vs 0.74): still contradicts across ETFs and the IC sign.
+Verdict unchanged: skew is a vol signal, not a direction signal.
+
+### FRED timeout at the cache rollover (2026-12-23 00:09)
+data.fred caches per calendar day; the first run after midnight refetched CPIAUCSL/VXNCLS, FRED timed out and killed
+dispersion (mid-download, TSLA) and mega_shock_followup. fred now falls back to the newest cached day; both requeued (queue10/11).
