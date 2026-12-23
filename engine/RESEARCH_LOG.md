@@ -15843,3 +15843,16 @@ Verdict: refuted. Report `engine/reports/inside_bar.md`.
 Skips:
 - A-4GMsLPxQc: quant history (Simons, Shaw), no rules.
 - Other inside-bar videos (G9hGXjbpZLo, Q2CZxsQ2mS0, LHQGGlLZJDo, xs_-s5C9630, v8A3KLToKeA): same pattern.
+
+## 2026-12-23 Triage skips (search: short squeeze, merger arb, dividend capture, momentum, mean reversion, options income)
+- 6YE7ZCb_QF8 (high short interest): covered by dtc_cross and short_squeeze_52wh.
+- Merger arbitrage videos (5DzyUGgacyo, XbakoonoM6E, Z3tGXeGGBNo, 3n_wEti07ug, _393iS3Qi-c): explainers. We have no deal-announcement data; a test would need an M&A event feed.
+- Pairs trading / Kalman (YE3EEXpW8yg, BoA5FKJhjec, BuPil7nXvMU, -Fr-Nz-uO2U): covered by pairs_ggr.
+- X2vnOzxSVdU (Bollinger squeeze): covered by ttm_squeeze.
+- 3lXS83wkaII PAA2 and EqYgZY7snWU BAA: Keller breadth-momentum family, covered by keller_taa (VAA and DAA).
+- lV1ekgosrqM and UResCMS5WEQ (dual momentum): covered.
+- hSaNJn7V3eM (mean reversion with a trend filter, RealTest): covered by the RSI2 / Connors work.
+- FtX1JshVLvg (earnings IV crush): covered by the earnings straddle studies.
+- 7Ueh0r2GwJw (one-rule SPY story): no rules.
+- -gWe_bAVoac (noise band, "-22% after the paper"): our noise_band lead already priced the cost.
+- Dividend capture (6VO4SvPV4YA, 8oXNF7zASk4, 5Jjjr7RUr58, BuGpSFf09u4, scYaA4jsAQ0): ex-dividend drops are covered in the ex-div studies.
