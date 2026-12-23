@@ -1,0 +1,29 @@
+2020-02-14 50 of 50
+2020-02-24 50 of 50
+2020-03-02 50 of 50
+2020-03-09 50 of 50
+2020-03-16 50 of 50
+2020-03-23 50 of 50
+2020-03-30 50 of 50
+ Container deck-rotation-5df245-backend-run-6b81b4241945 Creating 
+ Container deck-rotation-5df245-backend-run-6b81b4241945 Created 
+Traceback (most recent call last):
+  File "/app/sharpe3_flow_fetch.py", line 75, in <module>
+    pd.DataFrame(rows).to_parquet(f)
+  File "/usr/local/lib/python3.12/site-packages/pandas/core/frame.py", line 3002, in to_parquet
+    return to_parquet(
+           ^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pandas/io/parquet.py", line 555, in to_parquet
+    impl.write(
+  File "/usr/local/lib/python3.12/site-packages/pandas/io/parquet.py", line 265, in write
+    self.api.parquet.write_table(
+  File "/usr/local/lib/python3.12/site-packages/pyarrow/parquet/core.py", line 2074, in write_table
+    with ParquetWriter(
+         ^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pyarrow/parquet/core.py", line 1131, in __init__
+    sink = self.file_handle = filesystem.open_output_stream(
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "pyarrow/_fs.pyx", line 913, in pyarrow._fs.FileSystem.open_output_stream
+  File "pyarrow/error.pxi", line 152, in pyarrow.lib.pyarrow_internal_check_status
+  File "pyarrow/error.pxi", line 89, in pyarrow.lib.check_status
+IsADirectoryError: [Errno 21] Failed to open local file '_flow/20200406.parquet'. Detail: [errno 21] Is a directory
