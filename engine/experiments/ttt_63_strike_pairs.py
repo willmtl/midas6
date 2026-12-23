@@ -64,7 +64,7 @@ for tk in ("QQQ", "SPY"):
     ex = C.groupby("date").expiration.unique()
     hit, hitp, n = 0, 0, 0
     for d, g in C[C.ok & (C.right == "P") & C.dte.between(5, 9) & C.delta.notna()].groupby("date"):
-        mon = [e for e in ex[d] if e.weekday() == 4 and 15 <= e.day <= 21 and e > g.expiration.max()]
+        mon = [e for e in ex[d] if ((e.weekday() == 4 and 15 <= e.day <= 21) or (e.weekday() == 3 and 14 <= e.day <= 20 and e + pd.Timedelta(days=1) not in ex[d])) and e > g.expiration.max()]
         if not mon:
             continue
         m = min(mon); S = g.S.iloc[0]

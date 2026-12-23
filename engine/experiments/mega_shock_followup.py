@@ -70,7 +70,7 @@ def book(q, r, ev, hold=10):
         for lab, x in (("all", ret), ("2019-22", ret[:"2022"]), ("2023+", ret["2023":])):
             eq = (1 + x).cumprod()
             print(f"  book {name:10s} {lab:8s} CAGR {(eq.iloc[-1] ** (252 / len(x)) - 1)*100:6.1f}%  Sharpe {x.mean() / x.std() * 252 ** .5:5.2f}"
-                  f"  DD {(eq / eq.cummax() - 1).min()*100:6.1f}%  in market {(n.loc[x.index] > 0).mean()*100:3.0f}%")
+                  f"  DD {(eq / eq.cummax().clip(lower=1) - 1).min()*100:6.1f}%  in market {(n.loc[x.index] > 0).mean()*100:3.0f}%")
     x = qr.dropna()
     print(f"  QQQ B&H            CAGR {((1 + x).prod() ** (252 / len(x)) - 1)*100:6.1f}%  Sharpe {x.mean() / x.std() * 252 ** .5:5.2f}")
 

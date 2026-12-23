@@ -12,10 +12,11 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 import django; django.setup()
 import numpy as np, pandas as pd
 from core.models import Candle, FinancialReport, Fundamental, Sector
+from pit_fundamentals import repaired_avail_dates
 
 BASE_M, MIN_BASE_M, TOP_N = 60, 24, 500
 FIELDS = dict(ps="revenue", pe="net_income", pfcf="free_cash_flow")  # TTM sums; P/B uses latest equity
-today = dt.date.today()
+today = pd.Timestamp.now("America/New_York").date()   # container clock is UTC
 start = pd.Timestamp(today) - pd.DateOffset(months=BASE_M + 2)
 
 etfs = set(Sector.objects.values_list("etf", flat=True)) | {"SPY", "QQQ"}
@@ -24,6 +25,8 @@ fr = pd.DataFrame(list(FinancialReport.objects.filter(avail_date__lte=today, sha
 fr = fr[~fr.ticker.str.contains(".", regex=False) & ~fr.ticker.isin(etfs)]  # US only: foreign mcaps are in local currency
 fr["period_end"], fr["avail_date"] = pd.to_datetime(fr.period_end), pd.to_datetime(fr.avail_date)
 fr = fr.sort_values(["ticker", "period_end"]).drop_duplicates(["ticker", "period_end"], keep="last")
+fr["avail_date"] = fr.groupby("ticker", group_keys=False).apply(lambda g: repaired_avail_dates(g.period_end, g.avail_date))   # raw avail can predate period_end (look-ahead)
+fr = fr[fr.avail_date <= pd.Timestamp(today)]
 
 # universe: top 500 by mcap on the latest close; drop ADRs whose reports are in local currency (EODHD P/B check)
 last = fr.groupby("ticker").last()
@@ -124,5 +127,7 @@ print(df[(df.n >= 3) & (df.rev_g > 0) & (df.both > 0)].nlargest(25, "both")[cols
 print(f"\n== richest vs own history (>=3 methods): top 15")
 print(df[df.n >= 3].nsmallest(15, "upside")[cols].to_string(index=False, formatters=fmt, na_rep="-"))
 out = "/app/.data/fair_value_scan.csv"
-df.sort_values("upside", ascending=False).to_csv(out, index=False)
+_tmp = str(out) + ".tmp"
+df.sort_values("upside", ascending=False).to_csv(_tmp, index=False)
+os.replace(_tmp, out)
 print(f"\nall {len(df)} -> {out}")

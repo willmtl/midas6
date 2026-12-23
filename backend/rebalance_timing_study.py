@@ -97,7 +97,7 @@ def build():
         R = lambda p: p.reindex(index=midx, columns=common)
         shares, equity, ni, debt = R(shares), R(equity), R(ni), R(debt)
         pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-        trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+        trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
         low_debt = (debt / equity.where(equity != 0)) < 1.0
         rets, spies = [], []
         for i in range(9, len(midx) - 1):
@@ -131,7 +131,7 @@ def build():
     worst = min(results, key=lambda k: results[k]["vs_spy"])
     spread = round(results[best]["vs_spy"] - results[worst]["vs_spy"], 1)
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "benchmark": BENCH, "anchors": list(ANCHORS.keys())},
         "results": results, "best": best, "worst": worst, "spread_pp": spread,
         "verdict": (f"Best rebalance = {best} (+{results[best]['vs_spy']}%), worst = {worst} (+{results[worst]['vs_spy']}%), "
@@ -147,7 +147,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

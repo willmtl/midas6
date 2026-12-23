@@ -91,7 +91,13 @@ for g in ("stock", "etf"):
             if not m:
                 continue
             tn = sum(v[0] for v in m.values())
-            mm = np.array([v[1] / v[0] for v in m.values()])
+            step = -(-HZ[hl] // 21)          # an h-day window spans ~h/21 months: t on months >= step apart (non-overlapping)
+            mm, lastm = [], -10 ** 9
+            for ym in sorted(m):
+                mi = int(ym[:4]) * 12 + int(ym[5:7])
+                if mi - lastm >= step:
+                    mm.append(m[ym][1] / m[ym][0]); lastm = mi
+            mm = np.array(mm)
             t = mm.mean() / mm.std(ddof=1) * np.sqrt(len(mm)) if len(mm) > 2 and mm.std() > 0 else float("nan")
             print(f"{g:6}{b:9}{hl:>5}{tn:>9}{sum(v[3] for v in m.values()) / tn:>8.2f}{sum(v[4] for v in m.values()) / tn * 100:>7.1f}"
                   f"{sum(v[1] for v in m.values()) / tn:>8.2f}{sum(v[2] for v in m.values()) / tn * 100:>8.1f}{t:>7.2f}", flush=True)

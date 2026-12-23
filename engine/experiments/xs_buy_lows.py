@@ -3,7 +3,7 @@
 before the low), (4) a waterfall decline (bought late, after the first up day). Fundamentals (4M, DCF) and sentiment
 (analyst cuts, capitulation posts) are not testable here. Top 500 by dollar volume (xs_cgo.py loader), stocks down >= 30%
 from their 252-day high; first signal per stock per 60 sessions; excess next 20/60-session return vs the equal-weight
-live universe, t from monthly means of events (clustering), vs buying the same fallen stocks on any day (control).
+live universe, t from monthly means of events (clustering; Newey-West for the overlapping windows), vs buying the same fallen stocks on any day (control).
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/xs_buy_lows.py"""
 import numpy as np
 import pandas as pd
@@ -22,6 +22,12 @@ def members(year):   # same as volume_batch.py
     return [r['T'] for r in sorted(g, key=lambda r: -r['c'] * r['v'])[:TOP]]
 
 
+def nw(m, lag):   # t of the mean, Newey-West: monthly means of h-session forward returns overlap the next months
+    e = m.values - m.mean(); n = len(e)
+    s = e @ e + 2 * sum((1 - k / (lag + 1)) * (e[k:] @ e[:-k]) for k in range(1, min(lag, n - 1) + 1))
+    return m.mean() * n / np.sqrt(s)
+
+
 cols = {}
 for y in range(2017, 2027):
     for tk in members(y):
@@ -29,12 +35,12 @@ for y in range(2017, 2027):
             b = prices(tk, y - 1)
         except Exception:
             continue
-        b = b[b.index < f'{y + 1}-01-01']
+        b = b[b.index < f'{y + 1}-04-15']   # + ~70 sessions: forward returns of names that leave the universe
         if len(b) < 260 or b.index[-1] < pd.Timestamp(f'{y}-01-31'):
             continue
         for k, s in (('c', b.adj_close), ('v', b.volume * b.close / b.adj_close)):
             cols.setdefault(k, {}).setdefault(tk, []).append(s)
-        cols.setdefault('live', {}).setdefault(tk, []).append(pd.Series(True, b[f'{y}':].index))
+        cols.setdefault('live', {}).setdefault(tk, []).append(pd.Series(True, b[f'{y}':f'{y}'].index))   # member in year y only
 P = {k: pd.DataFrame({tk: pd.concat(v).groupby(level=0).last() for tk, v in d.items()}).sort_index() for k, d in cols.items()}
 c = P['c']['2016':]
 live = P['live'].reindex(c.index).fillna(False).astype(bool)
@@ -56,7 +62,7 @@ S = {'any day (control)': fallen,
      'waterfall (-25% in 20d), first up day': fallen & (c / c.shift(20) < 0.75) & (r > 0) & (r.shift(1) <= 0)}
 ew = rm
 for h in (20, 60):
-    fwd = c.shift(-h) / c - 1
+    fwd = c.ffill().shift(-h) / c - 1   # delisted inside the window: out at the last close
     bm = (1 + ew).rolling(h).apply(np.prod, raw=True).shift(-h) - 1
     ex = fwd.sub(bm, axis=0)
     for lab, s in S.items():
@@ -68,5 +74,5 @@ for h in (20, 60):
         for a, b in (('2017', '2026'), ('2017', '2021'), ('2022', '2026')):
             z = x.loc[a:b]
             mm = z.groupby(z.index.get_level_values(0).to_period('M')).mean()
-            out.append(f"{z.mean() * 100:+.2f}% (win {(z > 0).mean():.0%}, t {mm.mean() / mm.std() * len(mm) ** .5:+.1f}, n {len(z)})")
+            out.append(f"{z.mean() * 100:+.2f}% (win {(z > 0).mean():.0%}, t {nw(mm, int(np.ceil(h / 21))):+.1f}, n {len(z)})")
         print(f"next {h}d excess  {lab:50s} " + ' | '.join(out), flush=True)

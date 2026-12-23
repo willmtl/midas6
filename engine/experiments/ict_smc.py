@@ -166,7 +166,9 @@ for tk in ('SPY', 'QQQ', 'GLD'):
         for r in ex.map(lambda d: day_rows(tk, d, pdh[d], pdl[d], bias[d]), days):
             rows += r
 df = pd.DataFrame(rows)
-df.to_parquet('engine/.cache/ict_smc.parquet')
+_tmp = str('engine/.cache/ict_smc.parquet') + ".tmp"
+df.to_parquet(_tmp)
+os.replace(_tmp, 'engine/.cache/ict_smc.parquet')
 print("ICT/SMC + ORB-9EMA, 5-min RTH, 1 bp a side. [all | <=2023 | 2024+]; Sharpe of daily book all/IS/OOS")
 for tk, x in df.groupby('tk'):
     days = alldays[tk]

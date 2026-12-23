@@ -305,13 +305,16 @@ def summarize():
                       f"{b['excess']:>9.2f}{b['beat_stock']:>9.1f}{b['assign']:>8.1f}", flush=True)
     v2 = _v2_structures(df)
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), n_legs=int(len(df)),
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), n_legs=int(len(df)),
                    n_names=int(df["tk"].nunique()), window=[df["date"].min(), df["date"].max()],
                    deltas=DELTAS, dtes=DTES, by_friction=out, v2_structures=v2,
                    note="Blue-chip dip CSP, single put held to expiry, real OPRA. ROR=(prem(1-f)-"
                         "max(0,K-underK)(1+f))/K. stock=buy-the-dip return to expiry. excess=ROR-stock. "
                         "thr5/thr10/twoday/oversold are trigger tags. v1: 3 structures coincide at one expiry.")
-    Path("/app/.data/studies/wheel_shock.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/wheel_shock.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -45,7 +45,7 @@ def _stats(r, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100)  # base 1: a first-period loss counts
     t = _tstat_from_returns(list(r))
     te = _tstat_from_returns(list(r - np.asarray(spy, float)[:n]))  # t of monthly excess vs SPY: the alpha test
     return {"total_return": round(tot, 1), "vs_spy": round(tot - sp, 1), "sharpe": round(sh, 2),
@@ -69,6 +69,9 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    _last = max(d.index[-1] for t, d in etf_daily.items() if t in etf_tk)
+    if pd.offsets.BMonthEnd().rollforward(_last).normalize() > _last.normalize():   # partial last month -> never a full fwd month
+        etf_m = etf_m[etf_m.index < _last.to_period("M").to_timestamp()]
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     etf_trail = etf_m.pct_change(LOOKBACK)
@@ -88,7 +91,8 @@ def build():
     mktcap = price_basis.as_traded_close(px) * shares   # as-traded price x as-reported shares (no future-split leak)
     ev = mktcap + debt.fillna(0) - cash.fillna(0)
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    # KNOWN shrink / non-improvement only (~(x >= NaN) is True -> missing history flagged every loser a trap)
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
 
     # metric panels — LOWER = better (negate the yields so argmin picks the best)
@@ -131,7 +135,7 @@ def build():
                     if r is not None and np.isfinite(r):
                         slot.append(float(r)); continue
                 if fallback and etf in etf_m.columns:
-                    er = _ret_delist(etf_m[etf], date, ndate, daily=stock_daily[etf]["Close"] if etf in stock_daily else None)
+                    er = _ret_delist(etf_m[etf], date, ndate, daily=etf_daily[etf]["Close"] if etf in etf_daily else None)
                     if er is not None and np.isfinite(er):
                         slot.append(float(er))
             if slot:
@@ -152,7 +156,7 @@ def build():
     beats = results[best]["no_fallback"]["vs_spy"] > base
 
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"lookback_months": LOOKBACK, "top_n_sectors": TOP_N, "benchmark": BENCH,
                    "months": int(len(midx)), "limit": limit,
                    "note": "rotation + guard + low_debt fixed; only the value metric that picks the stock varies"},
@@ -175,7 +179,9 @@ def build():
 def main():
     payload = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -253,4 +253,7 @@ for tag, rows, rep in (('replace', usedR, True), ('overlap', usedO, False)):
     print(out[-1], flush=True)
 out.append("edge = CAGR pts vs the plain wheel at the constant leverage with the same max DD. notional = peak short-put strike notional / equity.")
 out.append("shortcut: L/cancelled puts cash-settled at intrinsic; only the first wheel put after a take cancelled; no margin interest.")
-open(f"engine/reports/wheel_stack_late{'_5m' if FM else ''}.txt", 'w').write('\n'.join(out) + '\n')
+_dst = f"engine/reports/wheel_stack_late{'_5m' if FM else ''}.txt"
+_tmp = str(_dst) + ".tmp"
+open(_tmp, 'w').write('\n'.join(out) + '\n')
+os.replace(_tmp, _dst)

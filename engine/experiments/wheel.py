@@ -1,7 +1,7 @@
 """Wheel per name, never idle: flat -> sell a ~25-delta ~30 DTE put (cash-secured); assigned -> keep the shares and
 sell a ~20-delta ~30 DTE call only on days the rule says (else let it run). Signal at d's close, fill at the next
 session's bid (buy-backs at the ask); expiry settles on the close; splits rescale shares and strikes. Cash earns
-T-bills. No dividends (buy-hold uses the dividend-adjusted close, so it is favoured), no fees beyond the spread.
+T-bills. No dividends (buy-hold is total return, dividends reinvested, so it is favoured), no fees beyond the spread.
 Shorts marked at intrinsic. Calls when:
   never       keep the assigned shares for good
   down        adj close below EMA50 and DD Independent score < 0
@@ -21,6 +21,7 @@ Shorts marked at intrinsic. Calls when:
               the name's rolling 1-year beta to SPY <= 1.2 (high-beta names rebound too hard to sell at dips)
   --quotes    mark open shorts at the quoted ask (intrinsic when no quote) instead of intrinsic
   deck-stack exec backend -- python -m engine.experiments.wheel [--tickers QQQ SPY]"""
+import os
 import argparse
 import dataclasses
 import numpy as np
@@ -30,7 +31,7 @@ from engine.backtest import Backtest, pick
 from engine.config import Config, UNIVERSE
 from engine.run import OUT, md_table
 
-HALVES = {"2020-22": ("2020", "2022"), "2023+": ("2023", "2026")}
+HALVES = {"2020-22": ("2020", "2022"), "2023+": ("2023", None)}   # open-ended: "2023+" keeps 2027+ sessions
 
 
 def quote(t, bt, d, sh):
@@ -46,7 +47,7 @@ def fquote(t, bt, d, sh):
     return pd.Series({"bid": r[0], "ask": r[1]}) if r else q
 
 
-def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, sig_same=False, exit=None, lev=1.0, borrow=0.01, cash_spread=0.0, cash_free=0, fill=0.0, switch=None, roll_exp=None, roll_dte=None, roll_pd=None, roll_th=0.0, roll_cap=1.0, roll_if=None, cdte=None, stop=None, take=None, take_rights="PC", croll=None, croll_to=None, cap=1e6, wing=None, ncap=None, part=None, sess_dte=None, cexit=False, boundary=0.0, pstop=None, choose=None, odd=None, ccancel=None):
+def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, sig_same=False, exit=None, lev=1.0, borrow=0.01, cash_spread=0.0, cash_free=0, fill=0.0, switch=None, roll_exp=None, roll_dte=None, roll_pd=None, roll_th=0.0, roll_cap=1.0, roll_if=None, cdte=None, stop=None, take=None, take_rights="PC", croll=None, croll_to=None, cap=1e6, wing=None, ncap=None, part=None, sess_dte=None, cexit=False, boundary=0.0, pstop=None, choose=None, odd=None, ccancel=None, pcancel=None):
     """hold_under: after assignment no calls while the close is under the cost basis (strike - put premium); a bool
     Series applies it only on its True days.
     roll, cd: bool / delta, or a Series per day.
@@ -85,7 +86,9 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
     ncap: cap on a new put's strike notional (live --max): dollars, or "q" = equity at each quarter's first session.
     part: (frac, lag): a put in the money at the close lag sessions before its expiry buys back round(frac x n) contracts
         at that close's ask; the rest settles as usual (partial assignment); a third item: only at or above the wing strike.
-    ccancel: bool Series, a call signalled on these days is not sold at the next session (order cancelled before the fill)."""
+    ccancel: bool Series, a call signalled on these days is not sold at the next session (order cancelled before the fill).
+    pcancel: the same for puts: a put signalled on these days is not sold at the next session (retried on the next signal);
+        a put filled at this close (same, or exp_same after an expiry) never sees it (no same-close look-ahead)."""
     t = bt.t[tk]
     S, sess = t.close, [d for d in bt.sessions if d in t.close.index]
     cash, sh, short, eq, log, basis, long, cool = cap, 0, None, {}, [], 0, None, 0
@@ -178,6 +181,8 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
             right = ("C" if (rt or calls.get(d, False)) and not ((hold_under.get(d, False) if isinstance(hold_under, pd.Series) else hold_under) and S[d] < basis) else None) if sh else ("P" if (puts is None or puts.get(d, False)) and i >= cool else None)
             if right == "C" and ccancel is not None and not (same or xp) and ccancel.get(d, False):
                 right = None
+            if right == "P" and pcancel is not None and not (same or xp) and pcancel.get(d, False):
+                right = None
             if right:
                 f = sess[i + (not (same or xp))]                             # fill next session (same: this close)
                 dl = (roll_pd if roll_pd and rx is not None else pd_.get(d, 0.25) if isinstance(pd_, pd.Series) else pd_) if right == "P" else croll_to[0] if rt else (cd.get(d, 0.20) if isinstance(cd, pd.Series) else cd)
@@ -265,7 +270,8 @@ if __name__ == "__main__":
     out = OUT / "wheel"; out.mkdir(parents=True, exist_ok=True)
     for tk in a.tickers:
         bt = Backtest(dataclasses.replace(Config(), universe=tuple(dict.fromkeys(("SPY", tk)))), "2020-03-02")
-        res = {"buy-hold": stats(bt.t[tk].ind.adj.reindex(bt.sessions).dropna())}
+        from engine.experiments.income_etfs import total_return   # bars adj_close is split-only: no dividends
+        res = {"buy-hold": stats(total_return(tk, "2019-01-01")[0].reindex(bt.sessions).dropna())}
         for name, calls in rules(bt, tk).items():
             calls, pd_ = calls if isinstance(calls, tuple) else (calls, 0.25)
             for roll in (False, True) if not a.rules or name in a.rules else ():
@@ -274,5 +280,7 @@ if __name__ == "__main__":
         df = pd.DataFrame(res).T
         f = out / f"{tk}.csv"                                   # merge into earlier rows
         df = df.combine_first(pd.read_csv(f, index_col=0)) if f.exists() else df
-        df.to_csv(f)
+        _tmp = str(f) + ".tmp"
+        df.to_csv(_tmp)
+        os.replace(_tmp, f)
         print(tk, "\n", df.round(3).to_string(), flush=True)

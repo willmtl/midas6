@@ -1,0 +1,94 @@
+Noise-area intraday momentum (Zarattini, Aziz & Barbon 2024 "Beat the Market"; video 0R9pRVGbnY8: the only winner of 7 viral
+
+SPY 2020-01..2026-11, 1722 days, traded 61%; buy & hold Sh +0.67 CAGR +12.3% DD -34.2%
+  1x                     all Sh +0.34 CAGR +2.2% DD -15.3% | IS20-23 Sh +0.68 CAGR +5.3% DD -12.7% | OOS24+ Sh -0.28 CAGR -1.8% DD -15.3%
+  vol-target 2%, max 4x  all Sh +0.57 CAGR +7.6% DD -33.3% | IS20-23 Sh +1.17 CAGR +17.4% DD -13.6% | OOS24+ Sh -0.22 CAGR -4.4% DD -33.3%
+  1x traded days: win 44% mean +1.6bp median -4.9bp | sum +16.5%, top 10 days +25.6%, top 5% +82.8%, rest -66.3% | Sh without top 10 days -0.21
+  by year (1x): 2020 -4.8% 2021 +6.7% 2022 +12.2% 2023 +7.2% 2024 +0.6% 2025 -1.4% 2026 -4.1%
+  corr with buy & hold -0.04; down days of B&H (<-1%): mean +30.4bp n 235
+
+QQQ 2020-01..2026-11, 1722 days, traded 60%; buy & hold Sh +0.75 CAGR +17.0% DD -35.6%
+  1x                     all Sh +0.87 CAGR +8.1% DD -10.4% | IS20-23 Sh +0.90 CAGR +8.7% DD -10.4% | OOS24+ Sh +0.83 CAGR +7.3% DD -9.9%
+  vol-target 2%, max 4x  all Sh +0.96 CAGR +13.5% DD -18.8% | IS20-23 Sh +1.08 CAGR +15.0% DD -12.1% | OOS24+ Sh +0.80 CAGR +11.6% DD -18.8%
+  1x traded days: win 45% mean +5.5bp median -6.5bp | sum +56.4%, top 10 days +34.9%, top 5% +105.9%, rest -49.5% | Sh without top 10 days +0.38
+  by year (1x): 2020 +1.6% 2021 +4.9% 2022 +15.4% 2023 +13.0% 2024 +7.3% 2025 +7.6% 2026 +6.6%
+  corr with buy & hold -0.02; down days of B&H (<-1%): mean +29.6bp n 334
+
+IWM 2020-01..2026-11, 1722 days, traded 64%; buy & hold Sh +0.41 CAGR +7.4% DD -40.9%
+  1x                     all Sh -1.23 CAGR -11.6% DD -60.8% | IS20-23 Sh -1.25 CAGR -12.8% DD -45.8% | OOS24+ Sh -1.21 CAGR -9.9% DD -31.3%
+  vol-target 2%, max 4x  all Sh -0.70 CAGR -10.5% DD -60.3% | IS20-23 Sh -0.62 CAGR -9.0% DD -38.2% | OOS24+ Sh -0.80 CAGR -12.4% DD -40.6%
+  1x traded days: win 37% mean -7.4bp median -14.1bp | sum -80.8%, top 10 days +28.3%, top 5% +99.1%, rest -179.9% | Sh without top 10 days -1.79
+  by year (1x): 2020 -38.3% 2021 -2.4% 2022 -9.3% 2023 -1.6% 2024 -14.6% 2025 -8.5% 2026 -6.1%
+  corr with buy & hold -0.01; down days of B&H (<-1%): mean +17.2bp n 369
+
+Noise-band intraday momentum (noise_band.py, 1x and vol-targeted) as an outside stream on the full mix (stack_gex_all.py's
+full mix: all  60.0/3.02/ -9.7  IS  72.6/3.30/ -9.7  OOS  45.1/2.61/ -8.9   (CAGR/Sharpe/DD)
+QQQ noise band r: traded 59% of mix days, corr with mix +0.01, with core +0.02; on the mix's bottom 1% days mean +114bp, top 1% +88bp
+  + 0.1: all  61.3/3.06/ -9.8  IS  74.0/3.35/ -9.8  OOS  46.2/2.64/ -8.7
+  + 0.2: all  62.5/3.08/ -9.9  IS  75.3/3.38/ -9.9  OOS  47.2/2.66/ -8.5
+  + 0.3: all  63.7/3.10/-10.0  IS  76.7/3.41/-10.0  OOS  48.2/2.68/ -8.3
+  + 0.5: all  66.1/3.11/-10.1  IS  79.4/3.42/-10.1  OOS  50.3/2.68/ -8.0
+QQQ noise band rv: traded 59% of mix days, corr with mix -0.04, with core -0.04; on the mix's bottom 1% days mean +220bp, top 1% +70bp
+  + 0.1: all  62.1/3.09/-10.0  IS  75.0/3.39/-10.0  OOS  46.8/2.68/ -8.5
+  + 0.2: all  64.2/3.15/-10.2  IS  77.4/3.45/-10.2  OOS  48.5/2.72/ -8.2
+  + 0.3: all  66.3/3.18/-10.5  IS  79.8/3.48/-10.5  OOS  50.2/2.74/ -8.0
+  + 0.5: all  70.4/3.17/-11.3  IS  84.6/3.49/-11.3  OOS  53.6/2.71/ -7.8
+SPY noise band r: traded 60% of mix days, corr with mix -0.06, with core -0.04; on the mix's bottom 1% days mean +92bp, top 1% +38bp
+  + 0.1: all  60.4/3.04/ -9.7  IS  73.5/3.34/ -9.7  OOS  44.9/2.60/ -8.9
+  + 0.2: all  60.7/3.05/ -9.7  IS  74.4/3.38/ -9.7  OOS  44.6/2.58/ -8.9
+  + 0.3: all  61.1/3.05/ -9.8  IS  75.2/3.40/ -9.8  OOS  44.4/2.56/ -8.9
+  + 0.5: all  61.7/3.05/-10.3  IS  77.0/3.43/-10.3  OOS  43.9/2.51/ -8.8
+SPY noise band rv: traded 60% of mix days, corr with mix -0.08, with core -0.07; on the mix's bottom 1% days mean +231bp, top 1% +52bp
+  + 0.1: all  61.4/3.08/ -9.7  IS  75.5/3.42/ -9.7  OOS  44.7/2.59/ -8.9
+  + 0.2: all  62.6/3.11/-10.4  IS  78.5/3.50/-10.4  OOS  44.2/2.55/ -8.8
+  + 0.3: all  63.9/3.12/-11.1  IS  81.4/3.56/-11.1  OOS  43.6/2.49/ -8.9
+  + 0.5: all  66.3/3.07/-12.4  IS  87.4/3.60/-12.4  OOS  42.5/2.30/ -9.1
+
+Robustness of the noise-band rules (noise_band.py), 2026-12-23: lookback 10/14/20 and cost 1/2/3 bp a side on SPY/QQQ 1m 2020-2026,
+
+QQQ 1m 2020-2026 (1x | IS20-23 | OOS24+):
+  look 10 cost 1bp: Sh +0.83 CAGR +7.8% DD -13.4% | Sh +1.04 CAGR +10.5% DD -10.8% | Sh +0.51 CAGR +4.2% DD -13.4%
+  look 10 cost 2bp: Sh +0.34 CAGR +2.8% DD -18.5% | Sh +0.58 CAGR +5.5% DD -13.6% | Sh -0.02 CAGR -0.6% DD -18.5%
+  look 10 cost 3bp: Sh -0.15 CAGR -1.9% DD -24.4% | Sh +0.12 CAGR +0.7% DD -18.4% | Sh -0.55 CAGR -5.2% DD -24.4%
+  look 14 cost 1bp: Sh +0.87 CAGR +8.1% DD -10.4% | Sh +0.90 CAGR +8.7% DD -10.4% | Sh +0.83 CAGR +7.3% DD -9.9%
+  look 14 cost 2bp: Sh +0.38 CAGR +3.2% DD -13.1% | Sh +0.43 CAGR +3.8% DD -12.8% | Sh +0.32 CAGR +2.5% DD -13.1%
+  look 14 cost 3bp: Sh -0.10 CAGR -1.4% DD -19.4% | Sh -0.04 CAGR -0.9% DD -19.4% | Sh -0.19 CAGR -2.1% DD -17.7%
+  look 20 cost 1bp: Sh +0.78 CAGR +7.5% DD -12.4% | Sh +0.99 CAGR +10.1% DD -12.4% | Sh +0.47 CAGR +4.0% DD -11.4%
+  look 20 cost 2bp: Sh +0.32 CAGR +2.7% DD -16.3% | Sh +0.56 CAGR +5.3% DD -12.6% | Sh -0.03 CAGR -0.7% DD -16.3%
+  look 20 cost 3bp: Sh -0.13 CAGR -1.8% DD -21.7% | Sh +0.13 CAGR +0.8% DD -17.8% | Sh -0.53 CAGR -5.2% DD -21.3%
+  5m 2017-2019 look 14 cost 1bp: Sh +1.31 CAGR +10.6% DD -4.7%; by year 2017 +2.1% 2018 +29.5% 2019 -1.1%
+
+SPY 1m 2020-2026 (1x | IS20-23 | OOS24+):
+  look 10 cost 1bp: Sh +0.24 CAGR +1.5% DD -15.9% | Sh +0.53 CAGR +4.0% DD -12.1% | Sh -0.27 CAGR -1.8% DD -15.9%
+  look 10 cost 2bp: Sh -0.42 CAGR -3.2% DD -26.9% | Sh -0.06 CAGR -0.8% DD -16.6% | Sh -1.07 CAGR -6.4% DD -22.4%
+  look 10 cost 3bp: Sh -1.06 CAGR -7.7% DD -46.6% | Sh -0.64 CAGR -5.3% DD -24.2% | Sh -1.85 CAGR -10.8% DD -32.0%
+  look 14 cost 1bp: Sh +0.34 CAGR +2.2% DD -15.3% | Sh +0.68 CAGR +5.3% DD -12.7% | Sh -0.28 CAGR -1.8% DD -15.3%
+  look 14 cost 2bp: Sh -0.31 CAGR -2.5% DD -23.7% | Sh +0.11 CAGR +0.6% DD -15.4% | Sh -1.06 CAGR -6.4% DD -23.1%
+  look 14 cost 3bp: Sh -0.94 CAGR -6.9% DD -43.3% | Sh -0.45 CAGR -3.9% DD -23.0% | Sh -1.82 CAGR -10.8% DD -32.6%
+  look 20 cost 1bp: Sh +0.43 CAGR +2.9% DD -13.6% | Sh +0.72 CAGR +5.5% DD -8.6% | Sh -0.05 CAGR -0.5% DD -13.6%
+  look 20 cost 2bp: Sh -0.19 CAGR -1.6% DD -22.4% | Sh +0.16 CAGR +1.0% DD -11.9% | Sh -0.80 CAGR -5.0% DD -19.8%
+  look 20 cost 3bp: Sh -0.80 CAGR -5.9% DD -40.8% | Sh -0.39 CAGR -3.4% DD -18.9% | Sh -1.52 CAGR -9.3% DD -29.3%
+  5m 2017-2019 look 14 cost 1bp: Sh +0.47 CAGR +2.7% DD -6.6%; by year 2017 -6.5% 2018 +16.7% 2019 -1.9%
+
+Noise-band intraday momentum (noise_band.py, 1x and vol-targeted) as an outside stream on the full mix (stack_gex_all.py's
+full mix: all  60.0/3.02/ -9.7  IS  72.6/3.30/ -9.7  OOS  45.1/2.61/ -8.9   (CAGR/Sharpe/DD)
+QQQ_2bp noise band r: traded 59% of mix days, corr with mix +0.01, with core +0.02; on the mix's bottom 1% days mean +111bp, top 1% +85bp
+  + 0.1: all  60.5/3.03/ -9.8  IS  73.2/3.32/ -9.8  OOS  45.5/2.61/ -8.7
+  + 0.2: all  61.0/3.03/ -9.9  IS  73.7/3.33/ -9.9  OOS  45.9/2.60/ -8.5
+  + 0.3: all  61.4/3.02/-10.1  IS  74.2/3.32/-10.1  OOS  46.2/2.59/ -8.4
+  + 0.5: all  62.3/2.97/-10.3  IS  75.2/3.28/-10.3  OOS  47.0/2.53/ -8.1
+QQQ_2bp noise band rv: traded 59% of mix days, corr with mix -0.04, with core -0.03; on the mix's bottom 1% days mean +216bp, top 1% +67bp
+  + 0.1: all  60.8/3.04/-10.1  IS  73.7/3.34/-10.1  OOS  45.5/2.62/ -8.5
+  + 0.2: all  61.5/3.05/-10.4  IS  74.7/3.36/-10.4  OOS  45.9/2.60/ -8.2
+  + 0.3: all  62.3/3.03/-10.8  IS  75.7/3.35/-10.8  OOS  46.3/2.56/ -8.1
+  + 0.5: all  63.6/2.93/-11.7  IS  77.7/3.28/-11.7  OOS  46.9/2.43/ -7.8
+QQQ_3bp noise band r: traded 59% of mix days, corr with mix +0.01, with core +0.02; on the mix's bottom 1% days mean +108bp, top 1% +82bp
+  + 0.1: all  59.8/3.00/ -9.9  IS  72.4/3.30/ -9.9  OOS  44.9/2.58/ -8.8
+  + 0.2: all  59.5/2.97/-10.0  IS  72.1/3.28/-10.0  OOS  44.6/2.54/ -8.6
+  + 0.3: all  59.2/2.94/-10.1  IS  71.8/3.24/-10.1  OOS  44.3/2.50/ -8.4
+  + 0.5: all  58.6/2.84/-10.4  IS  71.2/3.15/-10.4  OOS  43.7/2.39/ -8.1
+QQQ_3bp noise band rv: traded 59% of mix days, corr with mix -0.04, with core -0.03; on the mix's bottom 1% days mean +212bp, top 1% +64bp
+  + 0.1: all  59.5/2.99/-10.2  IS  72.4/3.30/-10.2  OOS  44.3/2.56/ -8.6
+  + 0.2: all  58.9/2.94/-10.6  IS  72.1/3.27/-10.6  OOS  43.4/2.48/ -8.3
+  + 0.3: all  58.3/2.87/-11.0  IS  71.8/3.22/-11.0  OOS  42.4/2.39/ -8.1
+  + 0.5: all  57.0/2.69/-12.1  IS  71.0/3.07/-12.1  OOS  40.5/2.15/ -8.1

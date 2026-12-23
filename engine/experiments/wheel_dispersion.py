@@ -57,7 +57,8 @@ me = rho.groupby(rho.index.to_period('M')).tail(1)
 y = (q.shift(-21) / q - 1).reindex(me.index)
 for a, b in (('2017', '2030'), ('2017', '2021'), ('2022', '2030')):
     z = y[a:b].dropna(); x = me.reindex(z.index)   # month-ends without a full next month (data end) left out, not counted as 0
-    print(f"dispersion -> next-month QQQ {a}-{b}: n {len(x)} corr {np.corrcoef(x, z)[0, 1]:+.2f} t {np.corrcoef(x, z)[0, 1] * (len(x) - 2) ** .5:+.1f}")
+    cr = np.corrcoef(x, z)[0, 1]
+    print(f"dispersion -> next-month QQQ {a}-{b}: n {len(x)} corr {cr:+.2f} t {cr * ((len(x) - 2) / (1 - cr ** 2)) ** .5:+.1f}")
 C = {'dispersion < expanding median': rho < rho.expanding(250).median(), 'dispersion < 1y median': rho < rho.rolling(250).median(),
      'dispersion > expanding median (control)': rho > rho.expanding(250).median()}
 f = lambda x: f"{x['cagr'] * 100:6.2f} / {x['sharpe']:.2f} / {x['max_dd'] * 100:6.2f}"

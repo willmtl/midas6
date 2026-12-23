@@ -4,6 +4,7 @@ and liquid-universe selection. NO django.setup() at import — DB access is lazy
 so the pure functions import cleanly in tests."""
 import os, time
 from pathlib import Path
+import numpy as np
 import pandas as pd
 
 EOD = os.environ.get("EODHD_API_KEY", "")
@@ -11,11 +12,38 @@ DATA = Path(__file__).resolve().parent / ".data" / "intraday"
 MIN_BARS = 120
 
 
+SESSION_TZ = "America/New_York"
+SESSION_OPEN_MIN = 9 * 60 + 30          # 09:30 ET
+
+
 def resample_ohlc(df, hours, from_1h=False):
-    """Resample to `hours`-bar OHLCV. `from_1h`: raw EODHD lower-cased cols; else Title-cased 4h frame."""
+    """Resample to `hours`-bar OHLCV. `from_1h`: raw EODHD lower-cased cols; else Title-cased 4h frame.
+
+    Bins are built in America/New_York WALL time, anchored to the 09:30 session open and restarted each
+    calendar day: bin k covers [09:30 + k*hours, 09:30 + (k+1)*hours) ET. For 4h that is 09:30-13:30 and
+    13:30-16:00 (2 bars per RTH day, the first = the session-open bar), stable across DST. Hours >= 6.5
+    (8h/12h) collapse to one bar per RTH day. Any extended-hours rows are kept (pre-market -> a bin labelled
+    before 09:30, post-market -> the bin its wall time falls in), as the old binning kept them.
+    (Previously bins were fixed 4h UTC boundaries: 12/16/20 UTC, so the split shifted with DST and winter
+    days got a 30-min 20:00-UTC bar.)
+    Index: tz-aware UTC (same dtype as before), each label = the bin START instant (09:30 / 13:30 ET).
+    A tz-naive input index is taken as UTC (fetch_1h's convention)."""
     cols = ["open", "high", "low", "close", "volume"] if from_1h else ["Open", "High", "Low", "Close", "Volume"]
     agg = {c: f for c, f in zip(cols, ["first", "max", "min", "last", "sum"])}
-    out = df[cols].resample(f"{hours}h").agg(agg).dropna()
+    src = df[cols].sort_index()
+    idx = src.index
+    if idx.tz is None:
+        idx = idx.tz_localize("UTC")
+    wall = idx.tz_convert(SESSION_TZ).tz_localize(None)              # NY wall clock, naive
+    day = wall.normalize()
+    mins = (wall - day) // pd.Timedelta(minutes=1) - SESSION_OPEN_MIN
+    k = np.floor_divide(np.asarray(mins, dtype=np.int64), int(round(hours * 60)))
+    label_wall = day + pd.to_timedelta(SESSION_OPEN_MIN + k * int(round(hours * 60)), unit="min")
+    out = src.groupby(np.asarray(label_wall), sort=True).agg(agg).dropna()
+    lab = pd.DatetimeIndex(out.index).tz_localize(
+        SESSION_TZ, ambiguous=np.zeros(len(out), dtype=bool), nonexistent="shift_forward").tz_convert("UTC")
+    out.index = lab.as_unit(idx.unit) if hasattr(lab, "as_unit") else lab
+    out.index.name = df.index.name
     out.columns = ["Open", "High", "Low", "Close", "Volume"]
     return out
 
@@ -33,10 +61,10 @@ def fetch_1h(sym, years):
             import requests
             r = requests.get(u, timeout=30)
             if r.status_code != 200:
-                break
+                return None   # a failed window mid-history: a truncated frame would be cached as the full one
             j = r.json()
         except Exception:
-            break
+            return None
         if isinstance(j, list) and j:
             frames.append(pd.DataFrame(j))
             earliest = min(x["timestamp"] for x in j)
@@ -74,7 +102,9 @@ def get_4h(ticker, years=5, allow_fetch=True):
     if len(df) < MIN_BARS:
         return None
     try:
-        df.to_parquet(p)
+        _tmp = str(p) + ".tmp"
+        df.to_parquet(_tmp)
+        os.replace(_tmp, p)
     except Exception:
         pass
     return df

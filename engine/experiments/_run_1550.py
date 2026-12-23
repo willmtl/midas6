@@ -2,7 +2,9 @@
 # shortcut: only QQQ has 15:50 chains cached (other tickers stay EOD); spot, signals and the IV/delta solve still use the 16:00 close.
 import builtins, os, runpy, engine.data as D
 _o = builtins.open
-builtins.open = lambda f, m='r', *a, **k: _o(str(f).replace('.txt', '_1550.txt') if 'w' in m and str(f).startswith('engine/reports/') else f, m, *a, **k)
+builtins.open = lambda f, m='r', *a, **k: _o(str(f).replace('.txt', '_1550.txt') if ('w' in m or 'a' in m) and str(f).startswith('engine/reports/') else f, m, *a, **k)
+_r = os.replace   # same rename for tmp-then-replace report writes, or the replace misses the renamed tmp
+os.replace = lambda a, b: _r(*(str(x).replace('.txt', '_1550.txt') if str(x).startswith('engine/reports/') else x for x in (a, b)))
 _c = D.chain_eod
 def chain_eod(tk, year, max_dte=60):
     os.environ["QUOTE"] = "15:50" if tk == "QQQ" else ""

@@ -25,9 +25,9 @@ def book(tk):
         if d not in pk.index:
             i += 1; continue
         p = pk.loc[d]
-        if p.expiration not in B.index or p.expiration > days[-1]:
+        if p.expiration > days[-1]:
             break
-        j1 = days.get_loc(p.expiration)
+        j1 = days.searchsorted(p.expiration, side="right") - 1   # holiday-dated expiry settles the session before (used to end the replay)
         for j in range(i, j1 + 1):
             dj = days[j]; S = B.close[dj]; intr = max(p.strike - S, 0)
             q = Q.loc[(dj, p.expiration, p.strike)] if (dj, p.expiration, p.strike) in Q.index else None
@@ -36,7 +36,7 @@ def book(tk):
             mid = intr if j == j1 else (q.mid if q is not None and q.mid > 0 else intr)
             out.append(dict(date=dj, cyc=d, K=p.strike, first=j == i, last=j == j1, ask=max(ask, intr), mid=max(mid, intr), intr=intr,
                             missing=(j < j1) and not okq, credit=p.bid - FEE / 100, drop=S / B.close[days[j - 1]] - 1 if j else 0.0))
-        i = j1                                                             # next put sold at the expiry close
+        i = max(j1, i + 1)                                                 # next put sold at the expiry close
     X = pd.DataFrame(out)
     for m in ("ask", "mid", "intr"):
         prev = X.groupby("cyc")[m].shift(1)

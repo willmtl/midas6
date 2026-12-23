@@ -4,7 +4,7 @@ Hainmueller 2013 and Belmont et al. 2022: no edge after 2004 / STOCK Act). Data:
 filing date is not in the file and the STOCK Act allows 45 days, so the tradable entry is the first close on or after
 transaction + 45 calendar days (conservative). Excess return vs SPY over 20/60/120 sessions after that, and the
 informational version from the transaction date itself (not tradable). Purchases vs sales, all / >= $50k, [all | <=2021 | 2022+],
-t on calendar-month-clustered means (one mean per month).
+t on calendar-month-clustered means (one mean per month; 60/120d windows overlap months: t / sqrt(h / 21)).
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/congress_trades.py"""
 import json
 from concurrent.futures import ThreadPoolExecutor
@@ -41,16 +41,19 @@ for t in T.itertuples():
         if c.index[0] > t.d or i >= len(c):
             continue
         j = spy.index.searchsorted(c.index[i])
+        gone = c.index[-1] < spy.index[-1] - pd.Timedelta(days=10)   # delisted: exit at its last close, not dropped
         for h in (20, 60, 120):
-            if i + h < len(c) and j + h < len(spy):
+            if (i + h < len(c) or gone) and j + h < len(spy):
+                k = min(i + h, len(c) - 1)
                 rows.append(dict(d=c.index[i], when=lab, h=h, buy=t.buy, big=t.big,
-                                 x=c.iloc[i + h] / c.iloc[i] - spy.iloc[j + h] / spy.iloc[j]))
+                                 x=c.iloc[k] / c.iloc[i] - spy.asof(c.index[k]) / spy.iloc[j]))
 R = pd.DataFrame(rows).set_index('d').sort_index()
 
 
-def one(s):
+def one(s, h=20):
     s = s.groupby(s.index.to_period('M')).mean()   # month-clustered
-    return f"{s.mean() * 100:+5.2f}% t {s.mean() / s.std() * len(s) ** .5:+4.1f}" if len(s) > 5 else '   n/a'
+    # h-session windows overlap across ~h / 21 adjacent months: t / sqrt(h / 21) (rough)
+    return f"{s.mean() * 100:+5.2f}% t {s.mean() / s.std() * len(s) ** .5 / max(1, h / 21) ** .5:+4.1f}" if len(s) > 5 else '   n/a'
 
 
 print("excess return vs SPY, month-clustered  [all | <=2021 | 2022+]")
@@ -60,4 +63,4 @@ for when in ('trade day', '+45d'):
             for h in (20, 60, 120):
                 s = R.x[(R.when == when) & (R.buy == buy) & (R.h == h) & (R.big | (not big))]
                 print(f"  {when:9s} {'buys ' if buy else 'sales'} {'>=$50k' if big else 'all   '} {h:3d}d n {len(s):5d}  "
-                      + ' | '.join(one(z) for z in (s, s[:'2021'], s['2022':])))
+                      + ' | '.join(one(z, h) for z in (s, s[:'2021'], s['2022':])))

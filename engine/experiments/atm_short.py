@@ -12,6 +12,7 @@ from engine.experiments.auditor_scan import ibkr_borrow
 with contextlib.redirect_stdout(io.StringIO()):
     b, spy, e = buyback_8k.main(-1, '"at-the-market offering"')
 r = b[("small", 21)]
+eqb = lambda z: pd.concat([pd.Series(1.0, [z.index[0] - pd.Timedelta(days=1)]), (1 + z).cumprod()])   # base 1.0 before day one: keep its return and DD
 print("by year:", (1 + r).groupby(r.index.year).prod().sub(1).round(3).to_dict())
 y = e[(e.dvol <= 1e7) & (e.filed >= pd.Timestamp.today() - pd.Timedelta(days=120))]
 f = ibkr_borrow().set_index("ticker").reindex(y.ticker)
@@ -20,10 +21,10 @@ print(f"recent small events {len(y)}: on IBKR list {f.fee.notna().mean():.0%}, f
 for fee in (f.fee.median(), 20, 50):
     x = r - fee / 100 / 252
     for k, sl in (("2017-20", slice("2017", "2020")), ("2021+", slice("2021", None))):
-        s = stats((1 + x[sl]).cumprod())
+        s = stats(eqb(x[sl]))
         print(f"fee {fee:.0f}% {k}: CAGR {s['cagr']:+.1%} Sharpe {s['sharpe']:.2f} DD {s['max_dd']:+.0%}")
 x = 2 * (r - f.fee.median() / 100 / 252)                   # 2x short, borrow fee on both units
 print("2x by year:", (1 + x).groupby(x.index.year).prod().sub(1).round(2).to_dict())
 for k, sl in (("2017-20", slice("2017", "2020")), ("2021+", slice("2021", None))):
-    s = stats((1 + x[sl]).cumprod())
+    s = stats(eqb(x[sl]))
     print(f"2x {k}: CAGR {s['cagr']:+.1%} Sharpe {s['sharpe']:.2f} DD {s['max_dd']:+.0%}")

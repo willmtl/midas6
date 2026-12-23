@@ -1,0 +1,206 @@
+Patrick Nill's 15-minute range ("P / b / D") setups (IQCapital video 2hyqdVF0JVk, 12x Robbins Cup top 5, DAX / oil,
+claims 60-75% win rate a year, profit factor ~2, RR 3+), 2026-12-23. His zone-drawing rules are secret, so this is a
+mechanical stand-in on regular-session 15-minute bars (QQQ, SPY; USO for oil, from 2020-05 after its 1:8 reverse split):
+  range = the last N bars' high H / low L (width W) after an impulse |close[t-N] - close[t-N-M]| >= 2W ("huge move, small
+  zone"), with 3+ bars touching an edge (within W/6) and both edges touched ("third confirmation"); live for the next N bars.
+  fade:     limit at the edge (filled at the edge, or the open if it opens past it by < W/3), stop W/3 beyond, target the other edge.
+  breakout: close beyond the edge, then a pullback to within W/4 of it, then a close beyond the post-breakout extreme;
+            stop = the pullback extreme, target = entry + the impulse length (his "copy the initial move").
+  reclaim:  a poke beyond the edge, then within 4 bars a close back inside; stop = the poke extreme; target the other edge
+            ('reclaim') or 3R ('reclaim3', his "hold, RR 3").
+No entry in the session's last hour (he skips setups that finish in the evening); time exit after 5 sessions (130 bars).
+Stop checked first when stop and target share a bar (also on the entry bar). 1 bp a side (USO 2 bp). One trade at a time
+per ticker x setup. Equity: 1% of equity risked on the stop distance, leverage capped at 4x, P&L booked on the exit day
+(shortcut: no mark-to-market of open multi-day trades, Sharpe slightly optimistic).
+  deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/range_pbd.py
+QQQ N13 fade
+  all n  583 win  20% PF 0.80 CAGR -14.1 Sh -0.90 DD -67.9
+  IS  n  321 win  23% PF 0.91 CAGR  -8.0 Sh -0.41 DD -44.8
+  OOS n  262 win  17% PF 0.63 CAGR -21.8 Sh -1.72 DD -54.4
+  long  n  243 win  21% PF 0.87 CAGR  -4.4 Sh -0.39 DD -39.2
+  short n  340 win  20% PF 0.74 CAGR -10.2 Sh -0.85 DD -54.7
+  trade % q01/05/50/95/99 -1.05 -0.57 -0.18 +1.02 +1.93 | total -24.8% top 5% trades +45.6% rest -70.4%
+
+QQQ N13 breakout
+  all n  201 win  23% PF 0.88 CAGR  -3.8 Sh -0.30 DD -30.8
+  IS  n  112 win  27% PF 1.10 CAGR  +0.1 Sh +0.06 DD -17.2
+  OOS n   89 win  19% PF 0.61 CAGR  -8.9 Sh -0.78 DD -23.7
+  long  n  116 win  22% PF 0.79 CAGR  -3.6 Sh -0.44 DD -27.6
+  short n   85 win  26% PF 1.00 CAGR  -0.2 Sh +0.01 DD -14.2
+  trade % q01/05/50/95/99 -2.25 -1.31 -0.41 +2.29 +3.93 | total -11.2% top 5% trades +32.2% rest -43.3%
+
+QQQ N13 reclaim
+  all n  491 win  33% PF 0.81 CAGR  -7.1 Sh -0.63 DD -50.5
+  IS  n  276 win  36% PF 0.93 CAGR  -1.3 Sh -0.07 DD -31.1
+  OOS n  215 win  30% PF 0.65 CAGR -14.7 Sh -1.35 DD -42.8
+  long  n  207 win  36% PF 0.73 CAGR  -3.7 Sh -0.46 DD -29.6
+  short n  284 win  31% PF 0.87 CAGR  -3.6 Sh -0.42 DD -33.7
+  trade % q01/05/50/95/99 -1.68 -0.82 -0.10 +0.87 +1.51 | total -19.3% top 5% trades +31.5% rest -50.8%
+
+QQQ N13 reclaim3
+  all n  487 win  22% PF 0.86 CAGR  -9.9 Sh -0.79 DD -55.5
+  IS  n  276 win  22% PF 0.79 CAGR  -8.4 Sh -0.68 DD -43.3
+  OOS n  211 win  23% PF 0.97 CAGR -11.9 Sh -0.93 DD -31.7
+  long  n  199 win  24% PF 0.79 CAGR  -4.4 Sh -0.49 DD -29.4
+  short n  288 win  22% PF 0.91 CAGR  -5.7 Sh -0.61 DD -44.5
+  trade % q01/05/50/95/99 -1.98 -1.13 -0.15 +1.60 +3.73 | total -20.8% top 5% trades +67.8% rest -88.7%
+
+QQQ N26 fade
+  all n  210 win  21% PF 0.79 CAGR  -4.1 Sh -0.39 DD -34.8
+  IS  n  105 win  25% PF 0.89 CAGR  -0.9 Sh -0.06 DD -12.7
+  OOS n  105 win  17% PF 0.66 CAGR  -8.3 Sh -0.78 DD -33.5
+  long  n  101 win  23% PF 0.94 CAGR  -0.6 Sh -0.04 DD -17.7
+  short n  109 win  19% PF 0.65 CAGR  -3.5 Sh -0.59 DD -27.1
+  trade % q01/05/50/95/99 -1.37 -0.75 -0.26 +1.40 +2.30 | total -13.4% top 5% trades +20.2% rest -33.6%
+
+QQQ N26 breakout
+  all n  116 win  16% PF 0.79 CAGR  -4.4 Sh -0.46 DD -33.5
+  IS  n   57 win  19% PF 1.12 CAGR  -0.6 Sh -0.03 DD -14.4
+  OOS n   59 win  12% PF 0.45 CAGR  -9.5 Sh -1.00 DD -33.5
+  long  n   66 win  11% PF 0.60 CAGR  -3.4 Sh -0.44 DD -29.7
+  short n   50 win  22% PF 0.97 CAGR  -1.1 Sh -0.17 DD -14.0
+  trade % q01/05/50/95/99 -2.14 -1.29 -0.29 +2.28 +3.70 | total -10.4% top 5% trades +16.3% rest -26.7%
+
+QQQ N26 reclaim
+  all n  206 win  26% PF 0.91 CAGR  -3.4 Sh -0.35 DD -24.5
+  IS  n  100 win  26% PF 0.91 CAGR  +0.0 Sh +0.05 DD -10.7
+  OOS n  106 win  25% PF 0.92 CAGR  -8.0 Sh -0.87 DD -24.5
+  long  n  101 win  33% PF 1.24 CAGR  +0.9 Sh +0.16 DD  -9.7
+  short n  105 win  19% PF 0.58 CAGR  -4.3 Sh -0.73 DD -26.3
+  trade % q01/05/50/95/99 -1.48 -0.89 -0.15 +1.23 +1.89 | total -4.4% top 5% trades +18.6% rest -23.0%
+
+QQQ N26 reclaim3
+  all n  211 win  27% PF 1.13 CAGR  +1.7 Sh +0.22 DD -14.3
+  IS  n  106 win  30% PF 1.02 CAGR  +3.6 Sh +0.45 DD  -9.3
+  OOS n  105 win  25% PF 1.26 CAGR  -0.9 Sh -0.03 DD -14.3
+  long  n  107 win  33% PF 1.43 CAGR  +3.6 Sh +0.51 DD -10.0
+  short n  104 win  22% PF 0.81 CAGR  -1.9 Sh -0.26 DD -19.3
+  trade % q01/05/50/95/99 -1.82 -0.94 -0.17 +1.85 +2.68 | total +7.7% top 5% trades +24.6% rest -16.9%
+
+SPY N13 fade
+  all n  555 win  21% PF 0.87 CAGR  -6.9 Sh -0.54 DD -48.2
+  IS  n  324 win  22% PF 0.96 CAGR  -4.5 Sh -0.29 DD -30.6
+  OOS n  231 win  19% PF 0.70 CAGR -10.1 Sh -1.03 DD -29.9
+  long  n  235 win  21% PF 0.80 CAGR  -3.8 Sh -0.55 DD -28.8
+  short n  320 win  21% PF 0.92 CAGR  -3.2 Sh -0.28 DD -38.6
+  trade % q01/05/50/95/99 -0.69 -0.39 -0.12 +0.81 +1.40 | total -10.9% top 5% trades +33.4% rest -44.3%
+
+SPY N13 breakout
+  all n  196 win  19% PF 0.51 CAGR  -9.0 Sh -0.99 DD -47.7
+  IS  n  103 win  18% PF 0.50 CAGR  -7.0 Sh -0.86 DD -25.1
+  OOS n   93 win  19% PF 0.52 CAGR -11.7 Sh -1.15 DD -35.1
+  long  n  107 win  20% PF 0.64 CAGR  -3.0 Sh -0.41 DD -27.0
+  short n   89 win  18% PF 0.38 CAGR  -6.2 Sh -1.02 DD -36.7
+  trade % q01/05/50/95/99 -2.54 -1.17 -0.27 +1.36 +1.89 | total -39.2% top 5% trades +15.6% rest -54.9%
+
+SPY N13 reclaim
+  all n  465 win  31% PF 0.87 CAGR  -5.6 Sh -0.62 DD -50.3
+  IS  n  266 win  30% PF 0.92 CAGR  -4.1 Sh -0.39 DD -40.7
+  OOS n  199 win  33% PF 0.77 CAGR  -7.6 Sh -1.09 DD -23.2
+  long  n  204 win  36% PF 0.93 CAGR  -2.4 Sh -0.40 DD -31.1
+  short n  261 win  27% PF 0.82 CAGR  -3.2 Sh -0.47 DD -29.5
+  trade % q01/05/50/95/99 -1.18 -0.49 -0.08 +0.68 +1.30 | total -9.0% top 5% trades +26.9% rest -35.9%
+
+SPY N13 reclaim3
+  all n  441 win  24% PF 0.98 CAGR  -6.9 Sh -0.67 DD -55.3
+  IS  n  253 win  25% PF 0.99 CAGR  -4.6 Sh -0.40 DD -41.2
+  OOS n  188 win  24% PF 0.97 CAGR  -9.9 Sh -1.08 DD -28.7
+  long  n  193 win  25% PF 1.29 CAGR  -3.3 Sh -0.41 DD -39.4
+  short n  248 win  24% PF 0.67 CAGR  -3.7 Sh -0.54 DD -29.5
+  trade % q01/05/50/95/99 -1.46 -0.76 -0.11 +1.09 +3.71 | total -1.6% top 5% trades +57.6% rest -59.3%
+
+SPY N26 fade
+  all n  211 win  22% PF 0.83 CAGR  -3.3 Sh -0.32 DD -31.9
+  IS  n  105 win  18% PF 0.70 CAGR  -6.3 Sh -0.73 DD -25.6
+  OOS n  106 win  26% PF 1.03 CAGR  +1.0 Sh +0.15 DD -12.9
+  long  n   94 win  24% PF 1.02 CAGR  +0.2 Sh +0.06 DD -17.7
+  short n  117 win  21% PF 0.70 CAGR  -3.4 Sh -0.53 DD -26.4
+  trade % q01/05/50/95/99 -0.73 -0.52 -0.19 +1.00 +1.56 | total -7.3% top 5% trades +14.4% rest -21.8%
+
+SPY N26 breakout
+  all n  116 win  18% PF 0.69 CAGR  -2.3 Sh -0.26 DD -21.1
+  IS  n   55 win  15% PF 0.45 CAGR  -3.4 Sh -0.49 DD -13.0
+  OOS n   61 win  21% PF 1.09 CAGR  -0.8 Sh -0.04 DD  -9.3
+  long  n   65 win  20% PF 0.84 CAGR  -0.1 Sh +0.01 DD -11.3
+  short n   51 win  16% PF 0.56 CAGR  -2.2 Sh -0.43 DD -15.6
+  trade % q01/05/50/95/99 -2.85 -1.04 -0.21 +1.68 +2.42 | total -13.1% top 5% trades +10.8% rest -24.0%
+
+SPY N26 reclaim
+  all n  205 win  26% PF 1.36 CAGR  +2.0 Sh +0.24 DD -25.6
+  IS  n  104 win  25% PF 1.35 CAGR  +3.4 Sh +0.34 DD -13.1
+  OOS n  101 win  28% PF 1.37 CAGR  +0.1 Sh +0.05 DD -14.3
+  long  n   98 win  28% PF 1.54 CAGR  +1.4 Sh +0.20 DD -16.4
+  short n  107 win  25% PF 1.18 CAGR  +0.6 Sh +0.14 DD -12.9
+  trade % q01/05/50/95/99 -0.85 -0.42 -0.11 +1.00 +1.79 | total +10.7% top 5% trades +18.7% rest -8.0%
+
+SPY N26 reclaim3
+  all n  204 win  27% PF 1.44 CAGR  +0.8 Sh +0.14 DD -25.7
+  IS  n  106 win  29% PF 1.32 CAGR  +1.3 Sh +0.22 DD -11.0
+  OOS n   98 win  26% PF 1.61 CAGR  +0.1 Sh +0.05 DD -17.3
+  long  n  100 win  27% PF 1.56 CAGR  +0.2 Sh +0.06 DD -14.5
+  short n  104 win  28% PF 1.30 CAGR  +0.6 Sh +0.15 DD -14.8
+  trade % q01/05/50/95/99 -0.86 -0.45 -0.11 +1.54 +2.51 | total +14.1% top 5% trades +22.2% rest -8.1%
+
+USO N13 fade
+  all n  576 win  26% PF 1.03 CAGR  -1.8 Sh +0.08 DD -65.3
+  IS  n  312 win  24% PF 1.00 CAGR -13.1 Sh -0.34 DD -62.1
+  OOS n  264 win  29% PF 1.06 CAGR +14.5 Sh +0.62 DD -25.2
+  long  n  280 win  26% PF 1.02 CAGR  -2.3 Sh -0.01 DD -45.4
+  short n  296 win  26% PF 1.03 CAGR  +0.6 Sh +0.13 DD -43.8
+  trade % q01/05/50/95/99 -3.38 -1.18 -0.26 +1.75 +4.30 | total +5.9% top 5% trades +92.7% rest -86.8%
+
+USO N13 breakout
+  all n  207 win  23% PF 0.71 CAGR  -3.8 Sh -0.19 DD -40.0
+  IS  n  108 win  22% PF 0.69 CAGR  -3.0 Sh -0.13 DD -33.9
+  OOS n   99 win  23% PF 0.74 CAGR  -4.7 Sh -0.26 DD -31.0
+  long  n  121 win  24% PF 0.91 CAGR  +1.9 Sh +0.21 DD -27.6
+  short n   86 win  21% PF 0.49 CAGR  -5.6 Sh -0.70 DD -31.3
+  trade % q01/05/50/95/99 -4.80 -2.34 -0.60 +3.26 +4.72 | total -49.0% top 5% trades +46.2% rest -95.2%
+
+USO N13 reclaim
+  all n  458 win  36% PF 0.76 CAGR -12.4 Sh -0.47 DD -71.2
+  IS  n  250 win  36% PF 0.69 CAGR -22.3 Sh -1.21 DD -65.6
+  OOS n  208 win  37% PF 0.87 CAGR  +2.0 Sh +0.20 DD -40.1
+  long  n  222 win  41% PF 0.81 CAGR  -6.0 Sh -0.40 DD -43.7
+  short n  236 win  32% PF 0.71 CAGR  -6.7 Sh -0.29 DD -53.9
+  trade % q01/05/50/95/99 -3.70 -1.60 -0.20 +1.29 +2.77 | total -44.4% top 5% trades +52.3% rest -96.7%
+
+USO N13 reclaim3
+  all n  459 win  25% PF 0.74 CAGR -13.8 Sh -0.47 DD -75.5
+  IS  n  251 win  25% PF 0.78 CAGR -21.9 Sh -0.98 DD -68.9
+  OOS n  208 win  25% PF 0.69 CAGR  -2.3 Sh +0.05 DD -45.0
+  long  n  217 win  27% PF 0.76 CAGR  -9.6 Sh -0.52 DD -63.8
+  short n  242 win  24% PF 0.73 CAGR  -4.6 Sh -0.16 DD -51.3
+  trade % q01/05/50/95/99 -4.82 -1.94 -0.30 +2.78 +4.45 | total -68.2% top 5% trades +88.5% rest -156.7%
+
+USO N26 fade
+  all n  251 win  25% PF 0.95 CAGR  -5.0 Sh -0.20 DD -53.4
+  IS  n  141 win  23% PF 0.98 CAGR  -3.1 Sh -0.10 DD -27.6
+  OOS n  110 win  27% PF 0.90 CAGR  -7.4 Sh -0.31 DD -42.5
+  long  n  112 win  25% PF 0.93 CAGR  -3.8 Sh -0.22 DD -40.8
+  short n  139 win  24% PF 0.96 CAGR  -1.3 Sh -0.05 DD -31.4
+  trade % q01/05/50/95/99 -3.61 -1.98 -0.45 +2.46 +4.60 | total -7.3% top 5% trades +53.6% rest -60.8%
+
+USO N26 breakout
+  all n  133 win  23% PF 0.87 CAGR  -2.1 Sh -0.05 DD -31.8
+  IS  n   74 win  20% PF 0.68 CAGR  -2.3 Sh -0.07 DD -25.1
+  OOS n   59 win  27% PF 1.12 CAGR  -1.8 Sh -0.04 DD -31.8
+  long  n   71 win  25% PF 1.02 CAGR  +3.2 Sh +0.30 DD -21.9
+  short n   62 win  21% PF 0.69 CAGR  -5.1 Sh -0.59 DD -32.2
+  trade % q01/05/50/95/99 -6.27 -3.19 -0.55 +4.67 +6.69 | total -16.8% top 5% trades +35.7% rest -52.5%
+
+USO N26 reclaim
+  all n  239 win  25% PF 1.28 CAGR  +2.4 Sh +0.22 DD -18.7
+  IS  n  132 win  29% PF 1.45 CAGR  +6.1 Sh +0.40 DD -17.9
+  OOS n  107 win  21% PF 1.03 CAGR  -2.1 Sh -0.09 DD -18.7
+  long  n  100 win  27% PF 1.16 CAGR  +2.0 Sh +0.24 DD -12.2
+  short n  139 win  24% PF 1.39 CAGR  +0.4 Sh +0.09 DD -22.3
+  trade % q01/05/50/95/99 -2.38 -1.25 -0.25 +2.43 +4.52 | total +25.2% top 5% trades +43.8% rest -18.6%
+
+USO N26 reclaim3
+  all n  247 win  26% PF 1.04 CAGR  -5.4 Sh -0.34 DD -39.0
+  IS  n  134 win  26% PF 1.04 CAGR  -6.6 Sh -0.37 DD -30.7
+  OOS n  113 win  26% PF 1.02 CAGR  -3.8 Sh -0.31 DD -20.4
+  long  n  104 win  27% PF 1.01 CAGR  -1.1 Sh -0.09 DD -24.0
+  short n  143 win  25% PF 1.06 CAGR  -4.3 Sh -0.36 DD -31.0
+  trade % q01/05/50/95/99 -3.08 -1.44 -0.27 +2.48 +4.66 | total +3.7% top 5% trades +52.0% rest -48.3%

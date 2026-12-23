@@ -18,7 +18,7 @@ from engine.experiments._chain_common import write, metrics, IS, OOS
 
 X = pd.read_parquet("/app/engine/.cache/studies/ttt_stack_legs.parquet")
 r, S, held = X.tot, X.S, X.held.astype(bool); idx = X.index
-G = (1 + r).cumprod(); dd = G / G.cummax() - 1
+G = (1 + r).cumprod(); dd = G / G.cummax().clip(lower=1.0) - 1          # peak includes the starting 1.0
 rec = pd.Series(False, idx); i = 0
 while i < len(G):                                                      # recovery windows: trough -> regain peak, DD > 4%
     if dd.iloc[i] < 0:

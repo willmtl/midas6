@@ -28,6 +28,7 @@ import numpy as np, pandas as pd
 from pathlib import Path
 from collections import defaultdict
 from seq_fundamental_study import load_candles, load_financial_reports, MIN_BARS, _chunk
+from pit_fundamentals import repaired_avail_dates
 from signal_discovery import _universe, PRICE_FLOOR
 
 K = 10
@@ -87,7 +88,8 @@ def main():
             # PIT fundamentals
             r = reps.get(tk); av = ni = te = shs = None
             if r is not None and len(r):
-                rr2 = r.dropna(subset=["avail_date"]).sort_values("avail_date")
+                rr2 = r.dropna(subset=["period_end"]).assign(period_end=lambda x: pd.to_datetime(x["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
+                rr2 = rr2.assign(avail_date=repaired_avail_dates(rr2["period_end"], rr2["avail_date"])).sort_values("avail_date", kind="stable")   # raw avail can predate period_end (look-ahead)
                 av = pd.to_datetime(rr2["avail_date"]).values
                 ni = rr2["net_income"].values if "net_income" in rr2 else None
                 te = rr2["total_equity"].values if "total_equity" in rr2 else None
@@ -187,11 +189,14 @@ def main():
                   f"| excess_win {100*(s.exc>0).mean():.1f}% mean_exc {100*s.exc.mean():.3f}%", flush=True)
     out["conditional"] = cond
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), liq=LIQ, k=K, cost_bps=5, results=out,
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), liq=LIQ, k=K, cost_bps=5, results=out,
                    caveat="Winner/loser profile of K=10 pre-earnings run-up trades (ADV>=100M). RAW win vs "
                    "EXCESS-vs-SPY win. Features PIT at entry t-K except spy_win (contemporaneous beta capture). "
                    "regime=SPY>50dMA at entry. Full daily history.")
-    Path("/app/.data/studies/preearn_winloss_profile.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/preearn_winloss_profile.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

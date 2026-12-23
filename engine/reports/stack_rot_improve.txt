@@ -1,0 +1,28 @@
+== Down-regime stream (QQQ 200d) ==
+put ratio 1x2 1/4% (current)                         all  58.3/3.20/ -9.7  IS  69.1/3.52/ -9.7  OOS  45.3/2.74/ -8.9  w/o best 10 2.96  by yr 4.0 3.2 3.0 4.5 1.4 2.7 4.1
+   down pick core 0.7 shells 0.2 flag 0 BTC 0 stream 0.25 | down days 21%
+put spread 1x1 1/4%                                  all  57.6/3.19/ -9.7  IS  68.1/3.52/ -9.7  OOS  44.9/2.73/ -8.9  w/o best 10 2.95  by yr 4.0 3.2 3.1 4.5 1.4 2.7 4.0
+   down pick core 0.7 shells 0.2 flag 0 BTC 0 stream 0.1 | down days 21%
+put spread 1x1 2/6%                                  all  57.5/3.18/ -9.7  IS  67.9/3.52/ -9.7  OOS  44.9/2.73/ -8.9  w/o best 10 2.95  by yr 4.0 3.2 3.0 4.5 1.4 2.8 4.0
+   down pick core 0.7 shells 0.2 flag 0 BTC 0 stream 0.1 | down days 21%
+put ratio 1x2 1/3%                                   all  58.4/3.14/ -9.7  IS  70.2/3.47/ -9.7  OOS  44.3/2.68/ -8.9  w/o best 10 2.91  by yr 4.0 3.2 2.9 4.5 1.4 2.6 4.0
+   down pick core 0.7 shells 0.3 flag 0 BTC 0 stream 0 | down days 21%
+put ratio 1x2 2/5%                                   all  58.4/3.20/ -9.7  IS  68.9/3.51/ -9.7  OOS  45.8/2.77/ -8.9  w/o best 10 2.97  by yr 4.0 3.2 3.0 4.5 1.4 2.8 4.1
+   down pick core 0.7 shells 0.2 flag 0 BTC 0 stream 0.25 | down days 21%
+short put 4%                                         all  58.4/3.14/ -9.7  IS  70.2/3.47/ -9.7  OOS  44.3/2.68/ -8.9  w/o best 10 2.91  by yr 4.0 3.2 2.9 4.5 1.4 2.6 4.0
+   down pick core 0.7 shells 0.3 flag 0 BTC 0 stream 0 | down days 21%
+== Regime definition (put ratio 1x2 1/4%) ==
+QQQ 150d                                             all  60.7/3.13/ -9.7  IS  72.4/3.44/ -9.7  OOS  46.7/2.70/ -9.0  w/o best 10 2.91  by yr 3.8 3.2 3.2 4.5 1.4 2.6 4.1
+   down pick core 0.7 shells 0.2 flag 0.1 BTC 0 stream 0.25 | down days 23%
+QQQ 200d                                             all  58.3/3.20/ -9.7  IS  69.1/3.52/ -9.7  OOS  45.3/2.74/ -8.9  w/o best 10 2.96  by yr 4.0 3.2 3.0 4.5 1.4 2.7 4.1
+   down pick core 0.7 shells 0.2 flag 0 BTC 0 stream 0.25 | down days 21%
+QQQ 250d                                             all  57.3/3.17/ -9.7  IS  68.3/3.53/ -9.7  OOS  44.1/2.68/ -8.9  w/o best 10 2.94  by yr 4.0 3.2 3.0 4.7 1.4 2.7 3.9
+   down pick core 0.7 shells 0.2 flag 0 BTC 0 stream 0.1 | down days 20%
+SPY 150d                                             all  59.2/3.24/ -9.7  IS  71.2/3.62/ -9.7  OOS  45.0/2.72/ -8.9  w/o best 10 3.01  by yr 4.0 3.2 3.2 4.7 1.4 2.7 4.1
+   down pick core 0.7 shells 0.2 flag 0 BTC 0 stream 0.4 | down days 21%
+SPY 200d                                             all  58.7/3.13/ -9.7  IS  71.0/3.47/ -9.7  OOS  43.9/2.64/ -8.9  w/o best 10 2.89  by yr 4.0 3.2 2.9 4.7 1.4 2.5 4.0
+   down pick core 0.7 shells 0.3 flag 0 BTC 0 stream 0.4 | down days 20%
+SPY 250d                                             all  57.7/3.09/ -9.7  IS  69.0/3.39/ -9.7  OOS  44.2/2.66/ -8.9  w/o best 10 2.84  by yr 3.9 3.2 2.6 4.8 1.4 2.7 3.8
+   down pick core 0.7 shells 0.3 flag 0 BTC 0.1 stream 0.1 | down days 19%
+ Container deck-rotation-5df245-backend-run-3168357515db Creating 
+ Container deck-rotation-5df245-backend-run-3168357515db Created

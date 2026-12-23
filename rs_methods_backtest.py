@@ -26,7 +26,7 @@ import config, sector_holdings, indicators
 import price_basis
 from backtest_lowpb import _arm, _monthly_close, BENCH, CRYPTO
 from seq_fundamental_study import load_candles, load_financial_reports
-from trend_stock_studies import _pit_monthly_panel, _available_at
+from trend_stock_studies import _pit_monthly_panel, _available_at, _ret_delist
 
 LARGECAP, TOP_N, WARMUP = 10e9, 10, 12
 
@@ -45,8 +45,23 @@ def build():
         etf_monthly = etf_monthly.iloc[:-1]               # data ends mid-month: drop the partial last month
     midx = etf_monthly.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
-    stock_monthly = _monthly_close(load_candles(all_holds)).reindex(midx)
-    stock_fwd = stock_monthly.pct_change().shift(-1)
+    stock_daily = load_candles(all_holds)
+    stock_monthly = _monthly_close(stock_daily).reindex(midx)
+
+    def _fwd(names, i):
+        """mean next-month return of `names` from midx[i]; a name delisted mid-month exits at its last
+        traded price (_ret_delist) instead of dropping out as NaN (survivorship look-ahead)."""
+        if i + 1 >= len(midx):
+            return None
+        out = []
+        for p in names:
+            if p not in stock_monthly.columns:
+                continue
+            v = _ret_delist(stock_monthly[p], midx[i], midx[i + 1],
+                            daily=stock_daily[p]["Close"] if p in stock_daily else None)
+            if v is not None and np.isfinite(v):
+                out.append(float(v))
+        return float(np.mean(out)) if out else None
     spy_fwd = spy_m.pct_change().shift(-1)
     reps = load_financial_reports(all_holds)
     shares_p = _pit_monthly_panel(reps, "shares_outstanding", midx)
@@ -276,8 +291,7 @@ def build():
                     picks.append(p)
             if not picks:
                 return None
-            fwd = stock_fwd.loc[date, [p for p in picks if p in stock_fwd.columns]].dropna()
-            return float(fwd.mean()) if len(fwd) else None
+            return _fwd(picks, i)
         return f
 
     def pick_only(i):   # value floor: cheapest-P/B large-cap over the WHOLE universe, no rotation
@@ -289,8 +303,7 @@ def build():
         row = pb_panel.loc[date, [c for c in cands if c in pb_panel.columns]].dropna(); row = row[row > 0]
         if not len(row):
             return None
-        fwd = stock_fwd.loc[date, [p for p in row.nsmallest(TOP_N).index if p in stock_fwd.columns]].dropna()
-        return float(fwd.mean()) if len(fwd) else None
+        return _fwd(list(row.nsmallest(TOP_N).index), i)
 
     def n_sel(sel_fn):
         cnt = [len(sel_fn(midx[i])) for i in range(WARMUP, len(midx) - 1)]
@@ -372,7 +385,7 @@ def build():
 
     results.sort(key=lambda r: -(r["vs_spy"] if r["vs_spy"] is not None else -1e9))
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n_sectors": TOP_N, "largecap_min": LARGECAP, "warmup_months": WARMUP,
                    "periods": len(midx),
                    "pick": "cheapest positive-P/B holding, market-cap >= $10B, inside each selected sector",
@@ -392,7 +405,9 @@ def main():
     payload = build()
     out = Path(__file__).resolve().parent / ".data" / "studies" / "rs_methods.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = out.with_name(out.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, out)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -50,7 +50,10 @@ for N in (10, 20):
     if os.environ.get("EQ") and N == 10:   # research: save the base book's daily equity for blending
         e = {"mom": run(base, RX, "2018")} | {f"tp{int(k * 100)}": run(tp(base, X, k), RX, "2018") for k in (.1, .2, .3, .4, .5)} \
             | {f"{'t' if t else ''}sl{int(x * 100)}": run(tp(base, X, 9, x, t), RX, "2018") for x in (.05, .1, .15, .2, .25) for t in (False, True)}
-        (1 + pd.DataFrame(e)).cumprod().to_csv(os.environ["EQ"])
+        _dst = os.environ["EQ"]
+        _tmp = str(_dst) + ".tmp"
+        (1 + pd.DataFrame(e)).cumprod().to_csv(_tmp)
+        os.replace(_tmp, _dst)
     for k, W in V.items():
         r = run(W, RX, "2018")
         print(f"N={N:<2} {k:38} {stats(r)} | 2021+ {stats(r['2021':])}")

@@ -11,8 +11,9 @@ raw = yf.download(["QQQ", "^VXN"], start="1999-01-01", auto_adjust=True, progres
 px, vxn = raw["QQQ"], raw["^VXN"]
 lo, hi = vxn.rolling(252).min(), vxn.rolling(252).max()
 ivr = ((vxn - lo) / (hi - lo) * 100).dropna()
+ivr = ivr.shift(1).iloc[1:]   # VXN settles at 16:15, after the 16:00 QQQ close: act on the prior close's IVR (buy at the next close)
 px = px.reindex(ivr.index)
-r1 = px.pct_change().shift(-1).fillna(0)  # signal at close, return from next session
+r1 = px.pct_change().shift(-1).fillna(0)  # signal (prior day's IVR) at close, return from next session
 sig = ivr <= 10
 print(f"{ivr.index[0].date()}..{ivr.index[-1].date()}  days {len(ivr)}  IVR<=10 days {sig.sum()} ({sig.mean():.0%})  "
       f"IVR now {ivr.iloc[-1]:.0f}")
@@ -40,7 +41,7 @@ for h in (5, 21, 63):
 
 def stats(r):
     eq = (1 + r).cumprod()
-    dd = (eq / eq.cummax() - 1).min()
+    dd = (eq / eq.cummax().clip(lower=1) - 1).min()
     return eq.iloc[-1] ** (252 / len(r)) - 1, r.mean() / r.std() * np.sqrt(252), dd, (r != 0).mean()
 
 

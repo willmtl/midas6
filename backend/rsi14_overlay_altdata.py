@@ -262,7 +262,7 @@ def main():
         a, bu, be = results[k]["all"], results[k]["bull"], results[k]["bear"]
         print(f"{k:20} | {cell(a)} | {cell(bu)} | {cell(be, wide=False)}", flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(),
                "params": {"win": 14, "hold_days": HOLD, "top_n": TOP_N, "base_entries": n_entries},
                "results": results,
                "caveat": "Alt-data/macro overlays on rsi14 suppressed-cross, large-cap, 6m, excess over SPY, "
@@ -270,7 +270,9 @@ def main():
                          "CURRENT short_pct_float snapshot = LOOK-AHEAD (directional only). Still per-trade "
                          "excess on a survivorship-biased (current-mktcap) universe, NOT a portfolio book."}
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

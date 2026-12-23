@@ -283,10 +283,8 @@ app.conf.beat_schedule = {
         "task": "api.celery_tasks.run_analyst_revision",
         "schedule": crontab(hour=22, minute=8),
     },
-    "rotation-picks-regime-nightly": {  # opt-in blend+200MA-regime COPY of the live basket (kept for comparison)
-        "task": "api.celery_tasks.run_rotation_picks_regime",
-        "schedule": crontab(hour=22, minute=9),
-    },
+    # rotation-picks-regime-nightly removed: nothing reads ROTATION_REGIME, so it re-ran the live basket into
+    # BacktestResult[rotation_picks] 2 min after the real run (no separate comparison was ever produced).
     "live-conviction-nightly": {        # score live basket 0-5, tag perfect plays — after picks — 22:12 UTC
         "task": "api.celery_tasks.run_live_conviction",
         "schedule": crontab(hour=22, minute=12),
@@ -295,7 +293,7 @@ app.conf.beat_schedule = {
         "task": "api.celery_tasks.run_h4_c_live",
         "schedule": crontab(hour=22, minute=25),
     },
-    "swing-scanner-close": {            # crash-bounce BUY/WATCH alert on today's closes — weekdays 21:40 UTC (after the US close)
+    "swing-scanner-close": {            # crash-bounce BUY/WATCH alert on today's closes — runs in the post-close chain (CHAINS below)
         "task": "api.celery_tasks.run_swing_scanner",
         "schedule": crontab(hour=21, minute=40, day_of_week="1-5"),
     },
@@ -418,6 +416,39 @@ ACTIVE_JOBS = {
 if not os.environ.get("BEAT_ALL"):
     app.conf.beat_schedule = {k: v for k, v in app.conf.beat_schedule.items()
                               if os.environ.get("BEAT_ACTIVE") and k in ACTIVE_JOBS}
+
+# Chains: the entries listed in each run one after another in a single api.celery_tasks.run_chain at the chain's
+# time; their own "schedule" above is then unused. Beat cannot make an entry wait for another, so readers placed a
+# few minutes after their writer raced it (books at 22:05-22:07 on candles fetched from 22:00, the flagship doc 15 min
+# after a recompute allowed an hour, ensure-universe 5 min after the membership refresh, ...). Crontab is UTC
+# (CELERY_TIMEZONE unset): the old 21:00 UTC candle run is 16:00 ET in winter, before the close is final, so the
+# post-close chain starts at 22:00 UTC = 17:00 EST / 18:00 EDT, after the close and the vendor's EOD bars in both.
+# Only entries that survived the BEAT_ACTIVE / BEAT_ALL filter above are run; a chain with none is not scheduled.
+CHAINS = {
+    "candles-hourly": (crontab(minute=0, hour="0-21,23"),       # 22:00 is the post-close chain's
+                       ["update-candles-hourly", "recompute-scan-hourly"]),
+    "post-close-nightly": (crontab(hour=22, minute=0),
+                           ["update-candles-hourly", "recompute-scan-hourly", "fresh-alert-daily",
+                            "swing-scanner-close",              # daily now: it alerts only when the last close is today (ET)
+                            "sortino-watchlist-nightly", "rotation-call-nightly",
+                            "rotation-picks-nightly", "live-conviction-nightly", "h4-c-live-nightly",
+                            "finviz-rotation-nightly", "flagship-doc-nightly",
+                            "live-firing-daily", "ad-divergence-daily", "news-horizon-daily", "playbook-daily",
+                            "paper-trades-daily"]),
+    "universe-weekly": (crontab(hour=20, minute=5, day_of_week=0),
+                        ["expanded-universe-weekly", "ensure-universe-data-weekly",
+                         "finviz-universe-weekly", "finviz-fundamentals-weekly", "finviz-candles-weekly"]),
+}
+_sched = app.conf.beat_schedule
+_chained = {name: [_sched[k]["task"].rsplit(".", 1)[1] for k in members if k in _sched]
+            for name, (_, members) in CHAINS.items()}
+for _name, (_, _members) in CHAINS.items():
+    for _k in _members:
+        _sched.pop(_k, None)
+for _name, _steps in _chained.items():
+    if _steps:
+        _sched[_name] = {"task": "api.celery_tasks.run_chain", "schedule": CHAINS[_name][0], "args": [_steps]}
+app.conf.beat_schedule = _sched
 
 
 @beat_init.connect

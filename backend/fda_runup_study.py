@@ -53,11 +53,13 @@ def load_close(tickers):
 
 def shares_index(tickers):
     m = {}
-    for tk, av, sh in FinancialReport.objects.filter(ticker__in=list(tickers)).exclude(shares_outstanding=None
-            ).values_list("ticker", "avail_date", "shares_outstanding"):
-        m.setdefault(tk, []).append((pd.Timestamp(av), float(sh)))
+    for tk, pe, av, sh in FinancialReport.objects.filter(ticker__in=list(tickers)).exclude(shares_outstanding=None
+            ).values_list("ticker", "period_end", "avail_date", "shares_outstanding"):
+        m.setdefault(tk, []).append((pe, av, float(sh)))
+    from pit_fundamentals import repaired_avail_dates   # raw avail_date can be <= period_end (look-ahead)
     for tk in m:
-        m[tk].sort()
+        rows = m[tk]
+        m[tk] = sorted((pd.Timestamp(a), r[2]) for a, r in zip(repaired_avail_dates([r[0] for r in rows], [r[1] for r in rows]), rows))
     return m
 
 
@@ -154,7 +156,9 @@ def main():
                       f"  | exVsXBI {ex.get('mean_pct',0):>6.2f}% t {ex.get('t',0):>5.2f}", flush=True)
     res["headline_segmented"] = seg
 
-    json.dump(res, open("/app/.data/studies/fda_runup_study.json", "w"), indent=2, default=str)
+    _tmp = str("/app/.data/studies/fda_runup_study.json") + ".tmp"
+    json.dump(res, open(_tmp, "w"), indent=2, default=str)
+    os.replace(_tmp, "/app/.data/studies/fda_runup_study.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

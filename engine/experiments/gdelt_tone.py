@@ -63,9 +63,18 @@ def main():
     print(f"QQQ buy-hold open-to-open: IS Sharpe {sh(oo[:cut]):.2f} ret {oo[:cut].mean() * 252:+.2f}; OOS Sharpe {sh(oo[oos:]):.2f} ret {oo[oos:].mean() * 252:+.2f}")
     M = [m for m in json.load(open(data.ROOT / "studies/flagship_history.json"))["months"] if m.get("basket_ret") is not None]
     base = pd.Series({pd.Timestamp(m["date"]): m["basket_ret"] for m in M}).sort_index()
+    fm = base.index.to_period("M")
+    fd = pd.Series(base.index, index=fm)                        # formation date of each month
     for col in ("tone", "tone_us", "arts_us"):
-        mo = g[col].resample("ME").mean()
-        hi = (mo > mo.rolling(12, min_periods=6).median().shift()).reindex(base.index, method="ffill").fillna(0).astype(bool)   # month to formation date
+        # month M's tone = files known by M's formation close (a day's file lands the next day), same lag every month
+        # (was: calendar-month mean ffilled by its month-end label, so months formed before the 31st used M-1 and
+        # month-end formations saw the formation day's own file)
+        lag = g[col].shift(1, freq="D")
+        p = lag.index.to_period("M")
+        cut = fd.reindex(p).values
+        ok = pd.isna(cut) | (lag.index.values <= cut)
+        mo = lag[ok].groupby(p[ok]).mean()
+        hi = pd.Series((mo > mo.rolling(12, min_periods=6).median().shift()).reindex(fm).fillna(False).astype(bool).values, base.index)
         for nm, l in (("above", hi), ("below", ~hi)):
             L = 1 + l.astype(float)
             for per, sl in (("2017-2020", slice("2017", "2020")), ("2021+", slice("2021", None))):

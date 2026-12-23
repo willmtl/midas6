@@ -25,7 +25,7 @@ bw = a.rolling(20).std() / a.rolling(20).mean()
 A = rv20 >= 1.2 * rv20.shift(10)
 defs = {'A RV20 +20% / 10d': A, 'B A and RV5 > RV20': A & (rv5 > rv20), 'C VXN +15% / 10d': vxn >= 1.15 * vxn.shift(10),
         'D VXN > 20d mean + backwardation': (vxn > vxn.rolling(20).mean()) & (y['^VIX'] > y['^VIX3M']), 'E BB width +20% / 10d': bw >= 1.2 * bw.shift(10)}
-K = {L: stats(run(lev=L)) for L in (1.0, 1.1, 1.2, 1.3, 1.5, 2.0)}
+K = {L: stats(run(lev=L)) for L in (0.5, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.5, 2.0)}   # below 1x too: deltas 0.10/0.15 have shallower DD (np.interp clamps)
 print('constant ' + '  '.join(f"{L}x {f(s)}" for L, s in K.items()), flush=True)
 fr = lambda dd: np.interp(-dd, [-K[x]['max_dd'] for x in sorted(K)], [K[x]['cagr'] for x in sorted(K)])
 print('[all | IS <=2023 | OOS 2024+] cagr / sharpe / dd; edge = CAGR - constant lev at same DD')

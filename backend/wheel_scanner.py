@@ -330,7 +330,10 @@ def run(limit=None):
                         "bench_A_median_vs_hold=per-name wheel vs hold; vs_hold_portfolio=BETA-STRIPPED "
                         "(wheel portfolio vs buy-hold portfolio of SAME names); vs_spy vs SPY.")
     tag = "wheel_scanner_etf" if etf else ("wheel_scanner" if selector == "none" else f"wheel_scanner_{selector}")
-    Path(f"/app/.data/studies/{tag}.json").write_text(json.dumps(payload, default=str))
+    _dst = Path(f"/app/.data/studies/{tag}.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     BacktestResult.objects.update_or_create(kind=tag,
         defaults=dict(computed_at=timezone.now(), payload=json.loads(json.dumps(payload, default=str))))
     print(f"saved BacktestResult[{tag}] ({len(results)} combos)", flush=True)

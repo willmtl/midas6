@@ -4,6 +4,7 @@ tests the post-split drift, the short side of the literature). Abnormal return v
 close, +5 / +20 / +60 / +120 / +250 sessions, split by ratio (>= 1:10 or not) and pre-split price (< $1 or not).
 IS <= 2021 | OOS 2022+. A short book pays borrow on these names (often hard to borrow, 20-100%+ a year): read the
 mean as the gross ceiling."""
+import os
 import numpy as np
 import pandas as pd
 from engine import data
@@ -33,12 +34,16 @@ for tk, x in rs.groupby('ticker'):
         if j < 1 or j >= len(c) or (c.index[j] - d).days > 5:
             continue
         r = {'tk': tk, 'd': c.index[j], 'ratio': ratio, 'pre': raw.iloc[j - 1]}
+        dead = c.index[-1] < iwm.index[-1] - pd.Timedelta(days=10)   # delisted: held to the last close, not dropped
         for h in H:
-            if j + h < len(c):
-                r[h] = c.iloc[j + h] / c.iloc[j] - iwm.asof(c.index[j + h]) / iwm.asof(c.index[j])
+            if j + h < len(c) or dead:
+                k = min(j + h, len(c) - 1)
+                r[h] = c.iloc[k] / c.iloc[j] - iwm.asof(c.index[k]) / iwm.asof(c.index[j])
         rows.append(r)
 df = pd.DataFrame(rows)
-df.to_parquet('engine/.cache/reverse_split.parquet')
+_tmp = str('engine/.cache/reverse_split.parquet') + ".tmp"
+df.to_parquet(_tmp)
+os.replace(_tmp, 'engine/.cache/reverse_split.parquet')
 st = lambda r: (lambda r: f"{len(r):4d} {r.mean() * 100:+7.2f}% med {r.median() * 100:+7.2f}% t {r.mean() / r.std() * np.sqrt(len(r)):+5.1f}")(r.dropna().clip(-1, 3))
 print("abnormal return vs IWM from the execution close: n mean median t | IS <=2021 | OOS 2022+")
 for name, g in [('all', df), ('ratio >= 10', df[df.ratio >= 10]), ('ratio < 10', df[df.ratio < 10]),

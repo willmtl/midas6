@@ -61,6 +61,8 @@ def salience(g):
 
 
 nxt = (1 + r).groupby(mon).prod(min_count=1) - 1   # no prices in a month = NaN, not a 0% return
+if c.index[-1] < c.index[-1] + pd.offsets.BMonthEnd(0):
+    nxt.iloc[-1] = np.nan                           # partial last month: not a full next-month return
 nxt = nxt.shift(-1).where(live.groupby(mon).last())   # alive at formation; a delisting month's return stays
 alive = live.groupby(mon).last()
 print("Q1 = low signal; mean next-month return %  [all | <=2021 | 2022+]")

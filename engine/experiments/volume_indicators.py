@@ -9,6 +9,7 @@ while the close is above EMA(22) (Elder's buy setup).
 import numpy as np
 import pandas as pd
 from engine import data
+from engine.experiments.income_etfs import total_return
 
 COST = 2e-4
 
@@ -21,7 +22,7 @@ def stats(r):
     r = r.dropna()
     cagr = (1 + r).prod() ** (252 / len(r)) - 1
     eq = (1 + r).cumprod()
-    return f"CAGR {cagr * 100:5.1f}% Shp {r.mean() / r.std() * 252 ** .5:.2f} DD {(eq / eq.cummax() - 1).min() * 100:5.1f}%"
+    return f"CAGR {cagr * 100:5.1f}% Shp {r.mean() / r.std() * 252 ** .5:.2f} DD {(eq / eq.cummax().clip(lower=1) - 1).min() * 100:5.1f}%"
 
 
 for tk in ('SPY', 'QQQ'):
@@ -29,7 +30,8 @@ for tk in ('SPY', 'QQQ'):
     f = b.adj_close / b.close
     c, h, l, v = b.adj_close, b.high * f, b.low * f, b.volume / f
     r = c.pct_change()
-    nxt = r.shift(-1)
+    rt = total_return(tk, "2004-01-01")[0].pct_change().reindex(c.index)   # book / buy-and-hold P&L with dividends (adj_close is split-only)
+    nxt = rt.shift(-1)
     tp = (h + l + c) / 3
     nvi = (1 + r.where(v < v.shift(), 0)).cumprod()
     pvi = (1 + r.where(v > v.shift(), 0)).cumprod()
@@ -55,7 +57,7 @@ for tk in ('SPY', 'QQQ'):
         bk = (s.astype(float) * x - s.astype(int).diff().abs().fillna(0) * COST).shift().dropna()   # date the P&L on its day
         print(f"  {k:17s} on {on.mean() * 1e4:+5.1f} off {off.mean() * 1e4:+5.1f} (t {t:+4.1f}) {s.mean():4.0%} on | "
               f"{stats(bk)} | {stats(bk[:'2021'])} | {stats(bk['2022':])}")
-    hold = r[start:]
+    hold = rt[start:]
     print(f"  buy-and-hold      {stats(hold)} | {stats(hold[:'2021'])} | {stats(hold['2022':])}")
     f5 = c.shift(-5) / c - 1
     base = f5[start:].iloc[::5]

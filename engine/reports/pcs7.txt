@@ -1,0 +1,216 @@
+7-DTE put credit spreads with VIX buckets and a low-cushion skip (videos UG17h1fe3NU / rlHoqOXOHRY, Option Income
+utilization U=0.25, width 2% of spot; ror = P&L / max loss per trade
+
+SPY buy & hold all: Sh +0.54
+SPY buy & hold 20-23: Sh +0.36
+SPY buy & hold 24+: Sh +0.88
+
+0.05 delta, fill mid, mean credit 1.6% of width, mean cushion 5.2%
+  every week
+    all n 348 win  98% Sh +0.37 CAGR   +4.8 DD  -26.5 worst -1.00 top5   13%
+    20-23 n 200 win  98% Sh +1.02 CAGR  +13.6 DD  -25.0 worst -1.00 top5   10%
+    24+ n 148 win  98% Sh -0.15 CAGR   -6.0 DD  -26.5 worst -1.00 top5  nan%
+  SPY > SMA200
+    all n 271 win  98% Sh +0.25 CAGR   +2.5 DD  -25.0 worst -1.00 top5   12%
+    20-23 n 137 win  98% Sh +0.31 CAGR   +3.2 DD  -25.0 worst -1.00 top5   18%
+    24+ n 134 win  99% Sh +0.19 CAGR   +1.6 DD  -25.0 worst -1.00 top5   29%
+  VIX < 40
+    all n 342 win  98% Sh +0.32 CAGR   +3.9 DD  -26.5 worst -1.00 top5   12%
+    20-23 n 195 win  98% Sh +0.93 CAGR  +12.2 DD  -25.0 worst -1.00 top5    9%
+    24+ n 147 win  98% Sh -0.16 CAGR   -6.3 DD  -26.5 worst -1.00 top5  nan%
+  cushion >= bucket median
+    all n 153 win  99% Sh +0.47 CAGR   +4.3 DD  -25.0 worst -1.00 top5   16%
+    20-23 n  84 win  99% Sh +1.96 CAGR   +8.5 DD   -7.2 worst -0.29 top5   16%
+    24+ n  69 win  99% Sh +0.01 CAGR   -1.2 DD  -25.0 worst -1.00 top5  637%
+  SMA200 + cushion
+    all n 112 win  98% Sh +0.12 CAGR   +0.7 DD  -25.0 worst -1.00 top5   34%
+    20-23 n  52 win  98% Sh +0.82 CAGR   +3.2 DD   -7.2 worst -0.29 top5   23%
+    24+ n  60 win  98% Sh -0.09 CAGR   -2.7 DD  -25.0 worst -1.00 top5  nan%
+  VIX <15 only
+    all n  71 win 100% Sh +3.54 CAGR   +3.0 DD    0.0 worst +0.00 top5   10%
+    20-23 n  27 win 100% Sh +2.75 CAGR   +2.0 DD    0.0 worst +0.01 top5   26%
+    24+ n  44 win 100% Sh +4.54 CAGR   +4.4 DD    0.0 worst +0.00 top5   15%
+  VIX 15-20 only
+    all n 131 win  97% Sh -0.24 CAGR   -4.6 DD  -28.0 worst -1.00 top5  nan%
+    20-23 n  60 win  97% Sh -0.24 CAGR   -4.2 DD  -25.0 worst -1.00 top5  nan%
+    24+ n  71 win  97% Sh -0.23 CAGR   -5.2 DD  -25.0 worst -1.00 top5  nan%
+  VIX 20-40 only
+    all n 140 win  99% Sh +0.63 CAGR   +5.8 DD  -25.0 worst -1.00 top5   11%
+    20-23 n 108 win  99% Sh +6.47 CAGR  +14.8 DD   -1.2 worst -0.05 top5    9%
+    24+ n  32 win  97% Sh -0.27 CAGR   -5.3 DD  -25.0 worst -1.00 top5  nan%
+  sum of ror by year: 2020 -0.06 2021 +0.71 2022 +0.79 2023 +0.70 2024 +0.14 2025 -0.23 2026 -0.29
+
+0.05 delta, fill touch, mean credit 1.4% of width, mean cushion 5.2%
+  every week
+    all n 346 win  98% Sh +0.25 CAGR   +2.5 DD  -28.1 worst -1.00 top5   14%
+    20-23 n 199 win  98% Sh +0.83 CAGR  +10.7 DD  -25.0 worst -1.00 top5    9%
+    24+ n 147 win  98% Sh -0.22 CAGR   -7.5 DD  -28.1 worst -1.00 top5  nan%
+  SPY > SMA200
+    all n 269 win  98% Sh +0.16 CAGR   +1.1 DD  -25.0 worst -1.00 top5   17%
+    20-23 n 136 win  98% Sh +0.21 CAGR   +1.8 DD  -25.0 worst -1.00 top5   25%
+    24+ n 133 win  98% Sh +0.11 CAGR   +0.3 DD  -25.0 worst -1.00 top5   45%
+  VIX < 40
+    all n 340 win  98% Sh +0.21 CAGR   +1.9 DD  -28.5 worst -1.00 top5   14%
+    20-23 n 194 win  98% Sh +0.76 CAGR   +9.6 DD  -25.0 worst -1.00 top5    9%
+    24+ n 146 win  98% Sh -0.23 CAGR   -7.7 DD  -28.5 worst -1.00 top5  nan%
+  cushion >= bucket median
+    all n 151 win  99% Sh +0.35 CAGR   +3.0 DD  -25.0 worst -1.00 top5   14%
+    20-23 n  83 win  99% Sh +1.65 CAGR   +6.9 DD   -7.2 worst -0.29 top5   13%
+    24+ n  68 win  99% Sh -0.04 CAGR   -2.0 DD  -25.0 worst -1.00 top5  nan%
+  SMA200 + cushion
+    all n 110 win  98% Sh +0.06 CAGR   +0.0 DD  -25.0 worst -1.00 top5   63%
+    20-23 n  51 win  98% Sh +0.66 CAGR   +2.5 DD   -7.2 worst -0.29 top5   27%
+    24+ n  59 win  98% Sh -0.13 CAGR   -3.3 DD  -25.0 worst -1.00 top5  nan%
+  VIX <15 only
+    all n  69 win 100% Sh +3.49 CAGR   +2.7 DD    0.0 worst +0.01 top5   10%
+    20-23 n  26 win 100% Sh +2.70 CAGR   +1.7 DD    0.0 worst +0.01 top5   26%
+    24+ n  43 win 100% Sh +4.49 CAGR   +4.0 DD    0.0 worst +0.01 top5   15%
+  VIX 15-20 only
+    all n 131 win  97% Sh -0.27 CAGR   -5.2 DD  -30.6 worst -1.00 top5  nan%
+    20-23 n  60 win  97% Sh -0.28 CAGR   -4.7 DD  -25.0 worst -1.00 top5  nan%
+    24+ n  71 win  97% Sh -0.27 CAGR   -5.9 DD  -25.0 worst -1.00 top5  nan%
+  VIX 20-40 only
+    all n 140 win  99% Sh +0.52 CAGR   +4.6 DD  -25.0 worst -1.00 top5   10%
+    20-23 n 108 win  99% Sh +6.47 CAGR  +13.0 DD   -1.2 worst -0.05 top5    7%
+    24+ n  32 win  97% Sh -0.31 CAGR   -5.8 DD  -25.0 worst -1.00 top5  nan%
+  sum of ror by year: 2020 -0.17 2021 +0.64 2022 +0.64 2023 +0.63 2024 +0.08 2025 -0.30 2026 -0.35
+
+0.10 delta, fill mid, mean credit 3.9% of width, mean cushion 3.7%
+  every week
+    all n 349 win  95% Sh +0.85 CAGR  +19.0 DD  -25.0 worst -1.00 top5    8%
+    20-23 n 201 win  94% Sh +0.88 CAGR  +19.6 DD  -25.0 worst -1.00 top5   14%
+    24+ n 148 win  97% Sh +0.82 CAGR  +18.1 DD  -25.0 worst -1.00 top5   12%
+  SPY > SMA200
+    all n 271 win  96% Sh +0.58 CAGR  +10.4 DD  -31.2 worst -1.00 top5    9%
+    20-23 n 137 win  94% Sh +0.20 CAGR   +1.5 DD  -31.2 worst -1.00 top5   41%
+    24+ n 134 win  97% Sh +1.20 CAGR  +23.6 DD  -25.0 worst -1.00 top5   10%
+  VIX < 40
+    all n 342 win  95% Sh +0.77 CAGR  +16.4 DD  -25.0 worst -1.00 top5    7%
+    20-23 n 195 win  94% Sh +0.74 CAGR  +15.6 DD  -25.0 worst -1.00 top5   13%
+    24+ n 147 win  97% Sh +0.80 CAGR  +17.6 DD  -25.0 worst -1.00 top5   12%
+  cushion >= bucket median
+    all n 157 win  96% Sh +0.85 CAGR  +12.7 DD  -25.0 worst -1.00 top5   12%
+    20-23 n  89 win  94% Sh +0.79 CAGR  +11.8 DD  -25.0 worst -1.00 top5   21%
+    24+ n  68 win  99% Sh +0.93 CAGR  +13.8 DD  -25.0 worst -1.00 top5   16%
+  SMA200 + cushion
+    all n 112 win  96% Sh +0.27 CAGR   +2.9 DD  -35.2 worst -1.00 top5   25%
+    20-23 n  53 win  92% Sh -0.03 CAGR   -1.8 DD  -35.2 worst -1.00 top5  nan%
+    24+ n  59 win  98% Sh +0.68 CAGR   +9.6 DD  -25.0 worst -1.00 top5   21%
+  VIX <15 only
+    all n  71 win  94% Sh +1.51 CAGR   +5.5 DD   -6.8 worst -0.27 top5   13%
+    20-23 n  27 win  93% Sh +0.52 CAGR   +2.0 DD   -6.8 worst -0.27 top5   54%
+    24+ n  44 win  95% Sh +3.58 CAGR  +10.3 DD   -1.5 worst -0.06 top5   17%
+  VIX 15-20 only
+    all n 131 win  95% Sh -0.01 CAGR   -2.4 DD  -36.7 worst -1.00 top5  nan%
+    20-23 n  60 win  93% Sh -0.26 CAGR   -7.1 DD  -35.8 worst -1.00 top5  nan%
+    24+ n  71 win  97% Sh +0.33 CAGR   +4.4 DD  -25.0 worst -1.00 top5   34%
+  VIX 20-40 only
+    all n 140 win  95% Sh +0.95 CAGR  +13.1 DD  -25.0 worst -1.00 top5   10%
+    20-23 n 108 win  94% Sh +1.56 CAGR  +21.9 DD  -19.2 worst -0.77 top5   11%
+    24+ n  32 win  97% Sh +0.23 CAGR   +2.1 DD  -25.0 worst -1.00 top5   67%
+  sum of ror by year: 2020 +0.46 2021 +1.72 2022 +0.30 2023 +0.82 2024 +0.70 2025 +0.91 2026 +0.71
+
+0.10 delta, fill touch, mean credit 3.7% of width, mean cushion 3.7%
+  every week
+    all n 348 win  95% Sh +0.74 CAGR  +15.7 DD  -25.0 worst -1.00 top5    8%
+    20-23 n 200 win  94% Sh +0.75 CAGR  +16.0 DD  -25.0 worst -1.00 top5   14%
+    24+ n 148 win  96% Sh +0.72 CAGR  +15.3 DD  -25.0 worst -1.00 top5   13%
+  SPY > SMA200
+    all n 270 win  95% Sh +0.50 CAGR   +8.4 DD  -31.6 worst -1.00 top5    9%
+    20-23 n 136 win  94% Sh +0.13 CAGR   -0.1 DD  -31.6 worst -1.00 top5   61%
+    24+ n 134 win  96% Sh +1.09 CAGR  +21.1 DD  -25.0 worst -1.00 top5   10%
+  VIX < 40
+    all n 341 win  95% Sh +0.66 CAGR  +13.5 DD  -25.0 worst -1.00 top5    8%
+    20-23 n 194 win  94% Sh +0.63 CAGR  +12.6 DD  -25.0 worst -1.00 top5   15%
+    24+ n 147 win  96% Sh +0.71 CAGR  +14.9 DD  -25.0 worst -1.00 top5   13%
+  cushion >= bucket median
+    all n 157 win  96% Sh +0.76 CAGR  +11.0 DD  -25.0 worst -1.00 top5   12%
+    20-23 n  89 win  94% Sh +0.69 CAGR  +10.0 DD  -25.0 worst -1.00 top5   22%
+    24+ n  68 win  99% Sh +0.85 CAGR  +12.4 DD  -25.0 worst -1.00 top5   17%
+  SMA200 + cushion
+    all n 112 win  96% Sh +0.22 CAGR   +2.0 DD  -35.4 worst -1.00 top5   30%
+    20-23 n  53 win  92% Sh -0.08 CAGR   -2.6 DD  -35.4 worst -1.00 top5  nan%
+    24+ n  59 win  98% Sh +0.63 CAGR   +8.5 DD  -25.0 worst -1.00 top5   22%
+  VIX <15 only
+    all n  70 win  94% Sh +1.42 CAGR   +5.1 DD   -6.9 worst -0.27 top5   14%
+    20-23 n  26 win  92% Sh +0.46 CAGR   +1.8 DD   -6.9 worst -0.27 top5   59%
+    24+ n  44 win  95% Sh +3.41 CAGR   +9.7 DD   -1.5 worst -0.06 top5   17%
+  VIX 15-20 only
+    all n 131 win  95% Sh -0.05 CAGR   -3.2 DD  -38.0 worst -1.00 top5  nan%
+    20-23 n  60 win  93% Sh -0.29 CAGR   -7.6 DD  -36.7 worst -1.00 top5  nan%
+    24+ n  71 win  96% Sh +0.28 CAGR   +3.2 DD  -25.0 worst -1.00 top5   39%
+  VIX 20-40 only
+    all n 140 win  95% Sh +0.85 CAGR  +11.6 DD  -25.0 worst -1.00 top5   10%
+    20-23 n 108 win  94% Sh +1.43 CAGR  +19.7 DD  -19.2 worst -0.77 top5   12%
+    24+ n  32 win  97% Sh +0.18 CAGR   +1.4 DD  -25.0 worst -1.00 top5   80%
+  sum of ror by year: 2020 +0.28 2021 +1.61 2022 +0.17 2023 +0.75 2024 +0.63 2025 +0.80 2026 +0.62
+
+0.20 delta, fill mid, mean credit 9.1% of width, mean cushion 2.2%
+  every week
+    all n 348 win  85% Sh +0.51 CAGR  +11.9 DD  -61.4 worst -1.00 top5   16%
+    20-23 n 200 win  84% Sh +0.22 CAGR   -3.4 DD  -61.4 worst -1.00 top5   59%
+    24+ n 148 win  86% Sh +1.09 CAGR  +36.5 DD  -26.1 worst -1.00 top5   16%
+  SPY > SMA200
+    all n 270 win  86% Sh +0.53 CAGR  +12.1 DD  -47.3 worst -1.00 top5   15%
+    20-23 n 136 win  85% Sh +0.15 CAGR   -2.1 DD  -47.3 worst -1.00 top5   86%
+    24+ n 134 win  87% Sh +1.14 CAGR  +34.7 DD  -26.1 worst -1.00 top5   16%
+  VIX < 40
+    all n 341 win  85% Sh +0.63 CAGR  +17.8 DD  -61.4 worst -1.00 top5   12%
+    20-23 n 194 win  85% Sh +0.40 CAGR   +6.5 DD  -61.4 worst -1.00 top5   30%
+    24+ n 147 win  86% Sh +1.06 CAGR  +35.0 DD  -26.1 worst -1.00 top5   16%
+  cushion >= bucket median
+    all n 160 win  87% Sh +0.61 CAGR  +14.1 DD  -50.0 worst -1.00 top5   19%
+    20-23 n  91 win  84% Sh +0.18 CAGR   -0.7 DD  -50.0 worst -1.00 top5   91%
+    24+ n  69 win  91% Sh +1.64 CAGR  +37.6 DD  -25.0 worst -1.00 top5   17%
+  SMA200 + cushion
+    all n 113 win  87% Sh +0.47 CAGR   +8.1 DD  -52.3 worst -1.00 top5   25%
+    20-23 n  53 win  83% Sh +0.02 CAGR   -2.8 DD  -52.3 worst -1.00 top5  786%
+    24+ n  60 win  90% Sh +1.19 CAGR  +24.7 DD  -25.0 worst -1.00 top5   23%
+  VIX <15 only
+    all n  70 win  81% Sh +0.11 CAGR   +0.5 DD  -28.3 worst -0.71 top5  126%
+    20-23 n  26 win  81% Sh -0.14 CAGR   -2.4 DD  -28.0 worst -0.71 top5  nan%
+    24+ n  44 win  82% Sh +0.40 CAGR   +4.6 DD  -28.3 worst -0.41 top5   73%
+  VIX 15-20 only
+    all n 131 win  85% Sh +0.10 CAGR   -1.4 DD  -51.7 worst -1.00 top5   85%
+    20-23 n  60 win  83% Sh -0.16 CAGR   -7.9 DD  -51.7 worst -1.00 top5  nan%
+    24+ n  71 win  86% Sh +0.44 CAGR   +8.0 DD  -25.6 worst -1.00 top5   42%
+  VIX 20-40 only
+    all n 140 win  88% Sh +0.76 CAGR  +18.9 DD  -62.4 worst -1.00 top5   14%
+    20-23 n 108 win  86% Sh +0.68 CAGR  +18.5 DD  -62.4 worst -1.00 top5   22%
+    24+ n  32 win  94% Sh +1.12 CAGR  +19.5 DD  -25.0 worst -1.00 top5   30%
+  sum of ror by year: 2020 +0.16 2021 +1.62 2022 -0.89 2023 +0.79 2024 +1.15 2025 +1.53 2026 +1.68
+
+0.20 delta, fill touch, mean credit 8.7% of width, mean cushion 2.2%
+  every week
+    all n 348 win  85% Sh +0.40 CAGR   +6.7 DD  -62.0 worst -1.00 top5   19%
+    20-23 n 200 win  84% Sh +0.11 CAGR   -8.1 DD  -62.0 worst -1.00 top5  100%
+    24+ n 148 win  86% Sh +0.96 CAGR  +30.5 DD  -28.3 worst -1.00 top5   17%
+  SPY > SMA200
+    all n 270 win  86% Sh +0.44 CAGR   +8.6 DD  -48.5 worst -1.00 top5   17%
+    20-23 n 136 win  85% Sh +0.07 CAGR   -4.8 DD  -48.5 worst -1.00 top5  174%
+    24+ n 134 win  87% Sh +1.02 CAGR  +29.8 DD  -26.4 worst -1.00 top5   17%
+  VIX < 40
+    all n 341 win  85% Sh +0.53 CAGR  +12.8 DD  -62.0 worst -1.00 top5   14%
+    20-23 n 194 win  85% Sh +0.31 CAGR   +2.0 DD  -62.0 worst -1.00 top5   37%
+    24+ n 147 win  86% Sh +0.93 CAGR  +29.1 DD  -28.3 worst -1.00 top5   18%
+  cushion >= bucket median
+    all n 160 win  87% Sh +0.51 CAGR  +10.8 DD  -51.2 worst -1.00 top5   20%
+    20-23 n  91 win  84% Sh +0.09 CAGR   -3.9 DD  -51.2 worst -1.00 top5  170%
+    24+ n  69 win  91% Sh +1.53 CAGR  +34.2 DD  -25.0 worst -1.00 top5   18%
+  SMA200 + cushion
+    all n 113 win  87% Sh +0.39 CAGR   +6.1 DD  -53.0 worst -1.00 top5   29%
+    20-23 n  53 win  83% Sh -0.05 CAGR   -4.5 DD  -53.0 worst -1.00 top5  nan%
+    24+ n  60 win  90% Sh +1.11 CAGR  +22.4 DD  -25.0 worst -1.00 top5   24%
+  VIX <15 only
+    all n  70 win  81% Sh +0.08 CAGR   +0.1 DD  -28.7 worst -0.71 top5  176%
+    20-23 n  26 win  81% Sh -0.16 CAGR   -2.6 DD  -28.1 worst -0.71 top5  nan%
+    24+ n  44 win  82% Sh +0.36 CAGR   +4.0 DD  -28.7 worst -0.42 top5   80%
+  VIX 15-20 only
+    all n 131 win  85% Sh +0.04 CAGR   -2.8 DD  -52.3 worst -1.00 top5  185%
+    20-23 n  60 win  83% Sh -0.20 CAGR   -8.6 DD  -52.3 worst -1.00 top5  nan%
+    24+ n  71 win  86% Sh +0.36 CAGR   +5.6 DD  -25.8 worst -1.00 top5   51%
+  VIX 20-40 only
+    all n 140 win  88% Sh +0.67 CAGR  +15.9 DD  -63.0 worst -1.00 top5   15%
+    20-23 n 108 win  86% Sh +0.59 CAGR  +14.6 DD  -63.0 worst -1.00 top5   25%
+    24+ n  32 win  94% Sh +1.04 CAGR  +17.6 DD  -25.0 worst -1.00 top5   32%
+  sum of ror by year: 2020 -0.13 2021 +1.42 2022 -1.12 2023 +0.71 2024 +1.06 2025 +1.28 2026 +1.50

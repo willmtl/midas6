@@ -44,7 +44,7 @@ def _stats(r, spy):
     ann = (float(np.prod(1 + r)) ** (12.0 / n) - 1) * 100
     vol = float(r.std() * np.sqrt(12)) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return {"total_return": round(tot, 1), "vs_spy": round(tot - sp, 1), "annual_return": round(ann, 1),
             "sharpe": round(sh, 2), "vol": round(vol, 1), "max_drawdown": round(dd, 1),
@@ -93,7 +93,9 @@ def build():
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
     book_stable = equity >= equity.shift(12)
     ni_improving = ni > ni.shift(4)
-    trap = (ni < 0) & (~book_stable) & (~ni_improving)
+    # trap needs KNOWN shrink / non-improvement: NaN history (shift(12)/shift(4) at the panel start)
+    # made ~book_stable / ~ni_improving True and flagged every unprofitable name a trap
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
 
     # RSI + A/D monthly for the capitulation sleeve
@@ -118,14 +120,19 @@ def build():
         d = stock_daily.get(t)
         if d is None:
             return None
-        sub = d["Close"][d["Close"].index >= date]
-        if len(sub) < ndays + 1 or sub.iloc[0] == 0:
+        sub = d["Close"][d["Close"].index >= date].dropna()
+        if len(sub) == 0 or sub.iloc[0] == 0:
             return None
+        if len(sub) < ndays + 1:
+            if d.index[-1] >= spy_daily.index[-1]:
+                return None                      # window runs past the data end
+            v = float(sub.iloc[-1] / sub.iloc[0] - 1)   # delisted mid-hold: exit at the last close
+            return v if np.isfinite(v) else None
         v = float(sub.iloc[ndays] / sub.iloc[0] - 1)
         return v if np.isfinite(v) else None
 
     warmup = max(LOOKBACK, 1)
-    idx_used = []
+    idx_used, form_used = [], []
     core_r, cap_r, spy_r = [], [], []
     cap_names = []
 
@@ -160,7 +167,7 @@ def build():
             r = _fwd_days(t, date)          # ~10-trading-day bounce, then cash
             if r is not None:
                 aret.append(float(r))
-        idx_used.append(ndate)
+        idx_used.append(ndate); form_used.append(date)
         core_r.append(float(np.mean(cslot)))
         cap_r.append(float(np.mean(aret)) if aret else 0.0)     # no setup -> cash that month
         spy_r.append(float(sp))
@@ -194,7 +201,8 @@ def build():
 
     # regime-switched allocation: more CAP when SPY < 200d MA (capitulation regime)
     bull = (spy_daily["Close"] > spy_daily["Close"].rolling(200).mean()).reindex(midx, method="ffill")
-    bull_used = np.array([bool(bull.loc[d]) if d in bull.index else True for d in idx_used])
+    # regime read at the FORMATION month-end (idx_used holds the hold-period END = look-ahead)
+    bull_used = np.array([bool(bull.loc[d]) if d in bull.index else True for d in form_used])
     wA_dyn = np.where(bull_used, 0.15, 0.40)
     regime_blend = (1 - wA_dyn) * core + wA_dyn * cap
     regime_stats = _stats(regime_blend, spy)
@@ -202,7 +210,7 @@ def build():
     regime_levered = _stats(regime_blend * regime_lev, spy); regime_levered["lever"] = round(float(regime_lev), 2)
 
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"lookback_months": LOOKBACK, "top_n_sectors": TOP_N, "benchmark": BENCH,
                    "months": int(len(idx_used)), "limit": limit,
                    "core": "C+B: guard+low_debt cheapest-P/B value pick in top-momentum sectors",
@@ -240,7 +248,9 @@ def build():
 def main():
     payload = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

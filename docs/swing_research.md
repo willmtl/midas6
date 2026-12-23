@@ -2515,6 +2515,46 @@ expiry day is left to expire: `engine/experiments/wheel.py` roll condition, `eng
 Verdict: adopted by user decision. Go live with c3 a1 m1 + calendars only when VIX > 13 (2.37, DD -9.2); c6 a1.5 m2 only
 if margin allows a -31% (1x) to -42% (1.25x) hit on a -20% gap.
 
+**Stack cash need with the debits counted (2026-12-22): the m2 / big-c rows were understated** (`engine/experiments/stack_cash_need.py`,
+`engine/reports/stack_cash_need.txt`). stack_realism's need() counted wheel puts / shares + held-shares put spread widths
+only; the monthly 2/8% put spread debit (m) and the calendar debits (c) are cash too. Added m × the open spread's logged
+debit and c × 1% (calendar debit; shortcut: every day, upper bound).
+
+| variant | peak need before | + debits | days over cap before | + debits |
+|---|---|---|---|---|
+| wheel alone | 1.03x | 1.03x | 0.0% | 0.0% |
+| c3 a1 m1 (live, all / VIX>13) | 1.16x | 1.20x | 24.9% | 34.8% |
+| c4 a1 m2 | 1.16x | 1.22x | 24.9% | 38.1% |
+| c5 a1.5 m2 | 1.23x | 1.31x | 34.2% | 43.9% |
+| c6 a1.5 m2 | 1.23x | 1.32x | 34.2% | 48.4% |
+
+- Spread debit while open: 1.08% of equity per m. The VIX gate doesn't change need (calendars counted every day).
+- Returns are unchanged: the all-in path already pays margin interest on calendar + spread debits on share-held days.
+Verdict: confirmed understated. c6 a1.5 m2 borrows on about half the days (peak 1.32x); live sizes 1.20x, 35% of days.
+
+**New stack + 4%-day swing sleeve + shell short book (2026-12-22): Sharpe 2.8-3.1, OOS 2.5-2.8** (`engine/experiments/swing_wheel/stack_mix_new.py`;
+user: "we havent mixed our 4% technique and other tchnique in there"). Same blend as stack_sleeve_shells.py, on the new stack
+(expiry-day roll rule, calendars only when VIX > 13, `engine/.cache/stack_vix13.csv`). Sleeve: 4%-day pullback10 trades, 5 x 6%,
+funded from the stack while open. Shells: auditor_scan shell shorts, $5+, SPY hedged, 2% a trade (trades copied from
+rotation-ckl-366d). shortcut: daily rebalance; bars pinned to the 2026-12-20 cache (EODHD 402). CAGR / Sharpe / DD, full | IS 2020-23 | OOS 2024+:
+
+| row | c3 a1 m1 VIX>13 (live sizes) | c6 a1.5 m2 VIX>13 |
+|---|---|---|
+| stack alone | 46.4 / 2.37 / -9.2 \| 48.6 / 2.48 \| 43.6 / 2.23 | 57.9 / 2.51 / -12.0 \| 59.8 / 2.61 \| 55.4 / 2.39 |
+| + sleeve | 49.5 / 2.47 / -9.8 \| 52.8 / 2.57 \| 45.3 / 2.33 | 60.7 / 2.66 / -12.0 \| 63.9 / 2.79 \| 56.7 / 2.50 |
+| + sleeve + shells 20%, fee 0% | 48.5 / 2.85 / -7.6 \| 55.5 / 3.08 \| 40.0 / 2.53 | 57.5 / 3.02 / -8.8 \| 64.6 / 3.27 \| 48.9 / 2.68 |
+| + sleeve + shells 30%, fee 0% | 47.9 / 2.96 / -8.0 \| 56.7 / 3.19 \| 37.4 / 2.64 | 55.8 / 3.13 / -9.5 \| 64.7 / 3.37 \| 45.0 / 2.79 |
+| + sleeve + shells 20%, fee 20% | 46.9 / 2.76 / -7.6 \| 53.1 / 2.97 \| 39.2 / 2.49 | 55.8 / 2.94 / -9.4 \| 62.0 / 3.16 \| 48.0 / 2.65 |
+| + sleeve + shells 30%, fee 20% | 45.4 / 2.82 / -8.4 \| 53.0 / 3.01 \| 36.2 / 2.56 | 53.1 / 3.00 / -10.4 \| 60.8 / 3.20 \| 43.7 / 2.72 |
+
+- Correlation to the stack: sleeve 0.29 (live sizes) / 0.15 (c6), shells 0.04 / 0.03.
+- 30% shells fee 20% by year, live sizes: 2020 51.6, 2021 39.8, 2022 70.4, 2023 41.2, 2024 9.5, 2025 45.2, 2026 56.6;
+  c6 a1.5 m2: 60.9, 32.8, 101.4, 43.4, 7.0, 56.9, 74.1. Every year positive; 2024 weakest.
+- The shells lift Sharpe and cut DD but cost CAGR OOS (-6 to -12 pts): the shell book is weaker in 2024+ than 2020-23.
+- The sleeve adds +0.10 to +0.15 Sharpe and +3 CAGR, IS and OOS.
+Verdict: the mix restores Sharpe ~3 on the new stack (c6 a1.5 m2 + sleeve + shells 30% fee 20%: 53.1 / 3.00 / -10.4, OOS 2.72);
+live sizes 45.4 / 2.82 / -8.4 (OOS 2.56). Open risks: the shell book (fewer, weaker trades 2024+) and its borrow fee (0-20% tested).
+
 ### No blending: 100% in one book, switched monthly (`backend/switch_books.py`)
 
 Same three books. Each month's first session puts all equity in one book, chosen from data through the prior day. Switch cost 0.2%. A switch joins the book's running equity (shortcut, see the docstring). IS 2020-03..2023, OOS 2024+. Rules tested:
@@ -2768,7 +2808,8 @@ Setup: 156 trades 2020-03+ (IS 2020-23: 112, OOS 2024+: 44). Real ThetaData 5m N
 (10:30..15:30). Without calls: share of trades >= +15% 52% IS / 50% OOS, worst trade -28.1 / -12.0.
 
 Rule:
-1. At a 1h bar close, sell the 0.20-delta call expiring in 1-2 sessions when
+1. At a 1h bar close, sell the call expiring in 1-2 sessions at the higher of the 0.20-delta strike and the strike
+   nearest spot +5% (updated 2026-12-22, see "hybrid strike" below; was the 0.20-delta strike) when
    - the last 2 1h bars closed green and the call's bid >= 0.8% of spot, or
    - the 1h RSI(14) > 78.
 2. Skip it when an earnings date falls before expiry. One short call at a time.
@@ -2802,3 +2843,848 @@ Caveats:
 - Not adopted: after a > 3% burst, require bid >= 1% (4 calls, none after 2023).
 - EODHD caches (earnings, dividends, fred, bars) and stack_equity.csv were copied from other worktrees: the EODHD key
   is valid (paid) but its daily quota was used up on 2026-12-22 (100,000 / 100,000), hence the HTTP 402.
+
+## Covered calls: can the rule do better? (2026-12-22)
+Can the rule do better? (`swing_cc_better.py`, `swing_cc_better2.py`; buyback settlement, earnings skipped; sum of trade-return changes in pt, worst change of one trade)
+
+Strike delta x bid floor (same 1h timing):
+
+| variant | IS calls | IS sum | IS worst change | OOS calls | OOS sum | OOS worst change |
+|---|---|---|---|---|---|---|
+| rule: 0.20, bid >= 0.8% | 46 | +34.9 | -2.4 | 6 | +2.1 | -0.7 |
+| 0.10, bid >= 0.8% | 23 | +14.7 | 0 | 5 | +1.7 | 0 |
+| 0.15, bid >= 0.8% | 24 | +17.0 | 0 | 5 | +0.9 | -0.7 |
+| 0.25, bid >= 0.8% | 81 | +37.6 | -11.7 | 14 | -7.0 | -6.9 |
+| 0.25, bid >= 1.0% | 54 | +40.6 | -11.7 | 6 | +1.1 | -1.3 |
+| 0.30, bid >= 1.0% | 87 | +53.9 | -7.6 | 14 | -12.0 | -8.6 |
+| 2-green leg 0.20, RSI leg 0.30 | 46 | +37.7 | -2.4 | 6 | -2.0 | -2.4 |
+
+Higher delta wins IS, loses OOS and cuts single trades by up to 14 pt. 0.10 never hurt a trade (half the gain).
+
+Extra sale legs on top of the rule: none adds. With a bid floor they almost never fire outside the rule`s own sales
+(h1 RSI > 70, h4 RSI > 70/75, day >= +3%, EMA20 + 2 ATR, BB upper: IS +34.9..+35.4, OOS +2.1, same calls). Legs that do
+add calls cut profit: 1 green + bid >= 1.0% IS +28.3; 3 green + bid >= 0.6% IS +15.3 / OOS +0.6; h4 2 green + bid >= 0.8%
+IS +16.3 (worst change -11.5); day >= +5% any bid IS -21.5 (big share 52 -> 49%); any bar bid >= 1.5% IS +29.0.
+
+Verdict: the 0.20-delta rule stays. It sells about every third trade; the other sale moments tested give the premium back.
+
+## Covered calls: where the rule makes its money, and call spreads (2026-12-22)
+Where the rule makes its money (`swing_cc_anatomy.py`, `swing_cc_anatomy.txt`; the 52 calls of the final rule, buyback
+settlement, P&L in pt of the trade)
+
+**The 2-green-bars leg is the rule: 33 calls, +32.3 pt, 94% expired worthless. The RSI > 78 leg adds only +4.7 on 19 calls.**
+
+| leg | calls | sum | mean | worst | expired worthless |
+|---|---|---|---|---|---|
+| 2 green 1h bars + bid >= 0.8% | 33 | +32.3 | +0.98 | -2.40 | 94% |
+| 1h RSI > 78 | 19 | +4.7 | +0.25 | -0.72 | 84% |
+
+- The money comes from high-volatility stretches: the strike is > 6% above spot in 22 of the 52 calls (+17.6), mostly
+  March 2020 and XPEV 2022. While the trade is still below its entry (12 calls, +14.2) no call lost.
+- Calls sold when the trade was up 10-15% made least (11 calls, +1.2, worst -2.4).
+- Sale hour: all positive; the 14:30 bar best (6 calls, +1.35 mean, none lost).
+- 1 vs 2 sessions to expiry: both positive (11 calls +0.81 mean / 41 calls +0.68). Taking the 2-session expiry when both
+  are listed: identical result.
+- OOS 2024+ is thin because implied vol was low: 6 calls, +0.35 mean.
+- So the 2-green leg is the signal to keep; the RSI leg can be dropped at small cost (RSI leg off, 0.7% floor: IS +19.6
+  / OOS +2.5, settlement table above).
+
+Call spread instead of a bare call (`swing_cc_spread.py`, `swing_cc_spread.txt`): buy a further call (delta 0.05 or 0.10)
+at the ask with each sale.
+
+| short / long delta, bid floor | IS calls | IS sum | IS worst change | OOS calls | OOS sum | OOS worst change |
+|---|---|---|---|---|---|---|
+| bare 0.20, 0.8% (rule) | 46 | +34.9 | -2.4 | 6 | +2.1 | -0.7 |
+| spread 0.20/0.05, 0.8% | 46 | +21.2 | -2.6 | 6 | +0.2 | -0.8 |
+| spread 0.20/0.10, 0.8% | 46 | +9.1 | -4.5 | 6 | -5.2 | -2.8 |
+| bare 0.25, 1.0% | 54 | +40.6 | -11.7 | 6 | +1.1 | -1.3 |
+| spread 0.25/0.05, 1.0% | 54 | +21.7 | -12.4 | 6 | -0.7 | -1.4 |
+| bare 0.35, 1.2% | 114 | -43.7 | -16.5 | 14 | -20.4 | -9.2 |
+| spread 0.35/0.05, 1.2% | 114 | -81.4 | -16.8 | 14 | -25.7 | -9.5 |
+
+The long call costs more than the tail it saves and does not let a higher delta through. Refuted.
+
+## (96) 2026-12-22 calendar at real fills; stack without calendar / shells (`stack_cal_fill.py`, `swing_wheel/stack_nocal_sleeve.py`, report engine/reports/stack_cal_fill.md)
+- **Calendar loses at natural fills**: c3 a1 m1 VIX>13 at natural 38.6 / -11.0 / 2.02 (OOS 1.74) < no calendar c0 a1 m1 39.3 / -9.3 / 2.15 (OOS 1.95). Mid 46.2 / 2.35; half-spread 42.4 / 2.18; break-even ~0.85 of the spread. c6 at natural 41.3 / -16.1 / 1.87.
+- **Without calendar and shells**: c0 a1 m1 39.3 / 2.15 / -9.3 (IS 2.29, OOS 1.95); + 4% sleeve 42.6 / 2.26 / -9.9 (IS 2.40, OOS 2.06). Wheel + sleeve 35.0 / 1.87.
+- Calendar only with patient limit orders near mid (<= quarter spread); otherwise drop it.
+## Covered calls: one call at the target, and refinements of the rule (2026-12-22)
+
+**One call per trade at the target** (`swing_cc_target.py`, `swing_cc_target_hold.py`): sell one call at the 15:50 bid on the entry day, strike nearest at or above entry x (1 + m), first expiry after 21 sessions. Bought back at the 15:55 ask on the exit day, or held to expiry. Sum of trade-return changes, pt:
+
+| Strike | IS buy back | OOS buy back | IS hold | OOS hold |
+|---|---|---|---|---|
+| +10% | -347 | -138 | -329 | -128 |
+| +15% | -228 | -76 | -207 | -67 |
+| +20% | -137 | -31 | -119 | -11 |
+| +25% | -82 | -13 | -96 | +23 |
+
+The losses all come from trades that hit the +20% target (IS 47 trades, -372 pt at +10%). The other trades gain only +25 to +37 pt. A one-month call caps the winners that make the strategy. Refuted.
+
+**Refinements of the rule** (`swing_cc_better3.py`, buyback settlement):
+
+| Variant | IS calls | IS sum | IS worst change | OOS calls | OOS sum | OOS worst change |
+|---|---|---|---|---|---|---|
+| rule (bid >= 0.8%) | 46 | +34.9 | -2.4 | 6 | +2.1 | -0.7 |
+| skip when trade up >= 15% | 40 | +31.1 | -2.4 | 6 | +2.1 | -0.7 |
+| skip when trade up >= 10% | 30 | +29.2 | 0.0 | 5 | +2.8 | 0.0 |
+| skip when trade up >= 5% | 20 | +22.5 | 0.0 | 2 | +0.8 | 0.0 |
+| trade below entry: bid >= 0.4% | 85 | +32.0 | -3.7 | 20 | +3.6 | -1.7 |
+| trade below entry: bid >= 0.6% | 55 | +34.4 | -3.7 | 8 | +3.4 | -0.7 |
+| skip up >= 10% + below entry 0.6% | 39 | +28.7 | -3.7 | 7 | +4.1 | 0.0 |
+
+Nothing beats the rule in-sample. **Skip sales once the trade is up >= 10%** is the safe variant: no trade ever loses money to a call (worst change 0.0 IS and OOS), for -5.7 pt IS. A lower bid floor while the trade is below entry adds calls but not profit.
+
+## Covered calls: early buyback when the stock rises but the call is still in profit (2026-12-22)
+
+`swing_cc_defend.py`: for each call the rule sells, check every 5m bar after the sale until 15:50 on the expiry day (or the trade's exit day, if earlier). Buy the call back at the ask once the trigger fires and the ask is still below the sale bid. Real ThetaData 5m quotes for every session the call is open. Sum of trade-return changes, pt:
+
+| Trigger | IS sum | OOS sum | Closed early | Worst change |
+|---|---|---|---|---|
+| rule (hold) | +34.9 | +2.1 | 0 | -2.4 |
+| stock up >= 1% | +25.0 | +1.0 | 33 | -2.4 |
+| stock up >= 2% | +25.9 | +1.1 | 24 | -2.4 |
+| stock up >= 3% | +28.1 | +1.2 | 19 | -2.4 |
+| stock up >= 4% | +30.9 | +0.9 | 13 | -2.4 |
+| stock 33% of the way to the strike | +22.4 | +0.1 | 33 | -2.4 |
+| stock 50% of the way | +24.5 | +0.7 | 30 | -2.4 |
+| stock 75% of the way | +31.6 | +0.7 | 14 | -2.4 |
+
+Every trigger lowers profit IS and OOS, and none improves the worst trade: the losing calls go ITM without a window where they are still in profit. Most calls that are closed early would have expired worthless anyway, so the buyback only pays the ask spread and the remaining time value. Refuted: hold to expiry.
+
+## Covered calls: higher delta with the skip-when-up filter (2026-12-22)
+
+`swing_cc_better4.py`, buyback settlement. Does skipping sales once the trade is up rescue the 0.25/0.30 deltas? Sum of trade-return changes, pt:
+
+| Delta | Bid floor | Skip when up >= | IS sum | IS worst change | OOS sum | OOS worst change |
+|---|---|---|---|---|---|---|
+| rule 0.20 | 0.8% | - | +34.9 | -2.4 | +2.1 | -0.7 |
+| 0.25 | 0.8% | - / 10% / 5% | +37.6 / +33.5 / +29.5 | -11.7 | -7.0 / -4.5 / -2.3 | -6.9 / -6.9 / -2.6 |
+| 0.25 | 1.0% | - / 10% / 5% | +40.6 / +31.5 / +23.9 | -11.7 | +1.1 / +1.8 / -0.2 | -1.3 |
+| 0.30 | 0.8% | - / 10% / 5% | +26.0 / +16.4 / +31.2 | -13.9 | -25.4 / -23.8 / -6.4 | -10.3 / -10.3 / -3.0 |
+| 0.30 | 1.0% | - / 10% / 5% | +53.9 / +42.6 / +43.6 | -7.6 / -7.6 / -5.2 | -12.0 / -8.2 / -3.8 | -8.6 / -8.6 / -4.5 |
+
+No. The skip removes calls but not the big losers: the worst change stays -11.7 at 0.25 and -7.6/-5.2 at 0.30. Higher-delta losses come from calls sold early in the trade, not near the target. The extra in-sample profit at 0.30/1.0% does not survive OOS. The 0.20 rule stands.
+
+## Covered calls: bid floor on the RSI leg, IV/RV gate, and the full check of skip-when-up-10% (2026-12-22)
+
+**RSI-leg bid floor and IV/RV gate** (`swing_cc_better5.py`, buyback settlement):
+
+| Variant | IS calls | IS sum | IS worst change | OOS calls | OOS sum | OOS worst change |
+|---|---|---|---|---|---|---|
+| rule | 46 | +34.9 | -2.4 | 6 | +2.1 | -0.7 |
+| RSI leg bid >= 0.4% | 39 | +33.9 | -2.4 | 3 | +2.4 | 0.0 |
+| RSI leg bid >= 0.6..1.0% | 31 | +30.4 | -2.4 | 2 | +1.9 | 0.0 |
+| green leg IV >= 0.8 x 1h RV | 41 | +26.5 | -3.8 | 6 | +2.1 | -0.7 |
+| green leg IV >= 1.0 x RV | 30 | +21.8 | -0.2 | 5 | +1.4 | -0.7 |
+| green leg IV >= 1.2 x RV | 21 | +12.5 | -0.2 | 5 | +1.4 | -0.7 |
+| green leg IV >= 1.5 x RV | 18 | +10.7 | -0.9 | 5 | +1.4 | -0.7 |
+
+Neither beats the rule. The IV gate removes winners: high-IV calls are the ones that pay.
+
+**Skip sales once the trade is up >= X%: full check** (`swing_cc_skip10.py`). Per-trade change vs the trade without calls, pt. Helped/hurt = trades the calls improved or worsened (sum in brackets).
+
+| Variant | IS sum | IS helped | IS hurt | IS worst | OOS sum | OOS helped | OOS hurt | ex-2020 sum | top-3 share |
+|---|---|---|---|---|---|---|---|---|---|
+| rule | +34.9 | 29 (+37.5) | 3 (-2.6) | -2.4 | +2.1 | 5 (+2.8) | 1 (-0.7) | +11.8 | 38% |
+| skip up >= 6% | +23.8 | 14 | 1 (-0.0) | 0.0 | +0.8 | 2 | 0 | +4.2 | 55% |
+| skip up >= 8% | +27.2 | 18 | 1 (-0.0) | 0.0 | +2.8 | 5 | 0 | +7.1 | 45% |
+| **skip up >= 10%** | **+29.2** | **19** | **1 (-0.0)** | **0.0** | **+2.8** | **5** | **0** | **+8.1** | **42%** |
+| skip up >= 12% | +30.6 | 20 | 1 (-0.0) | 0.0 | +2.1 | 5 | 1 (-0.7) | +8.5 | 42% |
+| skip up >= 14% | +29.5 | 23 | 2 (-2.4) | -2.4 | +2.1 | 5 | 1 (-0.7) | +9.3 | 43% |
+| skip 10% + RSI leg bid >= 0.4% | +28.3 | 16 | 1 (-0.0) | 0.0 | +2.4 | 3 | 0 | +7.1 | 44% |
+
+Per year, sum in pt:
+
+| Year | rule | skip 6% | skip 8% | skip 10% | skip 12% | skip 14% |
+|---|---|---|---|---|---|---|
+| 2020 | 25.2 | 20.4 | 23.0 | 23.9 | 24.2 | 22.4 |
+| 2021 | 2.0 | 0.0 | 0.4 | 1.5 | 1.5 | 1.5 |
+| 2022 | 6.6 | 3.1 | 3.4 | 3.4 | 4.6 | 5.1 |
+| 2023 | 1.2 | 0.4 | 0.4 | 0.4 | 0.4 | 0.7 |
+| 2024 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| 2025 | 1.2 | 0.8 | 1.9 | 1.9 | 1.2 | 1.2 |
+| 2026 | 0.9 | 0.0 | 0.9 | 0.9 | 0.9 | 0.9 |
+
+Verdict:
+- **Skip-when-up works as a safety rule:** from 8% to 12%, no trade is ever made worse by a call, in-sample or out-of-sample. 10% is in the middle of that plateau, so it is not a lucky threshold.
+- **The cost is real:** -5.7 pt in-sample, and -3.7 pt (+11.8 to +8.1) once 2020 is excluded. The cost falls on 2021-2022, where trades that rose 10%+ still let calls expire worthless.
+- **The OOS gain (+2.8 vs +2.1) is one call worth 0.7 pt.** Do not read it as an edge.
+- **2020 makes 72% of the rule's profit (25.2 of 34.9).** Outside 2020 the overlay is worth about +12 pt over 7 years, about 1-2 pt per year.
+- **Choose by preference:** the rule for the most premium, skip-at-10% if a call must never cost a trade money.
+
+## (97) 2026-12-22 4%-day sleeve funded by margin vs from the stack (`swing_wheel/stack_nocal_sleeve.py`, report engine/reports/stack_cal_fill.md)
+- Margin (T-bill + 1.5%, stack keeps 100%): +2.5-3 CAGR, -0.1 Sharpe, ~-0.6 DD vs funding the slots from the stack. c0 a1 m1: 42.6 / 2.26 / -9.9 from stack, 45.1 / 2.15 / -10.5 on margin (OOS 2.06 vs 2.00). c3 mid: 49.3 / 2.45 vs 52.3 / 2.34.
+- Funding from the stack has the better Sharpe; margin is plain leverage. Up to +30% borrowing on top of the stack.
+
+## (98) 2026-12-22 allocation by market condition (`swing_wheel/stack_regime.py`, `stack_regime_alloc.py`, report engine/reports/stack_regime_alloc.md)
+- Stack earns most at VIX >= 20 / QQQ < 200d; low-VIX flips IS vs OOS.
+- **Regime rules refuted**: IS picks halve the stack in high-vol regimes, IS Sharpe 3.0-3.15 but OOS 2.04-2.57 vs static 2.31-2.52, CAGR -8 to -14. Vol targeting: no gain either.
+- Best stays static stack + sleeve + 30% shells (fee 20%): c0 40.7 / 2.64 / -7.7 (OOS 2.31); c3 mid 45.3 / 2.80 (OOS 2.52, needs near-mid calendar fills).
+
+## (99) 2026-12-22 Sharpe 3 goal: MR / BTC / QQQ trend on the new mix (`swing_wheel/stack_mix_mr_btc.py`, report engine/reports/stack_mix_mr_btc.md)
+- MR K5 above200 + BTC 20d trend: IS 3.07-3.14, OOS 2.21-2.32 (mix alone 2.31). QQQ>200d long lowers OOS. Refuted.
+- **Sharpe 3 not reached OOS with any allocation of current streams.** 2024 is the bottleneck (Sharpe ~1 in every row). Best full period c0 mix + BTC 0.1: 46.3 / 2.77 / -8.9 (OOS 2.32).
+- SPY/IWM wheel (15:50): Sharpe 0.83/0.76, corr 0.43/0.28; no blend beats the stack IS or OOS. engine/reports/etf_wheels_1550.md.
+
+## (100) 2026-12-22 sleeve size by regime, buffered regime, best pieces together (report engine/reports/stack_mix_mr_btc.md)
+- Sleeve 12% slots calm / 3% in high-vol: +0.05-0.08 all and OOS. VIX 22/18 buffer: no change.
+- Stack c3 mid + sleeve by regime + BTC 0.1 + 30% shells: **53.0 / 3.01 / -9.3** (IS 3.31, OOS 2.57, w/o best 10 days 2.76) - needs mid calendar fills. Half spread: 2.88 (OOS 2.38). No calendar: 2.84 (OOS 2.37).
+
+## (101) 2026-12-22 flagship small-cap book on the mix (report engine/reports/stack_mix_mr_btc.md)
+- Stack c3 (half-spread calendar) + 4% sleeve 12%/3% by QQQ 200d + shells 30% + flagship 10% + BTC 10%: **60.0 / 3.01 / -9.7**, IS 3.30, OOS 2.60, w/o best 10 days 2.77. At mid 3.13 (OOS 2.77). No calendar 2.97 (OOS 2.59).
+- Flagship is the first stream to lift OOS (+0.2) and 2024 (1.1 -> 1.4-1.6). OOS still < 3.
+
+## (102) 2026-12-22 unfitted allocations (engine/reports/stack_mix_mr_btc.md)
+- Walk-forward grid (refit yearly): OOS 2.60 half spread / 2.77 mid, same as IS pick; picks stable (shells .3, flagship .1, BTC .1). Inverse-vol over 5 streams: ~2.5 IS = OOS. Honest OOS ceiling ~2.6; 2024 is the binding year.
+
+## (103) 2026-12-22 new-stream screen (engine/reports/stack_new_streams.md)
+- Bar for OOS 3: uncorrelated stream with OOS Sharpe >= 1.5. 18 new candidates (ETH/SOL trend, leveraged-ETF decay shorts, sector/country momentum, factor ETFs, PIT factors, QQQ trend in calm VIX): none clears it; best lift 0.98 of 2.24 needed. OOS ceiling stays 2.60 (half spread) / 2.77 (mid).
+
+## (104) 2026-12-22 options-stream screen (engine/reports/stack_opt_streams.md)
+- 22 QQQ/SPY option streams at natural fills (1DTE strangles/condors/butterflies/short calls, weekly ratios, call spreads, 30DTE calm-up long calls, tail puts): none clears the OOS-3 bar; best QQQ weekly put ratio 1x2 lifts mix OOS 2.60 -> 2.64. Calm-up long calls fix 2024 (1.6-1.9) but lose elsewhere OOS.
+- Fix: engine/experiments/_run_cached.py passes data._cached final arg (main changed its signature).
+## Covered calls: longer expiries, 3 and 5 sessions (2026-12-22)
+
+`swing_cc_dte.py`, same 0.20 delta and triggers, latest expiry within 3 or 5 sessions (5 = a weekly), one call at a time until its expiry, buyback settlement. Missing chains fetched from ThetaData. Sum of trade-return changes, pt:
+
+| Expiry | Bid floor | Skip up >= 10% | IS calls | IS sum | IS worst change | OOS calls | OOS sum | OOS worst change |
+|---|---|---|---|---|---|---|---|---|
+| rule, 1-2 sessions | 0.8% | no | 46 | +34.9 | -2.4 | 6 | +2.1 | -0.7 |
+| 3 sessions | 0.8% | no / yes | 71 / 51 | +9.4 / +5.8 | -14.9 | 8 / 7 | -4.6 / -3.8 | -7.0 |
+| 3 sessions | 1.2% | no / yes | 31 / 15 | -0.1 / -7.0 | -16.9 | 5 / 4 | +0.6 / +1.3 | -0.7 / 0.0 |
+| 3 sessions | 1.6% | no / yes | 27 / 13 | -5.7 / -9.7 | -16.6 | 5 / 4 | +0.6 / +1.3 | -0.7 / 0.0 |
+| 5 sessions | 0.8% | no / yes | 119 / 94 | -171.6 / -169.5 | -19.4 | 34 / 31 | -39.5 / -39.3 | -10.0 / -11.6 |
+
+(5 sessions at 1.2% / 1.6% not run: the job hit its timeout.) Longer expiries give a strong move more time to cross the 0.20-delta strike. The 2-green burst pauses for a day or two, not a week. Refuted: keep 1-2 DTE.
+
+## Covered calls: 2 or 3 green 4h bars as the only trigger (2026-12-22)
+
+`swing_cc_h4.py`: 0.20-delta 1-2 DTE call sold at the next 1h bar close after 2 or 3 green 4h bars, the 1h triggers off, buyback settlement. Missing chains fetched. Sum of trade-return changes, pt (no skip / skip sales once the trade is up >= 10%):
+
+| Trigger | Bid floor | IS calls | IS sum | IS worst change | OOS calls | OOS sum | OOS worst change |
+|---|---|---|---|---|---|---|---|
+| rule (1h 2 green or RSI > 78) | 0.8% | 46 | +34.9 | -2.4 | 6 | +2.1 | -0.7 |
+| h4 2 green | none | 200 / 153 | -36.6 / -43.8 | -11.8 | 96 / 78 | -5.7 / +2.5 | -5.8 |
+| h4 2 green | 0.5% | 73 / 58 | -13.0 / -11.9 | -9.8 | 19 / 16 | -5.8 / -6.0 | -4.8 |
+| h4 2 green | 0.8% | 16 / 13 | -3.3 / -7.2 | -9.1 | 0 | 0 | 0 |
+| h4 3 green | none | 86 / 74 | -20.6 / -24.5 | -7.9 | 68 / 51 | -17.6 / -10.5 | -7.6 |
+| h4 3 green | 0.5% | 28 / 26 | -5.3 / -2.9 | -5.2 | 12 / 9 | -6.2 / -6.4 | -4.8 |
+| h4 3 green | 0.8% | 11 / 9 | -6.6 / -9.4 | -9.1 | 0 | 0 | 0 |
+
+Every 4h variant loses money IS, and all but one lose OOS. A run of green 4h bars spans one or two days of rally, and that momentum tends to continue into the next 1-2 days. Two green 1h bars is a short burst that pauses. Refuted: the trigger has to be 1h.
+
+## Covered calls: early buyback, then sell again on the next signal (2026-12-22)
+
+`swing_cc_resell.py`: the rule's signals in time order. A call is open until bought back early (stock up >= X from the sale spot while the ask is below the sale bid, 5m quotes) or until expiry / the trade's exit day. The next signal after that sells a new call. The hold row reproduces the rule (+34.9 / +2.1), which checks the scheduling.
+
+| Variant | IS calls | IS sum | OOS calls | OOS sum | Worst change IS / OOS |
+|---|---|---|---|---|---|
+| hold (rule) | 46 | +34.9 | 6 | +2.1 | -2.4 / -0.7 |
+| buy back at stock +1%, re-sell | 48 | +25.1 | 6 | +1.0 | -2.4 / -0.7 |
+| +2% | 47 | +26.8 | 6 | +1.1 | -2.4 / -0.7 |
+| +3% | 46 | +28.1 | 6 | +1.2 | -2.4 / -0.7 |
+| +4% | 46 | +30.9 | 6 | +0.9 | -2.4 / -0.7 |
+
+Re-selling adds only 0-2 calls: after a buyback, a new signal with a bid >= 0.8% rarely comes before the old call would have expired. The buyback cost stays. Refuted.
+
+## Covered calls: strike by moneyness instead of delta, and 2-green plus one more 1h condition (2026-12-22)
+
+**2 green 1h bars plus one condition** (`swing_cc_better6.py`, RSI > 78 leg kept, bid >= 0.8%). Rule IS +34.9 / OOS +2.1. All 11 lose IS:
+
+| Extra condition | IS | OOS |
+|---|---|---|
+| day >= +2% / >= +4% / < +2% | +27.4 / +14.2 / +18.0 | +0.2 / +0.2 / +2.1 |
+| 1h RSI > 60 / < 60 | +22.0 / +18.0 | +0.2 / +2.1 |
+| EMA20 ext > 1 / > 2 ATR | +22.3 / +10.8 | +1.4 / +0.2 |
+| after 13:00 / before 13:00 | +17.8 / +24.3 | +0.2 / +2.1 |
+| trade up > 0 / < 0 | +23.7 / +12.4 | +1.4 / +1.0 |
+
+**Strike nearest spot x (1 + m) instead of the 0.20-delta strike** (`swing_cc_better6.py`, `swing_cc_otm.py`, rule triggers, buyback settlement). Per-trade change, pt. Helped/hurt = trades the calls improved or worsened (sum in brackets). Top-3 = sum of the 3 biggest gains.
+
+| Variant | IS sum | IS helped | IS hurt | IS worst | OOS sum | OOS hurt | OOS worst | ex-2020 | top-3 |
+|---|---|---|---|---|---|---|---|---|---|
+| rule (0.20 delta, 0.8%) | +34.9 | 29 (+37.5) | 3 (-2.6) | -2.4 | +2.1 | 1 (-0.7) | -0.7 | +11.8 | +14.0 |
+| +3% OTM, 0.8% | +19.2 | | | -14.9 | -16.5 | | -6.9 | | |
+| +4% OTM, 0.8% | +46.2 | | | -13.0 | +0.4 | | -2.8 | | |
+| +5% OTM, 0.8% | +44.0 | 42 (+73.6) | 8 (-29.6) | -13.5 | +1.3 | 3 (-1.9) | -1.3 | +10.2 | +19.8 |
+| **+6% OTM, 0.8%** | **+44.3** | 41 (+61.5) | 3 (-17.2) | **-13.5** | **+2.4** | 1 (-0.3) | -0.3 | **+13.1** | +17.2 |
+| +6% OTM, 0.5% | +33.3 | 47 (+61.2) | 7 (-27.9) | -13.5 | +2.9 | 2 (-0.5) | -0.3 | +12.2 | +14.5 |
+| +6% OTM, 0.8%, skip up >= 10% | +37.8 | 31 (+51.2) | 1 (-13.5) | -13.5 | +2.4 | 1 (-0.3) | -0.3 | +7.4 | +17.2 |
+| +7% OTM, 0.8% | +28.5 | 32 (+44.0) | 2 (-15.6) | -13.9 | +2.6 | 0 | 0.0 | +12.9 | +16.0 |
+| +7% OTM, 0.5% | +19.6 | 42 (+48.8) | 7 (-29.2) | -13.9 | +5.0 | 0 | 0.0 | +16.4 | +13.3 |
+| +8% OTM, 0.8% | +26.9 | 31 (+38.6) | 1 (-11.7) | -11.7 | +2.4 | 0 | 0.0 | +11.7 | +15.5 |
+
+Per year, IS+OOS sum, pt (2020 / 2021 / 2022 / 2023 / 2024 / 2025 / 2026): rule 25.2 / 2.0 / 6.6 / 1.2 / 0.0 / 1.2 / 0.9; +6% OTM 0.8% 33.6 / 1.6 / 8.5 / 0.6 / 0.0 / 1.8 / 0.6.
+
+- **+6% OTM, bid >= 0.8% is the first variant to beat the rule on IS, OOS and ex-2020** (+44.3 / +2.4 / +13.1 vs +34.9 / +2.1 / +11.8). +5% and +6% form a plateau (+44.0 / +44.3 IS), so it is not one lucky strike.
+- **It pays for that with one bad tail:** 3 IS trades hurt for -17.2 pt, one by -13.5, vs the rule's worst of -2.4. The skip-up-10% filter does not remove it (it is a call sold early in the trade).
+- **The gain over the rule is mostly 2020:** +8.4 of the +9.4 IS extra. Outside 2020 it is +1.3 pt over about 100 trades.
+- Why: in high-IV names the 0.20-delta strike sits far above +6%. A fixed +6% strike is closer, so it collects more premium and accepts more risk. In low-IV names the +6% call's bid is under 0.8%, so no call is sold.
+- Verdict: more premium, not a free improvement. Pick the +6% strike if one -13.5 pt hit to a trade is acceptable. Keep the 0.20 delta if no call should hurt a trade by more than about 2 pt.
+
+## Covered calls: hybrid strike, the higher of the 0.20-delta strike and spot +m% (2026-12-22)
+
+`swing_cc_hybrid.py` (flag `HYB` in `swing_cc_intraday.py`), rule triggers, buyback settlement. Per-trade change, pt. Hurt = trades the calls worsened (sum).
+
+| Variant | IS sum | IS hurt | IS worst | OOS sum | OOS hurt | ex-2020 | top-3 |
+|---|---|---|---|---|---|---|---|
+| rule (0.20 delta, 0.8%) | +34.9 | 3 (-2.6) | -2.4 | +2.1 | 1 (-0.7) | +11.8 | +14.0 |
+| +6% OTM, 0.8% | +44.3 | 3 (-17.2) | -13.5 | +2.4 | 1 (-0.3) | +13.1 | +17.2 |
+| max(0.20 delta, +4%), 0.8% | +34.1 | 2 (-2.4) | -2.4 | +2.9 | 0 | +11.8 | +14.0 |
+| **max(0.20 delta, +5%), 0.8%** | **+35.5** | **1 (-1.5)** | **-1.5** | **+2.8** | **0** | +11.5 | +14.0 |
+| max(0.20 delta, +6%), 0.8% | +35.1 | 1 (-1.5) | -1.5 | +2.5 | 0 | +10.9 | +14.0 |
+| max(0.20 delta, +7%), 0.8% | +34.9 | 1 (-1.5) | -1.5 | +2.4 | 0 | +10.7 | +14.0 |
+| max(0.20 delta, +4..7%), 0.5% | -5.2..+13.7 | 7-17 | -11.4 | +0.2..+4.7 | 0-3 | -6.0..+14.2 | |
+
+- The -13.5 trade of +6% OTM is FDX 2020-03-17 (strike +6% was below the 0.20-delta strike in the Covid crash, the stock then ran through it). The hybrid removes it.
+- Hybrid +5%, 0.8%: IS +0.6, OOS +0.7, worst trade -1.5 instead of -2.4, no OOS trade hurt. ex-2020 -0.3. Same top-3. A small but clean improvement on tails, not a profit jump: the +9.4 IS extra of pure +6% OTM came from taking the FDX-type risk.
+- Bid floor 0.5% loses with any hybrid (more sales at the lower strike floor in 2020).
+- 2026-12-22: QQQ wheel variants (put delta 0.10/0.20/0.35 x 3/14/30 DTE, 15:50) refuted as Sharpe-4 streams: 0.97-1.25 Sharpe, corr 0.35-0.56; no stack blend above 2.36 full. reports/qqq_wheel_variants.md.
+- 2026-12-23: RSI(2) 15-ETF dip-buy charted: 832 trades since 2020-03 (~120/yr), 72% win, median +0.82%, p5 -3.17%, 1.77 ETFs held avg. reports/rsi2_dipbuy.md/.html.
+
+
+## (105) 2026-12-22 intraday-stream screen (engine/reports/stack_intraday_streams.md)
+- Full QQQ/SPY 5-min history fetched (Polygon). 16 intraday streams (intraday momentum, end-of-day momentum/reversal, gap fade/go, 30m ORB, calm ORB): none earns OOS after 1 bp/side; no lift. OOS ceiling stays 2.60 / 2.77.
+
+## (106) 2026-12-23 Sharpe-4 upper bound (engine/reports/stack_tangency.md)
+- Tangency over all 12 streams: IS fit 3.21 all / 2.79 OOS; hindsight max 3.27 full period, 3.30 on 2024+. Sharpe 4 unreachable with current streams under any static weights.
+## Swing trade findings, 2026-12-22 (ST list 1999+, Yahoo daily; details in engine/RESEARCH_LOG.md)
+
+All on today's large caps (survivor list) and many cells tried; nothing here changes the playbook until the PIT checks listed at
+the end pass. Per trade = next-open entry, +20% / 21 sessions / no stop unless said otherwise; "1999-2020 | 2021+".
+
+### Crash depth sets the size of the move
+| drop from 1y high at the signal | n | high +10% / +20% within 21d | 21d close mean | held 63 sessions, mean | 63d worst 5% |
+|---|---|---|---|---|---|
+| -60% or more | 67 / 10 | 76/70% / 70/40% | +11.7 / +16.3 | +23.2 / +42.1 | -41 / +1 |
+| -50..-60% | 51 / 12 | 73/53% / 67/17% | +10.3 / +3.5 | +16.7 / +18.9 | -33 / -5 |
+| -40..-50% | 59 / 7 | 66/37% / 43/14% | +5.5 / +2.6 | +9.0 / +12.3 | -27 / -4 |
+| -30..-40% | 163 / 31 | 59/28% / 19/10% | +3.0 / +1.5 | +7.2 / +1.6 | -30 / -26 |
+| -20..-30% | 208 / 53 | 52/17% / 45/6% | +3.7 / +5.8 | +8.3 / +7.3 | -20 / -20 |
+- The deeper the crash, the bigger the move, in both periods. -20..-40% drops are ~5% one-month bounces; +20% within 21 sessions
+  happens 5-12% of the time since 2021. The +10-20%+ moves come from -50%+ crashes (RSI first < 25), best held 2-3 months, but
+  they carry the worst tail (before 2021, 12-15% of them were below -20% at 63 sessions) -> smaller size.
+- Holding every trade longer: 21d +5.1%, 42d +9.5%, 63d +10.4% (2021+): same or lower return per month, more -10% drawdowns.
+
+### Letting trades run: no mid-trade signal works
+State at day 21 (trades not already at +20%) -> return day 21 -> 63: all +5.0 | +2.8. New trade high at d21 +11.5 | +2.3,
+above its 20d +5.8 | +3.9, QQQ above 20d +6.3 | +2.1, RSI > 60 +3.7 | +2.4; up >= 5% after the first week is a bad sign (-0.3 | -1.7).
+SPY rallying: SPY up >= 5% during the trade +7.5 | +3.2 (win 73% | 48%), SPY up 2% in the last week +6.8 | -3.9, SPY within 2% of
+its 1y high +1.6 | -2.7; holding pays more when SPY is still below its 50d (+5.7 | +5.2). Keep the day-21 exit; a rally is no reason to stay.
+
+### Volume on the up day (now shown by the scanner)
+4%-day volume >= 1.3x its prior 50d average: 290 trades +5.51%, 11% lose >= 10% | 60 trades +5.55%, 82% win, 2% lose >= 10%,
+vs all 4% signals +4.12 | +4.29 (73% win). Under 1.3x: +2.8 | +1.7. 1.5x / 2x: no better than 1.3x.
+swing_scanner.py prints `vol 1.36x` on every line and `LOW VOL` on 4%-day BUYs under 1.3x (display only).
+
+### 2% and 3% up days
+| up day | volume >= 1.3x only | + close > prior day high | + QQQ < 20d | + both |
+|---|---|---|---|---|
+| 2% | 350 +4.55 / 99 +5.29 | 296 +4.78 / 92 +5.49 | 275 +5.00 / 64 +5.62 | 226 +5.51 / 59 +5.69 |
+| 3% | 336 +4.73 / 90 +5.02 | 287 +4.85 / 84 +5.26 | 266 +5.25 / 61 +5.52 | 221 +5.61 / 57 +5.64 |
+| 4% | 290 +5.51 / 60 +5.55 | 248 +5.80 / 57 +5.43 | 236 +5.69 / 42 +5.98 | 197 +6.17 / 39 +5.84 |
+Without volume, 2-3% days are worse (2%: +3.35 | +3.39; no std floor +2.74 and a -41% worst in 2021+). With volume + prior-day
+high, 2-3% days earn about what the 4% day does, with ~1.5x the trades. RSI crossing its MA, MACD cross, above EMA10, two up days,
+QQQ up that day: flip or hurt. Confirm entry (close > signal close within 3 sessions) is worse back to 1999 (+2.4..+3.0 vs +4.6..+5.5).
+
+### Entry
+- Entry-day limit 1-2% below the open, else buy at the close: +5.49..+5.56 | +4.90..+5.20 vs +5.40 | +4.64 at the open. Skipping
+  when unfilled loses: the trades that never dip are the best (+6.8..+8.7 in 2021+).
+- Buying intraday at +1-2% before the 4% close (5-min bars, VWAP / volume pace / time checks): loses (see Intraday momentum check).
+
+### Exits and protection (none beat holding)
+- 17 early-exit rules and all stops: cost 1-5 pts per trade in both periods. Losers are mostly stock-specific (2021+ losers -6.0%
+  while QQQ +0.3%).
+- On a QQQ -2% day, open trades held on earn +4.7% vs +2.4% normally; edge only in washed-out markets (stock or QQQ below the 20d,
+  QQQ 5d <= -5%, VIX > 30). With QQQ above its 20d, about 0.
+- QQQ put-spread hedge on the book: drawdown -10.2 -> -7.2 for ~0.3-0.6 pts CAGR.
+- Protective put on the stock (model): 30d 5/15% put spread best (2021+ mean 4.62 -> 2.76, worst -17.9 -> -11.8); plain puts eat
+  the edge; rolled weeklies cost more and protect less.
+
+### Divergences (stock vs QQQ, QQQ vs SPY, META)
+Don't predict direction (0/24-0/72 tests pass), incl. 10-20d swings. Laggard catch-up is real vs placebo but small, mostly pre-2013,
+and untradable OOS. Only gap size is predictable (earnings within 10 days, a correlation break), not its sign.
+
+### Open TODOs (other machine)
+PIT 2018+ N=10 cash-switch portfolio for: {2, 3, 4%} x {any, vol >= 1.3x} (+ prior-day high, QQQ < 20d); depth-tiered hold and
+size (-50%+: 63 sessions / trail, smaller); 42/63-session holds and +10/15% targets by rule; real-chain protective put spreads;
+combined intraday model to buy real 4% days early (5-min bars, sector, news, option flow); Renko brick entries/exits.
+
+### Results by year, and the -50% / -60% crashes (2026-12-22)
+| year | SPY / QQQ | 4% day: n, mean, win | vol >= 1.3x | drop >= 40% held 63d (n) |
+|---|---|---|---|---|
+| 2020 | +18 / +48 | 74, +13.3, 91% | 72, +13.2, 90% | +38.8 (16) |
+| 2021 | +29 / +27 | 5, +7.8, 80% | 5, +7.8 | - |
+| 2022 | -18 / -33 | 43, +2.7, 65% | 22, +3.1, 77% | +21.8 (18) |
+| 2023 | +26 / +55 | 10, +7.1, 100% | 8, +7.3 | +76.5 (1) |
+| 2024 | +25 / +26 | 6, +0.7, 33% | 2, -4.2 | +8.0 (2) |
+| 2025 | +18 / +21 | 21, +5.2, 81% | 18, +6.8, 89% | +41.3 (5) |
+| 2026 | +8 / +9 | 7, +7.9, 86% | 5, +10.9 | +14.3 (3) |
+Signals cluster in sell-offs; the 2022 bear gave many small winners, V-shaped recoveries (2020, 2025) the big ones.
+
+Drop -50% or more (mostly the RSI-first-25 rule), 21-session close / 63-session hold, ST list:
+| drop | period | n | 21d mean, win | 63d mean, win, median | median best high in 63d | 63d worst | < -20% at 63d |
+|---|---|---|---|---|---|---|---|
+| -50..-60% | 1999-2008 | 36 | +7.3, 58% | +12.6, 64%, +9 | +34 | -39 | 11% |
+| -50..-60% | 2009-2020 | 15 | +17.6, 67% | +26.6, 87%, +27 | +55 | -50 | 13% |
+| -50..-60% | 2021+ | 12 | +3.5, 50% | +18.9, 83%, +9 | +24 | -6 | 0% |
+| -60%+ | 1999-2008 | 47 | +13.0, 66% | +15.9, 66%, +18 | +44 | -58 | 15% |
+| -60%+ | 2009-2020 | 20 | +8.4, 60% | +40.5, 85%, +42 | +58 | -33 | 15% |
+| -60%+ | 2021+ | 10 | +16.3, 80% | +42.1, 100%, +42 | +55 | 0 | 0% |
+- 2021+ (22 trades, 16 of them in Sep-Dec 2022): META -72% Oct 2022 +48..+107% in 63d, TSLA Jan 2023 +77%, AMD Apr 2025 +82%,
+  UNH Aug 2025 +46%, ORCL Feb 2026 +34%; weakest AMD / F Sep 2022 -5 / -6%, NFLX Apr 2022 +2% (-17% at day 21).
+- Bad years before 2021: 2000 (-4% at 63d, worst -44%), 2007 (-19%), 2008 (+3%, worst -52%), 2012 (-16%, worst -50%):
+  crashes that kept crashing. The 63-session hold beats 21 in every era, but the tail is real -> hold 2-3 months, smaller size.
+- Caveat: ST is today's survivors; a -60% stock that went to zero is not in it. This bias is largest exactly here.
+
+## Sharpe-3 round 22 (2026-12-22): single-stock option IV signals refuted (interim, 30 OOS months)
+- Data: ThetaData STANDARD tier, EOD greeks at each month-end (`option_history_greeks_eod`, expiration=*, one day per call, max_dte 50, strike_range 6). Universe: top 200 by 60-day median dollar volume, price > $5 (DB candles incl. delisted). Per (stock, month-end): the expiration with DTE nearest 30 in [14, 50]; ATM strike nearest the underlying. Code: `backend/sharpe3_ivfetch.py` → `backend/_iv_month/*.parquet` (one file per month, resumable, newest first); signals `backend/sharpe3_iv.py` → `_eq_iv.csv`.
+- Fetch cost: about 7.5 s per call server-side; 4 threads hit the concurrency cap (no speedup, more give-ups), 2 threads about 2.5-4 months per hour; 190-198 of 200 names per month return usable chains.
+- Signals: monthly quintile long/short, equal weight, 10 bp per side; weights start 2 trading days after the month-end (no look-ahead). cp_spread = call IV − put IV at the ATM strike (long high; Cremers-Weinbaum), skew = 25-delta put IV − ATM IV (long low; Xing-Zhang-Zhao), iv premium = ATM IV − 21-day realized vol (long low).
+- Data covered when judged: Feb-Apr 2020 and Jun 2024-Dec 2026 (30 OOS months). Sharpe, not vol-scaled:
+
+| signal | OOS (Jun 2024+) | 2024 | 2025 | 2026 | Feb-Apr 2020 (crash, ~60 days) |
+|---|---|---|---|---|---|
+| cp_spread | 0.28 | −0.03 | 1.08 | −0.24 | 5.23 |
+| skew | −0.62 | −0.59 | 0.11 | −1.20 | 0.89 |
+| iv premium | −0.04 | −2.02 | 2.28 | −1.33 | 3.27 |
+
+- The 2020 numbers come from about 60 days of the crash and are not evidence. Out of sample, no signal comes near the 1.74 needed at zero correlation; for the full 2023+ OOS to reach 1.74, the 18 missing months would need Sharpe above 4. No IS window exists to pick a p4 weight, so no blend was run. Verdict: refuted. The fetch keeps running to fill 2023 to mid-2024 for the record.
+- Best result is unchanged: p4 + .5 earnings yield, OOS 2.62.
+
+### Playbook on ~410 of today's index names, incl. banks (2026-12-22, scratchpad spx.py; today's list, survivor bias remains)
+ST is mostly big tech + 50 old blue chips. On a pasted list of ~410 current index names (342 not in ST), playbook exit,
+1999-2020 | 2021+ (n, mean, win, share <= -10%; 63-session hold mean):
+| group | 1999-2020 | 2021+ |
+|---|---|---|
+| all ~410 | 3,355, +4.25, 64%, 17%; 63d +11.7 | 713, +4.30, 68%, 11%; 63d +11.4 |
+| not in ST (new names) | 2,807, +4.02, 64%, 18% | 597, +4.24, 67%, 12% |
+| 4% rules | 2,445, +3.48, 62% | 560, +4.17, 68% |
+| 4% + volume >= 1.3x | 1,469, +4.53, 65%, 14% | 336, +4.99, 72%, 7% |
+| 4% + volume < 1.3x | 964, +1.85, 57%, 20% | 222, +2.88, 64%, 13% |
+| RSI first < 25 | 910, +6.32, 69%; 63d +21.8 | 153, +4.81, 67%; 63d +16.6 |
+| RSI25, listed < 2 years | 120, +3.11, 58%, 24% | 17, -1.08, 47%, 41%; 63d -5.7 |
+| RSI25, listed >= 2 years | 790, +6.81, 70% | 136, +5.55, 69%; 63d +19.5 |
+| drop -20..-30 / -30..-40 / -40..-50 / -50..-60 / -60%+, 63d | +8.1 / +5.8 / +12.8 / +15.5 / +26.3 | +9.9 / +10.8 / +8.3 / +15.4 / +18.3 |
+By year (all names): 2020 543 trades +13.0%, 2022 285 +2.4%, 2023 75 +7.2%, 2024 36 -0.3%, 2025 167 +7.2%, 2026 103 +5.2%.
+- The edge holds outside big tech (+4.0..+4.2 on names never tested), with a fatter tail (17-18% lose >= 10% vs 14%).
+- The volume filter holds on the new names in both periods (+2.7 / +2.1 pts per trade): the strongest confirmation so far.
+- Deeper crash -> bigger 63-session move holds broadly (-50%+: +15..+26%), with p5 -36..-50%.
+- RSI first < 25 on names listed < 2 years is bad (2021+ n 17, -1.1%, 41% lose >= 10%): skip or wait for a 4% day there.
+- Banks (ST: BAC, JPM, C, WFC, GS, MS, AXP; 21d close / 63d): 1999-2020 87, +5.6 / +9.8 | 2021+ 15, +6.8 (93% win) / +10.1.
+  BAC: 18 signals since 1999; 2008-09 RSI25 at -50 / -60 / -83%: +12 / +59 / -30% at day 21, +40 / +9 / +24% at 63.
+- Live 2026-12-22 (all ~410): BUY MSFT (12-17, vol 1.36x); WATCH (2nd dip, waiting for a 4% day) ADM, CFG, COF, CRM, MTB, RF,
+  TFC, WSM: five regional / consumer banks.
+TODO (other machine): same with delisted names (PIT 500), as logged above; consider widening the scanner universe from ST to the
+current index once PIT confirms.
+
+### Volatility during the 4% day + volume >= 1.3x trades (2026-12-22, ~410 index names, scratchpad tradevol.pkl)
+| | 1999-2020 (1,469) | 2021+ (336) |
+|---|---|---|
+| annualized vol during the trade (median) | 51% (stock's prior year 36%, QQQ 41%) | 34% (prior 35%, QQQ 24%) |
+| typical daily move | 2.7% | 1.7% |
+| worst single day (median / worst 10%) | -5.1% / <= -10.6% | -3.7% / <= -7.8% |
+| lowest point vs entry (median) | -7.6% | -6.1% |
+| trades dipping below -5 / -10 / -20% at some point | 64 / 38 / 14% | 60 / 21 / 4% |
+| highest point vs entry (median) | +12.3% | +10.0% |
+| biggest drop from the trade's own peak (median / worst 10%) | -10.0% / -23.2% | -7.1% / -15.8% |
+| winners that first dipped below -5% / -10% | 48% / 21% | 49% / 7% |
+Read: most trades go under water first (60% touch -5%); half of the winners do. Holding with no stop means sitting through a
+median -6% dip and a -7% pullback from the peak. Position size has to make a -10..-20% swing tolerable. MSFT now: 20d vol 38%.
+
+### NOTE / TODO: scan the whole index every day, and WATCH names near the close (user request)
+WATCH names (2nd dip in place, waiting for the 4% up day) need watching every session: the signal is the 4% close on >= 1.3x
+volume, and the entry is the next open. Today's scanner covers ST + PIT top-100 only; the ~410-name run found 8 WATCH names
+(ADM, CFG, COF, CRM, MTB, RF, TFC, WSM) that ST alone would mostly miss.
+1. Universe: widen the live scanner to the current index (~500), once the PIT 500 test (delisted names) confirms the edge there.
+2. Intraday check near 15:50 on WATCH names: up >= 4% and >= 1.5x 60d std so far, volume pace vs the 50d average; alert so a
+   close order or next-open order can be placed. (Buying before the close loses: see Intraday momentum check; alert only.)
+3. Slack line per WATCH name each day: drop, RSI, days left in the 10-session window, the price that makes +4%.
+
+## 2026-12-22 — Swing playbook on ~85 high-volatility growth names (scratch `swing/hivol.py`, `hivol_rsi.py`; today's list, survivor bias)
+Names: RKLB HOOD COIN PLTR SOFI IONQ MSTR AFRM UPST SNOW NET SHOP TSLA MARA RIVN LCID CVNA ASTS OKLO SMCI APP CRWD TTD ENPH PLUG NIO SE RBLX PATH AI CELH HIMS QBTS SOUN GME AMC and others, 2015-2026. Same rules (next-open entry, +20% target or day-21 close, no stop).
+- 2nd-dip + up day, dd -20..-50% (avg / median / win / lose>=15%), volume >= 1.3x vs < 1.3x:
+  - 4% day: all +3.1 / +4.1 / 65% / 13% vs +1.2; 2021+ +3.3 / +4.2 / 70% / 13% vs -1.0 / 47%
+  - 6% day: all +3.8 / +4.3 / 67%; 2021+ +4.4 / +5.6 / 72%
+  - 8% day: all +4.7 / +7.0 / 67%; 2021+ +5.6 / +11.3 / 74% / 16% (n 38). Without volume 2021+ -1.6.
+  - Large caps (ST, 4% + vol, 2021+) for reference: +5.5 / 82% win. High-vol names earn less per trade with more big losers on the 4% day; a bigger up day (8%) brings them back to large-cap quality. Volume is required (no-volume trades lose since 2021).
+  - Depth -40..-50%: +0.1 avg, 20% big losers; -20..-40%: +4.0 / 68%. Listed < 2y: +2.1 / 58% / 19% big losers.
+- RSI first < 25, dd <= -50% (n 427): vol >= 1.3x +5.8 / median +15.3 / 65% / 15% big losers vs < 1.3x +2.5 / 55% / 21%. 2021+ older names +3.4 / 58%, young +7.9 / 66% (63d -2.6). The Oct-Nov 2026 speculative slide gave mostly losers (SOUN, OPEN, MSTR, MARA, QBTS early signals) -> deep-crash knife catching works in V rebounds (Apr 2025, Feb 2026), not in a slow slide.
+- Verdict: usable with stricter rules: 8% up day on >= 1.3x volume (or RSI25 with volume), smaller size (half a large-cap slot: daily moves 2-3x larger). Not a new sleeve. Live 2026-12-22: BUY MSTR (RSI25, dd -73%, vol 1.79x), PATH (RSI25 12-15, 1.76x); HIMS RSI25 on low volume (skip); WATCH PATH, AI.
+- TODO (other computer): rerun on PIT small/mid caps with delisted names (survivor bias is worst exactly here: busted growth names drop out); size by vol; 8% vs 4% threshold by 1y vol.
+
+## 2026-12-22 — High-vol names: filters that raise the win rate (scratch `swing/hivol2.py`, `hivol2a-c.py`; ~85 names, today's list, survivor bias)
+Same trades as above, vol >= 1.3x, +20% target / day-21 close. win rate pre-2021 (n) / 2021+ (n) shown to reject one-era filters. "cluster" = BUY signals across the 85 names in the 7 days up to the signal (washout breadth).
+- 2nd-dip + up day (base 66%, avg +3.2, pre 57% / 21+ 70%, n 106):
+  - close in the top 20% of the day range: 72% (65 / 74), avg +4.7, med +7.5
+  - dd -20..-40%: 69% (59 / 74), avg +4.2
+  - **close top 20% + dd -20..-40: 76% (67% n15 / 79% n34), avg +5.3, med +8.0, positive in 20 of 28 months** -> best robust rule
+  - + (VIX >= 25 or QQQ < 200d): 84% (33% n3 / 94% n16), avg +7.7, h63 +26 -> works only 2021+ (pre 30-40%): lead, not rule
+  - up >= 6 or 8% adds nothing once close-top-20% is in. Volume >= 2-3x mixed. Listed >= 2y + 1y vol < 60%: 79% (62 / 84).
+- RSI first < 25, dd <= -50% (base 66%, avg +5.9, n 258):
+  - **cluster >= 8 names: 78% (100% n8 / 76% n80), avg +11.8, lose>=15% 6%, h63 +29; 12 separate months, 9 positive**
+  - cluster >= 5: 72%, avg +8.9, lose15 9% (20 months, 15 positive)
+  - alone (cluster < 3): 61%, avg +2.0, lose15 21% -> skip lone deep-crash signals
+  - VIX >= 25: 71% (93 / 68), avg +8.6
+  - close top 20% almost never happens on RSI25 days (n 6).
+- Read: deep-crash buys pay when many speculative names wash out together (Mar 2020, Jan/May 2022, Apr 2025, Feb 2026); a lone crash is stock-specific trouble. Clustered months are few (12): treat as a strong lead.
+- Live 2026-12-22: MSTR (12-16), PATH (12-15), HIMS (12-11, low vol) form a cluster of ~3 -> below the 5-8 bar; the Nov 20 cluster (10 RSI25 names, 13 signals that week) went 7 of 10 up.
+- TODO (other computer): PIT small/mid caps with delisted names; cluster measured on the whole universe (count / share of names giving RSI25 in a week); add the cluster count to the scanner alert.
+
+- 2026-12-22 live breadth (scratch `swing/dec.py`): Dec-to-date QQQ +3.0% (-11.8% off 52w high), SPY +0.4%, IWM -2.6%, ARKK +8.9%. 85 high-vol names: Dec median +2.7%, 17% down >10% in Dec, median -41% off 52w high, 45% more than 50% off. ~410 index names: Dec median -1.7%, 8% down >10%. Deep-crash BUY signals per week (high-vol list): Nov 16-22 13 (the washout), then 2 / 3 / 2 in Dec -> December signals are lone (cluster < 5), not a new washout.
+
+## 2026-12-22 — Washout clusters: a 94% win-rate swing rule (scratch `swing/clus.py`, `clus_a-d.py`; 85 high-vol + ~410 index names, today's lists, 2008-2026)
+Every playbook BUY (scanner rules) on both lists, volume >= 1.3x. cluster = BUY signals across both lists in the 7 days up to and including the signal day (no look-ahead). Entry next open; exit at the first intraday high >= target (fill at max(target, open)) else close at max hold; no stop.
+- Win rate rises with cluster size on deep-crash signals (RSI first < 25, dd <= -50%), +20% / 21d exit: HV cluster<3 51% (avg -1.4), >=5 72%, >=10 77%, >=20 80%; SP cluster<3 46% (avg -6.5), >=10 76%, >=20 80%. Crash signals alone lose money on average.
+- Per-trade breadth filters look like 90-100% (e.g. index names with RSI<25 >= 10%), but they rest on 4-13 months: judge by episode. Buying QQQ / IWM on the same breadth signal: 18 episodes, QQQ 21d win 72% / 63d 72% (baseline any day 67 / 74%) -> breadth is not an index-timing edge; the edge is in the crashed stocks themselves.
+- Target / max-hold grid (win%): the +20% target caps the win rate; smaller targets with a longer time limit raise it. Crash + cluster>=10: +5% 63d 98%, +8% 63d 96%, +10% 63d 94%, +15% 63d 91%, +20% 21d 77%.
+- **RULE (candidate): crash signal (RSI first < 25, dd <= -50%, volume >= 1.3x) + >= 10 BUY signals across the ~500 names that week; sell at +10% (limit) or at the close of day 63.**
+  - win 94% (n 336): pre-2021 94% (237), 2021+ 93% (99); HV names 94% (98), index names 94% (238)
+  - avg +8.2%, median 3 sessions to exit, +0.72% per day held (control cluster<10: 84%, +3.6, 10 days, +0.16%/day)
+  - 34 separate months, 31 positive, 25 with every trade winning. Losing months: 2021-12 -9.8 (6 trades), 2022-02 -3.8 (3)
+  - the 6% losers are large: avg -26%, worst -49% (no stop): size small, one slot per name
+  - +8% target: 95%, avg +6.4; +15%: 89%, avg +11.2
+- Second rule: index up-day signal (4% day + volume) while >= 5% of index names have RSI < 25: +10% or 63d 93% (n 255) but 2021+ only 9 trades, 18 months, 16 positive; losers avg -9.5.
+- Caveats: today's lists (survivor bias is largest in crashes: 2008 losers that went bust are missing), close-only cluster counts from the two lists, fills at the limit price. Live 2026-12-22: no cluster (2-3 crash signals a week in December; last >= 10 was Nov 16-22).
+- TODO (other computer): rerun on PIT top-1000 with delisted names (OHLCV from the stack DB if available); cluster threshold as a share of the universe; add "signals this week" to the scanner alert and a cluster >= 10 Slack alert.
+- Cluster-rule losers (21 of 336): 11 in Sep-Oct 2008 (market kept falling), OXY/SPG Mar 2020, DOCU/HOOD Dec 2021 and PYPL Feb 2022 (post-earnings collapses), CCL May 2022. No simple filter removes them: dd <= -80% 42/42 wins (small n), volume >= 2x 95%, cluster >= 20 94%, index RSI<25 >= 5% 95%. TODO: skip signals within ~10 sessions after an earnings gap; test a -30% catastrophe stop on the 2008 path.
+
+---
+
+# Summary, 2026-12-22: high-volatility stocks, win-rate filters and the washout cluster rule
+
+All tests use today's stock lists (survivor bias: names that went bust are missing, so real results are lower).
+Entry is the next open. Exit at the target (limit) or the close of the last day, no stop. Volume = signal-day volume / 50-day average.
+
+## 1. The 94% rule: washout cluster
+
+| Step | Rule |
+|---|---|
+| Signal | Stock down more than 50% from its high hits RSI(14) < 25 for the first time, volume >= 1.3x (scanner "BUY RSI first < 25") |
+| Cluster | 10 or more scanner BUY signals across ~500 names (85 high-vol + ~410 index) in the 7 days up to the signal |
+| Entry | Next open |
+| Exit | Limit sell at +10%, else sell at the close of day 63 |
+
+Results 2008-2026:
+
+| | Cluster >= 10 | Same signal, cluster < 10 |
+|---|---|---|
+| Trades | 336 | 317 |
+| Win rate | **94%** | 84% |
+| Before 2021 / 2021+ | 94% / 93% | 85% / 82% |
+| High-vol names / index names | 94% / 94% | |
+| Avg per trade | +8.2% | +3.6% |
+| Median days in trade | 3 | 10 |
+| Gain per day held | +0.72% | +0.16% |
+| Separate months | 34, 31 positive, 25 with every trade winning | |
+
+Target choice (cluster >= 10, max hold 63 days):
+
+| Target | Win rate | Avg |
+|---|---|---|
+| +5% | 98% | +4.6% |
+| +8% | 95% | +6.4% |
+| **+10%** | **94%** | **+8.2%** |
+| +15% | 89% | +11.2% |
+| +20% | 85% | +13.6% |
+| +20%, 21 days (old exit) | 77% | +10.7% |
+
+Why it works: a mass panic sells good and bad stocks together, and the rebound is sharp (median 3 days to +10%).
+A stock crashing alone usually has its own problem: crash signals with fewer than 3 others that week won 46-51% and lost money on average.
+
+Risks:
+- The 6% losers are large: avg -26%, worst -49%. One loser erases ~3 winners. Use half a normal slot and spread over several names.
+- 11 of the 21 losers came in Sep-Oct 2008 (market kept falling). Others: OXY / SPG (Mar 2020), DOCU / HOOD (Dec 2021) and PYPL (Feb 2022) after earnings collapses, CCL (May 2022).
+- No simple filter removed the losers (deeper crash, more volume, bigger cluster all ~94-95%).
+- Rare: ~2 episodes a year.
+- Buying QQQ / IWM on the same breadth signal does not work: 72% win at 21 and 63 days, the same as any day. The edge is in the crashed stocks.
+
+Second rule (fewer recent trades): large-cap 4% up day + volume while >= 5% of index names have RSI < 25: +10% or 63 days, 93% win (n 255), but only 9 trades since 2021.
+
+Live, 2026-12-22: no cluster. December has 2-3 crash signals a week (AI, PATH, HIMS, MSTR: lone signals, skip). The last cluster >= 10 was Nov 16-22 (10 crash names on Nov 20, 7 of 10 up at the old +20% / 21-day exit).
+
+## 2. Swing playbook on 85 high-volatility stocks
+
+RKLB, HOOD, COIN, PLTR, SOFI, MSTR, IONQ, SMCI, TSLA, AFRM, CRWD, HIMS and others, 2015-2026, old exit (+20% or 21 days).
+
+Up-day rule, 2021+, volume >= 1.3x:
+
+| Up day | Avg | Median | Win | Lose 15%+ |
+|---|---|---|---|---|
+| 4% | +3.3% | +4.2% | 70% | 13% |
+| 6% | +4.4% | +5.6% | 72% | 14% |
+| 8% | +5.6% | +11.3% | 74% | 16% |
+| any, volume < 1.3x | -1.0 to -1.6% | | 47-50% | 21-36% |
+| Large caps, 4% + volume | +5.5% | | 82% | |
+
+Filters that raise the win rate (checked in both eras):
+
+| Filter | Win | Before 2021 / 2021+ | Avg |
+|---|---|---|---|
+| Base | 66% | 57% / 70% | +3.2% |
+| Close in top 20% of the day's range | 72% | 65% / 74% | +4.7% |
+| Close top 20% + drop only 20-40% | **76%** | 67% / 79% | +5.3% |
+| + VIX >= 25 or QQQ < 200d | 84% | 33% / 94% | +7.7% (2021+ only: a lead, not a rule) |
+
+Deep-crash rule (down > 50%, RSI < 25), volume >= 1.3x: base 66%; 5+ names the same week 72%; 8+ names 78% (6% lose 15%+); alone 61% (21% lose 15%+).
+
+Wheel / covered calls on these stocks do not work: RKLB wheel lost money while the stock rose 5x; calls get blown through on stock-specific news.
+
+## 3. "Style opposite" funds next to the QQQ wheel
+
+Final QQQ wheel backtest: 31.3% a year, Sharpe 1.83, worst drop -9.6%, 2022 +26.6%.
+
+| Fund | Return/yr (2020-03+) | Worst drop | 2022 | Corr to QQQ |
+|---|---|---|---|---|
+| SCHD | 14.1% | -28% | -3% | 0.63 |
+| VTV | 13.5% | -31% | -2% | 0.70 |
+| AVUV | 16.2% | -39% | -5% | 0.61 |
+| XLU | 7.4% | -34% | +1% | 0.43 |
+| XLP | 8.5% | -23% | -1% | 0.44 |
+| ED | 8.5% | -30% | +16% | 0.13 |
+| KR | 15.5% | -31% | 0% | 0.02 |
+| KMB | -1.0% | -34% | -2% | 0.18 |
+| VNQ | 4.8% | -39% | -26% | 0.58 |
+| DBMF | 8.6% | -20% | +22% | 0.17 |
+| KMLM | 5.4% | -31% | +24% | -0.14 |
+| GLD | 12.4% | -35% | -1% | 0.20 |
+
+They hedge tech, but the wheel already made money in 2022 and earns 2x or more. Tested mixes: 20% SCHD 27.0%; 20% DBMF 25.5% / -11.6%; 20% GLD 28.0% / -8.5% (best). Keep 100% QQQ wheel; gold is the only hedge worth considering.
+
+## 4. December 2026 breadth
+
+Dec 1-22: QQQ +3.0% (-11.8% from its high), SPY +0.4%, IWM -2.6%, ARKK +8.9%. High-vol names: median +2.7% in December but -41% from their highs, 45% more than 50% down. The washout was mid-November, not December.
+
+## Open TODOs (other computer)
+- Rerun the cluster rule on point-in-time top-1000 with delisted names.
+- Skip signals within ~10 sessions after an earnings gap; test a -30% catastrophe stop on 2008.
+- Cluster threshold as a share of the universe; add "signals this week" + cluster >= 10 alert to the scanner.
+- Mix VTV / XLU / AVUV / VNQ / KMLM / ED / KR with the wheel (`sleeve_nonqqq.py`).
+
+## 2026-12-22 — Cluster rule: market cap and Sharpe (scratch `swing/clus_cap.py`, `clus_sharpe.py`; S&P 400 / 600 lists from Wikipedia, today's members)
+Crash signal + volume >= 1.3x, +10% or 63 days; cluster counted on the original ~500-name signal set.
+- Mid caps (S&P 400): cluster >= 10 win 91% (n 319; pre-2021 90%, 2021+ 98%), 24 months 96% positive; cluster < 10 83%. Losers avg -34%.
+- Small caps (S&P 600): cluster >= 10 win 93% (n 453; 93% / 91%), avg +7.4, 35 months 94% positive; cluster < 10 82%. Losers avg -31%.
+- Works at every size: large 94%, high-vol 94%, mid 91%, small 93%. (One bad Yahoo price inflates the mid-cap "cluster < 10" average; win rates unaffected.)
+- Portfolio, 2008-2026, K equal slots (1/K of equity per entry), cash at 0%, signals taken in date order:
+  | universe | K | trades | win | CAGR | Sharpe | max DD | invested | Sharpe when invested |
+  |---|---|---|---|---|---|---|---|---|
+  | ~500 | 5 | 128 | 91% | 11.2 | 0.59 | -45.6 | 17% | 1.32 |
+  | ~500 | 10 | 191 | 91% | 8.5 | 0.56 | -36.2 | 17% | 1.26 |
+  | ~500 | 20 | 268 | 93% | 6.4 | 0.60 | -28.8 | 17% | 1.38 |
+  | ~500 + mid + small | 5 | 180 | 90% | 13.3 | 0.63 | -54.1 | 20% | 1.32 |
+  | ~500 + mid + small | 10 | 292 | 89% | 10.9 | 0.61 | -47.9 | 21% | 1.31 |
+  | ~500 + mid + small | 20 | 430 | 90% | 8.0 | 0.54 | -43.3 | 21% | 1.17 |
+  SPY same period 10.9 / 0.62 / -52. All-cap K10: 2021+ 21.1% / Sharpe 0.93 / -20.9; best years 2022 +53.6, 2025 +31.2, 2016 +29.0; 2020 -4.4.
+- Read: 90% win rate does not mean a high Sharpe. Money sits idle ~80% of the time (Sharpe ~0.6 standalone, ~1.3 while invested), and the rare losers arrive together: max DD -48% (Jun 2019 peak -> 2020-03-18) came from slots filled in the first Feb-Mar 2020 wave that kept falling. Use it as an occasional sleeve on spare cash, not a standalone strategy.
+- TODO: delay entry until the cluster peaks / breadth turns (avoid the first wave), a -30% catastrophe stop, cap total exposure per cluster; mix its equity with the wheel (other computer: wheel equity series).
+
+## 2026-12-22 — Cluster rule mixed with a base (never in cash) + "stock rising on its own" (scratch `swing/clus_mix.py`, `alone_up.py`)
+Never in cash: all money not in a cluster trade sits in the base (QQQ or SPY, open/close prices). Each cluster entry sells base for 1/K of equity (total cluster exposure capped), exits buy the base back. cagr / sharpe / max dd, 2008+ | 2021+:
+| setup | avg in trades | all | 2021+ |
+|---|---|---|---|
+| QQQ alone | 0 | 15.6 / 0.75 / -49.4 | 14.5 / 0.70 / -35.1 |
+| QQQ + ~500 names K10 cap 100% | 4.8% | 23.2 / 0.89 / -49.5 | 27.2 / 0.95 / -34.6 |
+| QQQ + ~500 K10 cap 50% | 3.6% | 20.9 / 0.86 / -43.4 | 21.7 / 0.85 / -34.6 |
+| QQQ + ~500 K20 cap 50% | 2.5% | 19.5 / 0.85 / -45.9 | 20.7 / 0.86 / -30.1 |
+| QQQ + all caps K10 cap 100% | 8.6% | 25.2 / 0.91 / -57.4 | 31.2 / 1.02 / -32.3 |
+| QQQ + all caps K10 cap 50% | 5.3% | 21.8 / 0.89 / -50.3 | 23.9 / 0.93 / -30.7 |
+| QQQ + all caps K10 cap 50% + 30% stop | | 19.0 / 0.82 / -52.1 | 19.6 / 0.82 / -32.6 |
+| SPY alone | 0 | 10.9 / 0.62 / -51.9 | 13.6 / 0.84 / -24.5 |
+| SPY + ~500 K10 cap 100% | 4.8% | 18.7 / 0.79 / -50.2 | 26.6 / 1.04 / -30.4 |
+| SPY + all caps K20 cap 50% | 4.6% | 16.0 / 0.76 / -52.4 | 22.0 / 1.04 / -22.3 |
+- Read: funding cluster trades from the base adds 4-10 pts CAGR and raises Sharpe (QQQ 0.75 -> 0.89, SPY 0.62 -> 0.79) with the same drawdown; only ~5% of money is in trades on average (median 3 days). The 30% stop hurts. Sanity: largest trade +83% (CLSK 2020-03, real gap), no bad prints in the ~500 set.
+- TODO (other computer): same overlay on the final QQQ wheel equity (cluster slot funded by closing / skipping puts, floor+1 sizing, no margin-call risk on a -10% gap).
+- Stock rising on its own (up >= 4% on volume >= 1.5x; "alone" = < 1% of ~1,500 names up 4%+ that day; from next open, vs SPY): all events n 89,906 beat SPY over 63d 49%, +10%/63d win 74%. Alone 48% / 73%; alone + QQQ down 48% / 73%; alone + new 52w high 50% / 73% (2021+ mean +0.1); alone + near high 49% / 71%. Alone + crashed (dd <= -40%) +10.3 vs SPY / 81%. Crowd (>= 10% of names up 4%+) + crashed: +17.8 vs SPY, beat SPY 59%, +10%/63d 88% (pre-2021 mean +23, 2021+ +2.7). Crowd + new high 47% / 68%.
+- Read: a stock rising alone is a coin flip vs SPY (means are lifted by a few big winners and survivor bias). Strength alone is not an edge; the edge is buying crashed stocks when the crowd turns (washout + rebound breadth).
+- Same window as the final wheel (2020-03-02+): QQQ alone 18.8 / 0.81 / -35.1; QQQ + cluster (~500, K10) 31.0 / 0.97 / -45.2; all caps 31.0 / 0.93 / -53.8; final wheel 31.3 / 1.83 / -9.6. The cluster adds ~12 pts on a QQQ base but buys during crashes, when the wheel is also assigned: on the wheel it should add return and drawdown together. Not adopted until tested on the wheel equity (TODO above).
+
+## 2026-12-22 — Sectors moving as a group inside SPY (scratch `swing/sect.py`, `sect2.py`; GICS from Wikipedia S&P 500/400/600, 1,391 names with prices, today's members, 2008+)
+- Capture vs SPY (avg ETF move / avg SPY move on SPY up | down days): XLK 1.18 | 1.15, XLF 1.18 | 1.22, XLE 0.97 | 0.99, XLV 0.70 | 0.67, XLY 1.09 | 1.08, XLP 0.52 | 0.49, XLI 1.01 | 1.02, XLB 1.03 | 1.06, XLU 0.53 | 0.50, XLRE 0.68 | 0.69, XLC 0.99 | 1.00. Symmetric everywhere: no sector rises more than it falls with SPY.
+- Sector washout (share of a sector's names with RSI14 < 25 >= 20/30/40%, 21-session cooldown); "sector alone" = < 5% of all names at RSI < 25, "market-wide" = >= 10%:
+  - sector ETF vs SPY next 63d: market-wide -0.3 to -0.7, beat SPY 44-51%; sector alone (20%) -2.3, beat SPY 39% (n 18). No ETF edge; a sector crashing alone keeps lagging.
+  - crashed names inside (RSI < 25, dd <= -30%), +10% / 63d: market-wide 76-82% win, avg +4.4 to +5.2; sector alone 77% win but avg +0.7 (n 81).
+- Sector rally (>= 20-40% of names up 4%+ the same day): sector ETF vs SPY 63d -0.2 to +1.5, beat SPY 38-59%: no follow-through edge.
+- Sector rotation (9 SPDRs, monthly, top-3 vs bottom-3 by past excess return): no momentum (top-bottom -0.5 to +0.2%/period, win 45-52%). After SPY fell > 3% in the past month, the laggards beat the leaders over the next 3 months: top-bottom -1.95%, win 29% (n 34; pre-2021 -0.9, 2021+ -4.1) -> mild mean reversion: after a drop, the sectors that held up (defensives) lag the rebound.
+- Read: same lesson as single stocks. The group that matters is the whole market: market-wide washouts pay, a sector or stock moving alone does not. Small lead: after an SPY drop, tilt to the sectors that fell most, not the ones that held.
+
+## 2026-12-22 — TODO (other computer): final wheel + washout cluster trades (`engine/experiments/wheel_cluster.py`, `engine/reports/cluster_sleeve.csv`)
+Cannot run here (no ThetaData chains; none of the committed equity_*.csv is the final wheel). cluster_sleeve.csv holds, per day 2020+, f = fraction of equity in cluster trades and r = their return, for ~500 / all-cap universes, K10 cap 100% / K10 cap 50% / K20 cap 50%, built in a QQQ-base switch sim (blending QQQ with it gives 29.7 / 0.93 / -45.2 vs the sim's 31.0 / 0.97 / -45.2 since 2020-03). The script blends it with the final wheel two ways: switch (money out of the wheel) and margin (wheel untouched, cluster on margin; max f printed for the -10% gap rule). Run: `python -m engine.experiments.wheel_cluster` and paste the table here. Expectation: cluster trades fire in crashes when the wheel is assigned (holding QQQ), so switch means selling assigned QQQ into the trades; watch 2020 and 2022.
+- Cluster book since 2020 (~500, K10 cap 100%): active in 2020-03..06, 2021-12..2023-02, 2023-10..12, 2025-03..04, 2026-02..04, 2026-10..12. Exposure reaches 100% of equity in 2020-03, 2022-05, 2022-11, 2026-11 (the moments the wheel is assigned). Contribution to equity by month: 2020-03 -7.5%, 2020-04 +16.0, 2022-05 +11.0, 2022-06 -7.0, 2022-10 -8.9, 2022-11 +16.9, 2025-04 +18.3. On the wheel, prefer cap 30-50% so the account is never all-in on crashed stocks.
+
+## 2026-12-22 — Goal: cluster rule at Sharpe 2 with idle cash in T-bills (`engine/experiments/swing_cluster/opt*.py`)
+Sim: idle cash earns the 13-week T-bill (^IRX, avg 1.5%/yr 2008-26); K slots of 1/K equity; crash signals (vol >= 1.3x, cluster >= 10) on ~500 + S&P 400/600 names; +10% limit or 63d. Sharpe = repo convention (raw daily, as stats()); xs = minus T-bill.
+- Entry indicators (wait up to 10 sessions for a confirmation, then buy next open), 2008+, K10 | K20 (cagr / sharpe / xs / max dd):
+  - now (base): 11.0 / 0.65 / 0.57 / -49.0 | 8.2 / 0.58 / 0.49 / -44.4; 2021+ Sharpe 1.04 | 1.19
+  - stock closes above prior high: 8.5 / 0.52 / -58.8 | 7.1 / 0.57 / -44.6
+  - SPY up > 1%: 7.6 / 0.52 / -48.2 | 6.3 / 0.51 / -47.5
+  - SPY at 5-day high: 6.0 / 0.51 / -38.3 | 4.1 / 0.41 / -41.7
+  - VIX 10% off its 10-day peak: 7.4 / 0.51 / -58.5 | 7.0 / 0.56 / -46.0 (2021+ 1.42 / -6.9)
+  - cluster count at half its 15-day peak: 6.1 / 0.49 | 4.9 / 0.47
+  - RSI back above 30: 7.3 / 0.49 | 6.6 / 0.54
+  - Refuted: every confirmation lowers win rate (87-91% vs 93%) and Sharpe; waiting misses the snap-back.
+- Drawdowns of the base: 2020-03-18 -49% (slots filled in the first Feb-Mar wave), 2009-03 -31%, 2022-05 -21%. Years: 2009 +27.9, 2016 +23.2, 2022 +35.4, 2023 +22.0, 2025 +24.6, 2026 +32.9, 2020 -4.1.
+- Sizing grid (opt2.py; target 5/8/10%, hold 10/21/63, K 10/20/40, cap, max new entries a day, slot x min(1, 20/VIX)): max 2-3 new entries a day + VIX scaling are what help: +10% / 63d, K20, 2 a day, VIX-scaled: 4.9 / Sharpe 1.08 / xs 0.77 / -8.6 (base K10: 11.0 / 0.65 / 0.57 / -49.0). Raw Sharpe near 2 appears only at tiny size (K40, +5% / 10d: 1.9% CAGR, Sharpe 1.92, xs 0.47): T-bill income over almost no volatility, not an edge.
+- Short hedge = 1.0 x invested (opt3.py, opt5.py): SPY K20: 4.4 / 1.26 / xs 0.84 / -6.3; IWM K20: 4.2 / 1.32 / xs 0.87 / -4.5 (pre-2021 xs 1.00, 2021+ 0.77); IWM K40 3 a day: 3.1 / 1.64 / xs 0.89 / -2.4. Hedge 1.5 lower.
+- More drop streams in one book (opt4.py; crash cluster 5-9 87% win, up-day in cluster 85%, up-day with index breadth >= 5% 93%, all up-days 83%): best xs 0.88 (crash c>=10 + all up-days, K30-40, hedged); they fire in the same drops, so they do not diversify each other.
+- Time cuts (exit day 5 / 10 / 21 if red): win 66 / 79 / 85%, xs 0.63 / 0.65 / 0.80: refuted (losers recover; cutting sells the bottom).
+- VERDICT on the goal (Sharpe 2 with idle cash in T-bills): not reached honestly. Ceiling ~0.9 excess-of-T-bill Sharpe (raw 1.3 at K20, 1.6 at K40). Reason: money is in trades ~20% of days and the trades of one episode move together, so Sharpe ~ sqrt(time invested) x ~1.5-2 while active. The cluster rule is a strong trade but a part-time one; Sharpe 2 needs a full-time base (the wheel at 1.83) with the cluster as an overlay (wheel_cluster.py TODO).
+- Best practical config: crash signal + cluster >= 10, buy next open, at most 2 new names a day, slot = equity / 20 x min(1, 20 / VIX), +10% limit or day 63, short IWM = 1.0 x the open positions, idle cash in T-bills: 4.2% / Sharpe 1.32 / xs 0.87 / max DD -4.5%.
+- More tries (opt6.py): ranking the day's names by depth / shallowness / volume: xs 0.76-0.79 vs 0.87 in signal order (refuted). Index RSI(2) < 10 above the 200d, exit close > 5d MA (SPY / QQQ / IWM, 138-160 trades, 69-74% win): xs 0.26-0.43 alone; added to the cluster book xs 0.68-0.73 (lower). 
+- Since 2020-03 the hedged K20 book: 6.5% / Sharpe 1.46 / xs 0.79 / -4.5; K10 9.2 / 1.11 / -8.8; unhedged K20 7.7 / 1.29 / -8.6.
+- The wheel already is "move money in drops, park the rest in T-bills" (puts after down days, collateral in T-bills, raw Sharpe 1.83). The route to Sharpe 2 is the wheel + this low-drawdown book: cluster_sleeve.csv now has x_hedged_K20 / x_hedged_K10 / x_unhedged_K20 (excess-of-T-bill return per unit of equity) and wheel_cluster.py prints "overlay" rows = wheel + x. TODO (other computer): run it; adopt only if Sharpe >= 1.95 with OOS not lower and max DD within the -10% gap rule.
+- Short-term reversal, full-time and hedged (rev.py: buy the 20 worst 5-day losers of ~410 index names, hold 5 days, short SPY, cash at T-bills): gross xs 0.86, with 10 bp a side -0.33 (N10-40, H3-10 all <= 0.15). Refuted: costs eat it.
+- Real-price check of the overlay (wov.py, wov2.py): the 60+ ThetaData wheel equity curves in engine/reports/wheel_diversify_equity*.csv (other underlyings, "down" rule, 2020-03..2026-12) + the hedged K20 cluster book (x_hedged_K20, excess of T-bill). Correlation with each wheel -0.05..0.23; Sharpe gain on average +0.16 (xs +0.17), e.g. LLY 1.25 -> 1.36, KO 1.07 -> 1.28, XLE 1.05 -> 1.20, WMT 1.01 -> 1.17. Equal-weight baskets of the top wheels by in-sample (<= 2023) Sharpe, Sharpe all / OOS 2024+: top 5 1.61 / 1.09 -> +1x book 1.78 / 1.32; top 8 1.68 / 1.17 -> 1.79 / 1.41 (max dd -9.2 -> -9.0); top 12 1.62 / 1.13 -> 1.69 / 1.32. 1x is the best size: 1.5-3x raises CAGR (to 27%) but lowers Sharpe.
+- Read: on real wheels the cluster book adds ~+0.1-0.2 Sharpe and ~+4 pts CAGR with no extra drawdown, and more out of sample. Applied to the final QQQ wheel (1.83) that points to ~1.95-2.0, and to the no-margin stack (1.95) to ~2.05-2.1. The QQQ wheel itself still has to be run on the ThetaData machine (wheel_cluster.py overlay rows).
+- No-selection baskets of all 70 real wheels with full history (wov3.py; avg pairwise corr 0.19), raw Sharpe / xs / max dd, OOS 2024+ raw:
+  - equal weight 11.8% / 1.17 / 0.88 / -12.6 (OOS 1.21) -> + 1x book 15.5 / 1.29 / 1.04 / -11.5 (OOS 1.39)
+  - inverse-vol (63d trailing): 6.9 / 1.91 / 1.09 / -6.3 (OOS 3.36) -> + book 10.6 / 1.70 / 1.22 / -10.6
+  - single-name wheels inverse-vol: 7.8 / 2.03 / 1.25 / -5.4 -> + book 11.4 / 1.76 / 1.30 / -7.7
+  - Raw Sharpe ~2 (and OOS 3.4) only where inverse-vol tilts to near-idle wheels earning T-bills (2024+ T-bill ~5% at ~2% vol): the same T-bill artifact; excess-of-T-bill Sharpe tops out at 1.30. The book always raises xs Sharpe (+0.13..+0.24).
+- GOAL STATUS (Sharpe 2, idle cash in T-bills): best honest measured = xs 1.30 (raw 1.76), single-name wheels inverse-vol + cluster book; QQQ final wheel + book projected ~1.95-2.0 raw, to be measured on the ThetaData machine (wheel_cluster.py overlay rows).
+- Mega-cap dip book (engine/reports/mega_news/contrarian_book.csv, d20/d30/d40 = buy mega caps 20/30/40% off, idle share in T-bills; 2017-11..): raw Sharpe 0.95 / 0.73 / 0.70 (xs 0.80 / 0.56 / 0.50); + hedged cluster book 1.03 / 0.84 / 0.80 (xs 0.89 / 0.68 / 0.62), corr 0.14-0.24. Not a route to 2.
+- MEASURED, real prices: final QQQ wheel on the local ThetaData chains (engine/.cache/qqq_dte12, real.py setup with the current wheel(): tie-break by spread, fill 0.5, earnings block; 5 start offsets; swing_cluster/wq.py) + cluster book. Correlation wheel vs hedged K20 book 0.13. cagr / Sharpe [range over offsets] / xs / max dd | IS Sharpe | OOS 2024+ Sharpe:
+  - wheel alone 27.3 / 1.47 [1.36-1.60] / 1.31 / -16.3 | 1.51 | 1.42
+  - + hedged K20 book 1x 31.4 / 1.57 [1.45-1.70] / 1.41 / -16.4 | 1.60 | 1.54
+  - + hedged K20 1.5x 33.4 / 1.58 / -16.9; 2x 35.4 / 1.58 / -18.2; hedged K10 1x 34.5 / 1.57 / -18.3; unhedged K20 1x 32.6 / 1.51 / -18.7
+  - Read: the book adds +4.1 pts CAGR and +0.10 Sharpe at the same drawdown, in both halves. The 1.95-2.0 projection was too high: this run's wheel baseline is 1.47 (the 31.3 / 1.83 headline is one tie-break path; the log's coin-flip median is 29.9 / 1.65). Sharpe 2 is not reached; best measured 1.57-1.58. Candidate for adoption: wheel + hedged K20 cluster book 1x, funded from idle T-bill cash (needs margin room when assigned; check against the -10% gap rule before going live).
+- QQQ wheel (measured) + a fixed slice of all 70 real wheels (equal weight, corr 0.60 with the QQQ wheel) + book: 80/20 28.1 / 1.59 / -14.7 (OOS 1.56); 60/40 24.8 / 1.59 / -13.6; 50/50 23.2 / 1.58 / -13.1. Diversifying wheels trims drawdown but not Sharpe (1.47 -> 1.50 without book). Ceiling measured: Sharpe 1.59. GOAL (Sharpe 2) NOT REACHED on real prices; the cluster book is a consistent +0.10 Sharpe / +4 pts CAGR add-on.
+- Drop-aware wheel on real chains (wq2.py; washout days = >= 10 cluster signals in 7 days (154 days) or VIX >= 25 (353); puts sized lev x cash or sold at a higher delta only on those days): lev 1.25 / 1.5 Sharpe 1.42-1.46 (base 1.47), CAGR +1.4..+6.3 pts, dd -16.8..-20.3; put delta 0.30 / 0.40 Sharpe 1.28-1.36; lev 1.25 + delta 0.30 + book 1.38-1.41 (vs base + book 1.57). Refuted: leaning harder into drops adds return and drawdown in proportion, never Sharpe (as in the earlier regime / sleeve-sizing results). Best measured remains wheel + hedged cluster book 1.57 (1.59 with a 20% all-wheels slice).
+- 2026-12-23: RSI(2) 15-ETF carve-out from guarded stack+sleeve (slot 1/15): 41.80 / 2.59 raw, excess 2.38 (IS 2.56, OOS 2.16) vs base 42.21 / 2.49, excess 2.29; same Sharpe as the 50% blend at ~18 pts more CAGR. Bigger slots worse. Sharpe 4 not reached. reports/rsi2_carveout.md.
+- 2026-12-23: RSI2 carve-out on the live stack alone (slot 1/15): 43.96 / 2.42 / -9.97 (OOS 40.02 / 2.20) vs 44.90 / 2.36 / -10.98 (OOS 42.52 / 2.17); +0.03 OOS Sharpe for -2.5 OOS CAGR, not worth live code. reports/rsi2_carveout.md.
+
+## (107) 2026-12-23 crypto funding carry (engine/reports/stack_crypto_carry.md)
+- BTC/ETH spot-perp carry: raw Sharpe 6-6.5, excess of T-bill 4.1 all / 1.7-1.9 OOS. 75% carry + 25% mix: raw 4.58 (OOS 3.68) but excess 3.85 / 2.52, CAGR 20%. Cash artefact, exchange tail risk; on margin adds nothing.
+
+## (108) 2026-12-23 free futures trend (engine/reports/stack_futures_trend.md)
+- 26 yfinance futures, TSMOM 63/126/252d + XS momentum: IS ~0.7, OOS -0.15..0.37; no lift (mix OOS 2.43-2.51 at IS weight). Sharpe 4 unreached.
+
+## (109) Simple stack c0 a1 m1 + add-ons (2026-12-23)
+No calendar, no shells. Regime sleeve 12%/3% + flagship 0.2 + BTC 0.1 = 69.9/2.60/-11.9, IS 2.74, OOS 2.41 (base c0+4% sleeve 2.26 / OOS 2.06). Flagship carries OOS; BTC mostly IS. Report: engine/reports/stack_c0_simple.md
+
+## (110) Full grid + QQQ-200d rotation (2026-12-23)
+Simple stack + calendar + shells + put ratio, 216 combos picked on IS. Static best = flagship mix 3.01 / OOS 2.60. Rotation (below 200d: drop flagship/BTC, shells .2, put ratio .25) = 58.3/3.20/-9.7, IS 3.52, OOS 2.74, best honest OOS so far. Shells carry the lift over the simple stack; calendar adds ~0.04. Report: engine/reports/stack_full_grid.md
+
+## (111) Flagship doubt + rotation without flagship (2026-12-23)
+Flagship Oct-Dec 2026 run (-9.5%/3m) is its 3rd 3-month losing run and 2nd worst (2021-11 -15.5%). Rotation without flagship = 47.9/2.96/-8.7, OOS 2.44 (with flagship 3.20 / 2.74). Report: engine/reports/stack_no_flag.md
+
+## (112) Flagship vs SPY (2026-12-23)
+Corr 0.47. Flagship median +8.2% in SPY >+3% months, -2.2% in SPY <-3%, +1.2% in -3..0. Oct-Nov 2026 loss partly SPY (flat/down since June) but Oct -3.6% and Jul -8.5% are worse than its usual flat-month result. Report: engine/reports/flagship_vs_spy.md
+
+## (113) Faster trend gates on flagship (2026-12-23)
+QQQ 50d/100d, 50d>200d, flagship equity >50d/100d: all lower rotation Sharpe (3.10-3.16 vs 3.20; OOS 2.66-2.73 vs 2.74), no DD gain. Rotation made +11.4% Jul-Nov 2026 despite flagship. Keep ungated at 0.1. Report: engine/reports/stack_flag_gate.md
+
+## (114) Flagship gate on SPY / IWM (2026-12-23)
+SPY >200d/100d gates neutral (3.18-3.19 vs 3.20, OOS 2.74-2.75), never triggered Jul-Nov 2026. IWM >100d equal Sharpe, DD -9.4, +12.0% Jul-Nov. Fast (50d) gates lose. Report: engine/reports/stack_flag_gate_spy.md
+
+## (115) Rotation in the live bot (2026-12-23)
+engine/live/overlays_live.py: QQQ 200d regime at the last close; new sleeve P = weekly 1x2 put ratio (buy ~7-DTE put 1% OTM, sell 2 x 4% OTM), Down regime only, first session of the week, 0.54 x equity / (100 x spot) ratios (weight 0.25 x vol scale 2.15), closed on its expiry day. Backtest Down-regime P trades: 65, worst -1.77% / best +1.32% / median -0.04% of equity. Each run prints target weights of net liq for shells, flagship (0 unless SPY > 200d), BTC, wheel+sleeve, placed by hand. ComboLeg ratio now abs(leg sign). Tests: engine/tests/test_overlays_run.py (P opens only below 200d on the week's first session, closes on expiry).
+
+## (116) Rotation improvements (2026-12-23)
+Down stream: 1x1 put spread 1/4% (w .1) = 3.19 / OOS 2.73 vs 1x2 ratio 3.20 / 2.74, without the naked short tail. No Down stream: 3.14 / 2.68 (stream adds ~0.06). Regime QQQ 150/200/250d and SPY 150/200/250d: 3.09-3.24, OOS 2.64-2.74; QQQ 200d robust, keep. Report: engine/reports/stack_rot_improve.md
+
+### P sleeve mechanics: 1x2 put ratio payoff and assignment (2026-12-23)
+Per unit at spot 600: +1 put 594 (1% OTM), -2 puts 576 (4% OTM), 7 DTE, about zero net premium. Expiry P&L: above 594 about 0; max +18 pts at 576; back to 0 at 558 (~7% OTM); below 558 -1 pt per pt, like a naked short put. At 0.54 x equity / (100 x spot) units (2.7 on $300k): QQQ -10% in a week = -1.6% equity, -20% = -7%. Backtest (65 trades) never reached the tail: worst -1.77%.
+Losses are cash: the bot closes P as a combo on expiry day (no assignment by design). Assignment risk remains from early assignment of deep ITM American QQQ puts after a crash, or an unfilled expiry close: 200 shares per unit at 576 (~$115k a unit). The overlay does not check for early-assigned shares. A 1x1 spread caps both to the debit paid.
+## Sharpe-3 round 23: intraday momentum / overnight drift on ETF 1m bars (EODHD) — refuted
+- Data: EODHD 1-minute bars (EODHD_API_KEY), regular hours, 2020-01-02 to 2026-12-11, about 680k bars and 1746 days per ETF. Fetch `backend/sharpe3_intraday_fetch.py` → `backend/_intraday/<T>.parquet`; endpoint probe `backend/eodhd_probe.py` (intraday 1m OK from 2020, news sentiment and insider transactions OK; US options marketplace 403, short interest 404).
+- Test: `backend/sharpe3_intraday.py` → `_intraday_sig.csv`. Judged on SPY QQQ IWM DIA TLT IEF (the other 6 ETFs were still downloading).
+- Rules, flat overnight unless stated, 1.5 bp per side (3 bp per trading day):
+  - first 30m: sign(prior close → 10:00) × return 15:30 → 16:00 (Gao-Han-Li-Zhou intraday momentum).
+  - open to 15:30: sign(open → 15:30) × return 15:30 → 16:00.
+  - overnight: always long close → next open.
+  - basket = per-ETF streams scaled by IS vol, averaged.
+- Sharpe (IS 2020-03-03..2022, OOS 2023+):
+
+| stream | net IS | net OOS | gross IS | gross OOS |
+|---|---|---|---|---|
+| SPY first 30m | −1.34 | −1.85 | −0.33 | 0.27 |
+| SPY open to 15:30 | −1.00 | −3.47 | 0.02 | −1.33 |
+| SPY overnight | −0.05 | 0.42 | 0.39 | 1.19 |
+| QQQ overnight | −0.03 | 0.69 | 0.37 | 1.25 |
+| IWM overnight | 0.66 | 0.47 | 1.03 | 1.04 |
+| TLT first 30m | −1.47 | −2.43 | 0.33 | 1.36 |
+| basket first 30m | −2.94 | −5.77 | −0.33 | 0.52 |
+| basket open to 15:30 | −1.74 | −6.37 | 0.93 | −0.65 |
+| basket overnight | −0.69 | −0.55 | 0.21 | 0.63 |
+
+- Even before costs, no stream reaches the 1.74 needed at zero correlation with p4, and none is positive both IS and OOS above 1.1. The last-half-hour momentum documented for 1993-2013 is gone in 2020-2026 SPY (gross ≈ 0). The overnight drift is real but small (gross about 1.0-1.25) and the daily round trip costs more than it earns. No IS weight would be picked, so no p4 blend was run. Verdict: refuted.
+- Best result unchanged: p4 + .5 earnings yield, OOS 2.62.
+- Update, all 12 ETFs (adds GLD SLV USO XLE XLF EEM): basket first 30m net IS −3.27 / OOS −5.49 (gross −0.20 / 0.53); basket open to 15:30 net −2.36 / −6.33 (gross 1.06 / −0.98); basket overnight net −0.20 / −0.01 (gross 0.53 / 1.04). Best single stream GLD overnight net IS −0.16 / OOS 0.92 (gross 0.45 / 1.39); GLD first 30m gross 0.93 / 1.44 but net −2.42 / −1.56. Verdict unchanged: refuted.
+
+### Live gap: calendar VIX gate (2026-12-23)
+The pick "c3 a1 m1, calendars VIX>13" (2.37) gates new calendars on yesterday's VIX close > 13, but overlays_live.py opens D every week (the 2.31 row). Real names and gates per leg: engine/reports/stack_strategy.html section 1. A is a bull put credit spread (income), not protection.
+## Sharpe-3 round 24: insider buys, news sentiment, analyst-surprise drift, pre-FOMC (EODHD) — refuted
+- Data (EODHD, EODHD_API_KEY), fetch `backend/sharpe3_alt_fetch.py` → `backend/_alt/`:
+  - insider.parquet: 157,419 open-market purchases (Form 4 code P), every US filer, 2020-01..2026-12-11. One 1000-row page per day; 30 busy days hit the cap and may miss some buys.
+  - sentiment.parquet: daily news sentiment (count, normalized), 481 of the 500 most traded DB names, 483k rows.
+  - earnings.parquet: 11,122 earnings reports for 419 names, with report date, before/after market, and consensus surprise %.
+- Signals in `backend/sharpe3_alt.py` → `_eq_alt.csv`; p4 blend in `sharpe3.py` round 24. Universe: top 1000 by 60-day dollar volume, price > $5. 10 bp per side on stock turnover; signals dated d trade at the close of d+1.
+  - insider any buy: purchases ≥ $25k, hold 60 sessions, minus the equal-weight universe. 13,750 events, about 44 names held.
+  - insider cluster: the same, but ≥ 2 insiders of the firm within 30 days. 4,606 events, about 12 names held.
+  - sentiment 5d weekly / 1d daily: quintile long/short on the count-weighted sentiment.
+  - analyst surprise drift: quintile long/short on the consensus surprise %, from the first close after the report, for 60 sessions.
+  - pre-FOMC SPY: long from the prior close to 14:00 on the 56 scheduled FOMC days (1-minute bars), 1 bp per side.
+- Results (stream vol-scaled to 10%; IS 2020-03-03..2022, OOS 2023+; k picked on IS from 0/.25/.5/1):
+
+| stream | gross IS | gross OOS | net IS | net OOS | corr p4 | IS-picked k | p4 OOS |
+|---|---|---|---|---|---|---|---|
+| insider any buy | long leg +4.9%/yr vs universe +24.5%/yr (spread S −0.66, all) | | −1.60 | −1.46 | 0.10 | 0 | 2.53 |
+| insider cluster | long +6.0%/yr vs +24.5%/yr (spread S −0.60) | | −0.73 | −0.95 | 0.08 | 0 | 2.53 |
+| sentiment 5d weekly | 0.05 | 0.10 | −1.08 | −1.29 | −0.17 | 0 | 2.53 |
+| sentiment 1d daily | −0.15 | 0.09 | −3.61 | −6.56 | −0.14 | 0 | 2.53 |
+| analyst surprise drift | 0.29 | 0.29 | −0.81 | −1.20 | 0.07 | 0 | 2.53 |
+| pre-FOMC SPY | | | 1.21 | 0.40 | 0.11 | .5 | 2.54 (minus 10 best days 2.09) |
+
+- Pre-FOMC by year: 2020 1.46, 2021 −0.88, 2022 1.97, 2023 0.24, 2024 0.92, 2025 0.52, 2026 −0.90. The drift was strong in 2022 and faded after.
+- Insider buyers in 2020-26 picked stocks that lagged the market by about 19 points a year (insiders buy after falls). Sentiment and the analyst surprise carry no edge even before costs. Verdict: all refuted. Best result unchanged: p4 + .5 earnings yield, OOS 2.62.
+
+## Sharpe-3 rounds 25-27: option return streams (INTERIM, fetch still running, 2026-12-23 10:15 UTC)
+- Data: ThetaData `option_history_greeks_eod` (EOD bid/ask) and `option_history_quote` (10:00 1m quotes). A date range with `strike_range` takes ~100 s per call; a single strike over a range 0.3 s, so the fetch takes the ATM strike from a 1-day call and then that strike over the window. Server throughput is the limit (~3 events/min even with 2 sessions). Scripts: `backend/sharpe3_straddle_fetch.py`, `sharpe3_straddle.py`, `sharpe3_0dte_fetch.py`, `sharpe3_0dte.py`.
+- Scope cut to save ThetaData time: pre-earnings = top 40 names by dollar volume (EODHD earnings dates); dispersion = SPY + AAPL AMZN META MSFT NVDA TSLA AMD AVGO GOOGL JPM NFLX V (+ recent listings KDC PIXY SNDK SPCX with little history). Skipped events are 4-byte "STOP" files in `_straddle/`.
+- Round 25 pre-earnings straddle (ATM, expiry = first Friday after the report; buy at the ask 10 sessions before the last close before the report, sell at the bid at that close; short = the reverse). 373 of ~1000 events:
+
+| side | n | mean/event | median | win | p5 | p95 | S IS | S OOS |
+|---|---|---|---|---|---|---|---|---|
+| long | 373 | −1.6% | −12.4% | 36% | −44% | +74% | −0.43 | 0.58 |
+| short | 373 | −16.3% | −0.1% | 50% | −112% | +34% | −2.20 | −2.40 |
+
+  Long OOS 0.58 rests on the right tail (median −10% OOS, win 37%); IS negative. Short loses every year. Verdict so far: refuted.
+- Round 26 dispersion (month-end, short SPY straddle vs long single-stock straddles, 1 vega each, 21 sessions): only 2024-26 fetched so far. OOS 0.46 (2024 0.53, 2025 −0.56, 2026 1.48); short SPY straddle alone 0.27; long stock straddles 0.19. No IS yet.
+- Round 27 SPY 0DTE iron condor (10:00 quotes, short strikes w OTM, wings w+1%, bid/ask + $0.65/contract/leg, held to 16:00, return on max loss). 728 of ~1030 days (2024-26):
+
+| w | S | win | mean/day | worst | S minus 10 best days | by year |
+|---|---|---|---|---|---|---|
+| 0.5% | 0.78 | 78% | +1.30% | −100% | 0.16 | 2024 0.85, 2025 0.87, 2026 0.60 |
+| 0.75% | 0.96 | 74% | +1.10% | −100% | 0.33 | 2024 0.55, 2025 1.52, 2026 0.67 |
+| 1.0% | 0.70 | 48% | +0.55% | −100% | 0.00 | 2024 0.05, 2025 1.73, 2026 −0.10 |
+
+  Positive but carried by a few days; far from the 1.74 a zero-correlation blend needs to lift p4 (2.53) to 3. Verdict so far: refuted for Sharpe 3; full history (from 2022-11) pending.
+- Bug found: `core_candle` closes are dividend-adjusted, so settling SPY options on them breaches short puts that were really OTM (first run showed 2025 Sharpe −16). Settle options on unadjusted prices (EODHD 1m `_intraday/SPY.parquet` or ThetaData `underlying_price`).
+- Best result unchanged: p4 + .5 earnings yield, OOS 2.62.
+- Update 2026-12-23 11:15 UTC, 0DTE fetch complete (961 trading days 2023-01..2026-12; IS = 2023, OOS = 2024+), and p4 blend (`backend/sharpe3.py` rounds 25-27 block; k fixed at .5 because these streams have no 2020-22 IS):
+
+| stream | S IS (2023 for 0DTE) | S OOS | minus 10 best days | corr p4 | p4 + .5·z OOS |
+|---|---|---|---|---|---|
+| condor 0.5% | 0.26 | 0.79 | 0.18 (all) | 0.01 | 2.59 |
+| condor 0.75% | 0.68 | 0.96 | 0.41 (all) | 0.06 | 2.61 |
+| condor 1.0% | 0.69 | 0.70 | 0.16 (all) | 0.08 | 2.53 |
+| pre-earnings long (partial) | −0.35 | 0.53 | | 0.02 | 2.59 |
+| pre-earnings short (partial) | −1.81 | −2.20 | | −0.00 | 1.89 |
+| dispersion (2024-26 only) | | 0.42 | | 0.08 | 2.44 |
+| short SPY straddle | | 0.25 | | 0.29 | 2.22 |
+| long stock straddles | | 0.17 | | −0.15 | 2.62 |
+
+  p4 alone OOS 2.53. The best option stream adds +0.08 at most; 0DTE condor refuted for Sharpe 3 (its edge sits in a few days and its loss days hit −100% of risk).
+- Final read 2026-12-23 16:25 UTC: fetch stopped at 3405 of 4140 files (600 pre-earnings events, dispersion back to 2022). The rest is ~6 h more ThetaData time and cannot change the verdict:
+
+| stream | S IS | S OOS | corr p4 | IS-picked k: p4 OOS | p4 + .5·z OOS |
+|---|---|---|---|---|---|
+| pre-earnings long (n 599, median −14.9%, win 33%) | −0.45 | 0.42 | −0.01 | 0: 2.53 | 2.53 |
+| pre-earnings short (n 600, mean −14.3%, p5 −113%) | −1.83 | −2.63 | 0.03 | 0: 2.53 | 1.85 |
+| dispersion (2022+) | 0.19 | −0.28 | 0.05 | 1: 1.87 | |
+| short SPY straddle (2022+) | 0.65 | 0.00 | | | |
+| long stock straddles (2022+) | −0.57 | −0.25 | | | |
+
+  Dispersion by year: 2022 0.33, 2023 −0.33, 2024 −1.31, 2025 −0.64, 2026 1.47. Verdict rounds 25-27: all refuted. Best result unchanged: p4 + .5 earnings yield, OOS 2.62.

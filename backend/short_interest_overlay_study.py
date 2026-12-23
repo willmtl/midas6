@@ -70,7 +70,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     adl_m, dvol = {}, {}
     for t in common:
@@ -175,7 +175,7 @@ def build():
 
     stacks = res["short_x_div_2x"]["sharpe"] > res["div_2x"]["sharpe"] + 0.03 and res["short_x_div_2x"]["total"] > res["div_2x"]["total"]
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "benchmark": BENCH, "hi_short_pct": HI_SHORT, "months": int(len(spies))},
         "results": res, "best_scheme": best, "walk_forward": {"halves": halves, "per_year_adv_pp": peryear,
         "years_short_beats_equal": f"{adv_pos}/{len(peryear)}"}, "robust": bool(robust), "stacks_on_div2x": bool(stacks),
@@ -198,7 +198,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/short_interest_overlay.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/short_interest_overlay.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

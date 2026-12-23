@@ -43,7 +43,7 @@ def _stats(r, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     te = _tstat_from_returns(list(r - np.asarray(spy, float)[:n]))  # t of monthly excess vs SPY: the alpha test
     return {"total_return": round(tot, 1), "vs_spy": round(tot - sp, 1), "sharpe": round(sh, 2),
@@ -85,7 +85,9 @@ def build():
     px = stock_m[common]
     shares, equity, ni, debt = map(R, (shares, equity, ni, debt))
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    # KNOWN shrink / non-improvement only: ~(x >= NaN) is True, which flagged every unprofitable name
+    # a trap wherever the 12mo/4mo history was missing (first panel year, new listings)
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     quality = (pb > 0) & (~trap) & low_debt
 
@@ -107,13 +109,20 @@ def build():
     dip = above200 & (rsi < 45)          # B: dip in the stock's own uptrend
     cap = (rsi < 30) & ad_rising          # A: capitulation + accumulation
 
+    data_end = etf_daily[BENCH].index[-1]
+
     def _fwd_days(t, date, ndays=10):
         d = stock_daily.get(t)
         if d is None:
             return None
-        sub = d["Close"][d["Close"].index >= date]
-        if len(sub) < ndays + 1 or sub.iloc[0] == 0:
+        sub = d["Close"][d["Close"].index >= date].dropna()
+        if len(sub) == 0 or sub.iloc[0] == 0:
             return None
+        if len(sub) < ndays + 1:
+            if d.index[-1] >= data_end:
+                return None                      # window runs past the data end
+            v = float(sub.iloc[-1] / sub.iloc[0] - 1)   # delisted mid-hold: exit at the last close
+            return v if np.isfinite(v) else None
         v = float(sub.iloc[ndays] / sub.iloc[0] - 1)
         return v if np.isfinite(v) else None
 
@@ -214,7 +223,7 @@ def build():
     c = results["C_ref"]["vs_spy"]
     beats = [k for k, v in results.items() if k != "C_ref" and v["vs_spy"] > c]
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"lookback_months": LOOKBACK, "top_n_sectors": TOP_N, "benchmark": BENCH,
                    "months": int(len(midx)), "limit": limit},
         "results": results, "c_ref_vs_spy": c, "beats_C": beats,
@@ -235,7 +244,9 @@ def build():
 def main():
     payload = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

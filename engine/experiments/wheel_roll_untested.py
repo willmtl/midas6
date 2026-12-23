@@ -6,6 +6,7 @@
   4 roll up on a rise: buy back a put once QQQ is x above its level at the sale (>= 2 days left), next session's ask, re-sell
   5 real fills: not backtestable (EOD chains); fill = 0 here already pays the whole spread on both legs
   deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/_run_cached.py engine/experiments/wheel_roll_untested.py"""
+import os
 import dataclasses
 import pandas as pd
 from engine.backtest import Backtest, pick
@@ -51,5 +52,7 @@ buys = sorted(x[0] for x in log0 if x[1] in ('rolled', 'rolled C'))
 bite = [d for d in buys if sum(d - pd.Timedelta(days=7) <= x < d for x in buys) >= 3]
 out.append(f"3 breaker: {len(buys)} buybacks (put + call rolls), {len(bite)} would be refused live: {[str(d.date()) for d in bite]}")
 out.insert(0, f"{'variant':38s}   CAGR Sharpe    DD    IS 2020-23 CAGR/Shp   OOS 2024+")
-open('engine/reports/wheel_roll_untested.txt', 'w').write('\n'.join(out) + '\n')
+_tmp = str('engine/reports/wheel_roll_untested.txt') + ".tmp"
+open(_tmp, 'w').write('\n'.join(out) + '\n')
+os.replace(_tmp, 'engine/reports/wheel_roll_untested.txt')
 print('\n'.join(out))

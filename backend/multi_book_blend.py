@@ -77,7 +77,9 @@ def main():
         print(f"{lab:>26} {s.get('cagr_pct'):>6.1f}% {s.get('sharpe'):>5.2f} {s.get('maxdd_pct'):>6.1f}% {s.get('total_pct'):>13,}  "
               f"{s.get('cagr_pct')-base['cagr_pct']:>+6.1f} {s.get('maxdd_pct')-base['maxdd_pct']:>+5.1f}", flush=True)
 
-    json.dump(res, open("/app/.data/studies/multi_book_blend.json", "w"), indent=2, default=str)
+    _tmp = str("/app/.data/studies/multi_book_blend.json") + ".tmp"
+    json.dump(res, open(_tmp, "w"), indent=2, default=str)
+    os.replace(_tmp, "/app/.data/studies/multi_book_blend.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

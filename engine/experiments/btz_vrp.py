@@ -2,7 +2,7 @@
 variance risk premia"): VRP = implied variance (VIX^2 / 12, monthly) minus realized variance (sum of squared 5-minute
 returns over the past 22 sessions); high VRP predicts higher returns over the next 1-3 months. SPY with VIX, QQQ with
 VXN (FRED VIXCLS / VXNCLS), 5-minute bars 2017-2026 (close_pressure.py loader; overnight return added as one more
-squared term). Monthly, non-overlapping (end of month): slope t of the next 1 and 3-month return on VRP
+squared term). Monthly (end of month): slope t (3m overlapping: t / sqrt(3)) of the next 1 and 3-month return on VRP
 [all | <=2021 | 2022+], and a book: long the index next month when VRP > its trailing 24-month median, else cash.
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/btz_vrp.py"""
 from concurrent.futures import ThreadPoolExecutor
@@ -32,7 +32,7 @@ for tk, vix in (('SPY', 'VIXCLS'), ('QQQ', 'VXNCLS')):
     ovn = np.log(b.open / b.close.shift()) ** 2
     rvd = (intr + ovn.reindex(intr.index).fillna(0))
     iv = data.fred(vix)
-    iv = pd.Series(iv.values.ravel() if hasattr(iv, 'values') else iv, iv.index).astype(float).reindex(b.index).ffill()
+    iv = pd.Series(iv.values.ravel() if hasattr(iv, 'values') else iv, iv.index).astype(float).reindex(b.index).ffill().shift()   # FRED lag 1 session
     vrp = (iv / 100) ** 2 / 12 - rvd.rolling(22).sum().reindex(b.index)
     m = pd.DataFrame({'vrp': vrp, 'c': b.adj_close}).resample('ME').last().dropna()
     if b.index[-1] < b.index[-1] + pd.offsets.BMonthEnd(0):   # partial last month (data ends mid-month): not a month-end close
@@ -41,7 +41,7 @@ for tk, vix in (('SPY', 'VIXCLS'), ('QQQ', 'VXNCLS')):
     print(f"\n{tk} / {vix}: {m.index[0]:%Y-%m}..{m.index[-1]:%Y-%m}, VRP mean {m.vrp.mean() * 1e4:.1f} (monthly var, bp^2/1e4)")
     for h in (1, 3):
         d = pd.DataFrame({'x': m.vrp, 'y': m.c.shift(-h) / m.c - 1}).dropna()
-        print(f"  slope t next {h}m: " + ' | '.join(f"{tstat(s.x, s.y):+.1f}" for s in (d, d[:'2021'], d['2022':])) + f"  (n {len(d)})")
+        print(f"  slope t next {h}m: " + ' | '.join(f"{tstat(s.x, s.y) / h ** .5:+.1f}" for s in (d, d[:'2021'], d['2022':])) + f"  (n {len(d)})")   # 3m: overlapping h-month windows: t / sqrt(h) (rough)
     hi = m.vrp > m.vrp.rolling(24, min_periods=12).median().shift()
     for lab, s in (('buy-and-hold', nxt), ('long when VRP high', nxt.where(hi, 0)), ('long when VRP low', nxt.where(~hi, 0))):
         s = s['2018':].dropna()

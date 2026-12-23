@@ -125,7 +125,7 @@ def build():
     robust = bool(a3_ts and min(a3_ts) > 1.0 and bl.get("xs_t", 0) > 1.5
                   and a3.get("day31", {}).get("xs_t_h1", 0) > 0 and a3.get("day31", {}).get("xs_t_h2", 0) > 0)
     return {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_frac": TOP_FRAC, "cost_roundtrip": COST, "anchors": list(ANCHORS), "benchmark": "EW all ETFs"},
         "results": res, "robust": robust,
         "verdict": (f"accel_3 excess t across anchors {a3_ts}; blend_2_3_4 month-end t {bl.get('xs_t')}. "
@@ -139,7 +139,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/accel_robustness.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/accel_robustness.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

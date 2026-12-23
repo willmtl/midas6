@@ -5,6 +5,7 @@ reference splits). Universe per day: price >= $1 at the prior close, 20-session 
 letters only (no units/warrants/rights suffix check beyond that). Events: |open / prior close - 1| >= GAP. Outcomes (gross): open->close (day 0),
 open->close of day 5, and close->next close only when day volume >= 3x the 20-session median (known at the close).
   deck-stack exec backend -- python -m engine.experiments.gap_news"""
+import os
 import concurrent.futures as cf, datetime as dt, re
 import numpy as np
 import pandas as pd
@@ -69,7 +70,10 @@ def summary(e):
 
 def main():
     e = events(panel())
-    e.to_parquet(data.ROOT / "gap_events.parquet")
+    _dst = data.ROOT / "gap_events.parquet"
+    _tmp = str(_dst) + ".tmp"
+    e.to_parquet(_tmp)
+    os.replace(_tmp, _dst)
     print(f"{len(e)} gap events, {e.ticker.nunique()} tickers, {e.date.min().date()} to {e.date.max().date()}")
     print(summary(e).to_string(float_format=lambda v: f"{v:+.2%}" if abs(v) < 10 else f"{v:.0f}"))
     print("\nby year, gap up >= 20%: open->close mean / median, n")

@@ -120,8 +120,10 @@ for u in UNDERS:
 print("-" * 86)
 print(f"{'SPY / QQQ':>13}{'':>8}{'':>7}{'':>7}{'':>6}{'':>7}{bench('SPY'):>+8}{'':>6}{'':>7}{'':>7}{bench('QQQ'):>+7}")
 payload = dict(strategy=f"sortino DD-cross-0 after N bars under (dual-cross, no RSI, align<={ALIGN_WIN})",
-               computed_at=pd.Timestamp.utcnow().isoformat(), unders=out, spy=bench("SPY"), qqq=bench("QQQ"))
-json.dump(payload, open("/app/.data/studies/sortino_ddunder.json", "w"), indent=1, default=str)
+               computed_at=pd.Timestamp.now("UTC").isoformat(), unders=out, spy=bench("SPY"), qqq=bench("QQQ"))
+_tmp = str("/app/.data/studies/sortino_ddunder.json") + ".tmp"
+json.dump(payload, open(_tmp, "w"), indent=1, default=str)
+os.replace(_tmp, "/app/.data/studies/sortino_ddunder.json")
 try:
     from core.models import BacktestResult as BR
     from django.utils import timezone as tz

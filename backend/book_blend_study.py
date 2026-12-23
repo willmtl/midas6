@@ -84,10 +84,15 @@ def book2_series():
     rev = (ctar - ctar.shift(3)) / close_m.where(close_m > 0)
     liquid = dvol >= MIN_DVOL
     fret = close_m.pct_change().shift(-1)
+    from pit_fundamentals import repaired_avail_dates
+    raw = defaultdict(list)
+    for tk, pe, ad, sh in FinancialReport.objects.filter(ticker__in=tickers, shares_outstanding__gt=0).values_list("ticker", "period_end", "avail_date", "shares_outstanding"):
+        if pe and sh:
+            raw[tk].append((pe, ad, float(sh)))
     frs = defaultdict(list)
-    for tk, ad, sh in FinancialReport.objects.filter(ticker__in=tickers, shares_outstanding__gt=0).values_list("ticker", "avail_date", "shares_outstanding"):
-        if ad and sh:
-            frs[tk].append((pd.Timestamp(ad).value, float(sh)))
+    for tk, rows_ in raw.items():   # ~22% of avail_dates are <= period_end (look-ahead) -> repair
+        av = repaired_avail_dates([r[0] for r in rows_], [r[1] for r in rows_])
+        frs[tk] = [(pd.Timestamp(a).value, r[2]) for a, r in zip(av, rows_)]
     shares_m = {}
     for tk in tickers:
         pts = sorted(frs.get(tk, []))
@@ -167,7 +172,10 @@ def main():
     print(f"  flagship alone {pf['total_pct']:,.0f}% | book#2 alone {pb['total_pct']:,.0f}% | best blend {best_total:,.0f}%", flush=True)
     res["verdict"] = ("interior_blend_bonus" if interior else "concentrate_no_bonus")
 
-    Path("/app/.data/studies/book_blend.json").write_text(json.dumps(res, indent=2, default=float))
+    _dst = Path("/app/.data/studies/book_blend.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(res, indent=2, default=float))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -2,12 +2,13 @@
 better"). Base wheel of wheel_leads_combo.py: current code / fquote reverted to quote (old: no fill on expiry day, so a roll
 whose buy-back lands on expiry day was skipped) / current + roll_if: don't roll a put that expires next session.
   deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/_run_cached.py engine/experiments/wheel_expiry_roll.py"""
+import os
 import engine.experiments.wheel as W
 exec('\n'.join(open('engine/experiments/wheel_leads_combo.py').read().splitlines()[:26]))
 nxt = dict(zip(sess[:-1], sess[1:]))
 def row(nm, e):
     out = [nm.ljust(34)]
-    for p in (slice(None), IS, OOS, slice('2021-01-01', None)):
+    for p in (slice(None), IS, OOS, slice('2020-12-31', None)):   # 2021+ from the 2020 year-end close
         s = stats(e[p]); out.append(f"{s['cagr'] * 100:6.2f}/{s['max_dd'] * 100:6.2f}/{s['sharpe']:.2f}")
     return '  '.join(out)
 out = ['variant                            all CAGR/DD/Sharpe    IS                    OOS                   2021+']
@@ -19,7 +20,9 @@ r1 = run(); out.append(row('fquote reverted (old)', r1[0]))
 W.fquote = fq
 for nm, r in (('current', r0), ('no roll day before expiry', r2), ('old', r1)):
     out.append(f"{nm}: rolls {sum(1 for l in r[1] if l[1] == 'rolled')}, assigned {sum(1 for l in r[1] if l[1] == 'assigned')}")
-open('engine/reports/wheel_expiry_roll.txt', 'w').write('\n'.join(out) + '\n')
+_tmp = str('engine/reports/wheel_expiry_roll.txt') + ".tmp"
+open(_tmp, 'w').write('\n'.join(out) + '\n')
+os.replace(_tmp, 'engine/reports/wheel_expiry_roll.txt')
 print('\n'.join(out))
 # where the gap comes from: daily return gap, the rule minus current
 g = (r2[0].pct_change() - r0[0].pct_change()).fillna(0)

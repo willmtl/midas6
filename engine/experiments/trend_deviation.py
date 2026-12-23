@@ -11,7 +11,7 @@ from engine.experiments.combo_forecast import g
 from engine.experiments.output_gap import tstat
 
 d = g[['Index', 'CRSP_SPvw', 'infl', 'Rfree']].copy()
-d['cpi'] = (1 + d.infl.fillna(0)).cumprod()
+d['cpi'] = (1 + d.infl.shift(1).fillna(0)).cumprod()   # CPI for month t is published in t+1 (combo_forecast lags infl too): deflate by what was known
 lp = np.log(d.Index / d.cpi).dropna()
 t = np.arange(len(lp))
 full = pd.Series(lp.values - np.polyval(np.polyfit(t, lp.values, 1), t), lp.index)
@@ -19,18 +19,18 @@ rt = pd.Series({lp.index[i]: lp.iloc[i] - np.polyval(np.polyfit(t[:i + 1], lp.va
 print(f"data {lp.index[0]:%Y-%m}..{lp.index[-1]:%Y-%m}; latest deviation full-sample {np.expm1(full.iloc[-1]):+.0%}, real-time {np.expm1(rt.iloc[-1]):+.0%}")
 real = (1 + d.CRSP_SPvw) / (1 + d.infl.shift(-1).fillna(0)) - 1   # shortcut: infl timing approx, monthly
 PER = (('1890-1949', '1890', '1949'), ('1950-1989', '1950', '1989'), ('1990+', '1990', '2030'), ('all', '1890', '2030'))
-print("slope t of next real total return on deviation (overlapping)  [" + ' | '.join(p for p, _, _ in PER) + "]")
+print("slope t of next real total return on deviation (overlapping h-month windows: t scaled by 1/sqrt(h))  [" + ' | '.join(p for p, _, _ in PER) + "]")
 for lab, s in (('full-sample trend', full), ('real-time trend', rt)):
     for h in (12, 60, 120):
         y = np.log1p(real).rolling(h).sum().shift(-h)
         z = pd.DataFrame({'x': s, 'y': y}).dropna()
-        print(f"  {lab:18s} next {h // 12:2d}y " + ' | '.join(f"{tstat(z.x[a:b], z.y[a:b]):+.1f}" if len(z[a:b]) > 24 else '  n/a' for _, a, b in PER))
+        print(f"  {lab:18s} next {h // 12:2d}y " + ' | '.join(f"{tstat(z.x[a:b], z.y[a:b]) / h ** .5:+.1f}" if len(z[a:b]) > 24 else '  n/a' for _, a, b in PER))
 
 
 def show(r, rf):
     eq = (1 + r).cumprod()
     e = r - rf
-    return f"{(eq.iloc[-1] ** (12 / len(r)) - 1) * 100:+5.1f}% {e.mean() / e.std() * 12 ** .5:.2f} {(eq / eq.cummax() - 1).min() * 100:+4.0f}"
+    return f"{(eq.iloc[-1] ** (12 / len(r)) - 1) * 100:+5.1f}% {e.mean() / e.std() * 12 ** .5:.2f} {(eq / eq.cummax().clip(lower=1) - 1).min() * 100:+4.0f}"
 
 
 r, rf = d.CRSP_SPvw.shift(-1), d.Rfree.shift(-1)

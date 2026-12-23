@@ -166,11 +166,14 @@ def main():
         print(f"  {label:14} total {bp['total']:>8.1f}%  CAGR {bp['cagr']:>5.1f}%  Sh {bp['sharpe']:>4.2f}  "
               f"maxDD {bp['maxdd']:>6.1f}%  vsSPY {bp['cagr']-spf['cagr']:+.1f}pp", flush=True)
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), liq=LIQ, cost_bps=COST_BPS, k=K, results=out,
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), liq=LIQ, cost_bps=COST_BPS, k=K, results=out,
                    caveat="Day-t session return close[t-1]->close[t] split by before_after. AMC: day t is a PRE-"
                    "print session (candidate extra run-up capture); BMO: day t is the reaction. AMC-extended book "
                    "sells close[t] for AfterMarket names vs baseline close[t-1]. DAILY resolution (no intraday). ADV>=100M.")
-    Path("/app/.data/studies/preearn_amc_day.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/preearn_amc_day.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

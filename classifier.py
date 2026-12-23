@@ -1,3 +1,4 @@
+import os
 import json
 import re
 
@@ -189,8 +190,10 @@ for item in batch:
     })
 
 # Write results
-with open(r'C:\workspace\rotation\.data\news_batches\rated_000.json', 'w', encoding='utf-8') as f:
+_tmp = str(r'C:\workspace\rotation\.data\news_batches\rated_000.json') + ".tmp"
+with open(_tmp, 'w', encoding='utf-8') as f:
     json.dump(results, f, separators=(',', ':'), ensure_ascii=True)
+os.replace(_tmp, r'C:\workspace\rotation\.data\news_batches\rated_000.json')
 
 # Count impact distribution
 impact_counts = {0: 0, 1: 0, 2: 0, 3: 0}

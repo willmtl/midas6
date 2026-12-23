@@ -93,7 +93,10 @@ for (idx, b), g in r.groupby(["idx", "band"]):
         for x in (.1, .2, .3):
             rows.append(trade(e.t, nxt[0], x) | dict(t=e.t, entry=nxt[0], idx=idx, band=b, strike=f"{1 + x:.1f}x", stress=e.stress, **e[GATES]))
 z = pd.DataFrame(rows)
-z.to_pickle(f"engine/.cache/leaps_bounce_bs{'' if VOLN == 63 else VOLN}.pkl")
+_dst = f"engine/.cache/leaps_bounce_bs{'' if VOLN == 63 else VOLN}.pkl"
+_tmp = str(_dst) + ".tmp"
+z.to_pickle(_tmp)
+os.replace(_tmp, _dst)
 EX = ["hold to expiry", "TP +100%", "TP +200%", "TP +300%", "+100% / -50% stop", "stock RSI > 70", "roll-up at +100%"]
 pd.set_option("display.width", 250)
 per = {"1999-2012": z.entry < "2013", "2013-2019": (z.entry >= "2013") & (z.entry < "2020-03"), "2020+": z.entry >= "2020-03"}

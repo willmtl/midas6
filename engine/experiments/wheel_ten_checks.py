@@ -11,6 +11,7 @@
   replay   one missed fill at a time: block each logged put sale / call sale / roll signal (and the session before)
            and rerun the whole wheel from there.
 Usage: python -m engine.experiments.wheel_ten_checks <test>..."""
+import os
 import dataclasses
 import functools
 import sys
@@ -44,7 +45,7 @@ YRS = len(sess) / 252
 
 @functools.cache
 def frontier():
-    g = {L: stats(W(lev=L)[0]) for L in np.round(np.arange(1.0, 2.01, 0.1), 2)}
+    g = {L: stats(W(lev=L)[0]) for L in np.round(np.arange(0.5, 2.51, 0.1), 2)}   # 0.5-2.5x: a 1.0-2.0x grid clamps shallow-DD overlays (stress/corr lev < 1)
     return np.array([-g[L]['max_dd'] for L in g]), np.array([g[L]['cagr'] for L in g]), g
 
 
@@ -325,7 +326,9 @@ def t_replay():
             e = W(calls=CALLS & ~CALLS.index.isin(block))[0]
         out.append(dict(day=d, kind=l[1], d_cagr=(stats(e)['cagr'] - base) * 100, d_end=e.iloc[-1] / E.iloc[-1] - 1))
     x = pd.DataFrame(out)
-    x.to_csv('engine/.cache/wheel_replay.csv', index=False)
+    _tmp = str('engine/.cache/wheel_replay.csv') + ".tmp"
+    x.to_csv(_tmp, index=False)
+    os.replace(_tmp, 'engine/.cache/wheel_replay.csv')
     print(f"replay: {len(x)} orders; base cagr {base * 100:.2f}")
     print("  d_cagr pts by kind:", x.groupby('kind').d_cagr.describe()[['mean', 'min', '50%', 'max']].round(2).to_string().replace('\n', '\n    '))
     print(f"  |d_cagr| > 1 pt: {(x.d_cagr.abs() > 1).sum()}, > 0.5: {(x.d_cagr.abs() > 0.5).sum()}, > 0.1: {(x.d_cagr.abs() > 0.1).sum()}")

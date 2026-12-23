@@ -513,3 +513,21 @@ z2 = R21["reversal 5d weekly"] * .1 / (R21["reversal 5d weekly"][:"2022"].std() 
 for lab, x in (("p4 + .5 EY", p4 + .5 * z), ("p4 + .5 EY + .5 REV", p4 + .5 * z + .5 * z2), ("p4 + .5 EY + 1 REV", p4 + .5 * z + z2)):
     o = x["2023":]
     print(f"{lab:20} OOS {sr(o):.2f} minus 10 best days {sr(o.drop(o.nlargest(10).index)):.2f} weekly {sr(o.resample('W').sum()) / 252 ** .5 * 52 ** .5:.2f} IS {sr(x['2020-03-03':'2022']):.2f}")
+
+# round 24: insider buys, news sentiment, analyst-surprise drift, pre-FOMC drift (EODHD) from sharpe3_alt.py -> _eq_alt.csv
+print("\n== round 24: insider, sentiment, analyst surprise, pre-FOMC ==")
+R24 = pd.read_csv("_eq_alt.csv", index_col=0, parse_dates=True).reindex(w.index).fillna(0)
+for k in R24:
+    z = R24[k] * .1 / (R24[k].std() * 252 ** .5)
+    kb = max((0, .25, .5, 1), key=lambda q: sr((p4 + q * z)["2020-03-03":"2022"]))
+    o = (p4 + kb * z)["2023":]
+    print(f"{k:24} S IS {sr(z['2020-03-03':'2022']):.2f} OOS {sr(z['2023':]):.2f} corr p4 {p4.corr(z):.2f} | IS-picked k {kb}: p4 OOS {sr(o):.2f} minus 10 best {sr(o.drop(o.nlargest(10).index)):.2f} | k .5 OOS {sr((p4 + .5 * z)['2023':]):.2f}")
+
+# rounds 25-27: pre-earnings straddle, dispersion (sharpe3_straddle.py -> _eq_straddle.csv), SPY 0DTE condor (sharpe3_0dte.py -> _eq_0dte.csv); 0DTE starts 2022-11, so its IS-picked k is 0 and only k=.5 is informative
+print("\n== rounds 25-27: option streams ==")
+R27 = pd.concat([pd.read_csv(f, index_col=0, parse_dates=True) for f in ("_eq_straddle.csv", "_eq_0dte.csv")], axis=1).reindex(w.index).fillna(0)
+for k in R27:
+    z = R27[k] * .1 / (R27[k].std() * 252 ** .5)
+    kb = max((0, .25, .5, 1), key=lambda q: sr((p4 + q * z)["2020-03-03":"2022"]))
+    o = (p4 + kb * z)["2023":]
+    print(f"{k:24} S IS {sr(z['2020-03-03':'2022']):.2f} OOS {sr(z['2023':]):.2f} corr p4 {p4.corr(z):.2f} | IS-picked k {kb}: p4 OOS {sr(o):.2f} minus 10 best {sr(o.drop(o.nlargest(10).index)):.2f} | k .5 OOS {sr((p4 + .5 * z)['2023':]):.2f}")

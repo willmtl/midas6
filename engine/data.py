@@ -43,7 +43,20 @@ def _get(url, timeout=60, tries=4):
             time.sleep(2 ** k)
 
 
-def _cached(name, build):
+def _today():
+    """New York date (container clock is UTC: after 19/20:00 ET dt.date.today() is already tomorrow)."""
+    return pd.Timestamp.now("America/New_York").date()
+
+
+def _settled(day):
+    """True once `day`'s session is over in New York (a session still trading, or a future day, must not be cached)."""
+    return pd.Timestamp(day).date() < pd.Timestamp.now("America/New_York").date()
+
+
+def _cached(name, build, final=True):
+    """final=False: build and return without reading or writing the cache (a partial / future session)."""
+    if not final:
+        return build()
     fp = ROOT / f"{name}.parquet"
     if fp.exists():
         return pd.read_parquet(fp)
@@ -75,7 +88,8 @@ def bars(tk, start="2019-01-01", end=None):
     """Daily bars: open/high/low/close raw (option strikes are raw) + adj_close (split-adjusted, NOT
     dividend-adjusted; indicators use it). Index = session date. Bars keyed by UTC date (recent Polygon
     daily bars are stamped 02:00 UTC; NY conversion would shift them a day)."""
-    end = end or str(dt.date.today() - dt.timedelta(days=1))         # settled sessions only, no partial bar
+    final = end is None or _settled(end)   # an explicit end of today / later would cache a partial bar for good
+    end = end or str(_today() - dt.timedelta(days=1))         # settled sessions only, no partial bar
 
     def build():
         frames = []
@@ -114,7 +128,7 @@ def bars(tk, start="2019-01-01", end=None):
                             "adj_high": old["high"] / factor, "adj_low": old["low"] / factor})
         return pd.concat([old[old.index < df.index.min()] if len(df) else old, df]).dropna(subset=["close"])
     try:
-        return _cached(f"bars/{tk}_{start}_{end}", build)
+        return _cached(f"bars/{tk}_{start}_{end}", build, final)
     except urllib.error.HTTPError as e:
         # shortcut: EODHD 402 (unpaid pre-Polygon history): slice the cached file starting at or before `start` that ends
         # latest; it may end a few sessions early and miss a split since. Upgrade the EODHD plan to drop this.
@@ -136,17 +150,20 @@ def bars_5m(tk, day):
         df.index = pd.to_datetime(df["t"], unit="ms", utc=True).dt.tz_convert("America/New_York")
         df = df.rename(columns={"o": "open", "h": "high", "l": "low", "c": "close", "v": "volume"})
         return df.between_time("09:30", "15:55")[["open", "high", "low", "close", "volume"]]
-    return _cached(f"bars5m/{tk}/{day}", build)
+    return _cached(f"bars5m/{tk}/{day}", build, _settled(day))   # today's bars are partial: never cached as final
 
 
 def splits(tk):
-    return _cached(f"splits/{tk}_{dt.date.today():%Y%m%d}", lambda: pd.DataFrame(
+    return _cached(f"splits/{tk}_{_today():%Y%m%d}", lambda: pd.DataFrame(
         _polygon("/v3/reference/splits", ticker=tk, limit=1000), columns=["execution_date", "split_from", "split_to"]))
 
 
 def dividends(tk):
-    return _cached(f"dividends/{tk}_{dt.date.today():%Y%m%d}", lambda: pd.DataFrame(
-        _polygon("/v3/reference/dividends", ticker=tk, limit=1000), columns=["ex_dividend_date", "pay_date", "cash_amount"]))
+    """ex_dividend_date, pay_date, cash_amount. An exact repeat of a record (same ex-date, pay date and amount) is
+    dropped so callers summing by ex-date never count one distribution twice."""
+    return _cached(f"dividends/{tk}_{_today():%Y%m%d}", lambda: pd.DataFrame(
+        _polygon("/v3/reference/dividends", ticker=tk, limit=1000), columns=["ex_dividend_date", "pay_date", "cash_amount"])
+    ).drop_duplicates(ignore_index=True)
 
 
 def earnings(tk):
@@ -159,7 +176,7 @@ def earnings(tk):
         rows = [(e.get("reportDate"), e.get("beforeAfterMarket"), e.get("epsActual"), e.get("epsEstimate"),
                  e.get("surprisePercent")) for e in hist.values() if e.get("reportDate")]
         return pd.DataFrame(rows, columns=["report_date", "when", "eps_actual", "eps_estimate", "surprise_pct"])
-    return _cached(f"earnings/{tk}_eps_{dt.date.today():%Y%m%d}", build)
+    return _cached(f"earnings/{tk}_eps_{_today():%Y%m%d}", build)
 
 
 def fred(series):
@@ -174,7 +191,7 @@ def fred(series):
             return pd.read_parquet(old[-1])
         df.columns = ["date", "value"]
         return df.assign(date=pd.to_datetime(df["date"]), value=pd.to_numeric(df["value"], errors="coerce"))
-    return _cached(f"fred/{series}_{dt.date.today():%Y%m%d}", build).set_index("date")["value"].ffill()
+    return _cached(f"fred/{series}_{_today():%Y%m%d}", build).set_index("date")["value"].ffill()
 
 
 # ---- options (ThetaData) ----
@@ -219,7 +236,7 @@ def _monthly(tk, year, fetch, label, cols):
     out = []
     for m in range(1, 13):
         s = dt.date(year, m, 1)
-        e = min((s + pd.offsets.MonthEnd(1)).date(), dt.date.today() - dt.timedelta(days=1))
+        e = min((s + pd.offsets.MonthEnd(1)).date(), _today() - dt.timedelta(days=1))
         if s > e:
             break
         for sym, a, b in _segments(tk, s, e):
@@ -234,9 +251,9 @@ def _monthly(tk, year, fetch, label, cols):
 
 def _year_key(kind, tk, year):
     # the running year is re-fetched daily (whole year, ~12 calls per ticker); older copies are dropped
-    if year < dt.date.today().year:
+    if year < _today().year:
         return f"{kind}/{tk}/{year}"
-    day = f"{year}_{dt.date.today():%Y%m%d}"
+    day = f"{year}_{_today():%Y%m%d}"
     built = any((ROOT / kind / tk).glob(f"{day}*.parquet"))   # drop old copies only once today's exists: a failed refetch keeps them
     for old in (ROOT / kind / tk).glob(f"{year}_*.parquet"):
         if built and not old.stem.startswith(day):
@@ -263,7 +280,7 @@ def chain_at(tk, year, hhmm="15:50", max_dte=60):
     """Like chain_eod but the NBBO at hhmm ET (the closing NBBO runs to 16:15 for ETF options, too wide to trade):
     one bulk quote per session, every expiration <= max_dte. One parquet per ticker-year."""
     def build():
-        days = bars(tk, f"{year}-01-01", min(f"{year}-12-31", str(dt.date.today() - dt.timedelta(days=1)))).index   # settled sessions; a fixed end cached the first fetch forever
+        days = bars(tk, f"{year}-01-01", min(f"{year}-12-31", str(_today() - dt.timedelta(days=1)))).index   # settled sessions; a fixed end cached the first fetch forever
         def one(d):                                              # per-day cache: a dropped fetch resumes
             return _cached(f"chain_{hhmm.replace(':', '')}/{tk}/days/{d:%Y%m%d}" + (f"_dte{max_dte}" if max_dte != 60 else ""), lambda: fetch(d))
         def fetch(d):
@@ -319,7 +336,7 @@ def chain_5m(tk, day, expiration, interval="5m"):
             return pd.DataFrame(columns=["timestamp", "expiration", "strike", "right", "bid", "ask"])
         df["timestamp"] = pd.to_datetime(df["timestamp"])
         return df[["timestamp", "expiration", "strike", "right", "bid", "ask", "bid_size", "ask_size"]]
-    return _cached(f"chain{interval}/{tk}/{pd.Timestamp(day):%Y%m%d}_{pd.Timestamp(expiration):%Y%m%d}", build)
+    return _cached(f"chain{interval}/{tk}/{pd.Timestamp(day):%Y%m%d}_{pd.Timestamp(expiration):%Y%m%d}", build, _settled(day))
 
 
 def main():
@@ -336,7 +353,7 @@ def main():
         splits(tk); dividends(tk)
         if tk not in ("SPY", "QQQ"):
             earnings(tk)
-        for y in range(y0, dt.date.today().year + 1):
+        for y in range(y0, _today().year + 1):
             n = len(chain_eod(tk, y)) if not a.oi else len(open_interest(tk, y))
             print(f"{tk} {y}: {n} {'OI' if a.oi else 'chain'} rows", flush=True)
         print(f"{tk}: {len(b)} bars {b.index.min():%Y-%m-%d}..{b.index.max():%Y-%m-%d}", flush=True)

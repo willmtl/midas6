@@ -4,7 +4,7 @@ within 5% of the 10-day SMA. VCP breakout: trend template (close > 50 > 150 > 20
 within 25% of the 252-day high, at least 30% above the 252-day low), contraction (10-day range / 60-day range < 0.35),
 then a close above the prior 20-day high on volume >= 1.5x the 50-day average. Top 500 by dollar volume (xs_cgo.py
 loader), 2017+. First signal per stock per 20 sessions; excess next 5/20/60-session return vs the equal-weight live
-universe; t from monthly means [all | 2017-21 | 2022+]; control = trend-template stocks on any day.
+universe; t from monthly means, Newey-West for the overlapping windows [all | 2017-21 | 2022+]; control = trend-template stocks on any day.
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/xs_pocket_vcp.py"""
 import numpy as np
 import pandas as pd
@@ -23,6 +23,12 @@ def members(year):   # same as volume_batch.py
     return [r['T'] for r in sorted(g, key=lambda r: -r['c'] * r['v'])[:TOP]]
 
 
+def nw(m, lag):   # t of the mean, Newey-West: monthly means of h-session forward returns overlap the next months
+    e = m.values - m.mean(); n = len(e)
+    s = e @ e + 2 * sum((1 - k / (lag + 1)) * (e[k:] @ e[:-k]) for k in range(1, min(lag, n - 1) + 1))
+    return m.mean() * n / np.sqrt(s)
+
+
 cols = {}
 for y in range(2017, 2027):
     for tk in members(y):
@@ -30,12 +36,12 @@ for y in range(2017, 2027):
             b = prices(tk, y - 1)
         except Exception:
             continue
-        b = b[b.index < f'{y + 1}-01-01']
+        b = b[b.index < f'{y + 1}-04-15']   # + ~70 sessions: forward returns of names that leave the universe
         if len(b) < 260 or b.index[-1] < pd.Timestamp(f'{y}-01-31'):
             continue
         for k, s in (('c', b.adj_close), ('v', b.volume * b.close / b.adj_close)):
             cols.setdefault(k, {}).setdefault(tk, []).append(s)
-        cols.setdefault('live', {}).setdefault(tk, []).append(pd.Series(True, b[f'{y}':].index))
+        cols.setdefault('live', {}).setdefault(tk, []).append(pd.Series(True, b[f'{y}':f'{y}'].index))   # member in year y only
 P = {k: pd.DataFrame({tk: pd.concat(v).groupby(level=0).last() for tk, v in d.items()}).sort_index() for k, d in cols.items()}
 c = P['c']['2016':]
 live = P['live'].reindex(c.index).fillna(False).astype(bool)
@@ -56,7 +62,7 @@ vcp = tt & (rng(10).shift(1) / rng(60).shift(1) < 0.35) & (c > c.rolling(20).max
 S = {'trend template, any day (control)': tt, 'pocket pivot': pp, 'pocket pivot in trend template': pp & tt,
      'VCP breakout on volume': vcp, '20-day high breakout in trend template (no VCP, no volume)': tt & (c > c.rolling(20).max().shift(1))}
 for h in (5, 20, 60):
-    fwd = c.shift(-h) / c - 1
+    fwd = c.ffill().shift(-h) / c - 1   # delisted inside the window: out at the last close
     bm = (1 + rm).rolling(h).apply(np.prod, raw=True).shift(-h) - 1
     ex = fwd.sub(bm, axis=0)
     for lab, s in S.items():
@@ -68,5 +74,5 @@ for h in (5, 20, 60):
         for a, b in (('2017', '2026'), ('2017', '2021'), ('2022', '2026')):
             z = x.loc[a:b]
             mm = z.groupby(z.index.get_level_values(0).to_period('M')).mean()
-            out.append(f"{z.mean() * 100:+.2f}% (win {(z > 0).mean():.0%}, t {mm.mean() / mm.std() * len(mm) ** .5:+.1f}, n {len(z)})")
+            out.append(f"{z.mean() * 100:+.2f}% (win {(z > 0).mean():.0%}, t {nw(mm, int(np.ceil(h / 21))):+.1f}, n {len(z)})")
         print(f"next {h:2d}d excess  {lab:58s} " + ' | '.join(out), flush=True)

@@ -25,7 +25,8 @@ t_stat (one-sample vs 0 over non-overlapping monthly periods), periods, and an e
 
 PIT discipline: selection at a rebalance date uses ONLY data available at that date
 (_available_at); single-name holds realize via _ret_delist (a delisting is a real exit, not a
-drop -> no survivorship lookahead). Baskets use next-month realized returns (delisted -> dropped).
+drop -> no survivorship lookahead); stock baskets do the same per name. The 200-MA rotation
+holds cash (0%) in months with no sector above its 200d MA.
 
 Run AFTER the heavy recompute finishes (loads stock candles -> avoid OOM competing for memory):
   docker exec -i rotation-backend-1 python -u /app/backtest_lowpb.py
@@ -188,7 +189,7 @@ def build():
 
     def _etf_ret(etf, date, ndate):
         if etf in etf_monthly.columns:
-            r = _ret_delist(etf_monthly[etf], date, ndate, daily=stock_daily[etf]["Close"] if etf in stock_daily else None)
+            r = _ret_delist(etf_monthly[etf], date, ndate, daily=etf_daily[etf]["Close"] if etf in etf_daily else None)
             if r is not None:
                 return r
         return 0.0
@@ -205,9 +206,17 @@ def build():
             else:  # momentum
                 row = stock_trail.loc[date, [c for c in cands if c in stock_trail.columns]].dropna()
                 picks = row.nlargest(TOP_N_STOCKS).index
-            fwd = stock_fwd.loc[date, [p for p in picks if p in stock_fwd.columns]].dropna()
-            return float(fwd.mean()) if len(fwd) else None
+            return _basket_ret(picks, i)
         return sel
+
+    def _basket_ret(names, i):
+        """Equal-weight realized return of a basket; a name delisted mid-month exits at its last
+        trade (_ret_delist) instead of being dropped as NaN (survivorship)."""
+        date, ndate = midx[i], midx[i + 1]
+        rr = [_ret_delist(stock_monthly[t], date, ndate, daily=stock_daily[t]["Close"] if t in stock_daily else None)
+              for t in names if t in stock_monthly.columns]
+        rr = [r for r in rr if r is not None]
+        return float(np.mean(rr)) if rr else None
 
     # ---- ARM 2: rotation only (top momentum sector ETFs) --------------------
     def _rotation_only(i):
@@ -260,7 +269,7 @@ def build():
         date = midx[i]
         ranks = _sma200_ranks(date)
         if not ranks:
-            return None                           # all sectors below 200d MA -> cash (skip period)
+            return 0.0                            # all sectors below 200d MA -> cash (a 0% month, not a dropped one)
         fwd = etf_fwd.loc[date, [e for e in ranks if e in etf_fwd.columns]].dropna()
         return float(fwd.mean()) if len(fwd) else None
 
@@ -271,7 +280,7 @@ def build():
             date, ndate = midx[i], midx[i + 1]
             ranks = _sma200_ranks(date)
             if not ranks:
-                return None
+                return 0.0                        # cash month (see _sma200_rotation_only)
             rets = []
             for etf in ranks:
                 _, holds = sector_map.get(etf, (etf, []))
@@ -325,9 +334,7 @@ def build():
 
         def _sig_alone(i):
             date = midx[i]
-            firing = [t for t in _firers(date) if t in stock_fwd.columns]
-            fwd = stock_fwd.loc[date, firing].dropna() if firing else pd.Series(dtype=float)
-            return float(fwd.mean()) if len(fwd) else None
+            return _basket_ret(_firers(date), i)
 
         def _sig_lowpb(i):
             date, ndate = midx[i], midx[i + 1]
@@ -350,7 +357,7 @@ def build():
         })
 
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"lookback_months": LOOKBACK, "top_n_stocks": TOP_N_STOCKS,
                    "top_n_sectors": TOP_N_SECTORS, "rebalance": "monthly", "benchmark": BENCH,
                    "limit": limit},
@@ -383,7 +390,9 @@ def _save_db(kind, payload):
 def main():
     payload = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2))
+    os.replace(_tmp, OUT)
     _save_db("decomposition", payload)
 
     print("\n=== 3-ARM DECOMPOSITION (monthly, equal-weight, PIT) ===", flush=True)

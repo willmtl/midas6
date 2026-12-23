@@ -5,6 +5,7 @@ next session (no expiry overnight or intraday). ThetaData 5-minute NBBO (chain_5
 forward. Executable = sell at bid / buy at ask; mid = both at mid. P&L in % of max risk (wider wing - mid credit),
 t clustered by trade (one per session). Every --every-th session from --start;
 --cached: only session pairs whose chain_5m files are already cached (any expiry after the next session)."""
+import os
 import argparse
 import numpy as np
 import pandas as pd
@@ -104,7 +105,10 @@ def main():
         if n % 50 == 0:
             print(n, len(pairs), d1.date(), flush=True)
     df = pd.DataFrame(rows).set_index('d')
-    df.to_csv(data.ROOT / f"qqq_overnight_condor{'_cached' if a.cached else ''}.csv")
+    _dst = data.ROOT / f"qqq_overnight_condor{'_cached' if a.cached else ''}.csv"
+    _tmp = str(_dst) + ".tmp"
+    df.to_csv(_tmp)
+    os.replace(_tmp, _dst)
     print(f'{len(df)} sessions, expiry days after entry median {(df.exp - df.index).dt.days.median():.0f}')
     print('| leg | n | exe mean % | t | hit % | worst % | mid mean % | t mid | spread cost % | width $ | credit $ |')
     print('|---|---|---|---|---|---|---|---|---|---|---|')

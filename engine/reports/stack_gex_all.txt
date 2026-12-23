@@ -1,0 +1,156 @@
+Dealer GEX as a gate on every other technique with a daily stream (user: "test it on everything else"), 2026-12-23.
+full mix: all  60.0/3.02/ -9.7  IS  72.6/3.30/ -9.7  OOS  45.1/2.61/ -8.9   (CAGR/Sharpe/DD)
+GEX < 0 (prior session) on: QQQ 57%, SPY 61%, IWM 81%
+
+stack c3 fill .5 (core) (gate: QQQ GEX), alone all  42.4/2.18/-10.9  IS  45.7/2.36/ -8.3  OOS  38.2/1.97/-10.9
+  all GEX<0  n  979 mean +0.178%  q01/q50/q99 -3.21 +0.078 +4.24  top1%  89% bot1%  78%  Sharpe in-regime +2.29
+  all GEX>=0 n  731 mean +0.103%  q01/q50/q99 -2.21 +0.073 +2.09  top1%  11% bot1%  22%  Sharpe in-regime +2.14
+  IS  GEX<0  n  589 mean +0.178%  q01/q50/q99 -3.18 +0.069 +5.24  top1%  91% bot1%  78%  Sharpe in-regime +2.32
+  IS  GEX>=0 n  376 mean +0.119%  q01/q50/q99 -2.02 +0.095 +1.80  top1%   9% bot1%  22%  Sharpe in-regime +2.76
+  OOS GEX<0  n  390 mean +0.178%  q01/q50/q99 -3.09 +0.095 +3.55  top1%  86% bot1%  78%  Sharpe in-regime +2.24
+  OOS GEX>=0 n  355 mean +0.086%  q01/q50/q99 -2.31 +0.044 +2.25  top1%  14% bot1%  22%  Sharpe in-regime +1.62
+  mix base  60.0/3.02/ -9.7 IS  72.6/3.30/ -9.7 OOS  45.1/2.61/ -8.9 | off GEX<0  all  36.0/2.78/ -9.1 IS  45.0/3.10/ -9.1 OOS  25.1/2.31/ -6.1
+  mix base  60.0/3.02/ -9.7 IS  72.6/3.30/ -9.7 OOS  45.1/2.61/ -8.9 | off GEX>=0 all  48.4/2.72/-10.1 IS  59.1/2.95/-10.1 OOS  35.5/2.40/ -8.4
+
+4%-day swing sleeve (per slot) (gate: QQQ GEX), alone all  15.2/0.98/-20.3  IS  19.1/1.04/-20.3  OOS  10.3/0.96/ -8.1
+  all GEX<0  n  979 mean +0.075%  q01/q50/q99 -3.43 +0.000 +4.25  top1% 100% bot1%  86%  Sharpe in-regime +0.98
+  all GEX>=0 n  731 mean +0.043%  q01/q50/q99 -1.56 +0.000 +1.86  top1%   0% bot1%  14%  Sharpe in-regime +1.20
+  IS  GEX<0  n  589 mean +0.092%  q01/q50/q99 -3.67 +0.000 +4.48  top1% 100% bot1%  80%  Sharpe in-regime +1.05
+  IS  GEX>=0 n  376 mean +0.051%  q01/q50/q99 -1.83 +0.000 +2.36  top1%   0% bot1%  20%  Sharpe in-regime +1.22
+  OOS GEX<0  n  390 mean +0.049%  q01/q50/q99 -1.72 +0.000 +3.01  top1% 100% bot1% 100%  Sharpe in-regime +0.91
+  OOS GEX>=0 n  355 mean +0.033%  q01/q50/q99 -0.65 +0.000 +1.33  top1%   0% bot1%   0%  Sharpe in-regime +1.24
+  mix base  60.0/3.02/ -9.7 IS  72.6/3.30/ -9.7 OOS  45.1/2.61/ -8.9 | off GEX<0  all  57.2/3.02/ -9.8 IS  68.9/3.33/ -9.8 OOS  43.3/2.59/ -7.7
+  mix base  60.0/3.02/ -9.7 IS  72.6/3.30/ -9.7 OOS  45.1/2.61/ -8.9 | off GEX>=0 all  56.9/2.92/ -9.6 IS  69.0/3.20/ -9.6 OOS  42.6/2.52/ -8.8
+
+shell shorts (gate: SPY GEX), alone all  33.1/1.45/-23.8  IS  48.2/1.60/-23.8  OOS  15.7/1.53/ -7.5
+  all GEX<0  n 1037 mean +0.156%  q01/q50/q99 -2.49 +0.099 +3.84  top1%  72% bot1%  28%  Sharpe in-regime +1.75
+  all GEX>=0 n  673 mean +0.072%  q01/q50/q99 -3.70 +0.062 +3.27  top1%  28% bot1%  72%  Sharpe in-regime +0.93
+  IS  GEX<0  n  558 mean +0.242%  q01/q50/q99 -3.10 +0.150 +5.09  top1%  76% bot1%  31%  Sharpe in-regime +2.07
+  IS  GEX>=0 n  407 mean +0.074%  q01/q50/q99 -4.07 +0.024 +3.44  top1%  24% bot1%  69%  Sharpe in-regime +0.81
+  OOS GEX<0  n  479 mean +0.056%  q01/q50/q99 -1.61 +0.061 +1.37  top1%   0% bot1%   0%  Sharpe in-regime +1.70
+  OOS GEX>=0 n  266 mean +0.067%  q01/q50/q99 -2.64 +0.089 +2.75  top1% 100% bot1% 100%  Sharpe in-regime +1.39
+  mix base  60.0/3.02/ -9.7 IS  72.6/3.30/ -9.7 OOS  45.1/2.61/ -8.9 | off GEX<0  all  49.3/2.76/-10.7 IS  55.7/2.95/-10.7 OOS  41.3/2.49/ -9.2
+  mix base  60.0/3.02/ -9.7 IS  72.6/3.30/ -9.7 OOS  45.1/2.61/ -8.9 | off GEX>=0 all  56.8/2.94/ -8.9 IS  68.7/3.25/ -8.8 OOS  42.5/2.51/ -8.9
+
+MR K5 ETF (gate: SPY GEX), alone all   9.5/1.10/ -7.5  IS   9.6/1.11/ -7.0  OOS   9.4/1.09/ -7.5
+  all GEX<0  n 1037 mean +0.065%  q01/q50/q99 -1.81 +0.000 +1.94  top1% 100% bot1%  69%  Sharpe in-regime +1.65
+  all GEX>=0 n  673 mean -0.010%  q01/q50/q99 -1.42 +0.000 +1.02  top1%   0% bot1%  31%  Sharpe in-regime -0.47
+  IS  GEX<0  n  558 mean +0.074%  q01/q50/q99 -1.82 +0.000 +1.95  top1% 100% bot1%  62%  Sharpe in-regime +1.91
+  IS  GEX>=0 n  407 mean -0.022%  q01/q50/q99 -1.60 +0.000 +1.14  top1%   0% bot1%  38%  Sharpe in-regime -0.92
+  OOS GEX<0  n  479 mean +0.054%  q01/q50/q99 -1.80 +0.000 +1.84  top1% 100% bot1%  80%  Sharpe in-regime +1.35
+  OOS GEX>=0 n  266 mean +0.007%  q01/q50/q99 -0.83 +0.000 +0.78  top1%   0% bot1%  20%  Sharpe in-regime +0.34
+  mix +.1 stream base  60.8/3.00/ -9.7 IS  73.6/3.30/ -9.7 OOS  45.6/2.57/ -9.1 | off GEX<0  all  59.3/2.98/ -9.8 IS  71.8/3.27/ -9.8 OOS  44.4/2.56/ -9.0
+  mix +.1 stream base  60.8/3.00/ -9.7 IS  73.6/3.30/ -9.7 OOS  45.6/2.57/ -9.1 | off GEX>=0 all  61.0/3.01/ -9.6 IS  74.0/3.32/ -9.6 OOS  45.5/2.57/ -9.1
+
+BTC 20d trend (gate: QQQ GEX), alone all  44.4/1.10/-51.4  IS  71.5/1.39/-51.4  OOS  15.5/0.60/-33.3
+  all GEX<0  n  979 mean +0.169%  q01/q50/q99 -7.26 +0.000 +7.69  top1%  40% bot1%  60%  Sharpe in-regime +1.12
+  all GEX>=0 n  731 mean +0.192%  q01/q50/q99 -6.51 +0.000 +9.48  top1%  60% bot1%  40%  Sharpe in-regime +1.09
+  IS  GEX<0  n  589 mean +0.253%  q01/q50/q99 -7.91 +0.000 +8.17  top1%  44% bot1%  60%  Sharpe in-regime +1.51
+  IS  GEX>=0 n  376 mean +0.263%  q01/q50/q99 -8.24 +0.000 +10.96  top1%  56% bot1%  40%  Sharpe in-regime +1.26
+  OOS GEX<0  n  390 mean +0.042%  q01/q50/q99 -6.07 +0.000 +6.72  top1%   0% bot1%   0%  Sharpe in-regime +0.34
+  OOS GEX>=0 n  355 mean +0.117%  q01/q50/q99 -5.54 +0.000 +7.24  top1% 100% bot1%   0%  Sharpe in-regime +0.87
+  mix base  60.0/3.02/ -9.7 IS  72.6/3.30/ -9.7 OOS  45.1/2.61/ -8.9 | off GEX<0  all  56.3/2.95/ -8.9 IS  66.2/3.19/ -8.9 OOS  44.4/2.62/ -8.6
+  mix base  60.0/3.02/ -9.7 IS  72.6/3.30/ -9.7 OOS  45.1/2.61/ -8.9 | off GEX>=0 all  56.9/2.95/ -9.3 IS  68.3/3.23/ -9.3 OOS  43.2/2.56/ -8.6
+
+flagship small caps (gate: IWM GEX), alone all  83.1/1.67/-28.3  IS  75.7/1.56/-28.3  OOS  93.2/1.83/-26.5
+  all GEX<0  n 1389 mean +0.256%  q01/q50/q99 -6.74 +0.115 +8.82  top1%  71% bot1% 100%  Sharpe in-regime +1.55
+  all GEX>=0 n  321 mean +0.348%  q01/q50/q99 -4.27 +0.136 +10.30  top1%  29% bot1%   0%  Sharpe in-regime +2.23
+  IS  GEX<0  n  800 mean +0.248%  q01/q50/q99 -7.15 +0.119 +8.67  top1%  86% bot1% 100%  Sharpe in-regime +1.45
+  IS  GEX>=0 n  165 mean +0.311%  q01/q50/q99 -4.24 +0.161 +6.71  top1%  14% bot1%   0%  Sharpe in-regime +2.22
+  OOS GEX<0  n  589 mean +0.268%  q01/q50/q99 -5.22 +0.109 +8.71  top1%  60% bot1% 100%  Sharpe in-regime +1.71
+  OOS GEX>=0 n  156 mean +0.388%  q01/q50/q99 -4.09 +0.103 +11.29  top1%  40% bot1%   0%  Sharpe in-regime +2.25
+  mix base  60.0/3.02/ -9.7 IS  72.6/3.30/ -9.7 OOS  45.1/2.61/ -8.9 | off GEX<0  all  52.2/2.93/ -9.7 IS  64.3/3.28/ -9.7 OOS  37.8/2.44/ -8.6
+  mix base  60.0/3.02/ -9.7 IS  72.6/3.30/ -9.7 OOS  45.1/2.61/ -8.9 | off GEX>=0 all  57.5/2.94/ -9.4 IS  70.3/3.24/ -9.4 OOS  42.2/2.51/ -8.9
+
+cluster book hedged K20 (gate: SPY GEX), alone all   3.4/0.79/ -4.5  IS   3.5/0.75/ -4.5  OOS   3.3/0.88/ -3.4
+  all GEX<0  n 1037 mean +0.019%  q01/q50/q99 -1.03 +0.000 +1.57  top1% 100% bot1%  83%  Sharpe in-regime +0.94
+  all GEX>=0 n  673 mean +0.005%  q01/q50/q99 -0.45 +0.000 +0.69  top1%   0% bot1%  17%  Sharpe in-regime +0.48
+  IS  GEX<0  n  558 mean +0.020%  q01/q50/q99 -1.07 +0.000 +1.61  top1% 100% bot1%  80%  Sharpe in-regime +0.89
+  IS  GEX>=0 n  407 mean +0.005%  q01/q50/q99 -0.50 +0.000 +0.81  top1%   0% bot1%  20%  Sharpe in-regime +0.47
+  OOS GEX<0  n  479 mean +0.018%  q01/q50/q99 -0.71 +0.000 +0.92  top1% 100% bot1% 100%  Sharpe in-regime +1.03
+  OOS GEX>=0 n  266 mean +0.004%  q01/q50/q99 -0.35 +0.000 +0.55  top1%   0% bot1%   0%  Sharpe in-regime +0.51
+  mix +.1 stream base  59.9/3.00/ -9.7 IS  72.6/3.29/ -9.7 OOS  44.7/2.58/ -9.0 | off GEX<0  all  59.4/2.99/ -9.7 IS  72.1/3.29/ -9.7 OOS  44.3/2.57/ -9.0
+  mix +.1 stream base  59.9/3.00/ -9.7 IS  72.6/3.29/ -9.7 OOS  44.7/2.58/ -9.0 | off GEX>=0 all  59.8/3.00/ -9.7 IS  72.5/3.29/ -9.7 OOS  44.7/2.58/ -9.0
+
+real wheel basket (71 names, eq wt) (gate: SPY GEX), alone all  11.7/1.18/-12.5  IS  11.7/1.15/-12.5  OOS  11.7/1.22/-11.5
+  all GEX<0  n 1037 mean +0.060%  q01/q50/q99 -2.27 +0.072 +1.96  top1% 100% bot1% 100%  Sharpe in-regime +1.27
+  all GEX>=0 n  673 mean +0.025%  q01/q50/q99 -1.03 +0.035 +0.89  top1%   0% bot1%   0%  Sharpe in-regime +1.14
+  IS  GEX<0  n  558 mean +0.059%  q01/q50/q99 -2.30 +0.073 +2.04  top1% 100% bot1% 100%  Sharpe in-regime +1.21
+  IS  GEX>=0 n  407 mean +0.028%  q01/q50/q99 -1.02 +0.039 +0.88  top1%   0% bot1%   0%  Sharpe in-regime +1.25
+  OOS GEX<0  n  479 mean +0.060%  q01/q50/q99 -2.01 +0.070 +1.79  top1% 100% bot1% 100%  Sharpe in-regime +1.35
+  OOS GEX>=0 n  266 mean +0.020%  q01/q50/q99 -1.01 +0.022 +0.88  top1%   0% bot1%   0%  Sharpe in-regime +0.97
+  mix +.1 stream base  61.1/2.97/ -9.8 IS  73.9/3.26/ -9.8 OOS  45.8/2.56/ -9.2 | off GEX<0  all  59.7/2.99/ -9.9 IS  72.5/3.29/ -9.9 OOS  44.5/2.57/ -9.0
+  mix +.1 stream base  61.1/2.97/ -9.8 IS  73.9/3.26/ -9.8 OOS  45.8/2.56/ -9.2 | off GEX>=0 all  60.7/2.96/ -9.7 IS  73.4/3.25/ -9.7 OOS  45.6/2.55/ -9.2
+
+mega-cap wheels (10) (gate: QQQ GEX), alone all  20.7/1.03/-35.8  IS  18.0/0.90/-35.8  OOS  24.3/1.22/-18.2
+  all GEX<0  n  979 mean +0.109%  q01/q50/q99 -4.63 +0.129 +4.35  top1% 100% bot1%  83%  Sharpe in-regime +1.12
+  all GEX>=0 n  731 mean +0.049%  q01/q50/q99 -2.95 +0.061 +2.13  top1%   0% bot1%  17%  Sharpe in-regime +0.98
+  IS  GEX<0  n  589 mean +0.091%  q01/q50/q99 -4.62 +0.106 +4.54  top1% 100% bot1%  85%  Sharpe in-regime +0.92
+  IS  GEX>=0 n  376 mean +0.049%  q01/q50/q99 -3.10 +0.071 +2.03  top1%   0% bot1%  15%  Sharpe in-regime +0.98
+  OOS GEX<0  n  390 mean +0.135%  q01/q50/q99 -3.78 +0.159 +3.26  top1% 100% bot1%  80%  Sharpe in-regime +1.43
+  OOS GEX>=0 n  355 mean +0.048%  q01/q50/q99 -2.68 +0.042 +2.24  top1%   0% bot1%  20%  Sharpe in-regime +0.97
+  mix +.1 stream base  62.4/2.93/-10.0 IS  75.0/3.20/-10.0 OOS  47.5/2.54/ -9.4 | off GEX<0  all  60.1/2.99/ -9.7 IS  72.8/3.29/ -9.7 OOS  45.1/2.56/ -9.0
+  mix +.1 stream base  62.4/2.93/-10.0 IS  75.0/3.20/-10.0 OOS  47.5/2.54/ -9.4 | off GEX>=0 all  61.6/2.93/ -9.7 IS  74.2/3.20/ -9.7 OOS  46.7/2.55/ -9.4
+
+IWM wheel (down) (gate: IWM GEX), alone all  13.0/0.67/-28.9  IS  11.0/0.54/-28.9  OOS  15.5/0.93/-24.5
+  all GEX<0  n 1389 mean +0.073%  q01/q50/q99 -3.89 +0.015 +3.65  top1%  94% bot1% 100%  Sharpe in-regime +0.77
+  all GEX>=0 n  321 mean -0.005%  q01/q50/q99 -1.89 +0.014 +1.95  top1%   6% bot1%   0%  Sharpe in-regime -0.12
+  IS  GEX<0  n  800 mean +0.066%  q01/q50/q99 -3.94 +0.001 +4.36  top1%  94% bot1% 100%  Sharpe in-regime +0.62
+  IS  GEX>=0 n  165 mean -0.004%  q01/q50/q99 -2.02 +0.001 +2.02  top1%   6% bot1%   0%  Sharpe in-regime -0.08
+  OOS GEX<0  n  589 mean +0.082%  q01/q50/q99 -3.15 +0.015 +3.16  top1% 100% bot1% 100%  Sharpe in-regime +1.12
+  OOS GEX>=0 n  156 mean -0.007%  q01/q50/q99 -1.75 +0.015 +1.88  top1%   0% bot1%   0%  Sharpe in-regime -0.16
+  mix +.1 stream base  61.4/2.89/ -9.9 IS  74.0/3.14/ -9.9 OOS  46.4/2.53/ -9.5 | off GEX<0  all  59.3/2.98/ -9.9 IS  72.0/3.28/ -9.9 OOS  44.2/2.56/ -9.0
+  mix +.1 stream base  61.4/2.89/ -9.9 IS  74.0/3.14/ -9.9 OOS  46.4/2.53/ -9.5 | off GEX>=0 all  61.5/2.90/ -9.7 IS  74.1/3.15/ -9.7 OOS  46.5/2.54/ -9.5
+
+mega contrarian d20 (gate: QQQ GEX), alone all  16.5/0.88/-18.7  IS  15.5/0.88/-17.9  OOS  17.8/0.89/-18.7
+  all GEX<0  n  979 mean +0.104%  q01/q50/q99 -3.60 +0.000 +3.95  top1%  86% bot1%  79%  Sharpe in-regime +1.20
+  all GEX>=0 n  731 mean +0.021%  q01/q50/q99 -2.75 +0.000 +2.79  top1%  14% bot1%  21%  Sharpe in-regime +0.33
+  IS  GEX<0  n  589 mean +0.081%  q01/q50/q99 -3.53 +0.000 +4.05  top1%  90% bot1% 100%  Sharpe in-regime +1.00
+  IS  GEX>=0 n  376 mean +0.037%  q01/q50/q99 -2.69 +0.000 +2.37  top1%  10% bot1%   0%  Sharpe in-regime +0.66
+  OOS GEX<0  n  390 mean +0.138%  q01/q50/q99 -3.76 +0.000 +3.65  top1%  75% bot1%  67%  Sharpe in-regime +1.47
+  OOS GEX>=0 n  355 mean +0.003%  q01/q50/q99 -2.87 -0.031 +2.83  top1%  25% bot1%  33%  Sharpe in-regime +0.05
+  mix +.1 stream base  61.9/2.97/-10.0 IS  74.7/3.28/ -9.7 OOS  46.8/2.53/-10.0 | off GEX<0  all  59.7/2.97/ -9.7 IS  72.6/3.28/ -9.7 OOS  44.3/2.53/ -9.0
+  mix +.1 stream base  61.9/2.97/-10.0 IS  74.7/3.28/ -9.7 OOS  46.8/2.53/-10.0 | off GEX>=0 all  61.6/2.98/-10.0 IS  74.1/3.28/ -9.7 OOS  46.8/2.57/-10.0
+
+gap-up SPY hold 3 (gate: SPY GEX), alone all  10.7/1.32/ -7.9  IS  11.1/1.25/ -7.0  OOS  10.3/1.45/ -7.9
+  all GEX<0  n 1037 mean +0.052%  q01/q50/q99 -1.78 +0.000 +2.20  top1% 100% bot1% 100%  Sharpe in-regime +1.37
+  all GEX>=0 n  673 mean +0.026%  q01/q50/q99 -0.90 +0.000 +1.36  top1%   0% bot1%   0%  Sharpe in-regime +1.47
+  IS  GEX<0  n  558 mean +0.059%  q01/q50/q99 -2.03 +0.000 +2.28  top1% 100% bot1% 100%  Sharpe in-regime +1.40
+  IS  GEX>=0 n  407 mean +0.021%  q01/q50/q99 -0.97 +0.000 +1.37  top1%   0% bot1%   0%  Sharpe in-regime +1.07
+  OOS GEX<0  n  479 mean +0.044%  q01/q50/q99 -1.56 +0.000 +1.53  top1% 100% bot1% 100%  Sharpe in-regime +1.34
+  OOS GEX>=0 n  266 mean +0.032%  q01/q50/q99 -0.25 +0.000 +0.93  top1%   0% bot1%   0%  Sharpe in-regime +2.54
+  mix +.1 stream base  61.0/3.03/ -9.8 IS  73.9/3.32/ -9.8 OOS  45.7/2.61/ -9.0 | off GEX<0  all  59.8/3.00/ -9.8 IS  72.4/3.29/ -9.8 OOS  44.9/2.59/ -9.0
+  mix +.1 stream base  61.0/3.03/ -9.8 IS  73.9/3.32/ -9.8 OOS  45.7/2.61/ -9.0 | off GEX>=0 all  60.5/3.02/ -9.7 IS  73.4/3.32/ -9.7 OOS  45.1/2.59/ -9.0
+
+gap-up QQQ hold 5 (gate: QQQ GEX), alone all  11.9/0.87/-12.4  IS  12.6/0.92/-12.3  OOS  11.0/0.80/-10.2
+  all GEX<0  n  979 mean +0.061%  q01/q50/q99 -2.99 +0.000 +3.38  top1%  80% bot1%  80%  Sharpe in-regime +0.90
+  all GEX>=0 n  731 mean +0.024%  q01/q50/q99 -1.80 +0.000 +1.57  top1%  20% bot1%  20%  Sharpe in-regime +0.81
+  IS  GEX<0  n  589 mean +0.038%  q01/q50/q99 -2.98 +0.000 +3.36  top1%  50% bot1% 100%  Sharpe in-regime +0.59
+  IS  GEX>=0 n  376 mean +0.057%  q01/q50/q99 -1.54 +0.000 +1.94  top1%  50% bot1%   0%  Sharpe in-regime +1.86
+  OOS GEX<0  n  390 mean +0.096%  q01/q50/q99 -3.02 +0.000 +3.31  top1% 100% bot1%  67%  Sharpe in-regime +1.31
+  OOS GEX>=0 n  355 mean -0.010%  q01/q50/q99 -1.88 +0.000 +1.15  top1%   0% bot1%  33%  Sharpe in-regime -0.34
+  mix +.1 stream base  61.2/2.98/-10.1 IS  74.1/3.29/-10.1 OOS  45.8/2.53/ -9.2 | off GEX<0  all  60.0/2.99/ -9.7 IS  73.3/3.31/ -9.7 OOS  44.3/2.54/ -9.0
+  mix +.1 stream base  61.2/2.98/-10.1 IS  74.1/3.29/-10.1 OOS  45.8/2.53/ -9.2 | off GEX>=0 all  60.5/2.97/-10.1 IS  72.7/3.27/-10.1 OOS  45.9/2.56/ -9.2
+
+QQQ long ATM straddle, unhedged return on premium (bought at ask, sold at bid), by prior-session QQQ GEX
+7 DTE held 1: 1748 trades
+  all GEX<0  n  976 mean  -6.26%  q05..q95  -25.4  -16.5   -9.5   -0.3  +24.6  mean w/o top 5%  -8.89%
+  all GEX>=0 n  730 mean  -7.54%  q05..q95  -26.4  -16.9  -10.6   -2.2  +20.0  mean w/o top 5% -10.32%
+  IS  GEX<0  n  586 mean  -7.61%  q05..q95  -26.4  -18.0  -11.2   -0.5  +22.9  mean w/o top 5% -10.03%
+  IS  GEX>=0 n  375 mean  -9.45%  q05..q95  -28.5  -18.7  -11.9   -3.3  +14.8  mean w/o top 5% -11.76%
+  OOS GEX<0  n  390 mean  -4.23%  q05..q95  -23.0  -14.5   -7.9   -0.0  +26.9  mean w/o top 5%  -7.24%
+  OOS GEX>=0 n  355 mean  -5.52%  q05..q95  -21.4  -14.9   -9.9   -1.5  +27.3  mean w/o top 5%  -8.68%
+7 DTE held 5: 1705 trades
+  all GEX<0  n  956 mean  -9.42%  q05..q95  -63.8  -48.6  -24.2  +20.0  +85.8  mean w/o top 5% -16.50%
+  all GEX>=0 n  710 mean -15.11%  q05..q95  -64.3  -50.4  -30.5   +8.3  +82.1  mean w/o top 5% -21.85%
+  IS  GEX<0  n  573 mean -11.06%  q05..q95  -63.9  -48.0  -24.1  +18.8  +78.1  mean w/o top 5% -17.49%
+  IS  GEX>=0 n  361 mean -18.72%  q05..q95  -65.2  -49.5  -28.3   +1.3  +66.6  mean w/o top 5% -24.56%
+  OOS GEX<0  n  383 mean  -6.96%  q05..q95  -63.4  -50.8  -24.3  +22.6  +94.0  mean w/o top 5% -15.14%
+  OOS GEX>=0 n  349 mean -11.38%  q05..q95  -62.8  -51.0  -31.6  +16.4  +94.8  mean w/o top 5% -18.91%
+30 DTE held 5: 1740 trades
+  all GEX<0  n  973 mean  -5.36%  q05..q95  -24.8  -17.3   -9.5   +2.3  +27.7  mean w/o top 5%  -8.03%
+  all GEX>=0 n  726 mean  -5.43%  q05..q95  -22.9  -16.0   -9.2   +0.9  +27.1  mean w/o top 5%  -7.73%
+  IS  GEX<0  n  586 mean  -6.39%  q05..q95  -25.8  -17.9  -10.6   +1.2  +27.1  mean w/o top 5%  -8.88%
+  IS  GEX>=0 n  371 mean  -6.28%  q05..q95  -23.2  -16.9  -10.5   +1.4  +24.6  mean w/o top 5%  -8.42%
+  OOS GEX<0  n  387 mean  -3.78%  q05..q95  -22.8  -15.8   -8.5   +3.8  +28.6  mean w/o top 5%  -6.85%
+  OOS GEX>=0 n  355 mean  -4.54%  q05..q95  -21.4  -15.4   -8.2   +0.6  +28.5  mean w/o top 5%  -6.98%

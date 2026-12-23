@@ -34,7 +34,8 @@ def stats(r):
 
 
 def peryear(r):
-    return {int(y): round(((1 + r[r.index.year == y].dropna()).prod() - 1) * 100, 1) for y in sorted(set(r.index.year))}
+    hy = (r.index.to_period("M") + 1).year                 # formation label M -> return earned in M+1 (holding year)
+    return {int(y): round(((1 + r[hy == y].dropna()).prod() - 1) * 100, 1) for y in sorted(set(hy))}
 
 
 def main():
@@ -111,7 +112,9 @@ def main():
     for y in sorted(byb):
         print(f"  {y:>6} {byb[y]:>+9.1f}% {byo.get(y,0):>+9.1f}% {byq.get(y,0):>+7.1f}%", flush=True)
 
-    open("/app/.data/studies/flagship_regime_switch.json", "w").write(json.dumps(res, indent=2, default=float))
+    _tmp = str("/app/.data/studies/flagship_regime_switch.json") + ".tmp"
+    open(_tmp, "w").write(json.dumps(res, indent=2, default=float))
+    os.replace(_tmp, "/app/.data/studies/flagship_regime_switch.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

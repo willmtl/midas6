@@ -27,7 +27,7 @@ def tstat(x, y):
 
 def show(z):
     eq = (1 + z).cumprod()
-    return f"{(eq.iloc[-1] ** (12 / len(z)) - 1) * 100:+5.1f}% {z.mean() / z.std() * 12 ** .5:.2f} {(eq / eq.cummax() - 1).min() * 100:+4.0f}"
+    return f"{(eq.iloc[-1] ** (12 / len(z)) - 1) * 100:+5.1f}% {z.mean() / z.std() * 12 ** .5:.2f} {(eq / eq.cummax().clip(lower=1) - 1).min() * 100:+4.0f}"
 
 
 print("slope t of next-month Nasdaq  [" + ' | '.join(p for p, _, _ in PER) + "]")

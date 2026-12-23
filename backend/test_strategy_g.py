@@ -28,7 +28,10 @@ def test_panels_pit_and_shapes():
     assert P["ups"].notna().values.any()
     tk = "AAPL" if "AAPL" in P["ttm_ni"].columns else P["ttm_ni"].columns[0]
     d = P["midx"][60]
-    r = G._reports[tk][["period_end", "avail_date", "net_income"]].dropna()
+    from pit_fundamentals import repaired_avail_dates   # build_panels repairs avail_date <= period_end
+    r = G._reports[tk]
+    r = r.assign(avail_date=repaired_avail_dates(r["period_end"], r["avail_date"]).values)
+    r = r[["period_end", "avail_date", "net_income"]].dropna()
     r = r.sort_values("period_end"); r["ttm"] = r["net_income"].rolling(4).sum()
     avail = r[pd.to_datetime(r["avail_date"]) <= d]
     expected = avail["ttm"].iloc[-1] if len(avail) else np.nan

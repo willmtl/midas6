@@ -68,7 +68,8 @@ def trades(mask_fn, green_of=lambda s: s["green"]):
 
 
 def line(lab, d):
-    m, o = d.date.dt.to_period("M").nunique(), d.date < "2015"
+    # 12m holds started in adjacent months overlap: ~1 independent obs per 12 distinct entry months, not 1 per month
+    m, o = max(1.0, d.date.dt.to_period("M").nunique() / 12), d.date < "2015"
     print(f"{lab:38s} n {len(d):4d} 12m {d.r.mean() * 100:+6.1f} median {d.r.median() * 100:+6.1f} | vs SPY {d.x.mean() * 100:+6.1f} "
           f"t {d.x.mean() / d.x.std() * np.sqrt(m):4.1f} | vs IBB {d.xb.mean() * 100:+6.1f} | 03-14 {d[o].x.mean() * 100:+6.1f} "
           f"(n {o.sum()}) 15-26 {d[~o].x.mean() * 100:+6.1f} | died {d.died.mean() * 100:3.0f}% | drop best 5 "

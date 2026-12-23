@@ -21,7 +21,7 @@ m = m.shift(1)   # known one month later
 g12 = m.debit.pct_change(12)
 sig = {'12m growth': g12, '12m growth z (10y)': (g12 - g12.rolling(120, 36).mean()) / g12.rolling(120, 36).std(),
        'leverage debit / credits': m.debit / (m.cash + m.credit)}
-cash = data.fred('DTB3').resample('ME').last() / 1200
+cash = data.fred('DTB3').shift(1).resample('ME').last() / 1200   # FRED lag 1
 
 
 def tstat(x, y):
@@ -34,7 +34,7 @@ def show(x):
     def one(s):
         eq = (1 + s).cumprod()
         return (f"CAGR {(eq.iloc[-1] ** (12 / len(s)) - 1) * 100:+5.1f}% Shp {(s - cash.reindex(s.index)).mean() / s.std() * 12 ** .5:.2f}"
-                f" DD {(eq / eq.cummax() - 1).min() * 100:+4.0f}%")
+                f" DD {(eq / eq.cummax().clip(lower=1) - 1).min() * 100:+4.0f}%")
     return ' | '.join(one(s) for s in (x, x[:'2021'], x['2022':]))
 
 
@@ -50,7 +50,7 @@ for tk in ('SPY', 'QQQ'):
         out = []
         for h in (1, 3):
             d = pd.DataFrame({'x': s, 'y': p.shift(-h) / p - 1}).dropna()
-            out.append(f"next {h}m t " + ' | '.join(f"{tstat(z.x, z.y):+.1f}" for z in (d, d[:'2021'], d['2022':])))
+            out.append(f"next {h}m t " + ' | '.join(f"{tstat(z.x, z.y) / h ** .5:+.1f}" for z in (d, d[:'2021'], d['2022':])))   # overlapping h-month windows: t / sqrt(h) (rough)
         print(f"  {lab:26s} " + '   '.join(out))
     for lab, on in (('buy-and-hold', pd.Series(True, p.index)), ('out when 12m growth > 40%', ~(g12.reindex(p.index) > .4)),
                     ('out when growth in top decile', ~(g12 > g12.expanding(60).quantile(.9)).reindex(p.index).fillna(False).astype(bool))):

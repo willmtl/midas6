@@ -1,0 +1,35 @@
+Short squeeze at new 52-week highs (video 9LdnwbS5ALA, Russell 2000 10y: stocks at a new 52-week high after a month
+16954 events, 3302779 stock-days, 2018-01..2026-11; 21-session excess return vs the equal-weight market
+all
+  DTC 0-1  new high  n       0 mean   +nan% median   +nan% P>+20%   nan% mean-top1%   +nan%  dropped(+-60%) 0
+  DTC 0-1  all days  n       0 mean   +nan% median   +nan% P>+20%   nan% mean-top1%   +nan%
+  DTC 1-2  new high  n    2994 mean  +0.53% median  -0.09% P>+20%   4.3% mean-top1%  -0.13%  dropped(+-60%) 6
+  DTC 1-2  all days  n  636438 mean  +0.06% median  -0.31% P>+20%   3.6% mean-top1%  -0.51%
+  DTC 2-4  new high  n    6509 mean  -0.15% median  -0.21% P>+20%   2.8% mean-top1%  -0.65%  dropped(+-60%) 5
+  DTC 2-4  all days  n 1251647 mean  +0.07% median  -0.33% P>+20%   3.7% mean-top1%  -0.45%
+  DTC 4-7  new high  n    4420 mean  -0.17% median  -0.16% P>+20%   3.7% mean-top1%  -0.67%  dropped(+-60%) 4
+  DTC 4-7  all days  n  840572 mean  +0.05% median  -0.39% P>+20%   4.8% mean-top1%  -0.53%
+  DTC 7+   new high  n    3010 mean  +0.19% median  -0.23% P>+20%   5.6% mean-top1%  -0.45%  dropped(+-60%) 6
+  DTC 7+   all days  n  569461 mean  -0.10% median  -0.68% P>+20%   6.0% mean-top1%  -0.72%
+2018-21
+  DTC 0-1  new high  n       0 mean   +nan% median   +nan% P>+20%   nan% mean-top1%   +nan%  dropped(+-60%) 0
+  DTC 0-1  all days  n       0 mean   +nan% median   +nan% P>+20%   nan% mean-top1%   +nan%
+  DTC 1-2  new high  n    1312 mean  +0.42% median  -0.02% P>+20%   4.0% mean-top1%  -0.22%  dropped(+-60%) 2
+  DTC 1-2  all days  n  267000 mean  -0.19% median  -0.51% P>+20%   3.4% mean-top1%  -0.76%
+  DTC 2-4  new high  n    2883 mean  -0.30% median  -0.27% P>+20%   2.0% mean-top1%  -0.71%  dropped(+-60%) 3
+  DTC 2-4  all days  n  504056 mean  +0.05% median  -0.22% P>+20%   3.1% mean-top1%  -0.42%
+  DTC 4-7  new high  n    1974 mean  -0.15% median  -0.22% P>+20%   3.1% mean-top1%  -0.67%  dropped(+-60%) 2
+  DTC 4-7  all days  n  345154 mean  -0.04% median  -0.26% P>+20%   4.1% mean-top1%  -0.55%
+  DTC 7+   new high  n    1693 mean  +0.47% median  +0.04% P>+20%   5.6% mean-top1%  -0.16%  dropped(+-60%) 3
+  DTC 7+   all days  n  296700 mean  -0.01% median  -0.46% P>+20%   5.5% mean-top1%  -0.59%
+2022+
+  DTC 0-1  new high  n       0 mean   +nan% median   +nan% P>+20%   nan% mean-top1%   +nan%  dropped(+-60%) 0
+  DTC 0-1  all days  n       0 mean   +nan% median   +nan% P>+20%   nan% mean-top1%   +nan%
+  DTC 1-2  new high  n    1682 mean  +0.61% median  -0.13% P>+20%   4.6% mean-top1%  -0.06%  dropped(+-60%) 4
+  DTC 1-2  all days  n  369438 mean  +0.24% median  -0.15% P>+20%   3.7% mean-top1%  -0.32%
+  DTC 2-4  new high  n    3626 mean  -0.03% median  -0.16% P>+20%   3.4% mean-top1%  -0.59%  dropped(+-60%) 2
+  DTC 2-4  all days  n  747591 mean  +0.08% median  -0.41% P>+20%   4.0% mean-top1%  -0.46%
+  DTC 4-7  new high  n    2446 mean  -0.19% median  -0.08% P>+20%   4.2% mean-top1%  -0.67%  dropped(+-60%) 2
+  DTC 4-7  all days  n  495418 mean  +0.11% median  -0.49% P>+20%   5.3% mean-top1%  -0.50%
+  DTC 7+   new high  n    1317 mean  -0.17% median  -0.64% P>+20%   5.8% mean-top1%  -0.79%  dropped(+-60%) 3
+  DTC 7+   all days  n  272761 mean  -0.19% median  -0.95% P>+20%   6.6% mean-top1%  -0.85%

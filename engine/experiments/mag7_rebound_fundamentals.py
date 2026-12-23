@@ -7,6 +7,7 @@ Outcome: each name's return over 20/60/120 sessions after entry minus the Mag 7 
 regain its own pre-trough high. Control: the name's own fall (deeper falls bounce harder, beta).
 Baseline: the same composite at every month-end (no rebound condition) vs the next 60 sessions.
   deck-stack exec backend -- python -m engine.experiments.mag7_rebound_fundamentals"""
+import os
 import numpy as np
 import pandas as pd
 from engine import data
@@ -114,7 +115,10 @@ def main():
     b = pd.DataFrame(base)
     print(f"\nbaseline month-ends n={len(b)}: rho_60 mean {b.rho.mean():.3f}, top3-bot3 60d {b.spread.mean():.3%} "
           f"(overlapping windows, t not valid; sign check only)")
-    ep.to_csv(data.ROOT / "mag7_rebound_fundamentals.csv", index=False)
+    _dst = data.ROOT / "mag7_rebound_fundamentals.csv"
+    _tmp = str(_dst) + ".tmp"
+    ep.to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)
 
 
 if __name__ == "__main__":

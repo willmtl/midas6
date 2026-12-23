@@ -3,6 +3,7 @@ the 0.20-delta put IV minus the 0.20-delta call IV (wing skew) and the ATM put m
 inside the day, and whether a timing rule on it beats selling at 15:45: sell the 0.20 put (or call) at the first mark where
 its side is richer than at the previous close (skew above yesterday's 15:45 value for the put, below for the call),
 else at 15:45, held to expiry, P&L in % of strike. Spot from put-call parity at each mark (wheel_tod2.at)."""
+import os
 import dataclasses
 import numpy as np
 import pandas as pd
@@ -52,7 +53,9 @@ for i, d in enumerate(sess):
     if i % 100 == 0:
         print(d.date(), len(rows), flush=True)
 df = pd.DataFrame(rows)
-df.to_csv("engine/live/state/tod_skew.csv", index=False)
+_tmp = str("engine/live/state/tod_skew.csv") + ".tmp"
+df.to_csv(_tmp, index=False)
+os.replace(_tmp, "engine/live/state/tod_skew.csv")
 w = df.pivot(index="d", columns="m", values="wing")
 print(f"\nsessions {len(w)}; wing skew (0.20 put IV - 0.20 call IV, vol points) and ATM put - call IV by mark:")
 for m in MARKS:
@@ -71,8 +74,9 @@ for name, val, rich in (("put", P, lambda v: v > prev), ("call", C, lambda v: v 
     base = val["15:45"]
     diff = (rule - base).dropna() * 100
     print(f"\nsell the 0.20 {name} at the first mark its side is richer than yesterday's close (else 15:45), held to expiry:")
+    # daily sales held ~7 days overlap (shared expiry payoffs): effective n = n / 5 for the t-stat
     print(f"  15:45 mean {base.mean() * 100:+.4f}% | rule mean {rule.mean() * 100:+.4f}% | rule - 15:45 mean {diff.mean():+.4f}% "
-          f"t {diff.mean() / diff.std() * np.sqrt(len(diff)):+.2f} n {len(diff)} | early sale on {(first != '15:45').mean():.0%}")
+          f"t {diff.mean() / diff.std() * np.sqrt(len(diff) / 5):+.2f} n {len(diff)} | early sale on {(first != '15:45').mean():.0%}")
     for y in sorted(set(diff.index.year)):
         v = diff[diff.index.year == y]
         print(f"    {y}: {v.mean():+.4f}% n {len(v)}")

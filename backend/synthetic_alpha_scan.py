@@ -120,9 +120,11 @@ def main():
         e1 = half_edge(rec["pair"], rec["ind"], rec["H"], "H1"); e2 = half_edge(rec["pair"], rec["ind"], rec["H"], "H2")
         ok = "OK " if (e1 is not None and e2 is not None and e1 > 0 and e2 > 0) else "   "
         print(f"  {ok}{rec['pair']:6}|{rec['ind']:13}|{rec['H']:>2}d  n={rec['n']:>6}  edge={rec['edge']:+.2f} "
-              f"(H1{e1:+} H2{e2:+})  stk_t={rec['stk_t']}  win={rec['stk_win']}  ratio={rec['ratio_mean']}(t{rec['ratio_t']})", flush=True)
+              f"(H1{'n/a' if e1 is None else format(e1, '+')} H2{'n/a' if e2 is None else format(e2, '+')})  stk_t={rec['stk_t']}  win={rec['stk_win']}  ratio={rec['ratio_mean']}(t{rec['ratio_t']})", flush=True)
 
-    json.dump(res, open(OUT, "w"), indent=1)
+    _tmp = str(OUT) + ".tmp"
+    json.dump(res, open(_tmp, "w"), indent=1)
+    os.replace(_tmp, OUT)
     try:
         from django.utils import timezone
         BacktestResult.objects.update_or_create(kind="synthetic_alpha_scan", defaults=dict(payload=res, computed_at=timezone.now()))

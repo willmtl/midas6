@@ -68,11 +68,13 @@ def main():
 
     # PIT shares for cap bucket
     shr = {}
-    for tk, av, sh in FinancialReport.objects.filter(ticker__in=list(tickers)).exclude(shares_outstanding=None
-            ).values_list("ticker", "avail_date", "shares_outstanding"):
-        shr.setdefault(tk, []).append((pd.Timestamp(av), float(sh)))
+    for tk, pe, av, sh in FinancialReport.objects.filter(ticker__in=list(tickers)).exclude(shares_outstanding=None
+            ).values_list("ticker", "period_end", "avail_date", "shares_outstanding"):
+        shr.setdefault(tk, []).append((pe, av, float(sh)))
+    from pit_fundamentals import repaired_avail_dates   # raw avail_date can be <= period_end (look-ahead)
     for tk in shr:
-        shr[tk].sort()
+        rows = shr[tk]
+        shr[tk] = sorted((pd.Timestamp(a), r[2]) for a, r in zip(repaired_avail_dates([r[0] for r in rows], [r[1] for r in rows]), rows))
 
     def pos(s, d):
         if s is None or len(s) == 0:
@@ -173,7 +175,9 @@ def main():
 
     res = {"validation_median_err_days": float(errs.median()) if len(errs) else None,
            "validation_n": int(len(errs)), "news_only": news_stats, "estimated_full": est_stats, "segmented": seg}
-    json.dump(res, open("/app/.data/studies/fda_acceptance_book.json", "w"), indent=2, default=str)
+    _tmp = str("/app/.data/studies/fda_acceptance_book.json") + ".tmp"
+    json.dump(res, open(_tmp, "w"), indent=2, default=str)
+    os.replace(_tmp, "/app/.data/studies/fda_acceptance_book.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

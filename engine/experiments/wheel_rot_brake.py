@@ -25,6 +25,6 @@ for k, g in GATES.items():
     e, tr = wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=CAP, puts=g)
     s = stats(e)
     res[k] = dict(cagr=s['cagr'] * 100, sharpe=s['sharpe'], max_dd=s['max_dd'] * 100, c20_22=s['cagr 2020-22'] * 100,
-                  c23=s['cagr 2023+'] * 100, dd_2022=(e['2022'] / e['2022'].cummax() - 1).min() * 100,
+                  c23=s['cagr 2023+'] * 100, dd_2022=(lambda x: (x / x.cummax() - 1).min())(e[e.index[e.index < '2022'][-1]:'2022']) * 100,   # base at the 2021 year-end close
                   puts_on=100 if g is None else g.reindex(e.index, fill_value=False).mean() * 100)
 print(pd.DataFrame(res).T.round(2).to_string())

@@ -5,7 +5,7 @@ The -31% drawdown is CORRELATED CLUSTERING (h4_c_regime: 12 losses in 5 days, on
 name at once), not a filterable entry. Per-trade stops and entry filters can't fix it. This tests three
 PORTFOLIO-level controls that act on the running book:
   1. CONCURRENT CAP  — hold at most N dip trades at once; when more fire, take the highest-conviction N.
-  2. SELLOFF GATE    — skip NEW adds on a hard-down market bar (SPY 4h <= -X%): don't buy into the air-pocket.
+  2. SELLOFF GATE    — skip NEW adds after a hard-down market day (SPY prior-day daily <= -X%): don't buy into the air-pocket.
   3. DD CIRCUIT BREAKER — halve position sizing while the book is in a >15% drawdown (restore at -8%),
      like the macro-liquidity halving overlay.
 Plus all-three combined. Simulated bar-by-bar with ABSOLUTE (cash-aware) sizing so de-risking actually cuts
@@ -24,7 +24,7 @@ from h4_c_upside import load_targets, upside_asof, bucket_upside
 UNIT = 0.15            # capital per conviction-unit (w=1 -> 15%, w=2 -> 30%, ...); idle = cash
 MAX_GROSS = 1.0        # hard exposure cap (no leverage) — a fair 1x baseline
 CAP_N = 6              # concurrent-position cap
-SELLOFF_THR = 1.5      # skip new adds when SPY is down more than this on the entry DAY (%)
+SELLOFF_THR = 1.5      # skip new adds when SPY fell more than this on the PRIOR day (%; known at the open)
 BREAKER_ON = -15.0     # enter half-size mode at this book drawdown (%)
 BREAKER_OFF = -8.0     # exit half-size mode when the book recovers to here (%)
 BREAKER_MULT = 0.5
@@ -212,7 +212,7 @@ def main():
                      "ret_vs_base_pp": round(m["total_return_pct"] - base["total_return_pct"], 1),
                      "dd_vs_base_pp": round(m["max_dd_pct"] - base["max_dd_pct"], 1)})
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "scheme": "steep_2x", "signals": C.COMBINED, "hold_bars": C.HOLD_BARS,
         "params": {"unit": UNIT, "max_gross": MAX_GROSS, "cap_n": CAP_N, "selloff_thr_pct": SELLOFF_THR,
                    "breaker_on_pct": BREAKER_ON, "breaker_off_pct": BREAKER_OFF, "breaker_mult": BREAKER_MULT},
@@ -220,13 +220,16 @@ def main():
         "note": ("Portfolio-level drawdown controls on the H4-on-C dip-buy (steep_2x/combined), simulated "
                  "bar-by-bar with absolute cash-aware sizing (size = conviction weight x UNIT of capital, idle "
                  "= cash, gross capped at 1x — no leverage). CAP = max concurrent positions (highest-conviction "
-                 "win); GATE = skip adds when SPY is down > X% on the entry day; BREAKER = half size while book "
+                 "win); GATE = skip adds when SPY fell > X% on the prior day; BREAKER = half size while book "
                  "DD < -15% (restore at -8%). Absolute %s differ from the normalized conviction backtest — read "
                  "the RELATIVE return/DD tradeoff. Gross of fees."),
     }
     STUD = Path(__file__).resolve().parent / ".data" / "studies"
     STUD.mkdir(parents=True, exist_ok=True)
-    (STUD / "h4_c_portfolio.json").write_text(json.dumps(payload, indent=2, default=str))
+    _dst = STUD / "h4_c_portfolio.json"
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    (_tmp).write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

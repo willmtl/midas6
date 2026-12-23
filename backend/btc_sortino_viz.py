@@ -54,7 +54,9 @@ out = dict(
     buy=[bool(x) for x in df["buy"]],
     params=dict(win=WIN, rsi14=RSI14, rsi20=RSI20, sma=SMA, os_lookback=OS_LOOKBACK, green_thr=GREEN_THR, os_thr=OS_THR),
 )
-json.dump(out, open("/app/.data/studies/btc_sortino_viz.json", "w"))
+_tmp = str("/app/.data/studies/btc_sortino_viz.json") + ".tmp"
+json.dump(out, open(_tmp, "w"))
+os.replace(_tmp, "/app/.data/studies/btc_sortino_viz.json")
 print("buys in window:", int(df["buy"].sum()), "| dates:", df.index[0].date(), "->", df.index[-1].date())
 print("buy dates:", [d.strftime("%Y-%m-%d") for d in df.index[df["buy"]]])
 print("saved /app/.data/studies/btc_sortino_viz.json rows=", len(df))

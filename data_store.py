@@ -10,7 +10,7 @@ only fetch new data from where we left off.
 
 import json
 from pathlib import Path
-from datetime import datetime, date
+from datetime import datetime, date, timezone
 
 import pandas as pd
 
@@ -27,6 +27,8 @@ def _ticker_path(ticker: str, period: str) -> Path:
 def save_ticker(ticker: str, df: pd.DataFrame, period: str):
     """Save a ticker's OHLCV DataFrame as JSON with metadata."""
     path = _ticker_path(ticker, period)
+    if (df is None or df.empty) and path.exists():
+        return   # an empty/failed fetch must not wipe the cached candles
     records = []
     for dt, row in df.iterrows():
         rec = {"date": str(dt)[:10]}
@@ -37,7 +39,8 @@ def save_ticker(ticker: str, df: pd.DataFrame, period: str):
         records.append(rec)
 
     last_date = records[-1]["date"] if records else None
-    today = date.today().isoformat()
+    from zoneinfo import ZoneInfo
+    today = datetime.now(ZoneInfo("America/New_York")).date().isoformat()   # NY market date, not UTC
     # Data is complete if the last candle is today (market may still be open)
     # or if today is a weekend/holiday and last candle is the most recent trading day
     complete = last_date == today
@@ -45,15 +48,19 @@ def save_ticker(ticker: str, df: pd.DataFrame, period: str):
     data = {
         "ticker": ticker,
         "period": period,
-        "saved_at": datetime.now().isoformat(),
+        # tz-aware: data_fetcher converts this to NY to decide whether today's bar was saved after the close;
+        # a naive stamp was read as the container's local (UTC) time only by accident
+        "saved_at": datetime.now(timezone.utc).isoformat(),
         "last_date": last_date,
         "complete": complete,
         "bars": len(records),
         "candles": records,
     }
 
-    with open(path, "w") as f:
+    tmp = path.with_suffix(".json.tmp")   # atomic: a crash mid-write no longer truncates the cache
+    with open(tmp, "w") as f:
         json.dump(data, f)
+    tmp.replace(path)
 
 
 def load_ticker(ticker: str, period: str) -> pd.DataFrame | None:

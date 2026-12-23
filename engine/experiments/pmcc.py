@@ -11,6 +11,7 @@ from engine.config import Config
 import sys
 from engine.experiments.wheel import wheel, rules, stats, earnings_block, quote, fquote
 from engine.experiments.leaps_dip import COSTS, chain_day, marks
+from engine.experiments.income_etfs import total_return
 
 CAP, SLV = 208623, round(208623 * 0.107)
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
@@ -19,6 +20,7 @@ sess = [d for d in bt.sessions if d in S.index]
 sig = rules(bt, 'QQQ')['down+intra']
 up = S > S.rolling(200).mean()                                       # trend filter: close above its 200-day average
 split = {pd.Timestamp(d): x / f for d, f, x in zip(*data.splits('QQQ')[["execution_date", "split_from", "split_to"]].T.values)}
+QTR = total_return("QQQ", "2019-01-01")[0]                            # QQQ shares benchmark with dividends (S is the raw close)
 
 
 def pmcc(ld=0.80, cd=0.30, on_sig=False, short=True, dte=365, roll=90, trend=False, slv=SLV, take=None):
@@ -59,9 +61,9 @@ W = lambda cap: wheel(bt, 'QQQ', sig, True, pd_=0.20, dte=7, exp_same=True, cd=0
 base, rest = W(CAP), W(CAP - SLV)
 V = {'trend: LEAPS 0.80 / 0.30 weekly': pmcc(trend=True), '2y 0.90, roll at 180 days / 0.30 weekly': pmcc(ld=0.90, dte=730, roll=180),
      'trend + 2y 0.90, roll at 180 / 0.30 weekly': pmcc(ld=0.90, dte=730, roll=180, trend=True), 'trend + 2y 0.90, roll at 180, no short calls': pmcc(ld=0.90, dte=730, roll=180, trend=True, short=False),
-     'QQQ shares': SLV * S.reindex(base.index) / S[base.index[0]]} if 'v2' in sys.argv else {'LEAPS 0.80 only': pmcc(short=False), 'PMCC 0.80 / 0.30 weekly': pmcc(), 'PMCC 0.80 / 0.20 weekly': pmcc(cd=0.20),
+     'QQQ shares': SLV * QTR.reindex(base.index) / QTR[base.index[0]]} if 'v2' in sys.argv else {'LEAPS 0.80 only': pmcc(short=False), 'PMCC 0.80 / 0.30 weekly': pmcc(), 'PMCC 0.80 / 0.20 weekly': pmcc(cd=0.20),
      'PMCC 0.80 / 0.50 on down+intra': pmcc(cd=0.50, on_sig=True), 'PMCC 0.70 / 0.30 weekly': pmcc(ld=0.70),
-     'QQQ shares': SLV * S.reindex(base.index) / S[base.index[0]]}
+     'QQQ shares': SLV * QTR.reindex(base.index) / QTR[base.index[0]]}
 res = {'final wheel': stats(base)}
 for k, e in V.items():
     res[f'sleeve: {k}'] = stats(e.reindex(base.index).ffill())
@@ -74,14 +76,14 @@ if 'v2' in sys.argv:                                                   # idea 4:
         e = pmcc(slv=big, **kw).reindex(base.index).ffill(); s1, s2 = stats(e), stats(rest2 + e)
         print(k, 'sleeve %.2f / %.2f / %.2f' % (s1['cagr'] * 100, s1['sharpe'], s1['max_dd'] * 100), '| wheel + sleeve %.2f / %.2f / %.2f | %.2f / %.2f' % (
             s2['cagr'] * 100, s2['sharpe'], s2['max_dd'] * 100, s2['cagr 2020-22'] * 100, s2['cagr 2023+'] * 100))
-    q = big * S.reindex(base.index) / S[base.index[0]]; s2 = stats(rest2 + q)
+    q = big * QTR.reindex(base.index) / QTR[base.index[0]]; s2 = stats(rest2 + q)
     print('29%% sleeve: QQQ shares | wheel + sleeve %.2f / %.2f / %.2f' % (s2['cagr'] * 100, s2['sharpe'], s2['max_dd'] * 100))
 if 'king' in sys.argv:                                                 # Tom King dynamic PMCC (youtube oAYSr8C3bSM): ATM/ITM weekly calls, roll at 80% extrinsic
     dn = S < S.rolling(20).mean()
     K = {'0.80 / 0.30 hold (old)': {}, '0.80 / 0.50 hold': dict(cd=0.50), '0.80 / 0.50 roll at 80%': dict(cd=0.50, take=0.8),
          '0.80 / 0.65 roll at 80%': dict(cd=0.65, take=0.8),
          '0.80 / dynamic 0.65 under 20d SMA else 0.50, roll at 80%': dict(cd=lambda d: 0.65 if dn.get(d, False) else 0.50, take=0.8)}
-    sh = (S / S.iloc[0]).reindex(base.index).ffill() * CAP
+    sh = (QTR / QTR[base.index[0]]).reindex(base.index).ffill() * CAP
     for k, kw in [('QQQ shares', None)] + list(K.items()):
         e = sh if kw is None else pmcc(slv=CAP, **kw).reindex(base.index).ffill(); s1 = stats(e)
         r = e.pct_change(); h = ' '.join(f"{n}d {100 * (e.shift(-n) / e - 1).mean():+.2f}%" for n in (3, 10, 40))

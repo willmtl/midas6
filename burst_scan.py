@@ -74,11 +74,13 @@ def _fetch_recent_1h(sym, days=60):
 
 def _tf_signal(df1h, hours):
     import ta
-    d = df1h.resample(f"{hours}h").agg({"open": "first", "high": "max", "low": "min",
-                                        "close": "last", "volume": "sum"}).dropna()
+    from intraday_data import resample_ohlc
+    # NY-session bins (same binning as the validating rsi_4h study via intraday_data), not fixed UTC
+    # boundaries — a UTC 8h/12h grid splits the RTH session differently across DST.
+    d = resample_ohlc(df1h, hours, from_1h=True)
     if len(d) < 30:
         return None
-    rsi = ta.momentum.rsi(d["close"], window=14)
+    rsi = ta.momentum.rsi(d["Close"], window=14)
     sma = rsi.rolling(14).mean()
     up = (rsi > sma) & (rsi.shift(1) <= sma.shift(1))
     cur = float(rsi.iloc[-1]) if np.isfinite(rsi.iloc[-1]) else None
@@ -106,7 +108,10 @@ def intraday_timing(sym):
 
 
 def _worker(payload):
-    burst, recent, tickers = payload
+    # payload: (burst, recent, tickers[, mdates]) — mdates = reference session calendar (optional)
+    burst, recent, tickers = payload[:3]
+    mdates = payload[3] if len(payload) > 3 else None
+    from live_firing_scan import stale_lag
     import django
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
     try:
@@ -117,6 +122,11 @@ def _worker(payload):
     out = []  # (ticker, sk, btype, days_ago, last_close, day1_move, z_shock, ad_code)
     for tk, sdf in candles.items():
         if len(sdf) < MIN_BARS:
+            continue
+        # Stale ticker (candles stopped updating): missing sessions count toward the recency window,
+        # so a delisted/halted name can't show a "live" burst on its last-ever bar.
+        lag = stale_lag(sdf.index[-1], mdates)
+        if lag >= recent:
             continue
         _prepare_indicators(sdf)
         close = sdf["Close"].values
@@ -130,11 +140,12 @@ def _worker(payload):
                 sig = fn(sdf).fillna(False)
             except Exception:
                 continue
-            recent_vals = sig.iloc[-recent:].tolist()
+            recent_vals = sig.iloc[-(recent - lag):].tolist()
             if not any(recent_vals):
                 continue
-            days_ago = next(i for i, v in enumerate(reversed(recent_vals)) if v)
-            idx = len(close) - 1 - days_ago
+            bars_ago = next(i for i, v in enumerate(reversed(recent_vals)) if v)
+            days_ago = bars_ago + lag                 # sessions ago on the market calendar
+            idx = len(close) - 1 - bars_ago
             d1 = round(float(ret[idx]) * 100, 2) if 0 <= idx < len(ret) and np.isfinite(ret[idx]) else None
             zz = round(float(z[idx]), 2) if 0 <= idx < len(z) and np.isfinite(z[idx]) else None
             tk_hits.append((sk, btype, days_ago, d1, zz))
@@ -193,9 +204,11 @@ def run(jobs, recent=2, save_db=True):
     print(f"Universe {len(tickers)}, burst signals {len(signal_keys)}, recent {recent} bars, jobs {jobs}",
           flush=True)
 
+    from live_firing_scan import market_dates
+    mdates = market_dates()
     hits = []
     if jobs <= 1:
-        hits = _worker((burst, recent, tickers))
+        hits = _worker((burst, recent, tickers, mdates))
     else:
         import concurrent.futures as cf
         import multiprocessing as mp
@@ -204,7 +217,7 @@ def run(jobs, recent=2, save_db=True):
             connections.close_all()
         except Exception:
             pass
-        payloads = [(burst, recent, c) for c in _chunk(tickers, jobs * 3)]
+        payloads = [(burst, recent, c, mdates) for c in _chunk(tickers, jobs * 3)]
         ctx = mp.get_context("spawn")
         with cf.ProcessPoolExecutor(max_workers=jobs, mp_context=ctx) as ex:
             for h in ex.map(_worker, payloads):
@@ -217,9 +230,10 @@ def run(jobs, recent=2, save_db=True):
     firing = list({h[0] for h in hits})
     from core.models import InsiderBuy, SecFiling, DarkPoolWeek
     from django.db.models import Sum, Count
-    from datetime import date, timedelta
-    today = date.today()
-    ins = dict(InsiderBuy.objects.filter(ticker__in=firing, filed_date__gte=today - timedelta(days=180))
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+    today = datetime.now(ZoneInfo("America/New_York")).date()   # NY market date (container is UTC)
+    ins = dict(InsiderBuy.objects.filter(ticker__in=firing, filed_date__gte=today - timedelta(days=90))   # stored as insider_buy_90d
                .values_list("ticker").annotate(s=Sum("buy_value")))
     sec = {}
     for r in (SecFiling.objects.filter(ticker__in=firing, filed_date__gte=today - timedelta(days=180))
@@ -270,7 +284,7 @@ def run(jobs, recent=2, save_db=True):
     # beat-that-guided-down is NOT treated as good news.
     from core.models import NewsItem, EarningsEvent
     import datetime as _dt
-    recent_cut = _dt.date.today() - _dt.timedelta(days=20)
+    recent_cut = today - _dt.timedelta(days=20)
     gvmap = {}
     for etk, erd, gs in (EarningsEvent.objects.filter(ticker__in=firing, grounded_score__isnull=False,
                                                       report_date__gte=recent_cut)
@@ -350,7 +364,10 @@ def run(jobs, recent=2, save_db=True):
            "n_momentum": sum(1 for r in st_rows if r["burst_type"] == "momentum"),
            "n_reversal": sum(1 for r in st_rows if r["burst_type"] == "reversal"),
            "short_term": st_rows, "global": g_rows}
-    (STUDIES_DIR / "burst_scan.json").write_text(json.dumps(out, indent=2, default=str))
+    _dst = STUDIES_DIR / "burst_scan.json"
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    (_tmp).write_text(json.dumps(out, indent=2, default=str))
+    os.replace(_tmp, _dst)
     print(f"\nSHORT-TERM: {len(st_rows)} burst hits "
           f"({out['n_momentum']} momentum / {out['n_reversal']} reversal)", flush=True)
     print(f"GLOBAL: {len(g_rows)} confluence candidates (regime {'BULL' if regime_bull else 'BEAR'})", flush=True)
@@ -380,8 +397,12 @@ def _save_short_term(rows):
                     "market_cap", "pe_ratio", "forward_pe", "fund_buckets", "sectors",
                     "insider_buy_90d", "recent_13d", "recent_13g",
                     "intraday_signal", "intraday_rsi")} | {"computed_at": now})
-    ShortTermSignal.objects.exclude(computed_at=now).delete()
-    print(f"DB: upserted {len(rows)} ShortTermSignal rows, cleared stale.", flush=True)
+        # Inside the transaction (readers never see a half-cleared table) and only when the scan
+        # produced rows — an empty scan (likely a failure) keeps the previous ones.
+        if rows:
+            ShortTermSignal.objects.exclude(computed_at=now).delete()
+    print(f"DB: upserted {len(rows)} ShortTermSignal rows"
+          f"{', cleared stale' if rows else ' (empty scan: kept previous rows)'}.", flush=True)
 
 
 def _save_global(rows):
@@ -401,8 +422,10 @@ def _save_global(rows):
                     "fund_buckets", "sectors", "insider_buy_90d", "recent_13d", "recent_13g",
                     "regime_bull", "sector_state",
                     "intraday_signal", "intraday_rsi")} | {"computed_at": now})
-    GlobalSignal.objects.exclude(computed_at=now).delete()
-    print(f"DB: upserted {len(rows)} GlobalSignal rows, cleared stale.", flush=True)
+        if rows:   # atomic with the upserts; empty scan keeps previous rows
+            GlobalSignal.objects.exclude(computed_at=now).delete()
+    print(f"DB: upserted {len(rows)} GlobalSignal rows"
+          f"{', cleared stale' if rows else ' (empty scan: kept previous rows)'}.", flush=True)
 
 
 if __name__ == "__main__":
@@ -413,8 +436,7 @@ if __name__ == "__main__":
 
     jobs = int(_opt("--jobs", min(4, DEFAULT_JOBS)))
     recent = int(_opt("--recent", 2))
-    if "--db" in argv:
-        import django
-        os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
-        django.setup()
+    import django   # always: universe/edges/smart-money come from the DB; --db only controls saving
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
+    django.setup()
     run(jobs, recent=recent, save_db=("--db" in argv and "--no-db-save" not in argv))

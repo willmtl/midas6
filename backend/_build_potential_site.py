@@ -51,7 +51,9 @@ parts = []
 if tail_r: parts += ["###TAIL-TARGETS"] + [r["tv"] for r in tail_r]
 if buy_r:  parts += ["###FULL BUYS"] + [r["tv"] for r in buy_r]
 if co_r:   parts += ["###CROSS-ONLY"] + [r["tv"] for r in co_r]
-open(OUT_WATCH, "w", encoding="utf-8").write(",".join(parts))
+_tmp = str(OUT_WATCH) + ".tmp"
+open(_tmp, "w", encoding="utf-8").write(",".join(parts))
+os.replace(_tmp, OUT_WATCH)
 
 HTML = """<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -196,5 +198,7 @@ render();
 </script></body></html>"""
 
 HTML = HTML.replace("__DATA__", DATA).replace("__ASOF__", asof)
-open(OUT, "w", encoding="utf-8").write(HTML)
+_tmp = str(OUT) + ".tmp"
+open(_tmp, "w", encoding="utf-8").write(HTML)
+os.replace(_tmp, OUT)
 print(f"wrote {OUT}  ({len(recs)} rows, {len(HTML)//1024}KB)  asof={asof}  US={n_us} FX={n_fx} buy={n_buy} tail={n_tail}")

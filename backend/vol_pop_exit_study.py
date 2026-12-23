@@ -118,10 +118,12 @@ def main():
                     diag = (f"n={len(pl):>3}  exit {ex:+5.1f}% vs hold {ho:+5.1f}%  "
                             f"{'REVERTS→exit' if ex > ho + 0.5 else ('CONTINUES→hold' if ho > ex + 0.5 else 'wash')}")
             print(f"  {key:40}{100*df[hitcol].mean():>5.0f}%{t:>9.1f}%{sh:>8}{t-base_tot:>+9.1f}   {diag}", flush=True)
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "n_holds": int(len(df)),
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "n_holds": int(len(df)),
                "lowvol_cut_daily_pct": round(lowvol_cut * 100, 3), "results": results}
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         BacktestResult.objects.update_or_create(kind="vol_pop_exit",
             defaults={"payload": json.loads(json.dumps(payload, default=str)), "computed_at": timezone.now()})

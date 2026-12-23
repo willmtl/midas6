@@ -151,7 +151,7 @@ def run(limit=None):
     H = 63
     book = _book(df[(df["drop"] == -0.05) & (df["H"] == H)], cds, names, spy_c, H)   # one row per entry (df has one per H)
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), n_trades=int(len(df)),
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), n_trades=int(len(df)),
                    n_names=int(df["tk"].nunique()), window=[df["date"].min(), df["date"].max()],
                    drops=DROPS, horizons=HS, per_trade=per,
                    both_halves=half, by_cap={k: v for k, v in seg_cap.items() if v},
@@ -161,7 +161,10 @@ def run(limit=None):
                         "over same dates. Book=overlapping EW of all positions open in last H days vs SPY. "
                         "CAVEATS: current-snapshot blue-chip membership (survivorship); overlapping "
                         "windows inflate t-stats; book is high-beta long equity.")
-    Path("/app/.data/studies/bluechip_dip_stock.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/bluechip_dip_stock.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

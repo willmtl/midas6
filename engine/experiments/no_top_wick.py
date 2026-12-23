@@ -144,6 +144,14 @@ def run():
         f = (dd.groupby('tk').c.shift(-h) / dd.c - 1).where(si.groupby(dd.tk).shift(-h) - si == h)   # not across a missing year/day
         dd[f'f{h}'] = f - f.groupby(dd.tk).transform('mean')
     rr = dd.h - dd.l
+
+    def spaced(g, h):   # a ticker's events >= h sessions apart (overlapping 3d windows would inflate t3)
+        g = g[g[f'f{h}'].notna()]
+        keep, last = [], {}
+        for i, tk in zip(g.index, g.tk):
+            if si[i] - last.get(tk, -10 ** 9) >= h:
+                keep.append(i); last[tk] = si[i]
+        return g.loc[keep]
     for name, e0 in (('stocks', dd[~dd.tk.isin(ETFS)]), ('SPY/QQQ/IWM', dd[dd.tk.isin(ETFS)])):
         print(f'\n=== {name} DAILY candles (big range), forward excess vs all days of the ticker, bp')
         for side, lab in ((1, 'green, upper wick'), (-1, 'red, lower wick (signed + = continues down)')):
@@ -153,7 +161,7 @@ def run():
             print(lab)
             print(pd.DataFrame([{'wick': k, 'n': len(g), **{f'{h}d': side * g[f'f{h}'].mean() * 1e4 for h in (1, 3, 10, 40)},
                                  't1': side * tstat(g.f1.dropna(), g.day[g.f1.notna()]),
-                                 't3': side * tstat(g.f3.dropna(), g.day[g.f3.notna()])}
+                                 't3': side * tstat(spaced(g, 3).f3, spaced(g, 3).day)}
                                 for k, g in e.groupby('wb', observed=True)]).round(1).to_string(index=False))
 
 

@@ -18,7 +18,7 @@ st = {}
 for k, r in R.items():
     x = r[idx]
     eq = np.cumprod(1 + x, axis=1)
-    st[k] = (x.mean(1) / x.std(1) * np.sqrt(252), eq[:, -1] ** (252 / n) - 1, (eq / np.maximum.accumulate(eq, axis=1) - 1).min(1))
+    st[k] = (x.mean(1) / x.std(1) * np.sqrt(252), eq[:, -1] ** (252 / n) - 1, (eq / np.maximum(np.maximum.accumulate(eq, axis=1), 1) - 1).min(1))   # DD from the start equity 1.0
 print("sharpe p5/p50/p95 | cagr p50 | max dd p50 / p5")
 for k, (sh, cg, dd) in st.items():
     print(f"  {k:22s} {np.percentile(sh, 5):.2f} / {np.median(sh):.2f} / {np.percentile(sh, 95):.2f} | {np.median(cg) * 100:5.1f} | "

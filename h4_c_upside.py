@@ -2,6 +2,7 @@
 """Bucket the H4-on-C dip-buy by PIT analyst implied-upside (target/price-1) from the dated Benzinga
 archive. See docs/superpowers/specs/2026-08-17-h4-c-upside-design.md. Reuses h4_on_signals_study +
 h4_study + h4_c_indicators read-only. Pure funcs import without Django."""
+import os
 import json
 import bisect
 import datetime as dt
@@ -14,9 +15,12 @@ UPSIDE_BUCKETS = [("<0%", -1e9, 0), ("0-25%", 0, 25), ("25-50%", 25, 50),
                   ("50-100%", 50, 100), (">100%", 100, 1e9)]
 
 
-def load_targets(path=ARCHIVE):
+def load_targets(path=ARCHIVE, pit=True):
     """{ticker: (sorted_dates[list[date]], targets[list[float]])} from the jsonl archive. Drops
-    null/<=0 targets; keeps last target per (ticker,date)."""
+    null/<=0 targets. Dates are the AVAILABLE date: a target stamped at/after the 09:30 open (or with no
+    time) is only usable from the next day, so no 4h bar of day d sees a target published later that day.
+    Keeps the latest-published target per (ticker, available date). pit=False (live scan) keeps the
+    publication date so a target issued today counts today."""
     tmp = {}
     with open(path) as f:
         for line in f:
@@ -33,11 +37,16 @@ def load_targets(path=ARCHIVE):
                 continue
             if pt <= 0:
                 continue
-            tmp.setdefault(tk, {})[d] = pt      # last write per date wins
+            tm = str(r.get("time") or "99:99:99")
+            if pit and tm >= "09:30":           # published in/after the session -> usable from the next day
+                d = d + dt.timedelta(days=1)
+            cur = tmp.setdefault(tk, {}).get(d)
+            if cur is None or (ds, tm) >= cur[0]:   # latest-published target per available date wins
+                tmp[tk][d] = ((ds, tm), pt)
     store = {}
     for tk, dmap in tmp.items():
         ds = sorted(dmap)
-        store[tk] = (ds, [dmap[d] for d in ds])
+        store[tk] = (ds, [dmap[d][1] for d in ds])
     return store
 
 
@@ -139,13 +148,16 @@ def main():
     args = ap.parse_args()
     print(f"h4-on-C bucketed by analyst upside (fetch={'off' if args.no_fetch else 'on'})", flush=True)
     payload = sweep(args.years, allow_fetch=not args.no_fetch)
-    payload["computed_at"] = pd.Timestamp.utcnow().isoformat()
+    payload["computed_at"] = pd.Timestamp.now("UTC").isoformat()
     payload["note"] = ("H4-on-C 0-3 day entries bucketed by PIT analyst implied-upside (target/price-1, dated "
                        "Benzinga archive). Tests if the dip-buy pays more on high-upside (deep-value) C names. "
                        "n<30 per-bucket cells are noise; gross of fees; 114/132 C names covered; dated-PIT.")
     STUD = Path(__file__).resolve().parent / ".data" / "studies"
     STUD.mkdir(parents=True, exist_ok=True)
-    (STUD / "h4_c_upside.json").write_text(json.dumps(payload, indent=2, default=str))
+    _dst = STUD / "h4_c_upside.json"
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    (_tmp).write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

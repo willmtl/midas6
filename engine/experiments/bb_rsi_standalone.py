@@ -67,7 +67,7 @@ def book(T, S, idx):
 def st(x):
     x = x.dropna()
     eq = (1 + x).cumprod(); yrs = len(x) / 252
-    return f"{(eq.iloc[-1] ** (1 / yrs) - 1) * 100:6.1f}% / {x.mean() / x.std() * 252 ** .5 if x.std() else 0:5.2f} / {(eq / eq.cummax() - 1).min() * 100:6.1f}"
+    return f"{(eq.iloc[-1] ** (1 / yrs) - 1) * 100:6.1f}% / {x.mean() / x.std() * 252 ** .5 if x.std() else 0:5.2f} / {(eq / eq.cummax().clip(lower=1) - 1).min() * 100:6.1f}"
 
 
 IS, OOS = slice('2021-01-01', '2023-12-31'), slice('2024-01-01', None)

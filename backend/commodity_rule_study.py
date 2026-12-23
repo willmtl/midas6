@@ -77,7 +77,7 @@ def main():
                   f"{'MEAN-REVERSION (buy oversold)' if spread > 0.3 else ('MOMENTUM (buy strength)' if spread < -0.3 else 'flat')}", flush=True)
             out[label + "_Q0_minus_Q4"] = round(spread, 2)
 
-    out = {"computed_at": pd.Timestamp.utcnow().isoformat(), "commodities": list(px.columns), "months": len(midx)}
+    out = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "commodities": list(px.columns), "months": len(midx)}
     quint_report(mom6, "6mo_momentum", out)
     quint_report(mom3, "3mo_momentum", out)
     quint_report(accel, "acceleration", out)
@@ -108,7 +108,9 @@ def main():
         print(f"  {lab:26} total {tot:>8.1f}%  Sharpe {sh:>5}  (SPY {spt}%)", flush=True)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(out, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         BacktestResult.objects.update_or_create(kind="commodity_rule",
             defaults={"payload": json.loads(json.dumps(out, default=str)), "computed_at": timezone.now()})

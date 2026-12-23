@@ -33,12 +33,12 @@ for y in range(2017, 2027):
             b = prices(tk, y - 1)
         except Exception:
             continue
-        b = b[b.index < f'{y + 1}-01-01']
+        b = b[b.index < f'{y + 1}-01-15']   # into next January: the last week's next return even if the name leaves the list
         if len(b) < 260 or b.index[-1] < pd.Timestamp(f'{y}-01-31'):
             continue
         for k, s in (('c', b.adj_close), ('v', b.close * b.volume)):
             cols.setdefault(k, {}).setdefault(tk, []).append(s)
-        cols.setdefault('live', {}).setdefault(tk, []).append(pd.Series(True, b[f'{y}':].index))
+        cols.setdefault('live', {}).setdefault(tk, []).append(pd.Series(True, b[f'{y}':f'{y}'].index))
 P = {k: pd.DataFrame({tk: pd.concat(v).groupby(level=0).last() for tk, v in d.items()}).sort_index() for k, d in cols.items()}
 c = P['c']['2016':]
 dv = P['v'].reindex(c.index).rolling(60).mean()
@@ -46,7 +46,7 @@ ind = pd.Series({k: t.get('industry') for k, t in json.loads((Path(__file__).par
 ind = ind.reindex(c.columns)
 live = P['live'].reindex(c.index).fillna(False).astype(bool) & ind.notna().values[None, :]
 wk = c.index[252::5]
-r5 = (c / c.shift(5) - 1).reindex(wk)
+r5 = (c.ffill(limit=5) / c.shift(5) - 1).reindex(wk)   # a name delisted mid-week keeps its return to the last close
 nx = r5.shift(-1)
 L = live.reindex(wk)
 big = dv.reindex(wk).where(L).T.groupby(ind).rank(pct=True).T > .5

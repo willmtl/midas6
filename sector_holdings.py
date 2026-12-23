@@ -844,8 +844,9 @@ def _expanded_holdings() -> dict:
 
 
 def get_holdings(sector_name: str, expanded=None) -> list[str]:
-    """Get the holdings ticker list for a sector. DEFAULT = hardcoded top-20 ONLY, which preserves the
-    validated backtests (+229% vs SPY) unchanged. Pass expanded=True (or set env EXPANDED_UNIVERSE=1) to
+    """Get the holdings ticker list for a sector. DEFAULT = hardcoded top-20 PLUS the auto-synced roster
+    overlay (union-only, ON unless env ROSTER_OVERLAY=0 — so the default is NOT the bare top-20 any more;
+    set ROSTER_OVERLAY=0 to reproduce the original top-20 backtests). Pass expanded=True (or set env EXPANDED_UNIVERSE=1) to
     union the EODHD-expanded constituents — used by the live scanners / deep-pool study, deliberately NOT
     by the nightly validated backtests (whose numbers must stay on the clean top-20 universe)."""
     data = HOLDINGS.get(sector_name)
@@ -870,11 +871,12 @@ def get_holdings(sector_name: str, expanded=None) -> list[str]:
 
 
 def get_all_unique_tickers() -> list[str]:
-    """Get all unique stock tickers across all sectors."""
+    """Get all unique stock tickers across all sectors (same default universe as get_holdings(): top-20 +
+    roster overlay; the overlay names were previously skipped, so fundamentals were never fetched for them)."""
     seen = set()
     tickers = []
-    for data in HOLDINGS.values():
-        for t in data["holdings"]:
+    for sector_name in HOLDINGS:
+        for t in get_holdings(sector_name, expanded=False):
             if t not in seen:
                 seen.add(t)
                 tickers.append(t)
@@ -882,9 +884,9 @@ def get_all_unique_tickers() -> list[str]:
 
 
 def get_sectors_for_ticker(ticker: str) -> list[str]:
-    """Find which sectors a ticker appears in."""
+    """Find which sectors a ticker appears in (overlay-aware, consistent with get_holdings())."""
     result = []
-    for sector_name, data in HOLDINGS.items():
-        if ticker in data["holdings"]:
+    for sector_name in HOLDINGS:
+        if ticker in get_holdings(sector_name, expanded=False):
             result.append(sector_name)
     return result

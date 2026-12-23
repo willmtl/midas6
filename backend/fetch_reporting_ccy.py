@@ -33,13 +33,16 @@ def main():
     cand = sorted(t for t in tks if t in have)      # ALL candidates (dotted + no-dot)
     print(f"scanning reporting ccy for {len(cand)} candidates (store where reporting != QUOTE ccy)...", flush=True)
 
-    mism = {}
+    # keep prior entries for names no longer in holdings (historical P/B still needs them)
+    mism = {k: v for k, v in (json.load(open(OUT)) if os.path.exists(OUT) else {}).items() if k not in set(cand)}
+    n_ok = 0
     for i, tk in enumerate(cand, 1):
         q = quote_ccy(tk)
         try:
             f = _eodhd_get(f"fundamentals/{eodhd_sym(tk)}")
             bs = (f or {}).get("Financials", {}).get("Balance_Sheet", {}) if isinstance(f, dict) else {}
             rep = bs.get("currency_symbol")
+            n_ok += bool(f)
         except Exception:
             rep = None
         if rep and rep not in ("", None) and rep != q:      # reporting ccy differs from the quote ccy -> P/B mis-scaled
@@ -47,7 +50,12 @@ def main():
             print(f"  [{i}] {tk}: reporting {rep} vs quote {q}", flush=True)
         if i % 150 == 0:
             print(f"  ...{i}/{len(cand)} scanned, {len(mism)} mismatched so far", flush=True)
-    json.dump(mism, open(OUT, "w"), indent=1)
+    if cand and n_ok == 0:      # EODHD outage: don't overwrite the map with {}
+        print("no fundamentals fetched -> keeping existing reporting_ccy.json", flush=True)
+        return
+    _tmp = str(OUT) + ".tmp"
+    json.dump(mism, open(_tmp, "w"), indent=1)
+    os.replace(_tmp, OUT)
     print(f"\nWROTE {OUT}: {len(mism)} reporting!=quote names -> {mism}", flush=True)
 
 

@@ -8,6 +8,7 @@ import os
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 import django; django.setup()
 from core.models import FinancialReport, Candle
+from django.db import transaction
 from fetch_delisted_fundamentals import _fetch
 
 # plain ticker -> EODHD symbol (all .US, USD statements verified)
@@ -35,9 +36,10 @@ for tk, sym in TKS.items():
         print(f"  {tk}: no rows", flush=True); continue
     good = [row for row in r["rows"] if row.get("total_equity") is not None or row.get("net_income") is not None]
     if good:
-        FinancialReport.objects.filter(ticker=tk).delete()
-        FinancialReport.objects.bulk_create([FinancialReport(**row) for row in good],
-                                            ignore_conflicts=True, batch_size=2000)
+        with transaction.atomic():                 # a failed insert must not leave the ticker wiped
+            FinancialReport.objects.filter(ticker=tk).delete()
+            FinancialReport.objects.bulk_create([FinancialReport(**row) for row in good],
+                                                ignore_conflicts=True, batch_size=2000)
         saved += len(good); names += 1
     nc = Candle.objects.filter(ticker=tk, interval="1d").count()
     eq = next((row.get("total_equity") for row in reversed(good) if row.get("total_equity")), None)

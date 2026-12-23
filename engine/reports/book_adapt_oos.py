@@ -1,4 +1,5 @@
 """Regime and intraday volatility as inputs on the top-49 book (10 slots). adapt -> (put delta, put days, call RSI)."""
+import os
 import dataclasses
 import numpy as np
 import pandas as pd
@@ -30,4 +31,6 @@ for u, nm_ in (("old 26", MAG7 + OTHERS), ("new 23", NEW)):
     for same in (False, True):
         e, log, inv = book(bt, nm_, 10, adapt=f, same=same)
         res[f"{u}: {nm}; {'same' if same else 'next'}"] = stats(e) | dict(assigned=sum(1 for l in log if l[2] == "assigned"), invested=inv)
-pd.DataFrame(res).T.to_csv("engine/reports/mag7_rotation/book_adapt_oos.csv")
+_tmp = str("engine/reports/mag7_rotation/book_adapt_oos.csv") + ".tmp"
+pd.DataFrame(res).T.to_csv(_tmp)
+os.replace(_tmp, "engine/reports/mag7_rotation/book_adapt_oos.csv")

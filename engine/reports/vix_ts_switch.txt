@@ -1,0 +1,47 @@
+VIX / VIX3M term-structure switch (YouTube staple; search on the goal's suggestion): hold SPY or QQQ the next day when VIX closes
+ratio < 1 on 90% of days, < 0.9 on 54%
+
+SPY
+  buy and hold         all    CAGR  +8.8% Sharpe +0.53 maxDD -53.0% in 100% CAGR-ex-best10  +4.2%
+  buy and hold         08-13  CAGR  +4.0% Sharpe +0.28 maxDD -53.0% in 100% CAGR-ex-best10  -7.5%
+  buy and hold         14-19  CAGR  +9.7% Sharpe +0.77 maxDD -20.2% in 100% CAGR-ex-best10  +4.5%
+  buy and hold         20-23  CAGR +10.3% Sharpe +0.54 maxDD -34.1% in 100% CAGR-ex-best10  -4.3%
+  buy and hold         24+    CAGR +15.5% Sharpe +0.97 maxDD -19.0% in 100% CAGR-ex-best10  +2.3%
+  hold if ratio < 1    all    CAGR  +7.6% Sharpe +0.59 maxDD -32.7% in  90% CAGR-ex-best10  +5.3%
+  hold if ratio < 1    08-13  CAGR  +5.9% Sharpe +0.44 maxDD -32.7% in  84% CAGR-ex-best10  -0.6%
+  hold if ratio < 1    14-19  CAGR  +6.1% Sharpe +0.59 maxDD -14.9% in  92% CAGR-ex-best10  +2.4%
+  hold if ratio < 1    20-23  CAGR +10.1% Sharpe +0.65 maxDD -30.1% in  93% CAGR-ex-best10  +1.9%
+  hold if ratio < 1    24+    CAGR +10.9% Sharpe +0.92 maxDD -11.7% in  91% CAGR-ex-best10  +3.8%
+  hold if ratio < 0.9  all    CAGR  +3.6% Sharpe +0.47 maxDD -16.7% in  54% CAGR-ex-best10  +2.2%
+  hold if ratio < 0.9  08-13  CAGR  +2.8% Sharpe +0.37 maxDD -10.4% in  41% CAGR-ex-best10  -1.3%
+  hold if ratio < 0.9  14-19  CAGR  +5.4% Sharpe +0.81 maxDD  -8.1% in  63% CAGR-ex-best10  +2.9%
+  hold if ratio < 0.9  20-23  CAGR  +4.4% Sharpe +0.49 maxDD -16.7% in  56% CAGR-ex-best10  -0.7%
+  hold if ratio < 0.9  24+    CAGR  +0.8% Sharpe +0.13 maxDD -11.1% in  59% CAGR-ex-best10  -4.3%
+  hold if ratio >= 1   all    CAGR  +0.6% Sharpe +0.11 maxDD -40.2% in  10% CAGR-ex-best10  -3.7%
+  hold if ratio >= 1   08-13  CAGR  -2.5% Sharpe -0.04 maxDD -40.2% in  16% CAGR-ex-best10 -12.9%
+  hold if ratio >= 1   14-19  CAGR  +2.8% Sharpe +0.42 maxDD  -9.8% in   8% CAGR-ex-best10  -1.9%
+  hold if ratio >= 1   20-23  CAGR  -0.2% Sharpe +0.06 maxDD -30.9% in   7% CAGR-ex-best10 -12.9%
+  hold if ratio >= 1   24+    CAGR  +3.5% Sharpe +0.37 maxDD -15.1% in   9% CAGR-ex-best10  -8.0%
+
+QQQ
+  buy and hold         all    CAGR +14.5% Sharpe +0.71 maxDD -49.5% in 100% CAGR-ex-best10  +9.6%
+  buy and hold         08-13  CAGR  +9.4% Sharpe +0.49 maxDD -49.5% in 100% CAGR-ex-best10  -1.9%
+  buy and hold         14-19  CAGR +15.9% Sharpe +0.97 maxDD -23.2% in 100% CAGR-ex-best10  +8.9%
+  buy and hold         20-23  CAGR +17.8% Sharpe +0.74 maxDD -35.6% in 100% CAGR-ex-best10  +1.1%
+  buy and hold         24+    CAGR +18.0% Sharpe +0.86 maxDD -22.9% in 100% CAGR-ex-best10  +1.0%
+  hold if ratio < 1    all    CAGR +12.0% Sharpe +0.73 maxDD -41.3% in  90% CAGR-ex-best10  +9.4%
+  hold if ratio < 1    08-13  CAGR +12.5% Sharpe +0.78 maxDD -27.6% in  84% CAGR-ex-best10  +5.6%
+  hold if ratio < 1    14-19  CAGR +11.2% Sharpe +0.82 maxDD -22.0% in  92% CAGR-ex-best10  +6.2%
+  hold if ratio < 1    20-23  CAGR +14.2% Sharpe +0.70 maxDD -41.3% in  93% CAGR-ex-best10  +3.1%
+  hold if ratio < 1    24+    CAGR +10.0% Sharpe +0.62 maxDD -20.0% in  91% CAGR-ex-best10  -0.8%
+  hold if ratio < 0.9  all    CAGR  +5.8% Sharpe +0.56 maxDD -28.8% in  54% CAGR-ex-best10  +4.0%
+  hold if ratio < 0.9  08-13  CAGR  +6.5% Sharpe +0.73 maxDD -10.8% in  41% CAGR-ex-best10  +1.9%
+  hold if ratio < 0.9  14-19  CAGR +10.5% Sharpe +1.15 maxDD  -7.9% in  63% CAGR-ex-best10  +6.9%
+  hold if ratio < 0.9  20-23  CAGR  +4.1% Sharpe +0.35 maxDD -28.8% in  56% CAGR-ex-best10  -3.1%
+  hold if ratio < 0.9  24+    CAGR  -2.6% Sharpe -0.13 maxDD -23.1% in  59% CAGR-ex-best10 -10.5%
+  hold if ratio >= 1   all    CAGR  +1.7% Sharpe +0.19 maxDD -41.4% in  10% CAGR-ex-best10  -2.7%
+  hold if ratio >= 1   08-13  CAGR  -3.4% Sharpe -0.11 maxDD -41.4% in  16% CAGR-ex-best10 -13.2%
+  hold if ratio >= 1   14-19  CAGR  +3.6% Sharpe +0.44 maxDD  -9.9% in   8% CAGR-ex-best10  -2.5%
+  hold if ratio >= 1   20-23  CAGR  +2.9% Sharpe +0.26 maxDD -23.6% in   7% CAGR-ex-best10 -11.0%
+  hold if ratio >= 1   24+    CAGR  +6.7% Sharpe +0.56 maxDD -15.9% in   9% CAGR-ex-best10  -7.8%
+

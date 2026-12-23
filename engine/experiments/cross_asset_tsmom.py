@@ -10,6 +10,7 @@ Results [all | <=2021 | 2022+].
 import numpy as np
 import pandas as pd
 from engine import data
+from engine.experiments.income_etfs import total_return
 
 
 def tstat(x, y):
@@ -24,7 +25,7 @@ def show(z, k):
 
 
 B = {tk: data.bars(tk, '2016-12-01') for tk in ('IEF', 'TLT', 'SPY', 'QQQ', 'IWM')}
-d = pd.DataFrame({tk: b.adj_close for tk, b in B.items()}).dropna()
+d = pd.DataFrame({tk: total_return(tk, '2016-12-01')[0] for tk in B}).dropna()   # total return: the paper's bond signal is a total return (IEF/TLT pay ~2-4%/yr), and so is holding SPY/QQQ
 m = d.resample('ME').last()
 if d.index[-1] < d.index[-1] + pd.offsets.BMonthEnd(0):   # partial last month (data ends mid-month): drop it
     m = m.iloc[:-1]
@@ -34,7 +35,8 @@ for bd in ('IEF', 'TLT'):
     for tk in ('SPY', 'QQQ'):
         for h in (1, 3):
             x = pd.DataFrame({'x': s12, 'y': m[tk].shift(-h) / m[tk] - 1}).dropna()
-            print(f"  {bd} 12m -> {tk} next {h}m slope t " + ' | '.join(f"{tstat(s.x, s.y):+.1f}" for s in (x, x[:'2021'], x['2022':])) + f" (n {len(x)})")
+            print(f"  {bd} 12m -> {tk} next {h}m slope t " + ' | '.join(f"{tstat(s.x, s.y) / h ** .5:+.1f}" for s in (x, x[:'2021'], x['2022':]))   # overlapping h-month windows: t / sqrt(h) (rough)
+                  + f" (n {len(x)})")
 for tk in ('SPY', 'QQQ'):
     y = m[tk].pct_change().shift(-1)
     own, bond = np.sign(m[tk].pct_change(12)), np.sign(m.IEF.pct_change(12))
