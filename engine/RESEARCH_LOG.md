@@ -15721,3 +15721,7 @@ RIP Backtest shorts triage (2026-12-23):
 - Already covered: epns0YWt-74 (Williams %R(2), see line ~3764), SG_S7gxDsa0 (RSI2 dip), e--FLEF-3P4 (overnight, ovn_split), DQZKxH2LztI (noise-area breakout, noise_band), juBw8jE345w (ORB), qRUxrYgoxnI (Holy Grail).
 - Meta, no rule to test: at7jru_z8y4 ("flip losing strategies": flipping still pays costs).
 - Intraday futures/gold-only (not our instruments; the video reports them all as failed): 5whUD2owFcw (morning star, gold), 7NwV3IK1O14 (80% rule, ES), 9oMB8w7ogsI (bull flag, NQ 5m), HkK-x_5xKRU (ICT silver bullet), LfFxaO_kJ8g (UT Bot, gold), mj21VAUZwOw (liquidity sweep, NQ), rHTfCF891Oo (Supertrend, gold 1h), ue4D3ppUy6g (Asian range, gold 1m).
+
+## dix_real: real SqueezeMetrics DIX (video dGsAdXFUzIY, Option Omega) (2026-12-23)
+
+Free DIX.csv 2011+ (cached in engine/.cache/squeeze), ranked vs its trailing 252 days. SPY forward 5d: no pattern. Forward 20d: top quintile +1.40% vs +1.00% overall, best in 3 of 4 eras but not 20-23 (overlapping windows). A book holding SPY 20 days after a top-quintile day trails buy and hold in every era (20-23 5.5% vs 10.3%; 24+ 13.0% vs 15.5%). Refuted as a timing switch; consistent with the earlier proxy test. Report `engine/reports/dix_real.md`.
