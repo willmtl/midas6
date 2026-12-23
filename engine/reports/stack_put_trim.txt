@@ -1,0 +1,16 @@
+wheel put sales 159 (contracts median 14.0); expensive (iv rank >= 2/3) 30 (IS 20, OOS 10); hedge contracts per trimmed put median 1.05 (whole: 1), hedge debit median $190/spread
+
+                       CAGR / Sharpe / maxDD  full | IS 2020-23 | OOS 2024+
+current                46.22 / 2.34 / -10.95 | 48.48 / 2.47 / -8.24 | 43.35 / 2.17 / -10.95
+expensive trim         46.29 / 2.34 / -10.95 | 48.47 / 2.47 / -8.24 | 43.52 / 2.18 / -10.95
+expensive hedge        46.31 / 2.34 / -10.95 | 48.60 / 2.47 / -8.24 | 43.40 / 2.18 / -10.95
+  trim  $ sum     +1312 IS      -117 OOS     +1429 | median   -111 worst    -440 best   +3866 | top5% |x| carry    +3866, rest    -2554
+  hedge $ sum     +1035 IS     +1369 OOS      -335 | median    -44 worst    -718 best   +2465 | top5% |x| carry    +2465, rest    -1431
+  gap -5%: trim removes $-586 median (worst-case -484); hedge adds $586 median; hedge/trim median -1.00, p10 -1.00
+  gap -10%: trim removes $-1766 median (worst-case -1440); hedge adds $1231 median; hedge/trim median -0.70, p10 -0.71
+every sale trim        46.18 / 2.34 / -10.95 | 48.36 / 2.47 / -8.24 | 43.40 / 2.18 / -10.95
+every sale hedge       46.21 / 2.34 / -10.95 | 48.52 / 2.48 / -8.24 | 43.27 / 2.17 / -10.95
+  trim  $ sum     -3292 IS     -1738 OOS     -1554 | median    -96 worst    -440 best   +3866 | top5% |x| carry    +9335, rest   -12627
+  hedge $ sum     -4074 IS      -221 OOS     -3853 | median    -82 worst    -718 best   +2465 | top5% |x| carry    +9230, rest   -13304
+  gap -5%: trim removes $-978 median (worst-case -484); hedge adds $978 median; hedge/trim median -1.00, p10 -1.00
+  gap -10%: trim removes $-2728 median (worst-case -1440); hedge adds $2045 median; hedge/trim median -0.72, p10 -0.80
