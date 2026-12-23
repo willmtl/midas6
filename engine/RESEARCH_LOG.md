@@ -15607,3 +15607,14 @@ Script `engine/experiments/fda_straddle.py`, report `reports/fda_straddle.md`. T
 - Rules: 60-minute IB; stop entries at the IB high/low from 10:30; first touch only; no entry after 13:30. X1 = stop at the other side + 1x extension target; CLOSE = no target.
 - QQQ X1: -0.3 bp/trade, t -0.15, PF 0.99. Gross +0.031 R (RIP's NQ figure is +0.044), but that is only about 1.7 bp. SPY: -2.1 bp, negative in every period. IWM: about 0.
 - Longs are slightly positive and shorts negative (same as RIP). Only 2022 carries it. Not adopted; no mix test.
+
+## 2026-12-23 Break and retest of previous D/W/M high-low (video lYaJCZodLjE, NQ 2008-26): REFUTED on ETFs
+- Report: `engine/reports/bnr.md`. Script: `experiments/bnr.py`.
+- Rules: 5m close break; retest within 60 candles to within 0.1 ATR, closing back; stop 1 ATR beyond the level; 1/2/3R target or end of period; 20-shuffle fake-line control.
+- Daily level: negative on QQQ/SPY/IWM at every exit (3R t -2.4/-3.3/-2.6), the same as the video.
+- Weekly level: QQQ +0.08R at 3R (t 0.7, all of it from 24+); SPY and IWM negative.
+- Monthly level: SPY 3R +0.50R, t 1.9, beats fake 20/20, but n = 62 and 24+ carries it. QQQ ~ its fake line; IWM -0.42R.
+- 27 cells were tested, so one t 1.9 cell is chance-level. Watch-only: SPY monthly.
+- Skipped videos:
+  - rcFaAWRE32E: TQQQ above SMA250, already tested.
+  - qtCHyCX5Yk0: transcript fetch failed.
