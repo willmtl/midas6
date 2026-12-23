@@ -15365,3 +15365,7 @@ rolling-beta -1.32%/yr Sharpe -0.96 (IS -1.38, OOS -0.49); corr to stack about 0
   doesn't time the wheel (2026-12-14 batch 2: no put when GEX < 0 8.66 / 0.82 vs base 31.31 / 1.83). Value area/Market
   Profile refuted (volume techniques, 2026-12-15). The order-flow core needs tick futures data we don't have.
 - Transcript: player API direct, then captions through the stack's vpn proxy (vpn:8888). Direct captions get HTTP 429.
+
+## 2026-12-23 Short TQQQ + SQQQ decay pair, overlay on stack: REFUTED (`engine/reports/lev_etf_decay.md`)
+Reset every 5 / 21 / 63 sessions: pair alone 3.53% Sharpe 0.44 (IS 1.01, OOS -0.97) / 1.01% 0.08 (0.32, -0.47) / 8.88% 0.51 (0.63, 0.34);
+corr to stack 0.18 / 0.11 / 0.18. Stack + 0.5x (N=5) 47.23 / 2.30 / -11.07, OOS ex 1.73 vs stack 2.36; larger sizes worse.
