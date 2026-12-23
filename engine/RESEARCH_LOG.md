@@ -14575,6 +14575,8 @@ writes: none. No rerun needed.
 ## (105) 2026-12-22 intraday-stream screen (engine/reports/stack_intraday_streams.md)
 - Full QQQ/SPY 5-min history fetched (Polygon). 16 intraday streams (intraday momentum, end-of-day momentum/reversal, gap fade/go, 30m ORB, calm ORB): none earns OOS after 1 bp/side; no lift. OOS ceiling stays 2.60 / 2.77.
 
+## (106) 2026-12-23 Sharpe-4 upper bound (engine/reports/stack_tangency.md)
+- Tangency over all 12 streams: IS fit 3.21 all / 2.79 OOS; hindsight max 3.27 full period, 3.30 on 2024+. Sharpe 4 unreachable with current streams under any static weights.
 
 ## (147) 2026-12-22 early detection of divergences: stock vs QQQ, stock vs SPY, QQQ vs SPY (`backend/discrepancy_signals.py`, `reports/discrepancy_signals.md`)
 User question: META up for weeks while QQQ fell, how to catch that early. PIT top-100 2017+, next-10-session targets, HAC t (lag 10), halves 2017-21 | 2022+, BH. 132 tests, 21 pass.
@@ -15312,6 +15314,11 @@ Sim: idle cash earns the 13-week T-bill (^IRX, avg 1.5%/yr 2008-26); K slots of 
 - 12-23: iv_skew rerun unchanged (vol signal, not direction; SPY timing Sharpe 0.50 vs 0.77). FRED timeout at the midnight cache rollover killed dispersion and mega_shock_followup; data.fred now falls back to the newest cached day, both requeued last.
 - 2026-12-23: RSI(2) 15-ETF carve-out from guarded stack+sleeve (slot 1/15): 41.80 / 2.59 raw, excess 2.38 (IS 2.56, OOS 2.16) vs base 42.21 / 2.49, excess 2.29; same Sharpe as the 50% blend at ~18 pts more CAGR. Bigger slots worse. Sharpe 4 not reached. reports/rsi2_carveout.md.
 
+## (107) 2026-12-23 crypto funding carry (engine/reports/stack_crypto_carry.md)
+- BTC/ETH spot-perp carry: raw Sharpe 6-6.5, excess of T-bill 4.1 all / 1.7-1.9 OOS. 75% carry + 25% mix: raw 4.58 (OOS 3.68) but excess 3.85 / 2.52, CAGR 20%. Cash artefact, exchange tail risk; on margin adds nothing.
+
+## (108) 2026-12-23 free futures trend (engine/reports/stack_futures_trend.md)
+- 26 yfinance futures, TSMOM 63/126/252d + XS momentum: IS ~0.7, OOS -0.15..0.37; no lift (mix OOS 2.43-2.51 at IS weight). Sharpe 4 unreached.
 ## (149) long_straddle_search: no long straddle gets near Sharpe 3 (2026-12-23)
 Goal: a long-straddle rule with Sharpe 3. `engine/experiments/long_straddle_search.py`, reports `engine/reports/long_straddle_search_<TK>.md`.
 - Data: 15:50 ET NBBO chains copied from other sessions' chain_at caches (QQQ, SPY, IWM, AAPL, MSFT, NVDA, AMZN, META, GOOGL, AVGO, TSLA, COST; 2020..2026, 7 single names end 2025).
@@ -15372,3 +15379,8 @@ Reset every 5 / 21 / 63 sessions: pair alone 3.53% Sharpe 0.44 (IS 1.01, OOS -0.
 corr to stack 0.18 / 0.11 / 0.18. Stack + 0.5x (N=5) 47.23 / 2.30 / -11.07, OOS ex 1.73 vs stack 2.36; larger sizes worse.
 ## 2026-12-23 Nasdaq overnight move vs next session (`engine/experiments/overnight_predicts_day.py`), refuted
 QQQ 1999-2026, overnight (open/prior close) vs day (close/open): corr -0.016, same sign 49.6%, follow-the-night book -1.1bp/day t -0.6; every era |t| <= 1.3, no overnight bucket (tails split) stable across eras. Report: engine/reports/overnight_predicts_day.md.
+## (109) Simple stack c0 a1 m1 + add-ons (2026-12-23)
+No calendar, no shells. Regime sleeve 12%/3% + flagship 0.2 + BTC 0.1 = 69.9/2.60/-11.9, IS 2.74, OOS 2.41 (base c0+4% sleeve 2.26 / OOS 2.06). Flagship carries OOS; BTC mostly IS. Report: engine/reports/stack_c0_simple.md
+
+## (110) Full grid + QQQ-200d rotation (2026-12-23)
+Simple stack + calendar + shells + put ratio, 216 combos picked on IS. Static best = flagship mix 3.01 / OOS 2.60. Rotation (below 200d: drop flagship/BTC, shells .2, put ratio .25) = 58.3/3.20/-9.7, IS 3.52, OOS 2.74, best honest OOS so far. Shells carry the lift over the simple stack; calendar adds ~0.04. Report: engine/reports/stack_full_grid.md
