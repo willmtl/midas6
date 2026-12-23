@@ -12203,3 +12203,17 @@ spreads 2.19 or worse. Stack DD -10.98 (2023-12-26 -> 2024-01-04) has no swing s
   Positive but carried by a few days; far from the 1.74 a zero-correlation blend needs to lift p4 (2.53) to 3. Verdict so far: refuted for Sharpe 3; full history (from 2022-11) pending.
 - Bug found: `core_candle` closes are dividend-adjusted, so settling SPY options on them breaches short puts that were really OTM (first run showed 2025 Sharpe −16). Settle options on unadjusted prices (EODHD 1m `_intraday/SPY.parquet` or ThetaData `underlying_price`).
 - Best result unchanged: p4 + .5 earnings yield, OOS 2.62.
+- Update 2026-12-23 11:15 UTC, 0DTE fetch complete (961 trading days 2023-01..2026-12; IS = 2023, OOS = 2024+), and p4 blend (`backend/sharpe3.py` rounds 25-27 block; k fixed at .5 because these streams have no 2020-22 IS):
+
+| stream | S IS (2023 for 0DTE) | S OOS | minus 10 best days | corr p4 | p4 + .5·z OOS |
+|---|---|---|---|---|---|
+| condor 0.5% | 0.26 | 0.79 | 0.18 (all) | 0.01 | 2.59 |
+| condor 0.75% | 0.68 | 0.96 | 0.41 (all) | 0.06 | 2.61 |
+| condor 1.0% | 0.69 | 0.70 | 0.16 (all) | 0.08 | 2.53 |
+| pre-earnings long (partial) | −0.35 | 0.53 | | 0.02 | 2.59 |
+| pre-earnings short (partial) | −1.81 | −2.20 | | −0.00 | 1.89 |
+| dispersion (2024-26 only) | | 0.42 | | 0.08 | 2.44 |
+| short SPY straddle | | 0.25 | | 0.29 | 2.22 |
+| long stock straddles | | 0.17 | | −0.15 | 2.62 |
+
+  p4 alone OOS 2.53. The best option stream adds +0.08 at most; 0DTE condor refuted for Sharpe 3 (its edge sits in a few days and its loss days hit −100% of risk).
