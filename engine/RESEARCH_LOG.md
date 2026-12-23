@@ -15628,3 +15628,13 @@ Script `engine/experiments/fda_straddle.py`, report `reports/fda_straddle.md`. T
   - IWM: 0.49; the RSI<50 exit gives OOS 0.58, but only about 6% exposure and +2.6% CAGR.
 - Without the bear filter it loses (QQQ -0.20, DD -66%).
 - Not tested in the mix: its exposure is too small.
+
+## 2026-12-23 30-minute ORB hold-to-close, long only, skip Mondays (video 8wJQrfn_otM, Algo Vibes): REFUTED
+- Report: `engine/reports/orb30.md`. Script: `orb30.py`. Box 09:30-10:00, stop at the other side, exit at 15:55, 1 bp a side.
+- QQQ v2: +0.7 / -0.5 / +2.2 bp (t 0.49) for 2017-19 / IS / OOS. SPY is negative in every period; IWM is about 0.
+- All cells are negative at 3 bp. Monday longs are negative everywhere, but none is significant. Same verdict as the 5m ORB.
+
+## 2026-12-23 Skipped YouTube videos
+- qO7UGjNKBAk (Trading Geek, part 2): robustness tests of a swing-point liquidity-sweep strategy; the author says PF 1.2 is too thin to trade. The liquidity sweep is already refuted here (QQQ -3.9 bp).
+- -twd56kRfgc (Legends of the Market): a Reddit "failed rally at yesterday's high / gap, short it" setup on the DAX. The video itself refutes it (all profit came from H1 2026; no drop after 1,200 touches of the prior-day high); the rest is methodology.
+- RR-a1gVmkBk, APyaYpeG6tg: no captions (APyaYpeG6tg was tested from standard rules, see sell_rip).
