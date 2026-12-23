@@ -381,3 +381,15 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 - [ ] Spread prices from the exchange package quote (complex order book) vs legged prices for wheel rolls and protective spreads, with displayed size.
 - [ ] Treasury futures options when the cheapest-to-deliver bond changes vs contracts whose deliverable stayed stable, duration-adjusted.
 - [ ] MOVE vs TLT implied vol lag: when MOVE jumps and TLT IV barely moves, does buying TLT vol pay after spreads and delta-hedging.
+
+### List 9
+- [ ] Wheel at the contract count actually needed: timestamped bid sizes and partial fills, one order vs smaller clips, partly filled rolls (prior bid-size test blocked, RESEARCH_LOG ~line 8801).
+- [ ] Buffer ETF ladder in place of part of the equity exposure: funds with staggered outcome dates, picked on cap and buffer at the actual purchase price, vs QQQ plus own put spread, including losses before outcome dates.
+- [ ] Airline put spreads after a sharp rise in jet fuel over crude (EIA), vs crude-only signal; less-hedged airlines react more?
+- [ ] UNG put spreads after confirmed LNG export outages, call spreads after confirmed restarts, entered after the public notice; vs same-size ordinary gas moves.
+- [ ] Guidance withdrawals vs same-size earnings gaps that kept guidance: extra downside beyond the put-spread price; for swing names, protection vs exiting (related: item above, line 151).
+- [ ] Card-lender put spreads when credit-card trust filings show accelerating delinquencies and charge-offs (filing timestamps), beyond bank-sector returns and the lender's own earnings.
+- [ ] Recovery after a merger officially breaks: targets below sector-adjusted pre-deal price, call spreads vs shares vs same-size gaps (prior: [merger_arb_cash](../engine/reports/merger_arb_cash.md)).
+- [ ] Restart after a major strike ends (ratification plus confirmed production restart): call spreads on the producer and exposed suppliers, after the first jump.
+- [ ] TLT put spreads when estimated MBS duration jumps after yields rise, vs a yield-only trigger.
+- [ ] Commodity-index reweights: pressure from target weight vs pre-implementation weight, options on the largest changes vs volume; priced before the rebalance starts?
