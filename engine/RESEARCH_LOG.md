@@ -15508,3 +15508,8 @@ The base is the no-margin stack + 4% sleeve + RSI(2), with 19 overlays (17 combo
 - Bybit daily OI 2020-08+; 5-17 flushes; most cells have no OOS trade (OI did not recover within 60 days).
 - Best standalone (20%/5% H40) 14.1/0.79/-32.9 vs BTC 20d trend 38.3/1.02/-55.8. Overlays OOS 2.01-2.02 at 0.05 vs base 2.03 and btc 20d trend 0.05 2.05. Keep btc 20d trend.
 - The user's version (OI back down to a previous level, then 7 stable days, then buy): X10% cells OOS Sharpe 0.70-1.00 vs BTC 20d trend 0.61; S3 fails. Overlay: trend 0.05 + reset 0.05 OOS 43.8/2.06/-8.9 vs trend alone 42.5/2.05/-8.5. Candidate, snooped cell (X10% L30 S7 H20).
+
+## 2026-12-23 Stack without calendars, a/m grid (`engine/reports/stack_nocal_grid.md`)
+- c0 OOS Sharpe 1.91-1.96 for a 1-2, m 1-2; best c0 a1.5 m2 OOS 36.4/1.96/-9.6 (IS 47.7/2.37/-8.1); c0 a2.0 m2 OOS 40.4/1.94/-11.8.
+- m3 worse in both halves (OOS Sharpe 1.70-1.76). Live c3 VIX>13 mid OOS 43.2/2.18/-10.9; c6 a1.5 m2 53.8/2.29/-13.8.
+- c0 roughly ties c3 if calendar fills are about half spread (c3 half-spread OOS Sharpe 1.97). Gap rows not run.
