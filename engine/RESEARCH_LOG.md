@@ -15763,3 +15763,17 @@ These videos have nothing new to test:
 - NTXeS3N-y4c: 50/50 SPY/TQQQ, rebalanced quarterly. This is leverage sizing, already covered (HkDxgHeYQuY skip, wheel_mix).
 - N7PnyY132fk: four bond trading strategies. TLT month-end and TLT timing are covered (line ~11594, wheel_tlt, tlt_lead).
 - WVYS_Of0qSY: per-stock seasonality across 1,300 stocks. Covered by return_seasonality (Heston-Sadka).
+Options-search skips, all covered:
+- 8CIabWgj_Js and pbDaR2Mux9I: wheel backtests on QQQ/thetagang. The live wheel is our baseline.
+- JJ1wrmruos4: 600 covered-call configs; best was 30 DTE with 0.2 delta on SPY/QQQ. Delta and DTE grids are covered by the wheel tuning.
+- 8RI8NdQbfao: tastytrade strangles, raising delta at high IVR. Covered at line ~1952 (put delta by IV rank).
+- 9Veju8O8Qvo: QQQ covered calls, leverage, midterm years. Covered by the wheel, wheel_mix and the presidential-cycle tests.
+
+## aaii_sentiment: AAII bull-bear spread contrarian (video n4sIKJ_sNfs) (2026-12-23)
+AAII weekly 1987-2024/06, from the GitHub CSV mirror psinopoli/AAII-Sentiment (validated against AAII's records). SPY entry at the next session's close.
+- Spread <= -20 (n 116): 4w +1.92% (median +3.06, 72% hit) vs all weeks +0.72% (+1.38, 63%). Positive in every era with data.
+- Drawdown >= 10% without pessimism does -0.21% at 4w, so sentiment adds information beyond the drawdown.
+- The edge fades at 13 and 26 weeks; at 26w in 20-24 it trails the base.
+- About 20 independent episodes (2008-09: 27 weeks, 2022: 30). Without the 5 best weeks, 13w goes from +3.1 to +2.1.
+- Euphoria (spread >= +30) lags at 4w but is not a sell.
+Not adopted: overlaps the high-IV-rank put-delta tilt (line ~1952), and the data isn't free to automate past 2024-06. Report `engine/reports/aaii_sentiment.md`.
