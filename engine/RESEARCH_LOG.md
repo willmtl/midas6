@@ -15522,3 +15522,15 @@ Script `engine/experiments/fda_straddle.py`, report `reports/fda_straddle.md`. T
   trades and top-5%-of-trades shares of 50-120%.
 - 4/19 negative even on their own fitted history. Pairwise corr 0.00: the diversification is real, the per-leg edges are not.
 - Verdict: not adopted. At Sh ~0.8 on proxies, mostly tail days, it would not lift our mix (3.0).
+
+## 2026-12-23 First red 15m candle + lower close, short to late day (video zqr_tq5_Pfc): REFUTED
+- Report: `engine/reports/red15.md`. Script: `engine/experiments/red15.py`. Data: QQQ/SPY/IWM 1m RTH 2020-2026.
+- Short QQQ +0.003%/trade (t 0.06), SPY -0.052% (t -1.22), IWM +0.008%. The mirror long fails OOS.
+- 2026 alone (his Nifty window) is positive but t < 1. Medians are negative, and win rates are 40-48% (his was 63%).
+- Verdict: no edge in the index move. His P&L was 27 trades in one 8-month window plus the theta from ATM option selling, which our wheel already harvests.
+
+## 2026-12-23 "Big candle" 4h BTC trend strategy (video y5giX413R4Q): REFUTED out of sample
+- Report: `engine/reports/btc_big4h.md`. Script: `engine/experiments/btc_big4h.py`. Data: EODHD 1h resampled to 4h, 2020-10..2026-12 (no Polygon crypto access).
+- BTC at 5 bp: all Sh 1.09, DD -27%; IS 2020-23 Sh 1.76; OOS 2024+ Sh 0.21 (at 10 bp: -0.27). ETH OOS: 0.64 at 5 bp, 0.09 at 10 bp.
+- Win rate 28%, median trade -0.6%. The top 5% of trades make +508% against -290% for the rest. Yearly sums: 2021-23 +48 to +67%; 2024-26 -1/+9/+8%.
+- Verdict: the trend-era profits are gone since 2024 and the edge is about the size of the costs. The claimed 2500% / 19% DD is not reproduced. Not adopted.
