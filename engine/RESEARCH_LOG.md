@@ -15407,3 +15407,8 @@ combo_is_fit's 9 streams + FX carry, 3 CEF books, ETF trend 252/126/63, filtered
 Fit takes cef L/S quintile 0.65, cef z±1 0.50, etf trend 126 0.30, vix 0.05 on top of rsi2 1.0 / atm 0.05 / 0.10.
 Ex Sharpe all 2.45 / IS 3.26 / OOS 1.41 (stack 2.18 / 2.41 / 1.91; combo_is_fit OOS 2.16). REFUTED: overfit, every
 added IS winner loses OOS. combo_is_fit (OOS 2.16) stays the best legit blend.
+
+### 2026-12-23: Russell reconstitution, bounded not built (`engine/reports/russell_recon_bound.md`)
+No free membership history (iShares holdings CSV returns HTML). Reaching 4 from 2.39 needs an uncorrelated stream with
+Sharpe >= 3.21; a one-event-a-year trade would need no losing year with tiny dispersion. Added Sharpe 2 at zero
+correlation caps the blend at 3.12. Not built.
