@@ -1,0 +1,27 @@
+Sector ETF momentum, top 2 (video WjaPSFGesQg, Indian sector ETFs + gold + silver, Nov 2022 - Oct 2026: 39% CAGR vs
+
+all
+  top2 +SMA200    CAGR  +6.7% Sharpe +0.45 maxDD -40.2% top10% months 149%
+  top3 +SMA200    CAGR  +8.1% Sharpe +0.60 maxDD -31.6% top10% months 112%
+  top2 no filter  CAGR  +5.3% Sharpe +0.35 maxDD -51.3% top10% months 176%
+  SPY             CAGR  +8.7% Sharpe +0.53 maxDD -56.5% top10% months  98%
+06-13
+  top2 +SMA200    CAGR +13.9% Sharpe +0.90 maxDD -19.9% top10% months  80%
+  top3 +SMA200    CAGR +13.0% Sharpe +0.95 maxDD -15.3% top10% months  73%
+  top2 no filter  CAGR  +5.1% Sharpe +0.34 maxDD -51.3% top10% months 168%
+  SPY             CAGR  +4.5% Sharpe +0.31 maxDD -56.5% top10% months 157%
+14-19
+  top2 +SMA200    CAGR  +2.2% Sharpe +0.23 maxDD -20.6% top10% months 257%
+  top3 +SMA200    CAGR  +3.2% Sharpe +0.32 maxDD -17.9% top10% months 183%
+  top2 no filter  CAGR  +3.0% Sharpe +0.28 maxDD -24.4% top10% months 210%
+  SPY             CAGR  +9.7% Sharpe +0.77 maxDD -20.2% top10% months  75%
+20-23
+  top2 +SMA200    CAGR  -0.6% Sharpe +0.06 maxDD -31.7% top10% months 1157%
+  top3 +SMA200    CAGR  -0.9% Sharpe +0.02 maxDD -30.1% top10% months 5483%
+  top2 no filter  CAGR  +6.0% Sharpe +0.37 maxDD -21.0% top10% months 157%
+  SPY             CAGR +10.3% Sharpe +0.54 maxDD -34.1% top10% months  89%
+24+
+  top2 +SMA200    CAGR  +8.1% Sharpe +0.43 maxDD -39.1% top10% months 137%
+  top3 +SMA200    CAGR +19.0% Sharpe +0.96 maxDD -18.7% top10% months  59%
+  top2 no filter  CAGR  +9.6% Sharpe +0.47 maxDD -38.8% top10% months 120%
+  SPY             CAGR +15.5% Sharpe +0.97 maxDD -19.0% top10% months  51%

@@ -15694,3 +15694,7 @@ Skipped: HHJ6VOG2xBI (covered calls vs buy and hold, 10-delta best: covered, BXM
 - qOsjfj5z_58 (rolling-OLS pairs trading): pairs_ggr, kalman_pairs, pairs_reddit.
 - wL6_enAheIs (Kessel Trader SPX/SPY bull put spread, ~8 delta, take profit 80%, stop 200-300%): pcs7 and the put-spread stop entries.
 - SCSrFjp2ks4 (3 down days), 1DVPvbubZa8 / cPcAi6vQ528 (Connors RSI-2), dRrNRc_aUS4 (NQ RSI-2): RSI2 / ovn_oversold / mr_entries.
+
+## sector_mom2: top-2 sector ETF momentum 50/30/20 (3/6/12 m) + SPY>SMA200 filter (video WjaPSFGesQg) (2026-12-23)
+US version, 9 SPDRs + GLD + SLV, 2006-26, monthly, 5 bp: top 2 6.7% CAGR / Sharpe 0.45 vs SPY 8.7% / 0.53. Wins only in 06-13 (the SMA200 filter skipping 2008); trails SPY in 14-19, 20-23 and 24+ (top 3 ties SPY in 24+ on gold/silver).
+Refuted: the video's 39% is a 2022-26 window where gold and silver made ~3/4 of the profit. Report `engine/reports/sector_mom2.md`.
