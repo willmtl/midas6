@@ -15310,3 +15310,14 @@ Sim: idle cash earns the 13-week T-bill (^IRX, avg 1.5%/yr 2008-26); K slots of 
 
 - 12-23: iv_skew rerun unchanged (vol signal, not direction; SPY timing Sharpe 0.50 vs 0.77). FRED timeout at the midnight cache rollover killed dispersion and mega_shock_followup; data.fred now falls back to the newest cached day, both requeued last.
 - 2026-12-23: RSI(2) 15-ETF carve-out from guarded stack+sleeve (slot 1/15): 41.80 / 2.59 raw, excess 2.38 (IS 2.56, OOS 2.16) vs base 42.21 / 2.49, excess 2.29; same Sharpe as the 50% blend at ~18 pts more CAGR. Bigger slots worse. Sharpe 4 not reached. reports/rsi2_carveout.md.
+
+## (149) long_straddle_search: no long straddle gets near Sharpe 3 (2026-12-23)
+Goal: a long-straddle rule with Sharpe 3. `engine/experiments/long_straddle_search.py`, reports `engine/reports/long_straddle_search_<TK>.md`.
+- Data: 15:50 ET NBBO chains copied from other sessions' chain_at caches (QQQ, SPY, IWM, AAPL, MSFT, NVDA, AMZN, META, GOOGL, AVGO, TSLA, COST; 2020..2026, 7 single names end 2025).
+- Trade: ATM straddle, expiry nearest 7 or 30 DTE; buy at the ask, sell at the bid after 1, 5 or 10 sessions. Run both unhedged and delta-hedged at each 15:50 (stock spread not charged).
+- Signals: IV / HAR-RV, IV / RV20 and IV rank (cheap and rich); VIX backwardation; VIX 5d jump; shock day; cheap IV after a move; corr break vs QQQ. Single names add earnings inside the hold, 1..3 sessions after earnings, and corr break without earnings.
+- Book: cash when the signal is off. Sharpe uses h-session blocks with halves 2021..2023 | 2024+.
+- Result: 0 of 1,872 variants pass (Sharpe >= 3 in both halves). The best full-sample Sharpe per ticker is between -0.09 (QQQ) and 0.64 (TSLA "rich IV/RV20", 14 trades). Every best row has a median trade <= +6% and a mean that comes from the top 5% of trades. Trimmed means are near zero, e.g. META earnings-in-hold: median -2.9%, trim +11%, 20 trades.
+- Always-on 30 DTE / 5 sessions unhedged: Sharpe -0.4 (NVDA) to -3.4 (COST); index ETFs -1.8 to -2.4; median trade -7% to -13%. The spread plus theta lose about 9% of the premium every week.
+- Delta hedging does not change the sign. Cheap-IV conditioning does not help: IV / HAR bottom quintile is still negative on every ticker. This matches (earnings straddles -7.7%) and the absence of VRP in 7-day ATM options.
+- Verdict: refuted. Long straddles here are a lottery ticket (right tail, negative median). Sharpe 3 needs the short side, or long vol only as a hedge sized by its tail value.
