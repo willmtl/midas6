@@ -31,6 +31,28 @@ Point-in-time, write-once fetch caches (safe to share between worktrees):
 Everything else (top-level `*.csv`/`*.pkl`/`*.parquet`, `studies/`, `paper/`, `tv/`, `tools/`, `pydeps/`) is study
 output or scratch, rewritten in place by its script: worktree-local, never shared.
 
+### Coverage (shared store, 2026-12-23)
+
+| Dir | Tickers / series | Span | Size |
+|---|---|---|---|
+| `bars/` | 11,376 tickers (incl. delisted) | 1990 → 2026-12 | 3.6G |
+| `bars1m/`, `bars5m/` | ~5,200 tickers, one file per day | 2020 → | 1.0G, 0.7G |
+| `m15/`, `openbar/` | 510 tickers per year | | 0.5G |
+| `grouped/` | whole US market, one file per day | 2017-01 → 2026-12 | 0.8G |
+| `chain_1550/` | AAPL AMZN AVGO COST GOOGL IWM META MSFT NFLX NVDA QQQ SPY TSLA VXX | 2020-01 → 2026-12 | 1.0G |
+| `chain_eod/` | 210 names, per ticker-year | 2020 → | 2.2G |
+| `chain_eod_m/` | 200 names, monthly, ~12 DTE | 2020 → | 0.2G |
+| `chain5m/` | 140 names | 2020-03 → 2026-12 | 2.2G |
+| `chain1m/` | QQQ, SPXW | 2020-03 → 2026-12 | 1.8G |
+| `leaps/`, `chain_evt/` | 151, 57 names | | 0.3G |
+| `open_interest/` | 37 large caps + SPY QQQ IWM GLD | 2020 → | 0.2G |
+| `earnings/`, `dividends/`, `splits/` | 6,334 / 1,426 tickers | | small |
+| `fred/` | 59 series (VIXCLS, VXNCLS, BAA10Y, DTB3, CPIAUCSL, WALCL, DEXCAUS, ...) | | small |
+| `finra/` | weekly OTC / ATS volume, daily short volume | 2018 → | 0.8G |
+| `gdelt/` | `day/`, `actors/`, `gkg/` | 2016-09 → 2026-12 | 1.6G |
+
+Missing: 15:50 chains for other names (fetch them, then `publish`), any option data before 2020.
+
 ### Sharing the cache between worktrees
 
 Each session works in its own worktree, so each used to refetch the same data (110 worktrees held 140G for 25G of
@@ -66,9 +88,10 @@ in those dirs. Deleting the store or a worktree loses nothing another worktree s
 ## Rules
 
 - Option fills: 15:50 quotes (`chain_1550`), not the 16:15 EOD chains, except where a study says otherwise.
-- ThetaData: one job at a time (one terminal session per key); wrap long `deck-stack exec` jobs in an in-container
-  `timeout`, killing the exec leaves the container running. The key is options Standard only: no flat files, no
-  intraday stock bars.
+- ThetaData: at most 4 concurrent sessions across all worktrees (count other live fetches first), `THREADS=1` per
+  job (parallel streams return corrupt data and false gaps that get cached); wrap long `deck-stack exec` jobs in an
+  in-container `timeout`, killing the exec leaves the container running. The key is options Standard only: no flat
+  files, no option data before 2020, no intraday stock bars.
 - Before fetching, look for the data: `engine/cache_share.sh seed`, then
   `ls -d ../rotation-*/engine/.cache/<dir>/<TK>` for anything the store lacks (root-owned caches of old sessions
   could not be linked).
