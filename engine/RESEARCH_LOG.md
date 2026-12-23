@@ -15645,3 +15645,11 @@ Script `engine/experiments/fda_straddle.py`, report `reports/fda_straddle.md`. T
 - All of the edge is 2003-19. 2020-23: Sh 0.33 vs SPY 0.54. 2024+: 0.44 vs 0.97.
 - 1/6/12-month lookbacks are below SPY over the full period. Same family as keller_taa.
 - Skipped 4dgi-_Lh8b0 (IFVG, V EYCX channel). The video refutes it itself: mechanical win rate 29%, 8 of 10 years 2016-25 lose. Our FVG/sweep tests already refute it.
+
+## 2026-12-23 Skipped YouTube videos (covered or methodology)
+- o6crAp9gaQM (WiseQuant, 2.3M backtests on the Russell 1000): per-stock picks (healthcare volume/volatility breakouts, Omnicell OOS Sh 1.89). The universe is today's Russell 1000 (survivorship), and the same channel's follow-up o0INvuabn7I finds 0 of 133k configurations pass the deflated Sharpe test.
+- U4ycqR6S1r8 (0DTE 20-delta $20-wide SPX put spread, 25/50/75% profit targets since 2012): only win rates and CVaR, no P&L edge claimed. Covered by `zerodte.py` (Reddit 0DTE credit spreads / IC, 2026-12-15).
+- 3Fb-oVmyz1A (Algo Vibes "every options strategy the internet sells"): CBOE indices since 1989/2007. BXM 10.1%, BXMD 10.6%, PUT 7.2%, protective put 7.9%, condor 0.9% since 2007; S&P 11.3%.
+  - Daily 0DTE SPX put spread / IC / straddle from minute bid/ask 2016-26: all lose (put spread -$19.9k, 92.9% win). A 2x-credit stop makes it worse, losing in 11 of 11 years at bid/ask but positive in 8-10 of 11 at mid.
+  - Fed-day noon straddle, 51 events: 37% win, loses.
+  - Relevance for us: fills at mid vs the touch flip the sign for 0DTE. Our wheel's option legs are marked at 15:50 quotes; keep the fill-vs-mid check open (see the calendar paper-trade TODO). No new rule to test.
