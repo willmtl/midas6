@@ -95,3 +95,19 @@ The Reddit bull put's 90% win rate is real, but the edge is small (+2% of risk p
   - IS-selected 150: fitted mix OOS 2.09 (IS 3.84). Equal weight w10% 2.98 / IS 3.26 / OOS 2.58.
   - Unselected 735: fitted OOS 2.59. Equal weight w10% 2.59 / OOS 2.43.
   - Base OOS is 2.65.
+
+## Top-5 rerun at 15:50 (`QUOTE=15:50 TK=AAPL,MSFT,GOOGL,AMZN,META END=2025-12-31`)
+15:50 chains: AAPL/MSFT from rotation-3f5-1d5a, GOOGL/AMZN/META 2020-23 fetched here, META 2024-25 from rotation-u8n-66c7 (2023 file identical to ours apart from row order). All year files checked: no dates outside their year.
+- Grid: 1,804 of 21,771 variants with n >= 20 pass (8.3%, vs 7.5% at 16:15). Same shape as EOD: hold passes most (20%), tp50+sl50 least (0.4%); OTM 30d pairs pass most (0.50/0.15 30d 22%), deep ITM short-dated least.
+- Sleeves on the best base (at 15:50 the base is 2.89, IS 3.08, OOS 2.64):
+
+| sleeve set | IS-fit mix full / IS / OOS | equal weight w10% full / IS / OOS | hindsight fit |
+|---|---|---|---|
+| top 150 by IS mean (15:50) | 2.97 / 3.79 / **1.81** | 2.98 / 3.27 / **2.57** | 3.22 |
+| top 150 by IS mean (16:15) | - / 3.84 / 2.09 | 2.98 / 3.26 / 2.58 | - |
+| all 735 ungated rows (15:50) | 2.93 / 3.17 / **2.59** | 2.62 / 2.76 / 2.42 | 2.98 |
+| all 735 ungated rows (16:15) | - / - / 2.59 | 2.59 / - / 2.43 | - |
+
+- 15:50 quotes raise the pass share but not out-of-sample Sharpe: IS-selected sleeves score 1.81 fitted (2.09 at 16:15) and 2.57 equal weight, both below the base's 2.64. Without selection, the fit puts 95% on the base and still loses (2.59). Equal weight w20%/w30% falls to 2.44/2.24 (IS-selected) and 2.12/1.78 (all).
+- Verdict, final: no honest bull call sleeve reaches Sharpe 3, and none beats the base out of sample, whether on index ETFs, hindsight stocks, the ex-ante top-10 or the top-5, at 16:15 or 15:50. The 3.0 full-period numbers all come from choosing sleeves with 2020-23 results.
+  The 15:50 top-10 was not run: no worktree has BRK.B/JPM/V/JNJ/WMT at 15:50, and fetching them would take about 35 h of ThetaData time for a test whose 16:15 version already scored 1.94.
