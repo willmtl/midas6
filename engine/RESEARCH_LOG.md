@@ -15479,3 +15479,13 @@ The base is the no-margin stack + 4% sleeve + RSI(2), with 19 overlays (17 combo
 - Base: max gross 1.20x, requirement 30% NAV, liquidation at a 70% NAV loss, cover 2.50x after a -20% QQQ gap.
 - Overlays at gross >= 1.0 need 76-123% of NAV and the regime mixes 101-160%, so they cannot open under Reg-T or are liquidated by one -20% gap (cover 0.47-1.02x).
 - This adds to the OOS verdict: no overlay or regime mix is usable.
+
+### 2026-12-23 Liquidation risk of every technique and combo (swing_wheel/liquidation_all.py, reports/liquidation_risk.md/.html)
+- Shortcut maintenance model with a -20% overnight QQQ gap. Cover = equity / requirement after the gap.
+- Risk is low (cover 2.50x) for the live stack and for base + sleeve + RSI(2).
+- Risk is HIGH:
+  - Adding shells 30%: cover 1.25x.
+  - Every margin overlay or regime mix: cover 0.30-1.38x.
+  - Standalone short books: shells, ATM shorts, VXX short (0x under VXX +100%), and CEF L/S (1.25x at 2x gross).
+- Medium: BTC trend (1.88x). Low: rsi2, ETF trend, ETF resid, fx carry, short QQQ (3.3-4.0x).
+- Techniques with no stream on disk are rated by structure only; techniques.md has the family table.
