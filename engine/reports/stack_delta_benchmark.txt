@@ -1,0 +1,31 @@
+leg-sessions 10200, no usable quote 0.4% (last good IV carried); held-days wheel beta on QQQ 0.90
+avg delta / equity by sleeve: A +0.04 D +0.02 H -0.24 wheel +0.06 shares +0.43 | book +0.31 (median +0.28, 5th..95th -0.38..+0.97)
+rebalance cost total 2.75 pt
+full        stack     CAGR  46.22 Sharpe  2.34 maxDD -10.95
+            benchmark CAGR  33.93 Sharpe  2.18 maxDD  -9.28
+            QQQ       CAGR  18.94 Sharpe  0.81 maxDD -35.62
+            excess sum  +62.92 pt, median day +3.25 bp, top 5% days +111.58 pt, ex-top 5% -48.66 pt, worst 5% days -112.83 pt
+IS 2020-23  stack     CAGR  48.48 Sharpe  2.47 maxDD  -8.24
+            benchmark CAGR  37.37 Sharpe  2.33 maxDD  -8.04
+            QQQ       CAGR  19.66 Sharpe  0.79 maxDD -35.62
+            excess sum  +31.29 pt, median day +3.42 bp, top 5% days +62.73 pt, ex-top 5% -31.44 pt, worst 5% days -63.08 pt
+OOS 2024+   stack     CAGR  43.35 Sharpe  2.17 maxDD -10.95
+            benchmark CAGR  29.60 Sharpe  1.98 maxDD  -9.28
+            QQQ       CAGR  18.02 Sharpe  0.86 maxDD -22.88
+            excess sum  +31.63 pt, median day +2.88 bp, top 5% days +48.77 pt, ex-top 5% -17.15 pt, worst 5% days -49.60 pt
+
+worst 10 QQQ weeks (%): stack / benchmark / QQQ
+  2020-03-20  -0.06  +3.89 -11.25
+  2026-11-20  +3.46  +2.03 -10.51
+  2025-04-04  -5.47  -2.21  -9.87
+  2020-03-13  +1.62  +8.66  -7.54
+  2022-01-21  -3.74  -2.81  -7.45
+  2022-11-04  +0.88  +0.69  -5.88
+  2024-09-06  -2.21  -1.38  -5.79
+  2022-09-16  +2.50  +1.17  -5.79
+  2022-06-10  -0.68  -0.37  -5.67
+  2026-10-16  +1.34  +1.24  -5.52
+stack worst week -9.07, 5th pct week -1.97, avg of own 10 worst -4.72; sum on 20 worst QQQ weeks -14.22; sum on 20 best QQQ weeks +77.94
+bench worst week -6.53, 5th pct week -2.03, avg of own 10 worst -3.46; sum on 20 worst QQQ weeks +2.66; sum on 20 best QQQ weeks +67.30
+
+excess by year (pt): 2020:+4.2 2021:-0.2 2022:+11.5 2023:+15.9 2024:+3.0 2025:+11.9 2026:+16.7

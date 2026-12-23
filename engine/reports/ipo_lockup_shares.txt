@@ -1,0 +1,38 @@
+IPOs 1087, with shares outstanding > shares offered 854 (79% coverage); release ratio median 4.2x, p10 1.6x, p90 11.7x
+abnormal return vs IWM, pt (short earns minus this). columns: all | IS <=2023 | OOS 2024+
+day 180 [-5,-1]  small n 209 mean  +0.75 med  -0.17 trim5  +0.13 down 51% | n 161 mean  +0.28 med  -0.35 trim5  -0.03 down 52% | n  48 mean  +2.34 med  +0.73 trim5  +0.57 down 46%
+day 180 [-5,-1]  mid   n 206 mean  -0.13 med  +0.04 trim5  -0.39 down 50% | n 161 mean  -0.45 med  -0.03 trim5  -0.61 down 50% | n  45 mean  +1.00 med  +1.74 trim5  +0.46 down 47%
+day 180 [-5,-1]  large n 211 mean  +0.84 med  -0.48 trim5  -0.75 down 54% | n 125 mean  -1.57 med  -0.64 trim5  -1.43 down 54% | n  86 mean  +4.34 med  -0.38 trim5  +1.35 down 53%
+day 180 [-5,-1]  rank corr(ratio, abn) -0.014
+day 180 [0,+5]   small n 209 mean  +0.67 med  +0.43 trim5  +0.30 down 48% | n 161 mean  +0.73 med  +0.43 trim5  +0.30 down 48% | n  48 mean  +0.46 med  +0.93 trim5  +0.17 down 46%
+day 180 [0,+5]   mid   n 206 mean  +0.55 med  +0.17 trim5  +0.13 down 50% | n 161 mean  -0.58 med  -1.06 trim5  -1.06 down 54% | n  45 mean  +4.59 med  +3.06 trim5  +4.27 down 36%
+day 180 [0,+5]   large n 211 mean  +1.67 med  +1.47 trim5  +0.61 down 47% | n 125 mean  +2.37 med  +1.82 trim5  +2.09 down 44% | n  86 mean  +0.64 med  -1.29 trim5  -2.66 down 51%
+day 180 [0,+5]   rank corr(ratio, abn) +0.011
+day 180 [0,+20]  small n 209 mean  -0.84 med  -0.25 trim5  -1.64 down 52% | n 161 mean  -1.52 med  -0.44 trim5  -2.34 down 53% | n  48 mean  +1.42 med  +1.16 trim5  +0.40 down 48%
+day 180 [0,+20]  mid   n 206 mean  +0.48 med  -0.06 trim5  +0.21 down 50% | n 161 mean  -1.31 med  -1.06 trim5  -1.73 down 54% | n  45 mean  +6.90 med  +4.92 trim5  +7.49 down 36%
+day 180 [0,+20]  large n 211 mean  -4.03 med  -2.99 trim5  -3.49 down 57% | n 125 mean  +0.82 med  -0.38 trim5  +0.52 down 50% | n  86 mean -11.09 med  -6.15 trim5 -11.51 down 67%
+day 180 [0,+20]  rank corr(ratio, abn) -0.055
+day 150 [-5,-1]  small n 211 mean  -0.98 med  -1.11 trim5  -1.46 down 55% | n 162 mean  -1.44 med  -1.42 trim5  -1.70 down 57% | n  49 mean  +0.53 med  +0.30 trim5  -0.50 down 49%
+day 150 [-5,-1]  mid   n 208 mean  +0.31 med  -0.88 trim5  -1.52 down 56% | n 163 mean  +0.41 med  -0.99 trim5  -1.76 down 57% | n  45 mean  -0.06 med  -0.20 trim5  -0.51 down 51%
+day 150 [-5,-1]  large n 219 mean  -0.69 med  -1.90 trim5  -1.66 down 60% | n 127 mean  -1.84 med  -2.32 trim5  -2.33 down 66% | n  92 mean  +0.89 med  -0.27 trim5  -0.37 down 51%
+day 150 [-5,-1]  rank corr(ratio, abn) -0.016
+day 150 [0,+5]   small n 211 mean  -2.62 med  -3.71 trim5  -3.62 down 64% | n 162 mean  -2.84 med  -4.27 trim5  -3.85 down 65% | n  49 mean  -1.90 med  -1.63 trim5  -3.05 down 59%
+day 150 [0,+5]   mid   n 208 mean  -1.88 med  -2.50 trim5  -2.52 down 65% | n 163 mean  -1.35 med  -2.60 trim5  -2.32 down 65% | n  45 mean  -3.79 med  -1.98 trim5  -3.66 down 64%
+day 150 [0,+5]   large n 219 mean  -1.24 med  -1.47 trim5  -1.86 down 56% | n 127 mean  -1.38 med  -3.34 trim5  -2.02 down 61% | n  92 mean  -1.05 med  +0.30 trim5  -2.33 down 49%
+day 150 [0,+5]   rank corr(ratio, abn) +0.060
+day 150 [0,+20]  small n 211 mean  -3.64 med  -4.59 trim5  -4.44 down 61% | n 162 mean  -3.75 med  -5.95 trim5  -4.82 down 60% | n  49 mean  -3.29 med  -1.83 trim5  -3.09 down 63%
+day 150 [0,+20]  mid   n 208 mean  -4.33 med  -6.18 trim5  -5.35 down 65% | n 163 mean  -3.68 med  -6.10 trim5  -4.97 down 65% | n  45 mean  -6.67 med  -6.99 trim5  -6.84 down 67%
+day 150 [0,+20]  large n 219 mean  -3.35 med  -6.18 trim5  -5.81 down 63% | n 127 mean  -5.70 med  -7.88 trim5  -6.98 down 70% | n  92 mean  -0.09 med  -1.44 trim5  -3.36 down 52%
+day 150 [0,+20]  rank corr(ratio, abn) -0.036
+day 210 [-5,-1]  small n 209 mean  -0.49 med  -1.19 trim5  -0.53 down 54% | n 159 mean  -1.44 med  -1.31 trim5  -1.31 down 55% | n  50 mean  +2.54 med  -0.12 trim5  +1.69 down 50%
+day 210 [-5,-1]  mid   n 210 mean  -0.64 med  -0.67 trim5  -0.75 down 54% | n 161 mean  -1.19 med  -0.98 trim5  -1.39 down 58% | n  49 mean  +1.17 med  +0.85 trim5  +1.42 down 43%
+day 210 [-5,-1]  large n 196 mean  -0.68 med  -1.22 trim5  -0.57 down 53% | n 120 mean  -0.83 med  -1.30 trim5  -1.05 down 54% | n  76 mean  -0.43 med  -0.01 trim5  +0.17 down 50%
+day 210 [-5,-1]  rank corr(ratio, abn) -0.003
+day 210 [0,+5]   small n 208 mean  +1.41 med  +1.34 trim5  +1.30 down 44% | n 159 mean  +1.02 med  +1.26 trim5  +1.00 down 43% | n  49 mean  +2.65 med  +1.42 trim5  +2.08 down 45%
+day 210 [0,+5]   mid   n 210 mean  -0.53 med  -0.83 trim5  -0.68 down 54% | n 161 mean  -0.48 med  -0.72 trim5  -0.45 down 53% | n  49 mean  -0.68 med  -1.30 trim5  -1.65 down 57%
+day 210 [0,+5]   large n 196 mean  -0.74 med  -1.46 trim5  -1.40 down 57% | n 120 mean  -1.32 med  -0.73 trim5  -1.20 down 56% | n  76 mean  +0.17 med  -2.19 trim5  -1.80 down 59%
+day 210 [0,+5]   rank corr(ratio, abn) -0.130
+day 210 [0,+20]  small n 203 mean  +1.12 med  -0.91 trim5  -0.19 down 53% | n 159 mean  -0.65 med  -1.55 trim5  -1.21 down 56% | n  44 mean  +7.52 med  +2.56 trim5  +5.08 down 43%
+day 210 [0,+20]  mid   n 208 mean  -1.49 med  -1.96 trim5  -3.01 down 56% | n 161 mean  -2.10 med  -2.46 trim5  -3.30 down 58% | n  47 mean  +0.59 med  -0.80 trim5  -2.11 down 51%
+day 210 [0,+20]  large n 196 mean  -2.22 med  -4.58 trim5  -4.19 down 60% | n 120 mean  -1.26 med  -2.86 trim5  -2.77 down 57% | n  76 mean  -3.73 med  -5.79 trim5  -7.07 down 64%
+day 210 [0,+20]  rank corr(ratio, abn) -0.083

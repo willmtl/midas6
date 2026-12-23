@@ -288,3 +288,132 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 - [x] Flag stale marks in forward scoring and distinguish missing quotes from confirmed delistings. Report sensitivity to unresolved recovery values. **Done (minimal):** [forward_marks.py](../backend/forward_marks.py) classifies each missing mark as stale / confirmed delisted (DelistedCompany) / missing and re-scores at recovery 0 / 50 / 100% of the last close; forward_score.py unchanged (test: `backend/test_forward_marks.py`).
 - [x] Add regression cases for duplicate ETF picks, execution timing, financing and partial reporting periods. **Done:** [test_ttt_regressions.py](../backend/test_ttt_regressions.py), 6 cases (same ETF twice = one pick with summed weight, after-close record enters next session, event book enters the close after the signal, cash earns 0 and exposure > 1 rejected, open month flagged, partial-period metrics).
 - [x] Track all tested variants per hypothesis, apply multiple-testing controls and reserve an untouched evaluation period. **Done (minimal):** registry keeps every variant per hypothesis, BH across a hypothesis family, and refuses runs that touch the holdout (2026-12-01 onward: every existing study already used data through 2026-11-30, so only forward data is untouched). [report](../engine/reports/ttt_8_registry.md)
+
+## Options idea batch (2026-12-23)
+
+43 options ideas pasted in five lists, all queued for testing. Rule for each: test the share/ETF effect first, and price options only if it holds IS 2020-23 and OOS 2024+ and the top events don't drive it. Ideas whose data can't be obtained are marked blocked, with what would unblock them.
+
+### List 1
+- [x] Keep upside after the +20% swing target (call or call spread with 10% of the gain). Refuted. [report](../engine/reports/swing_target_upside.md)
+- [x] Sector ETF call spread when the swing slots are full. Refuted. [report](../engine/reports/swing_sector_spread.md)
+- [x] IWM put-spread hedge for the washout basket. Refuted; the IWM short is better. [report](../engine/reports/washout_iwm_putspread.md)
+- [ ] Earnings spillover from chipmakers to peers. *Running.*
+- [x] First mix: base plus the SPY bull-call spread vs T-bills and delta-matched SPY shares. Already covered: the best blend is 2.55 vs 2.46, it fails on QQQ, and the excess over delta shares is negative ungated. [report](../engine/reports/bull_call_all.md)
+
+### List 2
+- [x] HYG put spread when credit weakens before stocks. Refuted; signal does not lead QQQ. [report](../engine/reports/hyg_credit_putspread.md)
+- [x] IEF after a Treasury auction surprise. Refuted. [report](../engine/reports/ief_auction_surprise.md)
+- [ ] Index rebalance volatility. *Running.*
+- [ ] Earnings moved across an expiration. *Running.* [report](../engine/reports/earn_date_move_expiry.md)
+- [x] Call spread when a swing entry gaps away. Refuted. [report](../engine/reports/swing_gap_spread.md)
+- [x] Collateral priority, wheel vs swing sleeve. Refuted. [report](../engine/reports/stack_collateral_priority.md)
+- [x] Price both QQQ hedges together. No change. [report](../engine/reports/stack_hedge_pair.md)
+- [x] Net opposing orders across sleeves. Zero overlap. [report](../engine/reports/stack_netting.md)
+
+### List 3
+- [x] VXX puts in place of QQQ puts after a spike. Not adopted (8 events, all the gain IS). [report](../engine/reports/vxx_qqq_put_swap.md)
+- [x] Put skew to rank competing 4%-day entries. Refuted; only 15 days with competing signals. [report](../engine/reports/swing_skew_rank.md)
+- [x] USO second move after the EIA report. Refuted. [report](../engine/reports/eia_uso_second_move.md)
+- [x] ETF creations to pick sector call spreads. Refuted at the ETF level. [report](../engine/reports/etf_creation_follow.md)
+- [x] EWJ/DXJ after Bank of Japan decisions. Refuted. [report](../engine/reports/boj_ewj_session.md)
+- [ ] Bank capital requirement changes. *Running.*
+- [x] RSP/SPY breadth reversal. Refuted. [report](../engine/reports/rsp_spy_breadth_reversal.md)
+- [x] UUP call spreads as a dollar sleeve. Refuted. [report](../engine/reports/uup_dollar_sleeve.md)
+- [ ] IPO lockups sized by shares released. *Running.*
+- [ ] Debit spreads after news halts. *Running.*
+
+### List 4
+- [ ] Temporary put when the monthly QQQ hedge can't fill (see item above at line 185).
+- [ ] SPY options around buffer-ETF reset dates.
+- [ ] Leveraged-ETF (TQQQ/SQQQ) rebalance demand into the close, QQQ debit spread.
+- [ ] Weekend IBIT put spread hedge for BTC trend exposure (prior: night_day_misc.md).
+- [ ] XHB put spreads when the mortgage rate diverges from the 10y yield (Freddie Mac archive).
+- [ ] Call spread after a discounted secondary offering holds above the offer price.
+- [ ] Corn vs soybeans after opposite USDA ending-stock revisions.
+- [ ] GDX put spread plus GLD call spread after an oil shock with gold flat.
+- [ ] Equity options after a downgrade to junk (fallen angels).
+- [ ] Insurer put spreads after hurricane forecast shifts, one event per storm.
+
+### List 5
+- [ ] Hedge the biggest single-company exposure (QQQ weight + assigned shares + swing sleeve) vs the same premium on QQQ. *Running.*
+- [x] UNG spreads after winter heating-demand forecast revisions (NOAA GEFS). Refuted; priced when published. [report](../engine/reports/ung_hdd_revision.md)
+- [x] Power producers after PJM capacity auctions, one event per auction. Refuted; 7 auctions, one surprise. [report](../engine/reports/pjm_capacity_auction.md)
+- [ ] KRE put spread when SOFR stays above IORB, outside month-/quarter-end. *Running.*
+- [ ] GLD calls when Shanghai gold leads while London is flat. *Running.*
+- [ ] XRT put spreads on first-print Census inventories up / sales down vs sales only. *Running.*
+- [x] Accelerated buybacks ranked by initial shares delivered / float. Refuted; no IS drift. [report](../engine/reports/asr_initial_delivery.md)
+- [x] Reprice rejected strategies after Penny Interval Program tick changes. Refuted; no strategy flips. [report](../engine/reports/pip_tick_change.md)
+- [x] Hospital options on the CMS final Medicare rule vs the proposal. Refuted; n=7. [report](../engine/reports/cms_ipps_final_rule.md)
+- [ ] Options after a contested board vote is resolved. *Blocked: no vote-outcome dataset (SharkRepellent/ISS) or hand-labelled 8-K 5.07 results.* [report](../engine/reports/proxy_contest_outcome.md)
+
+### List 6
+- [ ] Enter the 4%-day swing with a cash-secured put near the entry price vs shares or a stock limit order (same cash, same exit date; missed rallies, premium, losses after assignment).
+- [ ] Treasury month-end signal in IEF call spreads vs IEF shares at the same initial dollar delta (prior: [tsy_month_end](../engine/reports/tsy_month_end.md)).
+- [ ] HYG below NAV, confirmed by trades in the underlying bonds; call spreads on the discount.
+- [ ] SLV options after CME silver margin hikes (announced and effective times) vs equally volatile selloffs with no margin change.
+- [ ] Put spreads after expensive refinancing (new coupon vs replaced coupon, extra interest vs cash flow); cheaper refinancers as controls (related: debt-maturity item above, line 156).
+- [ ] Call spreads after a stock joins the Reg SHO threshold list vs equally shorted breakouts that did not join.
+- [ ] Railroad options when intermodal and carload traffic diverge (weekly AAR data), ranked by freight mix; vs a stock pair.
+- [ ] Wheel strike selector vs saved IBKR model deltas and quotes, run side by side in paper (prior: [ttt_65_american_european](../engine/reports/ttt_65_american_european.md)). Needs live data collected going forward.
+- [ ] USO futures roll: do the affected WTI maturities move during the transfer and reverse afterward; can USO options capture it after costs.
+- [ ] Same gold signal priced in GLD and IAU spreads; pick the cheaper executable spread vs always GLD (commissions, whole contracts).
+
+### List 7
+- [x] Replay the whole basket through actual gap-day option repricing: historical IV, skew and spread changes from prior close to open instead of fixed IV; does the monthly hedge still cover the wheel and swing sleeve (prior: [stack_hedge_pair](../engine/reports/stack_hedge_pair.md)). Done; hedge covers only median 24% of other losses on gap-downs (shares and wheel dominate); same-IV shortcut is fine (-0.03 pt median error). [report](../engine/reports/gapday_basket.md)
+- [x] SMH call spreads after TSMC monthly sales releases (seasonally strong), SMH vs QQQ control, from the first executable U.S. quote. Refuted; +31 bp 5d drift 2016-23 flips to -15 bp 2024+ (approx release dates). [report](../engine/reports/smh_tsmc_sales.md)
+- [x] IBIT call spreads after a funding washout (perp funding very negative, BTC stops making new lows) vs IBIT shares and the BTC trend rule (prior: [stack_crypto_carry](../engine/reports/stack_crypto_carry.md)). Refuted; IS gain from 2020 events, 2024+ -2.1% vs -0.4% base. [report](../engine/reports/funding_washout.md)
+- [ ] FCX call spreads when LME copper stocks fall across several warehouses at once vs a copper breakout alone, with the publication lag. *Blocked: no per-warehouse LME stock history; needs LME subscription.* [report](../engine/reports/lme_copper_fcx.md)
+- [ ] Listed calls near a disclosed capped-call strike after convertible pricing vs adjacent strikes and deals without capped calls, net of bid-ask. *Blocked: no cap/strike deal table; several hundred 8-Ks plus chains.* [report](../engine/reports/capped_call_strike.md)
+- [x] Parent options after a spin-off, once standard parent-only series quote: does the first post-separation move continue; vs parent shares (prior: `engine/experiments/spinoff.py`). Refuted; first move reverses in week 1, 2024+ negative ex top 2. [report](../engine/reports/spinoff_parent.md)
+- [x] EWJ on U.S. days when Tokyo is closed: fair move from Japanese index futures and yen; debit spread on divergence; what happens after Tokyo reopens. Refuted; divergence doesn't revert (-3 bp IS, +7 bp OOS); proxy fair value (no Nikkei futures). [report](../engine/reports/ewj_tokyo_holiday.md)
+- [ ] Complete option spreads as a flow signal: link legs of large opening trades, classify, test opening put-spread demand for the next QQQ wheel decision vs plain put volume (Cboe data, actual delivery time). *Blocked: needs Cboe complex-order open/close flags or ThetaData Pro trade conditions.* [report](../engine/reports/linked_spread_flow.md)
+- [ ] Which midpoint fills are worth getting: actual filled/canceled wheel orders, waiting vs repricing vs skipping, including P&L of missed trades (execution item above, line 28). *Blocked: no real fill/cancel records; needs forward order logging.* [report](../engine/reports/midpoint_fill_choice.md)
+- [x] Wheel decisions on early-close days: execute 15 min before the actual close vs wait for the next session; net credit, idle collateral, overnight exposure (prior: [ttt_67_short_sessions](../engine/reports/ttt_67_short_sessions.md); replay item above, line 200). Done; selling at 12:45 beat next-session 15:50 on all 3 wheel sales (+0.16 to +0.27 pt); keep live rule. [report](../engine/reports/halfday_decisions.md)
+
+### List 8
+- [ ] Overnight vs Friday protection: on dates with AM- and PM-settled SPX options, same-strike put spreads at Thursday's close, scored on the basket's overnight and full-Friday losses with actual settlement values.
+- [ ] Stock-and-cash benchmark for the whole options book: options' prior-close dollar delta as shares plus cash, same swing positions, rebalancing charged; what options add to return and worst-week protection.
+- [ ] EU carbon put spreads after weak allowance auctions (EEX clearing price vs secondary market), only if follow-through after results are public.
+- [ ] XLU call spreads when utilities hold up much better than their usual yield beta predicts, vs XLU shares and utility momentum.
+- [ ] Debt-ceiling bill spread (bills just before vs after the X-date) to time SPY put spreads; score per impasse.
+- [ ] XLI spreads when ISM new orders strengthen vs inventories, vs headline PMI and XLI shares.
+- [ ] Partial early assignment of deep-ITM puts across the whole cash account (swing + hedges open): reserve cash vs close/reduce assigned shares; forced sales and missed entries (prior: `engine/experiments/wheel_ideas_batch8b.py`).
+- [ ] Spread prices from the exchange package quote (complex order book) vs legged prices for wheel rolls and protective spreads, with displayed size.
+- [ ] Treasury futures options when the cheapest-to-deliver bond changes vs contracts whose deliverable stayed stable, duration-adjusted.
+- [ ] MOVE vs TLT implied vol lag: when MOVE jumps and TLT IV barely moves, does buying TLT vol pay after spreads and delta-hedging.
+
+### List 9
+- [ ] Wheel at the contract count actually needed: timestamped bid sizes and partial fills, one order vs smaller clips, partly filled rolls (prior bid-size test blocked, RESEARCH_LOG ~line 8801).
+- [ ] Buffer ETF ladder in place of part of the equity exposure: funds with staggered outcome dates, picked on cap and buffer at the actual purchase price, vs QQQ plus own put spread, including losses before outcome dates.
+- [ ] Airline put spreads after a sharp rise in jet fuel over crude (EIA), vs crude-only signal; less-hedged airlines react more?
+- [ ] UNG put spreads after confirmed LNG export outages, call spreads after confirmed restarts, entered after the public notice; vs same-size ordinary gas moves.
+- [ ] Guidance withdrawals vs same-size earnings gaps that kept guidance: extra downside beyond the put-spread price; for swing names, protection vs exiting (related: item above, line 151).
+- [ ] Card-lender put spreads when credit-card trust filings show accelerating delinquencies and charge-offs (filing timestamps), beyond bank-sector returns and the lender's own earnings.
+- [ ] Recovery after a merger officially breaks: targets below sector-adjusted pre-deal price, call spreads vs shares vs same-size gaps (prior: [merger_arb_cash](../engine/reports/merger_arb_cash.md)).
+- [ ] Restart after a major strike ends (ratification plus confirmed production restart): call spreads on the producer and exposed suppliers, after the first jump.
+- [ ] TLT put spreads when estimated MBS duration jumps after yields rise, vs a yield-only trigger.
+- [ ] Commodity-index reweights: pressure from target weight vs pre-implementation weight, options on the largest changes vs volume; priced before the rebalance starts?
+
+### List 10
+- [ ] One longer-dated QQQ put reused across several wheel cycles in place of the monthly put spread, on the full basket with the 4%-day sleeve, equal premium, daily executable marks (prior bare-wheel result, RESEARCH_LOG ~line 8673).
+- [ ] Collateral through the actual IBKR cash ledger: cash vs SGOV vs reserve plus SGOV with IBKR interest tiers and settlement dates; forced sales, lost entries, extra income after costs (prior estimate, RESEARCH_LOG ~line 2032).
+- [ ] ETP premium after the issuer publishes a firm date to resume creations: put spread; split P&L into premium closing vs index falling.
+- [ ] Material federal contract obligations (USAspending, committed dollars, not ceiling) vs segment revenue: call spreads after first disclosure vs headline-only awards.
+- [ ] Pharma put spreads after a major generic actually launches vs patent expiries with delayed entry.
+- [ ] GLD call spreads when real yields fall while nominal yields barely move (breakevens offset) vs a falling-rate rule, dollar controlled.
+- [ ] Stock-borrow data (fee up, availability down before the signal) to split 4%-day recoveries: shares vs call spreads vs skip.
+- [ ] Overnight index put spread when futures cross a loss threshold: buy before the close vs SPX overnight session after the trigger vs the U.S. open, same premium, including losses before the first overnight quote.
+- [ ] Recovery spread after a short-seller report once the stock reclaims its first post-report session high vs shares vs matched selloffs without a report (prior headline study, RESEARCH_LOG ~line 8526).
+- [ ] Investor-day revisions to multi-year targets: debit spreads vs same-size moves where targets were reiterated.
+
+### List 11
+- [ ] Sell one fewer QQQ put when protection is expensive vs a hedge sized to the same modeled 5%-gap loss limit; net carry, actual drawdown, 10% gap.
+- [ ] NUE/STLD spreads on finished-steel price vs scrap (calls when the margin widens, puts when it compresses) vs steel price alone.
+- [ ] Auto-lender put spreads after a large drop in wholesale used-car prices (Manheim), separate rule when delinquencies also rise; vs a broad financial ETF.
+- [ ] IEF/TLT debit spreads after strong Treasury buyback take-up vs ordinary buyback days.
+- [ ] Analyst forecast dispersion changes vs realized range, controlling for consensus changes; bounded option position after spreads (backlog item above, line 90).
+- [ ] PFF call spreads when preferreds fall while issuers' senior bond spreads stay stable vs PFF shares and a duration-matched bond; check option liquidity first.
+- [ ] After-tax break-even between SPY and XSP spreads: same signal, real quotes, whole contracts, settlement rules; tax-rate gap needed to offset execution (tax backlog, RESEARCH_LOG ~line 12776).
+- [ ] Strip borrow costs out of the single-name put screen (put-call parity, dividends, borrow fees) vs the plain IV-vs-RV screen.
+- [ ] SPX option pricing around clustered autocall dates (live notes near redemption thresholds), matched for expiry and month-end effects.
+- [ ] FXI after an unexpected yuan fixing (fixing vs a frozen forecast), after the U.S. open, net of the Hong Kong session.

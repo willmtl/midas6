@@ -1,0 +1,15 @@
+sessions 5173 from 2006-06-01
+
+== oil UP: 41 shock days, 39 after 5-session de-cluster; GDX - beta x GLD, bp
+h 1                                n   39 mean   -5.1 med  +13.9 t -0.27 win  59% ex-top5%|abs|  -13.7 | pre20  -10.3/ +14.1 n24 IS   +2.2/  +0.1 n10 OOS   +4.9/ +32.8 n5
+h 5                                n   39 mean  +92.1 med +139.3 t +1.80 win  67% ex-top5%|abs|  +64.0 | pre20  +14.8/ +87.0 n24 IS +209.1/+156.7 n10 OOS +229.4/+270.7 n5
+h 10                               n   39 mean +127.6 med  +34.1 t +1.60 win  56% ex-top5%|abs|  +94.7 | pre20  +64.2/ -71.2 n24 IS +270.6/+195.5 n10 OOS +145.6/+125.5 n5
+h 20                               n   39 mean +151.4 med  +88.7 t +1.17 win  56% ex-top5%|abs|  +87.1 | pre20  +23.0/ +54.9 n24 IS +380.1/+207.1 n10 OOS +310.0/+386.2 n5
+
+== oil DOWN: 57 shock days, 52 after 5-session de-cluster; GDX - beta x GLD, bp
+h 1                                n   51 mean   -1.4 med   +1.3 t -0.05 win  51% ex-top5%|abs|  +22.5 | pre20  +15.8/ +37.5 n33 IS  -10.8/ +44.7 n10 OOS  -60.4/ -67.7 n8
+h 5                                n   51 mean   -6.9 med  +78.8 t -0.13 win  59% ex-top5%|abs|  +45.9 | pre20   +2.7/ +56.3 n33 IS  -13.9/+158.5 n10 OOS  -37.6/ -17.5 n8
+h 10                               n   50 mean  -31.3 med   +6.6 t -0.54 win  52% ex-top5%|abs|  -28.2 | pre20  -27.1/  +8.7 n33 IS -118.0/ -40.5 n10 OOS  +72.7/ +25.9 n7
+h 20                               n   50 mean  -40.4 med  -87.7 t -0.52 win  44% ex-top5%|abs| -106.7 | pre20  -22.0/ -29.6 n33 IS -248.6/-389.1 n10 OOS +170.5/  +2.1 n7
+control all days h 5               n 4918 mean  -15.5 med  -20.0 t -3.30 win  47% ex-top5%|abs|  -15.4 | pre20  -19.6/ -21.1 n3170 IS  -17.7/ -23.5 n1006 OOS   +4.7/  -8.2 n742
+control all days h 20              n 4903 mean  -67.1 med  -88.3 t -7.72 win  44% ex-top5%|abs|  -76.3 | pre20  -85.5/ -88.1 n3170 IS  -70.1/-116.3 n1006 OOS  +17.3/ -33.2 n727

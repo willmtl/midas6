@@ -16209,3 +16209,67 @@ engine/experiments/lazy_portfolios.py, engine/reports/lazy_portfolios.md/.txt.
   - ys23: 22TBDnsyHDA is generic, covered. A1GHNgP6l0E is data-mined NQ futures breakouts, futures only.
   - ys24: qevQhWaHAtg overnight edge (covered, line 87 overnight vs session). yK1iQgNDdlA is a backtesting tutorial, no rule. AI1sI4sPj70 has no transcript.
   - ys24, the rest: crypto/Freqtrade (71EA1u4K_Zk, xA4hvyLAg5c), an ML course, a pitch.
+## (159) net opposing orders across sleeves: zero overlap (2026-12-23)
+- 2,727 option orders (wheel 245, A 246, D 1,614, H 622): no exact contract was bought by one sleeve and sold by another on the same day, and no near miss within $2. Savings $0. Strikes and expiries never meet. Covered calls are not in the dump (same side as D's short calls). Report `engine/reports/stack_netting.md`.
+
+## (160) VXX puts in place of QQQ wheel puts after a spike: not adopted (2026-12-23)
+- 15 VXX spike entries (VIX > 26, VIX/VIX3M <= 1.15). Only 8 fall in a week with a wheel put sale. At s=1 the swap gains +7.48 pt in total: IS +7.65, OOS -0.17, median +0.48, win rate 50%. One event is half the sum.
+- The "vol keeps rising" split has n=1. Too few events, and all the gain is IS. Report `engine/reports/vxx_qqq_put_swap.md`.
+
+## (161) RSP/SPY breadth reversal: refuted at the ETF level (2026-12-23)
+- The reversal does not hold IS 2020-23 (or 2011-19) except in one 3-signal cell, so no option leg was priced. Report `engine/reports/rsp_spy_breadth_reversal.md`.
+
+## (162) UUP call spreads as a dollar sleeve: refuted (2026-12-23)
+- Same Sharpe as T-bills (1.79) and no protection in OOS equity drawdowns. Report `engine/reports/uup_dollar_sleeve.md`.
+
+## (163) USO second move after the EIA report: refuted (2026-12-23)
+- The first move is priced by 11:00. From 11:00 to the close: -12.0 bp, t -1.25, with no follow-through in either half. No option leg priced. Report `engine/reports/eia_uso_second_move.md`.
+
+## (164) EWJ/DXJ after Bank of Japan decisions: refuted (2026-12-23)
+- 71 BOJ days. EWJ session -5.6 bp, t -0.8. BOJ days do not have bigger gaps (median 47 vs 50 bp); the yen leg is larger, but the DXJ/yen split is unstable between IS and OOS. Report `engine/reports/boj_ewj_session.md`.
+
+## (165) IWM put-spread hedge on the washout cluster book: refuted (2026-12-23)
+- Beside the stack (Sharpe 2.49): the book unhedged gives 2.41, with an IWM short 2.53 (IS 2.57, OOS 2.47). The best put spread (1.00/0.90, half-delta or full-notional) reaches 2.47; the cheapest hedge costs -4.75 pt (1.00/0.95).
+- Excluding the 5 best weeks (mostly 2020-03), every put-spread variant loses -8.5 to -56 pt, and none improves max DD (-10.98). The IWM short stays the better hedge, at only +0.04 Sharpe. Book rebuilt from cluster_sleeve.csv (no generating script found). Report `engine/reports/washout_iwm_putspread.md`.
+
+## (166) HYG put spread when credit weakens ahead of stocks: refuted (2026-12-23)
+- Signal (HYG/IEF 20d change in the bottom 10%, QQQ within 3% of its 63d high): 68 days, no QQQ drop follows. The worst 10% of 21d QQQ moves after a signal: IS -0.91% vs -6.85% for all days, OOS -4.46% vs -5.13%. HYG rises after the signal.
+- The HYG spreads lost on 9 of 9 trades (-4.3..-5.2 pt), Sharpe 2.44-2.45 vs 2.49 (OOS 2.37 down to 2.28-2.32). The same premium in QQQ gives 2.51, but from 1-2 of 9 trades. Monthly unconditional: -19.9 pt, Sharpe 2.18. Proxy is HYG/IEF because FRED BAMLH0A0HYM2 starts only in 2023-12 (corr 0.75); EOD HYG quotes. Report `engine/reports/hyg_credit_putspread.md`.
+
+## (167) put skew to rank competing 4%-day entries: refuted (2026-12-23)
+- 157 pullback10 trades with a 15:50 chain (IS 113, OOS 44). Expensive puts go with stronger rebounds: top skew quintile median +20%, win 94%, vs +9% and 72% for the bottom; rank corr +0.28 IS, +0.40 OOS. Mostly 2020 (31 of 32 top-quintile trades IS); within the same day +0.11, and the effect fades against each name's own history.
+- Slot replay at S=3/5/10: no tie-break order beats random IS or OOS. Only 15 days ever had more than one signal, so ranking can't move the sleeve. Keep file order. Report `engine/reports/swing_skew_rank.md`.
+
+## (168) ETF creations to pick sector call spreads: refuted at the ETF level (2026-12-23)
+- core.ETFFlow was empty, so daily shares outstanding came from Polygon (20 sector ETFs, 2019-2026). Signal: creations >= 2 sd with a small price move, 549 days; entry at the close after publication; return in excess of SPY.
+- 5 sessions: +15 bp median vs matched days (t 2.7), same sign IS/OOS, but the mean is ~0 without the top 5% of events. 20 sessions: median -51 bp, 13 of 20 ETFs negative (SMH, GDX, XOP carry the mean). Too small to pay a spread's costs; no option leg priced. Report `engine/reports/etf_creation_follow.md`.
+
+## (169) UNG after winter heating-demand forecast revisions: refuted (2026-12-23)
+- Open-Meteo archived GFS runs, 12 metros population-weighted (2021-04+; ECMWF only 2024+), 533 winter sessions (IS 252, OOS 281). UNG moves with the revision on the same day (corr ~0.10 both halves), while earlier runs are public.
+- Next open to close, cold minus warm revisions: IS -0.03%, OOS -0.14%; 5d drift |t| < 1. Priced as it's published; no option leg. Report `engine/reports/ung_hdd_revision.md`.
+
+## (170) power producers after PJM capacity auctions: refuted, untestable (2026-12-23)
+- 7 auctions (IS 3, OOS 4). Only 2024-07 surprised: CEG +8.1% (z 2.2), VST +9.4% (z 2.6), TLN +11.2% (z 3.9) vs XLU. The OOS median +2.17% is just the 2024-07 and 2025-07 auctions; no IS auction comes close. There's no free pre-auction consensus to measure the surprise. Event dates come from web search. Report `engine/reports/pjm_capacity_auction.md`.
+
+## (171) accelerated buybacks ranked by initial shares delivered: refuted (2026-12-23)
+- 219 ASRs from 8-K text plus XBRL shares outstanding; median initial delivery 2.5% of shares. The size is priced on the filing day (top third up 84% IS, median +1.5%).
+- From the next open, the top third has no IS drift (+5d -0.08%, +21d -0.61%, +63d -2.24%); positive only OOS (+5d +2.3%, n 22). Fails the IS gate; no option leg. Report `engine/reports/asr_initial_delivery.md`.
+
+## (172) Penny Interval Program tick changes: refuted, no strategy flips (2026-12-23)
+- 207 tickers from cached chains. Names moving onto penny ticks: spreads narrower by a median 1.9% vs unchanged-tick controls (n 22); moving off: -0.5% (n 16). Every near-miss underlying (QQQ, SPY, IWM, mega-caps) was always on penny ticks; GOOGL/AVGO nickel periods are split artefacts. No rejected strategy changes. Report `engine/reports/pip_tick_change.md`.
+
+## (173) hospitals on the CMS final Medicare inpatient rule vs proposal: refuted, n=7 (2026-12-23)
+- HCA, THC, UHS, CYH vs XLV: no event > 2 sd for the basket or any name; the move doesn't follow the surprise (biggest beat FY23 +1.1 pt, z -0.2). Releases overlap late-July earnings weeks. Final-vs-proposed figures before FY26 are unverified. Report `engine/reports/cms_ipps_final_rule.md`.
+
+## (174) contested proxy votes resolved: blocked (2026-12-23)
+- SEC full-text search: 1,760 documents, mostly bylaws and settlements; 694 mention both a contest and a result. The text classifier found 12 events, mostly false (Dominion tagged a "win" 6 times). No verdict. No years skipped in the final run (all 10 years x 6 queries returned).
+- Unblock with a vote-outcome dataset (SharkRepellent, ISS Voting Analytics, Diligent/Insightia) or ~150 hand-labelled 8-K Item 5.07 results. Report `engine/reports/proxy_contest_outcome.md`.
+
+## (175) List 7 batch: gap-day basket, half-day timing done; SMH/TSMC, IBIT washout, spin-off parents, EWJ Tokyo holidays refuted; LME copper, capped calls, linked spreads, mid fills blocked (2026-12-23)
+- Gap-day basket (`gapday_basket`): 81 QQQ gap-downs ≤ -1.5% since 2020-03, every leg repriced at real 09:35 quotes. The monthly hedge offsets only median 24% of the rest of the book's loss on loss days (n 50); held shares (-66 pt) and the wheel (-20 pt) dominate. The same-IV shortcut in `stack_hedge_pair` errs median -0.03 pt/day (worst -0.77). Short-dated far-OTM vol +5-15 points at the open moves an instant -5% gap median -0.18 pt, worst day 3.7 pt worse. Selling the hedge at the open loses ~22% of its gain to the spread.
+- SMH after TSMC monthly sales (`smh_tsmc_sales`): approximate release dates (TSMC site behind Cloudflare), surprise = 2330.TW vs Taiwan index. +31 bp 5d (61% hit) 2016-23, -15 bp 2024+. Refuted; no options priced.
+- IBIT after funding washout (`funding_washout`): 21 events; IS 20d +2.2% vs +1.7% base driven by 2020-01/03; 2024+ -2.1% vs -0.4%. Refuted.
+- Spin-off parents (`spinoff_parent`): 29 large spin-offs, day 0 = parent ex-date gap. First move reverses in week 1 (34% continue), coin flip at 10/20d; 2024+ negative ex best 2. Refuted.
+- EWJ on Tokyo holidays (`ewj_tokyo_holiday`): fair value from SPY + yen ETF (no Nikkei futures). 159 sessions; no reversion (-3 bp 2016-23, +7 bp 2024+). Refuted.
+- Early-close days (`halfday_decisions`): 39 orders on 9 half days; 3 wheel sales, each better sold at 12:45 than at next session 15:50 (+0.16 to +0.27 pt equity, holiday decay). Book +2.5 pt, half from 2021-11-26, no 2024+ edge. Keep the live 12:30-13:00 rule; adverse-move side untested.
+- Blocked (reports written): LME per-warehouse draws (`lme_copper_fcx`, needs LME data), capped-call strikes (`capped_call_strike`, no deal table), linked spread flow (`linked_spread_flow`, needs Cboe complex-order flags), midpoint fill choice (`midpoint_fill_choice`, no fill/cancel logs; needs forward logging).

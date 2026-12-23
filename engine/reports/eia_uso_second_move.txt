@@ -1,0 +1,18 @@
+EIA release days 518 (2017-01-05..2026-12-16), aligned 218 (bull 131, bear 87); placebo sessions 661
+signed returns in bp; sig = +1 both draws, -1 both builds
+
+== does the inventory signal predict the move?
+first move 10:25->10:55 x sig (aligned)      n  218 mean  +18.5bp med  +12.9 t +3.63 hit 58% | IS  +21.1 (n156) OOS  +11.8 (n62) | ex-top5%|x|  +12.9 t +2.95
+second move 11:00->close x sig (aligned)     n  218 mean  -12.0bp med   +0.3 t -1.25 hit 50% | IS   -8.8 (n156) OOS  -20.2 (n62) | ex-top5%|x|   -3.6 t -0.49
+second move 11:00->next close x sig          n  218 mean  -26.8bp med   -6.3 t -1.45 hit 49% | IS  -26.9 (n156) OOS  -26.6 (n62) | ex-top5%|x|   -8.7 t -0.62
+
+== continuation of the first reaction
+11:00->close x sign(first move), all         n  518 mean   -1.4bp med   +0.0 t -0.22 hit 49% | IS   +3.2 (n365) OOS  -12.4 (n153) | ex-top5%|x|   +2.5 t +0.54
+  aligned and first move agrees with sig     n  127 mean  -12.1bp med   +7.6 t -1.03 hit 54% | IS  -12.6 (n90) OOS  -10.9 (n37) | ex-top5%|x|   +6.4 t +0.72
+  aligned, first move disagrees              n   91 mean  -11.9bp med  -24.9 t -0.73 hit 45% | IS   -3.6 (n66) OOS  -33.9 (n25) | ex-top5%|x|  -18.1 t -1.47
+  big first move (|r1| top quartile, all)    n  130 mean  -17.8bp med  -12.0 t -1.08 hit 45% | IS  -14.8 (n107) OOS  -31.4 (n23) | ex-top5%|x|   -2.1 t -0.20
+  next close x sign(first move), all         n  518 mean   +4.6bp med   +0.0 t +0.39 hit 49% | IS  +14.9 (n365) OOS  -20.0 (n153) | ex-top5%|x|   +1.7 t +0.19
+placebo: other sessions 11:00->close x sign(10:25->10:55) n  661 mean   -3.2bp med   +0.0 t -0.65 hit 48% | IS   +1.3 (n461) OOS  -13.3 (n200) | ex-top5%|x|   -1.8 t -0.51
+placebo big first move                       n  166 mean   -7.6bp med   +0.0 t -0.61 hit 49% | IS   +9.8 (n114) OOS  -45.8 (n52) | ex-top5%|x|   -4.6 t -0.49
+
+first-move size: release median |r1| 39.2bp vs placebo 28.3bp

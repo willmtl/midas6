@@ -1,0 +1,21 @@
+RSP/SPY 2011-01-03..2026-12-22; pair = long RSP short SPY, net of 8 bp
+
+== H 10: every day: IS median -16 bp mean -16 n1006 | OOS median -26 bp mean -22 n737 | pre median -11 bp mean -10 n2264
+L21 n2% u0.5%: n13 median +21 bp win 54% worst -356 best +351 ex-best sum +3 | IS n7 med -13 sum -211 | OOS n6 med +42 sum +565
+L21 n2% u1.0%: n9 median +63 bp win 67% worst -356 best +351 ex-best sum +265 | IS n6 med +21 sum -120 | OOS n3 med +323 sum +737
+L21 n4% u0.5%: 3 signals
+L21 n4% u1.0%: 2 signals
+L63 n2% u0.5%: n28 median -54 bp win 36% worst -329 best +485 ex-best sum -470 | IS n11 med -41 sum -327 | OOS n14 med -59 sum +595 | pre n3 med -94 sum -252
+L63 n2% u1.0%: n21 median -22 bp win 48% worst -222 best +485 ex-best sum +283 | IS n7 med +14 sum +53 | OOS n12 med +9 sum +945 | pre n2 med -115 sum -230
+L63 n4% u0.5%: n13 median -6 bp win 46% worst -91 best +485 ex-best sum +628 | IS n4 med -24 sum +142 | OOS n9 med +39 sum +971
+L63 n4% u1.0%: n11 median +63 bp win 64% worst -91 best +485 ex-best sum +922 | IS n3 med +55 sum +188 | OOS n8 med +122 sum +1219
+
+== H 21: every day: IS median -22 bp mean -26 n1006 | OOS median -54 bp mean -34 n726 | pre median -15 bp mean -13 n2264
+L21 n2% u0.5%: n13 median -15 bp win 46% worst -334 best +402 ex-best sum -423 | IS n7 med -15 sum -58 | OOS n6 med +55 sum +37
+L21 n2% u1.0%: n9 median +72 bp win 67% worst -231 best +308 ex-best sum +379 | IS n6 med +31 sum +35 | OOS n3 med +184 sum +652
+L21 n4% u0.5%: 3 signals
+L21 n4% u1.0%: 2 signals
+L63 n2% u0.5%: n28 median -12 bp win 50% worst -815 best +556 ex-best sum -1402 | IS n11 med -33 sum -1103 | OOS n14 med +91 sum +595 | pre n3 med -97 sum -338
+L63 n2% u1.0%: n21 median -3 bp win 48% worst -299 best +556 ex-best sum -46 | IS n7 med -9 sum -338 | OOS n12 med +148 sum +1090 | pre n2 med -121 sum -241
+L63 n4% u0.5%: n13 median +72 bp win 69% worst -325 best +556 ex-best sum +355 | IS n4 med +41 sum +77 | OOS n9 med +135 sum +834
+L63 n4% u1.0%: n11 median +109 bp win 64% worst -258 best +556 ex-best sum +668 | IS n3 med +72 sum +173 | OOS n8 med +148 sum +1052

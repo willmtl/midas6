@@ -1,0 +1,10 @@
+treated events 329 (matched 315, 283 names), controls 154587
+excess = treated return - median control return (same days-to-cover bucket, same month); open after signal -> close h sessions later
+h  1: excess mean  -0.84 median  -0.51 win 43% t -1.14 | IS n126 median  -0.29 OOS n189 median  -0.83 | ex top5% |x| mean  -1.44 | treated median  -0.58 control-match median  -0.03
+h  5: excess mean  -7.07 median  -4.87 win 32% t -5.93 | IS n126 median  -2.84 OOS n189 median  -6.77 | ex top5% |x| mean  -6.65 | treated median  -5.19 control-match median  -0.26
+h 10: excess mean  -8.85 median  -8.00 win 34% t -5.43 | IS n126 median  -1.18 OOS n189 median -13.56 | ex top5% |x| mean  -8.62 | treated median  -8.87 control-match median  -0.29
+h 20: excess mean -11.88 median -15.60 win 32% t -4.61 | IS n126 median  -4.13 OOS n189 median -21.98 | ex top5% |x| mean -14.95 | treated median -15.79 control-match median  -0.17
+  dtc  <=1 n  196 20d excess median -16.35 mean -12.10
+  dtc  1-3 n   62 20d excess median -22.64 mean -19.57
+  dtc  3-7 n   41 20d excess median  -2.33 mean  -2.04
+  dtc   >7 n   16 20d excess median  -0.20 mean  -4.56

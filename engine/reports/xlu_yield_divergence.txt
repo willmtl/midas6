@@ -1,0 +1,12 @@
+XLU, SPY adjusted closes, 10y (^TNX); fit 250 sessions; avg yield beta -5.05 bp XLU per bp 10y
+forward XLU return in %, IS 2011-23 / OOS 2024+; top = largest single event
+signal: yields up, XLU holds h10 n 12 mean -0.20 med +0.44 t -0.25 win 58% | IS n9 med +0.58 sum +0.9 | OOS n3 med -0.18 sum -3.3 | best +2.8 sum ex-best -5.2
+signal: yields up, XLU holds h20 n 12 mean +0.51 med +0.33 t +0.43 win 50% | IS n9 med +1.55 sum +12.6 | OOS n3 med -4.36 sum -6.4 | best +6.6 sum ex-best -0.5
+yields up, XLU as fitted     h10 n 54 mean +0.02 med +0.35 t +0.05 win 52% | IS n42 med +0.13 sum -16.8 | OOS n12 med +2.91 sum +18.1 | best +7.3 sum ex-best -6.0
+yields up, XLU as fitted     h20 n 54 mean +0.58 med +0.11 t +0.82 win 52% | IS n42 med -0.40 sum -1.3 | OOS n12 med +3.25 sum +32.7 | best +16.5 sum ex-best +14.9
+momentum 20d>0               h10 n162 mean -0.08 med +0.19 t -0.31 win 53% | IS n133 med +0.18 sum -23.6 | OOS n29 med +0.22 sum +11.2 | best +5.8 sum ex-best -18.1
+momentum 20d>0               h20 n162 mean +0.22 med +0.45 t +0.62 win 55% | IS n133 med +0.43 sum +10.2 | OOS n29 med +0.47 sum +24.6 | best +12.0 sum ex-best +22.8
+all days                     h10 n3998 mean +0.31 med +0.46 t +6.13 win 57% | IS n3271 med +0.46 sum +887.2 | OOS n727 med +0.44 sum +348.0 | best +24.2 sum ex-best +1211.0
+all days                     h20 n3998 mean +0.60 med +0.86 t +8.74 win 58% | IS n3271 med +0.85 sum +1685.0 | OOS n727 med +0.90 sum +713.9 | best +27.5 sum ex-best +2371.4
+
+signal dates: 2013-01-30(+2.6) 2013-06-26(+4.7) 2015-05-04(-1.9) 2016-12-15(+1.6) 2018-04-24(-2.5) 2018-10-05(-0.9) 2020-03-18(+6.3) 2022-03-08(+6.6) 2022-04-05(-4.0) 2024-01-04(-4.4) 2025-04-14(+2.5) 2026-11-12(-4.6)
