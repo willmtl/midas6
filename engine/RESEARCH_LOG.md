@@ -15777,3 +15777,18 @@ AAII weekly 1987-2024/06, from the GitHub CSV mirror psinopoli/AAII-Sentiment (v
 - About 20 independent episodes (2008-09: 27 weeks, 2022: 30). Without the 5 best weeks, 13w goes from +3.1 to +2.1.
 - Euphoria (spread >= +30) lags at 4w but is not a sell.
 Not adopted: overlaps the high-IV-rank put-delta tilt (line ~1952), and the data isn't free to automate past 2024-06. Report `engine/reports/aaii_sentiment.md`.
+
+## hindenburg: Hindenburg Omen clusters (video T0b8Gard-us) (2026-12-23)
+Built from whole-market grouped breadth, 2017-12 to 2026-12 (about 2,800 issues, close >= $3, 100k volume, split-jump guard). Rules: NH and NL >= 2.2%, NH <= 2×NL, SPY > 50 sessions ago, McClellan < 0; confirmed by a second signal within 36 sessions. 104 signal days, 17 independent episodes.
+- Confirmed days: SPY 60d -0.44% vs +3.17% for all days; QQQ P(dd60 <= -10%) 38% vs 21%.
+- Episodes: SPY 60d mean +0.54%, median +1.97%, 7 of 17 negative. Only 2020-01 and 2022-04 fell 10% or more. Without the 2 worst, the mean is +2.4%.
+- 6 episodes rallied 5-10% over 60 days.
+Refuted as a top signal. Report `engine/reports/hindenburg.md`.
+Skips from the search:
+- DDnDyZiCrqk: India VIX expected-move strangle; premium selling outside the implied move is covered by the wheel/strangle work.
+- 7uZTV7GBCGM: discretionary S&P momentum trades.
+- k3pUVQMHsP8 and sTc-zwIgqds: 52-week high breakouts, covered at line ~4772.
+- MqFCKrmkT8I, LvUcTBmVCXI, 3fCsYiTsG0k: Congress copying, covered at line ~3771 (NANC).
+- 6foGx7Z1R1E: VIX term-structure system, covered by vix_ts_switch.
+- 0DTE iron condor and butterfly videos (1zPUmjcZD4E, AKHEQ0townI, FvWWkKuSyps, y1MyHpCVMV0, yJsu9PaWS7M, 1Tgw-JMdUg8): 0DTE is covered extensively.
+- McClellan oscillator how-to videos: no testable claim beyond this test.
