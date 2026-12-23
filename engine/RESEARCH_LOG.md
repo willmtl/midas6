@@ -15349,3 +15349,12 @@ Follow-up to (149). The goal (long-straddle Sharpe 3) was still open, so this ro
   doesn't time the wheel (2026-12-14 batch 2: no put when GEX < 0 8.66 / 0.82 vs base 31.31 / 1.83). Value area/Market
   Profile refuted (volume techniques, 2026-12-15). The order-flow core needs tick futures data we don't have.
 - Transcript: player API direct, then captions through the stack's vpn proxy (vpn:8888). Direct captions get HTTP 429.
+
+### 2026-12-23: video Hk2kAEa9phM (IQCapital, Dan Cooke, VWAP scalp), refuted
+- **Claim:** fade a failed opening-range breakout when price closes back through VWAP. Stop at the session extreme; target the other side of the range. Filters: NVDA/AAPL and the Magnificent 7 on the same side of their own VWAP, and no chasing. Claimed win rate 70-80%.
+- **Test:** `engine/experiments/vwap_fade.py` on QQQ/SPY 1-minute bars, 2020-11/2026, 1 bp a side. Report: `engine/reports/vwap_fade.md`.
+- **Result:**
+  - All 12 variants have negative Sharpe overall, from -0.23 to -1.06. Win rate is 53-61%.
+  - The best is the m7 filter: QQQ -0.34, IS -0.63, OOS +0.08.
+  - The tails are symmetric, with a median trade of +0.10% against q05 -0.65%. No edge.
+- The discretionary order-flow part of the method can't be tested (no futures tick data).
