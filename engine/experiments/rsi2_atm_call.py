@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 from engine import data
 
-ETFS = ["SPY", "QQQ", "XLU", "XLP", "XLV", "IWM", "DIA", "XLK", "XLF", "XLI", "XLB", "XLY", "XLE", "EFA", "EEM"]
+ETFS = os.environ["ETFS"].split(",") if os.environ.get("ETFS") else ["SPY", "QQQ", "XLU", "XLP", "XLV", "IWM", "DIA", "XLK", "XLF", "XLI", "XLB", "XLY", "XLE", "EFA", "EEM"]
 TARGETS = [1, 2, 3, 5, 7, 10, 14, 21, 30, 45]
 CHAIN = os.environ.get("CHAIN", "eod")
 
@@ -42,6 +42,8 @@ def chains(tk):
     load = data.chain_eod if CHAIN == "eod" else data.chain_at
     ch = []
     for y in range(2020, 2026):
+        if not (data.ROOT / ("chain_eod" if CHAIN == "eod" else "chain_1550") / tk / f"{y}.parquet").exists():
+            continue
         try:
             ch.append(load(tk, y))
         except Exception as x:
@@ -56,10 +58,11 @@ def chains(tk):
 def run():
     rows = []
     for tk in ETFS:
-        if CHAIN != "eod" and not (data.ROOT / "chain_1550" / tk).exists():
+        if not (data.ROOT / ("chain_eod" if CHAIN == "eod" else "chain_1550") / tk).exists():   # uncached: the loader would fetch from ThetaData
             continue
         b, tr = trades(tk)
         ch = chains(tk)
+        print(tk, len(tr), "trades", len(ch), "call quotes", flush=True)
         if not len(ch):
             continue
         S = b["close"]
