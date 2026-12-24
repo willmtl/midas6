@@ -16994,3 +16994,10 @@ once the terminal works. New `engine.data.chain_day`: per-day 15:50 chain, facto
 
 ## 2026-12-24 25 new things to try (`engine/reports/new_ideas_2026-12-24.md`)
 Swept RESEARCH_LOG, things_to_try and 1,149 reports for untried ideas (keyword hits 0-4 each). 25 ideas: contract selection (fixed-premium strike, broken-wing put butterfly, deep-ITM call stock replacement, in-the-money covered call exit), volatility gates (variance-swap VRP, GARCH, hidden Markov regimes, change-point, vol-of-vol, sticky-strike, skew steepening, semivariance), stack sizing (half-Kelly, leg correlation, volatility-managed, turbulence, absorption ratio), calendar effects (weekend theta, quarterly witching, Nasdaq-100 reconstitution, leveraged-ETF close flow, mega-cap earnings clusters, buyback blackout), signal engineering (meta-labeling, conformal strike band). None tested; backlog in docs/things_to_try.md.
+
+## 2026-12-24 Calls on the RSI(2) dip-buy sleeve beyond a plain covered call (engine/experiments/rsi2_call_variants.py)
+
+Refuted: stock replacement with calls (delta 0.5–0.9, 7–45d), covered calls filtered by implied vol / realized vol or implied vol level,
+a covered call struck at the 5-day mean, and a call sold at the exit. 15:50 (208 trades): hold shares 141.9 (in-sample 92.7 /
+out-of-sample 49.2); best variant 5-day-mean strike 5d 143.9 (95.7 / 48.2, noise); stock replacement -12 to -22; filters 129–143.
+End-of-day 14 ETFs (722 trades): hold 299.2, every variant lower. Report: engine/reports/rsi2_call_variants.md.
