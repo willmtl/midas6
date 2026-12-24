@@ -511,16 +511,16 @@ International markets
 - [ ] Australian iron-ore shipments vs Chinese demand diverging: EWA spreads vs shares.
 - [ ] WCS–WTI discount: Canadian-heavy producer spreads vs crude-only rule and less-exposed producers.
 Funds, relative pricing, and hedge instruments
-- [ ] Dividends implied by index option forwards vs CME dividend futures, synchronized prices and financing.
-- [ ] Oil curve shape change with XOP lagging XLE: paired options vs ETF pair.
-- [ ] Structured-note payoff priced with listed options and bills (early redemption, issuer credit) vs actual offer price.
-- [ ] Fund option holdings from N-PORT on filing date vs contemporaneous OI and price (SEC).
-- [ ] Price-weighted index split: DIA vs SPY option repricing around effective date.
-- [ ] ADR vs home listing gap (synchronized, ratio, FX): US spreads only if gap closes through the ADR.
-- [ ] VIX futures options vs VIX index options at matched budget and horizon during basket losses.
-- [ ] Stocks and bonds both fall: equal-premium GLD vs UUP vs QQQ spreads; inflation vs liquidity shocks.
-- [ ] TBF call spread vs TLT put spread at matched rate exposure; multi-day payoff after costs.
-- [ ] KRE vs XLF put spreads by actual bank constituent exposure on the same stress signal.
+- [ ] Dividends implied by index option forwards vs CME dividend futures, synchronized prices and financing. *Blocked: no CME dividend futures history; the implied-vs-realized half is buildable from chain_1550/SPY but not run.* [report](../engine/reports/dividend_futures_implied.md)
+- [ ] Oil curve shape change with XOP lagging XLE: paired options vs ETF pair. *Curve part blocked (no oil futures curve); WTI-spot version scripted in engine/experiments/hedge_instruments.py, not run yet.*
+- [ ] Structured-note payoff priced with listed options and bills (early redemption, issuer credit) vs actual offer price. *Blocked: needs note terms (424B2 parser or SRP) and issuer CDS.* [report](../engine/reports/structured_note_pricing.md)
+- [ ] Fund option holdings from N-PORT on filing date vs contemporaneous OI and price (SEC). *Blocked: needs an N-PORT derivatives-section parser with filing dates.* [report](../engine/reports/nport_option_holdings.md)
+- [ ] Price-weighted index split: DIA vs SPY option repricing around effective date. *Two events since 2020 (AAPL 2020-08-31, WMT 2024-02-26); scripted in engine/experiments/hedge_instruments.py, not run yet.*
+- [ ] ADR vs home listing gap (synchronized, ratio, FX): US spreads only if gap closes through the ADR. *Blocked: no synchronized home-market intraday prices.* [report](../engine/reports/adr_home_gap.md)
+- [ ] VIX futures options vs VIX index options at matched budget and horizon during basket losses. *Blocked: no options-on-VIX-futures data; VIX index call spreads already refuted as a hedge (RESEARCH_LOG ~line 8814).* [report](../engine/reports/vix_futures_options.md)
+- [ ] Stocks and bonds both fall: equal-premium GLD vs UUP vs QQQ spreads; inflation vs liquidity shocks. *UUP has no cached chain (shares only); scripted in engine/experiments/hedge_instruments.py, not run yet.*
+- [ ] TBF call spread vs TLT put spread at matched rate exposure; multi-day payoff after costs. *Blocked: no TBF chain on disk (needs a ThetaData fetch; options thin).* [report](../engine/reports/tbf_vs_tlt.md)
+- [ ] KRE vs XLF put spreads by actual bank constituent exposure on the same stress signal. *Constituent part blocked (no point-in-time holdings); same-signal KRE vs XLF scripted in engine/experiments/hedge_instruments.py, not run yet.*
 BTC sleeves and portfolio validation
 - [ ] Recorded BTC signals (trend+NUPL, OI reset) via IBIT call spreads vs IBIT shares vs bills (RESEARCH_LOG ~line 16490).
 - [ ] ETH ETF call spread only when ETH leads BTC vs simple ETH trend vs IBIT spread on same dates.
