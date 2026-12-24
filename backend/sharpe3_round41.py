@@ -20,8 +20,10 @@ z = ey * .1 / (ey[I].std() * 252 ** .5)
 w = pd.read_csv("_stack_equity.csv", index_col=0, parse_dates=True).filter(regex="take 4x, wait").iloc[:, 0].pct_change().reindex(p4.index).fillna(0)
 L = pd.read_parquet("engine/.cache/studies/ttt_stack_legs.parquet")
 L = L[[c for c in ("wheel", "A", "D", "H", "adj", "mgn") if c in L]].reindex(p4.index).fillna(0)
-V = pd.read_csv("_wheel_r41.csv", index_col=0, parse_dates=True).reindex(p4.index).fillna(0)
-k = L.wheel[I].std() / V["live"][I].std()  # one scale for all variants: lev-1 runs to the stack leg size
+import sys
+V = pd.read_csv(sys.argv[1] if len(sys.argv) > 1 else "_wheel_r41.csv", index_col=0, parse_dates=True).reindex(p4.index).fillna(0)
+V["live"] = V.get("live", L.wheel)  # later rounds reuse the cached live leg
+k = L.wheel[I].std() / pd.read_csv("_wheel_r41.csv", index_col=0, parse_dates=True)["live"].reindex(p4.index).fillna(0)[I].std()  # one scale for all variants: lev-1 runs to the stack leg size
 print(f"live variant vs cached wheel leg: corr {V['live'].corr(L.wheel):.3f}, scale {k:.2f}")
 V = V * k
 rest = p4 - w + L.drop(columns="wheel").sum(axis=1)
