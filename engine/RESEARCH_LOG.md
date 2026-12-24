@@ -17721,3 +17721,8 @@ Up-beta minus down-beta vs SPY, trailing 252d, flagship small-cap panel, monthly
 ## (204) polymm: Polymarket up/down market-making research build (2026-12-24)
 - New folder polymm/ (stdlib Python): recorder (gamma discovery, CLOB market channel, Binance bookTicker, official resolutions), fair value P(Up) from Binance 60 s TWAPs + EWMA vol, Avellaneda-Stoikov style quoter with requote threshold and optional step-ahead, FIFO queue paper exchange (cancels assumed behind us, latency param, Binance lead param), backtest report (window tails/halves, markouts 5/30/60 s, queue-ahead and time-to-expiry splits), live runner (paper; --live real orders untested, needs scanned py-clob-client). Compose service polymm-recorder.
 - Smoke backtest on 12 min of data: 12 windows, total +$96 from one window, -$9 without the best 5%; 30 s markout median negative. Not a verdict: needs 2-4 weeks of recording. Report: engine/reports/polymm_build.md.
+
+## 2026-12-24 Buyback follow-through (track record) and opportunistic announcements: refuted
+8-K new-program announcements (1,309) split by prior share retirement and by the 63-session move before the filing. Proven
+buyers lag talkers in-sample; the after-a-fall subset is SPY-like 2021+ (Sharpe 0.78 vs 0.75) and matches the after-a-rise
+group in-sample. No edge. Report `engine/reports/buyback_followthrough.md`.
