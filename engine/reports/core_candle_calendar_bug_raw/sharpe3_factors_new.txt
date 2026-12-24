@@ -1,0 +1,194 @@
+/app/sharpe3_factors.py:12: UserWarning: pandas only supports SQLAlchemy connectable (engine/connection) or database string URI or sqlite3 DBAPI2 connection. Other DBAPI2 objects are not tested. Please consider using SQLAlchemy.
+  q = lambda s: pd.read_sql(s, connection)
+/app/sharpe3_factors.py:16: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  C = C[C.notna().sum(1) > 500]  # trading days only: crypto weekend rows put month-end snapshots on 1-ticker days and zero Monday returns
+/app/sharpe3_factors.py:12: UserWarning: pandas only supports SQLAlchemy connectable (engine/connection) or database string URI or sqlite3 DBAPI2 connection. Other DBAPI2 objects are not tested. Please consider using SQLAlchemy.
+  q = lambda s: pd.read_sql(s, connection)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:42: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  sig["composite"] = sig.rank(pct=True).mean(1, skipna=False)
+/app/sharpe3_factors.py:52: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  turn = Wt.diff().abs().sum(1)
+/app/sharpe3_factors.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  out[k] = (Wt * R.reindex(Wt.index)[Wt.columns].fillna(0)).sum(1) - turn * .001
+/app/sharpe3_factors.py:52: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  turn = Wt.diff().abs().sum(1)
+/app/sharpe3_factors.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  out[k] = (Wt * R.reindex(Wt.index)[Wt.columns].fillna(0)).sum(1) - turn * .001
+/app/sharpe3_factors.py:52: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  turn = Wt.diff().abs().sum(1)
+/app/sharpe3_factors.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  out[k] = (Wt * R.reindex(Wt.index)[Wt.columns].fillna(0)).sum(1) - turn * .001
+/app/sharpe3_factors.py:52: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  turn = Wt.diff().abs().sum(1)
+/app/sharpe3_factors.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  out[k] = (Wt * R.reindex(Wt.index)[Wt.columns].fillna(0)).sum(1) - turn * .001
+earnings yield       S all 0.06 IS 0.37 OOS -0.23 by year {2020: np.float64(-1.54), 2021: np.float64(0.68), 2022: np.float64(1.43), 2023: np.float64(-0.52), 2024: np.float64(-0.09), 2025: np.float64(-0.76), 2026: np.float64(0.29)}
+gross profitability  S all 0.34 IS 0.24 OOS 0.45 by year {2020: np.float64(0.38), 2021: np.float64(0.04), 2022: np.float64(0.34), 2023: np.float64(1.35), 2024: np.float64(0.47), 2025: np.float64(-0.81), 2026: np.float64(0.77)}
+momentum 12-1        S all 0.32 IS 0.42 OOS 0.22 by year {2020: np.float64(0.3), 2021: np.float64(-0.24), 2022: np.float64(1.06), 2023: np.float64(-0.44), 2024: np.float64(1.22), 2025: np.float64(0.34), 2026: np.float64(0.09)}
+composite            S all 0.29 IS 0.39 OOS 0.20 by year {2020: np.float64(-0.28), 2021: np.float64(0.09), 2022: np.float64(1.16), 2023: np.float64(-0.4), 2024: np.float64(1.12), 2025: np.float64(-0.48), 2026: np.float64(0.82)}

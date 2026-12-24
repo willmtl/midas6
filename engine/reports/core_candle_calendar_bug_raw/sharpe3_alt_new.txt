@@ -1,0 +1,79 @@
+/app/sharpe3_alt.py:13: UserWarning: pandas only supports SQLAlchemy connectable (engine/connection) or database string URI or sqlite3 DBAPI2 connection. Other DBAPI2 objects are not tested. Please consider using SQLAlchemy.
+  px = pd.read_sql("select ticker, date, close, volume from core_candle where date >= '2019-09-01'", connection)
+/app/sharpe3_alt.py:16: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  C = C[C.notna().sum(1) > 500]  # trading days only: crypto weekend rows put month-end snapshots on 1-ticker days and zero Monday returns
+/app/sharpe3_alt.py:34: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  W = L.div(L.sum(1), axis=0).fillna(0)
+/app/sharpe3_alt.py:35: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  out[lab] = book(W - U.div(U.sum(1), axis=0).mul(L.any(axis=1), axis=0))
+/app/sharpe3_alt.py:20: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  book = lambda W: (W.shift(1) * R).sum(1) - W.fillna(0).diff().abs().sum(1) * .001
+/app/sharpe3_alt.py:37: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  print(lab, "events", int(E.values.sum()), "avg names held", round(L.sum(1)["2020":].mean(), 1), "| gross ann. long", round(g(W).mean() * 252, 3),
+/app/sharpe3_alt.py:36: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  g = lambda W: (W.shift(1) * R).sum(1)["2020-03-03":]
+/app/sharpe3_alt.py:38: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  "universe", round(g(U.div(U.sum(1), axis=0)).mean() * 252, 3), "spread S", round(sr(g(W) - g(U.div(U.sum(1), axis=0))), 2), flush=True)
+/app/sharpe3_alt.py:36: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  g = lambda W: (W.shift(1) * R).sum(1)["2020-03-03":]
+/app/sharpe3_alt.py:38: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  "universe", round(g(U.div(U.sum(1), axis=0)).mean() * 252, 3), "spread S", round(sr(g(W) - g(U.div(U.sum(1), axis=0))), 2), flush=True)
+/app/sharpe3_alt.py:36: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  g = lambda W: (W.shift(1) * R).sum(1)["2020-03-03":]
+insider any buy events 13750 avg names held 92.4 | gross ann. long 0.155 universe 0.145 spread S 0.13
+/app/sharpe3_alt.py:34: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  W = L.div(L.sum(1), axis=0).fillna(0)
+/app/sharpe3_alt.py:35: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  out[lab] = book(W - U.div(U.sum(1), axis=0).mul(L.any(axis=1), axis=0))
+/app/sharpe3_alt.py:20: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  book = lambda W: (W.shift(1) * R).sum(1) - W.fillna(0).diff().abs().sum(1) * .001
+/app/sharpe3_alt.py:37: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  print(lab, "events", int(E.values.sum()), "avg names held", round(L.sum(1)["2020":].mean(), 1), "| gross ann. long", round(g(W).mean() * 252, 3),
+/app/sharpe3_alt.py:36: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  g = lambda W: (W.shift(1) * R).sum(1)["2020-03-03":]
+/app/sharpe3_alt.py:38: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  "universe", round(g(U.div(U.sum(1), axis=0)).mean() * 252, 3), "spread S", round(sr(g(W) - g(U.div(U.sum(1), axis=0))), 2), flush=True)
+/app/sharpe3_alt.py:36: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  g = lambda W: (W.shift(1) * R).sum(1)["2020-03-03":]
+/app/sharpe3_alt.py:38: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  "universe", round(g(U.div(U.sum(1), axis=0)).mean() * 252, 3), "spread S", round(sr(g(W) - g(U.div(U.sum(1), axis=0))), 2), flush=True)
+/app/sharpe3_alt.py:36: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  g = lambda W: (W.shift(1) * R).sum(1)["2020-03-03":]
+insider cluster events 4606 avg names held 25.5 | gross ann. long 0.098 universe 0.145 spread S -0.35
+/app/sharpe3_alt.py:47: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  W = (rk >= .8).astype(float).div((rk >= .8).sum(1), axis=0) - (rk <= .2).astype(float).div((rk <= .2).sum(1), axis=0)
+/app/sharpe3_alt.py:47: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  W = (rk >= .8).astype(float).div((rk >= .8).sum(1), axis=0) - (rk <= .2).astype(float).div((rk <= .2).sum(1), axis=0)
+/app/sharpe3_alt.py:50: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  print(lab, "gross S IS", round(sr((W.shift(1) * R).sum(1)["2020-03-03":"2022"]), 2), "OOS", round(sr((W.shift(1) * R).sum(1)["2023":]), 2), flush=True)
+/app/sharpe3_alt.py:50: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  print(lab, "gross S IS", round(sr((W.shift(1) * R).sum(1)["2020-03-03":"2022"]), 2), "OOS", round(sr((W.shift(1) * R).sum(1)["2023":]), 2), flush=True)
+sentiment 5d weekly gross S IS 0.47 OOS -0.36
+/app/sharpe3_alt.py:20: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  book = lambda W: (W.shift(1) * R).sum(1) - W.fillna(0).diff().abs().sum(1) * .001
+/app/sharpe3_alt.py:47: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  W = (rk >= .8).astype(float).div((rk >= .8).sum(1), axis=0) - (rk <= .2).astype(float).div((rk <= .2).sum(1), axis=0)
+/app/sharpe3_alt.py:47: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  W = (rk >= .8).astype(float).div((rk >= .8).sum(1), axis=0) - (rk <= .2).astype(float).div((rk <= .2).sum(1), axis=0)
+/app/sharpe3_alt.py:50: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  print(lab, "gross S IS", round(sr((W.shift(1) * R).sum(1)["2020-03-03":"2022"]), 2), "OOS", round(sr((W.shift(1) * R).sum(1)["2023":]), 2), flush=True)
+/app/sharpe3_alt.py:50: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  print(lab, "gross S IS", round(sr((W.shift(1) * R).sum(1)["2020-03-03":"2022"]), 2), "OOS", round(sr((W.shift(1) * R).sum(1)["2023":]), 2), flush=True)
+sentiment 1d daily gross S IS -0.12 OOS 0.01
+/app/sharpe3_alt.py:20: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  book = lambda W: (W.shift(1) * R).sum(1) - W.fillna(0).diff().abs().sum(1) * .001
+/app/sharpe3_alt.py:59: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  W = (rk >= .8).astype(float).div((rk >= .8).sum(1), axis=0).fillna(0) - (rk <= .2).astype(float).div((rk <= .2).sum(1), axis=0).fillna(0)
+/app/sharpe3_alt.py:59: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  W = (rk >= .8).astype(float).div((rk >= .8).sum(1), axis=0).fillna(0) - (rk <= .2).astype(float).div((rk <= .2).sum(1), axis=0).fillna(0)
+/app/sharpe3_alt.py:20: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  book = lambda W: (W.shift(1) * R).sum(1) - W.fillna(0).diff().abs().sum(1) * .001
+/app/sharpe3_alt.py:61: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  print("analyst surprise drift events", len(e), "gross S IS", round(sr((W.shift(1) * R).sum(1)["2020-03-03":"2022"]), 2), "OOS", round(sr((W.shift(1) * R).sum(1)["2023":]), 2), flush=True)
+analyst surprise drift events 10942 gross S IS 0.82 OOS 0.57
+insider any buy        S IS -0.03 OOS -0.07 by year {2020: np.float64(-0.73), 2021: np.float64(0.9), 2022: np.float64(0.33), 2023: np.float64(-0.27), 2024: np.float64(0.98), 2025: np.float64(0.23), 2026: np.float64(-0.92)}
+insider cluster        S IS -0.69 OOS -0.27 by year {2020: np.float64(-0.79), 2021: np.float64(-0.53), 2022: np.float64(-0.92), 2023: np.float64(-0.37), 2024: np.float64(0.74), 2025: np.float64(0.45), 2026: np.float64(-1.89)}
+sentiment 5d weekly    S IS -0.49 OOS -1.62 by year {2020: np.float64(-0.57), 2021: np.float64(-0.74), 2022: np.float64(-0.29), 2023: np.float64(-2.4), 2024: np.float64(-1.06), 2025: np.float64(-1.78), 2026: np.float64(-1.34)}
+sentiment 1d daily     S IS -3.12 OOS -6.94 by year {2020: np.float64(-2.59), 2021: np.float64(-6.69), 2022: np.float64(-4.52), 2023: np.float64(-8.78), 2024: np.float64(-6.23), 2025: np.float64(-6.42), 2026: np.float64(-6.74)}
+analyst surprise drift S IS  0.58 OOS  0.28 by year {2020: np.float64(1.3), 2021: np.float64(-0.62), 2022: np.float64(0.72), 2023: np.float64(-0.69), 2024: np.float64(1.61), 2025: np.float64(1.35), 2026: np.float64(-0.95)}
+pre-FOMC SPY           S IS  1.21 OOS  0.40 by year {2020: np.float64(1.75), 2021: np.float64(-1.06), 2022: np.float64(2.38), 2023: np.float64(0.29), 2024: np.float64(1.11), 2025: np.float64(0.63), 2026: np.float64(-1.08)}

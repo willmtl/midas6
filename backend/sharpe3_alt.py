@@ -13,8 +13,9 @@ from django.db import connection
 px = pd.read_sql("select ticker, date, close, volume from core_candle where date >= '2019-09-01'", connection)
 px["date"] = pd.to_datetime(px["date"])
 C = px.pivot(index="date", columns="ticker", values="close")
+C = C[C.notna().sum(1) > 500]  # trading days only: crypto weekend rows put month-end snapshots on 1-ticker days and zero Monday returns
 R = C.pct_change(fill_method=None).clip(-.9, 3)
-DV = (C * px.pivot(index="date", columns="ticker", values="volume")).rolling(60, min_periods=40).median()
+DV = (C * px.pivot(index="date", columns="ticker", values="volume").reindex(C.index)).rolling(60, min_periods=40).median()
 U = (DV.rank(axis=1, ascending=False) <= 1000) & (C > 5)
 book = lambda W: (W.shift(1) * R).sum(1) - W.fillna(0).diff().abs().sum(1) * .001
 first_session = lambda d: C.index[np.minimum(C.index.searchsorted(pd.to_datetime(d)), len(C.index) - 1)]
