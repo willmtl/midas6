@@ -17778,6 +17778,15 @@ market cap carries it (OOS $1-5B med +0.50%, > $5B +0.30%). Candidate: market-on
 - No historical order book anywhere: CLOB `/book` and WebSocket are current-state only; no bulk download; third parties (Goldsky, Dune, Allium) carry on-chain trades, not books. A queue-aware maker backtest needs our own recording (polymm-recorder).
 - Available now: `data-api.polymarket.com/v2/trades?condition=<id>` (on-chain fills, 1 s block timestamps, cursor pages, 3-year window; `start`/`end` ignored without `user`); `v2/prices-history?token_id=&start=&end=&bucket_seconds=` (1-min kept >= 7 days, 5-min >= 60 days, ranges <= 15 days). v1 data-api and CLOB `prices-history` return "retired". polymm code uses neither. Report: engine/reports/polymm_build.md.
 
+## 2026-12-24 Reg SHO short lead, deeper look: the fee sorts it (new lead)
+Sample: every Nasdaq threshold-list joiner 2019-09..2026-11, shortable at IB (n 944); 20-session short with real borrow, 20 bp a side.
+- The breakout + optionable >= $10 lead (n 53, +4.4%) is refuted on the wider >= $10 breakout set: n 307, median +0.7, IS -1.2, OOS +4.8.
+- Holding 5-40 sessions and the IWM hedge do not change it.
+- The squeeze flag (shares available falling) flips sign between IS and OOS.
+- Entry IBKR fee sorts it monotonically. Joiners >= $10 with fee >= 100%, IWM-hedged: n 63, median +11.0, ex-top5% +7.8, IS +6.3 (n 17) / OOS +11.4 (n 46), worst -93.
+- Below $10, squeezes eat it (ex-top5% near 0).
+- Lead: paper trade with small size. Threshold chosen post hoc; weight in 2025-26.
+- Report: `engine/reports/regsho_lead_deep.md`.
 ## 2026-12-24 Noise-band momentum: best days cannot be picked in advance (refuted)
 - 9 features known by 10:00 (gap, 10:00 move, band width, VIX, rv5/rv60, prior day rule return / QQQ move, FOMC/CPI/payrolls, weekday), quintiles cut on IS 2020-23.
 - Top-10% days hold 243% of the sum; they are unscheduled news trend days (2025-04-09 +8.6%). Strongest marker: a big 10:00 move, 2x enrichment IS, 1.4x OOS.
@@ -17798,3 +17807,23 @@ market cap carries it (OOS $1-5B med +0.50%, > $5B +0.30%). Candidate: market-on
 ## 2026-12-24 Weekly QQQ double calendar fills from trade prints (`experiments/calendar_fill_prints.py`)
 - ThetaData prints vs NBBO on the calendar's own legs, 155 cycles 2023-2026, 1.05M prints. Fill cost near the close (0 = mid, 1 = natural): median 0.68 per cycle (middle half 0.52-0.84), 77% of cycles under the 0.85 break-even; combo prints ~0.52, single-leg ~0.96.
 - Marginal: +1.7 CAGR, -0.03 Sharpe at 0.68. Keep only if combo orders reach ~0.5; next is the live IBKR combo paper test. Report `reports/calendar_fill_prints.md`.
+## 2026-12-24 Parked ideas 4 and 25 inside the full stack (engine/reports/ideas25_park.md)
+In-the-money covered call (0.60 / 0.70 delta after assignment) replacing the live 0.50 call: stack Sharpe 2.23 / 2.21 vs
+2.34, CAGR -4 to -5 points, IS and OOS both worse: refuted. Conformal put strike (5 / 7.5 / 10 / 12.5 / 15% band of the
+5-day z-score, trailing 3y): full-period Sharpe 1.73 / 2.28 / 2.36 / 2.22 / 2.26 vs 2.34, IS worse at every setting
+(<= 2.40 vs 2.48), OOS better at 3 of 4 reasonable settings (2.37-2.42 vs 2.24), CAGR -2 to -5 points. Lone peak at 10%:
+not adopted, watch item (recheck OOS mid-2027). Fixed 0.15-delta put: 1.82 Sharpe (OOS 1.57), so conformal is not just
+a lower delta. Code: engine/experiments/ideas25/stack_park.py.
+## 2026-12-24 Noise-band momentum: skip the day after a big move, best filter so far (hindsight caveat)
+- Skip the day when the prior-day QQQ move is in the IS top 20% (band units), skipped days held flat. Sharpe 1.43 to 2.00 (IS 1.59 to 2.27, OOS 1.22 to 1.64). OOS without the top 5 days 10.6% to 18.9%. Skipped days mean -6.5 bp. Placebo p 0.000. Better in 5 of 6 years. SPY improves too; IWM does not.
+- Not volatility timing: vol-target sizing alone gives 1.45, and the flag correlates 0.11 with vol rank.
+- Found after seeing OOS, so paper-trade it live first. Report: engine/reports/noise_band_skipbig.md.
+
+- 2026-12-24 bull call follow-up 10: calls by delta 0.30-0.95 (risk-matched) score 2.74-2.76 blend vs shares 3.08; dynamic delta by IV/RV or drawdown picks shares in every IS bucket. engine/reports/bull_call_all.md.
+
+## (206) Kalshi daily BTC range buckets vs lognormal (DVOL / 7-day realized vol): loses everywhere (2026-12-24)
+- 874 daily KXBTC 5 pm ET events (2024-06 → 2026-12), buckets within 6% of spot, hourly candle asks/bids, taker fee 0.07·P·(1−P); entries 24/12/6/3/1 h before the close.
+- Model is calibrated to outcomes; market mid overprices the 0–2% buckets (4.5% vs 0.4% won), but that's the spread, not something you can capture.
+- Every vol × edge cell (0/2/5/10 points) loses in both IS (2024–25) and OOS (2026); bigger model edge = bigger loss (adverse selection). Buying YES hits 2–8%, −32% to −82% per dollar; buying NO hits 57–85% but still loses after spread and fee.
+- Only the far-bucket NO cells (2+ sd) were positive, and only IS (+3% per dollar); OOS −4% to −6%. Dead.
+- Implication for the year-end bet in (203): a vol model beats neither the book nor the fee on short horizons; the 50–55k YES edge there stays unconfirmed. Report `reports/kalshi_btc_range.md`.

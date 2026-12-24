@@ -360,6 +360,40 @@ def chain_at(tk, year, hhmm="15:50", max_dte=60):
     return df.astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]", "strike": float, "bid": float, "ask": float})   # some cached days hold None -> object dtype
 
 
+def iv_eod(tk, exp, days=75):
+    """ThetaData's own EOD IV (greeks EOD, 17:15 close) of the strikes near the money for one expiration over its last
+    `days` calendar days: one call per expiration (expiration=* only allows one day per call). Write-once per expiration."""
+    e = pd.Timestamp(exp)
+    cols = ["date", "expiration", "strike", "right", "implied_vol", "underlying_price"]
+    def build():
+        out = []
+        for sym, a, b in _segments(tk, (e - pd.Timedelta(days=days)).date(), e.date()):
+            df = _theta_call(lambda c: _chain_frame(c.option_history_greeks_eod(symbol=sym.replace(".", ""), expiration=e.date(),
+                             start_date=dt.date.fromisoformat(a), end_date=dt.date.fromisoformat(b), strike_range=3)), f"iv_eod {sym} {e:%Y-%m-%d}")
+            if df is not None:
+                df["date"] = pd.to_datetime(df["timestamp"]).dt.tz_localize(None).dt.normalize(); out.append(df[cols])
+        return pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=cols)
+    return _cached(f"iv_eod/{tk}/{e:%Y%m%d}", build)
+
+
+def atm_iv30(tk, start=2019, end=2025):
+    """30d ATM IV per session from iv_eod on the monthly expirations (3rd-Friday week): per day the expiration nearest 30
+    calendar days (20-50), mean call/put IV at the strike nearest the underlying."""
+    ex = _theta_call(lambda c: c.option_list_expirations(symbol=tk.replace(".", "")).to_pandas(), f"expirations {tk}")
+    ex = pd.to_datetime(ex.iloc[:, -1]) if ex is not None else pd.Series(dtype="datetime64[ns]")
+    ex = ex[(ex.dt.year >= start) & (ex.dt.year <= end) & ex.dt.day.between(14, 21) & ex.dt.weekday.isin([3, 4])]
+    ex = ex.groupby(ex.dt.to_period("M")).max()
+    g = pd.concat([iv_eod(tk, e) for e in ex] or [pd.DataFrame(columns=["date"])])
+    if g.empty:
+        return pd.Series(dtype=float)
+    g = g.astype({"strike": float, "implied_vol": float, "underlying_price": float})
+    g = g[(g.implied_vol > 0) & (g.implied_vol < 5)].assign(dte=(pd.to_datetime(g.expiration) - g.date).dt.days)
+    g = g[g.dte.between(20, 50)].assign(e30=lambda x: (x.dte - 30).abs(), gap=lambda x: (x.strike - x.underlying_price).abs())
+    g = g[g.e30 == g.groupby("date").e30.transform("min")]
+    g = g[g.gap == g.groupby("date").gap.transform("min")]
+    return g.groupby("date").implied_vol.mean()
+
+
 def open_interest(tk, year, max_dte=60):
     """Open interest per (session, contract) with DTE <= max_dte, as reported at that session's open (OCC's
     count from the prior night). One parquet per ticker-year."""
