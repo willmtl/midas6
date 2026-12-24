@@ -16582,3 +16582,11 @@ Large caps that rise >= 8% on earnings: excess over QQQ after 10 days falls from
 minus QQQ: top 30 17.9% CAGR, Sharpe 0.74, Omega 1.29, 8.5% without the best 3 months (2023+: -1.8%). Placebo moves of
 +4-8%: x10 -1.74 (t -3.2). Weakened by survivorship, not adopted. x20 +2.3-2.6 (t 2.0-2.4) is what remains.
 Report: reports/mega_shock_pit.md.
+
+## 2026-12-24 — CRCL x USDC supply follow-up (engine/experiments/crcl_usdc.py)
+Is the crcl_three lead (hold CRCL while USDC 28d supply growth > 0) real? Refuted as a CRCL signal. Report: engine/reports/crcl_usdc.md.
+- DefiLlama row d = ~00:00 UTC snapshot of d, so lag 1 is ~20 h stale (tradable); no look-ahead.
+- On-spells +112% but +149% is the 2025-06-11..23 IPO run; without it on = -15%, off = -80%. 11 spells each; median on +3.9%, off -7.4%.
+- Windows: USDC 7/14/28d win, 21d +16%, 42d -44%, 56d -35%, 90d -25%; 28d lag 5 -21%. USDT loses everywhere; USDC share no edge.
+- CRCL own trend (10/20/50d MA, 20/28d mom) -53 to -19%; weekly lead-lag USDC -> CRCL 0.19 at 2 weeks (81 weeks, ~1.7 SE).
+- Same rule since CRCL IPO beats hold on COIN/HOOD/MSTR/BTC (+40..+64 pt) but loses 2023 (COIN -370, MSTR -323, HOOD -63 pt): a 2025-26 crypto-bear filter. No paper trade.
