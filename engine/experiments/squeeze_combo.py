@@ -2,18 +2,28 @@
 only). Events: first day in the top-2% alarm (squeeze_entry3 'first', 2020+). Per event, ThetaData EOD chain (DTE <= 75) for
 sessions d-5..d+11 (W.eod_chain, cached; closing quotes) -> W.opt_feats: call/put volume, skew (IV 10% OTM call - IV 10% OTM put,
 first expiry >= 20 days), ATM IV and its 5-session change; plus option / stock share volume. Other inputs known on day d: alarm
-score, relative volume, FINRA short-volume share, 5-day return, breakout, IBorrowDesk fee and shares available.
+score, relative volume, FINRA short-volume share, 5-day return, breakout, IBorrowDesk fee and shares available; retail attention
+from EODHD daily news sentiment (per ticker, 2020+, cached): articles d-4..d vs the 60 sessions before, and their mean sentiment.
 (a) one L2 logistic (W.fit) on IS 2020-23 events for the log 187 label (+50% in 10 sessions) -> AUC and top-third precision, IS / OOS,
     against the alarm score alone; per-feature hit / miss medians.
 (b) squeeze_entry3's long entry (buy the next open) on events in the IS top third of the combined score vs all events.
   deck-stack exec backend -- timeout 6h env THREADS=1 python -u -W ignore -m engine.experiments.squeeze_combo"""
-import sys, numpy as np, pandas as pd
+import os, sys, requests, numpy as np, pandas as pd
 import engine.experiments.short_squeeze_warn as W
 import engine.experiments.squeeze_entry as E
 import engine.experiments.squeeze_entry3 as E3
 import engine.experiments.squeeze_fade as F
 OUT = 'engine/reports/squeeze_combo'
-COLS = ['score', 'lrv', 'svs5', 'ret5', 'brk', 'lcpv', 'skew', 'atm', 'atm_ch', 'loptv', 'lfee', 'lav', 'opt_na', 'svs5_na', 'fee_na']
+COLS = ['score', 'lrv', 'svs5', 'ret5', 'brk', 'lcpv', 'skew', 'atm', 'atm_ch', 'loptv', 'lfee', 'lav', 'lnews', 'newsch', 'sent',
+        'opt_na', 'svs5_na', 'fee_na']
+
+def news(t):
+    """EODHD daily news count and normalized sentiment (days with no article are absent)."""
+    def build():
+        j = requests.get('https://eodhd.com/api/sentiments', timeout=120, params={'s': f'{t}.US', 'from': '2019-09-01', 'to': '2026-12-31',
+                         'api_token': os.environ['EODHD_API_KEY'], 'fmt': 'json'}).json()
+        return pd.DataFrame(next(iter(j.values()), []) if isinstance(j, dict) else [], columns=['date', 'count', 'normalized'])
+    n = W.D._cached(f'studies/squeeze_sent/{t}', build); return n.assign(date=pd.to_datetime(n.date)).set_index('date').sort_index()
 
 if __name__ == '__main__':
     Q = E.panels(); Q['DV20'] = E.dv20(Q); P = Q['P']; idx, cols, C = Q['idx'], Q['cols'], Q['C']
@@ -30,6 +40,11 @@ if __name__ == '__main__':
             if len(q):
                 r.update(W.opt_feats(t, d, idx[i - 5], C.iat[i, j], C.iat[i - 5, j], q))
                 r['optv'] = q.loc[q.date == d, 'volume'].sum()
+        except Exception as e: print('skip', t, d.date(), str(e)[:80], file=sys.stderr, flush=True)
+        try:
+            nw = news(t); a, b = nw.loc[idx[i - 4]:d], nw.loc[idx[i - 64]:idx[i - 5]] if i >= 64 else nw.iloc[:0]
+            r.update(lnews=np.log1p(a['count'].sum()), newsch=np.log1p(a['count'].sum()) - np.log1p(b['count'].sum() / 12),
+                     sent=np.average(a.normalized, weights=a['count']) if len(a) else 0.)
         except Exception as e: print('skip', t, d.date(), str(e)[:80], file=sys.stderr, flush=True)
         rows.append(r)
         if k % 100 == 0: F.say(k, t, d.date())
@@ -52,7 +67,7 @@ if __name__ == '__main__':
     out.append('  weights: ' + ', '.join(f'{c} {w:+.2f}' for c, w in zip(COLS, M['w'][1:])))
     out.append('  hit / miss medians (IS | OOS): ' + '; '.join(
         f'{c} ' + ' | '.join(f'{g.loc[g.y == 1, c].median():+.2f}/{g.loc[g.y == 0, c].median():+.2f}' for g in (R[~R.oos], R[R.oos]))
-        for c in ('lrv', 'svs5', 'lcpv', 'skew', 'atm', 'atm_ch', 'loptv', 'lfee', 'lav')))
+        for c in ('lrv', 'svs5', 'lcpv', 'skew', 'atm', 'atm_ch', 'loptv', 'lfee', 'lav', 'lnews', 'newsch', 'sent')))
     top = R.combo >= cut['combo']
     Te = pd.concat([T.loc[R.index].assign(univ='all'), T.loc[R.index[top]].assign(univ='combo top third')])
     S = E3.simulate(Te, Q, FE, SPL); S['oos'] = S.d >= F.IS_END
