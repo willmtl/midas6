@@ -22,7 +22,7 @@ bars 2017-2026, daily level = prior day's low / high, 1x, 1 bp a side, out at th
   sold again, not bought.
 - Tails: mean without the 5 best trades is negative in every cell; no isolated big-win pocket.
 - 50-day context split does not rescue anything in both halves (best: QQQ accept PDH long below 50d, 2021+ +12.9bp
-  t+1.3, but -11.9bp ex-top5 <2021 cell is 4.4bp with t+0.4; n 58/123).
+  t+1.3, but only +3.8bp ex-top5, and <2021 +4.4bp t+0.4, -11.9bp ex-top5; n 58/123).
 - Matches the 2026-12-15 prior-day high/low breakout test (intraday_reddit): prior-day levels carry no intraday edge
   on QQQ / SPY.
 
