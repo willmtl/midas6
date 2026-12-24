@@ -19,7 +19,7 @@ Steps (run in order; each caches what the next needs in engine/.cache/studies/sq
             quote on that day). ThetaData serial (THREADS=1): end-of-day chain per trade, 5m chains on entry / exit days.
   report    writes engine/reports/squeeze_entry2.txt (the .md is written by hand from it).
   deck-stack exec backend -- timeout 3h env THREADS=1 python -W ignore -m engine.experiments.squeeze_entry2 <step>"""
-import itertools, json, os, sys, numpy as np, pandas as pd
+import itertools, json, os, signal, sys, numpy as np, pandas as pd
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import engine.data as D
@@ -206,8 +206,14 @@ def step_intraday():
     open(CD / 'part_b.txt', 'w').write('\n'.join(out) + '\n'); print('\n'.join(out))
     put('conf_intraday', X[X.time < 950][['t', 'd', 'oos']].assign(src='intraday').reset_index(drop=True))
 
+def capped(f, *a, s=240):   # _theta_call waits forever on a busy key: give up on one request after s seconds
+    def boom(*_): raise TimeoutError
+    signal.signal(signal.SIGALRM, boom); signal.alarm(s)
+    try: return f(*a)
+    finally: signal.alarm(0)
+
 def chain_at(t, d, e, hm='15h50min'):
-    try: q = D.chain_5m(t, str(d.date()), str(e.date()))
+    try: q = capped(D.chain_5m, t, str(d.date()), str(e.date()))
     except Exception: return None
     if q is None or not len(q): return None
     return q[(q.right == 'C') & (q.timestamp == pd.Timestamp(d).tz_localize(NY) + pd.Timedelta(hm))].set_index('strike')
@@ -225,9 +231,11 @@ def step_options():
     rows, miss = [], {}
     def m_(k): miss[k] = miss.get(k, 0) + 1
     for n, x in enumerate(conf.itertuples()):
-        if n % 25 == 0: say(n, x.t, x.d.date(), len(rows), miss)
+        if n % 25 == 0:   # deck-stack exec returns output only at the end: progress also goes to a file
+            with open(CD / 'options.log', 'a') as lf: print(pd.Timestamp.now(), n, len(conf), x.t, x.d.date(), len(rows), miss, file=lf)
         k = CAL.get_loc(x.d); end = CAL[min(k + 12, len(CAL) - 1)]
-        try: ec = W.eod_chain(x.t, x.d, end)
+        try: ec = capped(W.eod_chain, x.t, x.d, end)
+        except TimeoutError: m_('eod timeout'); continue
         except Exception: m_('eod error'); continue
         if ec is None or not len(ec): m_('no options'); continue
         if 'right' in ec: ec = ec[ec.right.astype(str).str.upper().str.startswith('C')]
