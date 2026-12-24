@@ -16980,6 +16980,23 @@ No call: 39/39 trades up, median +3.37%, median hold 1 session. Call P&L sum ove
 win 62-67%) but sums -2.6 to -10.6; every variant negative IS and OOS. Losses sit in the big rebounds (2026-11-20, 2025-04-04, 2026-03-27).
 The exit is a rebound close by construction, so the call sells exactly the upside the hold exists for. Do not add calls to this hold.
 top10_pit.json rebuilt (top10_pit.py; price_basis.SPLIT_CACHE pointed at engine/.cache because the worktree .data is root-owned).
+
+## 2026-12-24 Covered call on the RSI(2) dip-buy sleeve: out-of-the-money strikes, early assignment, sleeve Sharpe (`engine/reports/rsi2_atm_call.md`, extension)
+Delta 0.50 / 0.30 / 0.20 calls, 1-45 day expirations, early assignment before ex-dividend dates, daily-marked sleeve equity.
+15:50 quotes (SPY QQQ IWM XLK, 134 trades): delta 0.20 at 2-3 days ties holding (summed 88.9% vs 86.6%, Sharpe 0.83 vs 0.76,
+OOS 2025-26 CAGR 1.23% vs 1.28% of the sleeve); at the money cuts drawdown -1.25% vs -1.60% but lowers CAGR. End of day
+(14 ETFs, 442 trades): every variant loses (best delta 0.20 at 3 days: 129.5% vs 182.8%, Sharpe 0.49 vs 0.68). Early assignment:
+0-2 trades, irrelevant. Verdict: refuted; no strike/expiration worth the order. 15:50 fetch of the other 11 ETFs blocked
+(Theta Terminal UNAUTHENTICATED, another terminal on the key).
+
+## 2026-12-24 Covered call on the flagship book (`engine/reports/flagship_covered_call.md`)
+Frictionless Black-Scholes (`backend/flagship_covered_call.py`, 245 picks, implied vol = realized vol x IVX): the answer flips on
+IVX (1.0: every call loses on total return; 1.25: at-the-money 7-day 2352% vs 509%), so it settles nothing. Real quotes
+(`backend/flagship_covered_call_quotes.py`, cached 16:15 chain_eod only; the 15:50 fetch was blocked by Theta Terminal
+"UNAUTHENTICATED: Invalid session ID"): 55 of 245 picks usable (180 no cached chain). Touch fills: every variant loses
+(at the money -48% to -78% vs +38%). Mid: best delta 0.20 at 14 days 31% / Sharpe 0.35 vs 38% / 0.38. Calls cap the rising
+picks more than they earn on the falling ones. Verdict: refuted, with a small, unrepresentative subset; rerun with CHAIN=1550
+once the terminal works. New `engine.data.chain_day`: per-day 15:50 chain, factored out of chain_at.
 ## (190) Short-squeeze with borrow-fee history (IBorrowDesk): detection a bit better, entry refuted (2026-12-24)
 - Borrow features (previous-day fee, fee change 5/20d, fee spike, available shares vs 60d peak) added to the log-187 logistic model, fit IS 2020-23: AUC 0.802/0.804 -> 0.817/0.812 IS/OOS; top-0.5% precision OOS 7.4% -> 8.8%; top-0.1% OOS 8.1% -> 6.2%. Only falling available shares carries weight (-0.41); fee level/spike ~0. Neither model alarmed before GME Jan 2021 or AMC May 2021; both before BBBY Jul 2022.
 - Stock entries (round-1 exits, IS grid): borrow-model top-5 watchlist OOS median -8.5%, win 18%, ex-top-5% -3.9% (n28); log-187 top-10 -8.5%, win 8%; fee-spike trigger (best IS, -1.2%) OOS -19.2%, worst -67.7% (SAVE). None of top-200 IS configs positive OOS median; IS gains = GME +349%, AMC +162%, BBBY +58%, ex those IS median -8.5%.
