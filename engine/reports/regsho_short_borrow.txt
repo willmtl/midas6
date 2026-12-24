@@ -25,12 +25,20 @@ shortable at IB on entry (available > 0), n 232:
 call hedge (price >= $10, optionable, quotes found), n 53; plain on the same events:
   plain     all n  53 med   +4.4 win  58% mean   +5.2 ex-top5%   +3.8 p5  -18.7 worst   -60 best  +42
             OOS n  25 med  +10.0 win  72% mean   +8.3 ex-top5%   +6.8 p5  -19.0 worst   -60 best  +42
-  call1.15  all n  53 med   -4.2 win  38% mean   -1.5 ex-top5%   -2.9 p5  -19.9 worst   -49 best  +35  premium med 7.9% max loss med -21.6%
-            IS  n  28 med   -3.6 win  32% mean   -3.2 ex-top5%   -4.1 p5  -18.7 worst   -25 best  +21
-            OOS n  25 med   -4.3 win  44% mean   +0.3 ex-top5%   -1.2 p5  -20.2 worst   -49 best  +35
-  call1.25  all n  53 med   -4.2 win  42% mean   -1.5 ex-top5%   -2.9 p5  -24.9 worst   -59 best  +36  premium med 5.6% max loss med -30.7%
-            IS  n  28 med   -4.5 win  39% mean   -4.0 ex-top5%   -4.9 p5  -25.3 worst   -33 best  +23
-            OOS n  25 med   -2.5 win  44% mean   +1.2 ex-top5%   -0.3 p5  -21.6 worst   -59 best  +36
-  call1.40  all n  53 med   -1.4 win  42% mean   -0.4 ex-top5%   -1.8 p5  -26.0 worst   -52 best  +39  premium med 4.2% max loss med -43.8%
+  call1.15  all n  53 med   -4.2 win  38% mean   -1.2 ex-top5%   -2.5 p5  -19.9 worst   -30 best  +35  premium med 7.9% max loss med -21.6%
+            IS  n  28 med   -3.6 win  32% mean   -3.1 ex-top5%   -4.0 p5  -18.7 worst   -25 best  +21
+            OOS n  25 med   -4.3 win  44% mean   +1.0 ex-top5%   -0.4 p5  -20.2 worst   -30 best  +35
+  call1.25  all n  53 med   -4.2 win  42% mean   -1.1 ex-top5%   -2.5 p5  -24.9 worst   -36 best  +36  premium med 5.6% max loss med -30.7%
+            IS  n  28 med   -4.5 win  39% mean   -3.9 ex-top5%   -4.9 p5  -25.3 worst   -33 best  +23
+            OOS n  25 med   -2.5 win  44% mean   +2.1 ex-top5%   +0.7 p5  -21.6 worst   -36 best  +36
+  call1.40  all n  53 med   -1.4 win  42% mean   -0.3 ex-top5%   -1.7 p5  -26.0 worst   -48 best  +39  premium med 4.2% max loss med -43.8%
             IS  n  28 med   -3.4 win  39% mean   -2.9 ex-top5%   -3.9 p5  -27.7 worst   -33 best  +24
-            OOS n  25 med   -0.8 win  44% mean   +2.3 ex-top5%   +0.8 p5  -21.5 worst   -52 best  +39
+            OOS n  25 med   -0.8 win  44% mean   +2.5 ex-top5%   +1.0 p5  -21.5 worst   -48 best  +39
+long put 1.00x spot instead of the short (% of premium), n 60; premium med 12.4% of spot; short stock on the same events: med +4.4%
+  all n  60 med  -44.9 win  33% mean  -19.8 ex-top5%  -30.1 p5 -100.0 worst  -100 best +244
+  IS  n  33 med  -62.5 win  30% mean  -39.8 ex-top5%  -43.5 p5 -100.0 worst  -100 best  +80
+  OOS n  27 med  -32.1 win  37% mean   +4.7 ex-top5%   -4.5 p5 -100.0 worst  -100 best +244
+long put 0.90x spot instead of the short (% of premium), n 60; premium med 8.5% of spot; short stock on the same events: med +4.4%
+  all n  60 med  -74.0 win  27% mean  -35.2 ex-top5%  -46.9 p5 -100.0 worst  -100 best +308
+  IS  n  33 med  -88.1 win  21% mean  -56.9 ex-top5%  -60.9 p5 -100.0 worst  -100 best  +72
+  OOS n  27 med  -46.7 win  33% mean   -8.7 ex-top5%  -20.9 p5 -100.0 worst  -100 best +308

@@ -4,7 +4,13 @@ premium; the rest of the slot stays in the stack (weight 1 - 0.3 * capital tied 
 share sleeve (5 slots); a trade with no cached chain keeps its shares. Calls: ask in, bid out, marked at mid between
 (a session with no quote keeps the last mark). Run:
 deck-stack exec backend -- sh -c "PYTHONPATH=/app python engine/experiments/swing_wheel/atm_call_mix.py"
-shortcut: daily-rebalanced weights as stack_mix_new.py; call entry at the d_in quote (15:50 or EOD), shares at the open."""
+shortcut: daily-rebalanced weights as stack_mix_new.py; session calendar = the stack equity's (not a rerun wheel); call entry at the d_in quote (15:50 or EOD), shares at the open."""
+import types, pandas as pd
+import engine.backtest as B_, engine.experiments.wheel as WH_
+# the share sleeve's source runs the live wheel only for its session calendar (and refetches chains): use the stack's
+B_.Backtest = lambda *a, **k: types.SimpleNamespace(sessions=pd.Series([True]))
+WH_.rules = lambda *a, **k: {'down+intra': None}; WH_.earnings_block = lambda s: s
+WH_.wheel = lambda *a, **k: (pd.read_csv('engine/.cache/stack_equity.csv', index_col=0, parse_dates=True)['A+3D take 4x, wait']['2020-03-02':],)
 src = open('engine/experiments/swing_wheel/stack_rsi2_mix.py').read()
 exec(src[:src.index('mix = {')])            # sr, R/N (share sleeve), T, sess, rr/n2 (RSI(2)), st, eq, COST
 s2 = open('engine/experiments/swing_wheel/atm_call_swap.py').read()
