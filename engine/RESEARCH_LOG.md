@@ -17786,3 +17786,5 @@ market cap carries it (OOS $1-5B med +0.50%, > $5B +0.30%). Candidate: market-on
 - Report `reports/vix_high_spread.md`. Threshold-sensitive: SPY 12:30 put spread settle VIX 25-30 -0.7, >28 +3.9, >30 +5.8.
   It doesn't rise smoothly with VIX. ~80% of days are 2020/2022 (one regime), month-clustered t 2-3.6, out-of-sample 16 days (exe -0.8).
   SPY/QQQ/SPXW share the days, so they are one signal, not three. Watch-list / paper only.
+
+- 2026-12-24 bull call follow-up 10: calls by delta 0.30-0.95 (risk-matched) score 2.74-2.76 blend vs shares 3.08; dynamic delta by IV/RV or drawdown picks shares in every IS bucket. engine/reports/bull_call_all.md.
