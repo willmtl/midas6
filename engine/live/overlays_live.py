@@ -7,7 +7,8 @@ A  held-share days (wheel holds >= 100 QQQ, no wheel call open): bull put spread
    held to expiry, closed on its expiry day when the short is within 0.5% of the money (the backtest closed it at that close,
    no assignment); a new one from the next session.
 D  every week: sell the ~7-DTE 0.15-delta put and call, buy the same strikes ~30 DTE (double calendar), net debit 3% of
-   equity (the 3x calendar); on the shorts' expiry day all four legs are closed and a new one opened.
+   equity (the 3x calendar); on the shorts' expiry day all four legs are closed and a new one opened, only when the prior
+   VIX close (FRED) is > 13.
 S  put spread, buy days = first session of the month, or QQQ >= 3% above the last buy day's spot (re-strike after a rally):
    buy the ~30-DTE put nearest 2% below spot, sell the same expiry nearest 8% below, equity / (100 x spot) spreads; closed on
    the next buy day, on its expiry day, or once its mid is >= 4x the debit paid (then none until the next buy day).
@@ -42,10 +43,20 @@ import wheel_live as W
 TK = W.TK
 FILLS = pathlib.Path("overlays_fills.csv")                       # date,ref,ordered,filled,mid,natural,avg fill,reach,legs
 PUT_R, CALL_R = (0.70, 1.0), (0.97, 1.20)                            # strike ranges for the overlay picks (x spot)
+VIX_MIN = 13                                                         # D opens only when the prior VIX close > 13 (reports/stack_live_fix.md)
 P_UNITS = 0.54                                                       # put ratios per $ of equity / (100 x spot)
 TARGETS = {True: {"4% pullback swing sleeve (backend/swing_sleeve_live.py, 5 slots x 6%)": .3,   # QQQ > 200d
                   "BTC sleeve (x1.5 while BTC < 1.2x its 155d avg)": .25, "BTC OI reset": .05},
            False: {"4% pullback swing sleeve (backend/swing_sleeve_live.py, 5 slots x 6%)": .3, "put ratio P (this bot)": .25}}
+
+
+def vix_prev(today):
+    """Last VIX close before today (FRED VIXCLS, the backtest's source), None when FRED does not answer."""
+    try:
+        v = W.pd.read_csv("https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS", index_col=0, na_values=".").iloc[:, 0].dropna()
+        return float(v[v.index < str(today)].iloc[-1])
+    except Exception as x:
+        print(f"VIX from FRED failed ({x}): D gate off today")
 
 
 def load():
@@ -295,7 +306,10 @@ def run(ib, args, today):
     if held.get("D", 0) > 0 and exp_today("D"):
         if close("D", "shorts expire today"):
             st["legs"].pop("D", None); held.pop("D")
-    if "D" not in st["legs"] and not thin and 0 < eq < math.inf:
+    vix = vix_prev(today) if "D" not in st["legs"] else None
+    if vix is not None and vix <= VIX_MIN:
+        print(f"D: prior VIX close {vix:.2f} <= {VIX_MIN}, no new calendar")
+    elif "D" not in st["legs"] and not thin and 0 < eq < math.inf:
         p, c = W.pick(ib, stk, "P", 0.15, spot, today, PUT_R), W.pick(ib, stk, "C", 0.15, spot, today, CALL_R)
         if p and c and p.contract.lastTradeDateOrContractMonth == c.contract.lastTradeDateOrContractMonth:
             lp, lc = near(ib, stk, "P", p.contract.strike, 30, today), near(ib, stk, "C", c.contract.strike, 30, today)

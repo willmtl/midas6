@@ -9,7 +9,7 @@ CAGR % / Sharpe / maxDD %, IS 2020-23, OOS 2024+, from the log as written. When 
 | overlays A + D + S | A bull put 0.10/0.02; D 3x weekly double calendar (0.15 delta, near week vs ~30d); S monthly put spread 2%/8% OTM, re-strike after +3%, take profit at 4x | stack 45.37 / 2.38 / -10.98 (docstring); current rerun "A+3D take 4x, wait" 44.90 / 2.36 / -10.98, IS 46.77 / 2.53 / -7.27, OOS 42.52 / 2.17 / -9.19 | `overlays_live.py` |
 | RSI(2) carve-out | 15 ETFs, buy RSI(2) < 10 above SMA200 with 1/15 of capital, sell close > SMA5, paid from the wheel's cash | 43.96 / 2.42 / -9.97, OOS 40.02 / 2.20; drafts only, never run against IBKR | `rsi2_live.py` |
 
-## Adopted in the log, NOT in live code (checked: no VIX or sleeve code in engine/live)
+## Adopted in the log, NOT in live code (VIX>13 calendar gate and a print-only sleeve signal script added 2026-12-24)
 | technique | numbers | note |
 |---|---|---|
 | calendars only when VIX > 13 | c3 a1 m1 46.3 / -9.2 / 2.37 (vs every week 45.4 / -11.2 / 2.31) | plateau 13-18; `reports/stack_strategy.html` s.3 |
@@ -38,8 +38,7 @@ CAGR % / Sharpe / maxDD %, IS 2020-23, OOS 2024+, from the log as written. When 
 
 ## Open contradictions in the log (check before relying)
 - RSI(2): `rsi2_carveout.md` says not worth 15 ETF positions; it was added to live anyway at the user's choice.
-- Held bull put A: dropped at log L8830, later runs and live code still carry it.
-- Live stack figure: 46.3 / -9.2 / 2.37 (c3 VIX>13, stack_after_expiry_rule.md) vs 44.90 / 2.36 / -10.98 (A+3D take 4x, wait, 2026-12-23).
+- Settled 2026-12-24 (stack_live_fix.md): held bull put A stays (dropping it costs ~9 CAGR, Sharpe tied OOS); live-stack figure 46.31 / 2.35 / -10.91, OOS 43.4 / 2.17 (VIX>13 gate in live code since 2026-12-24).
 - stack_gate.md, stack_leg_grid.md predate the bug fixes; stack_vix13_check.md "not adopted" is overridden later.
 - Refuted when perfected (2026-12-24): fertilizer momentum after the producer price index (fert_ppi_perfect.md; paper-only at 5%), short on a confirmed loss of a major customer (customer_loss_perfect.md).
 - QQQ noise-band momentum, exploration 2026-12-24 (noise_band_explore.md): break-even 2.7 bp/side vs ~0.3 bp real; hourly checks IS 1.33 / OOS 0.95, 336 sides/yr; OOS without top 5 days ~0; SPY/IWM fail. Lead: paper-trade with hourly checks.
@@ -85,7 +84,7 @@ Rows are NOT de-duplicated across slices. The same technique often appears sever
 | replay.py | Check that wheel_live.run() reproduces the backtest wheel | - |
 | iv_rank.py, quote_puts.py | Read-only TWS quote tools | - |
 
-Not found in live code: a VIX>13 calendar gate (no "vix" anywhere in engine/live). The log says the user adopted it for go-live around L12050, and reports/stack_after_expiry_rule.md gives its numbers. Also not found:
+Since 2026-12-24 the VIX>13 calendar gate is in overlays_live.py (VIX_MIN, FRED) and backend/swing_sleeve_live.py prints the 4% pullback sleeve's signals; before that: The log says the user adopted it for go-live around L12050, and reports/stack_after_expiry_rule.md gives its numbers. Also not found:
 - the 15:50 quote time (it is a backtest data setting; live trading uses the 15:30-16:00 window);
 - floor+1 put sizing;
 - the 4% pullback sleeve, the 12%/3% slots and the swing / hybrid covered calls.

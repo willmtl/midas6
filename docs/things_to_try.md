@@ -653,3 +653,4 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [x] Reg SHO lead, deeper look: wider joiner set, holding 5-40 sessions, IWM hedge, squeeze flag, fee buckets. **Result:** the breakout/optionable lead is refuted on n 307 (IS -1.2%). Fee >= 100% at entry on joiners >= $10 holds in both halves. `engine/reports/regsho_lead_deep.md`
 - [ ] LEAD: paper trade the Reg SHO joiner short, >= $10, IBKR borrow fee >= 100% at entry, 20 sessions, IWM-hedged, 2-3% per name (backtest median +11%, IS +6.3 n 17 / OOS +11.4 n 46, worst -93%). Log the live fee, availability and recalls
 - [ ] High-fee short outside Reg SHO: does an IBKR fee >= 100% (shortable) predict 20-session underperformance on any >= $10 name? This would test whether the fee itself is the signal
+- [x] Short-squeeze detection combining volume, option skew / IV, borrow, EODHD news attention, days to cover and insider buying in one model. **Refuted** (log 207).
