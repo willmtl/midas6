@@ -17225,3 +17225,17 @@ Verdict: refuted both ways. Gating cuts p4's best days; sizing up adds volatilit
 - 4% pullback swing (101 trades): shares +1017% summed vs 1 call +345, 2 calls +691; OOS +291 vs +142 / +283, worst-5 -25 vs -22 / -43.
 - RSI(2) ETFs (565 trades, 5-day holds): shares +336 vs 1 call -546 (mid +40); the spread and decay eat the move.
 - IBIT OI-reset (14 episodes): shares +47.6 vs 1 call +24.5, 2 calls +49.0; same profile, scaled. Keep shares everywhere.
+## 2026-12-24 Short studies rerun with real IBKR borrow (IBorrowDesk export)
+- Reg SHO threshold-list shorts (regsho_short_borrow.md): gross median +16% lives in names IB could not lend (fee median 76%).
+  Shortable at IB, after borrow: median +2.3%, ex-top5% -3.9%, worst 5% -60%, worst -209%. Buy stops at +15/+25/+40% make it
+  worse (median -12.7/-3.8/-1.3%) and gaps still pass them (worst -136/-140%). Call hedge: only 1 event cached, not tested. Refuted.
+- 4%-day recoveries borrow split (swing_borrow_split.md): large caps fee median 0.25%, 2-5 flagged trades, none OOS. Refuted.
+- Hard-to-borrow put screen (borrow_put_screen_htb.md): implied borrow 0.3-0.7x IB fee; sold HTB puts OOS ex-top5% ~-2.2%. Refuted.
+- Volatility-pause and IPO day-150 shorts (pause_ipo_short_borrow.md): the edge sits in names IB cannot lend; shortable
+  pause shorts median -1.4%, IPO day 150 net median +1.0%, OOS ~0. Refuted.
+- Squeeze warning (squeeze_warn_borrow.md): borrow adds ~0.01 AUC, ~9 in 10 alarms still false.
+- ETF fees (etf_borrow_check.md): TQQQ 1% right; SQQQ 1.2% vs 4% assumed (leveraged-ETF decay ~+0.13 Sharpe, still refuted);
+  FX ETFs 2.5-4.5% vs 1% assumed (FX carry worse).
+- Short leads (short_leads_real_borrow.md): de-SPAC shells 54% shortable, median over SPY +32 -> +25, worst 5% -61 -> -124
+  (weaker, alive, needs a fee-spike exit); auditor resignations dead (median -3%); ATM overlay ~0 ex-top5%, but fee >= 10%
+  entries median +13% over SPY (n 125): new lead.
