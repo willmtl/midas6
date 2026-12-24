@@ -16967,3 +16967,11 @@ No call: 39/39 trades up, median +3.37%, median hold 1 session. Call P&L sum ove
 win 62-67%) but sums -2.6 to -10.6; every variant negative IS and OOS. Losses sit in the big rebounds (2026-11-20, 2025-04-04, 2026-03-27).
 The exit is a rebound close by construction, so the call sells exactly the upside the hold exists for. Do not add calls to this hold.
 top10_pit.json rebuilt (top10_pit.py; price_basis.SPLIT_CACHE pointed at engine/.cache because the worktree .data is root-owned).
+
+## 2026-12-24 Covered call on the RSI(2) dip-buy sleeve: out-of-the-money strikes, early assignment, sleeve Sharpe (`engine/reports/rsi2_atm_call.md`, extension)
+Delta 0.50 / 0.30 / 0.20 calls, 1-45 day expirations, early assignment before ex-dividend dates, daily-marked sleeve equity.
+15:50 quotes (SPY QQQ IWM XLK, 134 trades): delta 0.20 at 2-3 days ties holding (summed 88.9% vs 86.6%, Sharpe 0.83 vs 0.76,
+OOS 2025-26 CAGR 1.23% vs 1.28% of the sleeve); at the money cuts drawdown -1.25% vs -1.60% but lowers CAGR. End of day
+(14 ETFs, 442 trades): every variant loses (best delta 0.20 at 3 days: 129.5% vs 182.8%, Sharpe 0.49 vs 0.68). Early assignment:
+0-2 trades, irrelevant. Verdict: refuted; no strike/expiration worth the order. 15:50 fetch of the other 11 ETFs blocked
+(Theta Terminal UNAUTHENTICATED, another terminal on the key).
