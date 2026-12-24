@@ -31,7 +31,8 @@ def frame(b, sz=1):
     return dict(C=C, O1=O1, V=V, O=O, pc=pc, ok=ok, sz=sz, nb=nb, bh=C[nb - 1] / pc - 1)
 
 
-def run(F, look=14, mult=1., freq=30, exit='paper', side='both', fill='next', cost=1e-4):
+def run(F, look=14, mult=1., freq=30, exit='paper', side='both', fill='next', cost=1e-4, log=None):
+    """log: a list that gets (day row, fill minute, +1 buy / -1 sell) for every side traded, the close exit as minute nb."""
     C, O1, V, O, pc, sz, nb = (F[k] for k in ('C', 'O1', 'V', 'O', 'pc', 'sz', 'nb'))
     sig = (C.div(O, axis=0) - 1).abs().rolling(look).mean().shift(1).values * mult
     ub = (1 + sig) * np.maximum(O, pc).values[:, None]
@@ -46,13 +47,19 @@ def run(F, look=14, mult=1., freq=30, exit='paper', side='both', fill='next', co
         f = px_fill[:, k]
         ex = (pos == 1) & (c[:, k] < exl[:, k]) | (pos == -1) & (c[:, k] > exs[:, k])
         r[ex] += pos[ex] * (f[ex] / px[ex] - 1) - cost
+        if log is not None:
+            log += [(i, k + 1, -pos[i]) for i in np.flatnonzero(ex)]
         pos[ex] = 0
         el = (pos == 0) & (c[:, k] > ub[:, k]) & (side != 'short')
         es = (pos == 0) & (c[:, k] < lb[:, k]) & (side != 'long')
         pos[el], pos[es] = 1, -1
+        if log is not None:
+            log += [(i, k + 1, pos[i]) for i in np.flatnonzero(el | es)]
         px[el | es] = f[el | es]
         r[el | es] -= cost
     r += np.where(pos != 0, pos * (c[:, nb - 1] / px - 1) - cost, 0)
+    if log is not None:
+        log += [(i, nb, -pos[i]) for i in np.flatnonzero(pos)]
     s = pd.Series(r, pd.to_datetime(C.index))
     s = s[F['ok'].values & ~np.isnan(sig[:, 0])]
     return s
