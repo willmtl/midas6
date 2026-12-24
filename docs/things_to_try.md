@@ -419,3 +419,115 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 - [x] Strip borrow costs out of the single-name put screen (put-call parity, dividends, borrow fees) vs the plain IV-vs-RV screen. Refuted on mega caps (borrow moves IV ~0.12 pts, rho 0.999), both lose OOS. *Hard-to-borrow part blocked: needs borrow-fee history.* [report](../engine/reports/borrow_put_screen.md)
 - [ ] SPX option pricing around clustered autocall dates (live notes near redemption thresholds), matched for expiry and month-end effects. *Blocked: needs autocall note terms at scale (SRP/Bloomberg or a 424B2 parser).* [report](../engine/reports/spx_autocall.md)
 - [x] FXI after an unexpected yuan fixing (fixing vs a frozen forecast), after the U.S. open, net of the Hong Kong session. Refuted; no follow-through after the US open (|rho| < 0.08), OOS sign reversed. [report](../engine/reports/fxi_yuan_fix.md)
+
+### List 12
+Execution and contract selection
+- [ ] Synchronized quotes: score trades only when underlying and both legs refreshed in the same short window; measure edge lost when stale combinations are excluded.
+- [ ] Wait for the opening chain to fill (enough nearby strikes with firm two-sided quotes) vs fixed opening entry; charge the move missed while waiting.
+- [ ] Statement-level fees by order type (singles, spreads, rolls); which trades drop below minimum net credit.
+- [ ] One adverse tick on the widest leg of each spread; rank strategies by extra slippage absorbed before edge is gone.
+- [ ] Hedge-first vs short-first vs simultaneous entry: net cost, time exposed, setups abandoned when the second leg can't fill.
+- [ ] Failed roll rule: old put closed, replacement missed; wait for next original signal vs retry once next session.
+- [ ] Wider spreads, fewer contracts at the same max dollar loss; per-contract fees, whole-contract sizing, cost of closing the wider spread.
+- [ ] Verify suspicious quotes across two feeds (aligned timestamps, contract IDs); replay trades that flip sign on the second feed.
+- [ ] Zero-bid long wings: sell rest of spread and keep the wing vs close the package at an executable price; residual cash flows, exercise outcomes.
+- [ ] Strike selection by delta range from both quote sides (closest plausible range to target) vs midpoint-delta selection.
+Options on the 4%-day swing sleeve
+- [ ] Protect only the first two nights with a put spread vs protection for the whole swing; when losses occur, premium spent.
+- [ ] Earnings during open swing: hold with put spread vs close and re-enter vs hold shares.
+- [ ] Mid-trade odds of the +20% target from call prices; does it improve hold/exit over price and time alone.
+- [ ] Downside-skew jump as exit (stock flat, puts reprice sharply) vs reducing on a matched stock decline.
+- [ ] Consolidate correlated swing positions into one sector call spread; lost stock-specific upside, cash released.
+- [ ] Shares vs call vs call spread on the same swing entry; has premium for upside beyond the target earned its cost.
+- [ ] Call butterfly centered at the profit target vs shares and vertical; how often the stock overshoots the payoff range.
+- [ ] Options only after the same stock qualifies a second time within a window vs on the first signal.
+- [ ] Spread for half the max holding period, renewed only if setup still qualifies, vs one full-period spread; cost and late-recovery capture.
+- [ ] Stock debit spreads when the company supplies most of the 4% move, sector spreads when shared; each vs shares.
+Market structure and settlement
+- [ ] Put pricing after SEC Rule 201 trigger vs declines just short of it; are put spreads unusually expensive/cheap.
+- [ ] Dual-class conversions: listed options converge after ratio adjustment; vs stock pair, deliverable changes.
+- [ ] First month of options on newly eligible stocks: first-week skew vs stock vol for predicting risk; established-chain controls.
+- [ ] Real Nasdaq closing-auction imbalance for the QQQ spread decision beyond the afternoon move (prior proxy test, RESEARCH_LOG ~line 9167).
+- [ ] New weekly expiration added to an ETF: volume/spread migration, does the wheel's expiry preference hold.
+- [ ] Futures-roll basis dislocation predicting next-session index option repricing (after rates, dividends).
+- [ ] T+2 vs T+1 stock settlement replay after assignments in a cash account; how often entry is possible a day earlier.
+- [ ] Bond-market holidays (equities open, Treasuries closed): short-dated index spread pricing vs matched days.
+- [ ] Liquidating ETF holdings: rank constituents by position vs normal volume; options on most exposed names around the window.
+- [ ] Cash merger closes: last executable exit of adjusted options vs holding for settlement; capital tie-up.
+Company events
+- [ ] Convertible called for redemption: skew change or follow-through, controlling for prior rally.
+- [ ] Actual tender-offer proration disclosed: continuation or reversal; options vs ordinary buybacks of similar size.
+- [ ] End of rights offering: call spread vs shares if stock stabilizes above subscription price.
+- [ ] Going-concern warning removed (first qualifying auditor filing): call spreads on liquid names vs distressed recoveries.
+- [ ] Product recall sized by disclosed reserve vs operating profit: put spreads vs recall headlines without a material reserve.
+- [ ] Final damages award vs existing litigation reserve: further repricing after the award, controlling for gap and appeal.
+- [ ] Confirmed loss of a major customer scaled by disclosed revenue share: put spreads vs ordinary guidance cuts.
+- [ ] Asset sale closes, proceeds to debt vs cash: debit spreads when leverage changes materially vs sales leaving leverage intact.
+- [ ] Permanent CEO after interim, internal vs external: follow-through in first executable option prices; matched controls.
+- [ ] Industrial backlog cancellations/delays rising while headline backlog flat: put spreads vs backlog-growth rule.
+Rates and credit
+- [ ] Near-term inflation expectations jump, long-term flat: IEF vs TLT spread payoffs; general rate-rise control.
+- [ ] CLO spreads widen while loan prices hold: loan-fund options respond later? Screen coverage first.
+- [ ] FX-hedged Treasury yield for foreign investors vs domestic bonds: IEF options, controlling for outright yield. Needs FX-forward history.
+- [ ] Issuer short bonds underperform long bonds before refinancing: equity put spreads vs issuer equity skew alone.
+- [ ] MUB vs duration-matched Treasuries after a relative yield shock: call spread only if convergence survives.
+- [ ] Intermediate yields move vs both short and long: IEF spreads vs simple 10-year signal.
+- [ ] Fed meeting outcome distribution (two plausible vs one dominant): equity hedge pricing; vs date-only Fed tests. Needs meeting rates-option data.
+- [ ] Primary-dealer Treasury inventories plus financing conditions for TLT puts beyond yield trend (NY Fed data).
+- [ ] LQD call spread paired with duration-matched Treasury put spread when credit spreads tighten vs LQD alone.
+- [ ] Treasury follow-through after heavy corporate issuance days vs matched days; options only if move left.
+Commodities and energy
+- [ ] VLO/MPC spreads when crack spreads widen vs crude; vs oil-price or XLE signal.
+- [ ] OIH call spreads when land rig count rises faster than oil predicts; vs OIH shares and oil alone.
+- [ ] Salt-cavern gas withdrawals vs headline storage for UNG after total change and weather (EIA).
+- [ ] COMEX vs LME copper gap (units, FX, month): closes through a move FCX or copper options capture?
+- [ ] Silver underreacts to gold and industrial metals moving together: SLV spreads.
+- [ ] Lithium price turning up with shipment volume: calls vs price-only; check options liquidity.
+- [ ] Nitrogen fertilizer prices vs natural gas: producer spreads; regional cost exposure.
+- [ ] Weekly grain export inspections vs seasonal and supply forecast: grain options beyond monthly WASDE (USDA).
+- [ ] Front-month gold backwardation after carry: GLD spreads vs plain gold breakout.
+- [ ] Cattle on Feed placements/weights as forward supply: nearby vs deferred cattle options (USDA).
+Industry activity
+- [ ] Homebuilder cancellation rates rising vs orders merely slowing; match mortgage rates and initial move.
+- [ ] Airline traffic vs ticket yields diverging: airline spreads vs passenger-count signal alone.
+- [ ] Hotel RevPAR from rate vs occupancy: hotelier options. Needs timestamped hotel data.
+- [ ] Trucking shipments vs revenue per shipment diverging: carrier options vs industrial ETF and own return.
+- [ ] Regional peak-load forecast revisions: generators with local exposure vs out-of-region utilities.
+- [ ] Architecture billings up while construction spending lags: building-product supplier spreads (AIA).
+- [ ] Hyperscaler capex changes mapped to disclosed supplier exposure: options after filings vs sector move.
+- [ ] Hospital procedure volumes for medical-device options vs broad healthcare and the maker's earnings signal.
+- [ ] Spot vs contract DRAM divergence: MU options only if one leads after costs. Needs dated pricing history.
+- [ ] Cross-border vs domestic payment volume acceleration: payment-network spreads; control FX.
+International markets
+- [ ] Europe–US manufacturing survey gap: FEZ options vs equity pair, adjusted for EUR/USD.
+- [ ] Divergent ECB vs Fed rate-path surprises: FXE spreads only beyond the currency's own move.
+- [ ] Yen options after confirmed MoF intervention vs similar yen jumps without one.
+- [ ] Large Brazilian central bank FX operations: EWZ beyond the real and Brazil futures before US open.
+- [ ] Mexico industrial shipment data vs recent equity returns: EWW spreads vs peso-only signal.
+- [ ] Indian regional monsoon revisions mapped to industries: INDA options beyond shares (IMD).
+- [ ] Korea lifting short-sale ban: EWY skew and returns vs other Asian ETFs.
+- [ ] South African power availability deteriorating: EZA or miner spreads, control commodities and rand.
+- [ ] Australian iron-ore shipments vs Chinese demand diverging: EWA spreads vs shares.
+- [ ] WCS–WTI discount: Canadian-heavy producer spreads vs crude-only rule and less-exposed producers.
+Funds, relative pricing, and hedge instruments
+- [ ] Dividends implied by index option forwards vs CME dividend futures, synchronized prices and financing.
+- [ ] Oil curve shape change with XOP lagging XLE: paired options vs ETF pair.
+- [ ] Structured-note payoff priced with listed options and bills (early redemption, issuer credit) vs actual offer price.
+- [ ] Fund option holdings from N-PORT on filing date vs contemporaneous OI and price (SEC).
+- [ ] Price-weighted index split: DIA vs SPY option repricing around effective date.
+- [ ] ADR vs home listing gap (synchronized, ratio, FX): US spreads only if gap closes through the ADR.
+- [ ] VIX futures options vs VIX index options at matched budget and horizon during basket losses.
+- [ ] Stocks and bonds both fall: equal-premium GLD vs UUP vs QQQ spreads; inflation vs liquidity shocks.
+- [ ] TBF call spread vs TLT put spread at matched rate exposure; multi-day payoff after costs.
+- [ ] KRE vs XLF put spreads by actual bank constituent exposure on the same stress signal.
+BTC sleeves and portfolio validation
+- [ ] Recorded BTC signals (trend+NUPL, OI reset) via IBIT call spreads vs IBIT shares vs bills (RESEARCH_LOG ~line 16490).
+- [ ] ETH ETF call spread only when ETH leads BTC vs simple ETH trend vs IBIT spread on same dates.
+- [ ] Stablecoin discount confirmed across venues: IBIT put spread vs reducing BTC; one event per dislocation.
+- [ ] CME basis vs perp funding conflict: does BTC move exceed what IBIT options charge.
+- [ ] Deribit vs IBIT option vol at the same instant: does offshore vol lead listed pricing.
+- [ ] Miner hashprice vs power costs: miner spreads vs IBIT at matched BTC beta.
+- [ ] BTC–QQQ downside correlation rising: equal budget IBIT puts vs QQQ puts vs smaller BTC; days both fall.
+- [ ] Score hedges by timing of payoff vs basket drawdown trough (before, at, after).
+- [ ] Event sleeves without their biggest issuer or event family: still add value to funded basket?
+- [ ] Two paths to the same QQQ price (sudden drop/rebound vs slow decline): assignments, hedge exits, re-entry, swing cash.
