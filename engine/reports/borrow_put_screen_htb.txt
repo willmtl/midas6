@@ -1,0 +1,60 @@
+rows 55206 (203 names, 398 Fridays); with IBKR fee 53431
+(1) implied borrow (parity) vs IBKR fee, by fee bucket: median fee | median implied | median implied-fee | spearman | n
+     <=1%    0.3%    -0.5%    -0.8 +0.03  47490  names 192
+     1-5%    1.8%     0.5%    -1.6 +0.06   4055  names 109
+    5-20%    8.0%     2.2%    -5.5 +0.17   1647  names 58
+   20-50%   29.0%    19.8%    -9.8 +0.21    182  names 23
+     >50%   60.6%    34.2%   -44.1 +0.32     57  names 15
+  fee >= 5%: spearman +0.28; within-name spearman median +0.16; |iv_ib - iv_p| median 2.9 vol pt, |iv_par - iv_p| 2.2
+
+(2) all names: sell top fifth (rich) at bid, buy bottom fifth (cheap) at ask; P&L % strike per put
+  iv_p   sell top   IS  n  6215 med  +1.34 win  77% ex-top5% mean  -0.35 p5  -13.30 worst  -66.4
+                    OOS n  4994 med  +1.30 win  74% ex-top5% mean  -0.57 p5  -13.67 worst  -58.4
+  iv_p   buy bottom IS  n  6002 med  -1.73 win  23% ex-top5% mean  -1.76 p5   -7.86 worst  -31.0
+                    OOS n  4878 med  -1.74 win  21% ex-top5% mean  -1.86 p5   -7.50 worst  -25.0
+  iv_par sell top   IS  n  6216 med  +1.34 win  77% ex-top5% mean  -0.42 p5  -13.50 worst  -66.4
+                    OOS n  4994 med  +1.31 win  75% ex-top5% mean  -0.42 p5  -13.21 worst  -58.4
+  iv_par buy bottom IS  n  6004 med  -1.75 win  22% ex-top5% mean  -1.81 p5   -8.00 worst  -31.0
+                    OOS n  4876 med  -1.77 win  22% ex-top5% mean  -1.90 p5   -7.94 worst  -24.0
+  iv_ib  sell top   IS  n  5909 med  +1.34 win  78% ex-top5% mean  -0.28 p5  -12.56 worst  -66.4
+                    OOS n  4874 med  +1.32 win  75% ex-top5% mean  -0.30 p5  -12.71 worst  -42.9
+  iv_ib  buy bottom IS  n  5749 med  -1.72 win  22% ex-top5% mean  -1.76 p5   -7.70 worst  -30.0
+                    OOS n  4757 med  -1.78 win  21% ex-top5% mean  -1.93 p5   -7.89 worst  -25.0
+
+(2) fee >= 5% names only: sell top fifth (rich) at bid, buy bottom fifth (cheap) at ask; P&L % strike per put
+  iv_p   sell top   IS  n   163 med  +1.07 win  77% ex-top5% mean  +0.82 p5  -13.90 worst  -26.5
+                    OOS n   215 med  +0.60 win  63% ex-top5% mean  -2.26 p5  -19.30 worst  -42.9
+  iv_p   buy bottom IS  n   105 med  -2.08 win  21% ex-top5% mean  -3.84 p5  -16.94 worst  -30.0
+                    OOS n   127 med  -2.40 win  25% ex-top5% mean  -2.75 p5  -10.00 worst  -23.8
+  iv_par sell top   IS  n   163 med  +0.73 win  81% ex-top5% mean  +0.78 p5  -12.00 worst  -26.5
+                    OOS n   215 med  +0.17 win  62% ex-top5% mean  -2.46 p5  -18.89 worst  -42.9
+  iv_par buy bottom IS  n   105 med  -2.08 win  24% ex-top5% mean  -3.46 p5  -16.94 worst  -30.0
+                    OOS n   125 med  -4.67 win  25% ex-top5% mean  -3.85 p5  -12.22 worst  -23.8
+  iv_ib  sell top   IS  n   160 med  +0.57 win  80% ex-top5% mean  +0.54 p5  -14.12 worst  -26.5
+                    OOS n   210 med  +0.40 win  66% ex-top5% mean  -2.18 p5  -18.73 worst  -43.9
+  iv_ib  buy bottom IS  n   104 med  -2.06 win  22% ex-top5% mean  -3.60 p5  -17.14 worst  -30.0
+                    OOS n   124 med  -3.85 win  27% ex-top5% mean  -3.18 p5  -11.38 worst  -23.8
+
+(2) fee < 1% names only: sell top fifth (rich) at bid, buy bottom fifth (cheap) at ask; P&L % strike per put
+  iv_p   sell top   IS  n  5283 med  +1.32 win  78% ex-top5% mean  -0.28 p5  -11.94 worst  -66.4
+                    OOS n  4337 med  +1.34 win  77% ex-top5% mean  -0.10 p5  -12.17 worst  -37.6
+  iv_p   buy bottom IS  n  5114 med  -1.72 win  22% ex-top5% mean  -1.67 p5   -7.08 worst  -25.0
+                    OOS n  4225 med  -1.66 win  20% ex-top5% mean  -1.78 p5   -7.08 worst  -25.0
+  iv_par sell top   IS  n  5285 med  +1.33 win  78% ex-top5% mean  -0.30 p5  -12.14 worst  -66.4
+                    OOS n  4337 med  +1.36 win  77% ex-top5% mean  -0.09 p5  -12.13 worst  -37.6
+  iv_par buy bottom IS  n  5114 med  -1.71 win  22% ex-top5% mean  -1.66 p5   -7.12 worst  -25.0
+                    OOS n  4225 med  -1.64 win  21% ex-top5% mean  -1.73 p5   -7.00 worst  -23.0
+  iv_ib  sell top   IS  n  5283 med  +1.34 win  78% ex-top5% mean  -0.27 p5  -12.10 worst  -66.4
+                    OOS n  4337 med  +1.33 win  77% ex-top5% mean  -0.10 p5  -12.13 worst  -37.6
+  iv_ib  buy bottom IS  n  5114 med  -1.72 win  21% ex-top5% mean  -1.67 p5   -7.09 worst  -25.0
+                    OOS n  4223 med  -1.66 win  21% ex-top5% mean  -1.76 p5   -7.10 worst  -25.0
+
+(3) hard to borrow (fee >= 5%): sell the put only when the screen > 0 (IV above RV20) vs every row
+  all    IS  n   928 med  +0.57 win  80% ex-top5% mean  -0.17 p5  -14.03 worst  -56.4
+         OOS n   958 med  +0.54 win  67% ex-top5% mean  -1.90 p5  -18.32 worst  -43.9
+  iv_p   IS  n   739 med  +0.49 win  83% ex-top5% mean  +0.10 p5  -10.10 worst  -44.2
+         OOS n   770 med  +0.43 win  67% ex-top5% mean  -1.93 p5  -17.91 worst  -43.9
+  iv_par IS  n   708 med  +0.49 win  83% ex-top5% mean  +0.12 p5   -8.84 worst  -54.7
+         OOS n   629 med  +0.26 win  67% ex-top5% mean  -2.00 p5  -17.32 worst  -43.9
+  iv_ib  IS  n   636 med  +0.54 win  84% ex-top5% mean  +0.43 p5   -8.78 worst  -44.2
+         OOS n   580 med  +0.50 win  69% ex-top5% mean  -1.68 p5  -15.84 worst  -43.9
