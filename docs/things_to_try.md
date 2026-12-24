@@ -647,3 +647,4 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [ ] Lead from the IV rank split: Reg SHO joiners with IV rank >= 0.5 had plain short median +16.7% (n 13, IS +5.7 / OOS +16.7) vs +1.1% below 0.5. Post-hoc, tiny n; recheck as a stock-short filter when more events exist
 - [x] Short-squeeze covering label from IBorrowDesk daily availability. **Refuted** (log 201).
 - [x] Short-squeeze stock selection by stacked classic conditions (SI/float, fee, availability, alarm). **Refuted** (log 202). Untested: float size, retail attention.
+- [x] Short-squeeze detection combining volume, option skew / IV, borrow, EODHD news attention, days to cover and insider buying in one model. **Refuted** (log 206).
