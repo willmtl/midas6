@@ -601,3 +601,28 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [x] 23. Buyback-blackout share of QQQ cap.
 - [x] 24. Meta-labeling the wheel entries.
 - [x] 25. Conformal prediction band for the weekly strike.
+- [x] 1. Fixed-premium strike instead of fixed 0.20 delta. Refuted, round 41 (engine/reports/sharpe3_round41_wheel_entry_premium.md).
+- [x] 2. Broken-wing put butterfly in place of the monthly 2/8% put spread. Refuted, round 43 (engine/reports/sharpe3_round43_rebuilt_legs.md).
+- [x] 3. Deep-ITM call as stock replacement for assigned shares. Refuted, round 43 (engine/reports/sharpe3_round43_rebuilt_legs.md).
+- [x] 4. In-the-money covered call (0.65-0.75 delta) to exit assigned shares fast. Refuted, round 42 (engine/reports/sharpe3_round42_wheel_strike_timing.md).
+- [ ] 5. Variance-swap-replicated variance risk premium as a size gate. Proxy VXN - realized tested (round 39): sign flips IS/OOS, not adopted; true replication needs option strip (ThetaData). [report](../engine/reports/sharpe3_round39_garch_vxn.md)
+- [x] 6. GARCH(1,1) / EGARCH forecast vs implied. Round 39: VXN - GARCH sign consistent IS/OOS (top decile p4 3.55/5.82, bottom 1.43/1.61) but no sizing beats turbulence + .5 EY on IS; OOS max 2.99. Not adopted. [report](../engine/reports/sharpe3_round39_garch_vxn.md)
+- [x] 7. Hidden Markov regime model. Refuted (round 37): best IS pick (turbulence + HMM p>.8) OOS 2.78 < turbulence alone 2.88. [report](../engine/reports/sharpe3_round37_regime_gates.md)
+- [x] 8. Change-point detection on QQQ volatility. Refuted (round 37): CUSUM best OOS 2.95 rests on 7% of OOS days; IS-ranked below turbulence alone. [report](../engine/reports/sharpe3_round37_regime_gates.md)
+- [x] 9. Vol-of-vol gate for the weekly double calendar. Refuted, round 43 (engine/reports/sharpe3_round43_rebuilt_legs.md).
+- [x] 10. Sticky-strike vs sticky-delta after down days. Refuted, round 43 (engine/reports/sharpe3_round43_rebuilt_legs.md).
+- [x] 11. Skew steepening day-over-day as entry timing. Refuted, round 42 (engine/reports/sharpe3_round42_wheel_strike_timing.md).
+- [x] 12. Downside / upside semivariance ratio as delta selector. Refuted, round 42 (engine/reports/sharpe3_round42_wheel_strike_timing.md).
+- [x] 13. Half-Kelly sizing per stack leg. Refuted (round 40, per-leg streams built): half-Kelly OOS 2.74 vs live legs 2.91. [report](../engine/reports/sharpe3_round40_leg_sizing.md)
+- [x] 14. Component drawdown / leg correlation risk budget. Refuted (round 37 on EY weight; round 40 on stack legs): mean-variance IS pick OOS 2.89 vs live 2.91. [report](../engine/reports/sharpe3_round40_leg_sizing.md)
+- [x] 15. Volatility-managed stack (Moreira-Muir). Refuted on p4 (round 32): every 1/vol, 1/var variant lowers IS (2.95 to 2.01-2.53); best OOS 2.58 vs 2.53. [report](../engine/reports/sharpe3_round32_vol_managed.md)
+- [x] 16. Turbulence index gate. LEAD (round 33): halving p4 the day after turbulence > trailing 90th percentile: IS 3.09, OOS 2.78 (p4 2.95 / 2.53); gated p4 + .5 EY OOS 2.88 (was 2.62); tradable QQQ-hedge version OOS 2.78. Next: paper-trade. Universe variants (round 35): OOS 2.79-2.88, IS pick 2.79: honest estimate ~2.8. [report](../engine/reports/sharpe3_round35_turbulence_universe.md) [report](../engine/reports/sharpe3_round33_turbulence_gate.md)
+- [x] 17. Absorption ratio. Refuted as a gate (round 34): p4 earns more on high-AR days (IS 4.42 / OOS 3.76). Reversed sizing (1.5x on high AR + round 33 turbulence half-gate) + .5 EY OOS 2.94: weak, direction picked after the fact, not adopted. [report](../engine/reports/sharpe3_round34_absorption_ratio.md)
+- [x] 18. Weekend theta: Friday vs Monday entry. Refuted, round 41 (engine/reports/sharpe3_round41_wheel_entry_premium.md).
+- [x] 19. Quarterly witching weeks. Refuted on p4 (round 36): flat in witching weeks OOS 2.53 = p4; low inside-Sharpe comes from 2021-22 and 2026 only. [report](../engine/reports/sharpe3_round36_calendar_gates.md)
+- [x] 20. Nasdaq-100 annual reconstitution and special rebalances. Refuted (round 38): effect flips sign IS 4.71 / OOS -0.26 inside window; IS pick OOS 2.83 < 2.88. [report](../engine/reports/sharpe3_round38_recon_blackout.md)
+- [x] 21. Leveraged-ETF rebalancing flow at the close. Already refuted at the underlying: [lev_etf_close](../engine/reports/lev_etf_close.md)
+- [x] 22. Mega-cap earnings-cluster weeks. Refuted (round 36, EODHD calendar): p4 earns more in clusters (IS 5.54 / OOS 3.27), but neither gating nor sizing up beats the turbulence gate alone (best OOS 2.84 vs 2.88). [report](../engine/reports/sharpe3_round36_calendar_gates.md)
+- [x] 23. Buyback-blackout share of QQQ cap. Refuted (round 38, 7 mega-cap proxy): heavy-blackout days IS 3.09 / OOS 2.11, sign flips; IS-consistent sizing OOS 2.68. [report](../engine/reports/sharpe3_round38_recon_blackout.md)
+- [x] 24. Meta-labeling the wheel entries. Refuted, round 42 (engine/reports/sharpe3_round42_wheel_strike_timing.md).
+- [x] 25. Conformal prediction band for the weekly strike. Refuted, round 42 (engine/reports/sharpe3_round42_wheel_strike_timing.md).
