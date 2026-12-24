@@ -1,0 +1,44 @@
+== QQQ: holiday vs median of matched same-weekday days (implied/realized next-session move, % of spot)
+              imp   real  ratio   put7    spr7  imp_m  real_m  ratio_m  put7_m  spr7_m  imp_gap
+hol                                                                                            
+2020-10-12  1.632  0.003  0.002    NaN     NaN  1.781   1.574    0.713     NaN     NaN   -0.150
+2020-11-11  1.566  0.469  0.300    NaN     NaN  1.655   0.852    0.686     NaN     NaN   -0.089
+2021-10-11  1.239  0.349  0.282  0.297  17.840  0.940   0.553    0.593   0.178   6.797    0.299
+2021-11-11  0.895  1.052  1.175  0.242  24.339  0.902   0.558    0.677   0.213   6.316   -0.007
+2022-10-10  2.004  1.374  0.685  0.807   9.302  2.079   0.909    0.427   0.749   6.568   -0.075
+2022-11-11  1.909  0.875  0.459  0.488   3.559  1.982   1.100    0.598   0.819  11.765   -0.073
+2023-10-09  1.063  0.554  0.521  0.316   6.897  1.139   0.959    0.905   0.293   4.869   -0.075
+2023-11-10  0.959  0.312  0.325  0.143   3.704  1.505   1.127    0.718   0.281  16.949   -0.546
+2024-10-14  0.870  1.337  1.536  0.161   2.500  1.025   0.961    0.914   0.264   2.151   -0.155
+2024-11-11  0.756  0.181  0.239  0.138   2.817  0.861   0.688    0.799   0.234   2.390   -0.105
+2025-10-13  0.978  0.666  0.681  0.297   4.469  0.723   0.400    0.585   0.231   3.933    0.256
+2025-11-11  0.923  0.079  0.085  0.158   6.122  1.282   0.678    0.520   0.298   4.568   -0.358
+2026-10-12  0.748  0.331  0.442  0.157   1.709  1.058   0.635    0.480   0.245   2.397   -0.309
+2026-11-11  1.352  0.320  0.237  0.314   1.843  1.436   2.443    0.966   0.355   2.328   -0.084
+IS <2024: n 8 | implied gap median -0.075 pt (holiday higher 1/8) | realized/implied holiday median 0.39 vs matched 0.68 | 7d 3% OTM put 0.307 vs 0.287 | spread 8.1% vs 6.7%
+OOS 2024+: n 6 | implied gap median -0.130 pt (holiday higher 1/6) | realized/implied holiday median 0.34 vs matched 0.69 | 7d 3% OTM put 0.159 vs 0.255 | spread 2.7% vs 2.4%
+biggest realized holiday next-session moves: {Timestamp('2022-10-10 00:00:00'): 1.37, Timestamp('2024-10-14 00:00:00'): 1.34, Timestamp('2021-11-11 00:00:00'): 1.05}
+== SPY: holiday vs median of matched same-weekday days (implied/realized next-session move, % of spot)
+              imp   real  ratio   put7   spr7  imp_m  real_m  ratio_m  put7_m  spr7_m  imp_gap
+hol                                                                                           
+2020-10-12  1.010  0.653  0.646  0.228  3.727  1.437   0.525    0.404   0.354   2.360   -0.428
+2020-11-11  1.073  0.970  0.904  0.283  1.980  1.217   0.485    0.405   0.241   2.427   -0.143
+2021-10-11  1.025  0.246  0.240  0.197  1.170  0.658   0.472    0.609   0.099   2.957    0.367
+2021-11-11  0.627  0.755  1.204  0.068  3.175  0.603   0.203    0.336   0.103   2.198    0.024
+2022-10-10  1.616  0.633  0.392  0.517  1.075  1.646   1.161    0.667   0.476   1.173   -0.030
+2022-11-11  1.456  0.851  0.584  0.287  0.873  1.551   0.957    0.657   0.476   1.081   -0.095
+2023-10-09  0.874  0.520  0.595  0.127  3.636  0.859   0.588    0.645   0.140   1.660    0.015
+2023-11-10  0.715  0.095  0.133  0.040  5.714  1.232   0.770    0.854   0.146   2.985   -0.516
+2024-10-14  0.640  0.777  1.214  0.090  1.905  0.716   0.286    0.518   0.105   1.957   -0.076
+2024-11-11  0.558  0.311  0.557  0.058  5.714  0.605   0.366    0.604   0.085   4.000   -0.047
+2025-10-13  0.767  0.122  0.159  0.149  2.020  0.549   0.318    0.585   0.096   3.736    0.219
+2025-11-11  0.606  0.056  0.092  0.059  5.000  0.876   0.415    0.421   0.098   3.546   -0.269
+2026-10-12  0.470  0.012  0.025  0.038  3.390  0.683   0.352    0.393   0.138   2.846   -0.213
+2026-11-11  0.737  0.354  0.480  0.079  3.333  0.846   1.401    1.146   0.103   3.089   -0.108
+IS <2024: n 8 | implied gap median -0.062 pt (holiday higher 3/8) | realized/implied holiday median 0.59 vs matched 0.63 | 7d 3% OTM put 0.213 vs 0.193 | spread 2.6% vs 2.3%
+OOS 2024+: n 6 | implied gap median -0.092 pt (holiday higher 1/6) | realized/implied holiday median 0.32 vs matched 0.55 | 7d 3% OTM put 0.069 vs 0.101 | spread 3.4% vs 3.3%
+biggest realized holiday next-session moves: {Timestamp('2020-11-11 00:00:00'): 0.97, Timestamp('2022-11-11 00:00:00'): 0.85, Timestamp('2024-10-14 00:00:00'): 0.78}
+/app/engine/.cache/forkC/bond_holiday_options.py:52: Pandas4Warning: The 'lsuffix' and 'rsuffix' keywords in DataFrame.join are deprecated and will be removed in a future version. Use the 'suffixes' keyword instead.
+  T = H[['imp', 'real', 'ratio', 'put7', 'spr7']].join(M, rsuffix='_m')
+/app/engine/.cache/forkC/bond_holiday_options.py:52: Pandas4Warning: The 'lsuffix' and 'rsuffix' keywords in DataFrame.join are deprecated and will be removed in a future version. Use the 'suffixes' keyword instead.
+  T = H[['imp', 'real', 'ratio', 'put7', 'spr7']].join(M, rsuffix='_m')

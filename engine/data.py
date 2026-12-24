@@ -186,18 +186,41 @@ def fred(series):
             df = pd.read_csv(io.BytesIO(_get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}")))
         except Exception:   # FRED down/timing out: reuse the newest earlier day's copy rather than kill the run
             old = sorted((ROOT / "fred").glob(f"{series}_*.parquet"))
-            if not old:
+            if old:
+                return pd.read_parquet(old[-1])
+            csv = ROOT / "fred" / f"{series}.csv"   # older plain-CSV download, same layout as FRED's
+            if not csv.exists():
                 raise
-            return pd.read_parquet(old[-1])
+            df = pd.read_csv(csv)
         df.columns = ["date", "value"]
         return df.assign(date=pd.to_datetime(df["date"]), value=pd.to_numeric(df["value"], errors="coerce"))
     return _cached(f"fred/{series}_{_today():%Y%m%d}", build).set_index("date")["value"].ffill()
 
 
+def borrow():
+    """IBorrowDesk US export (Interactive Brokers stock loan, 2015-07-13+): ticker, conid, date, available, fee %,
+    rebate %, low/high fee and available. Rows before 2021-02-01 (and stretches in 2024) are one 09:30 ET snapshot,
+    low/high blank. ticker = IB's latest symbol for the contract (old symbols not recorded); one ticker can map to
+    several conids (reverse split, relabel). Built once from iborrowdesk/raw_usa.zip (project .data/iborrowdesk-export-usa.zip)."""
+    def build():
+        import zipfile
+        num = ["available", "low_available", "high_available", "fee", "low_fee", "high_fee", "rebate"]
+        out = []
+        with zipfile.ZipFile(ROOT / "iborrowdesk" / "raw_usa.zip") as z:
+            for n in z.namelist():
+                if n.endswith(".csv") and "-" in n and n != "coverage.csv":
+                    tk, conid = n.rsplit("/", 1)[-1][:-4].rsplit("-", 1)
+                    df = pd.read_csv(z.open(n), usecols=["date"] + num)
+                    out.append(df.astype({c: "float32" for c in num}).assign(ticker=tk, conid=int(conid)))
+        df = pd.concat(out, ignore_index=True)
+        return df.assign(date=pd.to_datetime(df["date"]), ticker=df["ticker"].astype("category"))
+    return _cached("iborrowdesk/usa", build)
+
+
 # ---- options (ThetaData) ----
 
 def _theta():
-    from thetadata import ThetaClient
+    from engine.theta_rest import ThetaClient  # through the shared Theta Terminal: a direct login kicks its session
     return ThetaClient(api_key=os.environ["THETADATA_API_KEY"])
 
 

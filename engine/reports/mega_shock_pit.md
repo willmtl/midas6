@@ -27,3 +27,22 @@ Verdict: **weakened, not adopted.** The effect roughly halves without survivorsh
 significant in either period on its own. The book's excess over QQQ depends on a few months and on TSLA. The 20-day
 excess (+2.3 to +2.6, t 2.0-2.4) is the strongest part that remains. It needs a test that does not overlap before
 anyone trades on it.
+
+## 20-day excess without overlap (2026-12-24)
+
+Up-earnings events averaged within each non-overlapping 20-session calendar block; t is over blocks.
+
+| universe | blocks | x20 mean | t | median | win | -2022 (t) | 2023+ (t) |
+|---|---|---|---|---|---|---|---|
+| PIT top 30 | 65 | +2.75 | 1.6 | +1.17 | 63% | +4.27 (1.5) | +1.37 (0.6) |
+| PIT top 50 | 88 | +2.34 | 2.0 | +0.97 | 55% | +2.61 (1.8) | +2.02 (1.1) |
+
+20-day hold book, long minus QQQ:
+- Top 30: 23.5% CAGR, Sharpe 0.87, DD -38%, Omega 1.25. Without the best 3 months: 10.8%.
+  2023+: 14.1% CAGR, Sharpe 0.57, and -1.3% without the best 3 months.
+- Top 50: 14.6% CAGR, Sharpe 0.62, DD -55%, Omega 1.15. Without the best 3 months: 6.9%.
+  -2022: 0.0% without the best 3 months.
+
+The median is about half the mean, so a few big blocks carry it. 2023+ is not significant, and every book's excess
+over QQQ disappears without its best 3 months in at least one period. **Lead closed: refuted after survivorship and
+overlap.**

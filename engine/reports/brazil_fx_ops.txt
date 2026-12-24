@@ -1,0 +1,17 @@
+spot-sale days matched to an EWZ entry: 137 (2019-08..2026-11); large (>= $1bn) 33; EWZ % (long; BCB selling dollars = supporting the real)
+IS 2019-23 all spot sales  n 119 gap median +0.21 pre-5d +0.02 | open->close median +0.17 up 59% | open->5d median +1.16 up 66% sum +122.0 ex-top10% -11.4 | control same-sign gap: oc +0.03 o5 -0.06 up 49%
+IS 2019-23 large >= $1bn   n  16 gap median +1.31 pre-5d -3.62 | open->close median -0.16 up 44% | open->5d median +0.47 up 50% sum -65.4 ex-top10% -71.0 | control same-sign gap: oc +0.03 o5 -0.06 up 49%
+OOS 2024+  all spot sales  n  18 gap median -0.32 pre-5d -2.00 | open->close median -0.40 up 22% | open->5d median +0.22 up 50% sum +14.8 ex-top10% +1.6 | control same-sign gap: oc +0.00 o5 -0.04 up 49%
+OOS 2024+  large >= $1bn   n  17 gap median -0.44 pre-5d -1.92 | open->close median -0.39 up 24% | open->5d median +0.92 up 53% sum +16.7 ex-top10% +3.5 | control same-sign gap: oc +0.00 o5 -0.04 up 49%
+
+largest 8 days:
+            usd_bn   gap    oc     o5    pre         per
+entry                                                   
+2021-03-03    2.10 -2.27  2.58  -0.38  -6.60  IS 2019-23
+2024-12-16    2.47 -0.44 -1.75  -8.15  -0.08   OOS 2024+
+2020-04-27    2.78  3.70  0.52   2.61 -12.17  IS 2019-23
+2024-12-23    3.00 -1.17 -0.88  -0.92  -8.55   OOS 2024+
+2024-12-27    3.00 -0.70  0.00  -0.49   1.43   OOS 2024+
+2024-12-18    3.29 -1.87 -4.88  -3.35  -7.01   OOS 2024+
+2020-03-10    3.46  6.88  3.05 -29.71 -24.37  IS 2019-23
+2024-12-19    8.00  2.10 -0.17  -0.66 -15.50   OOS 2024+
