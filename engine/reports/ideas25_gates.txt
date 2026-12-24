@@ -1,0 +1,95 @@
+Signal gates on the weekly 0.20-delta put (W) and weekly double calendar (K). Buckets: IS-cut terciles.
+W base                             all   9.44/ 1.44/ -9.14 | IS  13.17/ 2.15/ -7.31 | OOS   4.65/ 0.67/ -9.14 | n 365 | worst5 -28.13% | best5  6.88% | Shp-top5  1.31
+K base                             all  -2.12/-0.57/-15.22 | IS  -2.51/-0.65/-12.28 | OOS  -1.56/-0.44/ -5.14 | n 263 | worst5  -7.44% | best5  9.23% | Shp-top5 -1.31
+
+== 5 variance risk premium (MFIV7^2 - RV20^2) [vrp]
+  W IS  b0: n  70 mean  +30.5bp med +36.9 worst -2.56% sum +21.38%  b1: n  69 mean   +5.9bp med +28.9 worst -4.26% sum  +4.10%  b2: n  70 mean  +35.7bp med +48.5 worst -7.31% sum +25.00%
+  W OOS b0: n  52 mean  -14.9bp med +28.5 worst -6.72% sum  -7.76%  b1: n  67 mean  +13.7bp med +27.7 worst -3.44% sum  +9.19%  b2: n  37 mean  +35.1bp med +44.4 worst -2.99% sum +12.99%
+  W skip IS-worst bucket b1          all   7.45/ 1.30/ -7.31 | IS  12.08/ 2.36/ -7.31 | OOS   1.54/ 0.27/ -7.13 | n 365 | worst5 -26.65% | best5  6.88% | Shp-top5  1.15
+  K IS  b0: n  52 mean   -6.8bp med -11.3 worst -1.86% sum  -3.53%  b1: n  51 mean  -11.8bp med -12.0 worst -1.33% sum  -6.02%  b2: n  52 mean   +4.4bp med  +1.6 worst -1.25% sum  +2.24%
+  K OOS b0: n  33 mean  -10.7bp med  -9.7 worst -1.52% sum  -3.53%  b1: n  51 mean   -8.5bp med  -4.5 worst -1.49% sum  -4.31%  b2: n  25 mean  +18.7bp med +10.5 worst -0.89% sum  +4.68%
+  K skip IS-worst bucket b1          all  -0.08/-0.01/ -6.19 | IS  -0.50/-0.13/ -6.19 | OOS   0.51/ 0.20/ -2.30 | n 263 | worst5  -6.46% | best5  9.23% | Shp-top5 -0.77
+
+== 6 implied / GARCH forecast vol [iv_garch]
+  W IS  b0: n  70 mean  +30.7bp med +33.4 worst -2.56% sum +21.49%  b1: n  69 mean  +17.1bp med +33.5 worst -2.09% sum +11.80%  b2: n  70 mean  +24.6bp med +46.0 worst -7.31% sum +17.19%
+  W OOS b0: n  76 mean   +4.7bp med +26.5 worst -6.72% sum  +3.57%  b1: n  43 mean   +0.1bp med +31.2 worst -6.41% sum  +0.05%  b2: n  37 mean  +29.2bp med +43.7 worst -2.99% sum +10.80%
+  W skip IS-worst bucket b1          all   7.68/ 1.40/ -7.31 | IS   9.93/ 1.80/ -7.31 | OOS   4.75/ 0.87/ -6.81 | n 365 | worst5 -24.50% | best5  6.41% | Shp-top5  1.26
+  K IS  b0: n  52 mean   -6.9bp med -12.7 worst -0.86% sum  -3.57%  b1: n  51 mean  -10.5bp med  -9.9 worst -1.86% sum  -5.37%  b2: n  52 mean   +3.2bp med  -0.4 worst -1.33% sum  +1.63%
+  K OOS b0: n  46 mean   -9.7bp med -14.8 worst -1.52% sum  -4.48%  b1: n  39 mean   -4.9bp med  -2.1 worst -1.49% sum  -1.92%  b2: n  24 mean  +13.5bp med  +8.5 worst -0.89% sum  +3.23%
+  K skip IS-worst bucket b1          all  -0.68/-0.20/-10.38 | IS  -0.71/-0.20/ -9.06 | OOS  -0.63/-0.21/ -3.11 | n 263 | worst5  -5.54% | best5  9.23% | Shp-top5 -1.05
+
+== 7 HMM high-vol state prob [hmm_hi]
+  W IS  b0: n  70 mean   +0.6bp med +27.8 worst -7.31% sum  +0.44%  b1: n  69 mean  +24.2bp med +37.6 worst -4.26% sum +16.67%  b2: n  70 mean  +47.7bp med +50.2 worst -2.09% sum +33.36%
+  W OOS b0: n 105 mean  +13.3bp med +28.2 worst -3.44% sum +13.92%  b1: n  24 mean  +23.0bp med +37.5 worst -3.22% sum  +5.52%  b2: n  27 mean  -18.6bp med +35.2 worst -6.72% sum  -5.01%
+  W skip IS-worst bucket b0          all   7.32/ 1.44/ -7.09 | IS  13.16/ 3.21/ -4.26 | OOS  -0.02/ 0.03/ -7.09 | n 365 | worst5 -22.70% | best5  6.88% | Shp-top5  1.28
+  K IS  b0: n  52 mean   -8.6bp med -10.9 worst -0.86% sum  -4.46%  b1: n  51 mean   +0.4bp med  -7.5 worst -1.33% sum  +0.22%  b2: n  52 mean   -6.0bp med -11.3 worst -1.86% sum  -3.08%
+  K OOS b0: n  77 mean   -2.2bp med  -1.8 worst -1.23% sum  -1.66%  b1: n  18 mean   +5.9bp med -11.6 worst -0.63% sum  +1.07%  b2: n  14 mean  -18.3bp med -18.1 worst -1.52% sum  -2.57%
+  K skip IS-worst bucket b0          all  -0.91/-0.27/ -8.94 | IS  -1.02/-0.28/ -7.51 | OOS  -0.75/-0.27/ -3.10 | n 263 | worst5  -7.44% | best5  9.06% | Shp-top5 -1.10
+
+== 8 CUSUM vol change-point alarm [cusum]
+  W IS  b0: n 194 mean  +21.6bp med +35.5 worst -7.31% sum +41.86%  b1: n  15 mean  +57.5bp med +68.8 worst -2.56% sum  +8.62%
+  W OOS b0: n 147 mean   +7.1bp med +30.2 worst -6.72% sum +10.51%  b1: n   9 mean  +43.5bp med +47.6 worst +0.04% sum  +3.92%
+  W skip IS-worst bucket b0          all   1.79/ 1.08/ -2.56 | IS   2.14/ 1.03/ -2.56 | OOS   1.31/ 1.65/  0.00 | n 365 | worst5  -2.56% | best5  6.16% | Shp-top5  0.72
+  K IS  b0: n 144 mean   -5.5bp med  -9.9 worst -1.33% sum  -7.88%  b1: n  11 mean   +5.6bp med -11.5 worst -1.86% sum  +0.56%
+  K OOS b0: n 105 mean   -3.9bp med  -3.0 worst -1.52% sum  -4.14%  b1: n   4 mean  +24.3bp med +25.5 worst -0.26% sum  +0.97%
+  K skip IS-worst bucket b0          all   0.28/ 0.15/ -4.37 | IS   0.16/ 0.07/ -4.19 | OOS   0.46/ 0.70/ -0.26 | n 263 | worst5  -4.35% | best5  6.11% | Shp-top5 -0.90
+
+== 9 vol-of-vol (20d sd of dATM30) [volvol]
+  W IS  b0: n  68 mean  +19.4bp med +30.6 worst -1.59% sum +13.22%  b1: n  68 mean   +8.7bp med +37.8 worst -7.31% sum  +5.91%  b2: n  69 mean  +43.9bp med +52.0 worst -2.56% sum +30.30%
+  W OOS b0: n  81 mean   +5.5bp med +26.1 worst -3.44% sum  +4.45%  b1: n  45 mean  +27.7bp med +35.6 worst -1.44% sum +12.48%  b2: n  30 mean   -8.3bp med +45.3 worst -6.72% sum  -2.50%
+  W skip IS-worst bucket b1          all   6.70/ 1.26/-10.13 | IS  11.65/ 3.24/ -2.56 | OOS   0.40/ 0.09/-10.13 | n 365 | worst5 -22.78% | best5  6.88% | Shp-top5  1.10
+  K IS  b0: n  51 mean   +0.1bp med  -3.8 worst -0.80% sum  +0.03%  b1: n  51 mean   -4.3bp med -11.3 worst -1.33% sum  -2.19%  b2: n  52 mean  -10.8bp med -16.8 worst -1.86% sum  -5.50%
+  K OOS b0: n  60 mean   -2.8bp med  -2.2 worst -1.23% sum  -1.66%  b1: n  32 mean   +0.7bp med  -2.8 worst -0.63% sum  +0.24%  b2: n  17 mean  -10.3bp med -14.4 worst -1.52% sum  -1.74%
+  K skip IS-worst bucket b2          all  -0.67/-0.26/ -9.03 | IS  -0.64/-0.24/ -6.61 | OOS  -0.70/-0.28/ -5.34 | n 264 | worst5  -5.49% | best5  5.61% | Shp-top5 -0.81
+
+== 11 skew steepening (d 25d-put minus ATM) [dskew]
+  W IS  b0: n  70 mean  +31.2bp med +35.5 worst -4.26% sum +21.84%  b1: n  69 mean  +27.6bp med +38.0 worst -2.56% sum +19.07%  b2: n  70 mean  +13.7bp med +36.4 worst -7.31% sum  +9.57%
+  W OOS b0: n  30 mean  +20.1bp med +33.6 worst -3.22% sum  +6.04%  b1: n  72 mean   -9.3bp med +26.6 worst -6.72% sum  -6.72%  b2: n  54 mean  +28.0bp med +35.3 worst -2.99% sum +15.10%
+  W skip IS-worst bucket b2          all   5.75/ 1.09/ -9.33 | IS  10.63/ 2.72/ -6.33 | OOS  -0.46/-0.03/ -9.33 | n 365 | worst5 -24.04% | best5  5.45% | Shp-top5  0.96
+  K IS  b0: n  52 mean   -0.2bp med  -7.7 worst -1.33% sum  -0.09%  b1: n  51 mean   -1.0bp med  -9.9 worst -0.86% sum  -0.50%  b2: n  52 mean  -13.2bp med -14.6 worst -1.86% sum  -6.73%
+  K OOS b0: n  30 mean   -6.2bp med  -4.2 worst -1.23% sum  -1.86%  b1: n  49 mean   -9.2bp med  -3.8 worst -1.52% sum  -4.51%  b2: n  30 mean  +10.7bp med  +6.0 worst -0.89% sum  +3.21%
+  K skip IS-worst bucket b2          all  -1.41/-0.45/-13.99 | IS  -0.25/-0.06/ -8.25 | OOS  -3.03/-1.09/ -7.13 | n 264 | worst5  -6.50% | best5  8.47% | Shp-top5 -1.31
+
+== 12 downside/upside semivariance [semi]
+  W IS  b0: n  70 mean  +11.9bp med +32.5 worst -7.31% sum  +8.36%  b1: n  69 mean  +13.7bp med +32.9 worst -4.26% sum  +9.47%  b2: n  70 mean  +46.6bp med +52.4 worst -2.09% sum +32.64%
+  W OOS b0: n  49 mean   +7.7bp med +26.6 worst -3.44% sum  +3.79%  b1: n  63 mean  +16.4bp med +31.1 worst -3.22% sum +10.36%  b2: n  44 mean   +0.6bp med +39.7 worst -6.72% sum  +0.27%
+  W skip IS-worst bucket b0          all   7.64/ 1.42/ -6.81 | IS  10.94/ 2.54/ -6.33 | OOS   3.38/ 0.54/ -6.81 | n 365 | worst5 -23.60% | best5  6.88% | Shp-top5  1.27
+  K IS  b0: n  52 mean   -0.4bp med  -6.8 worst -0.80% sum  -0.23%  b1: n  51 mean  -12.3bp med  -9.9 worst -1.33% sum  -6.25%  b2: n  52 mean   -1.6bp med  -7.6 worst -1.86% sum  -0.84%
+  K OOS b0: n  40 mean   -6.1bp med  -2.2 worst -1.23% sum  -2.44%  b1: n  42 mean   -7.1bp med  -5.1 worst -0.89% sum  -3.00%  b2: n  27 mean   +8.4bp med  +1.2 worst -1.52% sum  +2.28%
+  K skip IS-worst bucket b1          all  -0.30/-0.07/ -6.87 | IS  -0.41/-0.11/ -6.23 | OOS  -0.13/-0.03/ -3.54 | n 263 | worst5  -7.34% | best5  9.23% | Shp-top5 -0.82
+
+== 16 turbulence percentile [turb_pct]
+  W IS  b0: n  70 mean  +15.8bp med +33.4 worst -2.56% sum +11.03%  b1: n  68 mean  +15.2bp med +36.6 worst -7.31% sum +10.31%  b2: n  71 mean  +41.0bp med +45.8 worst -4.26% sum +29.14%
+  W OOS b0: n  42 mean   -4.4bp med +28.3 worst -6.41% sum  -1.83%  b1: n  42 mean  +13.4bp med +30.3 worst -2.99% sum  +5.64%  b2: n  72 mean  +14.7bp med +32.7 worst -6.72% sum +10.61%
+  W skip IS-worst bucket b1          all   7.06/ 1.31/ -9.14 | IS  10.41/ 2.47/ -6.33 | OOS   2.73/ 0.44/ -9.14 | n 365 | worst5 -24.04% | best5  6.77% | Shp-top5  1.16
+  K IS  b0: n  52 mean   -1.5bp med  -9.1 worst -0.94% sum  -0.77%  b1: n  50 mean   -2.9bp med  -5.8 worst -1.25% sum  -1.43%  b2: n  53 mean   -9.8bp med -11.7 worst -1.86% sum  -5.11%
+  K OOS b0: n  29 mean  -15.9bp med -14.4 worst -1.49% sum  -4.60%  b1: n  30 mean  +12.0bp med  +6.1 worst -0.78% sum  +3.60%  b2: n  50 mean   -4.3bp med  -4.0 worst -1.52% sum  -2.16%
+  K skip IS-worst bucket b2          all  -0.66/-0.25/ -9.35 | IS  -0.77/-0.29/ -7.32 | OOS  -0.51/-0.18/ -3.85 | n 264 | worst5  -5.80% | best5  6.37% | Shp-top5 -0.87
+
+== 17 absorption ratio shift [ar_shift]
+  W IS  b0: n  70 mean  +19.4bp med +29.8 worst -7.31% sum +13.60%  b1: n  69 mean  +15.7bp med +34.7 worst -4.26% sum +10.86%  b2: n  70 mean  +37.2bp med +45.4 worst -2.09% sum +26.01%
+  W OOS b0: n  65 mean   +6.3bp med +27.6 worst -3.44% sum  +4.11%  b1: n  67 mean   +3.9bp med +35.3 worst -6.72% sum  +2.62%  b2: n  24 mean  +32.0bp med +28.2 worst -0.12% sum  +7.69%
+  W skip IS-worst bucket b1          all   7.49/ 1.68/ -7.31 | IS  10.22/ 2.07/ -7.31 | OOS   3.94/ 1.06/ -3.44 | n 365 | worst5 -18.06% | best5  6.13% | Shp-top5  1.53
+  K IS  b0: n  52 mean  -13.9bp med -12.4 worst -1.25% sum  -7.25%  b1: n  51 mean   -2.4bp med  -5.6 worst -1.33% sum  -1.20%  b2: n  52 mean   +2.2bp med  -8.5 worst -1.86% sum  +1.14%
+  K OOS b0: n  55 mean   -4.7bp med  -4.5 worst -1.52% sum  -2.61%  b1: n  37 mean   +3.0bp med  -0.0 worst -1.49% sum  +1.10%  b2: n  17 mean   -9.8bp med  -8.9 worst -0.89% sum  -1.66%
+  K skip IS-worst bucket b0          all  -0.17/-0.04/ -7.62 | IS  -0.08/-0.01/ -5.27 | OOS  -0.30/-0.11/ -2.51 | n 263 | worst5  -6.51% | best5  9.23% | Shp-top5 -0.85
+
+SUMMARY (OOS 2024+ is the verdict; IS picked the bucket)
+5 variance risk premium (MFIV7^2 - RV20^2)       W skip b1: OOS Sharpe  0.27 vs  0.67, OOS sum  +5.23% vs +14.42%, OOS worst -6.72% vs -6.72%, IS Sharpe  2.36 vs  2.15
+5 variance risk premium (MFIV7^2 - RV20^2)       K skip b1: OOS Sharpe  0.20 vs -0.44, OOS sum  +1.15% vs  -3.16%, OOS worst -1.52% vs -1.52%, IS Sharpe -0.13 vs -0.65
+6 implied / GARCH forecast vol                   W skip b1: OOS Sharpe  0.87 vs  0.67, OOS sum +14.37% vs +14.42%, OOS worst -6.72% vs -6.72%, IS Sharpe  1.80 vs  2.15
+6 implied / GARCH forecast vol                   K skip b1: OOS Sharpe -0.21 vs -0.44, OOS sum  -1.25% vs  -3.16%, OOS worst -1.52% vs -1.52%, IS Sharpe -0.20 vs -0.65
+7 HMM high-vol state prob                        W skip b0: OOS Sharpe  0.03 vs  0.67, OOS sum  +0.50% vs +14.42%, OOS worst -6.72% vs -6.72%, IS Sharpe  3.21 vs  2.15
+7 HMM high-vol state prob                        K skip b0: OOS Sharpe -0.27 vs -0.44, OOS sum  -1.50% vs  -3.16%, OOS worst -1.52% vs -1.52%, IS Sharpe -0.28 vs -0.65
+8 CUSUM vol change-point alarm                   W skip b0: OOS Sharpe  1.65 vs  0.67, OOS sum  +3.92% vs +14.42%, OOS worst +0.00% vs -6.72%, IS Sharpe  1.03 vs  2.15
+8 CUSUM vol change-point alarm                   K skip b0: OOS Sharpe  0.70 vs -0.44, OOS sum  +0.97% vs  -3.16%, OOS worst -0.26% vs -1.52%, IS Sharpe  0.07 vs -0.65
+9 vol-of-vol (20d sd of dATM30)                  W skip b1: OOS Sharpe  0.09 vs  0.67, OOS sum  +1.95% vs +14.42%, OOS worst -6.72% vs -6.72%, IS Sharpe  3.24 vs  2.15
+9 vol-of-vol (20d sd of dATM30)                  K skip b2: OOS Sharpe -0.28 vs -0.44, OOS sum  -1.42% vs  -3.16%, OOS worst -1.23% vs -1.52%, IS Sharpe -0.24 vs -0.65
+11 skew steepening (d 25d-put minus ATM)         W skip b2: OOS Sharpe -0.03 vs  0.67, OOS sum  -0.67% vs +14.42%, OOS worst -6.72% vs -6.72%, IS Sharpe  2.72 vs  2.15
+11 skew steepening (d 25d-put minus ATM)         K skip b2: OOS Sharpe -1.09 vs -0.44, OOS sum  -6.37% vs  -3.16%, OOS worst -1.52% vs -1.52%, IS Sharpe -0.06 vs -0.65
+12 downside/upside semivariance                  W skip b0: OOS Sharpe  0.54 vs  0.67, OOS sum +10.63% vs +14.42%, OOS worst -6.72% vs -6.72%, IS Sharpe  2.54 vs  2.15
+12 downside/upside semivariance                  K skip b1: OOS Sharpe -0.03 vs -0.44, OOS sum  -0.17% vs  -3.16%, OOS worst -1.52% vs -1.52%, IS Sharpe -0.11 vs -0.65
+16 turbulence percentile                         W skip b1: OOS Sharpe  0.44 vs  0.67, OOS sum  +8.78% vs +14.42%, OOS worst -6.72% vs -6.72%, IS Sharpe  2.47 vs  2.15
+16 turbulence percentile                         K skip b2: OOS Sharpe -0.18 vs -0.44, OOS sum  -1.00% vs  -3.16%, OOS worst -1.49% vs -1.52%, IS Sharpe -0.29 vs -0.65
+17 absorption ratio shift                        W skip b1: OOS Sharpe  1.06 vs  0.67, OOS sum +11.80% vs +14.42%, OOS worst -3.44% vs -6.72%, IS Sharpe  2.07 vs  2.15
+17 absorption ratio shift                        K skip b0: OOS Sharpe -0.11 vs -0.44, OOS sum  -0.56% vs  -3.16%, OOS worst -1.49% vs -1.52%, IS Sharpe -0.01 vs -0.65
