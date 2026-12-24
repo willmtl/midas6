@@ -16801,3 +16801,8 @@ threshold. "drop >= 3%, hold 7": stack 2.43 (IS 2.76, OOS 2.05). Picked after th
 Same study as iwm_3down_depth on XBI 2006+. Every one of 30 cells (min drop 0-7% x hold 3/5/7, SMA200 filter) lowers the
 stack: best 2.15 vs 2.19; without the filter 1.38-1.45. Without the best 10 days nearly all cells <= 0. The IWM lead does
 not carry to biotech.
+
+## 2026-12-24 3 down days by drop size on IWC: same lead as IWM (`engine/reports/iwc_3down_depth.md`)
+IWC 2005+, SMA200 filter. Drop >= 3%, hold 5 (70 trades): stack 2.19 -> 2.36 (IS 2.65, OOS 2.04), without best 10 days
+0.50; 2.5-3.5% x hold 5-7 all 2.30-2.43. Hold 3 and no-filter variants lower the stack. Confirms the IWM rule (signals
+mostly the same days), not a separate stream.
