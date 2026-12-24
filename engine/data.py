@@ -186,9 +186,12 @@ def fred(series):
             df = pd.read_csv(io.BytesIO(_get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}")))
         except Exception:   # FRED down/timing out: reuse the newest earlier day's copy rather than kill the run
             old = sorted((ROOT / "fred").glob(f"{series}_*.parquet"))
-            if not old:
+            if old:
+                return pd.read_parquet(old[-1])
+            csv = ROOT / "fred" / f"{series}.csv"   # older plain-CSV download, same layout as FRED's
+            if not csv.exists():
                 raise
-            return pd.read_parquet(old[-1])
+            df = pd.read_csv(csv)
         df.columns = ["date", "value"]
         return df.assign(date=pd.to_datetime(df["date"]), value=pd.to_numeric(df["value"], errors="coerce"))
     return _cached(f"fred/{series}_{_today():%Y%m%d}", build).set_index("date")["value"].ffill()
