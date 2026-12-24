@@ -16623,6 +16623,9 @@ Large caps that rise >= 8% on earnings: excess over QQQ after 10 days falls from
 minus QQQ: top 30 17.9% CAGR, Sharpe 0.74, Omega 1.29, 8.5% without the best 3 months (2023+: -1.8%). Placebo moves of
 +4-8%: x10 -1.74 (t -3.2). Weakened by survivorship, not adopted. x20 +2.3-2.6 (t 2.0-2.4) is what remains.
 Report: reports/mega_shock_pit.md.
+2026-12-24 mega_shock 20-day check without overlap (non-overlapping 20-session blocks): top 30 +2.75 (t 1.6, median
++1.17), top 50 +2.34 (t 2.0); 2023+ t 0.6-1.1. 20-day book minus QQQ, without the best 3 months: 2023+ -1.3% (top 30),
+-2022 0.0% (top 50). Lead closed, refuted. reports/mega_shock_pit.md.
 
 ## 2026-12-24 3 down days hold 5 on IWM by size of the 3-day drop (`engine/reports/iwm_3down_depth.md`)
 IWM 2000+, close > SMA200, 2 bp a side. A minimum drop of 2% (138 trades) or 3% (85) adds the most to the stack: 2.19 -> 2.36
