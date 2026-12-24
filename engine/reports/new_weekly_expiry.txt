@@ -1,0 +1,42 @@
+== QQQ: first session with each expiry weekday listed for good: M 2021-09-07, T 2022-05-24, W 2020-09-23, R 2022-11-16, F <= start
+  addition 2020-09-23: new W | incumbent F | incumbent volume share 96% (60 sessions before) -> 91% (sessions 20-80 after)
+    3% OTM 6-8 DTE put spread, incumbent expiries: median 6.0% -> 4.9% (p90 8.4% -> 6.5%)
+    same, new expiries after listing: median nan% (p90 nan%), n days 0
+  addition 2021-09-07: new M | incumbent WF | incumbent volume share 84% (60 sessions before) -> 78% (sessions 20-80 after)
+    3% OTM 6-8 DTE put spread, incumbent expiries: median 9.8% -> 7.6% (p90 73.9% -> 36.9%)
+    same, new expiries after listing: median 8.5% (p90 30.4%), n days 25
+  addition 2022-05-24: new T | incumbent MWF | incumbent volume share 94% (60 sessions before) -> 95% (sessions 20-80 after)
+    3% OTM 6-8 DTE put spread, incumbent expiries: median 15.4% -> 6.6% (p90 39.3% -> 21.9%)
+    same, new expiries after listing: median 7.7% (p90 19.8%), n days 6
+  addition 2022-11-16: new R | incumbent MTWF | incumbent volume share 100% (60 sessions before) -> 84% (sessions 20-80 after)
+    3% OTM 6-8 DTE put spread, incumbent expiries: median 5.6% -> 12.9% (p90 24.1% -> 22.7%)
+    same, new expiries after listing: median 15.8% (p90 38.2%), n days 36
+  IS 2022-2023 3% OTM 6-8 DTE puts by expiry weekday: F spread 6.7% (p90 24.9) prem/7d 0.402% n 847.0 | M spread 8.6% (p90 32.1) prem/7d 0.333% n 631.0 | R spread 9.6% (p90 38.6) prem/7d 0.241% n 698.0 | T spread 9.3% (p90 38.9) prem/7d 0.240% n 729.0 | W spread 9.1% (p90 38.2) prem/7d 0.385% n 1175.0
+  OOS 2024+ 3% OTM 6-8 DTE puts by expiry weekday: F spread 3.3% (p90 6.5) prem/7d 0.227% n 1979.0 | M spread 3.9% (p90 7.3) prem/7d 0.209% n 1753.0 | R spread 4.0% (p90 7.4) prem/7d 0.222% n 2595.0 | T spread 3.9% (p90 7.6) prem/7d 0.217% n 2818.0 | W spread 3.9% (p90 7.5) prem/7d 0.229% n 2784.0
+  2025+ volume share by expiry weekday (DTE <= 10): F 26% M 18% R 19% T 19% W 18%
+== SPY: first session with each expiry weekday listed for good: M 2020-01-21, T 2022-05-24, W <= start, R 2022-11-16, F <= start
+  addition 2022-05-24: new T | incumbent MWF | incumbent volume share 95% (60 sessions before) -> 94% (sessions 20-80 after)
+    3% OTM 6-8 DTE put spread, incumbent expiries: median 1.8% -> 1.8% (p90 13.5% -> 8.0%)
+    same, new expiries after listing: median 7.0% (p90 64.5%), n days 6
+  addition 2022-11-16: new R | incumbent MTWF | incumbent volume share 100% (60 sessions before) -> 82% (sessions 20-80 after)
+    3% OTM 6-8 DTE put spread, incumbent expiries: median 1.3% -> 1.7% (p90 1.7% -> 2.5%)
+    same, new expiries after listing: median 1.8% (p90 3.2%), n days 37
+  IS 2022-2023 3% OTM 6-8 DTE puts by expiry weekday: F spread 1.7% (p90 6.5) prem/7d 0.201% n 1053.0 | M spread 2.4% (p90 8.7) prem/7d 0.164% n 803.0 | R spread 2.5% (p90 7.4) prem/7d 0.109% n 866.0 | T spread 2.7% (p90 8.7) prem/7d 0.105% n 917.0 | W spread 2.0% (p90 6.5) prem/7d 0.186% n 1473.0
+  OOS 2024+ 3% OTM 6-8 DTE puts by expiry weekday: F spread 3.5% (p90 7.4) prem/7d 0.104% n 2128.0 | M spread 4.3% (p90 9.6) prem/7d 0.087% n 1911.0 | R spread 4.2% (p90 10.4) prem/7d 0.095% n 3037.0 | T spread 4.4% (p90 9.5) prem/7d 0.089% n 3139.0 | W spread 4.2% (p90 10.2) prem/7d 0.097% n 3213.0
+  2025+ volume share by expiry weekday (DTE <= 10): F 26% M 18% R 19% T 19% W 18%
+== IWM: first session with each expiry weekday listed for good: M 2022-06-21, T 2023-12-19, W 2021-03-24, R 2024-03-21, F <= start
+  addition 2021-03-24: new W | incumbent F | incumbent volume share 93% (60 sessions before) -> 96% (sessions 20-80 after)
+    3% OTM 6-8 DTE put spread, incumbent expiries: median 3.5% -> 5.5% (p90 7.5% -> 9.5%)
+    same, new expiries after listing: median 6.9% (p90 7.8%), n days 3
+  addition 2022-06-21: new M | incumbent WF | incumbent volume share 76% (60 sessions before) -> 85% (sessions 20-80 after)
+    3% OTM 6-8 DTE put spread, incumbent expiries: median 4.7% -> 4.4% (p90 6.7% -> 8.3%)
+    same, new expiries after listing: median 4.5% (p90 7.4%), n days 21
+  addition 2023-12-19: new T | incumbent MWF | incumbent volume share 100% (60 sessions before) -> 95% (sessions 20-80 after)
+    3% OTM 6-8 DTE put spread, incumbent expiries: median 6.8% -> 4.9% (p90 10.5% -> 8.5%)
+    same, new expiries after listing: median 5.4% (p90 5.7%), n days 3
+  addition 2024-03-21: new R | incumbent MTWF | incumbent volume share 99% (60 sessions before) -> 88% (sessions 20-80 after)
+    3% OTM 6-8 DTE put spread, incumbent expiries: median 5.5% -> 5.7% (p90 10.8% -> 9.9%)
+    same, new expiries after listing: median 5.6% (p90 11.5%), n days 32
+  IS 2022-2023 3% OTM 6-8 DTE puts by expiry weekday: F spread 5.3% (p90 11.8) prem/7d 0.400% n 496.0 | M spread 6.9% (p90 13.8) prem/7d 0.344% n 364.0 | R spread 4.9% (p90 8.4) prem/7d 0.446% n 30.0 | T spread 8.2% (p90 21.0) prem/7d 0.282% n 86.0 | W spread 6.5% (p90 15.4) prem/7d 0.394% n 675.0
+  OOS 2024+ 3% OTM 6-8 DTE puts by expiry weekday: F spread 5.0% (p90 12.7) prem/7d 0.288% n 920.0 | M spread 6.2% (p90 15.4) prem/7d 0.248% n 772.0 | R spread 6.2% (p90 16.7) prem/7d 0.271% n 1123.0 | T spread 6.1% (p90 14.0) prem/7d 0.258% n 1191.0 | W spread 6.1% (p90 14.4) prem/7d 0.274% n 1278.0
+  2025+ volume share by expiry weekday (DTE <= 10): F 35% M 15% R 18% T 17% W 16%

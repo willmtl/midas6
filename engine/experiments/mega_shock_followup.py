@@ -24,13 +24,15 @@ def tstat(x):
     return x.mean() / x.std() * len(x) ** .5 if len(x) > 2 else np.nan
 
 
-def stock_test(q, r, earn):
+def stock_test(q, r, earn, member=None):
+    """member: name-days in the universe (shocks and each name's average excess count only there); None = all."""
+    on = r.notna() if member is None else member.reindex_like(r).fillna(False).astype(bool)
     P = (1 + r.fillna(0)).cumprod()
     rows = []
     ex = {n: P.apply(lambda c: fwd(c, n)).sub(fwd(q, n), axis=0) for n in NS}
-    base = {n: ex[n].mean() for n in NS}
+    base = {n: ex[n].where(on).mean() for n in NS}
     for k in r.columns:
-        for d in r.index[r[k].abs() >= MOVE]:
+        for d in r.index[(r[k].abs() >= MOVE) & on[k]]:
             rows.append(dict(date=d, tk=k, move=r.loc[d, k], earn=bool(earn.loc[d, k]),
                              **{f"x{n}": ex[n].loc[d, k] - base[n][k] for n in NS}))
     ev = pd.DataFrame(rows)
@@ -39,14 +41,14 @@ def stock_test(q, r, earn):
     for name, m in [("up", up), ("down", ~up), ("up earnings", up & ev.earn), ("up no earnings", up & ~ev.earn),
                     ("down earnings", ~up & ev.earn), ("down no earnings", ~up & ~ev.earn),
                     ("up >= 15%", ev.move >= 0.15), ("down <= -15%", ev.move <= -0.15),
-                    ("up 2019-22", up & early), ("up 2023+", up & ~early),
-                    ("down 2019-22", ~up & early), ("down 2023+", ~up & ~early),
-                    ("up earn 2019-22", up & ev.earn & early), ("up earn 2023+", up & ev.earn & ~early)]:
+                    ("up -2022", up & early), ("up 2023+", up & ~early),
+                    ("down -2022", ~up & early), ("down 2023+", ~up & ~early),
+                    ("up earn -2022", up & ev.earn & early), ("up earn 2023+", up & ev.earn & ~early)]:
         s = ev[m]
         print(f"  {name:18s} n {len(s):3d}  " + "  ".join(f"x{n} {s[f'x{n}'].mean()*100:+5.2f} (t {tstat(s[f'x{n}']):+4.1f})" for n in NS))
     print("  placebo: earnings-day up moves of 4-8% (smaller beats)")
     for lo, hi in ((0.04, 0.08), (0.08, 1)):
-        m = (r >= lo) & (r < hi) & earn
+        m = (r >= lo) & (r < hi) & earn & on
         x = pd.Series([ex[10].loc[d, k] - base[10][k] for k in r.columns for d in r.index[m[k]]])
         print(f"    {lo:.0%}-{hi:.0%}  n {len(x):3d}  x10 {x.mean()*100:+5.2f} (t {tstat(x):+4.1f})")
     ue = ev[up & ev.earn]
@@ -54,6 +56,13 @@ def stock_test(q, r, earn):
     print("  up earnings x10 by name: " + "  ".join(f"{k} {n} {m*100:+.1f}" for k, (n, m) in g.iterrows()))
     print("  leave-one-name-out x10 t: " + "  ".join(f"-{k} {tstat(ue[ue.tk != k].x10):+.1f}" for k in g.index[:6]))
     book(q, r, ue)
+
+
+def ex3(x):
+    """CAGR with the 3 best calendar months removed."""
+    m = (1 + x).groupby(x.index.to_period("M")).prod()
+    x = x[~x.index.to_period("M").isin(m.nlargest(3).index)]
+    return (1 + x).prod() ** (252 / len(x)) - 1
 
 
 def book(q, r, ev, hold=10):
@@ -67,10 +76,11 @@ def book(q, r, ev, hold=10):
     qr = q.pct_change()
     for name, ret in (("long", raw), ("long - QQQ", raw - qr)):
         ret = ret.fillna(0)
-        for lab, x in (("all", ret), ("2019-22", ret[:"2022"]), ("2023+", ret["2023":])):
+        for lab, x in (("all", ret), ("-2022", ret[:"2022"]), ("2023+", ret["2023":])):
             eq = (1 + x).cumprod()
             print(f"  book {name:10s} {lab:8s} CAGR {(eq.iloc[-1] ** (252 / len(x)) - 1)*100:6.1f}%  Sharpe {x.mean() / x.std() * 252 ** .5:5.2f}"
-                  f"  DD {(eq / eq.cummax().clip(lower=1) - 1).min()*100:6.1f}%  in market {(n.loc[x.index] > 0).mean()*100:3.0f}%")
+                  f"  DD {(eq / eq.cummax().clip(lower=1) - 1).min()*100:6.1f}%  in market {(n.loc[x.index] > 0).mean()*100:3.0f}%"
+                  f"  Omega {x[x > 0].sum() / -x[x < 0].sum():4.2f}  ex-best-3m CAGR {ex3(x)*100:6.1f}%")
     x = qr.dropna()
     print(f"  QQQ B&H            CAGR {((1 + x).prod() ** (252 / len(x)) - 1)*100:6.1f}%  Sharpe {x.mean() / x.std() * 252 ** .5:5.2f}")
 
