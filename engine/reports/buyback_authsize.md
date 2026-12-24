@@ -42,3 +42,55 @@ Risks: tail-dependent in 2024-25, possible overlap with generic post-earnings in
 control argues against it), real open fills vs the official open print, and parse errors on the dollar amount (the rows CSV has
 the text-derived amounts; spot-check before trading).
 Next: live/paper-trade log by scanning EDGAR 8-Ks each morning before the open; check fills against the official open.
+
+## Iteration 2 (user: "make these trades better"; 20-session hold in bull markets; options; stack overlay)
+- 20-session hold by SPY regime (`buyback_authsize_regime.py`, raw `buyback_authsize_regime.txt`): refuted. OOS 2021+, entry next
+  open, SPY above its 200-day average: size >= 5% / $1B+ excess med -0.60% (n 368), the < 5% control -0.16%; bear-regime
+  numbers are positive but the control is too and in-sample disagrees. No bull-market pickup.
+- Intraday path (`buyback_authsize_intraday.py`, Polygon 5-minute bars, raw `buyback_authsize_intraday.txt`, 633 events):
+  the drift starts in the opening auction/first 15 minutes. Entry at 09:45 instead of the open: OOS med +0.37% -> +0.01%.
+  Stops 1/2/3% cut the median (OOS 2%: -0.38%). Early exit (09:40) keeps OOS med +0.27% with sd 2.1% vs 3.5%, but in-sample
+  early exits are ~0 (med +0.00%) while the full day is +0.56%: keep the close exit. Rule = market-on-open, market-on-close.
+- Overlay on the live stack (`buyback_authsize_overlay.py`, raw `buyback_authsize_overlay.txt`; stack "A+3D take 4x, wait"
+  2020-03..2026-12, 44.9% / 2.36 / -11.0%): SPY-hedged, 10 bp, w = share of stack equity per trade day (372 trade days,
+  correlation with the stack -0.13).
+  | w | CAGR | Sharpe | DD | 2020-23 Sharpe | 2024+ Sharpe |
+  |---|---|---|---|---|---|
+  | 0 (stack) | 44.9% | 2.36 | -11.0% | 2.53 | 2.17 |
+  | 0.10 | 48.1% | 2.49 | -11.1% | 2.64 | 2.31 |
+  | 0.25 | 52.9% | 2.59 | -11.2% | 2.71 | 2.45 |
+  | 0.50 | 60.8% | 2.56 | -13.1% | 2.61 | 2.50 |
+  | 1.00 | 76.3% | 2.23 | -20.5% | 2.16 | 2.31 |
+  At 20 bp, w 0.25: 50.8% / 2.51. Tail check (no-average rule), w 0.25: without the best 5/10/20 trade days Sharpe 2.48 / 2.39 /
+  2.27, so the gain over the stack rests on about 10-20 of 372 days; trade-day P&L median +0.34%, quartiles -1.2% / +1.7%.
+
+## Iteration 3: filters (earnings, market cap, size)
+
+Raw: `buyback_authsize_earn.txt`, `buyback_authsize_overlay.txt`. Trade unchanged: buy next-session open, sell close, short SPY, 10 bp.
+
+**Earnings timing** (EODHD report date within 3 days of the filing):
+
+| | n | mean | median | t | mean without top 5% |
+|---|---|---|---|---|---|
+| IS with earnings | 113 | +0.53% | +0.89% | 1.8 | +0.23% |
+| IS standalone | 59 | +0.32% | +0.23% | | +0.19% |
+| OOS with earnings | 316 | +0.66% | +0.50% | 3.1 | +0.16% |
+| OOS standalone | 135 | +0.29% | +0.32% | 1.4 | +0.00% |
+
+Control: every $1B+ earnings reaction session, open to close vs SPY: median -0.08% IS (n 18,355), -0.13% OOS (n 32,122).
+So the buyback edge is not generic post-earnings drift. But as a stack overlay (w 0.25) the earnings-only subset gives
+Sharpe 2.57 vs 2.59 for all events: fewer trade days cancel the higher per-trade edge. **Not a useful filter.**
+
+**Market cap** (the one filter that helps):
+
+| | IS median | IS 5%-trimmed mean | OOS median | OOS 5%-trimmed mean | overlay w 0.25 | without best 10 days |
+|---|---|---|---|---|---|---|
+| $1-5B (n 305) | +0.82% | +0.72% | +0.40% | +0.64% | 54.0% / Sharpe 2.64 | 2.43 |
+| > $5B (n 360) | +0.24% | +0.36% | +0.20% | +0.27% | 46.5% / 2.38 | 2.25 |
+| all $1B+ | | | | | 52.9% / 2.59 | 2.39 |
+
+The $1-5B tier earns about 2x per trade in both halves. Over $5B it barely adds to the stack (2.38 vs 2.36).
+Rule update: **trade $1-5B names only** (or size > $5B at half weight).
+
+**Authorization size**: >= 10% of market cap vs 5-10%: same OOS median (+0.34%), overlay 2.55 vs 2.45. Bigger is
+slightly better, not enough to cut the 5-10% bucket.

@@ -215,3 +215,19 @@ The user's hunch holds per trade: calls work far better when IV is cheap vs real
 **5. Same risk** (each call trade scaled by k = 0.19 = IS daily vol of the shares sleeve / calls sleeve): low-IV calls +13% / trade vs shares +14%; all calls 2.76 / 2.87 / 2.61; hybrid (shares when IV high, scaled call otherwise) 2.90 / 3.07 / 2.66; all shares **3.08 / 3.31 / 2.76**. At equal risk, calls never beat shares, in any bucket.
 
 **Verdict:** bull call (and single calls) do not reach Sharpe 3 on swing entries once marked daily. The swing entries in **shares** do: 3.08 / IS 3.30 / OOS 2.77. Next: paper-trade the shares sleeve; size per trade by trade count before widening to the top 300.
+
+## Calls by delta (bull_call_delta.py, 2026-12-24)
+User: "percentage is generally a bad idea" / "did we make the delta dynamic". One 45d call per trade at delta 0.30 / 0.50 / 0.70 / 0.85 / 0.95
+(strike nearest the target Black-Scholes delta from each quote's IV), held to the swing exit, marked daily, scaled to the shares' IS risk.
+
+| sleeve (151 trades) | win | blend | IS | OOS |
+|---|---|---|---|---|
+| shares | 83% | 3.08 | 3.31 | 2.76 |
+| call delta 0.30 | 55% | 2.74 | 2.85 | 2.60 |
+| call delta 0.50 | 64% | 2.76 | 2.87 | 2.61 |
+| call delta 0.70 | 73% | 2.76 | 2.88 | 2.62 |
+| call delta 0.85 | 76% | 2.76 | 2.88 | 2.62 |
+| call delta 0.95 | 77% | 2.76 | 2.87 | 2.64 |
+
+Dynamic delta (per IS tercile, pick shares or a delta on IS blend): by IV / realized vol and by drawdown from the 252d high,
+the IS pick is **shares in every bucket**, so the dynamic sleeve = all shares (3.08 / 3.31 / 2.76). Delta choice doesn't rescue calls.

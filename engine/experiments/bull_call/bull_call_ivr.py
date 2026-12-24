@@ -21,14 +21,20 @@ from engine.experiments.bull_call.bull_call_swing2 import (T, V, F, trade, row, 
 PICK = os.environ.get('PICK', '30d ATM +10% swing')
 
 
-def call(tk, d, dout, dte=45):
-    """one ~ATM call held to the swing exit: daily marks per 1 debit, or None"""
+def call(tk, d, dout, dte=45, delta=None):
+    """one call held to the swing exit (~ATM, or the strike nearest delta): daily marks per 1 debit, or None"""
     c = calls(tk, d); c = c[(c.bid > 0) & (c.ask > c.bid)]
     S = spot(tk, d) if len(c) else np.nan
     if not np.isfinite(S):
         return None
     ex_ = c.expiration.unique(); e = ex_[np.argmin(np.abs((ex_ - d).days - dte))]; g = c[c.expiration == e]
-    lo = g.iloc[(g.strike - S).abs().argmin()]
+    if delta is None:
+        lo = g.iloc[(g.strike - S).abs().argmin()]
+    else:
+        dl = vol.bs_delta(S, g.strike.values, yrs(d, e), vol.implied_vol(((g.bid + g.ask) / 2).values, S, g.strike.values, yrs(d, e), 'C'), 'C')
+        if np.isnan(dl).all():
+            return None
+        lo = g.iloc[np.nanargmin(np.abs(dl - delta))]
     iv = float(vol.implied_vol((lo.bid + lo.ask) / 2, S, lo.strike, yrs(d, e), 'C'))
     xd = last_sess(e); stop = min(dout, xd); days = sess[(sess >= d) & (sess <= stop)]
     px = close(tk).reindex(days).ffill()

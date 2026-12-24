@@ -360,6 +360,33 @@ def chain_at(tk, year, hhmm="15:50", max_dte=60):
     return df.astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]", "strike": float, "bid": float, "ask": float})   # some cached days hold None -> object dtype
 
 
+def iv_day(tk, d, max_dte=50):
+    """ThetaData's own EOD IV (greeks EOD, 17:15 close) of the strikes near the money, every expiration <= max_dte, on one
+    session d (expiration=* allows one day per call, ~2s). Write-once per day."""
+    d = pd.Timestamp(d)
+    cols = ["date", "expiration", "strike", "right", "implied_vol", "underlying_price"]
+    def build():
+        sym = _segments(tk, d.date(), d.date())[0][0].replace(".", "")
+        df = _theta_call(lambda c: _chain_frame(c.option_history_greeks_eod(symbol=sym, expiration="*", start_date=d.date(),
+                         end_date=d.date(), max_dte=max_dte, strike_range=3)), f"iv_day {sym} {d:%Y-%m-%d}")
+        return pd.DataFrame(columns=cols) if df is None else df.assign(date=d)[cols]
+    return _cached(f"iv_eod/{tk}/{d:%Y%m%d}", build)
+
+
+def atm_iv30(tk, days):
+    """30d ATM IV on each session in `days` from iv_day: the expiration nearest 30 calendar days (20-50), mean call/put IV
+    at the strike nearest the underlying."""
+    g = pd.concat([iv_day(tk, d) for d in days] or [pd.DataFrame(columns=["date"])], ignore_index=True)
+    if g.empty:
+        return pd.Series(dtype=float)
+    g = g.astype({"strike": float, "implied_vol": float, "underlying_price": float})
+    g = g[(g.implied_vol > 0) & (g.implied_vol < 5)].assign(dte=(pd.to_datetime(g.expiration) - pd.to_datetime(g.date)).dt.days)
+    g = g[g.dte.between(20, 50)].assign(e30=lambda x: (x.dte - 30).abs(), gap=lambda x: (x.strike - x.underlying_price).abs())
+    g = g[g.e30 == g.groupby("date").e30.transform("min")]
+    g = g[g.gap == g.groupby("date").gap.transform("min")]
+    return g.groupby("date").implied_vol.mean()
+
+
 def open_interest(tk, year, max_dte=60):
     """Open interest per (session, contract) with DTE <= max_dte, as reported at that session's open (OCC's
     count from the prior night). One parquet per ticker-year."""

@@ -1,0 +1,45 @@
+
+==== QQQ: no filter all 1.43 | IS 1.59 | OOS 1.22; OOS without top 5 10.6%
+band units skip top 30% (cut 3.94): days skipped 0.29 | Sharpe all 2.30 IS 2.58 OOS 1.96 | OOS without top 5 18.2% | skipped days: n 503 mean -2.6 bp, IS -1.8, OOS -3.7, without their worst 5 -2.4%, best 5 10.6% | placebo p 0.000
+band units skip top 20% (cut 4.97): days skipped 0.20 | Sharpe all 2.23 IS 2.55 OOS 1.83 | OOS without top 5 18.9% | skipped days: n 338 mean -6.5 bp, IS -6.9, OOS -6.0, without their worst 5 -11.4%, best 5 9.3% | placebo p 0.000
+    monthly gain (pp) all: n 83 sum 22.0 pos 0.55 without top 5 9.9 without top 10% 4.4
+    monthly gain (pp) IS: n 48 sum 13.7 pos 0.58 without top 5 1.6 without top 10% 3.7
+    monthly gain (pp) OOS: n 35 sum 8.3 pos 0.51 without top 5 1.5 without top 10% 3.5
+    by year Sharpe no filter -> skip: {2020: (np.float64(0.49), np.float64(1.29)), 2021: (np.float64(1.69), np.float64(1.57)), 2022: (np.float64(2.36), np.float64(4.44)), 2023: (np.float64(1.99), np.float64(2.69)), 2024: (np.float64(1.3), np.float64(2.94)), 2025: (np.float64(1.32), np.float64(1.42)), 2026: (np.float64(1.09), np.float64(1.75))}
+band units skip top 10% (cut 6.47): days skipped 0.11 | Sharpe all 1.95 IS 2.28 OOS 1.50 | OOS without top 5 13.8% | skipped days: n 181 mean -10.2 bp, IS -15.2, OOS -4.0, without their worst 5 -8.0%, best 5 7.6% | placebo p 0.000
+band units skip top 5% (cut 8.24): days skipped 0.05 | Sharpe all 1.74 IS 1.92 OOS 1.49 | OOS without top 5 15.0% | skipped days: n 87 mean -13.2 bp, IS -14.0, OOS -12.0, without their worst 5 -2.7%, best 5 7.6% | placebo p 0.000
+60d z      skip top 30% (cut 1.00): days skipped 0.30 | Sharpe all 2.16 IS 2.49 OOS 1.61 | OOS without top 5 10.6% | skipped days: n 514 mean 0.7 bp, IS -1.5, OOS 3.4, without their worst 5 13.9%, best 5 18.0%
+60d z      skip top 20% (cut 1.21): days skipped 0.20 | Sharpe all 2.18 IS 2.54 OOS 1.70 | OOS without top 5 15.3% | skipped days: n 352 mean -4.9 bp, IS -7.1, OOS -2.2, without their worst 5 -6.8%, best 5 11.3%
+60d z      skip top 10% (cut 1.62): days skipped 0.11 | Sharpe all 2.11 IS 2.34 OOS 1.78 | OOS without top 5 19.7% | skipped days: n 186 mean -13.4 bp, IS -16.6, OOS -10.0, without their worst 5 -14.5%, best 5 8.6%
+60d z      skip top 5% (cut 1.96): days skipped 0.06 | Sharpe all 1.77 IS 1.93 OOS 1.55 | OOS without top 5 16.0% | skipped days: n 105 mean -12.0 bp, IS -15.0, OOS -9.6, without their worst 5 -3.3%, best 5 7.4%
+
+==== SPY: no filter all 0.81 | IS 1.16 | OOS 0.20; OOS without top 5 -7.4%
+band units skip top 30% (cut 4.72): days skipped 0.29 | Sharpe all 1.50 IS 1.90 OOS 0.83 | OOS without top 5 0.1% | skipped days: n 503 mean -1.6 bp, IS -0.8, OOS -2.7, without their worst 5 0.1%, best 5 10.8%
+band units skip top 20% (cut 5.83): days skipped 0.20 | Sharpe all 1.40 IS 1.94 OOS 0.45 | OOS without top 5 -3.3% | skipped days: n 341 mean -3.2 bp, IS -4.4, OOS -1.5, without their worst 5 -2.7%, best 5 10.5%
+band units skip top 10% (cut 7.88): days skipped 0.10 | Sharpe all 1.09 IS 1.51 OOS 0.34 | OOS without top 5 -4.2% | skipped days: n 178 mean -3.2 bp, IS -4.4, OOS -1.6, without their worst 5 1.7%, best 5 9.9%
+band units skip top 5% (cut 10.07): days skipped 0.05 | Sharpe all 0.78 IS 1.11 OOS 0.17 | OOS without top 5 -6.3% | skipped days: n 89 mean 4.9 bp, IS 7.0, OOS 2.2, without their worst 5 9.7%, best 5 9.9%
+60d z      skip top 30% (cut 0.95): days skipped 0.29 | Sharpe all 1.36 IS 1.72 OOS 0.68 | OOS without top 5 -1.0% | skipped days: n 505 mean -0.9 bp, IS -0.3, OOS -1.6, without their worst 5 3.3%, best 5 10.6%
+60d z      skip top 20% (cut 1.24): days skipped 0.20 | Sharpe all 1.33 IS 1.86 OOS 0.32 | OOS without top 5 -4.4% | skipped days: n 339 mean -2.7 bp, IS -4.6, OOS -0.2, without their worst 5 -1.2%, best 5 10.5%
+60d z      skip top 10% (cut 1.61): days skipped 0.11 | Sharpe all 1.11 IS 1.63 OOS 0.08 | OOS without top 5 -6.9% | skipped days: n 185 mean -2.9 bp, IS -7.9, OOS 2.4, without their worst 5 2.5%, best 5 10.5%
+60d z      skip top 5% (cut 1.95): days skipped 0.06 | Sharpe all 1.02 IS 1.47 OOS 0.13 | OOS without top 5 -6.2% | skipped days: n 98 mean -4.7 bp, IS -12.6, OOS 2.8, without their worst 5 3.3%, best 5 9.5%
+
+==== IWM: no filter all -0.65 | IS -0.65 | OOS -0.66; OOS without top 5 -25.6%
+band units skip top 30% (cut 3.40): days skipped 0.30 | Sharpe all -0.04 IS 0.55 OOS -1.06 | OOS without top 5 -23.5% | skipped days: n 521 mean -7.5 bp, IS -13.3, OOS 0.2, without their worst 5 -23.9%, best 5 14.9%
+band units skip top 20% (cut 4.19): days skipped 0.20 | Sharpe all -0.19 IS 0.13 OOS -0.76 | OOS without top 5 -21.8% | skipped days: n 347 mean -9.2 bp, IS -15.2, OOS -1.2, without their worst 5 -16.6%, best 5 14.3%
+band units skip top 10% (cut 5.48): days skipped 0.10 | Sharpe all -0.23 IS -0.14 OOS -0.41 | OOS without top 5 -19.1% | skipped days: n 172 mean -16.6 bp, IS -22.0, OOS -9.0, without their worst 5 -13.7%, best 5 12.3%
+band units skip top 5% (cut 6.98): days skipped 0.05 | Sharpe all -0.33 IS -0.25 OOS -0.48 | OOS without top 5 -21.1% | skipped days: n 82 mean -26.7 bp, IS -34.7, OOS -14.1, without their worst 5 -8.8%, best 5 7.5%
+60d z      skip top 30% (cut 1.01): days skipped 0.28 | Sharpe all -0.24 IS 0.00 OOS -0.72 | OOS without top 5 -19.3% | skipped days: n 485 mean -6.3 bp, IS -9.3, OOS -1.9, without their worst 5 -15.9%, best 5 12.6%
+60d z      skip top 20% (cut 1.24): days skipped 0.19 | Sharpe all -0.14 IS 0.07 OOS -0.56 | OOS without top 5 -18.2% | skipped days: n 330 mean -10.3 bp, IS -15.2, OOS -3.7, without their worst 5 -20.4%, best 5 12.6%
+60d z      skip top 10% (cut 1.60): days skipped 0.10 | Sharpe all -0.38 IS -0.26 OOS -0.60 | OOS without top 5 -20.5% | skipped days: n 171 mean -12.0 bp, IS -18.0, OOS -4.3, without their worst 5 -7.5%, best 5 11.1%
+60d z      skip top 5% (cut 1.91): days skipped 0.05 | Sharpe all -0.33 IS -0.33 OOS -0.34 | OOS without top 5 -18.0% | skipped days: n 87 mean -24.6 bp, IS -28.8, OOS -19.4, without their worst 5 -10.6%, best 5 5.5%
+
+==== QQQ, skipped days flat (0), and vs vol-target sizing (2% daily vol target, max 4x) ====
+1x, skip top 30% flat            Sharpe all 1.93 IS 2.15 OOS 1.66 | sum 100.2% OOS 38.2% without top 5 18.2% | worst day -3.38%
+vol target, skip top 30% flat    Sharpe all 1.89 IS 2.03 OOS 1.74 | sum 156.5% OOS 67.6% without top 5 35.1% | worst day -3.47%
+1x, skip top 20% flat            Sharpe all 2.00 IS 2.27 OOS 1.64 | sum 109.2% OOS 39.0% without top 5 18.9% | worst day -3.38%
+vol target, skip top 20% flat    Sharpe all 1.89 IS 2.10 OOS 1.65 | sum 163.5% OOS 66.5% without top 5 34.0% | worst day -3.47%
+1x, skip top 10% flat            Sharpe all 1.84 IS 2.16 OOS 1.41 | sum 105.6% OOS 33.9% without top 5 13.8% | worst day -3.38%
+vol target, skip top 10% flat    Sharpe all 1.79 IS 2.11 OOS 1.42 | sum 161.5% OOS 58.0% without top 5 25.5% | worst day -3.47%
+1x, no filter                    Sharpe all 1.43 IS 1.59 OOS 1.22 | sum 87.2% OOS 30.6% without top 5 10.6% | worst day -3.38%
+vol target, no filter            Sharpe all 1.45 IS 1.62 OOS 1.23 | sum 136.9% OOS 52.1% without top 5 19.6% | worst day -5.16%
+corr of skip flag with 14-day vol rank: 0.11

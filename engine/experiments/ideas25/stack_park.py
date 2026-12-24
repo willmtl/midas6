@@ -2,10 +2,8 @@
 # (cap=208_627) gets PARK's override, the rest of the stack_iter_check chain runs unchanged; prints "A+3D take 4x, wait".
 #   PARK=cd0.70 | conf0.05 | pd0.15 | base
 #   deck-stack exec backend -- env PARK=cd0.70 PYTHONPATH=/app python -W ignore engine/experiments/_run_cached.py engine/experiments/ideas25/stack_park.py
-import os
+import builtins, io, os
 import numpy as np, pandas as pd
-import engine.experiments.wheel_gated_put_check  # noqa: F401  its import-time grid runs before the patch
-import engine.experiments.wheel as WH
 from engine import data
 
 P = os.environ.get('PARK', 'base')
@@ -32,18 +30,21 @@ def conformal(a):
 
 kw = {'cd': float(P[2:])} if P.startswith('cd') else {'pd_': float(P[2:])} if P.startswith('pd') else \
      {'choose': conformal(float(P[4:]))} if P.startswith('conf') else {}
-_w = WH.wheel
-def wheel(*a, **k):
-    if k.get('cap') == 208_627:
-        if 'pd_' in kw:
-            a = a[:4] + (kw['pd_'],) + a[5:]
-        k.update({x: y for x, y in kw.items() if x != 'pd_'})
-    return _w(*a, **k)
-WH.wheel = wheel
+# patch the live wheel call's text (wheel_batch4 re-execs inspect.getsource(wheel), so no wrapper on WH.wheel)
+LIVE = 'True, 0.20, dte=7, exp_same=True, cd=0.5, cap=208_627,'
+builtins.PARK_KW = {x: y for x, y in kw.items() if x != 'pd_'}
+_open = builtins.open
+def _park_open(f, *a, **k):
+    if str(f).endswith('engine/experiments/wheel_all_leads.py'):
+        t = _open(f, *a, **k).read()
+        assert t.count(LIVE) == 1
+        return io.StringIO(t.replace(LIVE, f"True, {kw.get('pd_', 0.20)}, dte=7, exp_same=True, cap=208_627, **{{'cd': 0.5, **PARK_KW}},"))
+    return _open(f, *a, **k)
+builtins.open = _park_open
 
 s = open('engine/experiments/stack_iter_check.py').read()
 s = s.replace("open('engine/reports/stack_iter_check.txt', 'a').write('\\n'.join(out) + '\\n')\n", "")
-s = s.replace('"reports/stack_realism.txt", "reports/stack_iter_check.txt"', '"reports/stack_realism.txt", "/tmp/park_scratch.txt"')
+s = s.replace('"reports/stack_realism.txt", "reports/stack_iter_check.txt"', f'"reports/stack_realism.txt", ".cache/park_scratch_{P}.txt"')
 exec(s)
 
 g = G['A+3D take 4x, wait']
