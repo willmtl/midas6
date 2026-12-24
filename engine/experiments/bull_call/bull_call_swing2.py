@@ -2,7 +2,7 @@
 3%-day trades (swing_entry3.csv), with:
 - structures: expiry nearest 30 / 45 / 60 calendar days (chains stop at 60), long leg ATM or 5% ITM, short leg +5% / +10%
   above spot; exits: held to expiry, the swing's own exit (+20% / 21 sessions), take profit when the spread is worth 50% /
-  75% of its width;
+  75% of the max profit (width - debit);
 - daily marks: the sleeve is marked every session (f x change in spread value / debit), not booked on the exit day;
 - the rule is picked on IS (2020-23) blend Sharpe only, then OOS is read once;
 - gates on the picked rule: no earnings before expiry, ATM IV / 20d realized vol <= its IS median, QQQ 5d vol <= 35%;
@@ -31,7 +31,7 @@ closes = {}
 def close(tk):
     if tk not in closes:
         try:
-            closes[tk] = data.bars(tk).close
+            closes[tk] = data.bars(tk).close.astype(float)
         except Exception as x:
             print(f"  bars {tk}: {str(x)[:60]}"); closes[tk] = pd.Series(dtype=float)
     return closes[tk]
@@ -74,7 +74,7 @@ def trade(tk, d, dout, dte, lm, otm, ex):
                     for t in days], index=days)
     stop = {'swing': dout, 'expiry': xd}.get(ex)
     if ex.startswith('tp'):
-        hit = mk[(mk.index > d) & (mk >= int(ex[2:]) / 100 * width)]
+        hit = mk[(mk.index > d) & (mk >= debit + int(ex[2:]) / 100 * (width - debit))]   # % of max profit, not of width
         stop = hit.index[0] if len(hit) else xd
     stop = min(stop, xd)
     if stop < xd:
@@ -122,6 +122,7 @@ COLS = ['variant', 'n', 'mean', 'med', 'win', 'trim5', 'IS', 'OOS', 'n_oos', 'bl
 show = lambda rows: print(pd.DataFrame(rows, columns=COLS).round(3).to_string(index=False))
 V = {f"{dte}d {'ATM' if lm == 0 else 'ITM5'} +{otm:.0%} {ex}": (dte, lm, otm, ex)
      for dte in (30, 45, 60) for lm in (0, -.05) for otm in (.05, .10) for ex in ('expiry', 'swing', 'tp50', 'tp75')}
+V = {k: v for k, v in V.items() if os.environ.get('ONLY', '') in k}   # ONLY=tp: rerun a subset
 if __name__ == "__main__":
     res = run(T, V)
     print(f"{len(T)} trades ({(T.rule.str.contains('3%')).sum()} 3%-day) on {T.tk.nunique()} names; "

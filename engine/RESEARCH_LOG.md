@@ -17700,6 +17700,13 @@ live 20.01 vs hold 10.44. Confirmed: timed covered calls beat holding shares on 
 - Precision (+50% in 10 sessions): best stacks 4.7% IS / 1.2% OOS (all three), 7.0% / 6.3% (alarm + fee), vs the alarm alone 7.6% / 6.7%. No gain.
 - Entries (log 196 grid): 0 of 558 configs positive in both halves; IS-best all-three early +15%: IS +5.0% (n36), OOS -14.5% (n42). Report: engine/reports/squeeze_classic.md.
 
+## 2026-12-24 Reg SHO options: implied volatility and IV rank (refuted)
+On the 60 long-put events of the Reg SHO short study, ATM IV comes from the EOD chain (parity spot, nearest 30 days) and IV rank from the prior 252 sessions.
+- Entry IV median 87%, IV rank median 0.36, IV/RV median 0.86 (IV below realized in 62%). The options are not overpriced against the name's own history.
+- Low IV rank (< 0.5) is the worst bucket: 30-day ATM put -53%, call hedge -4.7%, plain short only +1.1%.
+- High IV rank looks good: 30-day put -19%, 45-day put +10%, plain short +16.7%. But the puts are IS +33/+48 and OOS -28/-21 on n 4-8. The call hedge is IS +0.6 and OOS +1.4, -2.8 without its best trade.
+- IV/RV < 1 halves the put loss but is still negative in IS.
+- Report: `engine/reports/regsho_iv_rank.md`.
 ## 2026-12-24 Wheel's weak-day call timing on the RSI(2) dip-buy sleeve; cheap-implied-vol stock replacement (refuted)
 
 engine/experiments/rsi2_weakday_call.py: call sold only on weak days (EMA50, residual DD score, red day) on held sleeve days.
@@ -17730,6 +17737,12 @@ Up-beta minus down-beta vs SPY, trailing 252d, flagship small-cap panel, monthly
 - Smoke backtest on 12 min of data: 12 windows, total +$96 from one window, -$9 without the best 5%; 30 s markout median negative. Not a verdict: needs 2-4 weeks of recording. Report: engine/reports/polymm_build.md.
 
 
+## 2026-12-24 Noise-band momentum paper trade on real IBKR QQQ quotes: cost ~0.25 bp a side, tails unchanged
+- New `engine/experiments/noise_band_paper.py`: replays the hourly paper rules on IBKR 1m bars and prices each fill at that minute's bid/ask (BID_ASK bars). Backfilled 2026-06-01..12-24; extends a day per run.
+- Replication vs Polygon on 127 overlap days: correlation 1.000, 0 days off by > 5 bp.
+- Half spread median 0.22 bp (p90 0.42); fill vs 1m open mean -0.11 bp. Real quotes: sum 11.0%, Sharpe 2.08 (1 bp backtest charge: 1.68); without top 5 days -0.5%.
+- Also: `engine/live/overlays_live.py` now appends every combo order (mid, natural, fill) to overlays_fills.csv, for the weekly calendar fill-vs-mid paper trade (needs the IBKR paper gateway; the live TWS API is read-only).
+- Report: engine/reports/noise_band_paper.md.
 ## 2026-12-24 Short-option follow-ups: overnight single leg, buying intraday straddles, new 0DTE intraday conditions, all refuted (lead: VIX > 30)
 - Report `engine/reports/short_option_followups.md`; scripts `engine/experiments/short_leg_carry.py`, `intraday_short_cond.py`.
 - Overnight single short leg / straddle / strangle (SPY, QQQ): only unhedged SPY short put .25 positive both halves
@@ -17745,6 +17758,12 @@ Up-beta minus down-beta vs SPY, trailing 252d, flagship small-cap panel, monthly
 buyers lag talkers in-sample; the after-a-fall subset is SPY-like 2021+ (Sharpe 0.78 vs 0.75) and matches the after-a-rise
 group in-sample. No edge. Report `engine/reports/buyback_followthrough.md`.
 
+## 2026-12-24 Buyback authorization size: day-after open-to-close drift (LEAD, paper trade)
+1,325 new-program 8-Ks with the dollar authorization parsed from the text and point-in-time market cap. Multi-day drift after the
+reaction: none. Open to close of the session after the filing, vs SPY: authorization >= 5% of market cap IS med +0.35% net of 10 bp
+(n 209), OOS 2021+ med +0.21% net, mean +0.45%, t 3.0 (n 633); < 5% control about 0; big beats small in every gap bucket; $1B+
+market cap carries it (OOS $1-5B med +0.50%, > $5B +0.30%). Candidate: market-on-open/market-on-close, >= 5% and >= $1B. Report
+`engine/reports/buyback_authsize.md`.
 ## (205) polymm: Polymarket historical data check (2026-12-24)
 - No historical order book anywhere: CLOB `/book` and WebSocket are current-state only; no bulk download; third parties (Goldsky, Dune, Allium) carry on-chain trades, not books. A queue-aware maker backtest needs our own recording (polymm-recorder).
 - Available now: `data-api.polymarket.com/v2/trades?condition=<id>` (on-chain fills, 1 s block timestamps, cursor pages, 3-year window; `start`/`end` ignored without `user`); `v2/prices-history?token_id=&start=&end=&bucket_seconds=` (1-min kept >= 7 days, 5-min >= 60 days, ranges <= 15 days). v1 data-api and CLOB `prices-history` return "retired". polymm code uses neither. Report: engine/reports/polymm_build.md.

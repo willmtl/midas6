@@ -175,3 +175,13 @@ Day-only 15:50 chains were fetched for every swing name, not only the top 20. Be
 | best spread (30d +5% expiry, w10%) | 2.98 | 3.19 | 2.68 |
 
 Per share trade: mean +12.3%, median +16.7%, 84% win, OOS +12.7%. **The spread adds nothing over the shares**: the entry signal does the work, and the spread caps the upside. Round 2 (daily marks, gates, placebo, IS-only pick) is in `bull_call_swing2.py`.
+
+### Round 2: daily marks, IS-only pick, gates, placebo (`bull_call_swing2.py`, 158 trades on 78 names incl. 5 from the 3% rule)
+48 variants: expiry 30/45/60d, long leg ATM or 5% ITM, short +5/+10%, exit at expiry / swing exit / take profit. The sleeve is now **marked every session** (Black-Scholes at the entry IVs between real quotes), not booked on the exit day.
+- **With daily marks every spread variant hurts the stack**: the best (picked on IS) is 45d ATM +5% held to expiry: blend 2.30 / IS 2.30 / OOS 2.32 vs base 2.90 / 3.08 / 2.65. All 48 variants are between 1.9 and 2.3. Round 1's 2.98-3.07 came from booking on the exit day, which hid the daily swings of a leveraged position.
+- Per-trade returns are positive (picked rule: mean +19%, median +42%, 70% win, OOS +46%), so the signal works. The problem is sleeve volatility.
+- **Shares on the same 97 trades, also marked daily: 3.04 / 3.25 / 2.75**: above base OOS.
+- Gates on the picked rule: no earnings before expiry 2.65 / 2.76 / 2.51 (38 trades); IV/RV <= IS median 0.85 2.50 / 2.54 / 2.46; QQQ vol <= 35% 2.75 / 2.94 / 2.49 (35 trades); all three 2.84 / 3.02 / 2.59 on only 7 trades. None reaches base.
+- Placebo (random sessions, same names and hold): per trade mean -14%, median -69%, 46% win vs +19% / +42% / 70% real, so the entry signal is real. The placebo blend is 2.54 only because it has fewer trades in the sleeve.
+- Bug found and fixed after the run: the take-profit trigger was 50/75% of the width, not of the max profit, so with a debit near half the width it fired almost at once (tp rows -1% to -38% per trade). Rerun with `ONLY=tp` is pending; it cannot reach base, because daily marks put every variant below 2.4.
+- **Verdict: bull call on swing entries does not reach Sharpe 3 when marked honestly; shares on the same entries do (3.04, OOS 2.75).**
