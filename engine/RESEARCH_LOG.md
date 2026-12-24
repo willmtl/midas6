@@ -16825,6 +16825,12 @@ is positive in both halves without its top 5 trades. The only lead is the next d
 - 85 DJIA splits, DIA-SPY straddle gap: moves inside normal noise, 2 events. No effect.
 - engine/data.fred now falls back to fred/<series>.csv when FRED times out and no parquet copy exists.
 
+## 2026-12-24 Using the 6%+ up-day finding (`engine/reports/stack_sleeve6.md`, `stack_sleeve6.py`, `stack_thrust.py`)
+
+- The 6%+ per-trade edge is a crash-rebound effect: days with 10+ top-500 entries (2020-03..04, 2025-04-11). Ranks 101-500 on those days: IS +13.52% (n 205), OOS +18.27% (n 60). On other days: IS +2.32% / OOS +2.05%, 20-23% of trades at ≤-10%.
+- A 5-slot sleeve takes 29 of 236 trades (taken mean +0.41%), so every 6%+ add-on lowered the stack. With the current sleeve on the live stack: IS 52.73/2.57, OOS 44.90/2.28. Adding the ranks 101-500 6%+ filtered sleeve (5 slots, 10%) gives IS 51.43/2.50, OOS 44.34/2.26.
+- A crash-rebound basket (20+ names, 20%) gives IS 52.40/2.52, OOS 45.40/2.30. QQQ for 21 sessions on the same days does about as well. Two episodes only, and the stack already holds through them. No change.
+
 ## 2026-12-24 Ross Cameron small-cap first pullback (`experiments/warrior_pullback.py`)
 All US gappers 2017-2026 (open 10%+ up, $2-20), 1-minute first-pullback breakout, stop under pullback low, relative
 volume gate known at entry: 4,371 trades. 2R exit gross -0.27% t-1.8 <2021 / -0.34% t-3.9 2021+; stop-or-close
