@@ -2,13 +2,19 @@
 (3%, 4%, ...), do income buyers step in? Compares forward returns after crossings of whole-percent levels against
 crossings of half-percent levels and of every other 0.1% level (same mechanism, only the roundness differs).
 Cached data only (engine/.cache dividends + bars), no fetch.
-  deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/yield_round.py"""
+  deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/yield_round.py [popular]"""
 import re
+import sys
 import numpy as np
 import pandas as pd
 from engine.data import ROOT
 
 H = (1, 5, 10, 20)
+# `popular` mode: well-known dividend blue chips and dividend ETFs only (no small single-name high yielders)
+POPULAR = set("""KO PEP JNJ PG MMM MO PM T VZ XOM CVX ABBV PFE MRK IBM O MCD WMT HD LOW TGT CAT KMB CL GIS CLX ED DUK SO NEE
+D AEP XEL WEC ENB TRP BCE BNS TD RY BMO CM CNQ SU KMI WMB OKE EPD ET MPLX LYB DOW BMY AMGN CSCO INTC TXN QCOM AVGO JPM BAC
+WFC USB PNC TFC MS GS BLK UPS LMT GD RTX ADP ITW EMR SBUX HSY MDT ABT SYY ADM NUE AFL TROW PRU MET CVS WBA KHC SPG VICI
+PSA SCHD VYM HDV DVY SDY NOBL DGRO VIG SPYD DHS FDVV""".split())
 SPLIT = pd.Timestamp("2016-01-01")  # IS = before, OOS = from
 
 
@@ -81,7 +87,8 @@ def main():
     spy = pd.read_parquet(bf["SPY"], columns=["open", "close", "adj_close"])
     sa, so = spy.adj_close, spy.open * spy.adj_close / spy.close
     rows = []
-    for tk in sorted(set(bf) & set(dv)):
+    pop = sys.argv[1:] == ["popular"]
+    for tk in sorted(set(bf) & set(dv) & (POPULAR if pop else set(bf))):
         try:
             rows += events(tk, bf[tk], dv[tk])
         except Exception as e:  # one bad file must not stop the scan
@@ -92,7 +99,7 @@ def main():
     for h in H:  # excess over SPY on the same entry/exit
         ev[f"x{h}"] = ev[f"r{h}"] - (sa.values[pos + h] / so.values[pos + 1] - 1)
     ev["period"] = np.where(ev.date < SPLIT, "IS", "OOS")
-    ev.to_parquet(ROOT / "yield_round_events.parquet")
+    ev.to_parquet(ROOT / f"yield_round_events{'_popular' if pop else ''}.parquet")
     print(f"events {len(ev)}  tickers {ev.tk.nunique()}  {ev.date.min():%Y-%m-%d}..{ev.date.max():%Y-%m-%d}")
 
     def stats(g, c):
