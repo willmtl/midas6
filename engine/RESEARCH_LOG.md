@@ -17731,12 +17731,28 @@ Up-beta minus down-beta vs SPY, trailing 252d, flagship small-cap panel, monthly
 - Index blackout timing on SPY/QQQ (`backend/buyback_blackout.py`): quintiles not monotonic, placebo p 0.28-0.98 in-sample.
 - No tradable buyback edge; the shrinker book's exposure = USMV. Panel `_bb/buyback_panel.csv` rebuilt with START=2009. Report: engine/reports/buyback_tradable_search.md.
 - 45k–55k pair: Deribit 1JAN27 smile gives 73.0% vs market 68%; 55k–60k rich (7.1% vs 10%). Edge ~5 points before spread, within model error; ~27% chance of losing the full $0.68. Report: engine/reports/btc_range_vs_options_iv.md. Kalshi book: pair fills at 0.667 (~+3¢ after fee); only 50k–55k YES at 0.27 keeps an edge (~+4.3¢); no buy-all arbitrage (asks sum 1.006).
+- Follow-up 9 (2026-12-24, "do it all": `bull_call_swing2.py`, `bull_call_ivr.py`, `swing_universe.py`): all ~100 names (153 trades,
+  round 1 booked on exit day: 3.07 / OOS 2.69). Round 2 marks the sleeve daily over 48 variants (30/45/60d, ATM or 5% ITM, +5/+10%,
+  expiry / swing / take profit): all 1.9-2.3, IS pick 45d ATM +5% expiry 2.30 / OOS 2.32 vs base 2.90 / 2.65. Gates (earnings,
+  IV/RV, QQQ vol) don't reach base; all three 2.84 on 7 trades. Placebo on random days: median -69% vs +42% real, so the signal is
+  real. Shares on the same entries, daily: 3.08 / IS 3.30 / OOS 2.77 (positive). Top 300: ranks 101-300 +9.4%/trade 77% win (vs
+  +12.0% 84%), blend 2.87; top 300 at fixed f 2.71. IV study: calls when IV/RV is low +69%/trade median +82% vs +0.7% when high,
+  but at equal risk (k 0.19) calls 2.76 vs shares 3.08 and the hybrid 2.90; IV rank on full-chain names only 13 trades; QQQ IV
+  cooling: no hybrid beats all-shares IS. Take-profit trigger bug (50/75% of width, not of max profit) fixed; rerun in
+  engine/.cache/bull_call_tp.log. Verdict: bull call does not reach Sharpe 3; shares on swing entries do. Paper-trade shares.
+  (engine/reports/bull_call_all.md)
 
 ## (204) polymm: Polymarket up/down market-making research build (2026-12-24)
 - New folder polymm/ (stdlib Python): recorder (gamma discovery, CLOB market channel, Binance bookTicker, official resolutions), fair value P(Up) from Binance 60 s TWAPs + EWMA vol, Avellaneda-Stoikov style quoter with requote threshold and optional step-ahead, FIFO queue paper exchange (cancels assumed behind us, latency param, Binance lead param), backtest report (window tails/halves, markouts 5/30/60 s, queue-ahead and time-to-expiry splits), live runner (paper; --live real orders untested, needs scanned py-clob-client). Compose service polymm-recorder.
 - Smoke backtest on 12 min of data: 12 windows, total +$96 from one window, -$9 without the best 5%; 30 s markout median negative. Not a verdict: needs 2-4 weeks of recording. Report: engine/reports/polymm_build.md.
 
 
+## 2026-12-24 Noise-band momentum paper trade on real IBKR QQQ quotes: cost ~0.25 bp a side, tails unchanged
+- New `engine/experiments/noise_band_paper.py`: replays the hourly paper rules on IBKR 1m bars and prices each fill at that minute's bid/ask (BID_ASK bars). Backfilled 2026-06-01..12-24; extends a day per run.
+- Replication vs Polygon on 127 overlap days: correlation 1.000, 0 days off by > 5 bp.
+- Half spread median 0.22 bp (p90 0.42); fill vs 1m open mean -0.11 bp. Real quotes: sum 11.0%, Sharpe 2.08 (1 bp backtest charge: 1.68); without top 5 days -0.5%.
+- Also: `engine/live/overlays_live.py` now appends every combo order (mid, natural, fill) to overlays_fills.csv, for the weekly calendar fill-vs-mid paper trade (needs the IBKR paper gateway; the live TWS API is read-only).
+- Report: engine/reports/noise_band_paper.md.
 ## 2026-12-24 Short-option follow-ups: overnight single leg, buying intraday straddles, new 0DTE intraday conditions, all refuted (lead: VIX > 30)
 - Report `engine/reports/short_option_followups.md`; scripts `engine/experiments/short_leg_carry.py`, `intraday_short_cond.py`.
 - Overnight single short leg / straddle / strangle (SPY, QQQ): only unhedged SPY short put .25 positive both halves
@@ -17771,3 +17787,11 @@ Sample: every Nasdaq threshold-list joiner 2019-09..2026-11, shortable at IB (n 
 - Below $10, squeezes eat it (ex-top5% near 0).
 - Lead: paper trade with small size. Threshold chosen post hoc; weight in 2025-26.
 - Report: `engine/reports/regsho_lead_deep.md`.
+## 2026-12-24 Noise-band momentum: best days cannot be picked in advance (refuted)
+- 9 features known by 10:00 (gap, 10:00 move, band width, VIX, rv5/rv60, prior day rule return / QQQ move, FOMC/CPI/payrolls, weekday), quintiles cut on IS 2020-23.
+- Top-10% days hold 243% of the sum; they are unscheduled news trend days (2025-04-09 +8.6%). Strongest marker: a big 10:00 move, 2x enrichment IS, 1.4x OOS.
+- 14 single-feature filters: IS-best (after a losing day) 2.27 IS / 1.16 OOS vs no filter 1.59 / 1.22. Take every signal. Report: engine/reports/noise_band_topdays.md.
+## 2026-12-24 VIX>30 midday 0DTE spread lead: not confirmed (`experiments/vix_high_spread.py`)
+- Report `reports/vix_high_spread.md`. Threshold-sensitive: SPY 12:30 put spread settle VIX 25-30 -0.7, >28 +3.9, >30 +5.8.
+  It doesn't rise smoothly with VIX. ~80% of days are 2020/2022 (one regime), month-clustered t 2-3.6, out-of-sample 16 days (exe -0.8).
+  SPY/QQQ/SPXW share the days, so they are one signal, not three. Watch-list / paper only.

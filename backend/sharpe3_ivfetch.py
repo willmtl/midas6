@@ -12,6 +12,11 @@ from django.db import connection
 from engine.theta_rest import ThetaClient
 
 OUT = pathlib.Path(os.environ.get("IV_OUT", "engine/.cache/backend/iv_month")); OUT.mkdir(parents=True, exist_ok=True)
+import fcntl; _lk = open(OUT / ".lock", "w")
+try:  # one fetcher per OUT: two logins on one key kick each other (orphaned deck-stack exec loops)
+    fcntl.flock(_lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
+except OSError:
+    print("another fetcher holds the lock, exiting", flush=True); raise SystemExit(0)
 px = pd.read_sql("select ticker, date, close, volume from core_candle where date >= '2019-10-01'", connection)
 px["date"] = pd.to_datetime(px["date"])
 C = px.pivot(index="date", columns="ticker", values="close")
@@ -20,6 +25,8 @@ DV = (C * px.pivot(index="date", columns="ticker", values="volume").reindex(C.in
 ends = [C.index[C.index <= d][-1] for d in C.loc["2020-01-31":].resample("ME").last().index]
 if os.environ.get("IV_STEP"):  # round 31: every n-th trading day instead of month-ends
     ends = list(C.loc["2020-01-02":].index[::int(os.environ["IV_STEP"])])
+    if OUT.name == "_iv_wk":  # shortcut: ~2 days/hour under session contention, so dates older than 2025-10 go biweekly; drop to refetch weekly
+        ends = [d for i, d in enumerate(ends) if d >= pd.Timestamp("2025-10-01") or i % 2 == 0]
 cl, lock = {}, threading.Lock()
 beat = [time.time()]
 
