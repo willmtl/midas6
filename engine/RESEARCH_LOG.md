@@ -16789,3 +16789,9 @@ cell; 50-day context split rescues nothing. Refuted. Report: reports/mtf_sweep_r
 - 82 XOP lag vs XLE on an oil rise (USO for WTI, FRED timed out): 4-5 IS trades, 0% wins, no OOS. Refuted.
 - 85 DJIA splits, DIA-SPY straddle gap: moves inside normal noise, 2 events. No effect.
 - engine/data.fred now falls back to fred/<series>.csv when FRED times out and no parquet copy exists.
+
+## 2026-12-24 List 12 #101: NTR on the nitrogen fertilizer PPI alone (engine/experiments/ntr_ppi.py)
+- Long/short NTR 21 sessions on past-only terciles of the 3-month PPI change: IS +118.8 pt (+48.4 ex-top 10%), OOS +46.2 (+46.3),
+  2018-19 positive too; SPY-hedged OOS +39.0; entry on the 28th or a month later still works.
+- Not NTR-specific: hedged with MOS IS -71.2, with CF IS -34.2. Fertilizer-sector momentum after the PPI rises. Lead, not adopted.
+- Next: fertilizer basket minus SPY, then option pricing. Report: engine/reports/ntr_ppi.md.

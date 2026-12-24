@@ -1,0 +1,50 @@
+
+NTR raw, day 20: 106 months 2018-02..2026-11
+ppi                                n   87 mean +226.4 med +233.1 t +2.42 win  62% ex-top5%|abs| +152.5 | pre20 +167.9/+257.5 n19 IS +297.0/+305.1 n40 OOS +165.1/+167.9 n28
+   IS 2020-23 n  40 sum  +118.8pt median +3.05% win 62% ex-top10%|x|   +48.4pt | long n 23 med +2.94% short n 17 med -3.17%
+   OOS 2024+  n  28 sum   +46.2pt median +1.68% win 61% ex-top10%|x|   +46.3pt | long n 17 med +2.33% short n 11 med -1.62%
+
+NTR - SPY: 106 months 2018-02..2026-11
+ppi                                n   87 mean +188.2 med +131.6 t +2.32 win  59% ex-top5%|abs| +135.4 | pre20 +169.7/ +19.6 n19 IS +231.3/+230.8 n40 OOS +139.3/+174.5 n28
+   IS 2020-23 n  40 sum   +92.5pt median +2.31% win 60% ex-top10%|x|   +41.1pt | long n 23 med +2.03% short n 17 med -3.69%
+   OOS 2024+  n  28 sum   +39.0pt median +1.75% win 61% ex-top10%|x|   +38.2pt | long n 17 med +2.41% short n 11 med -0.72%
+
+NTR - XLB: 106 months 2018-02..2026-11
+ppi                                n   87 mean +147.2 med +136.4 t +1.81 win  55% ex-top5%|abs| +127.0 | pre20 +118.0/ +95.1 n19 IS +232.5/+200.6 n40 OOS  +45.2/+137.5 n28
+   IS 2020-23 n  40 sum   +93.0pt median +2.01% win 57% ex-top10%|x|   +44.1pt | long n 23 med +1.48% short n 17 med -2.54%
+   OOS 2024+  n  28 sum   +12.7pt median +1.38% win 54% ex-top10%|x|   +40.6pt | long n 17 med +3.11% short n 11 med +0.23%
+
+NTR - MOS: 106 months 2018-02..2026-11
+ppi                                n   87 mean   +0.2 med  +37.0 t +0.00 win  51% ex-top5%|abs|   -2.5 | pre20 +291.6/+211.6 n19 IS -178.0/ -55.2 n40 OOS  +57.0/ +54.6 n28
+   IS 2020-23 n  40 sum   -71.2pt median -0.55% win 45% ex-top10%|x|   -42.1pt | long n 23 med -1.14% short n 17 med +0.19%
+   OOS 2024+  n  28 sum   +16.0pt median +0.55% win 50% ex-top10%|x|   +13.9pt | long n 17 med +1.57% short n 11 med +0.05%
+
+NTR - CF: 106 months 2018-02..2026-11
+ppi                                n   87 mean  -27.1 med  +11.8 t -0.35 win  51% ex-top5%|abs|  -67.4 | pre20 +152.0/+152.4 n19 IS  -85.5/ -79.0 n40 OOS  -65.2/ +45.3 n28
+   IS 2020-23 n  40 sum   -34.2pt median -0.79% win 45% ex-top10%|x|   -14.7pt | long n 23 med -1.26% short n 17 med -0.54%
+   OOS 2024+  n  28 sum   -18.3pt median +0.45% win 54% ex-top10%|x|   -16.3pt | long n 17 med +0.12% short n 11 med -0.92%
+
+NTR day 28: 105 months 2018-02..2026-10
+ppi                                n   86 mean +230.5 med +148.8 t +2.73 win  62% ex-top5%|abs| +184.2 | pre20 +253.1/ +98.2 n19 IS +240.4/+150.7 n40 OOS +199.9/+169.4 n27
+   IS 2020-23 n  40 sum   +96.2pt median +1.51% win 60% ex-top10%|x|   +49.0pt | long n 23 med +0.98% short n 17 med -4.19%
+   OOS 2024+  n  27 sum   +54.0pt median +1.69% win 67% ex-top10%|x|   +25.1pt | long n 17 med +1.91% short n 10 med -1.49%
+
+NTR one month later: 106 months 2018-02..2026-11
+ppi                                n   87 mean +237.0 med +206.7 t +2.42 win  61% ex-top5%|abs| +157.1 | pre20 +218.9/+257.5 n19 IS +320.2/+258.7 n40 OOS +130.4/ +51.2 n28
+   IS 2020-23 n  40 sum  +128.1pt median +2.59% win 60% ex-top10%|x|   +52.3pt | long n 22 med -0.21% short n 18 med -3.37%
+   OOS 2024+  n  28 sum   +36.5pt median +0.51% win 57% ex-top10%|x|   +37.1pt | long n 18 med +0.40% short n 10 med -1.64%
+
+MOS raw (2018+): 106 months 2018-02..2026-11
+ppi                                n   87 mean +226.2 med +228.0 t +1.72 win  57% ex-top5%|abs|  +47.2 | pre20 -123.7/-262.4 n19 IS +475.1/+304.0 n40 OOS +108.1/+178.7 n28
+   IS 2020-23 n  40 sum  +190.0pt median +3.04% win 65% ex-top10%|x|   +38.0pt | long n 23 med +3.18% short n 17 med -2.47%
+   OOS 2024+  n  28 sum   +30.3pt median +1.79% win 57% ex-top10%|x|   -13.9pt | long n 17 med +1.63% short n 11 med -1.94%
+
+CF raw (2018+): 106 months 2018-02..2026-11
+ppi                                n   87 mean +253.5 med +150.7 t +2.21 win  55% ex-top5%|abs| +104.7 | pre20  +15.9/+150.7 n19 IS +382.5/+140.9 n40 OOS +230.3/+110.6 n28
+   IS 2020-23 n  40 sum  +153.0pt median +1.41% win 57% ex-top10%|x|   +63.8pt | long n 23 med +0.27% short n 17 med -3.50%
+   OOS 2024+  n  28 sum   +64.5pt median +1.11% win 54% ex-top10%|x|   +17.9pt | long n 17 med -0.46% short n 11 med -1.93%
+
+XLB raw (2018+): 106 months 2018-02..2026-11
+ppi                                n   87 mean  +79.2 med  +56.0 t +1.12 win  54% ex-top5%|abs|  +66.3 | pre20  +50.0/ +43.0 n19 IS  +64.5/ +32.7 n40 OOS +119.9/+118.7 n28
+   IS 2020-23 n  40 sum   +25.8pt median +0.33% win 52% ex-top10%|x|   +14.6pt | long n 23 med +0.56% short n 17 med +0.23%
+   OOS 2024+  n  28 sum   +33.6pt median +1.19% win 57% ex-top10%|x|   +33.6pt | long n 17 med +3.50% short n 11 med +0.29%
