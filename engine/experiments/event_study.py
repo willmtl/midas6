@@ -69,7 +69,7 @@ def samples(bt, every):
                 continue
             tf = third_friday(d)
             c25 = pick(surf.get("C"), 0.25, 30, (0.18, 0.32), cfg.costs)
-            pv, cv = (surf[k].volume.sum() if surf.get(k) is not None else np.nan for k in "PC")
+            pv, cv = (surf[k].volume.sum() if surf.get(k) is not None and "volume" in surf[k] else np.nan for k in "PC")   # QUOTE=15:50 chains carry no volume
             rows.append(dict(tk=tk, day=d, put_bp=legs.get("P"), call_bp=legs.get("C"), stock_pct=legs.get("stock"),
                              regime=bt.regime.get(d), trend="above50" if x.adj[d] > x.ema50[d] else "below50",
                              dd="dd+" if x.isortino[d] > 0 else "dd-", dd_w="dd+" if x.isortino_w[d] > 0 else "dd-",
@@ -97,7 +97,7 @@ def samples(bt, every):
     df["skew"] = terc("skew_v").map({0: "flat", 1: "mid", 2: "steep"})
     df["pc_volume"] = terc("pc_v").map({0: "call-heavy", 1: "mid", 2: "put-heavy"})
     spy_pc = df[df.tk == "SPY"].set_index("day").pc_v              # market-wide sentiment: SPY's own put/call volume
-    df["spy_pc"] = df.day.map(pd.qcut(spy_pc, 3, labels=["call-heavy", "mid", "put-heavy"]))
+    df["spy_pc"] = df.day.map(pd.qcut(spy_pc, 3, labels=["call-heavy", "mid", "put-heavy"])) if spy_pc.notna().any() else np.nan   # QUOTE=15:50: no volume
     df["pc_oi"] = terc("pc_oi_v").map({0: "call-heavy", 1: "mid", 2: "put-heavy"})
     df["oi_trend"] = pd.cut(df.oi_tr, [0, 0.9, 1.1, 99], labels=["falling<0.9", "steady", "rising>1.1"])
     df["spy_move5"] = pd.cut(df.spy5, [-9, -0.02, 0.02, 9], labels=["down>2%", "flat", "up>2%"])

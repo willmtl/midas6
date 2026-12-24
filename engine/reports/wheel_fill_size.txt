@@ -1,0 +1,27 @@
+legs 2727, no cached 15:50 quote 1597; size = displayed NBBO size on our side at 15:50 (contracts)
+
+== scale 1x (median order 22 contracts)
+  A     legs  243 fits 78% (IS 74% OOS 81%) median size 53 | excess 1 tick $-968 / 1 spread $-10,670 (-3.48% of premium $306,346) worst leg $-1,300 | clip 15:50+15:55 unfilled legs 2%, price change vs 15:50 $+3,061
+  D     legs  604 fits 49% (IS 43% OOS 56%) median size 24 | excess 1 tick $-4,401 / 1 spread $-69,787 (-3.42% of premium $2,038,619) worst leg $-3,904 | clip 15:50+15:55 unfilled legs 8%, price change vs 15:50 $+13,703
+  H     legs   59 fits 53% (IS 49% OOS 64%) median size 13 | excess 1 tick $-230 / 1 spread $-13,940 (-3.72% of premium $374,253) worst leg $-4,260 | clip 15:50+15:55 unfilled legs 2%, price change vs 15:50 $+6,489
+  wheel legs  224 fits 59% (IS 50% OOS 76%) median size 20 | excess 1 tick $-808 / 1 spread $-21,921 (-3.61% of premium $607,226) worst leg $-2,340 | clip 15:50+15:55 unfilled legs 4%, price change vs 15:50 $+7,306
+
+== scale 2x (median order 43 contracts)
+  A     legs  243 fits 50% (IS 51% OOS 48%) median size 53 | excess 1 tick $-3,422 / 1 spread $-30,184 (-4.93% of premium $612,692) worst leg $-2,940 | clip 15:50+15:55 unfilled legs 10%, price change vs 15:50 $+7,241
+  D     legs  604 fits 27% (IS 29% OOS 25%) median size 24 | excess 1 tick $-13,237 / 1 spread $-186,342 (-4.57% of premium $4,077,239) worst leg $-8,091 | clip 15:50+15:55 unfilled legs 23%, price change vs 15:50 $+31,937
+  H     legs   59 fits 36% (IS 33% OOS 43%) median size 13 | excess 1 tick $-686 / 1 spread $-36,152 (-4.83% of premium $748,506) worst leg $-8,875 | clip 15:50+15:55 unfilled legs 8%, price change vs 15:50 $+15,829
+  wheel legs  224 fits 39% (IS 36% OOS 45%) median size 20 | excess 1 tick $-2,442 / 1 spread $-66,217 (-5.45% of premium $1,214,452) worst leg $-8,580 | clip 15:50+15:55 unfilled legs 15%, price change vs 15:50 $+18,495
+
+== scale 5x (median order 108 contracts)
+  A     legs  243 fits 15% (IS 13% OOS 17%) median size 53 | excess 1 tick $-17,732 / 1 spread $-119,663 (-7.81% of premium $1,531,730) worst leg $-7,980 | clip 15:50+15:55 unfilled legs 39%, price change vs 15:50 $+17,308
+  D     legs  604 fits 6% (IS 6% OOS 5%) median size 24 | excess 1 tick $-48,917 / 1 spread $-604,254 (-5.93% of premium $10,193,097) worst leg $-20,650 | clip 15:50+15:55 unfilled legs 54%, price change vs 15:50 $+98,643
+  H     legs   59 fits 17% (IS 13% OOS 29%) median size 13 | excess 1 tick $-2,496 / 1 spread $-110,813 (-5.92% of premium $1,871,265) worst leg $-22,720 | clip 15:50+15:55 unfilled legs 31%, price change vs 15:50 $+39,002
+  wheel legs  224 fits 13% (IS 15% OOS 11%) median size 20 | excess 1 tick $-9,655 / 1 spread $-224,144 (-7.38% of premium $3,036,130) worst leg $-27,300 | clip 15:50+15:55 unfilled legs 41%, price change vs 15:50 $+42,099
+
+== scale 10x (median order 216 contracts)
+  A     legs  243 fits 6% (IS 5% OOS 6%) median size 53 | excess 1 tick $-47,983 / 1 spread $-290,893 (-9.50% of premium $3,063,460) worst leg $-16,380 | clip 15:50+15:55 unfilled legs 60%, price change vs 15:50 $+39,689
+  D     legs  604 fits 2% (IS 2% OOS 2%) median size 24 | excess 1 tick $-114,407 / 1 spread $-1,351,241 (-6.63% of premium $20,386,193) worst leg $-41,582 | clip 15:50+15:55 unfilled legs 74%, price change vs 15:50 $+189,084
+  H     legs   59 fits 7% (IS 4% OOS 14%) median size 13 | excess 1 tick $-6,218 / 1 spread $-239,656 (-6.40% of premium $3,742,530) worst leg $-45,795 | clip 15:50+15:55 unfilled legs 54%, price change vs 15:50 $+62,126
+  wheel legs  224 fits 6% (IS 8% OOS 3%) median size 20 | excess 1 tick $-23,980 / 1 spread $-507,315 (-8.35% of premium $6,072,260) worst leg $-58,500 | clip 15:50+15:55 unfilled legs 62%, price change vs 15:50 $+70,721
+
+wheel rolls (close + open same day) at 1x: 0 days, days with a leg larger than displayed size 0

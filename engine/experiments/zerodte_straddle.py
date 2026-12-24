@@ -2,7 +2,7 @@
 whose daily-close entries never did). ThetaData 1-minute NBBO (cache from dl_chain1m.py), 2021..2026.
 Spot each minute = put-call parity at the strike where |C - P| is smallest. ATM straddle (strike nearest spot) bought at
 the ask at an entry minute (09:35 .. 15:30), sold at the bid 5 / 15 / 30 / 60 minutes later, or held to the close and
-settled at |spot 15:59 - K| (shortcut: parity spot at 15:59 stands in for the 16:00 SPX settlement). $0.65 a leg.
+settled at |spot 15:59 - K| (shortcut: parity spot at 15:59 stands in for the 16:00 SPX settlement). $0.65 a leg. FILL=mid: in and out at mid (upper bound).
 Signals known at entry (quantiles expanding over past days, same entry minute, 120-day warm-up):
   realized/implied  1-minute realized vol since 09:31 over the straddle's implied (straddle ~ 0.8 sigma S sqrt(T)): top 20%
   cheap             premium / spot bottom 20%;  gap |open / prev 15:59 spot - 1| top 20%;  prev day |move| top 20%
@@ -23,6 +23,7 @@ FOMC, CPI = (pd.to_datetime(re.search(rf'{k} = """(.*?)"""', ev, re.S).group(1).
 ENTRIES = ["09:35", "10:00", "11:00", "12:00", "13:00", "13:55", "14:30", "15:00", "15:30"]
 EXITS = [5, 15, 30, 60, "close"]
 FEE = 0.0065   # $0.65 a contract, in index points
+IN, OUT = ("mid", "mid") if os.environ.get("FILL") == "mid" else ("ask", "bid")   # FILL=mid: upper bound, no spread paid
 
 rows = {}
 for fp in sorted(glob.glob("/app/engine/.cache/chain1m/SPXW/*.parquet")):
@@ -47,7 +48,7 @@ for fp in sorted(glob.glob("/app/engine/.cache/chain1m/SPXW/*.parquet")):
         ks = m.loc[e].index
         k = ks[np.abs(ks - S[e]).argmin()]
         try:
-            cost = w["ask"].loc[(e, k)].sum() + 2 * FEE
+            cost = w[IN].loc[(e, k)].sum() + 2 * FEE
         except KeyError:
             continue
         left = (pd.Timestamp(f"{day.date()} 16:00") - pd.Timestamp(f"{day.date()} {e}")).seconds / 60
@@ -60,7 +61,7 @@ for fp in sorted(glob.glob("/app/engine/.cache/chain1m/SPXW/*.parquet")):
                 continue
             t1 = (pd.Timestamp(f"2000-01-01 {e}") + pd.Timedelta(minutes=x)).strftime("%H:%M")
             try:
-                b = w["bid"].loc[(t1, k)]
+                b = w[OUT].loc[(t1, k)]
                 r[(e, x)] = (b.C + b.P - 2 * FEE) / cost - 1
             except KeyError:
                 pass
@@ -94,10 +95,10 @@ for e in ENTRIES:
             out.append(row)
 T = pd.DataFrame(out, columns=["entry", "exit", "signal", "sh1", "n1", "sh2", "n2", "sh", "n", "q10", "q50", "q90", "mean", "trim"])
 T["pass"] = (T.sh1 >= 3) & (T.sh2 >= 3)
-txt = [f"SPXW 0DTE ATM straddle, {len(days)} days; pass (Sharpe >= 3 both halves): {int(T['pass'].sum())} of {len(T)}",
+txt = [f"SPXW 0DTE ATM straddle, fills {IN} in / {OUT} out, {len(days)} days; pass (Sharpe >= 3 both halves): {int(T['pass'].sum())} of {len(T)}",
        T.sort_values("sh", ascending=False).head(40).round(3).to_string(index=False),
        "\nAlways-on rows:", T[T.signal == "all"].round(3).to_string(index=False)]
 print("\n".join(txt))
-p = "/app/engine/reports/zerodte_straddle.md"
+p = "/app/engine/reports/zerodte_straddle" + ("_mid" if IN == "mid" else "") + ".md"
 open(p + ".tmp", "w").write(__doc__ + "\n```\n" + "\n".join(txt) + "\n```\n")
 os.replace(p + ".tmp", p)

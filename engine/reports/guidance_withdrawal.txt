@@ -1,0 +1,48 @@
+withdrawals with bars, px>=3: 88 (86 tickers); COVID wave 66; IS ex-COVID 17; OOS 5; controls 6020
+  filing-day reaction all n   88 median -1.32% mean -1.83% win 47% p10 -9.48% p90 +8.92% | mean ex-top10% -3.44%
+  filing-day reaction ex-COVID n   22 median -1.63% mean -4.35% win 36% p10 -14.10% p90 +5.44% | mean ex-top10% -5.85%
+
+== all
+   5d all n   88 median -1.54% mean +0.63% win 42% p10 -14.68% p90 +11.35% | mean ex-top10% -3.74%
+   5d IS  n   83 median -1.62% mean +0.59% win 40% p10 -14.30% p90 +10.32% | mean ex-top10% -4.07% || OOS n    5 median +2.83% mean +1.29% win 80% p10 -10.19% p90 +10.49% | mean ex-top10% -1.61%
+  21d all n   88 median +0.22% mean +3.73% win 50% p10 -15.53% p90 +23.10% | mean ex-top10% -1.19%
+  21d IS  n   83 median -0.05% mean +3.84% win 49% p10 -16.19% p90 +24.56% | mean ex-top10% -1.40% || OOS n    5 median +5.74% mean +1.87% win 60% p10 -8.69% p90 +9.80% | mean ex-top10% -0.34%
+  63d all n   88 median +0.76% mean +10.14% win 51% p10 -22.55% p90 +48.89% | mean ex-top10% +0.87%
+  63d IS  n   83 median +0.26% mean +9.80% win 51% p10 -22.99% p90 +46.61% | mean ex-top10% +0.25% || OOS n    5 median +3.27% mean +15.79% win 60% p10 -5.31% p90 +50.09% | mean ex-top10% -0.57%
+
+== COVID wave
+   5d all n   66 median -1.61% mean +1.96% win 39% p10 -14.10% p90 +14.27% | mean ex-top10% -3.27%
+   5d IS  n   66 median -1.61% mean +1.96% win 39% p10 -14.10% p90 +14.27% | mean ex-top10% -3.27% || OOS n    0 median +nan% mean +nan% win nan% p10 +nan% p90 +nan% | mean ex-top10% +nan%
+  21d all n   66 median +3.15% mean +6.62% win 55% p10 -14.95% p90 +34.78% | mean ex-top10% +1.38%
+  21d IS  n   66 median +3.15% mean +6.62% win 55% p10 -14.95% p90 +34.78% | mean ex-top10% +1.38% || OOS n    0 median +nan% mean +nan% win nan% p10 +nan% p90 +nan% | mean ex-top10% +nan%
+  63d all n   66 median +0.76% mean +12.49% win 52% p10 -22.72% p90 +56.74% | mean ex-top10% +2.39%
+  63d IS  n   66 median +0.76% mean +12.49% win 52% p10 -22.72% p90 +56.74% | mean ex-top10% +2.39% || OOS n    0 median +nan% mean +nan% win nan% p10 +nan% p90 +nan% | mean ex-top10% +nan%
+
+== ex-COVID
+   5d all n   22 median -0.43% mean -3.38% win 50% p10 -17.87% p90 +7.37% | mean ex-top10% -4.80%
+   5d IS  n   17 median -2.48% mean -4.75% win 41% p10 -19.05% p90 +6.48% | mean ex-top10% -5.60% || OOS n    5 median +2.83% mean +1.29% win 80% p10 -10.19% p90 +10.49% | mean ex-top10% -1.61%
+  21d all n   22 median -2.65% mean -4.94% win 36% p10 -14.86% p90 +10.49% | mean ex-top10% -6.50%
+  21d IS  n   17 median -2.75% mean -6.95% win 29% p10 -26.05% p90 +10.47% | mean ex-top10% -8.04% || OOS n    5 median +5.74% mean +1.87% win 60% p10 -8.69% p90 +9.80% | mean ex-top10% -0.34%
+  63d all n   22 median +1.03% mean +3.10% win 50% p10 -19.79% p90 +29.94% | mean ex-top10% -2.27%
+  63d IS  n   17 median -2.30% mean -0.64% win 47% p10 -23.43% p90 +28.20% | mean ex-top10% -2.70% || OOS n    5 median +3.27% mean +15.79% win 60% p10 -5.31% p90 +50.09% | mean ex-top10% -0.57%
+
+== ex-COVID, filing day <= -5%
+   5d all n   10 median -0.22% mean -5.15% win 50% p10 -31.18% p90 +7.51% | mean ex-top10% -7.15%
+   5d IS  n    8 median -4.55% mean -8.91% win 38% p10 -31.99% p90 +5.21% | mean ex-top10% -11.02% || OOS n    2 median +9.89% mean +9.89% win 100% p10 +7.51% p90 +12.28% | mean ex-top10% +6.91%
+  21d all n   10 median +3.12% mean -6.87% win 60% p10 -43.80% p90 +10.45% | mean ex-top10% -8.80%
+  21d IS  n    8 median -1.13% mean -10.35% win 50% p10 -46.53% p90 +10.46% | mean ex-top10% -13.33% || OOS n    2 median +7.07% mean +7.07% win 100% p10 +6.01% p90 +8.13% | mean ex-top10% +5.74%
+  63d all n   10 median +3.38% mean +6.76% win 50% p10 -20.43% p90 +32.25% | mean ex-top10% -1.52%
+  63d IS  n    8 median +2.28% mean -1.68% win 50% p10 -29.78% p90 +22.80% | mean ex-top10% -5.74% || OOS n    2 median +40.49% mean +40.49% win 50% p10 +7.90% p90 +73.08% | mean ex-top10% -0.25%
+
+== ex-COVID, filing day > -5%
+   5d all n   12 median -0.43% mean -1.90% win 50% p10 -10.76% p90 +7.00% | mean ex-top10% -2.88%
+   5d IS  n    9 median -1.00% mean -1.05% win 44% p10 -7.48% p90 +7.70% | mean ex-top10% -2.29% || OOS n    3 median +2.43% mean -4.45% win 67% p10 -14.40% p90 +2.75% | mean ex-top10% -8.09%
+  21d all n   12 median -3.19% mean -3.34% win 17% p10 -12.38% p90 +9.57% | mean ex-top10% -4.62%
+  21d IS  n    9 median -3.32% mean -3.92% win 11% p10 -12.53% p90 +2.09% | mean ex-top10% -5.74% || OOS n    3 median -3.06% mean -1.59% win 33% p10 -10.57% p90 +7.98% | mean ex-top10% -7.75%
+  63d all n   12 median +0.00% mean +0.05% win 50% p10 -19.51% p90 +28.26% | mean ex-top10% -2.89%
+  63d IS  n    9 median -2.30% mean +0.29% win 44% p10 -21.83% p90 +30.70% | mean ex-top10% -3.72% || OOS n    3 median +3.27% mean -0.68% win 67% p10 -6.29% p90 +3.35% | mean ex-top10% -2.71%
+
+== control: same tickers, -5% days, no withdrawal
+   5d n 5131 median -0.24% mean +164.52% win 48% p10 -10.74% p90 +11.22% | mean ex-top10% -2.07%
+  21d n 5131 median -1.13% mean +344.30% win 47% p10 -21.78% p90 +23.87% | mean ex-top10% -4.30%
+  63d n 5126 median -3.08% mean +1062.95% win 46% p10 -37.83% p90 +51.22% | mean ex-top10% -6.35%

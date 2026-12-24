@@ -16,6 +16,8 @@ engine for the QQQ wheel and equity books, and many one-off study scripts. Every
 
 ## Data dependencies
 
+Where each dataset is stored, cache sharing between worktrees and data rules: [DATA.md](DATA.md).
+
 | Source | Key | Used for | Notes |
 |---|---|---|---|
 | Postgres `core_candle` | - | daily closes (split-adjusted, price only), PIT top-500 panel (`backend/swing_scanner.pit_top`) | delisted names kept (`DelistedCompany`) |

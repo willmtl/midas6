@@ -186,9 +186,12 @@ def fred(series):
             df = pd.read_csv(io.BytesIO(_get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}")))
         except Exception:   # FRED down/timing out: reuse the newest earlier day's copy rather than kill the run
             old = sorted((ROOT / "fred").glob(f"{series}_*.parquet"))
-            if not old:
+            if old:
+                return pd.read_parquet(old[-1])
+            csv = ROOT / "fred" / f"{series}.csv"   # older plain-CSV download, same layout as FRED's
+            if not csv.exists():
                 raise
-            return pd.read_parquet(old[-1])
+            df = pd.read_csv(csv)
         df.columns = ["date", "value"]
         return df.assign(date=pd.to_datetime(df["date"]), value=pd.to_numeric(df["value"], errors="coerce"))
     return _cached(f"fred/{series}_{_today():%Y%m%d}", build).set_index("date")["value"].ffill()
@@ -312,7 +315,7 @@ def chain_at(tk, year, hhmm="15:50", max_dte=60):
             parts = [x for x in ex.map(one, days) if x is not None]
             return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=["date", "expiration", "strike", "right", "bid", "ask"])
     df = _cached(_year_key(f"chain_{hhmm.replace(':', '')}", tk, year) + (f"_dte{max_dte}" if max_dte != 60 else ""), build)
-    return df.astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]", "strike": float})
+    return df.astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]", "strike": float, "bid": float, "ask": float})   # some cached days hold None -> object dtype
 
 
 def open_interest(tk, year, max_dte=60):

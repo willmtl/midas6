@@ -1,0 +1,28 @@
+H spreads 161, premium paid (exec) $1,024,907; H mid-mark sum $-19,884, exec sum $-78,081
+put 10% OTM 90d out@30d: buys 42, avg dte at buy 91, avg hold 42 sessions, premium unscaled $420,434 -> scale 2.44 x 1x notional
+put 10% OTM 90d out@30d take 4x: buys 43, avg dte at buy 91, avg hold 40 sessions, premium unscaled $453,680 -> scale 2.26 x 1x notional
+put 5% OTM 90d out@30d take 4x: buys 42, avg dte at buy 90, avg hold 41 sessions, premium unscaled $658,205 -> scale 1.56 x 1x notional
+put 10% OTM 120d out@45d take 4x: buys 37, avg dte at buy 116, avg hold 47 sessions, premium unscaled $483,032 -> scale 2.12 x 1x notional
+put 10% OTM 180d out@60d take 4x: buys 22, avg dte at buy 183, avg hold 80 sessions, premium unscaled $427,844 -> scale 2.40 x 1x notional
+put 15% OTM 180d out@60d take 4x: buys 22, avg dte at buy 183, avg hold 80 sessions, premium unscaled $308,848 -> scale 3.32 x 1x notional
+
+variant                              CAGR / Sharpe / maxDD   full | IS 2020-23 | OOS 2024+          DD 2020-03/04, 2022, 2025-03/04
+no hedge                              46.15 / 2.01 / -13.49 |  47.02 / 2.12 / -10.85 |  45.04 / 1.89 / -13.49   -5.70, -9.88, -12.74
+current H (mid marks)                 46.22 / 2.34 / -10.95 |  48.48 / 2.47 /  -8.24 |  43.35 / 2.17 / -10.95   -6.00, -7.28, -7.48
+H exec marks                          44.06 / 2.21 / -11.01 |  46.12 / 2.34 /  -8.34 |  41.45 / 2.06 / -11.01   -6.17, -7.69, -7.72
+put 10% OTM 90d out@30d               28.79 / 1.35 / -19.80 |  25.77 / 1.19 / -19.80 |  32.82 / 1.60 / -13.14   -8.67, -19.80, -10.28
+put 10% OTM 90d out@30d take 4x       29.47 / 1.55 / -18.41 |  26.78 / 1.41 / -18.41 |  33.04 / 1.74 / -11.91   -8.51, -17.26, -5.94
+put 5% OTM 90d out@30d take 4x        29.85 / 1.61 / -17.22 |  29.11 / 1.57 / -17.22 |  30.80 / 1.67 / -13.57   -6.81, -15.78, -11.04
+put 10% OTM 120d out@45d take 4x      31.50 / 1.63 / -17.02 |  28.29 / 1.50 / -17.02 |  35.77 / 1.80 / -13.01   -8.21, -15.30, -10.68
+put 10% OTM 180d out@60d take 4x      31.44 / 1.49 / -18.30 |  29.60 / 1.33 / -18.30 |  33.86 / 1.75 / -12.92   -8.74, -18.30, -9.73
+put 15% OTM 180d out@60d take 4x      30.79 / 1.41 / -19.41 |  27.05 / 1.19 / -19.41 |  35.79 / 1.79 / -12.89   -10.91, -19.41, -9.56
+
+hedge $ P&L, weekly: sum | IS | OOS | top-3 weeks | sum ex top-3 | worst-5 stack weeks (no hedge) hedge pays there
+H exec marks                            -78,081 |     -8,323 |    -69,758 |    +98,353 (2026-11-22, 2026-11-01, 2026-08-02) |   -176,434 |    +84,868
+put 10% OTM 90d out@30d                -464,505 |   -208,556 |   -255,949 |   +178,120 (2025-04-06, 2020-03-22, 2024-09-08) |   -642,626 |   +166,736
+put 10% OTM 90d out@30d take 4x        -485,447 |   -232,802 |   -252,645 |   +137,010 (2025-04-06, 2026-07-19, 2020-03-22) |   -622,457 |   +119,274
+put 5% OTM 90d out@30d take 4x         -491,533 |   -207,062 |   -284,472 |   +116,378 (2025-04-06, 2024-09-08, 2026-07-19) |   -607,911 |   +103,384
+put 10% OTM 120d out@45d take 4x       -418,140 |   -220,892 |   -197,248 |   +131,182 (2025-04-06, 2024-09-08, 2022-01-23) |   -549,322 |   +104,712
+put 10% OTM 180d out@60d take 4x       -416,108 |   -201,231 |   -214,877 |   +144,881 (2025-04-06, 2022-11-06, 2024-09-08) |   -560,989 |   +104,605
+put 15% OTM 180d out@60d take 4x       -418,461 |   -229,879 |   -188,582 |   +150,945 (2025-04-06, 2020-03-22, 2022-01-23) |   -569,405 |   +106,739
+worst-5 no-hedge weeks: 2026-06-07 -85,670, 2024-04-21 -79,098, 2025-04-06 -56,951, 2026-06-28 -56,858, 2024-07-21 -56,234

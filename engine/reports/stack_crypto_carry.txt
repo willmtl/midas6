@@ -1,0 +1,21 @@
+BTC carry always                 all   8.6/6.50/ -1.8  IS  11.1/6.55/ -1.8  OOS   5.5/9.39/ -0.3  corr mix -0.05  by yr 5.4 9.7 6.4 11.8 11.3 12.9 8.9
+BTC carry 7d funding > 0         all   7.4/5.24/ -1.8  IS   9.6/5.44/ -1.8  OOS   4.5/6.25/ -1.6  corr mix -0.06  by yr 5.0 9.2 0.4 6.7 9.7 8.1 1.6
+ETH carry always                 all  10.0/6.04/ -1.4  IS  13.7/6.40/ -1.4  OOS   5.4/8.69/ -0.5  corr mix -0.03  by yr 7.6 9.7 0.7 11.1 12.3 9.9 5.0
+ETH carry 7d funding > 0         all   8.9/5.22/ -1.7  IS  12.7/5.83/ -1.7  OOS   4.3/5.38/ -1.4  corr mix -0.04  by yr 7.3 8.9 -0.7 9.6 11.3 3.7 0.2
+SOL carry always                 all  -2.7/-0.13/-42.5  IS  -7.4/-0.34/-42.5  OOS   3.7/3.39/ -2.3  corr mix -0.16  by yr -1.3 3.5 -1.2 0.0 9.3 0.1 -0.3
+SOL carry 7d funding > 0         all   4.8/2.46/ -7.2  IS   7.7/3.27/ -1.0  OOS   1.0/0.86/ -7.2  corr mix -0.06  by yr -0.3 7.5 0.7 2.8 7.9 -4.1 -2.2
+BTC+ETH+SOL carry 7d>0 equal     all   7.0/4.92/ -1.8  IS  10.0/5.61/ -0.9  OOS   3.3/4.41/ -1.8  corr mix -0.06  by yr 5.7 9.4 0.3 7.7 10.2 0.5 -0.5
+
+mix + k x carry basket (k = capital share, IS pick shown first)
+  k 1.0: all  63.8/3.16/ -9.2  IS  83.6/3.67/ -9.2  OOS  41.3/2.43/ -8.8  w/o best 10 2.94  by yr 4.0 4.8 2.5 4.6 1.6 2.3 3.4
+  k 0.75: all  62.9/3.13/ -9.2  IS  80.8/3.58/ -9.2  OOS  42.2/2.48/ -8.9  w/o best 10 2.90  by yr 4.0 4.4 2.5 4.7 1.6 2.4 3.5
+  k 0.5: all  61.9/3.09/ -9.2  IS  78.0/3.49/ -9.2  OOS  43.2/2.52/ -8.9  w/o best 10 2.86  by yr 3.9 4.0 2.5 4.7 1.5 2.4 3.6
+  k 0.3: all  61.1/3.06/ -9.4  IS  75.8/3.42/ -9.4  OOS  43.9/2.55/ -8.9  w/o best 10 2.83  by yr 3.8 3.7 2.6 4.8 1.5 2.5 3.7
+  k 0.2: all  60.8/3.05/ -9.5  IS  74.8/3.38/ -9.5  OOS  44.3/2.57/ -8.9  w/o best 10 2.81  by yr 3.8 3.5 2.6 4.8 1.5 2.5 3.8
+  k 0.1: all  60.4/3.03/ -9.6  IS  73.7/3.34/ -9.6  OOS  44.6/2.59/ -8.9  w/o best 10 2.79  by yr 3.8 3.4 2.6 4.8 1.4 2.6 3.8
+BTC carry always minus T-bill: all   5.5/4.10/ -1.8  IS   9.0/5.27/ -1.8  OOS   1.1/1.94/ -1.7
+ETH carry always minus T-bill: all   6.8/4.10/ -2.7  IS  11.6/5.37/ -2.7  OOS   1.0/1.65/ -2.5
+  (1-0.25) mix + 0.25 BTC/ETH carry (funded, not on margin): all  45.8/3.20/ -7.1  OOS  34.2/2.72/ -6.7  excess-of-T-bill Sharpe all 2.96 OOS 2.34
+  (1-0.5) mix + 0.5 BTC/ETH carry (funded, not on margin): all  32.7/3.57/ -4.4  OOS  24.0/2.97/ -4.4  excess-of-T-bill Sharpe all 3.20 OOS 2.38
+  (1-0.75) mix + 0.75 BTC/ETH carry (funded, not on margin): all  20.5/4.58/ -2.1  OOS  14.4/3.68/ -2.1  excess-of-T-bill Sharpe all 3.85 OOS 2.52
+  mix alone excess-of-T-bill Sharpe all 2.83 OOS 2.31

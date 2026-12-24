@@ -1,0 +1,33 @@
+Kushal Jain's "big candle" 4-hour BTC strategy (video y5giX413R4Q: "2500% with 19% DD", last year +200% with 47% DD), 2026-12-23.
+
+BTC-USD.CC: 11239 4h bars 2020-10-24 .. 2026-12-23; signal candles 21% of bars
+  all         B&H   CAGR +23.0%  Sh +0.65  DD -77.5%
+  all         5bp  CAGR +35.2%  Sh +1.09  DD -26.8%  trades 1388
+  all         10bp  CAGR +15.6%  Sh +0.61  DD -41.3%  trades 1388
+  IS 2020-23  B&H   CAGR +44.6%  Sh +0.89  DD -77.5%
+  IS 2020-23  5bp  CAGR +76.3%  Sh +1.76  DD -24.1%  trades 785
+  IS 2020-23  10bp  CAGR +47.9%  Sh +1.26  DD -29.0%  trades 785
+  OOS 2024+   B&H   CAGR  +3.4%  Sh +0.31  DD -65.4%
+  OOS 2024+   5bp  CAGR  +2.1%  Sh +0.21  DD -26.8%  trades 602
+  OOS 2024+   10bp  CAGR -10.9%  Sh -0.27  DD -39.8%  trades 602
+  2026        B&H   CAGR -48.2%  Sh -1.04  DD -56.0%
+  2026        5bp  CAGR  +5.1%  Sh +0.31  DD -26.6%  trades 181
+  2026        10bp  CAGR  -7.6%  Sh -0.15  DD -31.5%  trades 181
+  trades 5bp: n 1388 win 28% mean +0.157% median -0.599%; long n 730 sum +148.9%, short n 658 sum +68.6%; top 5% trades +507.9% vs rest -290.3%
+  by year (sum of 5bp P&L): 2020 +26% 2021 +67% 2022 +61% 2023 +48% 2024 -1% 2025 +9% 2026 +8%
+
+ETH-USD.CC: 11376 4h bars 2020-10-24 .. 2026-12-23; signal candles 27% of bars
+  all         B&H   CAGR +22.0%  Sh +0.64  DD -81.4%
+  all         5bp  CAGR +43.3%  Sh +1.09  DD -28.6%  trades 1842
+  all         10bp  CAGR +16.6%  Sh +0.58  DD -39.3%  trades 1842
+  IS 2020-23  B&H   CAGR +67.5%  Sh +1.04  DD -81.4%
+  IS 2020-23  5bp  CAGR +71.7%  Sh +1.46  DD -20.4%  trades 971
+  IS 2020-23  10bp  CAGR +39.1%  Sh +0.97  DD -22.5%  trades 971
+  OOS 2024+   B&H   CAGR -13.1%  Sh +0.13  DD -72.8%
+  OOS 2024+   5bp  CAGR +18.5%  Sh +0.64  DD -28.6%  trades 870
+  OOS 2024+   10bp  CAGR  -3.1%  Sh +0.09  DD -39.3%  trades 870
+  2026        B&H   CAGR -50.8%  Sh -0.82  DD -61.3%
+  2026        5bp  CAGR +12.3%  Sh +0.51  DD -24.1%  trades 246
+  2026        10bp  CAGR  -5.8%  Sh +0.00  DD -29.9%  trades 246
+  trades 5bp: n 1842 win 27% mean +0.147% median -0.616%; long n 961 sum +219.3%, short n 881 sum +51.0%; top 5% trades +733.2% vs rest -462.9%
+  by year (sum of 5bp P&L): 2020 +10% 2021 +104% 2022 +67% 2023 +20% 2024 +6% 2025 +45% 2026 +17%

@@ -1,0 +1,15 @@
+SPY 2007-01-03..2026-12-22, month-ends 239; bp excess of 250d mean daily return
+day -2 quarter-turn                n   75 mean  -16.5 med  -11.4 t -1.35 win  44% ex-top5%|abs|   -5.9 | pre20   -7.6/  -8.2 n48 IS  -29.6/  -2.1 n16 OOS  -36.3/ -30.6 n11
+day -2 other month-turn            n  152 mean  +12.4 med   -1.0 t +1.49 win  49% ex-top5%|abs|   +6.6 | pre20  +23.3/  +4.3 n96 IS   -7.8/ -17.1 n32 OOS   -3.9/  -1.6 n24
+day -1 quarter-turn                n   75 mean  -13.0 med   -6.4 t -0.82 win  45% ex-top5%|abs|   -2.8 | pre20  -25.6/  -9.9 n48 IS  +24.2/  +0.9 n16 OOS  -12.2/ -18.8 n11
+day -1 other month-turn            n  152 mean  +19.3 med   +9.8 t +2.10 win  55% ex-top5%|abs|  +17.9 | pre20  +14.9/  +3.7 n96 IS  +50.6/ +42.7 n32 OOS   -5.0/ -17.9 n24
+day +0 quarter-turn                n   75 mean  +12.6 med   -2.4 t +1.05 win  49% ex-top5%|abs|   +6.8 | pre20  +19.2/ +11.2 n48 IS  -17.6/ -25.2 n16 OOS  +27.9/ +28.1 n11
+day +0 other month-turn            n  152 mean  -19.9 med  -20.4 t -2.33 win  37% ex-top5%|abs|  -19.8 | pre20  -21.3/ -19.2 n96 IS  -24.5/ -39.6 n32 OOS   -8.1/  +7.3 n24
+day +1 quarter-turn                n   76 mean  +20.6 med  +27.9 t +1.48 win  68% ex-top5%|abs|  +18.4 | pre20  +29.5/ +37.2 n49 IS   +9.9/ +41.7 n16 OOS   -3.4/ +11.5 n11
+day +1 other month-turn            n  152 mean   +2.1 med   +5.2 t +0.19 win  52% ex-top5%|abs|  +12.0 | pre20   -2.4/  +2.4 n96 IS  +30.7/ +23.6 n32 OOS  -17.9/  +3.1 n24
+day +2 quarter-turn                n   76 mean   +0.2 med   +1.2 t +0.02 win  53% ex-top5%|abs|   -3.5 | pre20  -15.7/  -4.6 n49 IS  +30.0/ +37.3 n16 OOS  +27.8/ +39.5 n11
+day +2 other month-turn            n  152 mean   +8.0 med   +0.9 t +0.87 win  50% ex-top5%|abs|   +8.6 | pre20   +3.0/  -8.0 n96 IS  +25.7/ +29.3 n32 OOS   +4.7/  +2.9 n24
+day +3 quarter-turn                n   76 mean   +7.3 med  +14.6 t +0.58 win  58% ex-top5%|abs|  +13.2 | pre20  +19.0/ +17.2 n49 IS  -14.5/ -23.6 n16 OOS  -13.0/ +38.6 n11
+day +3 other month-turn            n  152 mean   +2.3 med   +0.5 t +0.24 win  51% ex-top5%|abs|   +9.8 | pre20   +1.3/  +6.9 n96 IS   -1.3/ -17.9 n32 OOS  +11.1/ +28.1 n24
+window -1..+1 quarter-turn         n   79 mean  +19.4 med  +29.2 t +0.93 win  53% ex-top5%|abs|  +22.8 | pre20  +21.9/ +30.2 n52 IS  +16.4/ +18.9 n16 OOS  +12.3/ -29.7 n11
+window -1..+1 other month-turn     n  160 mean   +1.4 med   +0.0 t +0.10 win  48% ex-top5%|abs|   +3.2 | pre20   -8.1/  +0.0 n104 IS  +56.8/ +43.9 n32 OOS  -31.0/ -57.8 n24

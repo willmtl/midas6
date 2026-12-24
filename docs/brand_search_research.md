@@ -159,6 +159,32 @@ All 11,335 daily series fetched; 11,172 with a spike day. 60d vs SPY median (mea
 - 37% of spike days are Sat/Sun (Sun 2,112, Sat 2,079): no same-day trade possible; next session = Monday.
 - Same-day entry live needs intraday Trends (daily data is 1-2 days late). Not worth building: no edge to capture.
 
+## Stock, near-me and is-open searches (`stock_query.py`, 2026-12-23)
+Report `engine/reports/stock_query.txt`. Query kinds by regex, vs spikes of no listed kind, vs SPY %, median / mean ex top 1%:
+| kind | n before 2016 / 2016+ | 20d 2016+ | 60d before 2016 | 60d 2016+ |
+|---|---|---|---|---|
+| other spikes | 5,319 / 5,297 | -0.56 / -0.74 | +0.64 / +0.75 | -1.95 / -2.08 |
+| stock ("avgo stock") | 5 / 377 | -1.90 / -3.01 | n 5 | -2.15 / -1.98 |
+| near me ("kroger near me") | 32 / 167 | -0.03 / -0.39 | -0.58 / -0.10 | +1.18 / -1.20 |
+| hours / open ("is dollar general open") | 30 / 89 | -1.07 / -1.14 | -1.04 / -2.02 | -2.71 / -3.94 |
+- Stock searches do NOT mark a bottom: worse than other spikes at 5/20d in 2016+, even after the stock fell > 15% in
+  the 20 days before (20d median -2.02, n 40; other spikes after such a fall +0.43). After a rise > 5% (n 197): -2.51.
+- AVGO: 8 stock-search spikes 2024-2026, 60d vs SPY -16% to +17%, 2 of 7 positive. No pattern.
+- Near me: 2016+ 60d median +1.18 but mean ex top 1% -1.20 (a few big wins), before 2016 negative. Not consistent.
+  KR / DG near-me wins are single names; DG 'near me' 2023-04-03 60d -29.5%.
+- Near me, full list `engine/reports/near_me_spikes.html`. 10d: 2016+ n 168 median +0.70, mean ex top 1% +0.26,
+  win 56%; before 2016 n 32 median -0.45, win 41%. Same 2016+ spikes at 5d -0.2 / 20d 0.0: a 10d-only bump between
+  two flat horizons, one period only = likely noise. Paper-watch new near-me spikes at 10d before trusting it.
+- Near-me losers are the stock, not the market (vs SPY already subtracts SPY). 20d: 100 lost; SPY fell in 35% of
+  them (winners: 38%); 38 = SPY up and stock down, 35 = both down with the stock down more, 27 = both up, stock less.
+  Losers' median stock -3.05% while SPY +1.7%. 60d: 91 lost, SPY fell in 24% (winners 34%); 55 of 91 = SPY up,
+  stock down; losers' stock -6.7%, SPY +3.8%.
+- Do near-me stocks amplify SPY? No: beta 0.97 (20d) / 0.98 (60d). SPY up: stock median +2.6 vs SPY +2.7 (20d),
+  +4.9 vs +4.75 (60d). SPY down 60d (n 58): stock -2.45 vs SPY -4.1, beat SPY 62% = falls less (stores defensive?);
+  20d SPY down: +0.1, 50%. Small n, one horizon.
+- Is-open / hours: worst kind, negative in both periods.
+- Verdict: no edge in any of the three. The remembered wins are the lucky half.
+
 ## Short holds and 5-day continuation (`short_hold.py`, 2026-12-22)
 Report `engine/reports/short_hold.txt`. vs SPY %, median / mean ex top 1%, against the same names on random Mondays:
 | hold | baseline | all spikes | before 2016 | 2016+ |

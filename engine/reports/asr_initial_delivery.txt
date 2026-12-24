@@ -1,0 +1,42 @@
+ASR 8-Ks with an initial delivery count: 219 events after 90-day dedupe, 219 with bars; initial delivery / shares outstanding median 2.46% (p90 7.30%)
+excess over SPY from the next open, by tercile of the ratio within year (0 = smallest); filing-day excess = ann
+
+== ann
+  terc 0 IS  n  52 median +0.59% mean +0.95% t +2.9 win 67% mean ex-top5%|abs| +1.01%
+  terc 0 OOS n  24 median -0.20% mean +0.79% t +0.8 win 46% mean ex-top5%|abs| +0.39%
+  terc 1 IS  n  48 median +0.68% mean +1.00% t +2.1 win 60% mean ex-top5%|abs| +0.62%
+  terc 1 OOS n  22 median +2.59% mean +2.97% t +3.5 win 82% mean ex-top5%|abs| +2.44%
+  terc 2 IS  n  51 median +1.51% mean +2.52% t +4.3 win 84% mean ex-top5%|abs| +2.02%
+  terc 2 OOS n  22 median +2.17% mean +0.65% t +0.5 win 68% mean ex-top5%|abs| +1.43%
+  top - bottom median IS  +0.92%
+  top - bottom median OOS +2.37%
+
+== x5
+  terc 0 IS  n  52 median -1.30% mean -1.56% t -2.8 win 38% mean ex-top5%|abs| -1.21%
+  terc 0 OOS n  24 median +0.16% mean -0.91% t -0.6 win 50% mean ex-top5%|abs| -1.77%
+  terc 1 IS  n  48 median +0.86% mean +1.26% t +1.7 win 65% mean ex-top5%|abs| +1.16%
+  terc 1 OOS n  22 median -0.82% mean -1.69% t -1.3 win 41% mean ex-top5%|abs| -1.09%
+  terc 2 IS  n  51 median -0.08% mean +0.67% t +1.0 win 47% mean ex-top5%|abs| +0.11%
+  terc 2 OOS n  22 median +2.28% mean +3.33% t +2.5 win 64% mean ex-top5%|abs| +2.65%
+  top - bottom median IS  +1.23%
+  top - bottom median OOS +2.11%
+
+== x21
+  terc 0 IS  n  52 median -1.51% mean -0.79% t -0.7 win 46% mean ex-top5%|abs| +0.03%
+  terc 0 OOS n  24 median -5.42% mean -3.90% t -2.1 win 29% mean ex-top5%|abs| -4.96%
+  terc 1 IS  n  48 median -0.49% mean +1.11% t +0.9 win 46% mean ex-top5%|abs| +0.82%
+  terc 1 OOS n  22 median -1.55% mean -0.09% t -0.0 win 41% mean ex-top5%|abs| +1.86%
+  terc 2 IS  n  51 median -0.61% mean -0.33% t -0.3 win 43% mean ex-top5%|abs| -1.18%
+  terc 2 OOS n  22 median +1.72% mean +2.64% t +1.5 win 64% mean ex-top5%|abs| +3.49%
+  top - bottom median IS  +0.89%
+  top - bottom median OOS +7.14%
+
+== x63
+  terc 0 IS  n  52 median -0.03% mean +1.45% t +0.7 win 50% mean ex-top5%|abs| -0.03%
+  terc 0 OOS n  24 median -5.97% mean -4.03% t -1.5 win 42% mean ex-top5%|abs| -2.86%
+  terc 1 IS  n  48 median -2.13% mean -0.36% t -0.1 win 44% mean ex-top5%|abs| -0.63%
+  terc 1 OOS n  22 median -9.52% mean -7.97% t -1.6 win 27% mean ex-top5%|abs| -5.31%
+  terc 2 IS  n  51 median -2.24% mean -4.28% t -1.6 win 43% mean ex-top5%|abs| -2.34%
+  terc 2 OOS n  21 median +0.54% mean -1.37% t -0.3 win 52% mean ex-top5%|abs| -3.60%
+  top - bottom median IS  -2.20%
+  top - bottom median OOS +6.51%

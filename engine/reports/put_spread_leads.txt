@@ -1,0 +1,52 @@
+opt = put spread P&L % of debit (ask/bid); stk = short stock same dates, % (no borrow cost). rows: all | IS <=2023 | OOS 2024+
+
+==== ipo150: skipped {('control', 'error'): 7, ('control', 'no entry quote'): 31, ('control', 'no expiration'): 295, ('control', 'no options'): 225, ('control', 'no short leg'): 73, ('control', 'price < $3 / no bars'): 193, ('event', 'error'): 7, ('event', 'no entry quote'): 38, ('event', 'no expiration'): 269, ('event', 'no options'): 212, ('event', 'no short leg'): 96, ('event', 'price < $3 / no bars'): 206}
+  -- control: debit 6.5% of spot, width 11.8%, entry bid-ask both legs 2.8% of spot, dte 30d
+     opt all  n 223 med  -63.9 win 13% mean  -62.6 mean ex-top5%  -68.6 worst -275 best +79
+     opt IS   n 165 med  -63.6 win 14% mean  -59.5 mean ex-top5%  -65.3 worst -275 best +79
+     opt OOS  n  58 med  -70.2 win 12% mean  -71.6 mean ex-top5%  -75.8 worst -210 best +57
+     stk all  n 223 med   +1.3 win 52% mean   +0.9 mean ex-top5%   -0.4 worst -35 best +53
+     stk IS   n 165 med   +1.2 win 52% mean   +1.0 mean ex-top5%   -0.2 worst -35 best +53
+     stk OOS  n  58 med   +1.4 win 53% mean   +0.6 mean ex-top5%   -0.4 worst -28 best +30
+  -- event: debit 6.8% of spot, width 11.5%, entry bid-ask both legs 3.4% of spot, dte 28d
+     opt all  n 223 med  -65.2 win 21% mean  -62.6 mean ex-top5%  -69.4 worst -465 best +105
+     opt IS   n 163 med  -60.0 win 23% mean  -59.0 mean ex-top5%  -65.7 worst -465 best +105
+     opt OOS  n  60 med  -84.5 win 15% mean  -72.5 mean ex-top5%  -79.2 worst -253 best +88
+     stk all  n 223 med   +2.7 win 61% mean   +2.6 mean ex-top5%   +1.4 worst -71 best +36
+     stk IS   n 163 med   +4.3 win 65% mean   +2.6 mean ex-top5%   +1.5 worst -71 best +36
+     stk OOS  n  60 med   +0.4 win 52% mean   +2.6 mean ex-top5%   +1.2 worst -28 best +34
+  paired event - control (same name, n 188): opt median +7.1, IS +10.4 OOS -7.8
+
+==== pause: skipped {('control', 'no entry quote'): 2, ('control', 'no expiration'): 25, ('control', 'no options'): 104, ('control', 'no short leg'): 7, ('control', 'price < $3 / no bars'): 64, ('event', 'no entry quote'): 12, ('event', 'no expiration'): 33, ('event', 'no options'): 144, ('event', 'no short leg'): 4, ('event', 'price < $3 / no bars'): 3}
+  -- control: debit 4.7% of spot, width 9.8%, entry bid-ask both legs 1.7% of spot, dte 10d
+     opt all  n   8 med  -57.4 win 25% mean  -54.6 mean ex-top5%  -68.4 worst -138 best +42
+     opt IS   n   6 med  -73.1 win 17% mean  -65.9 mean ex-top5%  -87.6 worst -138 best +42
+     opt OOS  n 2
+     stk all  n   8 med   +1.3 win 62% mean   +2.5 mean ex-top5%   +1.1 worst -4 best +13
+     stk IS   n   6 med   +1.3 win 67% mean   +2.9 mean ex-top5%   +0.9 worst -3 best +13
+     stk OOS  n 2
+  -- event: debit 10.6% of spot, width 11.1%, entry bid-ask both legs 5.7% of spot, dte 11d
+     opt all  n  14 med  -58.9 win 0% mean  -57.1 mean ex-top5%  -61.0 worst -149 best -6
+     opt IS   n  12 med  -49.5 win 0% mean  -53.6 mean ex-top5%  -57.9 worst -149 best -6
+     opt OOS  n 2
+     stk all  n  14 med   +1.0 win 50% mean   -9.7 mean ex-top5%  -11.6 worst -135 best +14
+     stk IS   n  12 med   +4.9 win 58% mean   -8.5 mean ex-top5%  -10.6 worst -135 best +14
+     stk OOS  n 2
+  paired event - control (same name, n 7): opt median -6.8, IS +5.4 OOS -57.8
+
+==== regsho: skipped {('control', 'no entry quote'): 7, ('control', 'no expiration'): 22, ('control', 'no options'): 22, ('control', 'no short leg'): 10, ('control', 'price < $3 / no bars'): 20, ('event', 'no entry quote'): 9, ('event', 'no expiration'): 24, ('event', 'no options'): 32, ('event', 'no short leg'): 12}
+  -- control: debit 8.4% of spot, width 10.8%, entry bid-ask both legs 4.9% of spot, dte 41d
+     opt all  n  44 med  -75.0 win 16% mean  -67.5 mean ex-top5%  -73.3 worst -190 best +70
+     opt IS   n  23 med  -71.1 win 13% mean  -62.4 mean ex-top5%  -68.4 worst -173 best +70
+     opt OOS  n  21 med  -91.7 win 19% mean  -73.2 mean ex-top5%  -78.7 worst -190 best +37
+     stk all  n  44 med   +1.2 win 50% mean   -0.5 mean ex-top5%   -3.7 worst -112 best +78
+     stk IS   n  23 med   +2.5 win 52% mean   +2.3 mean ex-top5%   +0.9 worst -87 best +32
+     stk OOS  n  21 med   -2.5 win 48% mean   -3.5 mean ex-top5%   -7.5 worst -112 best +78
+  -- event: debit 9.2% of spot, width 10.4%, entry bid-ask both legs 6.4% of spot, dte 38d
+     opt all  n  48 med  -83.2 win 4% mean  -79.3 mean ex-top5%  -83.1 worst -185 best +15
+     opt IS   n  26 med  -80.5 win 8% mean  -76.9 mean ex-top5%  -80.6 worst -185 best +15
+     opt OOS  n  22 med  -83.2 win 0% mean  -82.1 mean ex-top5%  -85.8 worst -163 best -5
+     stk all  n  48 med  +12.1 win 71% mean   +9.4 mean ex-top5%   +7.4 worst -77 best +62
+     stk IS   n  26 med   +3.0 win 65% mean   +4.3 mean ex-top5%   +2.0 worst -77 best +62
+     stk OOS  n  22 med  +16.4 win 77% mean  +15.4 mean ex-top5%  +13.7 worst -21 best +50
+  paired event - control (same name, n 37): opt median -6.3, IS -8.2 OOS -5.1

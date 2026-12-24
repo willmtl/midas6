@@ -1,0 +1,10 @@
+news-halt events 145, priced 87; missing {'no chain': 24, 'no expiration': 24, 'no quotes': 4, 'no bar': 3, 'one strike': 3}
+opt = put spread P&L in % of debit; stk = short stock entry mark -> 15:55 close, % of spot. columns: all | IS | OOS
+
+== reopen move down (continue): debit avg 12.7% of spot, width 15.2%, entry bid-ask both legs 16.1% of spot
+  opt  n  20 mean  -78.8 med  -78.7 win 0% sum ex-top5% -1550.5 worst -119 best -26 | n  17 mean  -78.2 med  -77.4 win 0% sum ex-top5% -1303.9 worst -119 best -26 | n 3
+  stk  n  20 mean   +1.6 med   -0.7 win 40% sum ex-top5%   +14.2 worst -6 best +18 | n  17 mean   +1.3 med   -0.8 win 35% sum ex-top5%    +3.8 worst -6 best +18 | n 3
+
+== reopen move up (fade): debit avg 14.4% of spot, width 20.3%, entry bid-ask both legs 18.1% of spot
+  opt  n  67 mean  -87.8 med  -82.4 win 0% sum ex-top5% -5840.4 worst -530 best -8 | n  46 mean  -85.8 med  -74.7 win 0% sum ex-top5% -3925.5 worst -530 best -8 | n  21 mean  -92.1 med -104.4 win 0% sum ex-top5% -1908.4 worst -150 best -25
+  stk  n  67 mean   +0.5 med   +0.7 win 60% sum ex-top5%   -49.0 worst -29 best +51 | n  46 mean   +0.2 med   +0.8 win 57% sum ex-top5%   -21.2 worst -18 best +18 | n  21 mean   +1.1 med   +0.6 win 67% sum ex-top5%   -27.8 worst -29 best +51

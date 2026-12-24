@@ -1,0 +1,72 @@
+QuantifiedStrategies "deep pullback" on SPY (video eV8YhMUpk3Q: 128 trades, win 78%, PF 3.0, CAGR 3% at 5% exposure,
+max DD 14%), 2026-12-23. Buy at the close when: the close is the lowest close of the last 15 sessions, today's 1-day return is
+the lowest of the last 10, and the close is above its 200-day SMA. Sell at the close when the close is above yesterday's high
+("QS exit"). 1 bp a side, fully invested while in a trade. Also QQQ / IWM / DIA, and a looser 10-day-low version.
+Columns: all 2000-2026 | 2000-19 | IS 2020-23 | OOS 2024+; tails = share of total P&L from the top 5% of trades.
+  deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/deep_pullback.py
+SPY 15d low  (buy & hold Sh +0.40)
+  all   n 103 win  76% PF  2.8 mean +0.65% CAGR  +2.4 Sh +0.50 DD -14.1 exp  6%
+  00-19 n  74 win  74% PF  2.6 mean +0.54% CAGR  +1.9 Sh +0.40 DD -14.1 exp  6%
+  IS    n  13 win  77% PF  3.2 mean +0.88% CAGR  +2.8 Sh +0.62 DD  -8.1 exp  3%
+  OOS   n  16 win  81% PF  3.2 mean +0.97% CAGR  +5.2 Sh +0.97 DD  -5.8 exp  9%
+  trade % q05/50/95 -2.20 +0.95 +2.73, worst -10.18; top 5% trades 25% of total; days in trade mean 4.0
+
+SPY 10d low  (buy & hold Sh +0.40)
+  all   n 157 win  76% PF  2.2 mean +0.50% CAGR  +2.8 Sh +0.51 DD -14.1 exp  9%
+  00-19 n 116 win  77% PF  2.3 mean +0.45% CAGR  +2.6 Sh +0.47 DD -14.1 exp  9%
+  IS    n  18 win  67% PF  1.7 mean +0.48% CAGR  +2.1 Sh +0.40 DD  -8.1 exp  6%
+  OOS   n  23 win  78% PF  2.6 mean +0.74% CAGR  +5.7 Sh +0.92 DD  -8.1 exp 14%
+  trade % q05/50/95 -2.52 +0.77 +2.44, worst -10.18; top 5% trades 28% of total; days in trade mean 4.0
+
+QQQ 15d low  (buy & hold Sh +0.41)
+  all   n 101 win  68% PF  2.4 mean +0.77% CAGR  +2.8 Sh +0.42 DD -19.7 exp  6%
+  00-19 n  72 win  69% PF  2.8 mean +0.91% CAGR  +3.2 Sh +0.47 DD -19.7 exp  5%
+  IS    n  13 win  77% PF  3.1 mean +0.79% CAGR  +2.6 Sh +0.46 DD  -7.1 exp  5%
+  OOS   n  16 win  56% PF  1.1 mean +0.09% CAGR  +0.4 Sh +0.09 DD  -8.5 exp 10%
+  trade % q05/50/95 -3.38 +1.07 +3.72, worst -10.51; top 5% trades 43% of total; days in trade mean 4.0
+
+QQQ 10d low  (buy & hold Sh +0.41)
+  all   n 158 win  73% PF  2.4 mean +0.67% CAGR  +3.9 Sh +0.51 DD -19.7 exp  9%
+  00-19 n 113 win  72% PF  2.5 mean +0.72% CAGR  +4.0 Sh +0.51 DD -19.7 exp  9%
+  IS    n  21 win  81% PF  2.6 mean +0.65% CAGR  +3.4 Sh +0.55 DD  -7.1 exp  7%
+  OOS   n  24 win  71% PF  1.9 mean +0.46% CAGR  +3.6 Sh +0.46 DD  -7.8 exp 14%
+  trade % q05/50/95 -3.39 +0.93 +3.30, worst -10.51; top 5% trades 31% of total; days in trade mean 3.9
+
+IWM 15d low  (buy & hold Sh +0.40)
+  all   n 105 win  67% PF  1.7 mean +0.42% CAGR  +1.6 Sh +0.29 DD -18.6 exp  7%
+  00-19 n  76 win  64% PF  1.4 mean +0.24% CAGR  +0.9 Sh +0.17 DD -18.6 exp  7%
+  IS    n  12 win  83% PF  2.8 mean +1.10% CAGR  +3.2 Sh +0.59 DD  -9.7 exp  4%
+  OOS   n  17 win  65% PF  2.5 mean +0.76% CAGR  +4.3 Sh +0.71 DD  -5.9 exp  8%
+  trade % q05/50/95 -3.36 +0.79 +3.11, worst -10.29; top 5% trades 44% of total; days in trade mean 4.2
+
+IWM 10d low  (buy & hold Sh +0.40)
+  all   n 149 win  68% PF  1.7 mean +0.38% CAGR  +2.1 Sh +0.33 DD -18.6 exp  9%
+  00-19 n 108 win  65% PF  1.4 mean +0.23% CAGR  +1.2 Sh +0.21 DD -18.6 exp  9%
+  IS    n  17 win  82% PF  2.9 mean +0.85% CAGR  +3.6 Sh +0.56 DD  -9.7 exp  5%
+  OOS   n  24 win  75% PF  2.2 mean +0.72% CAGR  +5.8 Sh +0.79 DD  -9.5 exp 12%
+  trade % q05/50/95 -3.37 +0.79 +2.70, worst -10.29; top 5% trades 41% of total; days in trade mean 4.1
+
+DIA 15d low  (buy & hold Sh +0.39)
+  all   n 103 win  67% PF  1.3 mean +0.16% CAGR  +0.5 Sh +0.14 DD -13.4 exp  6%
+  00-19 n  72 win  69% PF  1.4 mean +0.19% CAGR  +0.6 Sh +0.16 DD -13.4 exp  6%
+  IS    n  17 win  53% PF  0.9 mean -0.06% CAGR  -0.3 Sh -0.03 DD  -8.9 exp  8%
+  OOS   n  14 win  71% PF  1.4 mean +0.24% CAGR  +1.1 Sh +0.25 DD  -8.5 exp  7%
+  trade % q05/50/95 -2.61 +0.51 +1.99, worst -9.46; top 5% trades 91% of total; days in trade mean 4.3
+
+DIA 10d low  (buy & hold Sh +0.39)
+  all   n 155 win  72% PF  1.4 mean +0.19% CAGR  +1.0 Sh +0.21 DD -14.7 exp  9%
+  00-19 n 112 win  73% PF  1.5 mean +0.21% CAGR  +1.1 Sh +0.24 DD -12.9 exp  9%
+  IS    n  21 win  57% PF  0.8 mean -0.17% CAGR  -1.0 Sh -0.12 DD -12.1 exp 10%
+  OOS   n  22 win  77% PF  1.9 mean +0.43% CAGR  +3.1 Sh +0.62 DD  -9.4 exp 10%
+  trade % q05/50/95 -2.14 +0.54 +1.76, worst -9.46; top 5% trades 66% of total; days in trade mean 4.2
+
+Deep pullback (deep_pullback.py) as an outside stream on the full mix (stack_gex_all.py's mix(): .7 core + .3 shells + ...),
+full mix: all  60.0/3.02/ -9.7  IS  72.6/3.30/ -9.7  OOS  45.1/2.61/ -8.9   (CAGR/Sharpe/DD)
+SPY 15d deep pullback: in trade 6% of mix days, corr with mix +0.11 (in-trade days +0.45), with core +0.10; mix top 1% days hit 0%, bottom 1% 0%
+  + 0.1: all  60.1/3.01/ -9.9  IS  72.8/3.31/ -9.9  OOS  45.0/2.58/ -9.2
+  + 0.2: all  60.2/3.00/-10.1  IS  73.0/3.31/-10.1  OOS  44.9/2.56/ -9.5
+  + 0.3: all  60.2/2.99/-10.3  IS  73.2/3.31/-10.3  OOS  44.8/2.53/ -9.9
+QQQ 15d deep pullback: in trade 7% of mix days, corr with mix +0.12 (in-trade days +0.43), with core +0.12; mix top 1% days hit 0%, bottom 1% 6%
+  + 0.1: all  59.8/2.99/ -9.9  IS  72.8/3.30/ -9.9  OOS  44.4/2.55/ -9.3
+  + 0.2: all  59.5/2.96/-10.1  IS  73.0/3.30/-10.1  OOS  43.6/2.48/ -9.7
+  + 0.3: all  59.3/2.93/-10.3  IS  73.2/3.29/-10.3  OOS  42.8/2.41/-10.1

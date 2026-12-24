@@ -1,0 +1,23 @@
+tickers 207, ticker-halves 2499; status counts {'penny': 1579, 'nickel': 920}
+nickel->nickel  n  808  spread pre median 45.9% post 43.1%  change vs same-boundary controls median -0.4% (IQR -8.1%..+5.3%)
+nickel->penny   n   22  spread pre median 24.5% post 18.1%  change vs same-boundary controls median -1.9% (IQR -7.7%..+3.5%)
+penny->nickel   n   16  spread pre median 23.9% post 23.8%  change vs same-boundary controls median -0.5% (IQR -4.4%..+3.4%)
+penny->penny    n 1437  spread pre median 14.6% post 14.1%  change vs same-boundary controls median +0.1% (IQR -2.5%..+2.2%)
+
+status changers: FXE 2020H2 penny->nickel 11.8%->12.2%, IRBT 2020H2 nickel->penny 52.8%->57.8%, KBH 2020H2 penny->nickel 12.9%->11.3%, QLD 2020H2 penny->nickel 66.2%->50.6%, SQQQ 2020H2 nickel->penny 12.1%->11.3%, TCOM 2020H2 nickel->penny 11.4%->13.4%, WDAY 2020H2 nickel->penny 32.1%->85.5%, IRBT 2021H2 penny->nickel 56.1%->31.9%, PANW 2021H2 penny->nickel 84.5%->71.7%, TCOM 2021H2 penny->nickel 11.3%->9.9%, RIVN 2022H1 nickel->penny 25.3%->18.7%, ZM 2022H1 nickel->penny 23.6%->28.0%, COIN 2022H2 nickel->penny 15.3%->11.3%, CVNA 2022H2 penny->nickel 18.2%->14.2%, GOOGL 2022H2 nickel->penny 66.7%->9.9%, PM 2022H2 penny->nickel 25.4%->19.6%, SHOP 2022H2 nickel->penny 54.1%->8.7%, VIX 2022H2 nickel->penny 10.4%->11.7%, CVNA 2023H1 nickel->penny 10.3%->15.8%, MSTR 2023H1 nickel->penny 70.2%->73.2%, PANW 2023H1 nickel->penny 16.6%->14.4%, SNOW 2023H1 nickel->penny 16.5%->8.5%, DELL 2023H2 penny->nickel 22.4%->19.3%, EWJ 2023H2 penny->nickel 13.3%->10.0%, AVGO 2024H2 nickel->penny 116.1%->17.4%, DELL 2024H2 nickel->penny 39.2%->20.3%, RKT 2024H2 penny->nickel 20.1%->28.0%, SMCI 2024H2 nickel->penny 35.8%->25.1%, STX 2024H2 penny->nickel 35.9%->31.3%, WDAY 2024H2 penny->nickel 25.7%->62.0%, RKLB 2025H1 nickel->penny 11.6%->23.4%, ACB 2025H2 penny->nickel 10.0%->9.6%, RKT 2025H2 nickel->penny 20.8%->12.9%, ANET 2026H1 nickel->penny 46.2%->47.6%, LAC 2026H1 nickel->penny 27.2%->24.7%, ABT 2026H2 penny->nickel 35.0%->51.4%, MA 2026H2 penny->nickel 95.0%->135.2%, NOW 2026H2 nickel->penny 22.9%->20.5%
+
+near-miss underlyings, status by half-year (any change?):
+  QQQ    ['penny'] over 14 halves
+  SPY    ['penny'] over 14 halves
+  IWM    ['penny'] over 14 halves
+  GLD    ['penny'] over 14 halves
+  TLT    ['penny'] over 14 halves
+  AAPL   ['penny'] over 14 halves
+  MSFT   ['penny'] over 14 halves
+  NVDA   ['penny'] over 14 halves
+  AMZN   ['penny'] over 14 halves
+  META   ['penny'] over 14 halves
+  GOOGL  ['nickel', 'penny'] over 14 halves
+  TSLA   ['penny'] over 16 halves
+  AVGO   ['nickel', 'penny'] over 16 halves
+  NFLX   ['penny'] over 14 halves

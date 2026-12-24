@@ -1,0 +1,48 @@
+pairs 625 (IS 322, OOS 303), leaders 8, peers 14
+median peer ATM IV change d0->dL +0.05 vol pts; median straddle spread 5.4% of mid
+
+== rep  all: n  625 median   -6.9% win  16% trim10   -8.0 ex-top5% mean  -10.1 worst    -93 | IS med   -7.7 n322 OOS med   -5.8 n303
+  leader |move| T1: n  197 median   -9.1% win   9% trim10  -10.9 ex-top5% mean  -12.7 worst    -77 | IS med  -11.3 n107 OOS med   -8.0 n90
+  leader |move| T2: n  165 median   -6.0% win  19% trim10   -7.7 ex-top5% mean   -9.4 worst    -93 | IS med   -5.7 n103 OOS med   -7.3 n62
+  leader |move| T3: n  263 median   -5.3% win  21% trim10   -6.0 ex-top5% mean   -8.2 worst    -79 | IS med   -7.7 n112 OOS med   -4.4 n151
+  peer dIV T1:     n  185 median  -11.3% win   6% trim10  -12.6 ex-top5% mean  -15.5 worst    -93 | IS med  -12.1 n107 OOS med  -11.0 n78
+  peer dIV T2:     n  206 median   -6.9% win   8% trim10   -9.1 ex-top5% mean  -10.3 worst    -56 | IS med   -7.0 n107 OOS med   -6.7 n99
+  peer dIV T3:     n  234 median   -3.2% win  32% trim10   -2.7 ex-top5% mean   -4.8 worst    -69 | IS med   -5.1 n108 OOS med   -1.5 n126
+  big leader move, small dIV (T3, T1): n   66 median  -11.1% win   6% trim10  -12.4 ex-top5% mean  -15.1 worst    -79 | IS med  -10.5 n38 OOS med  -11.5 n28
+  small leader move, big dIV (T1, T3): n   70 median   -6.7% win  13% trim10   -7.7 ex-top5% mean   -9.3 worst    -54 | IS med   -7.4 n36 OOS med   -4.5 n34
+
+== hold  all: n  625 median  -38.6% win  28% trim10  -28.1 ex-top5% mean  -31.8 worst    -99 | IS med  -43.2 n322 OOS med  -31.4 n303
+  leader |move| T1: n  197 median  -45.6% win  25% trim10  -32.4 ex-top5% mean  -36.1 worst    -97 | IS med  -46.6 n107 OOS med  -42.3 n90
+  leader |move| T2: n  165 median  -38.6% win  26% trim10  -30.0 ex-top5% mean  -32.9 worst    -98 | IS med  -50.5 n103 OOS med  -19.4 n62
+  leader |move| T3: n  263 median  -33.0% win  31% trim10  -23.7 ex-top5% mean  -27.3 worst    -99 | IS med  -33.3 n112 OOS med  -32.5 n151
+  peer dIV T1:     n  185 median  -38.6% win  27% trim10  -31.7 ex-top5% mean  -34.7 worst    -97 | IS med  -48.1 n107 OOS med  -33.8 n78
+  peer dIV T2:     n  206 median  -38.0% win  29% trim10  -29.0 ex-top5% mean  -32.0 worst    -96 | IS med  -47.3 n107 OOS med  -25.4 n99
+  peer dIV T3:     n  234 median  -38.5% win  28% trim10  -24.5 ex-top5% mean  -28.9 worst    -99 | IS med  -39.9 n108 OOS med  -34.0 n126
+  big leader move, small dIV (T3, T1): n   66 median  -30.7% win  32% trim10  -26.1 ex-top5% mean  -28.3 worst    -88 | IS med  -27.9 n38 OOS med  -34.6 n28
+  small leader move, big dIV (T1, T3): n   70 median  -43.6% win  24% trim10  -30.5 ex-top5% mean  -33.9 worst    -88 | IS med  -40.3 n36 OOS med  -53.1 n34
+
+== hold_mid  all: n  625 median  -31.2% win  32% trim10  -19.5 ex-top5% mean  -23.5 worst    -97 | IS med  -36.3 n322 OOS med  -24.6 n303
+  leader |move| T1: n  197 median  -37.4% win  29% trim10  -22.5 ex-top5% mean  -26.1 worst    -95 | IS med  -37.4 n107 OOS med  -36.0 n90
+  leader |move| T2: n  165 median  -31.3% win  29% trim10  -21.8 ex-top5% mean  -24.9 worst    -96 | IS med  -39.3 n103 OOS med  -10.8 n62
+  leader |move| T3: n  263 median  -25.2% win  36% trim10  -16.0 ex-top5% mean  -19.9 worst    -97 | IS med  -24.5 n112 OOS med  -26.2 n151
+  peer dIV T1:     n  185 median  -32.9% win  32% trim10  -21.6 ex-top5% mean  -25.1 worst    -95 | IS med  -36.8 n107 OOS med  -28.4 n78
+  peer dIV T2:     n  206 median  -29.0% win  31% trim10  -21.7 ex-top5% mean  -24.7 worst    -92 | IS med  -37.6 n107 OOS med  -16.4 n99
+  peer dIV T3:     n  234 median  -31.0% win  32% trim10  -16.4 ex-top5% mean  -20.7 worst    -97 | IS med  -31.8 n108 OOS med  -29.2 n126
+  big leader move, small dIV (T3, T1): n   66 median  -24.1% win  41% trim10  -17.4 ex-top5% mean  -20.5 worst    -83 | IS med  -21.4 n38 OOS med  -30.1 n28
+  small leader move, big dIV (T1, T3): n   70 median  -34.0% win  33% trim10  -19.9 ex-top5% mean  -23.3 worst    -84 | IS med  -29.9 n36 OOS med  -46.9 n34
+
+== short  all: n  625 median  +22.6% win  63% trim10   +9.9 ex-top5% mean   -6.3 worst  -1636 | IS med  +23.9 n322 OOS med  +17.4 n303
+  leader |move| T1: n  197 median  +24.0% win  65% trim10  +11.0 ex-top5% mean   -2.5 worst   -537 | IS med  +21.0 n107 OOS med  +29.6 n90
+  leader |move| T2: n  165 median  +23.6% win  67% trim10  +12.7 ex-top5% mean  -13.4 worst  -1636 | IS med  +33.7 n103 OOS med   +1.6 n62
+  leader |move| T3: n  263 median  +17.1% win  59% trim10   +7.2 ex-top5% mean   -4.4 worst   -532 | IS med  +13.8 n112 OOS med  +18.9 n151
+  peer dIV T1:     n  185 median  +23.6% win  61% trim10   +9.8 ex-top5% mean  -16.1 worst  -1636 | IS med  +24.0 n107 OOS med  +21.5 n78
+  peer dIV T2:     n  206 median  +15.9% win  65% trim10  +12.8 ex-top5% mean   +1.2 worst   -316 | IS med  +26.1 n107 OOS med   +8.6 n99
+  peer dIV T3:     n  234 median  +22.9% win  63% trim10   +7.9 ex-top5% mean   -4.8 worst   -431 | IS med  +23.2 n108 OOS med  +22.7 n126
+  big leader move, small dIV (T3, T1): n   66 median  +13.4% win  52% trim10   +6.5 ex-top5% mean   -7.6 worst   -532 | IS med   -4.7 n38 OOS med  +24.8 n28
+  small leader move, big dIV (T1, T3): n   70 median  +19.5% win  63% trim10   +8.8 ex-top5% mean   -2.7 worst   -431 | IS med  +15.8 n36 OOS med  +40.0 n34
+
+realized |peer move dL->dP| / implied move at dL (x0.8 straddle rule): median 0.49, IS 0.44, OOS 0.53
+  peer dIV T1: median ratio 0.47 n 185
+  peer dIV T2: median ratio 0.50 n 206
+  peer dIV T3: median ratio 0.49 n 234
+corr(dIV, |peer move| - implied): +0.012

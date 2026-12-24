@@ -1,0 +1,19 @@
+events 108 (2008-01..)
+| group / measure | half | n | median % | win | sum % | sum without top 10% |
+|---|---|---|---|---|---|---|
+| muni shock MUB-hedged 10d | IS | 42 | -0.08 | 48% | -1.7 | -8.1 |
+| muni shock MUB-hedged 10d | OOS | 65 | -0.08 | 46% | -6.4 | -15.2 |
+| muni shock MUB 10d | IS | 42 | +0.06 | 52% | +0.2 | -7.0 |
+| muni shock MUB 10d | OOS | 65 | -0.20 | 38% | -11.9 | -23.1 |
+| muni shock MUB-hedged 21d | IS | 42 | -0.12 | 43% | -12.8 | -18.8 |
+| muni shock MUB-hedged 21d | OOS | 65 | -0.06 | 46% | -5.3 | -16.8 |
+| muni shock MUB 21d | IS | 42 | -0.19 | 43% | -12.8 | -21.3 |
+| muni shock MUB 21d | OOS | 65 | -0.06 | 43% | -9.7 | -23.7 |
+| all sessions MUB-hedged 10d | IS | 201 | +0.05 | 54% | +3.9 | -27.0 |
+| all sessions MUB-hedged 10d | OOS | 250 | +0.03 | 53% | -2.7 | -28.7 |
+| all sessions MUB 10d | IS | 227 | +0.10 | 56% | +8.0 | -45.2 |
+| all sessions MUB 10d | OOS | 250 | +0.04 | 53% | -4.6 | -41.7 |
+| all sessions MUB-hedged 21d | IS | 201 | +0.18 | 58% | +15.8 | -26.8 |
+| all sessions MUB-hedged 21d | OOS | 249 | +0.02 | 52% | -5.1 | -46.1 |
+| all sessions MUB 21d | IS | 227 | +0.24 | 59% | +27.9 | -42.5 |
+| all sessions MUB 21d | OOS | 249 | +0.08 | 51% | -8.9 | -65.9 |

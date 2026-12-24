@@ -1,0 +1,34 @@
+SLV after announced CME silver margin hikes (announcement-day close -> close h sessions later, %); control = same 5d-return tercile, 20d vol +-25%
+
+h 1:
+  2021-02-01 p5 +13.6% vol 48% | event  -8.30 control median  +0.13 event pct-rank 1% (n ctrl 166)
+  2025-12-11 p5 +11.3% vol 38% | event  -2.64 control median  +0.11 event pct-rank 8% (n ctrl 242)
+  2025-12-26 p5 +19.9% vol 46% | event  -7.19 control median  +0.21 event pct-rank 1% (n ctrl 172)
+  2025-12-30 p5 +10.4% vol 55% | event  -6.61 control median  +0.10 event pct-rank 3% (n ctrl 98)
+  2026-01-29 p5 +21.2% vol 65% | event -28.54 control median  -0.03 event pct-rank 0% (n ctrl 83)
+  2026-02-02 p5 -26.3% vol 125% | event  +6.24 control median  +1.78 event pct-rank 83% (n ctrl 12)
+  2026-02-05 p5 -36.8% vol 137% | event  +5.25 control median  +1.31 event pct-rank 73% (n ctrl 11)
+  2026-11-24 p5 -13.6% vol 54% | event  +0.71 control median  +0.39 event pct-rank 55% (n ctrl 125)
+  events 8 excess mean -5.64 median -4.73 neg 5/8
+
+h 5:
+  2021-02-01 p5 +13.6% vol 48% | event  -5.12 control median  -0.28 event pct-rank 23% (n ctrl 166)
+  2025-12-11 p5 +11.3% vol 38% | event  +2.95 control median  +0.90 event pct-rank 70% (n ctrl 242)
+  2025-12-26 p5 +19.9% vol 46% | event  -2.87 control median  -0.18 event pct-rank 34% (n ctrl 172)
+  2025-12-30 p5 +10.4% vol 55% | event  +2.87 control median  -1.12 event pct-rank 70% (n ctrl 98)
+  2026-01-29 p5 +21.2% vol 65% | event -36.83 control median  -1.32 event pct-rank 0% (n ctrl 83)
+  2026-02-02 p5 -26.3% vol 125% | event  +4.97 control median  +1.15 event pct-rank 67% (n ctrl 12)
+  2026-02-05 p5 -36.8% vol 137% | event  +1.56 control median  -0.67 event pct-rank 55% (n ctrl 11)
+  2026-11-24 p5 -13.6% vol 54% | event  +9.26 control median  +0.31 event pct-rank 94% (n ctrl 123)
+  events 8 excess mean -2.75 median +2.14 neg 3/8
+
+h 10:
+  2021-02-01 p5 +13.6% vol 48% | event  -5.61 control median  +0.26 event pct-rank 22% (n ctrl 165)
+  2025-12-11 p5 +11.3% vol 38% | event +23.43 control median  +1.26 event pct-rank 99% (n ctrl 242)
+  2025-12-26 p5 +19.9% vol 46% | event  +8.59 control median  +0.47 event pct-rank 80% (n ctrl 171)
+  2025-12-30 p5 +10.4% vol 55% | event +22.59 control median  -0.42 event pct-rank 94% (n ctrl 97)
+  2026-01-29 p5 +21.2% vol 65% | event -35.84 control median  -2.93 event pct-rank 0% (n ctrl 82)
+  2026-02-02 p5 -26.3% vol 125% | event  -8.38 control median  +0.27 event pct-rank 33% (n ctrl 12)
+  2026-02-05 p5 -36.8% vol 137% | event +14.89 control median  +4.59 event pct-rank 100% (n ctrl 11)
+  2026-11-24 p5 -13.6% vol 54% | event +15.39 control median  +0.03 event pct-rank 96% (n ctrl 119)
+  events 8 excess mean +3.94 median +9.21 neg 3/8

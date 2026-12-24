@@ -1,0 +1,33 @@
+H open days 161, priced 158; bp of hedge notional (contracts x 100 x spot)
+
+== fill delayed 1 session(s): bridge put cost avg 21 bp, H spread cost avg 116 bp
+missed H gain (fill at d)          n  157 mean   -7.6 med   -9.9 t -3.35 win  34% ex-top5%|abs|   -7.7 | pre20   +nan/  +nan n0 IS   -8.5/ -10.9 n94 OOS   -6.3/  -9.7 n63
+bridge put P&L                     n  157 mean   -5.8 med   -4.8 t -2.14 win  14% ex-top5%|abs|   -6.7 | pre20   +nan/  +nan n0 IS   -6.7/  -6.7 n94 OOS   -4.5/  -3.2 n63
+bridge - missed (tracking)         n  157 mean   +1.8 med   +0.9 t +0.86 win  54% ex-top5%|abs|   +1.4 | pre20   +nan/  +nan n0 IS   +1.8/  +0.8 n94 OOS   +1.8/  +5.5 n63
+QQQ <= -2% in window (n9): missed  n    9 mean  +55.5 med  +44.0 t +5.63 win 100% ex-top5%|abs|  +46.8 | pre20   +nan/  +nan n0 IS  +56.1/ +41.8 n7 OOS  +53.6/ +53.6 n2
+QQQ <= -2% in window: bridge       n    9 mean  +72.2 med  +47.8 t +2.38 win 100% ex-top5%|abs|  +43.1 | pre20   +nan/  +nan n0 IS  +87.2/ +63.6 n7 OOS  +19.5/ +19.5 n2
+  worst QQQ window -5.5%: missed +126 bridge +305 bp
+
+== fill delayed 2 session(s): bridge put cost avg 31 bp, H spread cost avg 116 bp
+missed H gain (fill at d)          n  158 mean   -6.7 med  -17.6 t -2.00 win  32% ex-top5%|abs|  -10.9 | pre20   +nan/  +nan n0 IS   -5.5/ -11.5 n94 OOS   -8.4/ -20.5 n64
+bridge put P&L                     n  158 mean   -8.3 med  -12.5 t -1.74 win  13% ex-top5%|abs|  -19.3 | pre20   +nan/  +nan n0 IS  -12.4/ -18.7 n94 OOS   -2.3/ -10.6 n64
+bridge - missed (tracking)         n  158 mean   -1.6 med   -5.5 t -0.53 win  43% ex-top5%|abs|   -5.9 | pre20   +nan/  +nan n0 IS   -6.9/ -12.6 n94 OOS   +6.1/  +6.9 n64
+QQQ <= -2% in window (n21): missed n   21 mean  +73.3 med  +71.4 t +9.65 win 100% ex-top5%|abs|  +70.2 | pre20   +nan/  +nan n0 IS  +66.1/ +57.3 n16 OOS  +96.4/ +82.7 n5
+QQQ <= -2% in window: bridge       n   21 mean  +89.2 med  +33.7 t +3.72 win  76% ex-top5%|abs|  +78.8 | pre20   +nan/  +nan n0 IS  +77.0/ +30.3 n16 OOS +128.3/ +86.6 n5
+  worst QQQ window -5.3%: missed +124 bridge +235 bp
+
+== fill delayed 3 session(s): bridge put cost avg 42 bp, H spread cost avg 115 bp
+missed H gain (fill at d)          n  157 mean   -3.9 med  -20.1 t -0.87 win  37% ex-top5%|abs|   -7.8 | pre20   +nan/  +nan n0 IS   -4.7/ -18.4 n94 OOS   -2.8/ -20.1 n63
+bridge put P&L                     n  157 mean   -4.7 med  -20.0 t -0.64 win  17% ex-top5%|abs|  -17.3 | pre20   +nan/  +nan n0 IS  -10.6/ -26.8 n94 OOS   +4.0/ -14.0 n63
+bridge - missed (tracking)         n  157 mean   -0.8 med   -1.4 t -0.18 win  50% ex-top5%|abs|   -7.8 | pre20   +nan/  +nan n0 IS   -5.9/ -10.8 n94 OOS   +6.8/  +9.3 n63
+QQQ <= -2% in window (n30): missed n   30 mean  +85.8 med  +78.2 t +10.28 win 100% ex-top5%|abs|  +80.5 | pre20   +nan/  +nan n0 IS  +81.2/ +76.9 n19 OOS  +93.6/ +82.8 n11
+QQQ <= -2% in window: bridge       n   30 mean +116.9 med  +79.8 t +4.34 win  80% ex-top5%|abs|  +98.5 | pre20   +nan/  +nan n0 IS +115.9/ +81.7 n19 OOS +118.6/ +72.5 n11
+  worst QQQ window -10.6%: missed +239 bridge +649 bp
+
+== fill delayed 5 session(s): bridge put cost avg 66 bp, H spread cost avg 116 bp
+missed H gain (fill at d)          n  154 mean   -9.8 med  -26.6 t -1.77 win  34% ex-top5%|abs|  -17.3 | pre20   +nan/  +nan n0 IS   -9.0/ -24.2 n94 OOS  -10.9/ -29.0 n60
+bridge put P&L                     n  154 mean  -14.3 med  -35.4 t -1.37 win  16% ex-top5%|abs|  -37.1 | pre20   +nan/  +nan n0 IS  -18.5/ -46.1 n94 OOS   -7.7/ -28.9 n60
+bridge - missed (tracking)         n  154 mean   -4.6 med   -8.2 t -0.70 win  41% ex-top5%|abs|  -17.8 | pre20   +nan/  +nan n0 IS   -9.5/ -17.0 n94 OOS   +3.2/  +3.1 n60
+QQQ <= -2% in window (n31): missed n   31 mean  +96.0 med  +71.7 t +8.59 win 100% ex-top5%|abs|  +89.1 | pre20   +nan/  +nan n0 IS  +90.4/ +70.3 n23 OOS +112.1/ +88.1 n8
+QQQ <= -2% in window: bridge       n   31 mean +142.7 med  +54.8 t +3.69 win  77% ex-top5%|abs| +114.4 | pre20   +nan/  +nan n0 IS +131.4/ +54.8 n23 OOS +175.3/ +71.7 n8
+  worst QQQ window -12.0%: missed +303 bridge +992 bp

@@ -1,0 +1,20 @@
+RSI-50 momentum system on 4h crypto (video jvKNDZ0ucSA: Freqtrade, Binance spot, 8 large caps, 2020-05..2026-03, 4h "+6047%,
+BTC 2020-10 ETH 2020-10 BNB 2020-10 SOL 2021-12 XRP 2020-10 ADA 2020-10 DOGE 2020-10 AVAX 2021-01
+
+fee 0.10% a side; trades 813
+  all        system tot  +2618% CAGR +70.8% Sh +1.17 DD -61.1% | B&H tot   +766% CAGR +41.9% Sh +0.85 DD -79.0%
+  IS 2020-23 system tot  +1545% CAGR +140.6% Sh +1.52 DD -61.1% | B&H tot  +1025% CAGR +113.6% Sh +1.38 DD -79.0%
+  OOS 2024+  system tot    +65% CAGR +18.3% Sh +0.63 DD -53.5% | B&H tot    -23% CAGR  -8.4% Sh +0.18 DD -76.0%
+  2026       system tot    -11% CAGR -11.4% Sh -0.53 DD -15.9% | B&H tot    -53% CAGR -53.5% Sh -1.04 DD -62.3%
+  trades: win 19% mean +4.44% median -2.62%; top 5% +4588% vs rest -981%
+  per coin sum (all / OOS): ADA +340%/-15%, AVAX +439%/-57%, BNB +631%/+51%, BTC +244%/+74%, DOGE +974%/+240%, ETH +338%/+115%, SOL +253%/+29%, XRP +388%/+165%
+  by year (portfolio): 2020 +14% 2021 +287% 2022 -25% 2023 +101% 2024 +101% 2025 -17% 2026 -10%
+
+fee 0.05% a side; trades 813
+  all        system tot  +2912% CAGR +73.7% Sh +1.20 DD -61.1% | B&H tot   +766% CAGR +41.9% Sh +0.85 DD -79.0%
+  IS 2020-23 system tot  +1627% CAGR +144.3% Sh +1.54 DD -61.1% | B&H tot  +1025% CAGR +113.6% Sh +1.38 DD -79.0%
+  OOS 2024+  system tot    +74% CAGR +20.5% Sh +0.67 DD -52.1% | B&H tot    -23% CAGR  -8.4% Sh +0.18 DD -76.0%
+  2026       system tot    -10% CAGR -10.2% Sh -0.46 DD -15.2% | B&H tot    -53% CAGR -53.5% Sh -1.04 DD -62.3%
+  trades: win 20% mean +4.54% median -2.52%; top 5% +4592% vs rest -904%
+  per coin sum (all / OOS): ADA +351%/-10%, AVAX +449%/-51%, BNB +641%/+56%, BTC +255%/+79%, DOGE +983%/+245%, ETH +349%/+120%, SOL +261%/+35%, XRP +399%/+170%
+  by year (portfolio): 2020 +14% 2021 +289% 2022 -23% 2023 +102% 2024 +103% 2025 -15% 2026 -9%
