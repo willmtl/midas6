@@ -14,7 +14,8 @@ src = open('engine/experiments/wheel_all_leads.py').read().split('dc = dcal_week
 call = "puts=~pd.Series(earnings_block(bt.sessions), sess))[:2]"
 assert call in src
 body = src[src.index('e, log = wheel('):]
-q = S.reindex(sess).ffill()
+from engine.experiments.wheel_synth_crash import S as QQQ
+q = QQQ.reindex(sess).ffill()
 fast = lambda x: q <= (1 - x) * q.shift(1).rolling(8).max()
 
 
@@ -42,7 +43,11 @@ V['no calls under basis, always'] = "hold_under=True"
 EP = (('2020 crash', '2020-02-19', '2020-06-30'), ('2022 bear', '2022-01-03', '2022-12-30'), ('2025 tariff', '2025-03-03', '2025-06-30'))
 out, base = [], None
 for name, kw in V.items():
-    w, st = stack(kw)
+    f = f"engine/live/state/fast_drop_cache/{name.replace(' ', '_').replace(',', '').replace('%', '')}.pkl"   # exec drops after ~1 h: resume
+    if os.path.exists(f):
+        w, st = pd.read_pickle(f)
+    else:
+        w, st = stack(kw); os.makedirs(os.path.dirname(f), exist_ok=True); pd.to_pickle((w, st), f + '.tmp'); os.replace(f + '.tmp', f)
     base = base or (w, st)
     dw = (st.resample('W').last().pct_change() - base[1].resample('W').last().pct_change()).dropna() * 100
     tl = []
