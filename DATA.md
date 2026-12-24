@@ -42,7 +42,7 @@ output or scratch, rewritten in place by its script: worktree-local, never share
 | `bars1m/`, `bars5m/` | ~5,200 tickers, one file per day | 2020 → | 1.0G, 0.7G |
 | `m15/`, `openbar/` | 510 tickers per year | | 0.5G |
 | `grouped/` | whole US market, one file per day | 2017-01 → 2026-12 | 0.8G |
-| `chain_1550/` | AAPL AMZN AVGO BRK.B COST GOOGL IWM JNJ JPM META MSFT NFLX NVDA QQQ SPY TSLA V VXX WMT XLE XLF XLK XLV (2020-25); swing names ADBE BA BAC CRM CSCO CVS GE GM GS INTC INTU LRCX MMM MS PFE SBUX SCHW SHOP TGT WFC: single days only (`days/YYYYMMDD`, swing entry/exit/expiry days 2020-25, bull_call_swing) | 2020-01 → 2026-12 | 1.0G |
+| `chain_1550/` | AAPL AMZN AVGO BRK.B COST GOOGL IWM JNJ JPM META MSFT NFLX NVDA QQQ SPY TSLA V VXX WMT XLE XLF XLK XLV (2020-25); all ~78 pullback10 swing names (ADBE BA BAC CRM ... WFC, see the folder): single days only (`days/YYYYMMDD`, swing entry/exit/expiry/take-profit days and random placebo days 2020-25, bull_call_swing / bull_call_swing2 / bull_call_ivr) | 2020-01 → 2026-12 | 1.0G |
 | `chain_eod/` | 210 names, per ticker-year | 2020 → | 2.2G |
 | `chain_eod_m/` | 200 names, monthly, ~12 DTE | 2020 → | 0.2G |
 | `chain5m/` | 140 names | 2020-03 → 2026-12 | 2.2G |

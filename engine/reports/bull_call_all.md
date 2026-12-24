@@ -211,3 +211,7 @@ The user's hunch holds per trade: calls work far better when IV is cheap vs real
 **4. IV cooling** (low IV rank; IV down 20% from its 5/10/20/60d max; IV rank > 2/3 within 5-60d and now < 1/2; IV drop + sideways 10/20d range < 10%):
 - On the stock's own IV: 13 trades, nothing to read.
 - On QQQ's IV (96 trades from mid-2020): no hybrid beats all-shares IS (best "QQQ IV rank > 2/3 within 5d, now < 1/2": 3.01 / IS 3.17 / OOS 2.81 vs all shares 3.01 / IS 3.18 / OOS 2.77; only 3 trades switch). Calls after "QQQ IV down 20% from its 5-20d max" make +64-78% per trade at 72-80% win, but 22 of 25 are OOS (mostly 2025) and the IS mean is -11% for the 5d version: one episode, not a rule.
+
+**5. Same risk** (each call trade scaled by k = 0.19 = IS daily vol of the shares sleeve / calls sleeve): low-IV calls +13% / trade vs shares +14%; all calls 2.76 / 2.87 / 2.61; hybrid (shares when IV high, scaled call otherwise) 2.90 / 3.07 / 2.66; all shares **3.08 / 3.31 / 2.76**. At equal risk, calls never beat shares, in any bucket.
+
+**Verdict:** bull call (and single calls) do not reach Sharpe 3 on swing entries once marked daily. The swing entries in **shares** do: 3.08 / IS 3.30 / OOS 2.77. Next: paper-trade the shares sleeve; size per trade by trade count before widening to the top 300.
