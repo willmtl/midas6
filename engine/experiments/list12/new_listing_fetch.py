@@ -1,7 +1,8 @@
 """List 12 #23 data: first option listing date per root, and the first two weeks of EOD chains after it (ThetaData).
 Listing date = first quote date of the root's earliest expiration (option_list_dates); kept: earliest expiration 2020-03..2026-09,
 plain roots (letters only) with daily bars on disk. Writes engine/.cache/new_listings/roots.parquet (root, first_exp, listed)
-and engine/.cache/new_listings/eod/<root>.parquet (listing day .. +20 calendar days, all expirations <= 70 DTE).
+and engine/.cache/new_listings/eod/<root>.parquet (listing day .. +20 calendar days, all expirations <= 70 DTE) for a seeded
+sample of up to 100 roots per listing year.
   deck-stack exec backend -- timeout 7000 env THREADS=1 PYTHONPATH=/app python -u engine/experiments/list12/new_listing_fetch.py"""
 import datetime as dt
 import pandas as pd
@@ -53,5 +54,5 @@ def chains(R):
 if __name__ == '__main__':
     R = roots()
     print(R.listed.dt.year.value_counts().sort_index().to_dict(), flush=True)
-    chains(R)
+    chains(R.groupby(R.listed.dt.year, group_keys=False).apply(lambda g: g.sample(min(len(g), 100), random_state=0)))   # shortcut: 100 roots per listing year (fetch time), all if the full set is wanted
     print('done', flush=True)
