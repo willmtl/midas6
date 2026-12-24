@@ -17736,6 +17736,16 @@ Up-beta minus down-beta vs SPY, trailing 252d, flagship small-cap panel, monthly
 - Half spread median 0.22 bp (p90 0.42); fill vs 1m open mean -0.11 bp. Real quotes: sum 11.0%, Sharpe 2.08 (1 bp backtest charge: 1.68); without top 5 days -0.5%.
 - Also: `engine/live/overlays_live.py` now appends every combo order (mid, natural, fill) to overlays_fills.csv, for the weekly calendar fill-vs-mid paper trade (needs the IBKR paper gateway; the live TWS API is read-only).
 - Report: engine/reports/noise_band_paper.md.
+## 2026-12-24 Short-option follow-ups: overnight single leg, buying intraday straddles, new 0DTE intraday conditions, all refuted (lead: VIX > 30)
+- Report `engine/reports/short_option_followups.md`; scripts `engine/experiments/short_leg_carry.py`, `intraday_short_cond.py`.
+- Overnight single short leg / straddle / strangle (SPY, QQQ): only unhedged SPY short put .25 positive both halves
+  (+1.2 bp, t 1.9, worst -312 bp); hedged ~0, so it is market drift. Straddle executable -1.1 bp vs mid +1.2.
+- Long straddle 09:45 -> 15:55: SPY -4.5 bp (t -3.8), QQQ -7.0 (t -4.4); short side also negative executable.
+- 0DTE midday short spreads under rv/iv, trend, opening-range, VIX, ADX conditions: executable negative on all days;
+  t >= 3 in 16 of 1,476 rows vs t <= -3 in 107. Only cluster VIX > 30 (SPXW trend spread 12:30 +7.1% of risk, t 5.4,
+  n 56) but ~80% of those days are 2020/2022: lead only, paper-trade next high-VIX spell.
+- Bias found: `intraday.frame` drops strikes with a bid-0 side, hiding big-move losers at the close mark (fake
+  Sharpe 5-6 before fix). `qqq_overnight_condor.py` shares it; refuted verdict unchanged.
 ## 2026-12-24 Buyback follow-through (track record) and opportunistic announcements: refuted
 8-K new-program announcements (1,309) split by prior share retirement and by the 63-session move before the filing. Proven
 buyers lag talkers in-sample; the after-a-fall subset is SPY-like 2021+ (Sharpe 0.78 vs 0.75) and matches the after-a-rise
