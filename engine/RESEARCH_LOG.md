@@ -17596,3 +17596,8 @@ Verdict: refuted. The raw book is mostly beta (corr 0.43) and lowers the mix at 
 
 ## (201) Short-squeeze: daily covering label from IBorrowDesk availability: refuted (2026-12-24)
 - Squeeze = +50% run where IBorrowDesk shares available double within 10 sessions after the cross (317 of 1,321 runs). Alarm refit: top-0.5% precision for that label 1.7% IS / 1.1% OOS vs 1.5% / 0.9% for the old alarm. Entries: 0 of 162 configs positive in both halves. Report: engine/reports/squeeze_cover.md.
+
+## (202) Short-squeeze stock selection: stacked classic conditions (SI/float, fee, availability): refuted (2026-12-24)
+- Pools: SI / free float >= 30%, IBorrowDesk fee >= 50%, < 100k shares available, in combinations, with and without the top-2% alarm; no $3 floor.
+- Precision (+50% in 10 sessions): best stacks 4.7% IS / 1.2% OOS (all three), 7.0% / 6.3% (alarm + fee), vs the alarm alone 7.6% / 6.7%. No gain.
+- Entries (log 196 grid): 0 of 558 configs positive in both halves; IS-best all-three early +15%: IS +5.0% (n36), OOS -14.5% (n42). Report: engine/reports/squeeze_classic.md.

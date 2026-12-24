@@ -638,3 +638,4 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [ ] Bull call on the stack's own entry days. *Blocked: the swing sleeve's 163 trades span about 100 names, only 20 have 15:50 chains; about 300 h of fetch to unblock (engine/reports/bull_call_all.md).*
 - [x] Short-squeeze with a different squeeze definition (shorts covered / run held), alarm refit. **Refuted** (log 200): no better detection, 0 configs positive in both halves.
 - [x] Short-squeeze covering label from IBorrowDesk daily availability. **Refuted** (log 201).
+- [x] Short-squeeze stock selection by stacked classic conditions (SI/float, fee, availability, alarm). **Refuted** (log 202). Untested: float size, retail attention.
