@@ -582,7 +582,7 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [ ] 12. Downside / upside semivariance ratio as delta selector.
 - [ ] 13. Half-Kelly sizing per stack leg.
 - [ ] 14. Component drawdown / leg correlation risk budget.
-- [ ] 15. Volatility-managed stack (Moreira-Muir).
+- [x] 15. Volatility-managed stack (Moreira-Muir). Refuted on p4 (round 32): every 1/vol, 1/var variant lowers IS (2.95 to 2.01-2.53); best OOS 2.58 vs 2.53. [report](../engine/reports/sharpe3_round32_vol_managed.md)
 - [ ] 16. Turbulence index gate.
 - [ ] 17. Absorption ratio.
 - [ ] 18. Weekend theta: Friday vs Monday entry.
