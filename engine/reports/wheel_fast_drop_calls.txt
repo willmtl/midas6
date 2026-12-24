@@ -1,0 +1,80 @@
+All open leads stacked on the live wheel (earnings skip), dollar P&L added on the wheel's equity:
+  A    held-shares bull put 0.10/0.02 x2 on held days with no option open (no earnings skip), wheel_gated_put_check.path
+  D    double calendar 0.15 delta, 1% of equity per week, fill at mid (0) or 25% of the way to natural (wheel_ideas_batch6)
+  CS   CPI short ATM straddle x1 equity notional; CF  CPI 3% iron fly x2 (cpi_iron_fly.trades, missing legs priced)
+  rich = CPI implied move above the median of prior CPI events (proxy: batch3's rich used the 7d/21d IV ratio).
+live rule
+  stack  36.63/1.92/-10.49 | IS  39.38/2.00/ -9.75 | OOS  33.15/1.81/-10.49
+  wheel  31.48/1.77/-10.48 | IS  33.55/1.83/-10.48 | OOS  28.86/1.68/ -9.48
+  episodes (stack): 2020 crash +44.1% 2022 bear +29.7% 2025 tariff +22.3%
+  vs live rule: IS weeks diff sum +0.0pt ex-top10%|x| +0.0 best +0.0 worst +0.0 | OOS weeks diff sum +0.0pt ex-top10%|x| +0.0 best +0.0 worst +0.0
+floor at basis, 8% drop, 20 sessions
+  stack  32.78/1.81/-10.38 | IS  40.14/2.01/ -9.75 | OOS  23.85/1.53/-10.38
+  wheel  28.78/1.69/-10.48 | IS  34.16/1.84/-10.48 | OOS  22.15/1.48/ -9.63
+  episodes (stack): 2020 crash +44.1% 2022 bear +32.6% 2025 tariff +6.0%
+  vs live rule: IS weeks diff sum +2.1pt ex-top10%|x| +0.0 best +1.6 worst -1.2 | OOS weeks diff sum -22.0pt ex-top10%|x| -1.1 best +3.4 worst -6.2
+no calls under basis, 8% drop, 20 sessions
+  stack  34.33/1.72/-17.37 | IS  37.35/1.86/-10.51 | OOS  30.54/1.53/-17.37
+  wheel  28.76/1.60/-15.32 | IS  30.81/1.67/-10.93 | OOS  26.17/1.50/-15.32
+  episodes (stack): 2020 crash +44.1% 2022 bear +22.5% 2025 tariff +15.5%
+  vs live rule: IS weeks diff sum -5.3pt ex-top10%|x| +0.1 best +3.3 worst -3.8 | OOS weeks diff sum -5.1pt ex-top10%|x| +0.0 best +3.2 worst -4.2
+floor at basis, 8% drop, 60 sessions
+  stack  32.78/1.81/-10.38 | IS  40.14/2.01/ -9.75 | OOS  23.85/1.53/-10.38
+  wheel  28.78/1.69/-10.48 | IS  34.16/1.84/-10.48 | OOS  22.15/1.48/ -9.63
+  episodes (stack): 2020 crash +44.1% 2022 bear +32.6% 2025 tariff +6.0%
+  vs live rule: IS weeks diff sum +2.1pt ex-top10%|x| +0.0 best +1.6 worst -1.2 | OOS weeks diff sum -22.0pt ex-top10%|x| -1.1 best +3.4 worst -6.2
+no calls under basis, 8% drop, 60 sessions
+  stack  34.40/1.57/-20.70 | IS  37.54/1.62/-20.70 | OOS  30.46/1.51/-17.95
+  wheel  28.05/1.44/-19.43 | IS  29.57/1.42/-19.43 | OOS  26.11/1.48/-15.68
+  episodes (stack): 2020 crash +44.1% 2022 bear +0.2% 2025 tariff +15.9%
+  vs live rule: IS weeks diff sum -2.6pt ex-top10%|x| +1.7 best +6.1 worst -8.3 | OOS weeks diff sum -5.2pt ex-top10%|x| +0.5 best +3.5 worst -4.6
+floor at basis, 10% drop, 20 sessions
+  stack  36.63/1.92/-10.49 | IS  39.38/2.00/ -9.75 | OOS  33.15/1.81/-10.49
+  wheel  31.48/1.77/-10.48 | IS  33.55/1.83/-10.48 | OOS  28.86/1.68/ -9.48
+  episodes (stack): 2020 crash +44.1% 2022 bear +29.7% 2025 tariff +22.3%
+  vs live rule: IS weeks diff sum +0.0pt ex-top10%|x| +0.0 best +0.0 worst +0.0 | OOS weeks diff sum +0.0pt ex-top10%|x| +0.0 best +0.0 worst +0.0
+no calls under basis, 10% drop, 20 sessions
+  stack  36.63/1.92/-10.49 | IS  39.38/2.00/ -9.75 | OOS  33.15/1.81/-10.49
+  wheel  31.48/1.77/-10.48 | IS  33.55/1.83/-10.48 | OOS  28.86/1.68/ -9.48
+  episodes (stack): 2020 crash +44.1% 2022 bear +29.7% 2025 tariff +22.3%
+  vs live rule: IS weeks diff sum +0.0pt ex-top10%|x| +0.0 best +0.0 worst +0.0 | OOS weeks diff sum +0.0pt ex-top10%|x| +0.0 best +0.0 worst +0.0
+floor at basis, 10% drop, 60 sessions
+  stack  36.63/1.92/-10.49 | IS  39.38/2.00/ -9.75 | OOS  33.15/1.81/-10.49
+  wheel  31.48/1.77/-10.48 | IS  33.55/1.83/-10.48 | OOS  28.86/1.68/ -9.48
+  episodes (stack): 2020 crash +44.1% 2022 bear +29.7% 2025 tariff +22.3%
+  vs live rule: IS weeks diff sum +0.0pt ex-top10%|x| +0.0 best +0.0 worst +0.0 | OOS weeks diff sum +0.0pt ex-top10%|x| +0.0 best +0.0 worst +0.0
+no calls under basis, 10% drop, 60 sessions
+  stack  33.40/1.71/-18.33 | IS  33.46/1.65/-18.33 | OOS  33.32/1.81/-10.51
+  wheel  28.73/1.59/-16.65 | IS  28.47/1.53/-16.65 | OOS  29.06/1.68/ -9.48
+  episodes (stack): 2020 crash +44.1% 2022 bear +9.8% 2025 tariff +22.4%
+  vs live rule: IS weeks diff sum -15.9pt ex-top10%|x| +0.1 best +3.6 worst -8.1 | OOS weeks diff sum +0.4pt ex-top10%|x| +0.1 best +0.1 worst -0.1
+floor at basis, 12% drop, 20 sessions
+  stack  36.63/1.92/-10.49 | IS  39.38/2.00/ -9.75 | OOS  33.15/1.81/-10.49
+  wheel  31.48/1.77/-10.48 | IS  33.55/1.83/-10.48 | OOS  28.86/1.68/ -9.48
+  episodes (stack): 2020 crash +44.1% 2022 bear +29.7% 2025 tariff +22.3%
+  vs live rule: IS weeks diff sum +0.0pt ex-top10%|x| +0.0 best +0.0 worst +0.0 | OOS weeks diff sum +0.0pt ex-top10%|x| +0.0 best +0.0 worst +0.0
+no calls under basis, 12% drop, 20 sessions
+  stack  36.63/1.92/-10.49 | IS  39.38/2.00/ -9.75 | OOS  33.15/1.81/-10.49
+  wheel  31.48/1.77/-10.48 | IS  33.55/1.83/-10.48 | OOS  28.86/1.68/ -9.48
+  episodes (stack): 2020 crash +44.1% 2022 bear +29.7% 2025 tariff +22.3%
+  vs live rule: IS weeks diff sum +0.0pt ex-top10%|x| +0.0 best +0.0 worst +0.0 | OOS weeks diff sum +0.0pt ex-top10%|x| +0.0 best +0.0 worst +0.0
+floor at basis, 12% drop, 60 sessions
+  stack  36.63/1.92/-10.49 | IS  39.38/2.00/ -9.75 | OOS  33.15/1.81/-10.49
+  wheel  31.48/1.77/-10.48 | IS  33.55/1.83/-10.48 | OOS  28.86/1.68/ -9.48
+  episodes (stack): 2020 crash +44.1% 2022 bear +29.7% 2025 tariff +22.3%
+  vs live rule: IS weeks diff sum +0.0pt ex-top10%|x| +0.0 best +0.0 worst +0.0 | OOS weeks diff sum +0.0pt ex-top10%|x| +0.0 best +0.0 worst +0.0
+no calls under basis, 12% drop, 60 sessions
+  stack  33.40/1.71/-18.33 | IS  33.46/1.65/-18.33 | OOS  33.32/1.81/-10.51
+  wheel  28.73/1.59/-16.65 | IS  28.47/1.53/-16.65 | OOS  29.06/1.68/ -9.48
+  episodes (stack): 2020 crash +44.1% 2022 bear +9.8% 2025 tariff +22.4%
+  vs live rule: IS weeks diff sum -15.9pt ex-top10%|x| +0.1 best +3.6 worst -8.1 | OOS weeks diff sum +0.4pt ex-top10%|x| +0.1 best +0.1 worst -0.1
+floor at basis, always
+  stack  25.92/1.21/-32.80 | IS  27.14/1.10/-32.80 | OOS  24.37/1.57/-10.52
+  wheel  21.11/1.09/-34.80 | IS  19.83/0.91/-34.80 | OOS  22.79/1.54/ -9.13
+  episodes (stack): 2020 crash +44.1% 2022 bear -27.9% 2025 tariff +5.9%
+  vs live rule: IS weeks diff sum -30.7pt ex-top10%|x| -0.0 best +8.5 worst -6.9 | OOS weeks diff sum -20.8pt ex-top10%|x| +0.7 best +2.9 worst -6.2
+no calls under basis, always
+  stack  28.04/1.23/-34.28 | IS  25.03/1.06/-34.28 | OOS  32.04/1.51/-19.65
+  wheel  23.16/1.15/-33.71 | IS  18.83/0.91/-33.71 | OOS  28.98/1.55/-16.79
+  episodes (stack): 2020 crash +44.1% 2022 bear -30.3% 2025 tariff +15.9%
+  vs live rule: IS weeks diff sum -37.8pt ex-top10%|x| -9.4 best +7.9 worst -6.5 | OOS weeks diff sum -1.1pt ex-top10%|x| +2.6 best +5.0 worst -4.5

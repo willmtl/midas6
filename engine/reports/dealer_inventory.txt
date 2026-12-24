@@ -1,0 +1,23 @@
+weekly releases 715 (2013-04..), signal weeks 46
+| group / measure | half | n | median % | win | sum % | sum without top 10% |
+|---|---|---|---|---|---|---|
+| inventory up + financing worse TLT 5d | IS | 14 | +0.35 | 64% | +8.4 | +4.9 |
+| inventory up + financing worse TLT 5d | OOS | 27 | -0.23 | 48% | +2.1 | -11.5 |
+| inventory up + financing worse TLT 20d | IS | 14 | +0.96 | 57% | +16.5 | +10.0 |
+| inventory up + financing worse TLT 20d | OOS | 27 | -1.57 | 44% | -11.8 | -33.8 |
+| inventory up alone TLT 5d | IS | 72 | +0.27 | 57% | +18.2 | -7.6 |
+| inventory up alone TLT 5d | OOS | 59 | -0.32 | 44% | -2.6 | -28.6 |
+| inventory up alone TLT 20d | IS | 72 | +0.41 | 56% | +33.1 | -10.2 |
+| inventory up alone TLT 20d | OOS | 59 | -1.35 | 46% | -30.3 | -75.3 |
+| TLT 4w trend down alone TLT 5d | IS | 192 | +0.35 | 57% | +6.8 | -44.3 |
+| TLT 4w trend down alone TLT 5d | OOS | 138 | -0.40 | 46% | -37.8 | -88.4 |
+| TLT 4w trend down alone TLT 20d | IS | 192 | +0.34 | 53% | +7.5 | -107.7 |
+| TLT 4w trend down alone TLT 20d | OOS | 136 | -0.77 | 39% | -139.5 | -231.4 |
+| both + trend down TLT 5d | IS | 5 | +0.43 | 60% | +0.8 | -0.3 |
+| both + trend down TLT 5d | OOS | 9 | +1.49 | 67% | +16.2 | +10.5 |
+| both + trend down TLT 20d | IS | 5 | -1.76 | 40% | -1.7 | -5.8 |
+| both + trend down TLT 20d | OOS | 9 | +1.36 | 89% | +18.1 | +11.2 |
+| all weeks TLT 5d | IS | 382 | +0.19 | 54% | +24.6 | -92.2 |
+| all weeks TLT 5d | OOS | 213 | -0.17 | 46% | -62.8 | -134.7 |
+| all weeks TLT 20d | IS | 382 | +0.16 | 52% | +81.1 | -172.1 |
+| all weeks TLT 20d | OOS | 211 | -1.29 | 39% | -211.7 | -344.9 |

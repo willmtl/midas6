@@ -1,0 +1,182 @@
+##### convert_call
+== convertible called for redemption: 612 events (381 tickers); IS 354 OOS 258
+  event-day move n  612 median -0.02% mean -0.40% win 49% p10 -5.43% p90 +4.23% | mean ex-top10% -1.24%
+  prior 21d n  612 median +1.99% mean +5.76% win 56% p10 -19.58% p90 +31.50% | mean ex-top10% -0.15%
+   5d raw IS  n  354 median -0.50% mean -0.07% win 47% p10 -8.13% p90 +8.10% | mean ex-top10% -1.60% || OOS n  258 median +0.24% mean +0.47% win 51% p10 -8.83% p90 +9.40% | mean ex-top10% -1.25%
+   5d vs matched IS  n  327 median -0.21% mean +0.01% win 48% p10 -7.70% p90 +7.99% | mean ex-top10% -1.48% || OOS n  232 median +0.39% mean +0.80% win 56% p10 -7.96% p90 +9.26% | mean ex-top10% -0.74%
+  21d raw IS  n  354 median +0.13% mean +0.69% win 50% p10 -15.49% p90 +17.07% | mean ex-top10% -2.62% || OOS n  258 median -0.17% mean +1.26% win 49% p10 -15.40% p90 +18.43% | mean ex-top10% -2.15%
+  21d vs matched IS  n  327 median +0.54% mean +1.17% win 53% p10 -14.75% p90 +15.66% | mean ex-top10% -2.07% || OOS n  232 median +0.56% mean +2.34% win 52% p10 -13.77% p90 +20.47% | mean ex-top10% -1.36%
+  63d raw IS  n  354 median -3.69% mean +0.75% win 45% p10 -30.42% p90 +29.84% | mean ex-top10% -6.09% || OOS n  258 median -3.23% mean +0.80% win 42% p10 -34.54% p90 +36.01% | mean ex-top10% -7.09%
+  63d vs matched IS  n  327 median -2.65% mean +2.45% win 47% p10 -26.51% p90 +32.77% | mean ex-top10% -4.84% || OOS n  232 median -2.67% mean +3.62% win 44% p10 -30.52% p90 +40.02% | mean ex-top10% -5.07%
+
+##### rights_end
+== rights offering expired: 10 events (10 tickers); IS 8 OOS 2
+  event-day move n   10 median +0.30% mean -0.03% win 50% p10 -4.82% p90 +5.57% | mean ex-top10% -0.72%
+  prior 21d n   10 median -4.33% mean -4.96% win 50% p10 -32.56% p90 +16.01% | mean ex-top10% -9.01%
+   5d raw IS  n    8 median -2.15% mean +1.75% win 38% p10 -4.12% p90 +10.76% | mean ex-top10% +0.44% || OOS n    2 median -17.21% mean -17.21% win 0% p10 -25.01% p90 -9.41% | mean ex-top10% -26.96%
+   5d vs matched IS  n    7 median -1.95% mean +3.12% win 43% p10 -3.29% p90 +11.34% | mean ex-top10% +1.68% || OOS n    2 median -13.26% mean -13.26% win 0% p10 -20.85% p90 -5.68% | mean ex-top10% -22.75%
+  21d raw IS  n    8 median -7.22% mean -6.39% win 25% p10 -20.86% p90 +7.32% | mean ex-top10% -10.68% || OOS n    2 median -35.39% mean -35.39% win 0% p10 -46.79% p90 -24.00% | mean ex-top10% -49.64%
+  21d vs matched IS  n    7 median -5.37% mean -3.25% win 29% p10 -14.06% p90 +11.27% | mean ex-top10% -8.05% || OOS n    2 median -36.54% mean -36.54% win 0% p10 -44.90% p90 -28.18% | mean ex-top10% -46.99%
+  63d raw IS  n    8 median -10.98% mean -7.71% win 12% p10 -40.79% p90 +17.77% | mean ex-top10% -18.34% || OOS n    2 median -56.72% mean -56.72% win 0% p10 -61.59% p90 -51.86% | mean ex-top10% -62.80%
+  63d vs matched IS  n    7 median -6.00% mean +0.26% win 29% p10 -26.91% p90 +29.66% | mean ex-top10% -12.02% || OOS n    2 median -75.93% mean -75.93% win 0% p10 -81.64% p90 -70.21% | mean ex-top10% -83.07%
+
+##### tender_proration
+== final tender proration: 82 events (64 tickers); IS 68 OOS 14
+  event-day move n   82 median +0.14% mean -0.40% win 55% p10 -3.48% p90 +2.75% | mean ex-top10% -0.91%
+  prior 21d n   82 median +0.83% mean +3.44% win 55% p10 -10.62% p90 +17.16% | mean ex-top10% -0.74%
+   5d raw IS  n   68 median -0.17% mean +0.39% win 47% p10 -6.84% p90 +8.14% | mean ex-top10% -0.78% || OOS n   14 median +0.62% mean +2.68% win 57% p10 -4.71% p90 +11.83% | mean ex-top10% +1.16%
+   5d vs matched IS  n   64 median -0.21% mean +0.31% win 47% p10 -6.77% p90 +6.96% | mean ex-top10% -0.91% || OOS n   14 median +0.52% mean +2.86% win 57% p10 -4.65% p90 +12.80% | mean ex-top10% +1.34%
+  21d raw IS  n   68 median -0.66% mean +1.37% win 47% p10 -15.00% p90 +13.08% | mean ex-top10% -2.05% || OOS n   14 median -1.20% mean +4.05% win 43% p10 -9.94% p90 +15.87% | mean ex-top10% -1.17%
+  21d vs matched IS  n   64 median +0.69% mean +1.66% win 55% p10 -13.44% p90 +14.35% | mean ex-top10% -1.44% || OOS n   14 median -0.38% mean +4.52% win 50% p10 -9.90% p90 +17.53% | mean ex-top10% -0.74%
+  63d raw IS  n   68 median +0.02% mean +20.17% win 50% p10 -17.28% p90 +32.39% | mean ex-top10% +0.30% || OOS n   14 median -0.81% mean -2.73% win 50% p10 -14.41% p90 +5.14% | mean ex-top10% -3.40%
+  63d vs matched IS  n   64 median +1.81% mean +16.45% win 56% p10 -16.47% p90 +34.57% | mean ex-top10% +1.64% || OOS n   14 median -0.61% mean -1.21% win 50% p10 -10.41% p90 +10.20% | mean ex-top10% -2.34%
+== ordinary buyback announcement: 825 events (460 tickers); IS 486 OOS 339
+  event-day move n  825 median +0.57% mean +0.94% win 59% p10 -3.87% p90 +7.05% | mean ex-top10% -0.27%
+  prior 21d n  825 median +0.96% mean +1.23% win 54% p10 -13.03% p90 +15.41% | mean ex-top10% -1.21%
+   5d raw IS  n  486 median -0.03% mean +0.10% win 49% p10 -5.48% p90 +6.10% | mean ex-top10% -0.99% || OOS n  339 median -0.30% mean -0.28% win 47% p10 -6.31% p90 +6.48% | mean ex-top10% -1.47%
+   5d vs matched IS  n  443 median +0.05% mean +0.30% win 51% p10 -5.62% p90 +6.58% | mean ex-top10% -0.84% || OOS n  314 median -0.39% mean -0.33% win 46% p10 -6.25% p90 +6.86% | mean ex-top10% -1.50%
+  21d raw IS  n  486 median -0.06% mean +0.32% win 49% p10 -9.84% p90 +10.14% | mean ex-top10% -1.64% || OOS n  339 median -0.88% mean -1.03% win 44% p10 -11.53% p90 +9.05% | mean ex-top10% -3.11%
+  21d vs matched IS  n  443 median -0.30% mean +0.53% win 48% p10 -10.08% p90 +10.98% | mean ex-top10% -1.53% || OOS n  314 median -1.01% mean -0.69% win 45% p10 -12.04% p90 +10.71% | mean ex-top10% -2.86%
+  63d raw IS  n  486 median -1.28% mean -0.42% win 45% p10 -19.55% p90 +19.38% | mean ex-top10% -3.96% || OOS n  339 median -2.96% mean -2.08% win 41% p10 -24.15% p90 +17.61% | mean ex-top10% -6.11%
+  63d vs matched IS  n  443 median -1.29% mean -0.37% win 47% p10 -20.30% p90 +19.32% | mean ex-top10% -4.05% || OOS n  314 median -2.77% mean -1.48% win 43% p10 -25.58% p90 +20.68% | mean ex-top10% -5.77%
+
+##### going_concern_removed
+== going-concern doubt alleviated: 59 events (51 tickers); IS 33 OOS 26
+  event-day move n   59 median -0.49% mean -1.55% win 47% p10 -9.88% p90 +13.03% | mean ex-top10% -5.85%
+  prior 21d n   59 median -0.58% mean +25.01% win 47% p10 -21.85% p90 +36.50% | mean ex-top10% -4.22%
+   5d raw IS  n   33 median -3.73% mean -0.21% win 30% p10 -12.05% p90 +12.31% | mean ex-top10% -4.11% || OOS n   26 median +0.95% mean +2.39% win 54% p10 -18.88% p90 +17.58% | mean ex-top10% -2.40%
+   5d vs matched IS  n   27 median -2.93% mean +1.12% win 37% p10 -11.82% p90 +12.34% | mean ex-top10% -2.79% || OOS n   16 median +1.21% mean +5.08% win 62% p10 -15.06% p90 +18.19% | mean ex-top10% -0.35%
+  21d raw IS  n   33 median -8.47% mean -5.63% win 24% p10 -24.72% p90 +9.62% | mean ex-top10% -11.74% || OOS n   26 median +3.63% mean +16.01% win 54% p10 -26.91% p90 +95.66% | mean ex-top10% +7.27%
+  21d vs matched IS  n   27 median -5.64% mean -0.63% win 30% p10 -19.17% p90 +18.95% | mean ex-top10% -6.77% || OOS n   16 median +3.79% mean +19.91% win 56% p10 -24.13% p90 +114.22% | mean ex-top10% +12.76%
+  63d raw IS  n   33 median -7.68% mean -9.06% win 36% p10 -47.19% p90 +10.99% | mean ex-top10% -16.16% || OOS n   26 median -7.73% mean +12.40% win 46% p10 -54.53% p90 +132.09% | mean ex-top10% -2.07%
+  63d vs matched IS  n   27 median -4.58% mean -1.33% win 41% p10 -38.73% p90 +23.99% | mean ex-top10% -7.57% || OOS n   16 median +1.62% mean +26.94% win 56% p10 -53.99% p90 +168.92% | mean ex-top10% +15.40%
+
+##### recall_reserve
+== recall with quantified charge/reserve: 74 events (45 tickers); IS 55 OOS 19
+  event-day move n   74 median -0.56% mean -0.74% win 36% p10 -4.70% p90 +4.50% | mean ex-top10% -1.88%
+  prior 21d n   74 median +1.44% mean +1.90% win 57% p10 -9.56% p90 +10.86% | mean ex-top10% -0.89%
+   5d raw IS  n   55 median -0.54% mean -0.04% win 44% p10 -5.05% p90 +4.81% | mean ex-top10% -1.16% || OOS n   19 median +1.33% mean +1.10% win 53% p10 -4.55% p90 +6.20% | mean ex-top10% +0.26%
+   5d vs matched IS  n   49 median -0.84% mean -0.05% win 41% p10 -4.90% p90 +5.72% | mean ex-top10% -0.98% || OOS n   18 median +0.30% mean +1.10% win 50% p10 -4.49% p90 +7.32% | mean ex-top10% +0.20%
+  21d raw IS  n   55 median -2.72% mean -0.89% win 40% p10 -11.36% p90 +10.84% | mean ex-top10% -2.98% || OOS n   19 median +0.64% mean -0.66% win 53% p10 -11.27% p90 +6.93% | mean ex-top10% -1.61%
+  21d vs matched IS  n   49 median -1.27% mean +0.73% win 47% p10 -9.38% p90 +11.57% | mean ex-top10% -1.09% || OOS n   18 median +0.54% mean -0.01% win 50% p10 -9.38% p90 +8.26% | mean ex-top10% -1.10%
+  63d raw IS  n   55 median -2.68% mean -0.83% win 38% p10 -17.55% p90 +16.97% | mean ex-top10% -4.33% || OOS n   19 median -2.88% mean +0.80% win 47% p10 -17.20% p90 +11.02% | mean ex-top10% -3.78%
+  63d vs matched IS  n   49 median -1.98% mean +2.19% win 45% p10 -16.39% p90 +20.78% | mean ex-top10% -1.05% || OOS n   18 median +0.86% mean -1.99% win 50% p10 -18.12% p90 +9.77% | mean ex-top10% -3.30%
+== recall headline, no charge/reserve: 357 events (116 tickers); IS 262 OOS 95
+  event-day move n  357 median -0.10% mean -0.96% win 48% p10 -10.50% p90 +7.50% | mean ex-top10% -2.52%
+  prior 21d n  357 median +0.70% mean +2.07% win 52% p10 -11.02% p90 +14.45% | mean ex-top10% -1.19%
+   5d raw IS  n  262 median -0.09% mean +0.23% win 49% p10 -6.90% p90 +7.48% | mean ex-top10% -1.19% || OOS n   95 median -1.67% mean -1.10% win 37% p10 -8.70% p90 +6.02% | mean ex-top10% -2.52%
+   5d vs matched IS  n  207 median -0.16% mean +0.41% win 49% p10 -5.98% p90 +7.22% | mean ex-top10% -0.74% || OOS n   74 median -1.82% mean -1.13% win 32% p10 -9.50% p90 +6.56% | mean ex-top10% -2.64%
+  21d raw IS  n  262 median -0.46% mean +0.69% win 47% p10 -12.59% p90 +13.88% | mean ex-top10% -2.05% || OOS n   95 median -2.83% mean -1.42% win 41% p10 -15.79% p90 +14.17% | mean ex-top10% -3.64%
+  21d vs matched IS  n  207 median -0.65% mean +0.01% win 47% p10 -12.27% p90 +11.21% | mean ex-top10% -1.91% || OOS n   74 median -3.24% mean -2.17% win 38% p10 -19.05% p90 +17.65% | mean ex-top10% -4.55%
+  63d raw IS  n  262 median -0.74% mean +0.03% win 47% p10 -19.75% p90 +22.07% | mean ex-top10% -3.90% || OOS n   95 median -6.01% mean -3.41% win 34% p10 -25.05% p90 +21.94% | mean ex-top10% -8.56%
+  63d vs matched IS  n  207 median +1.17% mean +1.00% win 52% p10 -17.41% p90 +22.74% | mean ex-top10% -2.38% || OOS n   74 median -6.57% mean -5.24% win 41% p10 -27.78% p90 +18.05% | mean ex-top10% -9.58%
+
+##### damages_award
+== jury verdict / damages award: 170 events (103 tickers); IS 123 OOS 47
+  event-day move n  170 median +0.02% mean +0.29% win 50% p10 -3.83% p90 +4.00% | mean ex-top10% -0.81%
+  prior 21d n  170 median +0.26% mean +0.84% win 53% p10 -11.81% p90 +13.30% | mean ex-top10% -1.60%
+   5d raw IS  n  123 median -0.21% mean -0.20% win 49% p10 -6.13% p90 +6.00% | mean ex-top10% -1.39% || OOS n   47 median +0.14% mean -0.71% win 53% p10 -6.33% p90 +6.22% | mean ex-top10% -1.59%
+   5d vs matched IS  n  118 median -0.21% mean +0.08% win 48% p10 -4.72% p90 +6.16% | mean ex-top10% -1.12% || OOS n   45 median +0.04% mean -0.43% win 53% p10 -6.40% p90 +6.57% | mean ex-top10% -1.30%
+  21d raw IS  n  123 median +0.65% mean +0.14% win 57% p10 -12.79% p90 +10.21% | mean ex-top10% -1.71% || OOS n   47 median +0.80% mean -0.35% win 55% p10 -10.89% p90 +10.35% | mean ex-top10% -1.96%
+  21d vs matched IS  n  118 median +0.98% mean +0.89% win 57% p10 -12.62% p90 +12.80% | mean ex-top10% -0.92% || OOS n   45 median +1.39% mean +0.60% win 58% p10 -10.08% p90 +11.74% | mean ex-top10% -1.07%
+  63d raw IS  n  123 median -1.89% mean -0.85% win 42% p10 -19.21% p90 +19.85% | mean ex-top10% -5.12% || OOS n   47 median -1.31% mean +3.46% win 45% p10 -20.68% p90 +24.03% | mean ex-top10% -2.04%
+  63d vs matched IS  n  118 median -1.55% mean -0.19% win 47% p10 -16.71% p90 +18.00% | mean ex-top10% -4.41% || OOS n   45 median +1.47% mean +4.82% win 56% p10 -17.50% p90 +23.03% | mean ex-top10% -0.81%
+==   ... with appeal mentioned: 102 events (59 tickers); IS 72 OOS 30
+  event-day move n  102 median -0.06% mean -0.14% win 49% p10 -3.97% p90 +3.91% | mean ex-top10% -1.10%
+  prior 21d n  102 median -0.34% mean -0.18% win 48% p10 -11.75% p90 +12.74% | mean ex-top10% -1.99%
+   5d raw IS  n   72 median -1.04% mean -1.27% win 43% p10 -7.04% p90 +4.83% | mean ex-top10% -2.15% || OOS n   30 median +0.27% mean +1.24% win 57% p10 -3.37% p90 +7.54% | mean ex-top10% +0.09%
+   5d vs matched IS  n   70 median -0.94% mean -0.89% win 43% p10 -5.60% p90 +5.16% | mean ex-top10% -1.78% || OOS n   28 median +0.38% mean +0.95% win 57% p10 -3.34% p90 +6.84% | mean ex-top10% +0.28%
+  21d raw IS  n   72 median +0.36% mean -1.32% win 53% p10 -16.83% p90 +9.06% | mean ex-top10% -3.26% || OOS n   30 median +1.70% mean +2.34% win 67% p10 -6.94% p90 +11.29% | mean ex-top10% +0.80%
+  21d vs matched IS  n   70 median +0.95% mean -0.41% win 56% p10 -13.76% p90 +10.96% | mean ex-top10% -2.36% || OOS n   28 median +2.53% mean +2.38% win 64% p10 -6.44% p90 +11.50% | mean ex-top10% +1.34%
+  63d raw IS  n   72 median -2.61% mean -3.74% win 38% p10 -21.31% p90 +15.70% | mean ex-top10% -7.23% || OOS n   30 median -0.38% mean +3.26% win 50% p10 -13.92% p90 +24.14% | mean ex-top10% -0.52%
+  63d vs matched IS  n   70 median -2.05% mean -2.39% win 47% p10 -18.29% p90 +13.27% | mean ex-top10% -5.66% || OOS n   28 median +1.88% mean +3.93% win 54% p10 -12.39% p90 +24.00% | mean ex-top10% +1.05%
+==   ... no appeal mentioned: 80 events (61 tickers); IS 60 OOS 20
+  event-day move n   80 median +0.02% mean +0.29% win 50% p10 -3.69% p90 +3.04% | mean ex-top10% -0.92%
+  prior 21d n   80 median +0.38% mean +1.45% win 55% p10 -12.77% p90 +13.39% | mean ex-top10% -1.68%
+   5d raw IS  n   60 median +0.08% mean +0.55% win 53% p10 -6.12% p90 +8.44% | mean ex-top10% -1.01% || OOS n   20 median +0.40% mean -2.48% win 55% p10 -7.81% p90 +2.94% | mean ex-top10% -3.43%
+   5d vs matched IS  n   56 median -0.03% mean +0.55% win 50% p10 -5.61% p90 +7.93% | mean ex-top10% -0.99% || OOS n   19 median +0.55% mean -2.03% win 53% p10 -8.72% p90 +4.74% | mean ex-top10% -2.54%
+  21d raw IS  n   60 median +1.19% mean +1.42% win 63% p10 -12.11% p90 +13.94% | mean ex-top10% -0.54% || OOS n   20 median -1.27% mean -3.01% win 40% p10 -17.54% p90 +12.76% | mean ex-top10% -5.39%
+  21d vs matched IS  n   56 median +0.96% mean +2.10% win 59% p10 -10.10% p90 +14.74% | mean ex-top10% +0.18% || OOS n   19 median +1.10% mean -1.62% win 53% p10 -17.32% p90 +10.60% | mean ex-top10% -3.07%
+  63d raw IS  n   60 median -0.79% mean +2.69% win 47% p10 -17.63% p90 +29.08% | mean ex-top10% -2.27% || OOS n   20 median -4.82% mean +3.43% win 35% p10 -26.85% p90 +25.34% | mean ex-top10% -5.43%
+  63d vs matched IS  n   56 median +1.73% mean +3.32% win 54% p10 -15.62% p90 +23.35% | mean ex-top10% -1.85% || OOS n   19 median +0.09% mean +4.81% win 53% p10 -20.56% p90 +17.67% | mean ex-top10% -2.88%
+
+##### customer_loss
+== loss of a major customer: 213 events (148 tickers); IS 152 OOS 61
+  event-day move n  213 median +0.14% mean +0.52% win 52% p10 -5.50% p90 +7.00% | mean ex-top10% -0.87%
+  prior 21d n  213 median +1.13% mean +3.11% win 55% p10 -13.83% p90 +21.10% | mean ex-top10% -1.19%
+   5d raw IS  n  152 median -0.20% mean -0.14% win 48% p10 -7.39% p90 +7.82% | mean ex-top10% -1.68% || OOS n   61 median -0.96% mean -2.09% win 46% p10 -16.98% p90 +8.59% | mean ex-top10% -3.83%
+   5d vs matched IS  n  134 median -0.05% mean -0.43% win 48% p10 -7.16% p90 +6.67% | mean ex-top10% -1.69% || OOS n   55 median +0.11% mean -1.49% win 53% p10 -11.18% p90 +7.64% | mean ex-top10% -3.05%
+  21d raw IS  n  152 median -0.15% mean -0.16% win 48% p10 -16.12% p90 +14.66% | mean ex-top10% -3.64% || OOS n   61 median +0.40% mean +1.85% win 52% p10 -22.09% p90 +21.19% | mean ex-top10% -3.43%
+  21d vs matched IS  n  134 median -1.28% mean -1.01% win 44% p10 -14.57% p90 +14.76% | mean ex-top10% -3.75% || OOS n   55 median +0.69% mean +2.07% win 53% p10 -20.45% p90 +22.38% | mean ex-top10% -3.52%
+  63d raw IS  n  152 median -2.54% mean -2.09% win 46% p10 -32.76% p90 +23.10% | mean ex-top10% -6.98% || OOS n   61 median -6.21% mean +0.94% win 41% p10 -24.38% p90 +32.71% | mean ex-top10% -5.93%
+  63d vs matched IS  n  134 median -3.46% mean -3.52% win 43% p10 -29.72% p90 +25.32% | mean ex-top10% -7.88% || OOS n   55 median -6.04% mean +2.17% win 40% p10 -26.80% p90 +44.13% | mean ex-top10% -5.52%
+== guidance cut: 357 events (244 tickers); IS 223 OOS 134
+  event-day move n  357 median -0.43% mean -0.96% win 45% p10 -8.21% p90 +5.72% | mean ex-top10% -2.25%
+  prior 21d n  357 median -0.13% mean +0.21% win 49% p10 -14.22% p90 +14.38% | mean ex-top10% -2.60%
+   5d raw IS  n  223 median -0.93% mean -0.89% win 43% p10 -9.02% p90 +7.26% | mean ex-top10% -2.36% || OOS n  134 median -1.76% mean -1.33% win 39% p10 -11.21% p90 +7.41% | mean ex-top10% -3.41%
+   5d vs matched IS  n  193 median -0.62% mean -0.60% win 45% p10 -8.65% p90 +7.77% | mean ex-top10% -1.91% || OOS n  114 median -1.09% mean -0.52% win 43% p10 -10.67% p90 +8.41% | mean ex-top10% -2.52%
+  21d raw IS  n  223 median -0.75% mean +1.16% win 45% p10 -13.09% p90 +11.77% | mean ex-top10% -2.70% || OOS n  134 median -2.49% mean -1.17% win 41% p10 -17.46% p90 +14.23% | mean ex-top10% -4.69%
+  21d vs matched IS  n  193 median -0.76% mean +1.44% win 47% p10 -12.99% p90 +12.63% | mean ex-top10% -2.46% || OOS n  114 median -1.02% mean +0.72% win 46% p10 -17.80% p90 +15.99% | mean ex-top10% -3.19%
+  63d raw IS  n  223 median +0.23% mean +2.03% win 51% p10 -22.19% p90 +28.11% | mean ex-top10% -4.14% || OOS n  134 median -4.73% mean -2.38% win 42% p10 -31.59% p90 +19.40% | mean ex-top10% -8.15%
+  63d vs matched IS  n  193 median -0.02% mean +3.81% win 50% p10 -19.60% p90 +30.74% | mean ex-top10% -2.68% || OOS n  114 median -0.35% mean +0.85% win 48% p10 -32.25% p90 +26.21% | mean ex-top10% -5.74%
+
+##### asset_sale
+== asset sale closed, proceeds to repay debt: 324 events (217 tickers); IS 229 OOS 95
+  event-day move n  324 median -0.14% mean -0.22% win 46% p10 -4.27% p90 +4.52% | mean ex-top10% -1.27%
+  prior 21d n  324 median +0.60% mean +2.02% win 53% p10 -11.14% p90 +14.20% | mean ex-top10% -1.67%
+   5d raw IS  n  229 median -0.09% mean +0.18% win 49% p10 -7.17% p90 +6.50% | mean ex-top10% -1.48% || OOS n   95 median -0.94% mean -1.25% win 41% p10 -7.89% p90 +5.27% | mean ex-top10% -2.18%
+   5d vs matched IS  n  210 median -0.18% mean +0.35% win 47% p10 -6.41% p90 +5.68% | mean ex-top10% -1.26% || OOS n   90 median -0.95% mean -1.14% win 40% p10 -7.93% p90 +5.22% | mean ex-top10% -2.13%
+  21d raw IS  n  229 median -2.07% mean -0.43% win 41% p10 -13.22% p90 +14.28% | mean ex-top10% -3.81% || OOS n   95 median -3.09% mean -4.15% win 38% p10 -17.79% p90 +7.03% | mean ex-top10% -6.14%
+  21d vs matched IS  n  210 median -1.56% mean -0.03% win 41% p10 -12.42% p90 +13.75% | mean ex-top10% -3.44% || OOS n   90 median -2.91% mean -3.08% win 42% p10 -14.47% p90 +7.52% | mean ex-top10% -5.16%
+  63d raw IS  n  229 median -0.78% mean +0.86% win 49% p10 -22.14% p90 +24.09% | mean ex-top10% -4.52% || OOS n   95 median -5.14% mean -6.23% win 34% p10 -29.93% p90 +17.76% | mean ex-top10% -10.02%
+  63d vs matched IS  n  210 median +0.60% mean +1.97% win 51% p10 -21.07% p90 +25.26% | mean ex-top10% -3.38% || OOS n   90 median -4.27% mean -4.32% win 38% p10 -26.27% p90 +21.90% | mean ex-top10% -8.79%
+== asset sale closed, proceeds to buybacks / other: 293 events (206 tickers); IS 206 OOS 87
+  event-day move n  293 median +0.05% mean +0.09% win 51% p10 -5.30% p90 +5.25% | mean ex-top10% -0.99%
+  prior 21d n  293 median +1.30% mean +2.04% win 59% p10 -7.84% p90 +12.69% | mean ex-top10% -0.11%
+   5d raw IS  n  206 median -0.21% mean +0.40% win 48% p10 -5.56% p90 +6.10% | mean ex-top10% -0.63% || OOS n   87 median -0.86% mean -0.43% win 40% p10 -5.96% p90 +5.25% | mean ex-top10% -1.70%
+   5d vs matched IS  n  190 median -0.13% mean +0.49% win 48% p10 -5.52% p90 +6.15% | mean ex-top10% -0.59% || OOS n   80 median -0.98% mean -0.53% win 40% p10 -5.56% p90 +4.89% | mean ex-top10% -1.62%
+  21d raw IS  n  206 median -0.95% mean -0.72% win 44% p10 -9.60% p90 +9.10% | mean ex-top10% -2.59% || OOS n   87 median -0.54% mean +0.30% win 48% p10 -10.12% p90 +11.89% | mean ex-top10% -2.06%
+  21d vs matched IS  n  190 median -0.37% mean -0.33% win 47% p10 -9.16% p90 +8.21% | mean ex-top10% -2.17% || OOS n   80 median -0.62% mean -0.26% win 48% p10 -10.12% p90 +10.93% | mean ex-top10% -2.40%
+  63d raw IS  n  206 median -0.32% mean -0.73% win 50% p10 -18.78% p90 +17.61% | mean ex-top10% -3.40% || OOS n   87 median -2.15% mean +1.74% win 44% p10 -22.94% p90 +18.42% | mean ex-top10% -3.77%
+  63d vs matched IS  n  190 median +1.34% mean +1.33% win 54% p10 -17.16% p90 +21.57% | mean ex-top10% -1.85% || OOS n   80 median -3.53% mean -2.21% win 40% p10 -21.09% p90 +20.59% | mean ex-top10% -6.70%
+
+##### ceo_permanent
+== interim CEO made permanent (internal): 13 events (13 tickers); IS 9 OOS 4
+  event-day move n   13 median -0.37% mean -0.18% win 46% p10 -3.62% p90 +3.87% | mean ex-top10% -0.61%
+  prior 21d n   13 median -6.50% mean +4.71% win 31% p10 -22.13% p90 +17.63% | mean ex-top10% -6.91%
+   5d raw IS  n    9 median -3.77% mean -3.34% win 33% p10 -16.34% p90 +9.96% | mean ex-top10% -5.55% || OOS n    4 median -1.73% mean -4.26% win 50% p10 -12.19% p90 +1.64% | mean ex-top10% -6.41%
+   5d vs matched IS  n    8 median -2.60% mean -2.13% win 38% p10 -15.54% p90 +10.26% | mean ex-top10% -4.57% || OOS n    4 median -2.03% mean -4.35% win 50% p10 -12.02% p90 +1.48% | mean ex-top10% -6.44%
+  21d raw IS  n    9 median -7.37% mean -5.90% win 22% p10 -11.69% p90 +2.85% | mean ex-top10% -7.01% || OOS n    4 median -3.20% mean -3.51% win 25% p10 -7.58% p90 +0.32% | mean ex-top10% -5.11%
+  21d vs matched IS  n    8 median -7.89% mean -8.69% win 0% p10 -14.96% p90 -3.66% | mean ex-top10% -9.59% || OOS n    4 median -3.38% mean -3.98% win 25% p10 -8.23% p90 -0.21% | mean ex-top10% -5.68%
+  63d raw IS  n    9 median -7.54% mean -5.69% win 44% p10 -19.11% p90 +9.90% | mean ex-top10% -7.92% || OOS n    4 median +9.26% mean +8.30% win 75% p10 -5.24% p90 +21.08% | mean ex-top10% +3.03%
+  63d vs matched IS  n    8 median -6.87% mean -8.69% win 12% p10 -22.06% p90 +2.10% | mean ex-top10% -11.12% || OOS n    4 median +8.98% mean +11.02% win 75% p10 -1.86% p90 +25.55% | mean ex-top10% +4.31%
+== external CEO after an interim: 52 events (49 tickers); IS 30 OOS 22
+  event-day move n   52 median -0.90% mean +0.16% win 40% p10 -9.51% p90 +2.85% | mean ex-top10% -2.92%
+  prior 21d n   52 median -3.36% mean -5.22% win 35% p10 -31.15% p90 +15.35% | mean ex-top10% -9.13%
+   5d raw IS  n   30 median -0.84% mean -2.06% win 43% p10 -8.22% p90 +3.50% | mean ex-top10% -2.91% || OOS n   22 median +0.02% mean -2.43% win 50% p10 -16.52% p90 +6.74% | mean ex-top10% -4.05%
+   5d vs matched IS  n   25 median -1.38% mean -1.20% win 36% p10 -6.91% p90 +4.57% | mean ex-top10% -2.15% || OOS n   17 median +0.53% mean -2.54% win 53% p10 -14.98% p90 +6.49% | mean ex-top10% -3.48%
+  21d raw IS  n   30 median -1.66% mean -5.23% win 37% p10 -21.12% p90 +4.31% | mean ex-top10% -6.64% || OOS n   22 median -1.44% mean -0.93% win 41% p10 -27.96% p90 +14.31% | mean ex-top10% -3.97%
+  21d vs matched IS  n   25 median -1.10% mean -3.31% win 48% p10 -19.42% p90 +6.04% | mean ex-top10% -4.34% || OOS n   17 median +4.21% mean +4.02% win 53% p10 -8.90% p90 +20.74% | mean ex-top10% +2.39%
+  63d raw IS  n   30 median -3.51% mean -2.79% win 40% p10 -24.90% p90 +30.97% | mean ex-top10% -8.14% || OOS n   22 median +2.59% mean -0.09% win 55% p10 -30.31% p90 +33.03% | mean ex-top10% -4.47%
+  63d vs matched IS  n   25 median +0.99% mean -0.15% win 52% p10 -22.59% p90 +17.59% | mean ex-top10% -4.81% || OOS n   17 median +0.73% mean +4.84% win 53% p10 -23.72% p90 +43.84% | mean ex-top10% -0.04%
+
+##### backlog_cancel
+== backlog cancellations/delays disclosed: 590 events (158 tickers); IS 415 OOS 175
+  event-day move n  590 median +0.07% mean +0.22% win 50% p10 -6.51% p90 +7.32% | mean ex-top10% -1.31%
+  prior 21d n  590 median +1.44% mean +2.43% win 57% p10 -13.75% p90 +18.19% | mean ex-top10% -0.87%
+   5d raw IS  n  415 median -0.04% mean -0.09% win 49% p10 -7.29% p90 +6.82% | mean ex-top10% -1.48% || OOS n  175 median -0.60% mean -0.46% win 46% p10 -8.89% p90 +8.76% | mean ex-top10% -2.31%
+   5d vs matched IS  n  343 median -0.08% mean -0.14% win 49% p10 -6.80% p90 +6.17% | mean ex-top10% -1.34% || OOS n  138 median -0.46% mean -0.59% win 46% p10 -9.26% p90 +7.66% | mean ex-top10% -2.30%
+  21d raw IS  n  415 median -0.54% mean -0.00% win 48% p10 -13.10% p90 +14.02% | mean ex-top10% -2.58% || OOS n  175 median -3.14% mean -0.09% win 39% p10 -16.32% p90 +16.00% | mean ex-top10% -4.32%
+  21d vs matched IS  n  343 median -0.47% mean +0.08% win 48% p10 -12.37% p90 +13.00% | mean ex-top10% -2.39% || OOS n  138 median -1.87% mean +1.00% win 43% p10 -14.33% p90 +17.07% | mean ex-top10% -3.07%
+  63d raw IS  n  415 median -0.39% mean +1.27% win 50% p10 -21.71% p90 +24.31% | mean ex-top10% -3.29% || OOS n  175 median +0.41% mean +3.88% win 51% p10 -30.90% p90 +34.92% | mean ex-top10% -4.14%
+  63d vs matched IS  n  343 median +0.16% mean +1.52% win 51% p10 -23.03% p90 +22.85% | mean ex-top10% -2.79% || OOS n  138 median +1.14% mean +4.83% win 55% p10 -28.00% p90 +39.54% | mean ex-top10% -3.53%
+== backlog growth only: 448 events (174 tickers); IS 301 OOS 147
+  event-day move n  448 median +0.26% mean +0.67% win 54% p10 -4.86% p90 +6.66% | mean ex-top10% -0.61%
+  prior 21d n  448 median +2.21% mean +2.25% win 57% p10 -11.80% p90 +15.86% | mean ex-top10% -0.45%
+   5d raw IS  n  301 median +0.58% mean +0.78% win 54% p10 -5.30% p90 +7.45% | mean ex-top10% -0.35% || OOS n  147 median +0.39% mean +0.53% win 53% p10 -9.20% p90 +8.77% | mean ex-top10% -1.01%
+   5d vs matched IS  n  277 median +0.49% mean +0.68% win 53% p10 -5.37% p90 +6.90% | mean ex-top10% -0.48% || OOS n  126 median +0.21% mean +0.13% win 52% p10 -8.89% p90 +8.99% | mean ex-top10% -1.28%
+  21d raw IS  n  301 median +0.42% mean +0.47% win 52% p10 -10.57% p90 +10.72% | mean ex-top10% -1.63% || OOS n  147 median -0.92% mean +1.46% win 46% p10 -12.55% p90 +17.83% | mean ex-top10% -2.06%
+  21d vs matched IS  n  277 median -0.30% mean -0.06% win 49% p10 -11.31% p90 +9.93% | mean ex-top10% -2.08% || OOS n  126 median -1.41% mean +0.83% win 41% p10 -14.71% p90 +17.88% | mean ex-top10% -2.43%
+  63d raw IS  n  301 median -2.31% mean -1.22% win 43% p10 -19.28% p90 +15.63% | mean ex-top10% -5.13% || OOS n  147 median +0.13% mean +5.11% win 50% p10 -26.21% p90 +42.20% | mean ex-top10% -1.62%
+  63d vs matched IS  n  277 median -4.12% mean -3.33% win 36% p10 -19.85% p90 +11.91% | mean ex-top10% -7.32% || OOS n  126 median +0.89% mean +2.12% win 51% p10 -24.85% p90 +38.55% | mean ex-top10% -4.10%
+

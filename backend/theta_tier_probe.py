@@ -1,6 +1,6 @@
 """Which ThetaData endpoints does THETADATA_API_KEY reach? One call each; prints OK/rows or the error code."""
 import os, re, datetime as dt
-from thetadata import ThetaClient
+from engine.theta_rest import ThetaClient  # through the shared Theta Terminal: a direct login kicks its session
 
 c = ThetaClient(api_key=os.environ["THETADATA_API_KEY"])
 d = dt.date(2024, 6, 3)

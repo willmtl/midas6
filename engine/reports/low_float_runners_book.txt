@@ -1,0 +1,84 @@
+
+short book events (shares < 5M) 1357, EHGO type 666
+  shares < 5M base fee 100% IS       n   205 mean  -2.57% med  +9.23% t  -0.6 up 62%  trim1%  +0.16%  p5 -107.7% p95  +53.7%
+  shares < 5M base fee 100% OOS      n  1152 mean +10.61% med +24.02% t  +5.1 up 74%  trim1% +14.37%  p5  -70.6% p95  +62.5%
+    2%/name book: +23.7%/yr, monthly Sharpe 1.01, max DD -41.2%, worst month -26.5%, years +: 7/10
+  shares < 5M base fee 300% IS       n   205 mean -18.17% med  -6.88% t  -4.3 up 41%  trim1% -15.46%  p5 -123.8% p95  +37.6%
+  shares < 5M base fee 300% OOS      n  1152 mean  -4.72% med  +8.52% t  -2.3 up 61%  trim1%  -0.96%  p5  -85.9% p95  +46.6%
+    2%/name book: -18.6%/yr, monthly Sharpe -0.89, max DD -220.9%, worst month -31.7%, years +: 2/10
+  shares < 5M base fee 600% IS       n   205 mean -41.58% med -31.04% t  -9.8 up 18%  trim1% -38.95%  p5 -148.0% p95  +20.4%
+  shares < 5M base fee 600% OOS      n  1152 mean -27.71% med -14.61% t -13.4 up 28%  trim1% -24.00%  p5 -108.5% p95  +24.0%
+    2%/name book: -82.0%/yr, monthly Sharpe -2.96, max DD -809.2%, worst month -42.5%, years +: 0/10
+  shares < 5M stop0.5 fee 100% IS    n   205 mean  -6.47% med  +4.23% t  -2.1 up 53%  trim1%  -5.44%  p5  -57.1% p95  +53.7%
+  shares < 5M stop0.5 fee 100% OOS   n  1152 mean  -0.98% med +15.52% t  -0.5 up 59%  trim1%  +1.00%  p5  -57.5% p95  +61.8%
+    2%/name book: -5.0%/yr, monthly Sharpe -0.32, max DD -73.5%, worst month -27.6%, years +: 3/10
+  shares < 5M stop0.5 fee 300% IS    n   205 mean -18.09% med -11.88% t  -6.4 up 37%  trim1% -17.09%  p5  -69.4% p95  +37.6%
+  shares < 5M stop0.5 fee 300% OOS   n  1152 mean -12.41% med  -0.22% t  -7.3 up 50%  trim1% -10.45%  p5  -68.3% p95  +45.7%
+    2%/name book: -36.5%/yr, monthly Sharpe -2.15, max DD -362.9%, worst month -31.8%, years +: 1/10
+  shares < 5M stop0.5 fee 600% IS    n   205 mean -35.52% med -36.04% t -14.1 up 16%  trim1% -34.63%  p5  -87.8% p95  +20.4%
+  shares < 5M stop0.5 fee 600% OOS   n  1152 mean -29.55% med -23.41% t -18.8 up 24%  trim1% -27.63%  p5  -80.9% p95  +22.3%
+    2%/name book: -83.8%/yr, monthly Sharpe -3.35, max DD -826.8%, worst month -38.0%, years +: 0/10
+  shares < 5M stop1 fee 100% IS      n   205 mean  -8.72% med  +8.48% t  -2.1 up 59%  trim1%  -7.35%  p5 -108.6% p95  +53.7%
+  shares < 5M stop1 fee 100% OOS     n  1152 mean  -0.75% med +21.23% t  -0.4 up 68%  trim1%  +1.52%  p5 -105.6% p95  +62.0%
+    2%/name book: -5.4%/yr, monthly Sharpe -0.31, max DD -84.5%, worst month -28.5%, years +: 3/10
+  shares < 5M stop1 fee 300% IS      n   205 mean -22.52% med  -7.63% t  -5.8 up 41%  trim1% -21.22%  p5 -123.8% p95  +37.6%
+  shares < 5M stop1 fee 300% OOS     n  1152 mean -14.08% med  +5.57% t  -7.1 up 56%  trim1% -11.86%  p5 -113.7% p95  +46.0%
+    2%/name book: -42.2%/yr, monthly Sharpe -2.16, max DD -423.3%, worst month -33.4%, years +: 1/10
+  shares < 5M stop1 fee 600% IS      n   205 mean -43.21% med -31.79% t -11.9 up 18%  trim1% -42.07%  p5 -146.6% p95  +20.4%
+  shares < 5M stop1 fee 600% OOS     n  1152 mean -34.08% med -17.02% t -18.3 up 26%  trim1% -31.95%  p5 -124.0% p95  +23.1%
+    2%/name book: -97.5%/yr, monthly Sharpe -3.32, max DD -962.6%, worst month -40.6%, years +: 0/10
+  shares < 5M stop2 fee 100% IS      n   205 mean  -8.11% med  +9.23% t  -1.6 up 62%  trim1%  -5.81%  p5 -203.2% p95  +53.7%
+  shares < 5M stop2 fee 100% OOS     n  1152 mean  +1.69% med +23.25% t  +0.7 up 72%  trim1%  +4.42%  p5 -202.2% p95  +62.1%
+    2%/name book: +0.6%/yr, monthly Sharpe 0.03, max DD -72.8%, worst month -23.5%, years +: 5/10
+  shares < 5M stop2 fee 300% IS      n   205 mean -23.09% med  -6.88% t  -4.8 up 41%  trim1% -20.93%  p5 -207.7% p95  +37.6%
+  shares < 5M stop2 fee 300% OOS     n  1152 mean -12.91% med  +7.55% t  -5.7 up 59%  trim1% -10.25%  p5 -204.5% p95  +46.3%
+    2%/name book: -39.7%/yr, monthly Sharpe -1.86, max DD -400.3%, worst month -30.2%, years +: 1/10
+  shares < 5M stop2 fee 600% IS      n   205 mean -45.56% med -31.04% t  -9.7 up 18%  trim1% -43.64%  p5 -214.3% p95  +20.4%
+  shares < 5M stop2 fee 600% OOS     n  1152 mean -34.80% med -15.50% t -16.1 up 27%  trim1% -32.29%  p5 -207.9% p95  +23.6%
+    2%/name book: -100.2%/yr, monthly Sharpe -3.19, max DD -988.7%, worst month -40.2%, years +: 0/10
+  EHGO type base fee 100% IS         n    53 mean +11.39% med +16.06% t  +2.1 up 68%  trim1% +11.39%  p5  -80.8% p95  +62.8%
+  EHGO type base fee 100% OOS        n   613 mean +14.35% med +25.28% t  +6.6 up 78%  trim1% +16.76%  p5  -70.8% p95  +63.0%
+    2%/name book: +19.1%/yr, monthly Sharpe 1.41, max DD -21.2%, worst month -21.2%, years +: 8/10
+  EHGO type base fee 300% IS         n    53 mean  -4.04% med  -0.05% t  -0.7 up 49%  trim1%  -4.04%  p5  -96.9% p95  +48.3%
+  EHGO type base fee 300% OOS        n   613 mean  -0.83% med +10.49% t  -0.4 up 64%  trim1%  +1.58%  p5  -85.0% p95  +46.9%
+    2%/name book: -1.5%/yr, monthly Sharpe -0.13, max DD -60.9%, worst month -26.0%, years +: 6/10
+  EHGO type base fee 600% IS         n    53 mean -27.18% med -24.21% t  -4.7 up 28%  trim1% -27.18%  p5 -121.0% p95  +24.1%
+  EHGO type base fee 600% OOS        n   613 mean -23.59% med -12.83% t -10.9 up 32%  trim1% -21.22%  p5 -107.3% p95  +24.9%
+    2%/name book: -32.2%/yr, monthly Sharpe -2.37, max DD -320.2%, worst month -33.2%, years +: 1/10
+  EHGO type stop0.5 fee 100% IS      n    53 mean  -4.49% med  +2.59% t  -0.7 up 51%  trim1%  -4.49%  p5  -57.6% p95  +62.8%
+  EHGO type stop0.5 fee 100% OOS     n   613 mean  +0.70% med +18.33% t  +0.3 up 61%  trim1%  +2.14%  p5  -57.9% p95  +62.0%
+    2%/name book: +0.4%/yr, monthly Sharpe 0.04, max DD -27.2%, worst month -13.4%, years +: 3/10
+  EHGO type stop0.5 fee 300% IS      n    53 mean -15.43% med -13.52% t  -2.6 up 42%  trim1% -15.43%  p5  -70.8% p95  +48.3%
+  EHGO type stop0.5 fee 300% OOS     n   613 mean -10.30% med  +2.55% t  -5.5 up 53%  trim1%  -8.86%  p5  -66.3% p95  +45.9%
+    2%/name book: -14.5%/yr, monthly Sharpe -1.54, max DD -146.7%, worst month -17.3%, years +: 2/10
+  EHGO type stop0.5 fee 600% IS      n    53 mean -31.85% med -37.69% t  -6.0 up 25%  trim1% -31.85%  p5  -90.6% p95  +24.1%
+  EHGO type stop0.5 fee 600% OOS     n   613 mean -26.80% med -21.17% t -16.4 up 28%  trim1% -25.38%  p5  -76.5% p95  +22.8%
+    2%/name book: -36.7%/yr, monthly Sharpe -2.82, max DD -363.3%, worst month -24.7%, years +: 1/10
+  EHGO type stop1 fee 100% IS        n    53 mean  -2.13% med +16.06% t  -0.3 up 60%  trim1%  -2.13%  p5 -107.5% p95  +62.8%
+  EHGO type stop1 fee 100% OOS       n   613 mean  +0.13% med +23.23% t  +0.0 up 71%  trim1%  +1.97%  p5 -105.1% p95  +62.1%
+    2%/name book: -0.1%/yr, monthly Sharpe -0.01, max DD -30.7%, worst month -14.6%, years +: 5/10
+  EHGO type stop1 fee 300% IS        n    53 mean -15.99% med  -0.05% t  -2.1 up 49%  trim1% -15.99%  p5 -115.2% p95  +48.3%
+  EHGO type stop1 fee 300% OOS       n   613 mean -12.73% med  +7.51% t  -5.3 up 59%  trim1% -10.92%  p5 -110.3% p95  +46.0%
+    2%/name book: -17.5%/yr, monthly Sharpe -1.63, max DD -178.8%, worst month -19.0%, years +: 3/10
+  EHGO type stop1 fee 600% IS        n    53 mean -36.79% med -24.21% t  -5.0 up 28%  trim1% -36.79%  p5 -138.0% p95  +24.1%
+  EHGO type stop1 fee 600% OOS       n   613 mean -32.01% med -15.22% t -14.7 up 30%  trim1% -30.27%  p5 -117.1% p95  +23.4%
+    2%/name book: -43.7%/yr, monthly Sharpe -2.81, max DD -433.7%, worst month -25.7%, years +: 1/10
+  EHGO type stop2 fee 100% IS        n    53 mean +11.39% med +16.06% t  +2.1 up 68%  trim1% +11.39%  p5  -80.8% p95  +62.8%
+  EHGO type stop2 fee 100% OOS       n   613 mean  +2.02% med +24.38% t  +0.7 up 75%  trim1%  +4.14%  p5 -202.2% p95  +62.5%
+    2%/name book: +3.7%/yr, monthly Sharpe 0.32, max DD -28.2%, worst month -18.8%, years +: 7/10
+  EHGO type stop2 fee 300% IS        n    53 mean  -4.04% med  -0.05% t  -0.7 up 49%  trim1%  -4.04%  p5  -96.9% p95  +48.3%
+  EHGO type stop2 fee 300% OOS       n   613 mean -12.25% med  +9.49% t  -4.2 up 62%  trim1% -10.23%  p5 -204.5% p95  +46.4%
+    2%/name book: -15.7%/yr, monthly Sharpe -1.27, max DD -161.5%, worst month -22.9%, years +: 4/10
+  EHGO type stop2 fee 600% IS        n    53 mean -27.18% med -24.21% t  -4.7 up 28%  trim1% -27.18%  p5 -121.0% p95  +24.1%
+  EHGO type stop2 fee 600% OOS       n   613 mean -33.66% med -13.95% t -12.3 up 31%  trim1% -31.80%  p5 -207.9% p95  +24.3%
+    2%/name book: -44.7%/yr, monthly Sharpe -2.57, max DD -443.7%, worst month -30.7%, years +: 1/10
+
+worst 5 unstopped shorts:
+ticker       date       base     stop1
+  DRUG 2024-10-14 -14.145038 -1.000000
+  ZAPP 2024-06-13  -6.741117 -1.284264
+   NCI 2026-02-11  -4.846715 -1.000000
+  APVO 2020-11-03  -3.585244 -1.000000
+  QMCO 2024-11-25  -3.438076 -1.000000
+ Container deck-rotation-5df245-backend-run-b659e7ccc148 Creating 
+ Container deck-rotation-5df245-backend-run-b659e7ccc148 Created

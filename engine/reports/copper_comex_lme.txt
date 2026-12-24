@@ -1,0 +1,13 @@
+months 240 (2006-12..2026-11); gap median +0.13%, p10 -0.89%, p90 +1.40%, max +22.49% (2025-07), now -0.01%
+  pre20      n 157 corr(gap, next d_gap) -0.57 | corr(gap, next COMEX chg) +0.22 corr(gap, next LME chg) +0.28 | top-quintile gap months 13: next COMEX -0.10% LME +0.35%
+  IS 2020-23 n  48 corr(gap, next d_gap) -0.47 | corr(gap, next COMEX chg) -0.10 corr(gap, next LME chg) -0.05 | top-quintile gap months 8: next COMEX -0.96% LME -0.61%
+  OOS 2024+  n  34 corr(gap, next d_gap) -0.50 | corr(gap, next COMEX chg) -0.40 corr(gap, next LME chg) -0.11 | top-quintile gap months 27: next COMEX +3.52% LME +2.93%
+pnl per trade in bp, short COMEX-linked when COMEX rich (top third), long when cheap, 21 sessions
+CPER:
+gap                                n  133 mean  -71.0 med  -83.2 t -1.35 win  43% ex-top5%|abs|  -30.9 | pre20   +2.3/  -0.4 n67 IS  -97.4/ -26.5 n32 OOS -190.5/-236.1 n34
+   IS 2020-23 n  32 sum   -31.2pt median -0.26% win 44% ex-top10%|x|   +15.0pt | long n 10 med +1.95% short n 22 med +0.62%
+   OOS 2024+  n  34 sum   -64.8pt median -2.36% win 32% ex-top10%|x|   -59.3pt | long n 4 med -2.25% short n 30 med +2.38%
+FCX:
+gap                                n  146 mean  +46.6 med  +34.3 t +0.37 win  51% ex-top5%|abs|   -8.0 | pre20 +200.9/ +24.6 n80 IS  +61.5/+316.4 n32 OOS -330.5/-166.7 n34
+   IS 2020-23 n  32 sum   +19.7pt median +3.16% win 59% ex-top10%|x|   +47.2pt | long n 10 med +10.19% short n 22 med +1.88%
+   OOS 2024+  n  34 sum  -112.4pt median -1.67% win 44% ex-top10%|x|   -35.3pt | long n 4 med -5.73% short n 30 med +0.24%
