@@ -1,7 +1,7 @@
 """Sharpe-3 round 27 data: SPY 0DTE option quotes at 10:00 (ThetaData option_history_quote, 1m bar 10:00), 15 strikes either side of the money,
 for every SPY daily expiration since 2022-11-14 (Mon-Fri expirations). One parquet per day under _0dte/ (empty = no data), so a stopped run resumes."""
 import os, sys, time, pathlib, datetime as dt, pandas as pd
-from engine.theta_rest import ThetaClient  # through the shared Theta Terminal: a direct login kicks its session
+from engine.theta_rest import ThetaClient
 
 OUT = pathlib.Path("engine/.cache/backend/0dte"); OUT.mkdir(parents=True, exist_ok=True)
 c = ThetaClient(api_key=os.environ["THETADATA_API_KEY"])

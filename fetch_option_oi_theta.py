@@ -33,7 +33,7 @@ def main():
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
     import argparse
     ap = argparse.ArgumentParser(); ap.add_argument("--gex", action="store_true"); args = ap.parse_args()
-    from engine.theta_rest import ThetaClient  # through the shared Theta Terminal: a direct login kicks its session
+    from engine.theta_rest import ThetaClient
     c = ThetaClient(api_key=os.environ["THETADATA_API_KEY"])
 
     man = json.load(open(MAN))["manifest"]
