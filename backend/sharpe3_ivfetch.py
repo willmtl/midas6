@@ -21,6 +21,13 @@ ends = [C.index[C.index <= d][-1] for d in C.loc["2020-01-31":].resample("ME").l
 if os.environ.get("IV_STEP"):  # round 31: every n-th trading day instead of month-ends
     ends = list(C.loc["2020-01-02":].index[::int(os.environ["IV_STEP"])])
 cl, lock = {}, threading.Lock()
+beat = [time.time()]
+
+def watchdog():  # a hung gRPC call never returns: exit after 10 min without a finished day, the shell loop restarts us
+    while time.sleep(30) or time.time() - beat[0] < 600:
+        pass
+    print("watchdog: no day finished in 10 min, exiting", flush=True); os._exit(3)
+threading.Thread(target=watchdog, daemon=True).start()
 
 def client(drop=None):
     # one shared login for all threads: the key allows one session, and a second login kicks the first
@@ -82,3 +89,4 @@ for d in reversed(ends):  # newest first: the OOS (2023+) months decide the verd
     if len(rows) >= .8 * len(uni):  # a failed month is retried on the next run, not saved empty
         pd.DataFrame(rows).to_parquet(f)
     print(d.date(), len(rows), "of", len(uni), flush=True)
+    beat[0] = time.time()
