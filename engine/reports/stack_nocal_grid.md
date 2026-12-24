@@ -23,5 +23,17 @@ Findings
 - m3 hurts in both halves (OOS Sharpe 1.70-1.76, DD -11 to -15): don't go past m2.
 - c0 vs live c3 at mid: OOS -6.8 CAGR, -0.22 Sharpe. At half-spread calendar fills, c3's OOS Sharpe is 1.97
   (`stack_cal_fill.md`), so c0 ties c3 if real calendar fills are about half spread, and loses if they are better.
-- Not here: the -10%/-20% overnight-gap rows (this copy truncates before them). With no calendar the gap loss comes from the A and S spreads
-  only, so it is not bigger than c3/c6 at the same a/m (spreads are defined risk).
+- Gap rows (`stack_nocal_gap.py`, raw `engine/reports/stack_nocal_gap_raw.txt`); equity loss on the worst day in the
+  sample for an overnight QQQ gap; "left" = equity after a -20% gap at 1.25x vs 25% maintenance:
+
+| variant | -10% gap | -20% gap | -20% at 1.25x | left / maint |
+|---|---|---|---|---|
+| wheel alone | -17.1% | -26.6% | -33.2% | 66.8% / 25.5% |
+| c0 a1.5 m2 | -25.4% | -35.9% | -44.9% | 55.1% / 29.0% |
+| c0 a2.0 m2 | -30.5% | -41.2% | -51.5% | 48.5% / 30.3% |
+| c3 a1.0 m1 VIX>13 (live) | -23.3% | -33.6% | -42.0% | 58.0% / 27.6% |
+| c6 a1.5 m2 VIX>13 | -31.4% | -41.9% | -52.4% | 47.6% / 29.0% |
+
+  c0 a1.5 m2 loses about 2 points more than live c3 in a gap (bigger A and S legs outweigh dropping the calendars);
+  c0 a2.0 m2 is as exposed as c6. No row gets a margin call (left > maint in all).
+  Correction: earlier notes (stack_after_expiry_rule.md, RESEARCH_LOG) called the -10% column "-20% gap at 1x".
