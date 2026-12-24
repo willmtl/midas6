@@ -29,7 +29,7 @@ much worse (OI reset +27%), because the 15:50 bid of a deep in-the-money spread 
 - The edge does not hang on one episode: without the best episode the spread sleeve still leads (+38.7% vs +26.4%).
 - In the IBIT era the main sleeve lost money in any form (4 of 16 spells up, many 1-7 day whipsaws in 2025-2026); bills win.
 
-**Verdict**: **partly confirmed**. For the OI-reset sleeve (20-day holds), a 10%-premium 100/110 call spread sleeve beat IBIT
+**Verdict**: **partly confirmed**, later **refuted** by the follow-up [btc_oi_reset_sleeve_deep.md](btc_oi_reset_sleeve_deep.md): the edge needs exits at intrinsic, and at mid the sleeve trails shares. For the OI-reset sleeve (20-day holds), a 10%-premium 100/110 call spread sleeve beat IBIT
 shares: higher sum (+57% vs +48%), half the worst episode (-9.7% vs -19.9%), same win rate. Worth paper-trading fills on the
 deep in-the-money exits before adopting. For the main sleeve, spreads don't help: it lost money in every form over 2024-11 to
 2026-10, and its short spells pay the option bid/ask twice. Caveat: 14 and 16 episodes, one regime (2025-2026), whole test out

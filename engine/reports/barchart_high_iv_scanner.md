@@ -14,4 +14,4 @@ Page: the fetch returned HTTP 202 with no content (table built by JavaScript / a
 
 ## Verdict
 
-Nothing new to test. The one open use is IV as a tie-break score for the 4% up-day top-100 swing sleeve when slots are full (already in the TODO in RESEARCH_LOG: signal score for ranking when slots are full); it needs the month-end IV cache (`backend/_iv_month/`), not in this worktree.
+Nothing new to test. The one open use, IV as tie-break for the top-100 swing sleeve, was run and refuted (`stack_sleeve_iv.md`).
