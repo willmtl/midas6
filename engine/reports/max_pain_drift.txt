@@ -1,0 +1,149 @@
+AAPL 1382
+ABBV 1382
+AMD 1382
+AMZN 1382
+AVGO 1381
+BAC 1380
+BRK.B 1382
+CAT 1383
+COST 1383
+CVX 1381
+GE 1199
+GLD 1382
+GOOGL 1382
+GS 1381
+HD 1383
+IWM 1382
+JNJ 1382
+JPM 1382
+KO 1383
+LLY 1382
+META 1382
+MSFT 1383
+MU 1382
+NVDA 1380
+QQQ 1383
+SNDK 241
+SPY 1383
+TSLA 1379
+UNH 1382
+V 1382
+WMT 1380
+XLE 1376
+XLF 1378
+XLI 1383
+XLP 1383
+XLV 1382
+XOM 1382
+
+all
+  toward max pain  all  49716 mean -0.079 t -5.4 med -0.115 win  48% trim -0.075 top5%   nan%
+                   IS   28437 mean -0.086 t -4.5 med -0.132 win  47% trim -0.087 top5%   nan%
+                   OOS  21279 mean -0.071 t -3.0 med -0.090 win  48% trim -0.061 top5%   nan%
+  long, mp above    18544 mean +0.113 t +4.3 med +0.135 win  53% trim +0.100 top5%   397%
+  long, mp below    31172 mean +0.162 t +9.2 med +0.206 win  55% trim +0.145 top5%   238%
+
+index ETFs
+  toward max pain  all   5526 mean -0.040 t -1.4 med -0.107 win  47% trim -0.046 top5%   nan%
+                   IS    3184 mean -0.031 t -0.8 med -0.112 win  47% trim -0.043 top5%   nan%
+                   OOS   2342 mean -0.051 t -1.2 med -0.101 win  47% trim -0.048 top5%   nan%
+  long, mp above     2048 mean +0.043 t +0.8 med +0.133 win  53% trim +0.046 top5%   684%
+  long, mp below     3478 mean +0.056 t +1.8 med +0.180 win  55% trim +0.071 top5%   343%
+
+single names
+  toward max pain  all  44190 mean -0.084 t -5.2 med -0.117 win  48% trim -0.079 top5%   nan%
+                   IS   25253 mean -0.092 t -4.5 med -0.136 win  47% trim -0.093 top5%   nan%
+                   OOS  18937 mean -0.074 t -2.8 med -0.087 win  48% trim -0.063 top5%   nan%
+  long, mp above    16496 mean +0.122 t +4.2 med +0.136 win  53% trim +0.108 top5%   382%
+  long, mp below    27694 mean +0.175 t +9.0 med +0.211 win  55% trim +0.156 top5%   230%
+
+monthly
+  toward max pain  all  11406 mean -0.101 t -3.4 med -0.063 win  48% trim -0.107 top5%   nan%
+                   IS    6572 mean -0.045 t -1.2 med -0.025 win  49% trim -0.048 top5%   nan%
+                   OOS   4834 mean -0.177 t -3.7 med -0.117 win  47% trim -0.185 top5%   nan%
+  long, mp above     3790 mean -0.519 t -8.8 med -0.321 win  44% trim -0.516 top5%   nan%
+  long, mp below     7616 mean -0.137 t -4.2 med -0.066 win  48% trim -0.120 top5%   nan%
+
+1 day to expiry
+  toward max pain  all  12605 mean -0.065 t -3.5 med -0.062 win  48% trim -0.067 top5%   nan%
+                   IS    7316 mean -0.038 t -1.6 med -0.078 win  48% trim -0.058 top5%   nan%
+                   OOS   5289 mean -0.102 t -3.4 med -0.042 win  49% trim -0.084 top5%   nan%
+  long, mp above     4786 mean +0.051 t +1.5 med +0.093 win  53% trim +0.038 top5%   538%
+  long, mp below     7819 mean +0.104 t +4.7 med +0.114 win  54% trim +0.098 top5%   231%
+
+|gap| < 0.5%
+  toward max pain  all   7356 mean -0.005 t -0.2 med -0.034 win  49% trim +0.005 top5%   nan%
+                   IS    3965 mean +0.038 t +0.9 med -0.047 win  49% trim +0.036 top5%   918%
+                   OOS   3391 mean -0.056 t -1.1 med -0.020 win  49% trim -0.035 top5%   nan%
+  long, mp above     3515 mean +0.134 t +2.7 med +0.170 win  54% trim +0.146 top5%   266%
+  long, mp below     3841 mean +0.095 t +2.1 med +0.180 win  54% trim +0.087 top5%   359%
+
+|gap| 0.5-1.5%
+  toward max pain  all  13827 mean -0.066 t -2.6 med -0.088 win  48% trim -0.063 top5%   nan%
+                   IS    7711 mean -0.058 t -1.8 med -0.118 win  47% trim -0.060 top5%   nan%
+                   OOS   6116 mean -0.075 t -1.8 med -0.064 win  48% trim -0.070 top5%   nan%
+  long, mp above     5670 mean +0.176 t +4.1 med +0.208 win  55% trim +0.164 top5%   223%
+  long, mp below     8157 mean +0.200 t +6.4 med +0.238 win  56% trim +0.185 top5%   173%
+
+|gap| 1.5-3%
+  toward max pain  all  14146 mean -0.142 t -5.4 med -0.166 win  46% trim -0.137 top5%   nan%
+                   IS    8160 mean -0.178 t -5.4 med -0.203 win  46% trim -0.173 top5%   nan%
+                   OOS   5986 mean -0.093 t -2.2 med -0.121 win  47% trim -0.090 top5%   nan%
+  long, mp above     4898 mean +0.082 t +1.7 med +0.122 win  52% trim +0.077 top5%   497%
+  long, mp below     9248 mean +0.230 t +7.5 med +0.247 win  56% trim +0.218 top5%   159%
+
+|gap| > 3%
+  toward max pain  all  14387 mean -0.069 t -2.1 med -0.130 win  48% trim -0.065 top5%   nan%
+                   IS    8601 mean -0.080 t -2.0 med -0.126 win  48% trim -0.087 top5%   nan%
+                   OOS   5786 mean -0.053 t -1.0 med -0.136 win  48% trim -0.034 top5%   nan%
+  long, mp above     4461 mean +0.049 t +0.7 med -0.030 win  50% trim +0.027 top5%  1192%
+  long, mp below     9926 mean +0.093 t +2.6 med +0.140 win  53% trim +0.068 top5%   479%
+
+index |gap| > 1%
+  toward max pain  all   3571 mean -0.030 t -0.8 med -0.100 win  48% trim -0.038 top5%   nan%
+                   IS    2117 mean -0.048 t -1.0 med -0.111 win  48% trim -0.060 top5%   nan%
+                   OOS   1454 mean -0.004 t -0.1 med -0.081 win  47% trim -0.007 top5%   nan%
+  long, mp above     1206 mean +0.014 t +0.2 med +0.093 win  52% trim +0.010 top5%  2362%
+  long, mp below     2365 mean +0.023 t +0.6 med +0.141 win  54% trim +0.039 top5%   834%
+
+monthly |gap| > 1.5%
+  toward max pain  all   8133 mean -0.145 t -4.1 med -0.111 win  48% trim -0.151 top5%   nan%
+                   IS    4724 mean -0.062 t -1.4 med -0.036 win  49% trim -0.070 top5%   nan%
+                   OOS   3409 mean -0.261 t -4.5 med -0.208 win  45% trim -0.263 top5%   nan%
+  long, mp above     2299 mean -0.714 t -8.8 med -0.477 win  42% trim -0.709 top5%   nan%
+  long, mp below     5834 mean -0.107 t -2.9 med -0.013 win  50% trim -0.087 top5%   nan%
+
+by year, toward max pain, |gap| > 1%
+  2020   5318 mean -0.107 t -2.1 med -0.107 win  48% trim -0.122 top5%   nan%
+  2021   4936 mean +0.053 t +1.4 med -0.020 win  49% trim +0.057 top5%   578%
+  2022   5480 mean -0.129 t -2.6 med -0.313 win  45% trim -0.154 top5%   nan%
+  2023   4795 mean -0.241 t -5.8 med -0.182 win  46% trim -0.203 top5%   nan%
+  2024   4817 mean -0.119 t -2.7 med -0.137 win  46% trim -0.113 top5%   nan%
+  2025   4934 mean +0.084 t +1.6 med -0.068 win  48% trim +0.078 top5%   559%
+  2026   4970 mean -0.195 t -3.4 med -0.123 win  48% trim -0.163 top5%   nan%
+
+market-neutral, toward max pain (excess over same-week cross-section, no cost)
+  all                     49716 mean -0.001 t -0.1 med +0.016 win  50% trim +0.007 top5%   nan%
+                         IS  28437 mean -0.003 t -0.2 med +0.015 win  50% trim +0.003 top5%   nan% | OOS  21279 mean +0.002 t +0.1 med +0.017 win  50% trim +0.013 top5% 18505%
+  index ETFs               5526 mean +0.051 t +2.6 med +0.036 win  52% trim +0.043 top5%   362%
+                         IS   3184 mean +0.027 t +1.1 med +0.007 win  51% trim +0.021 top5%   676% | OOS   2342 mean +0.083 t +2.8 med +0.069 win  54% trim +0.073 top5%   221%
+  single names            44190 mean -0.007 t -0.5 med +0.011 win  50% trim +0.001 top5%   nan%
+                         IS  25253 mean -0.007 t -0.4 med +0.017 win  50% trim -0.001 top5%   nan% | OOS  18937 mean -0.008 t -0.3 med +0.002 win  50% trim +0.004 top5%   nan%
+  monthly                 11406 mean -0.036 t -1.5 med -0.012 win  50% trim -0.045 top5%   nan%
+                         IS   6572 mean -0.033 t -1.1 med -0.032 win  49% trim -0.040 top5%   nan% | OOS   4834 mean -0.040 t -1.0 med +0.019 win  50% trim -0.051 top5%   nan%
+  1 day to expiry         12605 mean -0.019 t -1.2 med +0.012 win  51% trim -0.010 top5%   nan%
+                         IS   7316 mean -0.006 t -0.3 med +0.018 win  51% trim -0.004 top5%   nan% | OOS   5289 mean -0.036 t -1.4 med -0.001 win  50% trim -0.022 top5%   nan%
+  |gap| < 0.5%             7356 mean +0.006 t +0.2 med +0.007 win  50% trim +0.018 top5%  4524%
+                         IS   3965 mean +0.049 t +1.4 med +0.019 win  51% trim +0.049 top5%   556% | OOS   3391 mean -0.043 t -1.0 med -0.008 win  50% trim -0.020 top5%   nan%
+  |gap| 0.5-1.5%          13827 mean +0.023 t +1.1 med +0.036 win  51% trim +0.028 top5%  1304%
+                         IS   7711 mean +0.029 t +1.1 med +0.033 win  51% trim +0.031 top5%   930% | OOS   6116 mean +0.015 t +0.4 med +0.040 win  51% trim +0.025 top5%  2186%
+  |gap| 1.5-3%            14146 mean -0.018 t -0.8 med +0.007 win  50% trim -0.013 top5%   nan%
+                         IS   8160 mean -0.043 t -1.6 med -0.005 win  50% trim -0.039 top5%   nan% | OOS   5986 mean +0.016 t +0.4 med +0.033 win  51% trim +0.022 top5%  2131%
+  |gap| > 3%              14387 mean -0.010 t -0.4 med +0.003 win  50% trim +0.001 top5%   nan%
+                         IS   8601 mean -0.017 t -0.5 med +0.012 win  50% trim -0.006 top5%   nan% | OOS   5786 mean -0.000 t -0.0 med -0.013 win  50% trim +0.014 top5%   nan%
+  index |gap| > 1%         3571 mean +0.074 t +3.0 med +0.048 win  53% trim +0.064 top5%   262%
+                         IS   2117 mean +0.033 t +1.0 med +0.017 win  51% trim +0.028 top5%   555% | OOS   1454 mean +0.134 t +3.4 med +0.078 win  55% trim +0.117 top5%   157%
+  monthly |gap| > 1.5%     8133 mean -0.054 t -1.8 med -0.032 win  49% trim -0.066 top5%   nan%
+                         IS   4724 mean -0.030 t -0.9 med -0.035 win  49% trim -0.044 top5%   nan% | OOS   3409 mean -0.087 t -1.7 med -0.015 win  50% trim -0.097 top5%   nan%
+ Container deck-rotation-5df245-backend-run-c4b6785aad9a Creating 
+ Container deck-rotation-5df245-backend-run-c4b6785aad9a Created

@@ -19,10 +19,15 @@ entry (no look-ahead), fee accrued daily /360. 20 bp a side. In-sample to 2023, 
   - Stop +15%: median -12.7%, worst -136% (gapped opens).
   - Stop +25%: median -3.8%, out-of-sample -8.5%.
   - Stop +40%: median -1.3%, worst -140%.
-- Short stock + long call: not testable from cache. Only 1 event had cached 15:50 quotes for the first expiration >= 30 days;
-  put_spread_leads cached other expirations/days. A ThetaData refetch for ~114 names ran over an hour and the
-  deck connection dropped twice. Put debit spreads on the same events already failed (put_spread_leads), and the plain
-  shortable short has no edge to protect, so the hedge cannot rescue it. Not worth the refetch.
+- Short stock + long call (price >= $10, 53 events with 15:50 quotes, fetched by direct ThetaData login `THETA_DIRECT=1`):
+  - Plain short on the same 53: median +4.4%, without the top 5% +3.8%, worst 5% -19%, worst -60%; out-of-sample (n 25)
+    median +10.0%, ex-top5% +6.8%. The >= $10 optionable names short better than the whole set (small n, look-ahead free but post-hoc).
+  - Call at 1.15x spot (premium median 7.9%): median -4.2%, ex-top5% -2.9%, worst 5% -20%, worst -49%; IS -3.6, OOS -4.3.
+  - Call at 1.25x (premium 5.6%): median -4.2%, ex-top5% -2.9%, worst -59%; OOS -2.5.
+  - Call at 1.40x (premium 4.2%): median -1.4%, ex-top5% -1.8%, worst -52%; OOS -0.8.
+  - The premium eats the whole edge and the worst 5% does not improve (the call is sold at the exit-day bid, before the
+    spike settles, plus borrow). Refuted. Worst trade still -49% to -59%: a 30-day call does not cap a 20-session short well.
+  - Follow-up lead (backlog): plain short of >= $10 optionable Reg SHO joiners, shortable at IB, sized small for the -60% tail.
 
 Answers the earlier question "can a stop loss make shorting safe here": no. Stops cut median returns without capping the worst
 case (gaps). Only a long call caps it, and there is no positive base to pay for the premium.
