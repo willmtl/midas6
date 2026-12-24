@@ -51,7 +51,7 @@ def chain(day, exp):
     global TC
     p = CACHE / f"{day:%Y%m%d}_{exp:%Y%m%d}.parquet"
     if not p.exists():
-        from thetadata import ThetaClient
+        from engine.theta_rest import ThetaClient  # through the shared Theta Terminal: a direct login kicks its session
         if TC is None:
             TC = ThetaClient(api_key=os.environ["THETADATA_API_KEY"])
         for k in range(10):                                           # UNAUTHENTICATED / rate limits come and go: retry
