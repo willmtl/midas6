@@ -16986,6 +16986,13 @@ Sharpe up to 0.64 but doubles the stack's own QQQ dip exposure. Drop-size idea: 
   (63d +0.99% / +0.73%). Blocked.
 - Backlog cancellations (`backlog_cancel`): 590 events, 63d +0.16% IS / +1.14% OOS; record-backlog set -4.12% IS / +0.89% OOS. Refuted.
 
+## 2026-12-24 Trade-signed option flow before earnings (ThetaData Pro): day-before signal refuted, 5-day pending
+- `backend/earn_flow_fetch.py` + `earn_flow_test.py`: every option trade signed against the NBBO (trade_quote), 30 large names, 800 events 2020-2026.
+  Net call-minus-put signed premium on the day before the reaction (up to 15:45), long/short top/bottom IS tercile, excess vs SPY, 20 bp cost.
+- 1d: rank IC -0.048 IS / +0.059 OOS; trade median -0.99% IS / +0.39% OOS; OOS mean +0.48% falls to -0.04% without the top 5. Long side loses in both.
+  1d30 (expiries <= 30 d): IC -0.069 / -0.005. Refuted; matches round 30's close-vs-mid proxy. Best result unchanged: p4 + .5 EY, OOS 2.62.
+- 5-day window (E-4..E) still fetching (~4 s per name-day, direct login per call because another client kicks the shared terminal). [report](reports/earn_option_flow.md)
+
 ## 2026-12-24 QQQ noise-band intraday momentum, perfecting pass: KEEP AS LEAD, paper rules kept (`engine/reports/noise_band_perfect.md`)
 - Scripts: `noise_band_perfect.py`, `noise_band_perfect_cost.py`. Fills now at the next minute's open: costs only 0.02 Sharpe (OOS 0.83 -> 0.81).
 - Grid of 432 variants (lookback, band width, check interval, exit, side), picked on IS by plateau. 97% have IS Sharpe > 0, 83% OOS > 0. The pick
