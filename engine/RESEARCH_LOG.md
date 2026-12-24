@@ -12031,7 +12031,7 @@ expiry day is left to expire: `engine/experiments/wheel.py` roll condition, `eng
 | c6 a1.5 cal VIX>18 (gate2) | 53.3 / -10.0 / 2.47 | 2.67 | 2.20 | 2.28 |
 
 - The pre-fix 2.53 is reproduced (2.51); the VIX gate is a plateau 13-18, not a single lucky threshold.
-- Gap (raw `engine/reports/stack_vix13_check.txt`), -20% gap at 1x / 1.25x: live sizes VIX>13 -23.3% / -33.6% of equity,
+- Gap (raw `engine/reports/stack_vix13_check.txt`), -10% / -20% gap at 1x (corrected 2026-12-24, columns per stack_iter_check.py): live sizes VIX>13 -23.3% / -33.6% of equity,
   equity left 58.0% vs 27.6% maintenance; c6 a1.5 m2 VIX>13 -31.4% / -41.9%, equity left 47.6% vs 29.0%.
 - Caveats: the rule's gain is mostly 2021 (+8 pts) and 2026 (+21 pts), flat 2022-2025 (`wheel_expiry_roll.md`); backtest sells
   the new put at the expiry close, live the next session (not modeled); no unit test for the expiry-day branch.
@@ -16582,3 +16582,7 @@ Large caps that rise >= 8% on earnings: excess over QQQ after 10 days falls from
 minus QQQ: top 30 17.9% CAGR, Sharpe 0.74, Omega 1.29, 8.5% without the best 3 months (2023+: -1.8%). Placebo moves of
 +4-8%: x10 -1.74 (t -3.2). Weakened by survivorship, not adopted. x20 +2.3-2.6 (t 2.0-2.4) is what remains.
 Report: reports/mega_shock_pit.md.
+## 2026-12-24 Gap rows for the no-calendar stack (`engine/reports/stack_nocal_grid.md`, `stack_nocal_gap.py`)
+- -10% / -20% overnight gap, equity loss: c0 a1.5 m2 -25.4% / -35.9%; c0 a2.0 m2 -30.5% / -41.2%; live c3 -23.3% / -33.6%; c6 -31.4% / -41.9%.
+- After -20% at 1.25x, equity left vs maintenance: c0 a1.5 m2 55.1% / 29.0%, a2.0 m2 48.5% / 30.3%, c3 58.0% / 27.6%: no call.
+- Correction: earlier notes labelled the -10% column "-20% gap"; fixed in stack_after_expiry_rule.md and the 2026-12-22 log entry.
