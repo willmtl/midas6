@@ -20,6 +20,8 @@ DV = (C * px.pivot(index="date", columns="ticker", values="volume").reindex(C.in
 ends = [C.index[C.index <= d][-1] for d in C.loc["2020-01-31":].resample("ME").last().index]
 if os.environ.get("IV_STEP"):  # round 31: every n-th trading day instead of month-ends
     ends = list(C.loc["2020-01-02":].index[::int(os.environ["IV_STEP"])])
+    if OUT.name == "_iv_wk":  # shortcut: ~2 days/hour under session contention, so dates older than 2025-10 go biweekly; drop to refetch weekly
+        ends = [d for i, d in enumerate(ends) if d >= pd.Timestamp("2025-10-01") or i % 2 == 0]
 cl, lock = {}, threading.Lock()
 beat = [time.time()]
 
