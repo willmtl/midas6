@@ -1,5 +1,6 @@
 169 fetched days 2020-01-02..2026-12-04, 194 names
 O/S low minus high           days 805 S IS  0.59 OOS -0.01 corr p4  0.01 no-10-best OOS -1.40 | p4 + 0.5 z: IS 3.00 OOS 2.53 no-10-best 2.10 | p4 + .5 z OOS 2.53 | by year {2020: -0.78, 2021: 1.0, 2022: 0.5, 2023: 0.18, 2024: -1.39, 2025: -0.14, 2026: 1.2}
 signed flow high minus low   days 805 S IS -1.21 OOS -0.69 corr p4  0.01 no-10-best OOS -1.51 | p4 + 0.0 z: IS 2.95 OOS 2.53 no-10-best 2.10 | p4 + .5 z OOS 2.42 | by year {2020: -1.82, 2021: -0.41, 2022: -1.36, 2023: -1.82, 2024: -0.6, 2025: -1.22, 2026: 0.84}
+signed flow low minus high   days 805 S IS  0.76 OOS -0.12 corr p4 -0.01 no-10-best OOS -0.87 | p4 + 0.5 z: IS 3.04 OOS 2.50 no-10-best 2.07 | p4 + .5 z OOS 2.50 | by year {2020: 1.28, 2021: -0.2, 2022: 1.02, 2023: 0.76, 2024: -0.31, 2025: 0.42, 2026: -1.3}
 pre-earnings flow sign       days 463 S IS -0.19 OOS  0.30 corr p4 -0.03 no-10-best OOS -0.65 | p4 + 0.0 z: IS 2.95 OOS 2.53 no-10-best 2.10 | p4 + .5 z OOS 2.53 | by year {2020: -1.26, 2021: 0.28, 2022: 0.51, 2023: 1.04, 2024: -0.68, 2025: 1.97, 2026: -0.93}
 p4 IS 2.95 OOS 2.53
