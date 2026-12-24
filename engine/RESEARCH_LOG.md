@@ -16793,6 +16793,14 @@ QQQ / SPY 5-minute, prior-day low/high as the daily level, out at the close, 1 b
 (spike below, close back above, long): QQQ +1.4bp t+0.2 <2021 / -10.2bp t-2.0 2021+; SPY +1.1 / -7.4bp t-2.2.
 Acceptance (two closes beyond) and the prior-high mirrors: nothing positive in both halves; ex-top5 negative in every
 cell; 50-day context split rescues nothing. Refuted. Report: reports/mtf_sweep_reclaim.md.
+
+## 2026-12-24 Multi-timeframe follow-up: value area, profile shape, footprint, DAX, 1-minute (`experiments/mtf_profile.py`)
+Prior-day volume profile (1-minute bars) value area low / high reclaim and acceptance, the 80% rule, P/b/D shape splits,
+1-minute closes, the DAX index (5-minute, 2021+, time at price) and QQQ footprint (Polygon trades, tick-rule delta
+beyond the level, 1,192 reclaims). Reclaim long after 2021: QQQ -8.6bp, SPY -6.9bp t-2.0, DAX -7.2bp t-1.8. 80% rule
+wins 60% but loses on average. Footprint absorption makes it worse (-13.7bp t-2.3 vs -0.9bp). No cell out of 190
+is positive in both halves without its top 5 trades. The only lead is the next day after a b-shaped day (QQQ +21bp t2.4
+<2021), which fades after 2021. Refuted. Report: reports/mtf_profile.md.
 ## 2026-12-24 List 12 #100 deep dive: same QQQ end price, sudden V vs slow path (engine/experiments/two_paths_synth.py)
 - Real stack equity, every 30-session window with QQQ -2..-10%, bucketed by depth (low under the end): no reliable path effect.
   Depth slope with QQQ's end fixed: IS +0.60 per point (sign flips across start offsets, -1.67..+4.83), OOS +0.03.
