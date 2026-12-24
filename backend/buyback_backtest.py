@@ -20,7 +20,7 @@ import numpy as np, pandas as pd
 from api.tasks import _eodhd_get, _eodhd_sym
 from core.models import DelistedCompany
 
-D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_bb")
+D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "engine/.cache/backend/bb")
 UA = {"User-Agent": "rotation-research william2@webisoft.com"}
 YEARS = range(2009, 2027)
 

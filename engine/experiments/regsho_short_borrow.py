@@ -8,14 +8,16 @@ Costs 20 bp a side. Variants:
   plain       short 20 sessions
   stop X      buy stop at entry x (1+X): exit at the open if it gaps past, else at the stop price (no extra slippage)
   call K      plus a long call at strike ~ spot x K, first expiration >= 30 days, bought at the 15:50 ask on the entry day and sold
-              at the 15:50 bid on the exit day (intrinsic at the close if the strike has no exit quote); price >= $10 names only
+              at the 15:50 bid on the exit day, or exercised (intrinsic at the close) if that is worth more; price >= $10 names only
 IS <= 2023, OOS 2024+.
   deck-stack exec backend -- timeout 3h env THREADS=1 python -W ignore -m engine.experiments.regsho_short_borrow"""
-import numpy as np, pandas as pd
+import os, numpy as np, pandas as pd
 from pathlib import Path
 import engine.data as D
 
-COST, STOPS, KS = .002, (.15, .25, .40), (1.15, 1.25, 1.40)
+COST, STOPS, PKS = .002, (.15, .25, .40), (1.00, .90)
+DTE = int(os.environ.get('DTE', 30))   # DTE=45: first expiration >= 45 days, adds the 1.10 strike, writes *_dte45 files
+KS, OUT = ((1.15, 1.25, 1.40), 'regsho_short_borrow') if DTE == 30 else ((1.10, 1.15, 1.25), f'regsho_short_borrow_dte{DTE}')
 E = pd.read_csv('engine/reports/regsho_threshold_breakout_rows.csv', parse_dates=['d'])
 E = E[E.kind == 'treated'].reset_index(drop=True)
 T = set(E.t)
@@ -41,18 +43,18 @@ def q1550(t, d, e):   # as put_spread_leads.q1550 (importing that module runs it
     q = q[q.timestamp == pd.Timestamp(d).tz_localize('America/New_York') + pd.Timedelta('15h50min')]
     return q.pivot_table(index='strike', columns='right', values=['bid', 'ask'], aggfunc='last')
 
-def call_leg(t, d0, d1, s_open, k):
+def call_leg(t, d0, d1, s_open, k, rt='C'):
     ex = pd.to_datetime(expirations(t).expiration).drop_duplicates().sort_values()
-    e = ex[ex >= d0 + pd.Timedelta(days=30)]
-    if not len(e) or e.iloc[0] > d0 + pd.Timedelta(days=75): return None
+    e = ex[ex >= d0 + pd.Timedelta(days=DTE)]
+    if not len(e) or e.iloc[0] > d0 + pd.Timedelta(days=DTE + 45): return None
     e = e.iloc[0]
     a = q1550(t, d0, e)
-    if a is None or ('ask', 'C') not in a: return None
-    c = a.xs('C', axis=1, level=1).dropna(subset=['ask']); c = c[c.ask > 0]
+    if a is None or ('ask', rt) not in a: return None
+    c = a.xs(rt, axis=1, level=1).dropna(subset=['ask']); c = c[c.ask > 0]
     if not len(c): return None
     kk = c.index[np.abs(c.index - s_open * k).argmin()]
     b = q1550(t, min(d1, e), e)
-    bid = b[('bid', 'C')].get(kk, np.nan) if b is not None and ('bid', 'C') in b else np.nan
+    bid = b[('bid', rt)].get(kk, np.nan) if b is not None and ('bid', rt) in b else np.nan
     return kk, c.ask[kk], bid, e
 
 rows = []
@@ -83,6 +85,7 @@ for x in E.itertuples():
         r[f'stop{st:.2f}'] = -(px_out / o - 1) - carry.iloc[k] - 2 * COST
     rows.append(r)
 R = pd.DataFrame(rows); R['oos'] = R.d >= '2024-01-01'
+print('share legs done', len(R), flush=True)
 
 # call hedge on optionable >= $10 names (15:50 quotes cached by put_spread_leads for the 30-day expiration)
 for n, x in enumerate(R[(R.px >= 10) & (R.d >= '2020-01-01')].itertuples()):
@@ -92,11 +95,18 @@ for n, x in enumerate(R[(R.px >= 10) & (R.d >= '2020-01-01')].itertuples()):
         except Exception as e: print('skip', x.t, x.d.date(), type(e).__name__, flush=True); leg = None
         if leg is None: continue
         kk, ask, bid, e = leg
-        val = bid if np.isfinite(bid) else max(c1 - kk, 0)
+        val = max(bid if np.isfinite(bid) else 0, c1 - kk, 0)   # exercise to cover the short when the bid is below intrinsic
         R.loc[x.Index, f'call{k:.2f}'] = x.plain + (val - ask) / o
         R.loc[x.Index, f'prem{k:.2f}'] = ask / o
         R.loc[x.Index, f'cap{k:.2f}'] = -((kk - o) / o + ask / o)   # max loss at expiry, before borrow/costs
-R.to_csv('engine/reports/regsho_short_borrow_rows.csv', index=False)
+    for k in PKS:   # plain long put instead of the short: P&L as % of the premium paid
+        try: leg = call_leg(x.t, d0, d1, o, k, 'P')
+        except Exception as e: print('skip put', x.t, x.d.date(), type(e).__name__, flush=True); leg = None
+        if leg is None: continue
+        kk, ask, bid, e = leg
+        R.loc[x.Index, f'put{k:.2f}'] = max(bid if np.isfinite(bid) else 0, kk - c1, 0) / ask - 1
+        R.loc[x.Index, f'pprem{k:.2f}'] = ask / o
+R.to_csv(f'engine/reports/{OUT}_rows.csv', index=False)
 
 def st(r):
     r = r.dropna()
@@ -124,4 +134,8 @@ for k in KS:
     c = f'call{k:.2f}'
     out += [f'  {c:9s} all {st(H[c])}  premium med {H[f"prem{k:.2f}"].median() * 100:.1f}% max loss med {H[f"cap{k:.2f}"].median() * 100:+.1f}%',
             f'  {"":9s} IS  {st(H[c][~H.oos])}', f'  {"":9s} OOS {st(H[c][H.oos])}']
-print('\n'.join(out)); open('engine/reports/regsho_short_borrow.txt', 'w').write('\n'.join(out) + '\n')
+for k in PKS:
+    c = f'put{k:.2f}'; P = R.dropna(subset=[c])
+    out += [f'long put {k:.2f}x spot instead of the short (% of premium), n {len(P)}; premium med {P[f"pprem{k:.2f}"].median() * 100:.1f}% of spot; '
+            f'short stock on the same events: med {P.plain.median() * 100:+.1f}%', f'  all {st(P[c])}', f'  IS  {st(P[c][~P.oos])}', f'  OOS {st(P[c][P.oos])}']
+print('\n'.join(out)); open(f'engine/reports/{OUT}.txt', 'w').write('\n'.join(out) + '\n')

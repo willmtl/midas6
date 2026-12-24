@@ -767,6 +767,18 @@ def shell_paper_daily():
 
 
 @shared_task
+def squeeze_fade_paper_daily():
+    """Weekdays: paper-short forward test of the short-squeeze fade (RESEARCH_LOG 193) -> append-only
+    engine/.cache/paper/squeeze_fade.jsonl with each new trigger and that day's IBKR borrow fee and shares available."""
+    import subprocess
+    proc = subprocess.run(["python", "-u", "-m", "engine.experiments.squeeze_fade", "paper"],
+                          cwd="/app", capture_output=True, text=True, timeout=1800)
+    if proc.returncode != 0:
+        raise RuntimeError(f"exited {proc.returncode}: {proc.stderr[-1500:]}")
+    return {"ok": True, "tail": proc.stdout[-800:]}
+
+
+@shared_task
 def forward_ledger_freeze():
     """Monthly: LIVE_PICK freezes the just-formed flagship book into forward_ledger.jsonl (first write wins),
     then forward_score.py scores every frozen month from raw closes -> forward_score.json."""

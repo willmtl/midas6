@@ -220,7 +220,7 @@ def borrow():
 # ---- options (ThetaData) ----
 
 def _theta():
-    from engine.theta_rest import ThetaClient  # through the shared Theta Terminal: a direct login kicks its session
+    from thetadata import ThetaClient
     return ThetaClient(api_key=os.environ["THETADATA_API_KEY"])
 
 
