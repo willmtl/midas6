@@ -16575,3 +16575,31 @@ Large caps that rise >= 8% on earnings: excess over QQQ after 10 days falls from
 minus QQQ: top 30 17.9% CAGR, Sharpe 0.74, Omega 1.29, 8.5% without the best 3 months (2023+: -1.8%). Placebo moves of
 +4-8%: x10 -1.74 (t -3.2). Weakened by survivorship, not adopted. x20 +2.3-2.6 (t 2.0-2.4) is what remains.
 Report: reports/mega_shock_pit.md.
+
+## 2026-12-24 Small-cap and biotech ETF option liquidity (IWM, XBI, IBB, IWC)
+Measured at 15:50, one whole chain per quarter, 3-6% OTM puts and calls: median bid/ask as % of mid, 7d / 30d:
+QQQ 8.8% / 3.5%; IWM 9.4% / 2.8%; XBI 15.7% / 15.4% (7d widens to 39-47% in 2025-26); IBB 46% / 21%; IWC 130% / 91%
+(only 4 expirations). IBB and IWC are not tradable for the live option techniques: BLOCKED, excluded. Only IWM and XBI tested.
+Report: reports/smallcap_etf_liquidity.md.
+
+## 2026-12-24 Weekly 0.15-delta double calendar on IWM (Russell 2000): small add, paper-trade first
+Live rules (VIX > 13, 15:30, 3 calendars at 1% debit each). n 311 cycles, cost vs mid 1.4% entry / 1.1% exit of debit.
+At 25% toward natural: median +1.01%/cycle, win 51%, IS median +1.09% / OOS +1.01%, but the best 5 cycles are 70% of the sum
+(sum without them +1.68; at half fill -0.17). Years: 2021-23 and 2026 have negative medians. Weekly correlation to the stack
++0.04. Stack + 3 IWM calendars: 48.26% / 2.44 / -10.98% vs 44.90% / 2.36 / -10.98% (IS 2.54, OOS 2.39); at half fill 47.00% / 2.39.
+Alone 6.4% / 0.50 / -22%. Edge is thin and tail-driven: candidate add-on, paper-trade before adopting.
+Report: reports/smallcap_dcal_iwm.md.
+
+## 2026-12-24 Weekly 0.15-delta double calendar on XBI (biotech): REFUTED
+15:50 only (15:30 chains blocked: ThetaData key used by another terminal), 2024-08-16..12-31 chains missing. n 250.
+Cost vs mid median 12.2% entry / 7.7% exit of debit. At 25% fill: median -5.6%/cycle, win 40%, IS -4.1% / OOS -9.2% median;
+2026 -16%. Mid fill median only +0.5%. Correlation -0.20 but stack + 3 XBI calendars 37.38% / 1.96 vs 44.90% / 2.36 (OOS Sharpe 1.61).
+Spreads eat the edge. Report: reports/smallcap_dcal_xbi.md.
+
+## 2026-12-24 Full live stack on XBI (biotech): NOT ADOPTED
+Wheel + held-shares bull put spread + 3 weekly double calendars + monthly protective put spread, live rules, 15:50,
+2024-08-16..12-31 chains missing (ThetaData key blocked). XBI full stack 21.87% / 1.05 / -24.47% (IS 2020-23 Sharpe 0.72,
+OOS 2024+ 1.57); wheel alone 18.37% / 0.91 / -35.70% (IS 0.43). Best 5 days 23% of log gain. Correlation to the QQQ stack
+daily +0.15 / weekly +0.19. Blend 90/10: 42.75% / 2.43 / -9.90%; 80/20: 40.61% / 2.46 / -10.36% vs stack 44.84% / 2.36 / -10.98%;
+the Sharpe gain is OOS only (IS 2.52 -> 2.54-2.57) and costs CAGR. Driven by XBI's direction, spreads 2x QQQ. Not adopted.
+IWM wheel already refuted (reports/etf_wheels_1550.md). Report: reports/smallcap_xbi_stack.md.
