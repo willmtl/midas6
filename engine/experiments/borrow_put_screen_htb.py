@@ -28,7 +28,7 @@ for tk in N:
     cl = b.close.copy(); cl.index = pd.to_datetime(cl.index).tz_localize(None).normalize()
     rv = np.log(b.adj_close.set_axis(cl.index)).diff().rolling(20).std() * 252 ** .5
     dv = pd.Series(dv.cash_amount.astype(float).values, index=pd.to_datetime(dv.ex_dividend_date)).sort_index()
-    fee = B.get(tk, pd.Series(dtype=float))
+    fee = B.get(tk, pd.Series(dtype=float, index=pd.DatetimeIndex([])))
     for d, g in c.groupby('date'):
         if d not in cl.index: continue
         ex = g.expiration.unique(); x = min(ex, key=lambda e: abs((e - d).days - 30))
@@ -66,10 +66,10 @@ out = [f'rows {len(R)} ({R.tk.nunique()} names, {R.d.nunique()} Fridays); with I
        '(1) implied borrow (parity) vs IBKR fee, by fee bucket: median fee | median implied | median implied-fee | spearman | n']
 for k, g in M.groupby(bk, observed=True):
     out.append(f'  {k:>7s} {g.fee.median() * 100:6.1f}% {g.implied.median() * 100:7.1f}% {(g.implied - g.fee).median() * 100:+7.1f} '
-               f'{g.fee.corr(g.implied, method="spearman"):+.2f} {len(g):6d}  names {g.tk.nunique()}')
+               f'{g.fee.rank().corr(g.implied.rank()):+.2f} {len(g):6d}  names {g.tk.nunique()}')
 H = M[M.fee >= .05]
-out.append(f'  fee >= 5%: spearman {H.fee.corr(H.implied, method="spearman"):+.2f}; within-name spearman median '
-           f'{H.groupby("tk").apply(lambda g: g.fee.corr(g.implied, method="spearman") if len(g) >= 10 else np.nan).median():+.2f}; '
+out.append(f'  fee >= 5%: spearman {H.fee.rank().corr(H.implied.rank()):+.2f}; within-name spearman median '
+           f'{H.groupby("tk").apply(lambda g: g.fee.rank().corr(g.implied.rank()) if len(g) >= 10 else np.nan).median():+.2f}; '
            f'|iv_ib - iv_p| median {(H.iv_ib - H.iv_p).abs().median() * 100:.1f} vol pt, |iv_par - iv_p| {(H.iv_par - H.iv_p).abs().median() * 100:.1f}')
 
 def legs(X, col):

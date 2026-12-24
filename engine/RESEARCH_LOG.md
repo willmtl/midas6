@@ -16959,6 +16959,9 @@ Sharpe up to 0.64 but doubles the stack's own QQQ dip exposure. Drop-size idea: 
   (63d +0.99% / +0.73%). Blocked.
 - Backlog cancellations (`backlog_cancel`): 590 events, 63d +0.16% IS / +1.14% OOS; record-backlog set -4.12% IS / +0.89% OOS. Refuted.
 
+## 2026-12-24 3 down days by drop size on DIA: refuted (`engine/reports/dia_3down_depth.md`)
+DIA 2000+, SMA200 filter: every cell lowers the stack (best 2.16, OOS 1.57-1.76; no filter 1.75). Stream Sharpe 0.15-0.33,
+~0 without the best 10 days. Drop-size idea: IWM/IWC lead; XBI, SPY, QQQ, DIA refuted.
 ## 2026-12-24 Covered calls on the RSI(14) < 30 oversold hold: dead
 `engine/experiments/oversold_hold_calls.py`, report `engine/reports/oversold_hold_calls.md`. 13 episodes, 39 name-trades (3 most oversold
 top-cap QQQ names, fixed per episode, exit first close QQQ RSI(14) >= 30), 15:50 chains, all names cached.
@@ -16984,3 +16987,10 @@ IVX (1.0: every call loses on total return; 1.25: at-the-money 7-day 2352% vs 50
 (at the money -48% to -78% vs +38%). Mid: best delta 0.20 at 14 days 31% / Sharpe 0.35 vs 38% / 0.38. Calls cap the rising
 picks more than they earn on the falling ones. Verdict: refuted, with a small, unrepresentative subset; rerun with CHAIN=1550
 once the terminal works. New `engine.data.chain_day`: per-day 15:50 chain, factored out of chain_at.
+## (190) Short-squeeze with borrow-fee history (IBorrowDesk): detection a bit better, entry refuted (2026-12-24)
+- Borrow features (previous-day fee, fee change 5/20d, fee spike, available shares vs 60d peak) added to the log-187 logistic model, fit IS 2020-23: AUC 0.802/0.804 -> 0.817/0.812 IS/OOS; top-0.5% precision OOS 7.4% -> 8.8%; top-0.1% OOS 8.1% -> 6.2%. Only falling available shares carries weight (-0.41); fee level/spike ~0. Neither model alarmed before GME Jan 2021 or AMC May 2021; both before BBBY Jul 2022.
+- Stock entries (round-1 exits, IS grid): borrow-model top-5 watchlist OOS median -8.5%, win 18%, ex-top-5% -3.9% (n28); log-187 top-10 -8.5%, win 8%; fee-spike trigger (best IS, -1.2%) OOS -19.2%, worst -67.7% (SAVE). None of top-200 IS configs positive OOS median; IS gains = GME +349%, AMC +162%, BBBY +58%, ex those IS median -8.5%.
+- `squeeze_borrow_entries(date)` reference only. Limits: IBKR latest-symbol tickers (renames missed), coverage 88/96%, 09:30 snapshot only pre-2021-02, availability vs own peak as utilization proxy. Report: [squeeze_borrow](reports/squeeze_borrow.md).
+
+## 2026-12-24 25 new things to try (`engine/reports/new_ideas_2026-12-24.md`)
+Swept RESEARCH_LOG, things_to_try and 1,149 reports for untried ideas (keyword hits 0-4 each). 25 ideas: contract selection (fixed-premium strike, broken-wing put butterfly, deep-ITM call stock replacement, in-the-money covered call exit), volatility gates (variance-swap VRP, GARCH, hidden Markov regimes, change-point, vol-of-vol, sticky-strike, skew steepening, semivariance), stack sizing (half-Kelly, leg correlation, volatility-managed, turbulence, absorption ratio), calendar effects (weekend theta, quarterly witching, Nasdaq-100 reconstitution, leveraged-ETF close flow, mega-cap earnings clusters, buyback blackout), signal engineering (meta-labeling, conformal strike band). None tested; backlog in docs/things_to_try.md.
