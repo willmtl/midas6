@@ -83,6 +83,7 @@ for x in E.itertuples():
         r[f'stop{st:.2f}'] = -(px_out / o - 1) - carry.iloc[k] - 2 * COST
     rows.append(r)
 R = pd.DataFrame(rows); R['oos'] = R.d >= '2024-01-01'
+print('share legs done', len(R), flush=True)
 
 # call hedge on optionable >= $10 names (15:50 quotes cached by put_spread_leads for the 30-day expiration)
 for n, x in enumerate(R[(R.px >= 10) & (R.d >= '2020-01-01')].itertuples()):

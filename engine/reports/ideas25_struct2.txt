@@ -1,0 +1,46 @@
+== 2 always-on monthly put hedge, daily P&L per share / S (sum = % of spot); +3% re-buy, TP at frac of max payoff
+  2/8% put spread 4x-debit-ish TP    total -27.09% | IS -21.63% OOS  -5.46% | 2020-02-19..2020-04-30 +0.67% 2022 +9.30% 2025-03-25..2025-05-15 -0.73% | corr w/ weekly put -0.62 | put+hedge worst5 wks -15.57% (put alone -28.13%) Shp put+hedge 0.97 (put 1.43)
+  BWB 2%/2x5%/9%                     total  -0.35% | IS  +3.43% OOS  -3.78% | 2020-02-19..2020-04-30 +1.07% 2022 +2.84% 2025-03-25..2025-05-15 +0.72% | corr w/ weekly put +0.01 | put+hedge worst5 wks -30.06% (put alone -28.13%) Shp put+hedge 1.24 (put 1.43)
+  BWB 2%/2x5%/8%                     total  -2.03% | IS  +2.63% OOS  -4.66% | 2020-02-19..2020-04-30 +1.21% 2022 +6.05% 2025-03-25..2025-05-15 +0.47% | corr w/ weekly put -0.10 | put+hedge worst5 wks -28.20% (put alone -28.13%) Shp put+hedge 1.28 (put 1.43)
+
+== 4 covered-call delta after assignment (wheel sim: 0.20 put, shares, 7-DTE calls), weekly returns on notional
+call delta 0.30                    all   8.70/ 0.78/-18.55 | IS   8.71/ 0.76/-18.55 | OOS   8.69/ 0.79/-15.65 | n 365 | worst5 -37.35% | best5 23.49% | Shp-top5  0.52
+      episodes 40 weeks-in-shares mean 2.5 max 7 | episode P&L mean -0.47% med +0.54% worst3 -13.33%, -11.52%, -5.90% | share of weeks in shares 28%
+call delta 0.50                    all   9.14/ 1.01/-12.07 | IS   9.98/ 1.10/-12.07 | OOS   8.02/ 0.90/-11.04 | n 365 | worst5 -34.39% | best5 16.61% | Shp-top5  0.79
+      episodes 43 weeks-in-shares mean 1.8 max 5 | episode P&L mean -0.66% med -0.13% worst3 -5.37%, -4.61%, -4.39% | share of weeks in shares 21%
+call delta 0.70                    all   9.32/ 1.31/ -9.93 | IS  11.00/ 1.63/ -9.93 | OOS   7.11/ 0.94/ -8.41 | n 365 | worst5 -28.77% | best5 10.20% | Shp-top5  1.14
+      episodes 46 weeks-in-shares mean 1.4 max 4 | episode P&L mean -0.71% med -0.05% worst3 -6.98%, -4.35%, -3.91% | share of weeks in shares 18%
+
+== 3 deep-ITM call (0.85-0.90 delta, ~45 DTE, held 28 days) vs shares, per entry Friday; freed cash at T-bill rate
+  all n 313 extrinsic paid 111.1bp | call-minus-shares per 28d mean  -46.5bp med  -66.5 | QQQ down >5%: +118.0bp (n 50) | up >5%: -108.8bp
+  IS  n 182 extrinsic paid 106.5bp | call-minus-shares per 28d mean  -52.3bp med  -66.3 | QQQ down >5%: +99.4bp (n 32) | up >5%: -112.2bp
+  OOS n 131 extrinsic paid 117.5bp | call-minus-shares per 28d mean  -38.3bp med  -66.9 | QQQ down >5%: +151.1bp (n 18) | up >5%: -97.6bp
+
+== 10 sticky-strike vs sticky-delta: ~30 DTE expiry, day-over-day at 15:50
+  down <= -2%    IS  n  96 | fixed-strike IV chg mean +1.14vol med +0.75 | ATM IV chg +3.54 | sticky-strike predicts ATM +2.36 | beta ATM/sticky-strike 1.62 (1 = sticky strike, 0 = sticky delta)
+  down <= -2%    OOS n  45 | fixed-strike IV chg mean +2.12vol med +1.77 | ATM IV chg +4.21 | sticky-strike predicts ATM +2.12 | beta ATM/sticky-strike 2.05 (1 = sticky strike, 0 = sticky delta)
+  down -2..-1%   IS  n 105 | fixed-strike IV chg mean +0.35vol med +0.36 | ATM IV chg +1.35 | sticky-strike predicts ATM +1.03 | beta ATM/sticky-strike 1.32 (1 = sticky strike, 0 = sticky delta)
+  down -2..-1%   OOS n  67 | fixed-strike IV chg mean +0.52vol med +0.47 | ATM IV chg +1.56 | sticky-strike predicts ATM +1.05 | beta ATM/sticky-strike 1.49 (1 = sticky strike, 0 = sticky delta)
+  flat |r|<0.5%  IS  n 310 | fixed-strike IV chg mean -0.12vol med -0.12 | ATM IV chg -0.15 | sticky-strike predicts ATM -0.01 | beta ATM/sticky-strike 0.91 (1 = sticky strike, 0 = sticky delta)
+  flat |r|<0.5%  OOS n 281 | fixed-strike IV chg mean -0.03vol med -0.05 | ATM IV chg -0.03 | sticky-strike predicts ATM -0.00 | beta ATM/sticky-strike 1.17 (1 = sticky strike, 0 = sticky delta)
+  up >= +1%      IS  n 247 | fixed-strike IV chg mean -0.22vol med -0.17 | ATM IV chg -1.69 | sticky-strike predicts ATM -1.42 | beta ATM/sticky-strike 1.14 (1 = sticky strike, 0 = sticky delta)
+  up >= +1%      OOS n 139 | fixed-strike IV chg mean -0.41vol med -0.27 | ATM IV chg -1.65 | sticky-strike predicts ATM -1.08 | beta ATM/sticky-strike 1.56 (1 = sticky strike, 0 = sticky delta)
+
+== 21 close flow: QQQ 5m bars; day move prev close->15:30 vs 15:30->close and 15:50->close (flow direction = sign of day move)
+  |move to 15:30| 0.0-0.5% IS  n  720 | 15:30->close in flow dir mean  +1.6bp med  +0.2 hit 50% | 15:50->close mean  +1.6bp med  +1.4 hit 55%
+  |move to 15:30| 0.0-0.5% OOS n  282 | 15:30->close in flow dir mean  -0.3bp med  +0.8 hit 54% | 15:50->close mean  +0.4bp med  +0.0 hit 50%
+  |move to 15:30| 0.5-1.0% IS  n  400 | 15:30->close in flow dir mean  +1.5bp med  +2.4 hit 55% | 15:50->close mean  +1.0bp med  +0.6 hit 52%
+  |move to 15:30| 0.5-1.0% OOS n  177 | 15:30->close in flow dir mean  -3.9bp med  -3.7 hit 42% | 15:50->close mean  -0.2bp med  -0.9 hit 47%
+  |move to 15:30| 1.0-2.0% IS  n  391 | 15:30->close in flow dir mean  +1.2bp med  +0.3 hit 50% | 15:50->close mean  -0.7bp med  -1.6 hit 47%
+  |move to 15:30| 1.0-2.0% OOS n  197 | 15:30->close in flow dir mean  -5.2bp med  -3.7 hit 40% | 15:50->close mean  -3.7bp med  -1.9 hit 43%
+  |move to 15:30| 2.0-100.0% IS  n  232 | 15:30->close in flow dir mean  +6.6bp med  +1.5 hit 52% | 15:50->close mean  +4.8bp med  +0.9 hit 51%
+  |move to 15:30| 2.0-100.0% OOS n   82 | 15:30->close in flow dir mean  +0.6bp med  +1.5 hit 55% | 15:50->close mean  -0.2bp med  -1.6 hit 46%
+  sample 2016-12-20..2026-12-22; IS here = through 2023 (2017-2023)
+
+== 24 meta-labeling: logistic regression on entry features, expanding fit each January (from 2021), skip top-20% loss probability
+  2021-23 (pseudo-OOS) n 156 skipped 64 | skipped losers 8 winners 56 (base loss rate 12%, in skips 12%) | P&L skipped +6.95% of +30.67% | worst5 kept -10.53% vs all -12.61%
+    gated (skip = flat week)           all   8.14/ 2.09/ -4.26 | IS   8.14/ 2.09/ -4.26 | OOS n/a | n 156 | worst5 -10.53% | best5  3.50% | Shp-top5  1.84
+    ungated                            all  10.63/ 2.18/ -6.33 | IS  10.63/ 2.18/ -6.33 | OOS n/a | n 156 | worst5 -12.61% | best5  3.60% | Shp-top5  1.98
+  OOS 2024+            n 155 skipped 52 | skipped losers 6 winners 46 (base loss rate 13%, in skips 12%) | P&L skipped +5.63% of +14.11% | worst5 kept -20.44% vs all -22.78%
+    gated (skip = flat week)           all   2.66/ 0.44/ -6.81 | IS n/a | OOS   2.66/ 0.44/ -6.81 | n 155 | worst5 -20.44% | best5  4.11% | Shp-top5  0.23
+    ungated                            all   4.57/ 0.66/ -9.14 | IS n/a | OOS   4.57/ 0.66/ -9.14 | n 155 | worst5 -22.78% | best5  4.11% | Shp-top5  0.48
