@@ -2,7 +2,9 @@
 
 Every event is a tuple (t_ms, src, payload) with t_ms = local receive time:
   ("mk", meta)  new market: slug, asset, dur, start, end, up, down (token ids)
-  ("pm", msg)   raw Polymarket market-channel message (book / price_change / last_trade_price / ...)
+  ("bk", [up, bids, asks])     book snapshot of the Up token, levels [[price, size]]
+  ("pc", [up, [[price, size, side]]])  level updates (absolute size; side BUY = bid), Up-token terms
+  ("tr", [up, price, size, side, exch_ts])  trade in Up-token terms; side = taker side (SELL hits bids)
   ("bn", [sym, bid, ask])  Binance best bid/ask, only when it changes
   ("res", {"slug", "up_won"})  official resolution, read from gamma after the window closes
 """
@@ -57,7 +59,32 @@ def fetch_resolution(slug):
     return (prices[0] == 1.0) == (json.loads(m["outcomes"])[0] == "Up")
 
 
-async def _pm_conn(ids, q, stop):
+def _flip(p, side, is_up):
+    return (p, side) if is_up else (round(1 - p, 6), "SELL" if side == "BUY" else "BUY")
+
+
+def _norm(it, tok):
+    """Raw market-channel message to compact Up-token events. The Down book mirrors the Up book
+    (Down bid at x = Up ask at 1 - x), so Down events are flipped onto Up."""
+    et = it.get("event_type")
+    if et == "book" and tok.get(it["asset_id"], (0, False))[1]:
+        lv = lambda side: [[float(x["price"]), float(x["size"])] for x in side]
+        yield "bk", [it["asset_id"], lv(it["bids"]), lv(it["asks"])]
+    elif et == "price_change":
+        by = {}
+        for c in it["price_changes"]:
+            if c["asset_id"] in tok:
+                up, is_up = tok[c["asset_id"]]
+                by.setdefault(up, {})[_flip(float(c["price"]), c["side"], is_up)] = float(c["size"])
+        for up, lv in by.items():
+            yield "pc", [up, [[p, sz, side] for (p, side), sz in lv.items()]]
+    elif et == "last_trade_price" and it["asset_id"] in tok:
+        up, is_up = tok[it["asset_id"]]
+        p, side = _flip(float(it["price"]), it["side"], is_up)
+        yield "tr", [up, p, float(it["size"]), side, it["timestamp"]]
+
+
+async def _pm_conn(ids, tok, q, stop):
     w = await WS.connect(PM_WS)
     await w.send(json.dumps({"assets_ids": ids, "type": "market"}))
 
@@ -66,16 +93,17 @@ async def _pm_conn(ids, q, stop):
             await asyncio.sleep(10)
             await w.send("PING")
 
-    p = asyncio.create_task(ping())
+    pinger = asyncio.create_task(ping())
     try:
         while not stop.is_set():
             m = await asyncio.wait_for(w.recv(), 60)
             if m[:1] in "[{":
                 t = now_ms()
                 for it in (json.loads(m) if m[0] == "[" else [json.loads(m)]):
-                    await q.put((t, "pm", it))
+                    for src, p in _norm(it, tok):
+                        await q.put((t, src, p))
     finally:
-        p.cancel()
+        pinger.cancel()
         w.close()
 
 
@@ -130,9 +158,10 @@ async def _markets(q, stop, assets, durs):
         ids = sorted(i for m in known.values() if m["end"] > t for i in (m["up"], m["down"]))
         if conn is None or conn.done() or ids != conn.ids:
             new_stop = asyncio.Event()
-            new = asyncio.create_task(_pm_loop(ids, q, new_stop))
+            tok = {i: (m["up"], i == m["up"]) for m in known.values() for i in (m["up"], m["down"])}
+            new = asyncio.create_task(_pm_loop(ids, tok, q, new_stop))
             new.ids = ids
-            await asyncio.sleep(1)  # overlap so the switch drops no messages
+            await asyncio.sleep(1)  # overlap so the switch drops no messages; replay drops duplicate trades
             if conn_stop:
                 conn_stop.set()
             conn, conn_stop = new, new_stop
@@ -141,10 +170,10 @@ async def _markets(q, stop, assets, durs):
         conn_stop.set()
 
 
-async def _pm_loop(ids, q, stop):
+async def _pm_loop(ids, tok, q, stop):
     while not stop.is_set():
         try:
-            await _pm_conn(ids, q, stop)
+            await _pm_conn(ids, tok, q, stop)
         except (OSError, ConnectionError, asyncio.TimeoutError, asyncio.IncompleteReadError) as e:
             print("polymarket reconnect:", e, flush=True)
             await asyncio.sleep(2)
