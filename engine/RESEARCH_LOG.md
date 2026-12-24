@@ -16996,6 +16996,16 @@ Sharpe up to 0.64 but doubles the stack's own QQQ dip exposure. Drop-size idea: 
   (IS 52.5 / 2.70 vs 46.8 / 2.53). At 2 bp: OOS 2.13 (hurts).
 - Verdict: lead. Paper-trade and adopt at 0.3 only if the median achieved cost is <= 1 bp a side over 40+ trades. Blocked: NQ/MNQ execution (no futures data).
 
+## 2026-12-24 — Stress put hedge tuned (432 variants): keep as lead
+- Pick on in-sample: QQQ day below -2.5%, 3% out-of-the-money 14-day put, hold 10, budget 0.5%, no rebound exit.
+  47.33/2.54/-10.98 all, IS 51.03/2.69/-5.83, OOS 42.69/2.35/-9.22 vs stack+sleeve 47.76/2.45/-10.98, IS 50.80/2.59/-6.99,
+  OOS 43.93/2.27/-9.19. Trade sum negative in all 432 variants; tuned -2.8%, without top 5 -12.2%. -20% gap payoff +5.5%
+  when held (25% of days). Insurance, not edge. `reports/stack_put_hedge_tuned.md`
+
+## 2026-12-24 — Stack blended with a low-delta QQQ wheel tuned (36 variants): refuted
+- Pick on in-sample: 0.10 delta, 21 days, 20% weight: IS 38.48/2.58/-5.79 vs same weight in T-bills 36.64/2.55/-5.81;
+  OOS 37.34/2.19/-7.67 vs 34.22/2.23/-7.34. Drawdown cut is de-leveraging; T-bills cut drawdown as much, higher OOS
+  Sharpe. `reports/qqq_blend_grid.md`
 ## 2026-12-24 3 down days by drop size on DIA: refuted (`engine/reports/dia_3down_depth.md`)
 DIA 2000+, SMA200 filter: every cell lowers the stack (best 2.16, OOS 1.57-1.76; no filter 1.75). Stream Sharpe 0.15-0.33,
 ~0 without the best 10 days. Drop-size idea: IWM/IWC lead; XBI, SPY, QQQ, DIA refuted.
