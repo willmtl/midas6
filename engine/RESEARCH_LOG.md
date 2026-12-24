@@ -17835,6 +17835,7 @@ a lower delta. Code: engine/experiments/ideas25/stack_park.py.
 
 - 2026-12-24 bull call follow-up 10: calls by delta 0.30-0.95 (risk-matched) score 2.74-2.76 blend vs shares 3.08; dynamic delta by IV/RV or drawdown picks shares in every IS bucket. engine/reports/bull_call_all.md.
 - 2026-12-24 bull call follow-up 11: true IV rank (ThetaData EOD greeks, new iv_eod cache) on 155 of 158 swing trades. Pullbacks fire at high IV (median rank 0.92). Calls lose 0.4 IS at high IV rank; low IV rank (10 trades) ties shares; best hybrid (call d0.7 if rank < 0.20) 3.085 vs shares 3.082, OOS equal. engine/reports/bull_call_all.md.
+- 2026-12-24 bull call follow-up 12: bull call spreads with delta legs (54 variants: 30/45/60d, long d0.5-0.85, short d0.2-0.3, swing/expiry/tp50 exits), risk-matched: 2.62-2.77 blend; best 30d d0.85/d0.2 to expiry 2.77 / IS 2.90 / OOS 2.61 vs shares on the same trades 3.06 / 3.29 / 2.74. Earlier take-profit rerun (% strikes) best 2.22. No bull call reaches 3. engine/reports/bull_call_all.md.
 
 ## (206) Kalshi daily BTC range buckets vs lognormal (DVOL / 7-day realized vol): loses everywhere (2026-12-24)
 - 874 daily KXBTC 5 pm ET events (2024-06 → 2026-12), buckets within 6% of spot, hourly candle asks/bids, taker fee 0.07·P·(1−P); entries 24/12/6/3/1 h before the close.

@@ -253,3 +253,19 @@ Hybrid (call when IV rank < cut, shares otherwise): best on IS is d0.7 below 0.2
 
 Verdict: IV rank does not rescue calls. Low IV rank is where calls should win, but the swing entry almost never fires there (10 trades,
 1 OOS), and even there calls only tie shares. At high IV rank (most trades) calls lose 0.4 IS. No gain worth the option friction.
+
+## Bull call spreads with both legs picked by delta (bull_call_delta_spread.py, 2026-12-24)
+Rerun of the round-2 grid with delta legs instead of % from spot: expiry nearest 30 / 45 / 60d, long leg delta 0.5 / 0.7 / 0.85,
+short leg delta 0.2 / 0.3, exit at the swing exit / expiry / 50% of max profit (54 variants). Every sleeve scaled to the shares' IS risk.
+
+| sleeve | n | win | blend | IS | OOS |
+|---|---|---|---|---|---|
+| all shares | 158 | 0.84 | 3.08 | 3.31 | 2.77 |
+| best on IS: 30d long d0.85 short d0.2, to expiry | 121 | 0.79 | 2.77 | 2.90 | 2.61 |
+| shares on the same 121 trades | 121 | 0.86 | 3.06 | 3.29 | 2.74 |
+| 30d long d0.85 short d0.2, take profit 50% | 141 | 0.82 | 2.76 | 2.89 | 2.60 |
+| worst: 60d long d0.5 short d0.3, take profit 50% | | | 2.62 | | |
+
+All 54 variants land in 2.62-2.77, below shares by ~0.3 overall and ~0.4 IS. Picking legs by delta moves the best spread from 2.22
+(% strikes, take profit) to 2.77, but deep-ITM long / short near 0.2 delta is just a capped, costlier share. The cap and the spread
+cost are what lose, not the strike rule.
