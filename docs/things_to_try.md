@@ -634,3 +634,4 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [x] Short-squeeze with short interest / free float (SEC EntityPublicFloat). **Refuted** (log 197): detection no better OOS, long entries 0% positive IS. Needs a point-in-time vendor float history to retest.
 - [x] Short-squeeze intraday long entries on the log 196 setups (open, prior-day-high, opening range, 5% dip). **Refuted** (log 198): 0% of configs positive median OOS; the lone dip survivor fails its neighbours.
 - [ ] Paper-test the short-squeeze dip entry (log 199): ledger paper/squeeze_dip.jsonl; score at >= 30 signals (~mid 2027).
+- [x] Short-squeeze with a different squeeze definition (shorts covered / run held), alarm refit. **Refuted** (log 200): no better detection, 0 configs positive in both halves.
