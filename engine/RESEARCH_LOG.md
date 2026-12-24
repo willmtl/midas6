@@ -17624,3 +17624,7 @@ Verdict: refuted. The raw book is mostly beta (corr 0.43) and lowers the mix at 
 
 ## (200) Polymarket market-making thread: ideas saved (2026-12-24)
 - Reddit thread on a maker bot capped at ~$300/day: fills limited by taker flow and queue position, not size. Polymarket MM blocked here (no data, latency infra). Transferable: markouts at +5/30/60 s for the calendar paper trade, and a capacity check vs 15:50 quoted size. No numbers run. Report: engine/reports/polymarket_mm_thread.md.
+## (200) Round dividend-yield support: refuted (2026-12-24)
+- Idea: a price drop pushes a payer's trailing yield up through a round level (3%, 4%) and income buyers step in. 65,297 price-driven first crossings of 0.1%-grid levels, 742 tickers, 2004-2026, entry next open, excess over SPY.
+- Whole levels vs the other 0.1% levels: 10d median IS 0.32% vs 0.31%, OOS whole below SPY at every level 2-11%; hit rates and 10th/90th percentiles equal; by year 11 of 23 positive. Half levels (2.5%, 3.5%) same.
+- Price-driven yield crossings lag SPY OOS (20d median about -0.5%): falling knife, not support. Report: engine/reports/yield_round.md.
