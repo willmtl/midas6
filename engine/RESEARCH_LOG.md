@@ -16875,6 +16875,16 @@ volume gate known at entry: 4,371 trades. 2R exit gross -0.27% t-1.8 <2021 / -0.
 -1.11% / -0.66%; all five pillars (shares < 20M + news, 2021+) -0.68% t-2.0. Every year since 2018 negative; top 1% of
 trades +43 pt vs rest -77 pt. Refuted. Report: reports/warrior_pullback.md.
 
+## 2026-12-24 Low-float runners (`experiments/low_float_runners.py`)
+Finviz EHGO pattern: close 50%+ up on 10x+ the 20-day median volume, prior close $0.50+, $1M+ traded; 5,854 runner days
+2017-2026 (IS 2,117 / OOS 3,737). Every long entry loses: close -> next open OOS median -4.9% gross; after hours and
+day-2 breakouts negative. Next open -> close+20 OOS median -23% all, -33% EHGO type (under 5M shares, no news,
+reverse split or 80% off the high), p95 +60-98%; 37-41% dilute 20%+ in 40 days. Short book (2% a name, EHGO type):
++19.1%/yr Sharpe 1.41 at 100%/yr borrow, -1.5% at 300%, -32% at 600%; +50/100/200% stops all take it to ~0
+(DRUG +1,733% in 5 days). Day-2 intraday fade IS only (OOS -0.7%). Optionable runners (11% of under-5M) show no decay
+OOS (-0.5%), so no put version. IBKR borrow today on recent runners: median 145%/yr. Decay real, not tradeable for us.
+Report: reports/low_float_runners.md.
+
 ## 2026-12-24 6%+ sleeve by cap band, and "replace with 6%+ top 100" (`engine/reports/stack_sleeve6.md` follow-up)
 
 - Live stack, sleeve replaced: 6%+ top 100 gives IS 52.90/2.61, OOS 45.45/2.26 vs the current 4%-day top 100 at IS 52.73/2.57, OOS 44.90/2.28: a tie. 64% of its trades fall on crash days. Without crash days: 52.46/2.63 | 44.92/2.25 vs 52.87/2.66 | 44.68/2.28.

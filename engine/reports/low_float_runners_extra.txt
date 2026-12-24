@@ -1,0 +1,45 @@
+
+listed options on the runner day (2020+): 29% of 5075
+  shares < 5M    11% of 1305
+  shares 5-20M   16% of 1486
+  shares >= 20M  49% of 2191
+  short o->c+5 net, optionable IS    n   421 mean  +4.23% med  +7.38% t  +2.6 up 62%  trim1%  +5.49%  p5  -48.9% p95  +45.3%
+  short o->c+5 net, optionable OOS   n  1036 mean  -0.49% med  +0.75% t  -0.4 up 52%  trim1%  +1.01%  p5  -50.5% p95  +40.3%
+
+FINRA short-volume ratio on the runner day: n 5396, terciles [0.53, 0.56]
+  short o->c+5 net svr low IS        n   637 mean  +4.44% med  +6.35% t  +2.8 up 59%  trim1%  +6.21%  p5  -45.3% p95  +47.0%
+  short o->c+5 net svr low OOS       n  1143 mean  +2.56% med  +3.77% t  +2.1 up 57%  trim1%  +4.38%  p5  -55.9% p95  +48.4%
+  short o->c+5 net svr mid IS        n   435 mean  +6.84% med +12.15% t  +3.2 up 71%  trim1%  +9.30%  p5  -43.9% p95  +46.9%
+  short o->c+5 net svr mid OOS       n  1349 mean  +3.83% med +12.64% t  +2.3 up 66%  trim1%  +6.36%  p5  -62.2% p95  +46.9%
+  short o->c+5 net svr high IS       n   611 mean  +5.32% med +13.68% t  +3.3 up 71%  trim1%  +7.44%  p5  -49.2% p95  +44.7%
+  short o->c+5 net svr high OOS      n  1171 mean  +2.59% med +10.88% t  +1.8 up 64%  trim1%  +4.77%  p5  -66.4% p95  +53.9%
+
+IBKR borrow today for 162 runners of the last 60 days: listed 84%, shares available > 0 84%, fee median 145%/yr, fee > 50% 57%
+ticker         ds         so    close      fee  available
+  EHGO 2026-12-23  1180515.0   2.8100      NaN        NaN
+  HIHO 2026-12-23  4626676.0   0.9869      NaN        NaN
+  HTCR 2026-12-23  1553308.0   2.6600      NaN        NaN
+  VBIO 2026-12-22   573600.0   2.2300      NaN        NaN
+  CSBR 2026-12-21 13918569.0  13.1000   2.4988   250000.0
+  MODD 2026-12-21  9736909.0   1.1200   6.3963   100000.0
+  MYND 2026-12-21  6344402.0   1.2700      NaN        NaN
+ SVAQU 2026-12-21        NaN  23.9700      NaN        NaN
+  BDRX 2026-12-18   524240.0   2.2700      NaN        NaN
+  BGLC 2026-12-18  3493442.0   1.1400 406.5158    70000.0
+  CABO 2026-12-18  5680440.0   3.7800 128.7518   250000.0
+  EUDA 2026-12-18  2994325.0   3.9100  74.3264    10000.0
+  JUNS 2026-12-18  1318521.0   3.2000      NaN        NaN
+  TKLF 2026-12-18  5583145.0   2.2000 170.9176   100000.0
+  BNKK 2026-12-17  8583083.0   1.3400  12.4218   100000.0
+  MLGO 2026-12-17 10941519.0   2.4300  12.9725   300000.0
+   OCC 2026-12-17  8842024.0  12.8600   2.5997   750000.0
+  VBIO 2026-12-17   573600.0   1.8000      NaN        NaN
+  XPON 2026-12-17  1012498.0   1.6200      NaN        NaN
+  LIDR 2026-12-16 46808204.0   1.0700  14.3299  1500000.0
+    MB 2026-12-16 17155000.0   5.2600 537.9426    40000.0
+  SEGG 2026-12-16  4205728.0   0.7936 148.3324   450000.0
+  SKIL 2026-12-16  9180654.0   3.6500  52.1407    75000.0
+ WLDSW 2026-12-16    10962.0 197.4800      NaN        NaN
+  AUUD 2026-12-15   501051.0   1.9200 860.9100   150000.0
+ Container deck-rotation-5df245-backend-run-acae5a8e58f7 Creating 
+ Container deck-rotation-5df245-backend-run-acae5a8e58f7 Created
