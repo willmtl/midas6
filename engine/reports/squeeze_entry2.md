@@ -1,0 +1,54 @@
+**Verdict: refuted so far.** None of the precision filters (part a) or intraday breakout entries (part b) gives a positive OOS 2024+ median trade when every choice is fitted on IS 2020-23. Short-dated calls (part c) were not run because the ThetaData terminal session was invalid. The daily borrow snapshot (part d) works.
+
+Script: `engine/experiments/squeeze_entry2.py` (steps `daily`, `intraday`, `options`, `report`). Full output: `squeeze_entry2.txt`. Rows: `squeeze_entry2_filter_grid.csv`, `squeeze_entry2_filter_rows.csv`, `squeeze_entry2_intraday_grid.csv`, `squeeze_entry2_intraday_rows.csv`.
+Method: each configuration is picked by the IS mean after dropping the top 5% of trades, with at least 20 IS trades (40 for part b). Both stocks traded at 15:50, using the round-1 exit family.
+
+## (a) Precision filters before the round-1 trigger
+
+| filter | IS n | IS median | IS win | OOS n | OOS median | OOS win | OOS worst | top-100 IS configs with OOS median > 0 |
+|---|---|---|---|---|---|---|---|---|
+| none | 32 | -8.5% | 41% | 27 | -8.5% | 15% | -9.8% | 2% |
+| shares < 10M | 22 | -0.5% | 50% | 27 | -20.5% | 33% | -21.6% | 0% |
+| shares < 25M | 23 | +16.5% | 65% | 24 | -11.3% | 33% | -22.6% | 1% |
+| shares < 50M | 32 | +6.0% | 56% | 19 | -2.8% | 42% | -21.5% | 4% |
+| SI rising | 33 | -8.5% | 33% | 23 | -8.5% | 26% | -9.5% | 4% |
+| FTD rising | 23 | +5.1% | 65% | 10 | -1.1% | 50% | -21.5% | 10% |
+| Reg SHO list | no config with 20 IS trades | | | | | | | |
+| Reg SHO + FTD rising | no config with 20 IS trades | | | | | | | |
+
+- The low-float filters (under 25M and 50M shares) and FTD rising lift the IS median above zero, but each one flips negative OOS. This is an overfit pattern.
+- FTD rising comes closest (OOS median -1.1%), but it has only 10 OOS trades, which is too few to act on.
+- Trade frequency is 0.4 to 1.0 per month.
+
+## (b) Intraday entry (5m bars, watchlist name-days)
+
+There were 15,658 name-days, 26,427 triggers and 864 configurations.
+IS pick: top-5 watchlist, last 5 sessions, 30-minute opening-range breakout, intraday relative volume ≥ 3, stop -12%, trail 25%, target 30%, time limit 5 sessions.
+
+| split | n | /mo | median | win | ex-top-5% mean | worst | best |
+|---|---|---|---|---|---|---|---|
+| IS 2020-23 | 277 | 5.4 | -4.2% | 41% | -0.72% | -31.0% | +46.7% |
+| OOS 2024+ | 168 | 4.9 | -6.9% | 38% | -2.86% | -50.1% | +29.5% |
+
+- No configuration has a positive IS median.
+- Among the top 100 IS configurations, none has a positive OOS median; the best OOS median is -1.8%.
+- It does catch some real squeezes (BBBY 2022-08-02 and 2022-08-16 each gave +30%), but false breakouts outnumber them.
+
+## (c) Short-dated call spreads after confirmation: NOT RUN
+
+- 456 daily and the intraday confirmations were prepared.
+- The ThetaData terminal returned `UNAUTHENTICATED: Invalid session ID` continuously from before 04:09 UTC through at least 04:26 UTC on 2026-12-24 (another terminal is using the key), so no chain was fetched.
+- The script now has a 240-second cap per request and writes progress to `engine/.cache/studies/squeeze_entry2/options.log`.
+- To rerun once the key is free: `deck-stack exec backend -- timeout 3h env THREADS=1 python -u -W ignore -m engine.experiments.squeeze_entry2 options`, then the `report` step.
+
+## (d) Borrow snapshot
+
+`engine/experiments/borrow_snapshot.py` saves `engine/.cache/borrow/YYYYMMDD.parquet` from `auditor_scan.ibkr_borrow()`. The first snapshot, `20261223.parquet`, has 20,280 rows, 20,120 of them with a fee. It is not scheduled.
+
+## Limits
+
+- SEC shares outstanding is a float proxy, covering 79% of triggers.
+- FINRA short interest lags by about 2 weeks.
+- Reg SHO and FTD data are sparse, so few trades pass those filters.
+- 5m bars are Polygon bars: no fills or slippage modelled beyond the 15:50 price and the stop prices.
+- OOS sample sizes are small (10 to 27 trades) for part (a).

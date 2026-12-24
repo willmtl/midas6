@@ -16869,6 +16869,11 @@ Daily total returns (bars plus ex-date dividends). In-sample period to 2019-12, 
   2005-2019 (141 trades, never looked at): mean -10 bp, median +7 bp; one month later -54 / -58. Refuted as a lasting edge:
   it is the 2020+ fertilizer cycle, mostly the short side after the PPI falls.
 
+## (189) Short-squeeze entry round 2 (precision filters, intraday entry, options after confirmation, borrow snapshot): filters and intraday refuted, options blocked (2026-12-24)
+- Precision filters on the round-1 watchlist + trigger, best IS config per filter, OOS 2024+: none -8.5% median (n27); shares out <10M -20.5% (IS -0.5%); <25M -11.3% (IS +16.5%, n23); <50M -2.8%; SI rising -8.5%; FTD rising -1.1% (n10, IS +5.1%). Reg SHO variants <20 IS trades. No filter gives a positive OOS median; 0.4-1 trade/month; ex-2021 same.
+- Intraday (5m, 864 configs, best = 30-min opening-range breakout on top-5 watchlist, intraday relative volume >= 3, stop -12%, trail 25%, target 30%, 5 sessions): IS median -4.2% win 41% ex-top-5% mean -0.72% (n277); OOS -6.9% win 38% ex-top-5% -2.86% worst -50% (n168). No config with positive IS median.
+- Call spreads after confirmation: not run; ThetaData terminal answers `UNAUTHENTICATED: Invalid session ID` (another terminal on the key). Rerun: `python -m engine.experiments.squeeze_entry2 options` then `report`.
+- `engine/experiments/borrow_snapshot.py` wrote engine/.cache/borrow/20261223.parquet (20,280 names, 20,120 with fee); not scheduled. Report: [squeeze_entry2](reports/squeeze_entry2.md).
 ## 2026-12-24 Ross Cameron small-cap first pullback (`experiments/warrior_pullback.py`)
 All US gappers 2017-2026 (open 10%+ up, $2-20), 1-minute first-pullback breakout, stop under pullback low, relative
 volume gate known at entry: 4,371 trades. 2R exit gross -0.27% t-1.8 <2021 / -0.34% t-3.9 2021+; stop-or-close
