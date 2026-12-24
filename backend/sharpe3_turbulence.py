@@ -54,3 +54,13 @@ for s in (.5, 1):
     for u in (1.25, 1.5):
         g = p4 * np.where(hot, .5, np.where(ah, u, 1)); g = pd.Series(g, p4.index); b = g + .5 * z
         print(f"up {u} on AR>{s}, half on turb: IS {sr(g[I]):.2f} OOS {sr(g[O]):.2f} | + .5 EY IS {sr(b[I]):.2f} OOS {sr(b[O]):.2f} no-10-best {nb(b[O]):.2f}")
+# round 35: turbulence universe variants, q .9 / gate .5 fixed from round 33; pick on IS
+def turb(tk):
+    x = pd.read_sql(f"select ticker, date, close from core_candle where date >= '2018-01-01' and ticker in {tuple(tk)}", connection)
+    r = x.pivot(index="date", columns="ticker", values="close").pipe(lambda c: c.set_axis(pd.to_datetime(c.index))).pct_change(fill_method=None).dropna()
+    tt = pd.Series({d: (lambda v, h: float((v - h.mean()) @ np.linalg.pinv(h.cov()) @ (v - h.mean())))(r.iloc[i], r.iloc[i - 252:i]) for i, d in enumerate(r.index) if i >= 252})
+    return list(r.columns), (tt > tt.rolling(252, min_periods=126).quantile(.9)).shift(1).reindex(p4.index).fillna(False).astype(bool)
+for name, tk in (("sectors only", E[:9]), ("cross-asset", ["SPY", "QQQ", "IWM", "EFA", "EEM", "TLT", "IEF", "HYG", "GLD", "USO", "UUP"]), ("round 33", E)):
+    cols, m = turb(tk)
+    g = p4.where(~m, p4 * .5); b = g + .5 * z
+    print(f"{name:12} {len(cols)} ETFs, {m.mean():.0%} days, hot-day S IS {sr(p4[I][m[I]]):.2f} OOS {sr(p4[O][m[O]]):.2f} | gated IS {sr(g[I]):.2f} OOS {sr(g[O]):.2f} | + .5 EY IS {sr(b[I]):.2f} OOS {sr(b[O]):.2f} no-10-best {nb(b[O]):.2f}")
