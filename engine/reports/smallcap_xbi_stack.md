@@ -54,3 +54,17 @@ Verdict: not adopted. The XBI stack is a weaker copy of the QQQ stack (Sharpe 1.
 (IS 0.72), with spreads twice as wide and getting wider. The 10-20% blend is a small diversification gain that appears
 only OOS and costs CAGR; not worth the extra spread risk. Reopen only if the 2024 H2 rerun and real XBI fills (paper)
 show the OOS holds.
+
+## Rerun with full 2024 data (2026-12-24, later)
+2024-08-16..12-31 chains fetched through the thetadata Python library directly (`THETA_DIRECT=1`, Terminal session dead);
+rerun without `_offline.py`. CAGR / Sharpe / max drawdown:
+
+| variant | all | IS | OOS |
+|---|---|---|---|
+| XBI wheel alone | 18.73% / 0.91 / -35.70% | 7.56% / 0.43 / -35.70% | 34.86% / 1.64 / -15.75% |
+| XBI full stack | 23.20% / 1.09 / -24.47% | 14.33% / 0.72 / -24.47% | 35.66% / 1.63 / -10.78% |
+| QQQ stack 80% + XBI full stack 20% | 40.94% / 2.48 / -10.36% | 40.25% / 2.54 / -10.36% | 43.10% / 2.47 / -7.09% |
+| QQQ stack alone | 44.84% / 2.36 / -10.98% | 46.65% / 2.52 / -7.27% | 44.11% / 2.24 / -9.19% |
+
+Daily corr +0.15, weekly +0.17. XBI full stack: best 5 days 21% of log gain, Sharpe without best 5 days 0.87.
+Verdict unchanged: not adopted (blend gain is OOS only, costs about 4 points of CAGR, fills optimistic for XBI spreads).

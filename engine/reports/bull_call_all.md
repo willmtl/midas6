@@ -138,8 +138,27 @@ XLK/XLF/XLE/XLV 2020-25 fetched at 15:50 here (about 10 h, THREADS=1), IWM from 
 - Same result as the top-5 and top-10: IS selection lifts the full period to about 2.97, but every OOS number is below the base's 2.65. The best OOS is equal weight w10% at 2.62. The median ungated sleeve Sharpe is -0.39.
 - Verdict: bull call on sector ETFs does not beat the stack out of sample. Across every universe tested (QQQ/SPY, AAPL/MSFT/NVDA, top-5, top-10, sector ETFs + IWM) and both quote times, Sharpe 3 out of sample is not reached.
 
-## Bull call on the stack's own entry days: blocked
-Idea: open the spread only when the stack enters, as leverage on its picks.
-- The wheel (A+3D) holds QQQ nearly every day, so its entry days are close to the ungated QQQ bull call. That has already been tested above: the sleeve alone loses money (f10% -11% CAGR) and every blend lowers Sharpe.
-- The pullback10 swing sleeve has 163 trades from 2020 on, spread over about 100 single names (SBUX 7, TSLA 5, MS/GOOG/BAC/WFC/INTU/CRM 4 ...). Only 20 of those trades are on tickers with 15:50 chains in the shared store, too few for the n >= 20 rule once split by pair, DTE and exit.
+## Bull call on the stack's own entry days (top-20 swing names, 15:50)
+Idea: open the spread only when the stack enters, as leverage on its picks. The wheel (A+3D) holds QQQ nearly every day, so its entry days are close to the ungated QQQ bull call, already refuted above. So the test uses the pullback10 swing sleeve (4% rule): one spread per swing trade, opened at the 15:50 quote on its entry day. Long ~ATM, short +5% or +10%, expiry nearest 14 or 30 calendar days. Exit at the swing's own exit (long bid - short ask) or held to expiry (intrinsic). Only entry/exit/expiry days were fetched (`data.chain_day`, ~1 h instead of whole years). Names: the 8 already cached + the 20 most-traded uncached swing names: 88 of the 163 trades since 2020, on 28 tickers: SBUX 7, GOOGL 7, META 6, MS/BAC/WFC/INTU/CRM/TSLA 4, INTC/SCHW/GS/TGT/JPM/LRCX/GE/BA/ADBE/GM 3, MMM/CSCO/CVS/PFE/AMZN 2, NFLX/SHOP/AVGO/AAPL 1. OOS (2024-25, 16 trades): GOOGL/TGT/TSLA 2, MS/GS/BAC/CRM/BA/ADBE/AMZN/SHOP/AVGO/AAPL 1. Sleeve f 10% booked on the exit day (no daily marks), blended with the base (Guarded Stack + Shells). Script: `engine/experiments/bull_call/bull_call_swing.py`.
+
+| variant | n | mean | median | win | mean w/o top 5 | IS mean | OOS mean (n) | blend w10% full / IS / OOS |
+|---|---|---|---|---|---|---|---|---|
+| 14d +5% swing exit | 68 | +9% | +13% | 57% | -1% | +3% | +30% (16) | 2.70 / 2.79 / 2.58 |
+| 14d +5% expiry | 67 | +18% | +36% | 63% | +8% | +14% | +32% (16) | 2.71 / 2.79 / 2.61 |
+| 14d +10% swing exit | 74 | +22% | +15% | 54% | +5% | +23% | +18% (16) | 2.59 / 2.63 / 2.63 |
+| 14d +10% expiry | 73 | +26% | +12% | 53% | +9% | +28% | +16% (16) | 2.49 / 2.48 / 2.64 |
+| 30d +5% swing exit | 77 | -9% | 0% | 49% | -16% | -9% | -7% (14) | below base |
+| 30d +5% expiry | 67 | +24% | +56% | 72% | +17% | +27% | +13% (14) | **2.98 / 3.19 / 2.68** |
+| 30d +10% swing exit | 82 | +20% | +22% | 59% | +10% | +21% | +15% (15) | 2.96 / 3.17 / 2.67 |
+| 30d +10% expiry | 71 | +38% | +63% | 68% | +27% | +43% | +17% (15) | 2.96 / 3.17 / 2.68 |
+
+Base 2.90 / IS 3.08 / OOS 2.65. At w20% every variant's OOS is at or below base (best 2.64).
+
+Verdict: the first bull call result that does not lower the stack out of sample, but it does not reach Sharpe 3 either. Best: 30d expiry at w10%, full 2.98, OOS 2.68 vs 2.65 (+0.03).
+- Tails: the 30d edge survives dropping the 5 biggest wins (+17% to +27% per trade). The 14d swing-exit edge does not.
+- OOS is only 14-16 trades per variant. +0.03 Sharpe on 15 trades is noise-sized. IS and OOS means fall from +27-43% to +13-17%.
+- The 4 30d variants were picked after seeing the table; no single rule was fixed in advance.
+- Shortcut: P&L is booked on the exit day, without daily marks. Mark it daily before any live use.
+- Unblock a fuller test: chains for the other ~75 swing names (75 trades, ~20 min of day-only fetching). Then paper-trade 30d +10% at w10%.
+
 - Would unblock: 15:50 chains 2020-25 for the roughly 100 swing names (at about 2.5-3 h per name with THREADS=1, around 300 h of ThetaData time). Not worth it given that every universe tested so far fails OOS.

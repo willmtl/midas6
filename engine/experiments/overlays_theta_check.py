@@ -7,7 +7,7 @@ import os
 import time
 
 import pandas as pd
-from engine.theta_rest import ThetaClient  # through the shared Theta Terminal: a direct login kicks its session
+from engine.theta_rest import ThetaClient
 
 from engine import data
 

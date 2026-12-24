@@ -12,7 +12,7 @@ def px(f):
     return pd.DataFrame({"open": g.open.first(), "close": g.close.last(), "p1000": at("09:59"), "p1530": at("15:29")})
 
 out, gross = {}, {}
-for f in sorted(glob.glob("_intraday/*.parquet")):
+for f in sorted(glob.glob("engine/.cache/backend/intraday/*.parquet")):
     p = px(f).dropna()
     last = p.close / p.p1530 - 1
     for k, pred in (("first 30m", p.p1000 / p.close.shift() - 1), ("open to 15:30", p.p1530 / p.open - 1)):
