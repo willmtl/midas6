@@ -48,7 +48,7 @@ for d in rebal:
         SNAP[lag].append((d, sig, DV.loc[d][uni]))
 
 
-def book(measure="earnings yield", leg="long/short", lag=0, bp=10, gc=0., htb=0., htb_all=False):
+def book(measure="earnings yield", leg="long/short", lag=0, bp=10, gc=0., htb=0., htb_all=False, fee=None):
     """Quintile book, monthly. bp = cost per side on turnover; gc = borrow %/yr on all shorts;
     htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
     ws, hs = [], []
@@ -70,6 +70,8 @@ def book(measure="earnings yield", leg="long/short", lag=0, bp=10, gc=0., htb=0.
     turn = Wt.diff().abs().sum(1)
     short = (-Wt.clip(upper=0))
     borrow = short.sum(1) * gc / 100 / 252 + (short * Ht).sum(1) * max(htb - gc, 0) / 100 / 252
+    if fee is not None:  # real IBorrowDesk fee (annual %, date x ticker); shorts without a fee pay gc
+        borrow = (short * fee.reindex(index=short.index, columns=short.columns).fillna(gc)).sum(1) / 100 / 252
     return (Wt * R.reindex(Wt.index)[Wt.columns].fillna(0)).sum(1) - turn * bp / 1e4 - borrow, (short * Ht).sum(1).mean()
 
 
