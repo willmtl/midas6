@@ -17137,3 +17137,14 @@ Halving p4 daily is an upper bound: its option positions resize only at roll. Tr
 | .5 | 3.01 / 2.66 / 2.24 | 3.11 / 2.75 / 2.34 |
 | 1 | 3.03 / 2.69 / 2.27 | 3.12 / 2.78 / 2.37 |
 Tradable best: p4 hedged with 1x beta of QQQ on hot days + .5 EY, OOS 2.78 (was 2.62); the gain survives at about 60% of the halving version.
+## 2026-12-24 Perfecting two leads: buyback / share-count shrinker book, and p4 + 0.5 earnings yield
+- Buyback cash top-5 + low vol + large cap book (`backend/buyback_book_perfect.py`, report `engine/reports/buyback_book_perfect.md`):
+  panel rebuilt back to 2009 (69 quarters). 90 variants, picked on 2010-23. Best = shares shrink < -2% + low vol half + large third,
+  equal weight (~51 names): in-sample 15.1% / 1.06 / -24.0, OOS 2024+ 16.0% / 1.28 / -8.5 (SPY 15.3 / 1.24 / -7.8, -3.5%/yr).
+  Without top 10% name-quarters OOS Sharpe 0.29; placebo vs random low-vol large names p 0.002 in-sample / 0.008 OOS.
+  Old buyback cash rule lost to SPY in never-fitted 2010-20 (13.1% vs 13.7%). 20% of the live stack: Sharpe 2.42 -> 2.60,
+  maxDD -6.1 -> -5.1, CAGR 41.7 -> 37.6. Keep as lead. Not checked: SPY / low-vol ETF sleeve at the same weight; dead-name returns.
+- p4 + 0.5 earnings yield (`backend/sharpe3_ey_perfect.py`, report `engine/reports/earnings_yield_perfect.md`): rerun after the
+  avail-date fix: OOS 2.64 vs p4 2.55, minus 10 best days 2.23 vs 2.12, weekly 2.85, placebo p 0.02. 36 variants: all 18 monthly
+  long/short cells help (OOS 2.61-2.82, plateau); long minus SPY and quarterly weaker. Factor alone OOS Sharpe 0.26, 2024 -0.72;
+  the gain is its -0.15 correlation. Stack + 0.5: OOS 2.20 -> 2.29. Keep as lead. Blocked: short borrow cost (no data).
