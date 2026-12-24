@@ -42,3 +42,24 @@ Risks: tail-dependent in 2024-25, possible overlap with generic post-earnings in
 control argues against it), real open fills vs the official open print, and parse errors on the dollar amount (the rows CSV has
 the text-derived amounts; spot-check before trading).
 Next: live/paper-trade log by scanning EDGAR 8-Ks each morning before the open; check fills against the official open.
+
+## Iteration 2 (user: "make these trades better"; 20-session hold in bull markets; options; stack overlay)
+- 20-session hold by SPY regime (`buyback_authsize_regime.py`, raw `buyback_authsize_regime.txt`): refuted. OOS 2021+, entry next
+  open, SPY above its 200-day average: size >= 5% / $1B+ excess med -0.60% (n 368), the < 5% control -0.16%; bear-regime
+  numbers are positive but the control is too and in-sample disagrees. No bull-market pickup.
+- Intraday path (`buyback_authsize_intraday.py`, Polygon 5-minute bars, raw `buyback_authsize_intraday.txt`, 633 events):
+  the drift starts in the opening auction/first 15 minutes. Entry at 09:45 instead of the open: OOS med +0.37% -> +0.01%.
+  Stops 1/2/3% cut the median (OOS 2%: -0.38%). Early exit (09:40) keeps OOS med +0.27% with sd 2.1% vs 3.5%, but in-sample
+  early exits are ~0 (med +0.00%) while the full day is +0.56%: keep the close exit. Rule = market-on-open, market-on-close.
+- Overlay on the live stack (`buyback_authsize_overlay.py`, raw `buyback_authsize_overlay.txt`; stack "A+3D take 4x, wait"
+  2020-03..2026-12, 44.9% / 2.36 / -11.0%): SPY-hedged, 10 bp, w = share of stack equity per trade day (372 trade days,
+  correlation with the stack -0.13).
+  | w | CAGR | Sharpe | DD | 2020-23 Sharpe | 2024+ Sharpe |
+  |---|---|---|---|---|---|
+  | 0 (stack) | 44.9% | 2.36 | -11.0% | 2.53 | 2.17 |
+  | 0.10 | 48.1% | 2.49 | -11.1% | 2.64 | 2.31 |
+  | 0.25 | 52.9% | 2.59 | -11.2% | 2.71 | 2.45 |
+  | 0.50 | 60.8% | 2.56 | -13.1% | 2.61 | 2.50 |
+  | 1.00 | 76.3% | 2.23 | -20.5% | 2.16 | 2.31 |
+  At 20 bp, w 0.25: 50.8% / 2.51. Tail check (no-average rule), w 0.25: without the best 5/10/20 trade days Sharpe 2.48 / 2.39 /
+  2.27, so the gain over the stack rests on about 10-20 of 372 days; trade-day P&L median +0.34%, quartiles -1.2% / +1.7%.
