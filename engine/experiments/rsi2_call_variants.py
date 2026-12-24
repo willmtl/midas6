@@ -127,6 +127,13 @@ if __name__ == "__main__":
         if c in df:
             m = df[c].notna()
             print(f"{'delta %.1f %dd' % key:>22}  {tails(df[c])}   shares on same trades {df.base[m].sum()*100:6.1f}   {split(df[m], c)}")
+    print("   stock replacement only when entry implied vol / realized vol < k (cheap calls), shares otherwise")
+    for key in [(.9, 30), (.8, 30), (.7, 14), (.5, 7)]:
+        c = "repl %.1f %d" % key
+        for k in (.9, 1.0, 1.1):
+            on = (df.ivrv < k) & df[c].notna()
+            df["f"] = np.where(on, df[c], df.base)
+            print(f"{'delta %.1f %dd ivrv<%.1f' % (*key, k):>22}  on {on.mean()*100:3.0f}%  {tails(df.f)}   {split(df, 'f')}")
     cc = pd.read_csv(f"engine/reports/data/rsi2_atm_call_{CHAIN}.csv", parse_dates=["d0"])
     df = df.merge(cc[["tk", "d0"] + [c for c in cc if c.startswith("t 0.")]], on=["tk", "d0"], how="left")
     print("\n2. covered call only when entry implied vol / realized vol >= k (else hold), sum % touch | IS vs base | OOS vs base")
