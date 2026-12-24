@@ -1,0 +1,574 @@
+/app/sharpe3.py:31: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  n = P.sum(1)
+/app/sharpe3.py:33: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  ret = (W.shift() * R).sum(1) - W.diff().abs().sum(1) * cost
+/app/sharpe3.py:34: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  return ret, W.sum(1)
+MR K3 all (exp 0.58)               | 2000-2012  17.0%  -24% S1.01 | 2013-now   9.8%  -25% S0.79 | 2020-now  17.0%  -22% S1.11 | 2020-2022  17.6%  -22% S0.95 | 2023-now  16.5%  -11% S1.35
+/app/sharpe3.py:31: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  n = P.sum(1)
+/app/sharpe3.py:33: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  ret = (W.shift() * R).sum(1) - W.diff().abs().sum(1) * cost
+/app/sharpe3.py:34: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  return ret, W.sum(1)
+MR K3 above200 (exp 0.45)          | 2000-2012  10.5%  -16% S1.04 | 2013-now   6.4%  -16% S0.68 | 2020-now   9.9%  -10% S0.93 | 2020-2022  10.3%   -9% S0.93 | 2023-now   9.6%  -10% S0.93
+/app/sharpe3.py:31: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  n = P.sum(1)
+/app/sharpe3.py:33: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  ret = (W.shift() * R).sum(1) - W.diff().abs().sum(1) * cost
+/app/sharpe3.py:34: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  return ret, W.sum(1)
+MR K5 all (exp 0.47)               | 2000-2012  13.4%  -25% S0.90 | 2013-now   7.7%  -26% S0.70 | 2020-now  13.6%  -22% S0.99 | 2020-2022  14.9%  -22% S0.87 | 2023-now  12.6%   -8% S1.23
+/app/sharpe3.py:31: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  n = P.sum(1)
+/app/sharpe3.py:33: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  ret = (W.shift() * R).sum(1) - W.diff().abs().sum(1) * cost
+/app/sharpe3.py:34: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  return ret, W.sum(1)
+MR K5 above200 (exp 0.35)          | 2000-2012   8.0%  -16% S0.95 | 2013-now   5.5%  -14% S0.70 | 2020-now   8.8%   -8% S1.04 | 2020-2022  10.2%   -5% S1.15 | 2023-now   7.8%   -8% S0.96
+/app/sharpe3.py:31: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  n = P.sum(1)
+/app/sharpe3.py:33: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  ret = (W.shift() * R).sum(1) - W.diff().abs().sum(1) * cost
+/app/sharpe3.py:34: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  return ret, W.sum(1)
+MR K10 all (exp 0.31)              | 2000-2012   9.2%  -21% S0.77 | 2013-now   5.4%  -27% S0.58 | 2020-now  10.0%  -22% S0.85 | 2020-2022  11.8%  -22% S0.77 | 2023-now   8.7%   -7% S1.10
+/app/sharpe3.py:31: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  n = P.sum(1)
+/app/sharpe3.py:33: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  ret = (W.shift() * R).sum(1) - W.diff().abs().sum(1) * cost
+/app/sharpe3.py:34: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  return ret, W.sum(1)
+MR K10 above200 (exp 0.21)         | 2000-2012   5.0%  -15% S0.82 | 2013-now   4.3%  -10% S0.79 | 2020-now   6.4%   -6% S1.18 | 2020-2022   7.8%   -4% S1.34 | 2023-now   5.5%   -6% S1.05
+/app/sharpe3.py:68: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  S["TSMOM 8 ETF"] = (W * DR).sum(1) - W.diff().abs().sum(1) * .0005
+/app/sharpe3.py:71: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  S["TLT+GLD when SPY<200d"] = DR[["TLT", "GLD"]].mean(1).where(dfn, 0)
+TSMOM 8 ETF                        | 2000-2012   6.3%  -27% S0.53 | 2013-now   3.9%  -38% S0.32 | 2020-now   4.6%  -25% S0.35 | 2020-2022  -1.8%  -24% S-0.01 | 2023-now   9.4%  -17% S0.65
+TLT+GLD when SPY<200d              | 2000-2012   1.8%  -17% S0.25 | 2013-now   0.8%  -24% S0.16 | 2020-now  -0.6%  -24% S-0.04 | 2020-2022  -4.9%  -24% S-0.41 | 2023-now   2.5%   -5% S0.55
+/app/sharpe3.py:80: Pandas4Warning: DatetimeIndex.dayofweek is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_week instead.
+  w = w[w.index.dayofweek < 5]
+
+== wheel + MR sleeve, 2020-03+ (weights picked on 2020-22, judged 2023+) ==
+wheel                              | 2000-2012   nan%  nan% S nan | 2013-now  31.3%  -10% S1.83 | 2020-now  31.3%  -10% S1.83 | 2020-2022  35.3%   -9% S1.81 | 2023-now  28.6%  -10% S1.88
+  corr wheel/MR K5 above200: 2020-22 0.26  2023+ 0.39
+  0.80 wheel + 0.20 MR K5 above200 | 2000-2012   nan%  nan% S nan | 2013-now  26.7%   -8% S1.87 | 2020-now  26.7%   -8% S1.87 | 2020-2022  30.1%   -8% S1.87 | 2023-now  24.3%   -8% S1.89
+  0.70 wheel + 0.30 MR K5 above200 | 2000-2012   nan%  nan% S nan | 2013-now  24.4%   -7% S1.89 | 2020-now  24.4%   -7% S1.89 | 2020-2022  27.6%   -7% S1.91 | 2023-now  22.2%   -7% S1.89
+  0.50 wheel + 0.50 MR K5 above200 *IS pick | 2000-2012   nan%  nan% S nan | 2013-now  19.9%   -7% S1.87 | 2020-now  19.9%   -7% S1.87 | 2020-2022  22.5%   -6% S1.94 | 2023-now  18.0%   -7% S1.82
+  corr wheel/TSMOM 8 ETF: 2020-22 0.08  2023+ 0.51
+  1.00 wheel + 0.00 TSMOM 8 ETF *IS pick | 2000-2012   nan%  nan% S nan | 2013-now  31.3%  -10% S1.83 | 2020-now  31.3%  -10% S1.83 | 2020-2022  35.3%   -9% S1.81 | 2023-now  28.6%  -10% S1.88
+  0.80 wheel + 0.20 TSMOM 8 ETF    | 2000-2012   nan%  nan% S nan | 2013-now  25.9%  -10% S1.74 | 2020-now  25.9%  -10% S1.74 | 2020-2022  27.5%   -8% S1.71 | 2023-now  24.8%  -10% S1.76
+  0.70 wheel + 0.30 TSMOM 8 ETF    | 2000-2012   nan%  nan% S nan | 2013-now  23.2%  -10% S1.64 | 2020-now  23.2%  -10% S1.64 | 2020-2022  23.6%   -8% S1.60 | 2023-now  22.9%  -10% S1.67
+  0.50 wheel + 0.50 TSMOM 8 ETF    | 2000-2012   nan%  nan% S nan | 2013-now  17.8%  -11% S1.32 | 2020-now  17.8%  -11% S1.32 | 2020-2022  16.1%   -9% S1.20 | 2023-now  19.1%  -11% S1.42
+  corr wheel/TLT+GLD when SPY<200d: 2020-22 -0.03  2023+ 0.08
+  1.00 wheel + 0.00 TLT+GLD when SPY<200d *IS pick | 2000-2012   nan%  nan% S nan | 2013-now  31.3%  -10% S1.83 | 2020-now  31.3%  -10% S1.83 | 2020-2022  35.3%   -9% S1.81 | 2023-now  28.6%  -10% S1.88
+  0.80 wheel + 0.20 TLT+GLD when SPY<200d | 2000-2012   nan%  nan% S nan | 2013-now  24.5%   -9% S1.81 | 2020-now  24.5%   -9% S1.81 | 2020-2022  26.5%   -9% S1.73 | 2023-now  23.1%   -8% S1.91
+  0.70 wheel + 0.30 TLT+GLD when SPY<200d | 2000-2012   nan%  nan% S nan | 2013-now  21.2%   -9% S1.78 | 2020-now  21.2%   -9% S1.78 | 2020-2022  22.3%   -9% S1.65 | 2023-now  20.4%   -7% S1.92
+  0.50 wheel + 0.50 TLT+GLD when SPY<200d | 2000-2012   nan%  nan% S nan | 2013-now  14.7%  -10% S1.62 | 2020-now  14.7%  -10% S1.62 | 2020-2022  14.1%  -10% S1.34 | 2023-now  15.2%   -6% S1.92
+/app/sharpe3.py:80: Pandas4Warning: DatetimeIndex.dayofweek is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_week instead.
+  w = w[w.index.dayofweek < 5]
+
+== stack + MR sleeve, 2020-03+ (weights picked on 2020-22, judged 2023+) ==
+stack                              | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+  corr stack/MR K5 above200: 2020-22 0.11  2023+ 0.26
+  0.80 stack + 0.20 MR K5 above200 | 2000-2012   nan%  nan% S nan | 2013-now  37.1%   -9% S2.42 | 2020-now  37.1%   -9% S2.42 | 2020-2022  44.1%   -6% S2.66 | 2023-now  32.3%   -9% S2.23
+  0.70 stack + 0.30 MR K5 above200 | 2000-2012   nan%  nan% S nan | 2013-now  33.4%   -8% S2.43 | 2020-now  33.4%   -8% S2.43 | 2020-2022  39.5%   -5% S2.70 | 2023-now  29.1%   -8% S2.24
+  0.60 stack + 0.40 MR K5 above200 *IS pick | 2000-2012   nan%  nan% S nan | 2013-now  29.7%   -7% S2.43 | 2020-now  29.7%   -7% S2.43 | 2020-2022  35.0%   -5% S2.71 | 2023-now  25.9%   -7% S2.22
+  0.50 stack + 0.50 MR K5 above200 | 2000-2012   nan%  nan% S nan | 2013-now  26.0%   -6% S2.40 | 2020-now  26.0%   -6% S2.40 | 2020-2022  30.7%   -5% S2.70 | 2023-now  22.8%   -6% S2.17
+  corr stack/TSMOM 8 ETF: 2020-22 0.04  2023+ 0.35
+  1.00 stack + 0.00 TSMOM 8 ETF *IS pick | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+  0.80 stack + 0.20 TSMOM 8 ETF    | 2000-2012   nan%  nan% S nan | 2013-now  36.3%   -9% S2.27 | 2020-now  36.3%   -9% S2.27 | 2020-2022  41.2%   -6% S2.46 | 2023-now  32.9%   -9% S2.12
+  0.70 stack + 0.30 TSMOM 8 ETF    | 2000-2012   nan%  nan% S nan | 2013-now  32.1%   -9% S2.15 | 2020-now  32.1%   -9% S2.15 | 2020-2022  35.2%   -6% S2.30 | 2023-now  29.9%   -9% S2.04
+  0.50 stack + 0.50 TSMOM 8 ETF    | 2000-2012   nan%  nan% S nan | 2013-now  23.9%  -11% S1.73 | 2020-now  23.9%  -11% S1.73 | 2020-2022  23.7%   -9% S1.72 | 2023-now  24.0%  -11% S1.73
+  corr stack/TLT+GLD when SPY<200d: 2020-22 -0.02  2023+ 0.08
+  1.00 stack + 0.00 TLT+GLD when SPY<200d *IS pick | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+  0.80 stack + 0.20 TLT+GLD when SPY<200d | 2000-2012   nan%  nan% S nan | 2013-now  34.8%   -9% S2.34 | 2020-now  34.8%   -9% S2.34 | 2020-2022  40.1%   -6% S2.48 | 2023-now  31.1%   -9% S2.22
+  0.70 stack + 0.30 TLT+GLD when SPY<200d | 2000-2012   nan%  nan% S nan | 2013-now  29.9%   -8% S2.30 | 2020-now  29.9%   -8% S2.30 | 2020-2022  33.7%   -5% S2.39 | 2023-now  27.2%   -8% S2.23
+  0.50 stack + 0.50 TLT+GLD when SPY<200d | 2000-2012   nan%  nan% S nan | 2013-now  20.5%   -6% S2.10 | 2020-now  20.5%   -6% S2.10 | 2020-2022  21.5%   -5% S1.98 | 2023-now  19.8%   -6% S2.23
+
+== stack + sleeves overlay (stack weight 1, sleeves added on margin) ==
+BTC 20d trend                      | 2000-2012   nan%  nan% S nan | 2013-now  44.4%  -51% S1.10 | 2020-now  44.4%  -51% S1.10 | 2020-2022  55.6%  -51% S1.13 | 2023-now  36.9%  -33% S1.11
+corr with stack 2020-22 / 2023+: {'MR K5 above200': 0.11, 'BTC 20d trend': 0.05, 'TSMOM 8 ETF': 0.04} {'MR K5 above200': 0.26, 'BTC 20d trend': 0.02, 'TSMOM 8 ETF': 0.35}
+IS pick MR 0.6 BTC 0.15 TS 0.0     | 2000-2012   nan%  nan% S nan | 2013-now  62.5%  -12% S2.61 | 2020-now  62.5%  -12% S2.61 | 2020-2022  76.5%   -9% S2.88 | 2023-now  53.2%  -12% S2.41
+MR 0.4 BTC 0.1 TS 0                | 2000-2012   nan%  nan% S nan | 2013-now  56.6%  -12% S2.59 | 2020-now  56.6%  -12% S2.59 | 2020-2022  68.7%   -8% S2.85 | 2023-now  48.4%  -12% S2.39
+MR 0.3 BTC 0.1 TS 0.2              | 2000-2012   nan%  nan% S nan | 2013-now  56.8%  -11% S2.49 | 2020-now  56.8%  -11% S2.49 | 2020-2022  66.8%   -8% S2.73 | 2023-now  50.0%  -11% S2.31
+MR 0.5 BTC 0.1 TS 0.3              | 2000-2012   nan%  nan% S nan | 2013-now  60.1%  -13% S2.42 | 2020-now  60.1%  -13% S2.42 | 2020-2022  69.7%   -9% S2.66 | 2023-now  53.5%  -13% S2.24
+stack Sharpe by year {2020: 3.13, 2021: 1.09, 2022: 3.25, 2023: 2.67, 2024: 0.4, 2025: 2.69, 2026: 3.09} | without 10 best days 2.05
+IS pick Sharpe by year {2020: 3.96, 2021: 2.05, 2022: 2.51, 2023: 3.55, 2024: 0.95, 2025: 2.61, 2026: 3.01} | without 10 best days 2.33
+/app/sharpe3.py:31: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  n = P.sum(1)
+/app/sharpe3.py:33: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  ret = (W.shift() * R).sum(1) - W.diff().abs().sum(1) * cost
+/app/sharpe3.py:34: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  return ret, W.sum(1)
+MR K3 all hedged                   | 2000-2012   6.3%  -12% S0.71 | 2013-now  -1.6%  -27% S-0.20 | 2020-now   0.4%  -13% S0.10 | 2020-2022   0.8%   -8% S0.14 | 2023-now   0.2%  -11% S0.06
+/app/sharpe3.py:31: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  n = P.sum(1)
+/app/sharpe3.py:33: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  ret = (W.shift() * R).sum(1) - W.diff().abs().sum(1) * cost
+/app/sharpe3.py:34: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  return ret, W.sum(1)
+MR K3 above200 hedged              | 2000-2012   2.1%  -19% S0.31 | 2013-now  -2.2%  -33% S-0.34 | 2020-now  -2.7%  -27% S-0.33 | 2020-2022  -3.5%  -14% S-0.41 | 2023-now  -2.1%  -18% S-0.26
+/app/sharpe3.py:31: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  n = P.sum(1)
+/app/sharpe3.py:33: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  ret = (W.shift() * R).sum(1) - W.diff().abs().sum(1) * cost
+/app/sharpe3.py:34: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  return ret, W.sum(1)
+MR K5 all hedged                   | 2000-2012   3.7%   -9% S0.60 | 2013-now  -1.8%  -27% S-0.34 | 2020-now  -1.0%  -15% S-0.13 | 2020-2022  -0.6%   -7% S-0.07 | 2023-now  -1.3%  -13% S-0.18
+/app/sharpe3.py:31: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  n = P.sum(1)
+/app/sharpe3.py:33: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  ret = (W.shift() * R).sum(1) - W.diff().abs().sum(1) * cost
+/app/sharpe3.py:34: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  return ret, W.sum(1)
+MR K5 above200 hedged              | 2000-2012   1.0%  -13% S0.23 | 2013-now  -1.8%  -27% S-0.41 | 2020-now  -2.4%  -22% S-0.42 | 2020-2022  -2.4%  -10% S-0.44 | 2023-now  -2.3%  -16% S-0.41
+/app/sharpe3.py:128: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  S[f"resid rev L{L} z{zin}"] = (W.shift() * res).sum(1) - (W.diff().abs().sum(1) * 2) * .0002
+/app/sharpe3.py:129: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  line(f"resid rev L{L} z{zin} (gross {W.abs().sum(1)['2013':].mean():.2f})", S[f"resid rev L{L} z{zin}"])
+resid rev L5 z1.5 (gross 0.99)     | 2000-2012   5.6%  -13% S0.68 | 2013-now  -2.1%  -33% S-0.22 | 2020-now  -2.4%  -33% S-0.18 | 2020-2022  -3.2%  -25% S-0.20 | 2023-now  -1.8%  -20% S-0.16
+/app/sharpe3.py:128: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  S[f"resid rev L{L} z{zin}"] = (W.shift() * res).sum(1) - (W.diff().abs().sum(1) * 2) * .0002
+/app/sharpe3.py:129: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  line(f"resid rev L{L} z{zin} (gross {W.abs().sum(1)['2013':].mean():.2f})", S[f"resid rev L{L} z{zin}"])
+resid rev L5 z2 (gross 0.47)       | 2000-2012   3.8%  -10% S0.71 | 2013-now  -0.4%  -22% S-0.04 | 2020-now  -0.2%  -20% S0.01 | 2020-2022  -0.8%  -17% S-0.04 | 2023-now   0.2%  -11% S0.07
+/app/sharpe3.py:128: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  S[f"resid rev L{L} z{zin}"] = (W.shift() * res).sum(1) - (W.diff().abs().sum(1) * 2) * .0002
+/app/sharpe3.py:129: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  line(f"resid rev L{L} z{zin} (gross {W.abs().sum(1)['2013':].mean():.2f})", S[f"resid rev L{L} z{zin}"])
+resid rev L10 z1.5 (gross 1.07)    | 2000-2012   4.5%  -20% S0.55 | 2013-now  -1.2%  -36% S-0.10 | 2020-now   0.1%  -23% S0.07 | 2020-2022  -3.4%  -23% S-0.22 | 2023-now   2.8%  -20% S0.34
+/app/sharpe3.py:128: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  S[f"resid rev L{L} z{zin}"] = (W.shift() * res).sum(1) - (W.diff().abs().sum(1) * 2) * .0002
+/app/sharpe3.py:129: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  line(f"resid rev L{L} z{zin} (gross {W.abs().sum(1)['2013':].mean():.2f})", S[f"resid rev L{L} z{zin}"])
+resid rev L3 z1.5 (gross 0.91)     | 2000-2012   5.8%  -15% S0.75 | 2013-now  -3.3%  -39% S-0.36 | 2020-now  -2.7%  -26% S-0.21 | 2020-2022  -1.7%  -18% S-0.07 | 2023-now  -3.5%  -17% S-0.37
+
+== round 2 vs stack (corr 2020-22/2023+; IS-picked overlay weight) ==
+stack + 0.3 MR K3 all hedged c-0.11/-0.14 | 2000-2012   nan%  nan% S nan | 2013-now  45.3%  -11% S2.39 | 2020-now  45.3%  -11% S2.39 | 2020-2022  54.2%   -6% S2.60 | 2023-now  39.2%  -11% S2.23
+stack + 0.0 MR K3 above200 hedged c-0.14/-0.10 | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+stack + 0.3 MR K5 all hedged c-0.12/-0.14 | 2000-2012   nan%  nan% S nan | 2013-now  44.6%  -11% S2.37 | 2020-now  44.6%  -11% S2.37 | 2020-2022  53.5%   -6% S2.58 | 2023-now  38.6%  -11% S2.20
+stack + 0.0 MR K5 above200 hedged c-0.14/-0.07 | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+stack + 0.0 resid rev L5 z1.5 c0.05/-0.01 | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+stack + 0.0 resid rev L5 z2 c0.07/0.04 | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+stack + 0.0 resid rev L10 z1.5 c-0.02/-0.03 | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+stack + 0.0 resid rev L3 z1.5 c0.08/0.02 | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+stack vol-timed 10d tgt 15% (avg 1.37) | 2000-2012   nan%  nan% S nan | 2013-now  44.7%  -12% S2.29 | 2020-now  44.7%  -12% S2.29 | 2020-2022  48.8%  -12% S2.42 | 2023-now  41.7%  -12% S2.19
+stack vol-timed 10d tgt 25% (avg 1.71) | 2000-2012   nan%  nan% S nan | 2013-now  68.4%  -15% S2.37 | 2020-now  68.4%  -15% S2.37 | 2020-2022  75.8%  -14% S2.53 | 2023-now  63.3%  -15% S2.25
+stack vol-timed 20d tgt 15% (avg 1.32) | 2000-2012   nan%  nan% S nan | 2013-now  46.5%  -13% S2.32 | 2020-now  46.5%  -13% S2.32 | 2020-2022  52.4%  -13% S2.42 | 2023-now  42.4%  -11% S2.25
+stack vol-timed 20d tgt 25% (avg 1.70) | 2000-2012   nan%  nan% S nan | 2013-now  67.4%  -16% S2.31 | 2020-now  67.4%  -16% S2.31 | 2020-2022  76.8%  -14% S2.51 | 2023-now  60.9%  -16% S2.16
+stack vol-timed 60d tgt 15% (avg 1.22) | 2000-2012   nan%  nan% S nan | 2013-now  46.2%  -12% S2.24 | 2020-now  46.2%  -12% S2.24 | 2020-2022  50.2%  -11% S2.28 | 2023-now  43.4%  -12% S2.21
+stack vol-timed 60d tgt 25% (avg 1.67) | 2000-2012   nan%  nan% S nan | 2013-now  72.0%  -17% S2.30 | 2020-now  72.0%  -17% S2.30 | 2020-2022  76.9%  -14% S2.41 | 2023-now  68.6%  -17% S2.22
+stack | ac1 daily -0.14 | W-FRI S2.51 (IS 2.96 OOS 2.20, neg 38%) | ME S2.42 (IS 2.79 OOS 2.17, neg 26%) | QE S1.97 (IS 2.09 OOS 1.83, neg 7%)
+overlay IS pick | ac1 daily -0.13 | W-FRI S2.88 (IS 3.37 OOS 2.53, neg 32%) | ME S2.88 (IS 3.40 OOS 2.55, neg 17%) | QE S2.36 (IS 2.77 OOS 2.06, neg 4%)
+
+== round 3: non-QQQ wheels vs stack ==
+GLD down c0.05/0.13                | 2000-2012   nan%  nan% S nan | 2013-now   4.7%  -21% S0.45 | 2020-now   4.7%  -21% S0.45 | 2020-2022   3.4%  -13% S0.34 | 2023-now   5.7%  -21% S0.54
+GLD down+intra c0.02/0.14          | 2000-2012   nan%  nan% S nan | 2013-now   4.5%  -24% S0.41 | 2020-now   4.5%  -24% S0.41 | 2020-2022   3.0%  -19% S0.29 | 2023-now   5.6%  -24% S0.51
+TLT down c0.04/0.08                | 2000-2012   nan%  nan% S nan | 2013-now  -1.1%  -36% S-0.02 | 2020-now  -1.1%  -36% S-0.02 | 2020-2022 -10.2%  -36% S-0.68 | 2023-now   6.0%  -15% S0.57
+TLT down+intra c0.04/0.08          | 2000-2012   nan%  nan% S nan | 2013-now  -1.1%  -36% S-0.03 | 2020-now  -1.1%  -36% S-0.03 | 2020-2022 -10.4%  -36% S-0.70 | 2023-now   6.1%  -15% S0.57
+XLE down c0.08/0.12                | 2000-2012   nan%  nan% S nan | 2013-now  18.8%  -15% S1.05 | 2020-now  18.8%  -15% S1.05 | 2020-2022  20.6%  -15% S1.06 | 2023-now  17.5%  -14% S1.04
+XLE down+intra c0.07/0.12          | 2000-2012   nan%  nan% S nan | 2013-now  16.8%  -17% S0.94 | 2020-now  16.8%  -17% S0.94 | 2020-2022  18.2%  -17% S0.93 | 2023-now  15.8%  -14% S0.95
+IWM down c0.30/0.28                | 2000-2012   nan%  nan% S nan | 2013-now  13.0%  -29% S0.67 | 2020-now  13.0%  -29% S0.67 | 2020-2022  12.8%  -29% S0.58 | 2023-now  13.1%  -25% S0.81
+IWM down+intra c0.31/0.27          | 2000-2012   nan%  nan% S nan | 2013-now  12.8%  -29% S0.66 | 2020-now  12.8%  -29% S0.66 | 2020-2022  12.7%  -29% S0.57 | 2023-now  12.8%  -25% S0.80
+corr among the down wheels 2020+: [[1.0, 0.2, -0.02, 0.18], [0.2, 1.0, -0.11, 0.1], [-0.02, -0.11, 1.0, 0.25], [0.18, 0.1, 0.25, 1.0]]
+stack + (0, 0, 0.25, 0) GLD/TLT/XLE/IWM | 2000-2012   nan%  nan% S nan | 2013-now  51.6%  -11% S2.49 | 2020-now  51.6%  -11% S2.49 | 2020-2022  61.5%   -7% S2.71 | 2023-now  44.9%  -11% S2.33
+stack + 0.25 each                  | 2000-2012   nan%  nan% S nan | 2013-now  58.2%  -12% S2.30 | 2020-now  58.2%  -12% S2.30 | 2020-2022  64.2%  -10% S2.30 | 2023-now  54.0%  -12% S2.31
+stack + 0.5 each                   | 2000-2012   nan%  nan% S nan | 2013-now  71.1%  -17% S2.05 | 2020-now  71.1%  -17% S2.05 | 2020-2022  73.4%  -15% S1.93 | 2023-now  69.5%  -17% S2.18
+stack + MR .6 + BTC .15 + wheels IS pick | 2000-2012   nan%  nan% S nan | 2013-now  69.9%  -12% S2.69 | 2020-now  69.9%  -12% S2.69 | 2020-2022  85.3%  -10% S2.93 | 2023-now  59.7%  -12% S2.50
+
+== round 4: non-tech wheel basket ==
+  CVX down       S 0.54 cagr   8.1% dd  -22% corr stack 0.08
+  KO down        S 1.07 cagr  12.4% dd  -15% corr stack -0.05
+  MCD down       S 0.60 cagr   8.4% dd  -24% corr stack 0.08
+  JNJ down       S 0.57 cagr   7.3% dd  -17% corr stack -0.01
+  MRK down       S 0.63 cagr  11.1% dd  -32% corr stack 0.11
+  ABBV down      S 0.74 cagr  12.2% dd  -23% corr stack 0.03
+  LLY down       S 1.25 cagr  33.4% dd  -23% corr stack 0.07
+  LIN down       S 0.60 cagr   8.6% dd  -18% corr stack 0.09
+  JPM down       S 0.71 cagr  11.5% dd  -30% corr stack 0.09
+  PG down        S 0.94 cagr  13.0% dd  -18% corr stack -0.02
+  PEP down       S 0.28 cagr   3.1% dd  -28% corr stack -0.00
+  WMT down       S 1.01 cagr  16.6% dd  -24% corr stack 0.06
+  UNH down       S 0.14 cagr   0.6% dd  -54% corr stack 0.03
+  XOM down       S 0.53 cagr  10.3% dd  -36% corr stack 0.14
+  HD down        S 0.54 cagr   8.1% dd  -28% corr stack 0.08
+  COST down      S 0.83 cagr  13.5% dd  -29% corr stack 0.03
+  V down         S 0.77 cagr  13.6% dd  -23% corr stack 0.15
+  MA down        S 0.85 cagr  17.7% dd  -20% corr stack 0.13
+  BRK.B down     S 1.03 cagr  13.3% dd  -24% corr stack 0.11
+  GS down        S 0.76 cagr  15.5% dd  -30% corr stack 0.20
+  ABT down       S-0.01 cagr  -1.6% dd  -42% corr stack 0.02
+  DIS down       S 0.13 cagr  -0.1% dd  -51% corr stack 0.26
+  IBM down       S 0.66 cagr   6.1% dd  -17% corr stack 0.00
+avg pairwise corr 0.2
+/app/sharpe3.py:171: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  bk = N[cols].mean(1)
+basket all (23) c0.19/0.17         | 2000-2012   nan%  nan% S nan | 2013-now  11.8%  -10% S1.33 | 2020-now  11.8%  -10% S1.33 | 2020-2022  13.2%  -10% S1.39 | 2023-now  10.8%   -9% S1.29
+stack + 0.7 basket all             | 2000-2012   nan%  nan% S nan | 2013-now  56.5%  -12% S2.53 | 2020-now  56.5%  -12% S2.53 | 2020-2022  67.4%   -9% S2.73 | 2023-now  49.1%  -12% S2.38
+stack + MR/BTC/XLE/basket (0.4, 0.15, 0.25, np.float64(0.25)) | 2000-2012   nan%  nan% S nan | 2013-now  71.8%  -13% S2.73 | 2020-now  71.8%  -13% S2.73 | 2020-2022  87.4%  -10% S2.95 | 2023-now  61.4%  -13% S2.56
+    monthly S3.01 (OOS 2.78) | by year {2020: 4.04, 2021: 2.16, 2022: 2.58, 2023: 3.82, 2024: 1.14, 2025: 2.38, 2026: 3.61} | ex 10 best days 2.47 | gross extra 1.05
+/app/sharpe3.py:171: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  bk = N[cols].mean(1)
+basket ex LLY (22) c0.19/0.16      | 2000-2012   nan%  nan% S nan | 2013-now  10.8%  -10% S1.23 | 2020-now  10.8%  -10% S1.23 | 2020-2022  12.2%  -10% S1.28 | 2023-now   9.7%   -8% S1.19
+stack + 0.6 basket ex LLY          | 2000-2012   nan%  nan% S nan | 2013-now  54.0%  -11% S2.50 | 2020-now  54.0%  -11% S2.50 | 2020-2022  64.5%   -9% S2.69 | 2023-now  46.8%  -11% S2.35
+stack + MR/BTC/XLE/basket (0.4, 0.15, 0.25, np.float64(0.25)) | 2000-2012   nan%  nan% S nan | 2013-now  71.4%  -13% S2.72 | 2020-now  71.4%  -13% S2.72 | 2020-2022  87.0%  -10% S2.94 | 2023-now  61.0%  -13% S2.55
+    monthly S2.99 (OOS 2.77) | by year {2020: 4.04, 2021: 2.13, 2022: 2.56, 2023: 3.78, 2024: 1.13, 2025: 2.38, 2026: 3.61} | ex 10 best days 2.46 | gross extra 1.05
+  stack corr QQQ: 2020-22 0.42 2023+ 0.45
+  stack - 0.25 x beta60 QQQ (IS pick) | 2000-2012   nan%  nan% S nan | 2013-now  41.9%  -10% S2.37 | 2020-now  41.9%  -10% S2.37 | 2020-2022  51.8%   -6% S2.59 | 2023-now  35.2%  -10% S2.20
+  stack - 1.00 x beta60 QQQ        | 2000-2012   nan%  nan% S nan | 2013-now  32.7%  -13% S2.00 | 2020-now  32.7%  -13% S2.00 | 2020-2022  45.7%   -8% S2.33 | 2023-now  24.1%  -13% S1.73
+  stack - 0.25 x beta120 QQQ (IS pick) | 2000-2012   nan%  nan% S nan | 2013-now  43.5%  -11% S2.38 | 2020-now  43.5%  -11% S2.38 | 2020-2022  53.8%   -7% S2.60 | 2023-now  36.5%  -11% S2.21
+  stack - 1.00 x beta120 QQQ       | 2000-2012   nan%  nan% S nan | 2013-now  38.8%  -12% S2.16 | 2020-now  38.8%  -12% S2.16 | 2020-2022  54.0%   -9% S2.50 | 2023-now  28.8%  -12% S1.88
+  stack corr SPY: 2020-22 0.42 2023+ 0.43
+  stack - 0.25 x beta60 SPY (IS pick) | 2000-2012   nan%  nan% S nan | 2013-now  41.8%  -11% S2.33 | 2020-now  41.8%  -11% S2.33 | 2020-2022  52.9%   -7% S2.60 | 2023-now  34.3%  -11% S2.11
+  stack - 1.00 x beta60 SPY        | 2000-2012   nan%  nan% S nan | 2013-now  32.4%  -17% S1.93 | 2020-now  32.4%  -17% S1.93 | 2020-2022  50.4%   -8% S2.47 | 2023-now  20.9%  -17% S1.47
+  stack - 0.25 x beta120 SPY (IS pick) | 2000-2012   nan%  nan% S nan | 2013-now  42.9%  -11% S2.34 | 2020-now  42.9%  -11% S2.34 | 2020-2022  53.4%   -7% S2.58 | 2023-now  35.8%  -11% S2.15
+  stack - 1.00 x beta120 SPY       | 2000-2012   nan%  nan% S nan | 2013-now  36.8%  -15% S2.07 | 2020-now  36.8%  -15% S2.07 | 2020-2022  52.6%   -9% S2.49 | 2023-now  26.5%  -15% S1.73
+  round-4 pick corr QQQ: 2020-22 0.56 2023+ 0.56
+  round-4 pick - 0.50 x beta60 QQQ (IS pick) | 2000-2012   nan%  nan% S nan | 2013-now  60.5%  -13% S2.72 | 2020-now  60.5%  -13% S2.72 | 2020-2022  80.6%  -10% S3.03 | 2023-now  47.5%  -13% S2.47
+  round-4 pick - 1.00 x beta60 QQQ | 2000-2012   nan%  nan% S nan | 2013-now  49.7%  -12% S2.38 | 2020-now  49.7%  -12% S2.38 | 2020-2022  73.7%  -12% S2.82 | 2023-now  34.5%  -12% S2.00
+  round-4 pick - 0.50 x beta120 QQQ (IS pick) | 2000-2012   nan%  nan% S nan | 2013-now  65.0%  -12% S2.78 | 2020-now  65.0%  -12% S2.78 | 2020-2022  87.0%  -10% S3.08 | 2023-now  50.9%  -12% S2.56
+  round-4 pick - 1.00 x beta120 QQQ | 2000-2012   nan%  nan% S nan | 2013-now  58.3%  -13% S2.57 | 2020-now  58.3%  -13% S2.57 | 2020-2022  86.4%  -11% S2.98 | 2023-now  40.8%  -13% S2.23
+  round-4 pick corr SPY: 2020-22 0.58 2023+ 0.61
+  round-4 pick - 0.50 x beta60 SPY (IS pick) | 2000-2012   nan%  nan% S nan | 2013-now  59.3%  -12% S2.68 | 2020-now  59.3%  -12% S2.68 | 2020-2022  80.7%  -10% S3.03 | 2023-now  45.6%  -12% S2.39
+  round-4 pick - 1.00 x beta60 SPY | 2000-2012   nan%  nan% S nan | 2013-now  47.5%  -13% S2.31 | 2020-now  47.5%  -13% S2.31 | 2020-2022  73.9%  -11% S2.85 | 2023-now  31.1%  -13% S1.86
+  round-4 pick - 0.50 x beta120 SPY (IS pick) | 2000-2012   nan%  nan% S nan | 2013-now  62.7%  -12% S2.74 | 2020-now  62.7%  -12% S2.74 | 2020-2022  83.4%   -9% S3.02 | 2023-now  49.3%  -12% S2.53
+  round-4 pick - 1.00 x beta120 SPY | 2000-2012   nan%  nan% S nan | 2013-now  53.9%  -15% S2.49 | 2020-now  53.9%  -15% S2.49 | 2020-2022  79.2%  -11% S2.89 | 2023-now  37.9%  -15% S2.16
+
+== round 6: wider wheel baskets ==
+  AXP down       S 0.54 cagr   9.8% dd  -27% corr stack 0.18
+  BAC down       S 0.44 cagr   8.4% dd  -27% corr stack 0.28
+  GE down        S 0.55 cagr   7.1% dd  -22% corr stack 0.18
+  PM down        S 0.68 cagr  11.1% dd  -20% corr stack -0.03
+  TMO down       S 0.57 cagr   9.7% dd  -36% corr stack 0.12
+  WFC down       S 0.67 cagr  14.5% dd  -28% corr stack 0.09
+  XLF down       S 0.69 cagr   8.1% dd  -23% corr stack 0.20
+  XLI down       S 0.75 cagr   8.6% dd  -19% corr stack 0.29
+  XLP down       S 0.66 cagr   5.6% dd  -10% corr stack 0.06
+  XLV down       S 0.44 cagr   4.9% dd  -18% corr stack 0.09
+  AAPL down      S 0.70 cagr  14.2% dd  -29% corr stack 0.32
+  MSFT down      S 0.66 cagr  11.6% dd  -30% corr stack 0.24
+  GOOGL down     S 0.49 cagr   8.2% dd  -35% corr stack 0.10
+  AMZN down      S 0.48 cagr   8.6% dd  -38% corr stack 0.16
+  META down      S 0.67 cagr  18.6% dd  -65% corr stack 0.23
+  NVDA down      S 0.85 cagr  26.7% dd  -52% corr stack 0.23
+  AVGO down      S 0.68 cagr  16.2% dd  -34% corr stack 0.21
+  ORCL down      S 0.43 cagr   8.5% dd  -54% corr stack 0.13
+  ADBE down      S-0.17 cagr  -8.3% dd  -68% corr stack 0.10
+  CRM down       S 0.17 cagr   0.7% dd  -47% corr stack 0.21
+  TXN down       S 0.51 cagr   9.5% dd  -24% corr stack 0.15
+  QCOM down      S 0.52 cagr  12.6% dd  -29% corr stack 0.24
+  AMAT down      S 0.42 cagr   8.1% dd  -41% corr stack 0.20
+  NFLX down      S 0.07 cagr  -1.8% dd  -66% corr stack 0.10
+  TSLA down      S 0.84 cagr  34.9% dd  -63% corr stack 0.27
+  AMD down       S 0.93 cagr  38.1% dd  -54% corr stack 0.27
+/app/sharpe3.py:201: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  BK = {"non-tech 33": N2[[k for k in N2 if k.split()[0] not in tech]].mean(1), "tech 16": N2[[k + " down" for k in tech]].mean(1)}
+/app/sharpe3.py:201: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  BK = {"non-tech 33": N2[[k for k in N2 if k.split()[0] not in tech]].mean(1), "tech 16": N2[[k + " down" for k in tech]].mean(1)}
+/app/sharpe3.py:202: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  BK["all 50"] = pd.concat([N2, V["XLE down"]], axis=1).mean(1)
+basket non-tech 33 c0.21/0.21      | 2000-2012   nan%  nan% S nan | 2013-now  11.3%  -10% S1.28 | 2020-now  11.3%  -10% S1.28 | 2020-2022  12.4%  -10% S1.38 | 2023-now  10.5%  -10% S1.22
+stack + 0.7 basket non-tech 33     | 2000-2012   nan%  nan% S nan | 2013-now  56.0%  -13% S2.49 | 2020-now  56.0%  -13% S2.49 | 2020-2022  66.5%   -9% S2.71 | 2023-now  48.8%  -13% S2.33
+basket tech 16 c0.29/0.37          | 2000-2012   nan%  nan% S nan | 2013-now  15.8%  -32% S0.88 | 2020-now  15.8%  -32% S0.88 | 2020-2022   8.2%  -32% S0.49 | 2023-now  21.7%  -20% S1.23
+stack + 0.0 basket tech 16         | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+basket all 50 c0.28/0.34           | 2000-2012   nan%  nan% S nan | 2013-now  13.2%  -15% S1.24 | 2020-now  13.2%  -15% S1.24 | 2020-2022  11.5%  -15% S1.01 | 2023-now  14.4%  -13% S1.44
+stack + 0.2 basket all 50          | 2000-2012   nan%  nan% S nan | 2013-now  48.5%  -11% S2.41 | 2020-now  48.5%  -11% S2.41 | 2020-2022  57.0%   -8% S2.59 | 2023-now  42.7%  -11% S2.27
+stack + MR/BTC/XLE/nt33 (0.4, 0.15, 0.25, np.float64(0.25)) | 2000-2012   nan%  nan% S nan | 2013-now  71.6%  -13% S2.72 | 2020-now  71.6%  -13% S2.72 | 2020-2022  87.1%  -10% S2.95 | 2023-now  61.3%  -13% S2.54
+    monthly S3.00 (IS 3.31 OOS 2.77) | by year {2020: 4.03, 2021: 2.14, 2022: 2.57, 2023: 3.76, 2024: 1.15, 2025: 2.38, 2026: 3.56} | ex 10 best days 2.45 | gross extra 1.05
+stack + equal-risk sleeves k0.25   | 2000-2012   nan%  nan% S nan | 2013-now  71.7%  -14% S2.67 | 2020-now  71.7%  -14% S2.67 | 2020-2022  86.5%  -11% S2.92 | 2023-now  61.8%  -14% S2.48
+stack + equal-risk sleeves k0.5    | 2000-2012   nan%  nan% S nan | 2013-now 101.3%  -22% S2.56 | 2020-now 101.3%  -22% S2.56 | 2020-2022 123.7%  -18% S2.78 | 2023-now  86.7%  -22% S2.39
+
+== round 7: long-only tangency over 62 streams ==
+tangency IS-fit                    | 2000-2012   nan%  nan% S nan | 2013-now  11.7%  -12% S1.47 | 2020-now  11.7%  -12% S1.47 | 2020-2022   9.0%   -1% S3.94 | 2023-now  13.6%  -12% S1.34
+    monthly S1.47 OOS 1.34 | top weights {'XLI down': 0.44, 'XLP down': 0.33, 'stack': 0.07, 'KO down': 0.03, 'ABBV down': 0.03, 'LLY down': 0.02}
+tangency full-sample (hindsight)   | 2000-2012   nan%  nan% S nan | 2013-now  27.7%   -5% S3.15 | 2020-now  27.7%   -5% S3.15 | 2020-2022  31.5%   -4% S3.22 | 2023-now  25.1%   -5% S3.10
+    monthly S3.35 OOS 3.26 | top weights {'stack': 0.34, 'KO down': 0.17, 'IBM down': 0.1, 'LLY down': 0.08, 'XLE down': 0.07, 'BTC 20d trend': 0.06, 'WMT down': 0.05, 'PG down': 0.04, 'PM down': 0.03, 'BRK.B down': 0.02, 'GLD down': 0.02}
+
+== round 8: walk-forward tangency (refit yearly, expanding window) ==
+cap 1: 2021+ S1.37 2023+ S2.02 monthly 2023+ 2.21 DD -13% | {2021: 3.57, 2022: -0.09, 2023: 2.13, 2024: 1.75, 2025: 1.84, 2026: 2.58}
+cap 0.3: 2021+ S1.38 2023+ S2.05 monthly 2023+ 2.27 DD -13% | {2021: 3.57, 2022: -0.09, 2023: 2.27, 2024: 1.75, 2025: 1.84, 2026: 2.58}
+cap 0.2: 2021+ S1.34 2023+ S1.98 monthly 2023+ 2.24 DD -13% | {2021: 3.57, 2022: -0.09, 2023: 2.43, 2024: 1.77, 2025: 1.82, 2026: 2.24}
+cap 0.1: 2021+ S1.25 2023+ S1.87 monthly 2023+ 2.09 DD -14% | {2021: 3.54, 2022: -0.11, 2023: 2.68, 2024: 1.93, 2025: 1.67, 2026: 1.65}
+stack alone 2021+ S2.24
+
+== round 9: long-vol hedge (VIXY, TAIL) ==
+VIXY: S-0.47 corr -0.23 (IS -0.23 / OOS -0.24) needs S > -0.55
+  stack + 0.05 VIXY                | 2000-2012   nan%  nan% S nan | 2013-now  42.4%  -11% S2.31 | 2020-now  42.4%  -11% S2.31 | 2020-2022  51.3%   -7% S2.54 | 2023-now  36.3%  -11% S2.13
+  stack + 0.1 VIXY                 | 2000-2012   nan%  nan% S nan | 2013-now  39.7%  -12% S2.14 | 2020-now  39.7%  -12% S2.14 | 2020-2022  48.7%  -12% S2.37 | 2023-now  33.6%  -11% S1.96
+  stack + 0.2 VIXY                 | 2000-2012   nan%  nan% S nan | 2013-now  34.0%  -21% S1.59 | 2020-now  34.0%  -21% S1.59 | 2020-2022  43.0%  -21% S1.80 | 2023-now  27.9%  -16% S1.43
+TAIL: S-0.49 corr -0.29 (IS -0.33 / OOS -0.26) needs S > -0.69
+  stack + 0.05 TAIL                | 2000-2012   nan%  nan% S nan | 2013-now  44.4%  -11% S2.37 | 2020-now  44.4%  -11% S2.37 | 2020-2022  53.0%   -7% S2.58 | 2023-now  38.5%  -11% S2.20
+  stack + 0.1 TAIL                 | 2000-2012   nan%  nan% S nan | 2013-now  43.9%  -11% S2.37 | 2020-now  43.9%  -11% S2.37 | 2020-2022  52.4%   -7% S2.59 | 2023-now  38.1%  -11% S2.20
+  stack + 0.2 TAIL                 | 2000-2012   nan%  nan% S nan | 2013-now  42.9%  -11% S2.36 | 2020-now  42.9%  -11% S2.36 | 2020-2022  51.1%   -8% S2.58 | 2023-now  37.3%  -11% S2.19
+
+== round 10: alt-strategy ETFs on top of round-4 pick ==
+Cookie/crumb fetch failed (Timeout), continuing without crumb
+$DBV: possibly delisted; no timezone found
+
+1 Failed download:
+['DBV']: possibly delisted; no timezone found
+ etf     S  corr_p4  k_IS  all   IS  OOS
+CAOS  1.08    -0.16   1.0 2.88 2.94 2.85
+ BIL 10.94    -0.02   1.0 2.86 2.96 2.78
+ UUP  0.63    -0.12   0.7 2.88 3.04 2.75
+BTAL -0.25    -0.32   0.2 2.80 3.01 2.64
+PFIX  0.62    -0.01   0.1 2.78 2.98 2.63
+ ARB  0.87     0.17   0.3 2.74 2.95 2.58
+ MNA  0.32     0.29   0.0 2.72 2.94 2.55
+SVXY  0.49     0.43   0.0 2.72 2.94 2.55
+ SHY  0.92     0.03   0.0 2.72 2.94 2.55
+ TIP  0.27     0.06   0.0 2.72 2.94 2.55
+ GDX  0.60     0.22   0.0 2.72 2.94 2.55
+ FXY -0.61    -0.04   0.0 2.72 2.94 2.55
+ DBC  0.76     0.22   0.1 2.72 2.95 2.55
+ USO  0.41     0.14   0.0 2.72 2.94 2.55
+ UNG -0.10     0.05   0.0 2.72 2.94 2.55
+CPER  0.51     0.29   0.0 2.72 2.94 2.55
+BKLN  0.70     0.35   0.0 2.72 2.94 2.55
+ HYG  0.43     0.43   0.0 2.72 2.94 2.55
+ EMB  0.17     0.31   0.0 2.72 2.94 2.55
+ SLV  0.55     0.21   0.0 2.72 2.94 2.55
+ QAI  0.58     0.50   0.0 2.72 2.94 2.55
+DBMF  0.73     0.13   0.4 2.73 3.03 2.51
+KMLM  0.48    -0.05   0.5 2.76 3.10 2.50
+ CTA  0.36    -0.02   0.8 2.52 3.06 2.18
+round-4 pick p4                    | 2000-2012   nan%  nan% S nan | 2013-now  71.4%  -13% S2.72 | 2020-now  71.4%  -13% S2.72 | 2020-2022  87.0%  -10% S2.94 | 2023-now  61.0%  -13% S2.55
+/app/sharpe3.py:281: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  iv10 = H[good].div(H[good][:"2022"].std()).mean(1) * p4[:"2022"].std()
+/usr/local/lib/python3.12/site-packages/numpy/_core/_methods.py:49: RuntimeWarning: invalid value encountered in reduce
+  return umr_sum(a, axis, dtype, out, keepdims, initial, where)
+/usr/local/lib/python3.12/site-packages/numpy/_core/_methods.py:49: RuntimeWarning: invalid value encountered in reduce
+  return umr_sum(a, axis, dtype, out, keepdims, initial, where)
+/usr/local/lib/python3.12/site-packages/numpy/_core/_methods.py:49: RuntimeWarning: invalid value encountered in reduce
+  return umr_sum(a, axis, dtype, out, keepdims, initial, where)
+p4 + 0.1 eq-risk basket of IS-picked ['CAOS', 'BIL', 'UUP', 'BTAL', 'PFIX', 'ARB', 'DBC', 'DBMF', 'KMLM', 'CTA'] | 2000-2012   nan%  nan% S nan | 2013-now   inf% -inf% S nan | 2020-now   inf% -inf% S nan | 2020-2022  90.3%  -10% S3.02 | 2023-now   inf% -inf% S nan
+/usr/local/lib/python3.12/site-packages/numpy/_core/_methods.py:49: RuntimeWarning: invalid value encountered in reduce
+  return umr_sum(a, axis, dtype, out, keepdims, initial, where)
+/usr/local/lib/python3.12/site-packages/numpy/_core/_methods.py:49: RuntimeWarning: invalid value encountered in reduce
+  return umr_sum(a, axis, dtype, out, keepdims, initial, where)
+/usr/local/lib/python3.12/site-packages/numpy/_core/_methods.py:49: RuntimeWarning: invalid value encountered in reduce
+  return umr_sum(a, axis, dtype, out, keepdims, initial, where)
+p4 + 0.25 eq-risk basket of IS-picked ['CAOS', 'BIL', 'UUP', 'BTAL', 'PFIX', 'ARB', 'DBC', 'DBMF', 'KMLM', 'CTA'] | 2000-2012   nan%  nan% S nan | 2013-now   inf% -inf% S nan | 2020-now   inf% -inf% S nan | 2020-2022  95.3%  -10% S3.12 | 2023-now   inf% -inf% S nan
+/usr/local/lib/python3.12/site-packages/numpy/_core/_methods.py:49: RuntimeWarning: invalid value encountered in reduce
+  return umr_sum(a, axis, dtype, out, keepdims, initial, where)
+/usr/local/lib/python3.12/site-packages/numpy/_core/_methods.py:49: RuntimeWarning: invalid value encountered in reduce
+  return umr_sum(a, axis, dtype, out, keepdims, initial, where)
+/usr/local/lib/python3.12/site-packages/numpy/_core/_methods.py:49: RuntimeWarning: invalid value encountered in reduce
+  return umr_sum(a, axis, dtype, out, keepdims, initial, where)
+p4 + 0.5 eq-risk basket of IS-picked ['CAOS', 'BIL', 'UUP', 'BTAL', 'PFIX', 'ARB', 'DBC', 'DBMF', 'KMLM', 'CTA'] | 2000-2012   nan%  nan% S nan | 2013-now   inf% -inf% S nan | 2020-now   inf% -inf% S nan | 2020-2022 103.9%  -10% S3.27 | 2023-now   inf% -inf% S nan
+
+== round 10b: joint IS pick UUP/BTAL/KMLM/PFIX on p4, CAOS fixed ==
+IS pick (np.float64(0.4), 0.2, 0.4, 0)
+p4 + (np.float64(0.4), 0.2, 0.4, 0) + 0 CAOS | 2000-2012   nan%  nan% S nan | 2013-now  77.3%  -14% S2.91 | 2020-now  77.3%  -14% S2.91 | 2020-2022  98.3%   -9% S3.17 | 2023-now  63.6%  -14% S2.71
+    monthly 3.41 OOS 3.07 | no top10 days 2.67 | {2020: 3.82, 2021: 2.27, 2022: 3.42, 2023: 3.33, 2024: 1.62, 2025: 2.16, 2026: 4.3}
+p4 + (np.float64(0.4), 0.2, 0.4, 0) + 0.25 CAOS | 2000-2012   nan%  nan% S nan | 2013-now  78.5%  -13% S2.96 | 2020-now  78.5%  -13% S2.96 | 2020-2022  98.3%   -9% S3.17 | 2023-now  65.5%  -13% S2.80
+    monthly 3.46 OOS 3.14 | no top10 days 2.72 | {2020: 3.82, 2021: 2.27, 2022: 3.42, 2023: 3.41, 2024: 1.7, 2025: 2.26, 2026: 4.33}
+p4 + (np.float64(0.4), 0.2, 0.4, 0) + 0.5 CAOS | 2000-2012   nan%  nan% S nan | 2013-now  79.6%  -12% S3.00 | 2020-now  79.6%  -12% S3.00 | 2020-2022  98.3%   -9% S3.17 | 2023-now  67.3%  -12% S2.88
+    monthly 3.50 OOS 3.21 | no top10 days 2.76 | {2020: 3.82, 2021: 2.27, 2022: 3.42, 2023: 3.46, 2024: 1.77, 2025: 2.37, 2026: 4.35}
+p4 + (np.float64(0.4), 0.2, 0.4, 0) + 1 CAOS | 2000-2012   nan%  nan% S nan | 2013-now  82.0%  -11% S3.08 | 2020-now  82.0%  -11% S3.08 | 2020-2022  98.3%   -9% S3.17 | 2023-now  71.1%  -11% S3.02
+    monthly 3.58 OOS 3.33 | no top10 days 2.84 | {2020: 3.82, 2021: 2.27, 2022: 3.42, 2023: 3.47, 2024: 1.89, 2025: 2.58, 2026: 4.37}
+
+== round 10c: net of financing (weight x BIL) ==
+p4 + (np.float64(0.4), 0.2, 0.4, 0) + 0 CAOS, net | 2000-2012   nan%  nan% S nan | 2013-now  72.5%  -14% S2.77 | 2020-now  72.5%  -14% S2.77 | 2020-2022  97.3%   -9% S3.15 | 2023-now  56.5%  -14% S2.47
+    monthly 3.22 OOS 2.80
+p4 + (np.float64(0.4), 0.2, 0.4, 0) + 0.5 CAOS, net | 2000-2012   nan%  nan% S nan | 2013-now  72.3%  -12% S2.79 | 2020-now  72.3%  -12% S2.79 | 2020-2022  96.8%   -9% S3.14 | 2023-now  56.6%  -12% S2.52
+    monthly 3.22 OOS 2.80
+p4 + (np.float64(0.4), 0.2, 0.4, 0) + 1 CAOS, net | 2000-2012   nan%  nan% S nan | 2013-now  72.1%  -12% S2.80 | 2020-now  72.1%  -12% S2.80 | 2020-2022  96.3%   -9% S3.13 | 2023-now  56.6%  -12% S2.53
+    monthly 3.21 OOS 2.79
+p4 net of its own sleeves' financing ignored (reference) | 2000-2012   nan%  nan% S nan | 2013-now  71.4%  -13% S2.72 | 2020-now  71.4%  -13% S2.72 | 2020-2022  87.0%  -10% S2.94 | 2023-now  61.0%  -13% S2.55
+/app/sharpe3.py:316: Pandas4Warning: The 'lsuffix' and 'rsuffix' keywords in DataFrame.join are deprecated and will be removed in a future version. Use the 'suffixes' keyword instead.
+  Q = O[O.right == "C"].set_index(k_)[["bid", "ask"]].join(O[O.right == "P"].set_index(k_)[["bid", "ask"]], lsuffix="c", rsuffix="p", how="inner")
+
+== round 11: SPY weekly option sleeves (316 trades) ==
+stack weekly S2.49 IS 2.91 OOS 2.20
+  short straddle: S0.22 (IS 0.59 OOS -0.06) corr -0.08 | IS k 0.5 -> all 2.51 IS 3.10 OOS 2.11
+  long straddle: S-0.31 (IS -0.70 OOS -0.01) corr 0.08 | IS k 0.0 -> all 2.49 IS 2.91 OOS 2.20
+  calendar: S-0.30 (IS -0.25 OOS -0.34) corr 0.08 | IS k 0.0 -> all 2.49 IS 2.91 OOS 2.20
+round-4 pick weekly S3.04 IS 3.43 OOS 2.75
+  short straddle: S0.22 (IS 0.59 OOS -0.06) corr -0.05 | IS k 0.75 -> all 2.99 IS 3.67 OOS 2.52
+  long straddle: S-0.31 (IS -0.70 OOS -0.01) corr 0.05 | IS k 0.0 -> all 3.04 IS 3.43 OOS 2.75
+  calendar: S-0.30 (IS -0.25 OOS -0.34) corr 0.06 | IS k 0.0 -> all 3.04 IS 3.43 OOS 2.75
+
+== round 11b: delta-hedged short straddle (362 trades) ==
+stack: sleeve S-0.46 (IS -0.74 OOS -0.21) corr -0.12 | IS k 0.0 -> all 2.49 IS 2.91 OOS 2.20
+round-4 pick: sleeve S-0.46 (IS -0.74 OOS -0.21) corr -0.05 | IS k 0.0 -> all 3.04 IS 3.43 OOS 2.75
+
+== round 12: rolling risk parity + vol targeting ==
+/app/sharpe3.py:380: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  iw = (1 / RS.rolling(L).std()).shift(); iw = iw.div(iw.sum(1), axis=0)
+/app/sharpe3.py:381: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  rp = (RS * iw).sum(1)[L + 1:]
+risk parity 60d over ['stack', 'MR K5 above200', 'BTC 20d trend', 'XLE down', 'nt33', 'XLE down', 'XLE down+intra', 'basket'] | 2000-2012   nan%  nan% S nan | 2013-now  31.4%  -16% S1.82 | 2020-now  31.4%  -16% S1.82 | 2020-2022  30.6%  -13% S1.72 | 2023-now  31.9%  -16% S1.89
+/app/sharpe3.py:380: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  iw = (1 / RS.rolling(L).std()).shift(); iw = iw.div(iw.sum(1), axis=0)
+/app/sharpe3.py:381: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  rp = (RS * iw).sum(1)[L + 1:]
+risk parity 120d over ['stack', 'MR K5 above200', 'BTC 20d trend', 'XLE down', 'nt33', 'XLE down', 'XLE down+intra', 'basket'] | 2000-2012   nan%  nan% S nan | 2013-now  30.3%  -14% S1.82 | 2020-now  30.3%  -14% S1.82 | 2020-2022  26.5%  -13% S1.52 | 2023-now  32.7%  -14% S2.02
+p4 vol-target 20d (cap 2x)         | 2000-2012   nan%  nan% S nan | 2013-now  78.4%  -19% S2.46 | 2020-now  78.4%  -19% S2.46 | 2020-2022  83.8%  -17% S2.64 | 2023-now  74.7%  -19% S2.34
+p4 vol-target 60d (cap 2x)         | 2000-2012   nan%  nan% S nan | 2013-now  77.3%  -21% S2.44 | 2020-now  77.3%  -21% S2.44 | 2020-2022  78.9%  -18% S2.60 | 2023-now  76.3%  -21% S2.35
+
+== round 13: pairs basket ==
+/app/sharpe3.py:409: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  pb = PR.mean(1)
+per pair S: {'XLE/XOP': -0.32, 'XLE/OIH': 0.13, 'XOM/CVX': -0.27, 'KO/PEP': 0.62, 'GLD/GDX': -0.4, 'GLD/SLV': 0.13, 'GDX/GDXJ': 0.02, 'V/MA': -0.68, 'HD/LOW': 0.35, 'UPS/FDX': 0.4, 'JPM/BAC': -0.67, 'GS/MS': -0.12, 'WMT/COST': 0.44, 'MCD/YUM': 0.03, 'PG/CL': 0.08, 'XLU/IDU': -1.38, 'SPY/RSP': -0.71, 'QQQ/XLK': -0.89, 'EWA/EWC': 0.4, 'TLT/IEF': -0.35, 'XLP/VDC': -1.64, 'SMH/SOXX': -0.66, 'KRE/KBE': -1.12, 'IWM/IJR': -1.02, 'EFA/VEA': -1.04, 'XLB/VAW': -0.9, 'DUK/SO': 0.32, 'T/VZ': 0.23, 'LMT/NOC': -0.29, 'UNP/CSX': 0.31}
+basket corr stack 0.02 p4 -0.00
+pairs basket                       | 2000-2012   nan%  nan% S nan | 2013-now  -0.2%   -3% S-0.18 | 2020-now  -0.2%   -3% S-0.18 | 2020-2022   0.0%   -2% S0.04 | 2023-now  -0.4%   -3% S-0.36
+stack + IS k 0.0 pairs             | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+round-4 pick + IS k 0.0 pairs      | 2000-2012   nan%  nan% S nan | 2013-now  71.4%  -13% S2.72 | 2020-now  71.4%  -13% S2.72 | 2020-2022  87.0%  -10% S2.94 | 2023-now  61.0%  -13% S2.55
+
+== round 14: crypto trend basket ==
+/app/sharpe3.py:422: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  cb = td(CR.where(CP.notna().shift(21, fill_value=False)).mean(1))
+basket corr stack 0.07 p4 0.29 BTC-trend 0.67
+crypto trend basket                | 2000-2012   nan%  nan% S nan | 2013-now  60.0%  -57% S1.23 | 2020-now  60.0%  -57% S1.23 | 2020-2022 134.3%  -57% S1.75 | 2023-now  21.7%  -46% S0.71
+p4 with crypto basket 0.1 instead of BTC .15 | 2000-2012   nan%  nan% S nan | 2013-now  69.9%  -12% S2.72 | 2020-now  69.9%  -12% S2.72 | 2020-2022  90.5%  -11% S3.10 | 2023-now  56.5%  -12% S2.43
+p4 with crypto basket 0.15 instead of BTC .15 | 2000-2012   nan%  nan% S nan | 2013-now  74.6%  -12% S2.75 | 2020-now  74.6%  -12% S2.75 | 2020-2022 100.0%  -12% S3.16 | 2023-now  58.4%  -12% S2.42
+p4 with crypto basket 0.2 instead of BTC .15 | 2000-2012   nan%  nan% S nan | 2013-now  79.3%  -13% S2.74 | 2020-now  79.3%  -13% S2.74 | 2020-2022 109.7%  -13% S3.17 | 2023-now  60.3%  -13% S2.39
+p4 with crypto basket 0.3 instead of BTC .15 | 2000-2012   nan%  nan% S nan | 2013-now  88.8%  -16% S2.67 | 2020-now  88.8%  -16% S2.67 | 2020-2022 130.0%  -16% S3.12 | 2023-now  63.8%  -14% S2.31
+
+== round 16: underlying corr with the stack (wheel-basket proxy) ==
+corr all / OOS: {'SLV': (np.float64(0.13), np.float64(0.09)), 'USO': (np.float64(0.05), np.float64(0.01)), 'EEM': (np.float64(0.35), np.float64(0.37)), 'FXI': (np.float64(0.2), np.float64(0.18)), 'EWZ': (np.float64(0.21), np.float64(0.16)), 'GDX': (np.float64(0.13), np.float64(0.12)), 'EFA': (np.float64(0.35), np.float64(0.34)), 'HYG': (np.float64(0.32), np.float64(0.27)), 'XOP': (np.float64(0.12), np.float64(0.1)), 'KRE': (np.float64(0.19), np.float64(0.13)), 'SMH': (np.float64(0.39), np.float64(0.42)), 'UNG': (np.float64(0.03), np.float64(0.03)), 'EWJ': (np.float64(0.32), np.float64(0.31)), 'FXE': (np.float64(0.04), np.float64(0.05)), 'XLE': (np.float64(0.16), np.float64(0.08))}
+XLE wheel corr with stack 0.10 vs XLE underlying 0.16
+/app/sharpe3.py:435: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  eb = U16[E16[:-1]].div(U16[E16[:-1]].std()).mean(1)
+eq-risk basket of the 14 underlyings: corr stack 0.33 (OOS 0.32)
+
+== round 17: ETF wheel basket on the round-4 pick ==
+  SLV down   S 0.44 cagr   7.5% dd  -36% corr stack 0.10 p4 0.18
+  USO down   S 0.06 cagr  -2.0% dd  -73% corr stack 0.05 p4 0.07
+  EEM down   S 0.25 cagr   2.8% dd  -32% corr stack 0.25 p4 0.36
+  FXI down   S 0.06 cagr  -1.3% dd  -46% corr stack 0.19 p4 0.27
+  EWZ down   S 0.34 cagr   5.7% dd  -40% corr stack 0.22 p4 0.29
+  GDX down   S 0.35 cagr   6.1% dd  -40% corr stack 0.12 p4 0.19
+  EFA down   S 0.41 cagr   4.8% dd  -29% corr stack 0.27 p4 0.44
+  HYG down   S 0.64 cagr   3.4% dd  -10% corr stack 0.19 p4 0.29
+  XOP down   S 0.82 cagr  26.3% dd  -43% corr stack 0.10 p4 0.27
+  KRE down   S 0.30 cagr   4.2% dd  -46% corr stack 0.09 p4 0.27
+  SMH down   S 0.66 cagr  17.5% dd  -38% corr stack 0.35 p4 0.45
+  UNG down   S 0.08 cagr  -5.7% dd  -69% corr stack 0.02 p4 0.04
+  EWJ down   S 0.55 cagr   7.8% dd  -27% corr stack 0.35 p4 0.45
+  FXE down   S 0.08 cagr   0.3% dd  -18% corr stack 0.04 p4 0.11
+/app/sharpe3.py:443: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  b6 = E6.mean(1)
+basket corr stack 0.30 p4 0.48 (OOS 0.50)
+ETF wheel basket                   | 2000-2012   nan%  nan% S nan | 2013-now   8.0%  -15% S0.70 | 2020-now   8.0%  -15% S0.70 | 2020-2022   8.5%  -15% S0.64 | 2023-now   7.7%  -12% S0.80
+p4 + ETF basket 0                  | 2000-2012   nan%  nan% S nan | 2013-now  71.4%  -13% S2.72 | 2020-now  71.4%  -13% S2.72 | 2020-2022  87.0%  -10% S2.94 | 2023-now  61.0%  -13% S2.55
+p4 + ETF basket 0.1                | 2000-2012   nan%  nan% S nan | 2013-now  72.7%  -14% S2.68 | 2020-now  72.7%  -14% S2.68 | 2020-2022  88.4%  -10% S2.89 | 2023-now  62.2%  -14% S2.53
+p4 + ETF basket 0.25               | 2000-2012   nan%  nan% S nan | 2013-now  74.5%  -15% S2.62 | 2020-now  74.5%  -15% S2.62 | 2020-2022  90.5%  -11% S2.80 | 2023-now  63.8%  -15% S2.48
+p4 + ETF basket 0.5                | 2000-2012   nan%  nan% S nan | 2013-now  77.4%  -17% S2.50 | 2020-now  77.4%  -17% S2.50 | 2020-2022  93.8%  -13% S2.65 | 2023-now  66.5%  -17% S2.40
+p4 + ETF basket 0.75               | 2000-2012   nan%  nan% S nan | 2013-now  80.3%  -19% S2.39 | 2020-now  80.3%  -19% S2.39 | 2020-2022  97.0%  -14% S2.49 | 2023-now  69.2%  -19% S2.31
+p4 + ETF basket 1                  | 2000-2012   nan%  nan% S nan | 2013-now  83.0%  -21% S2.27 | 2020-now  83.0%  -21% S2.27 | 2020-2022  99.9%  -16% S2.35 | 2023-now  71.8%  -21% S2.23
+p4 + ETF basket 1.5                | 2000-2012   nan%  nan% S nan | 2013-now  88.1%  -24% S2.07 | 2020-now  88.1%  -24% S2.07 | 2020-2022 105.0%  -22% S2.10 | 2023-now  76.8%  -24% S2.07
+IS-picked k 0: OOS S 2.55 vs p4 2.55; weekly OOS 2.76
+by year: {2020: np.float64(4.04), 2021: np.float64(2.13), 2022: np.float64(2.56), 2023: np.float64(3.78), 2024: np.float64(1.13), 2025: np.float64(2.38), 2026: np.float64(3.61)}
+OOS minus 5 best days S 2.34 (p4 2.34)
+OOS minus 10 best days S 2.12 (p4 2.12)
+
+== round 18: futures trend (CTA) ==
+/app/sharpe3.py:465: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  ct = (pos_ * FR - pos_.diff().abs() * 2e-4).mean(1).reindex(w.index).fillna(0)
+trend (60,): corr stack -0.10 p4 -0.10 (OOS -0.05)
+CTA (60,)                          | 2000-2012   nan%  nan% S nan | 2013-now   1.9%  -24% S0.26 | 2020-now   1.9%  -24% S0.26 | 2020-2022   9.2%  -11% S0.93 | 2023-now  -3.1%  -21% S-0.35
+p4 + CTA(60,) 0.25                 | 2000-2012   nan%  nan% S nan | 2013-now  72.4%  -13% S2.76 | 2020-now  72.4%  -13% S2.76 | 2020-2022  91.5%  -10% S3.08 | 2023-now  59.9%  -13% S2.52
+p4 + CTA(60,) 0.5                  | 2000-2012   nan%  nan% S nan | 2013-now  73.4%  -13% S2.77 | 2020-now  73.4%  -13% S2.77 | 2020-2022  96.0%  -11% S3.18 | 2023-now  58.8%  -13% S2.45
+p4 + CTA(60,) 1                    | 2000-2012   nan%  nan% S nan | 2013-now  75.0%  -14% S2.70 | 2020-now  75.0%  -14% S2.70 | 2020-2022 104.8%  -13% S3.26 | 2023-now  56.2%  -14% S2.27
+p4 + CTA(60,) 1.5                  | 2000-2012   nan%  nan% S nan | 2013-now  76.3%  -16% S2.55 | 2020-now  76.3%  -16% S2.55 | 2020-2022 113.6%  -16% S3.20 | 2023-now  53.5%  -16% S2.04
+p4 + CTA(60,) 2                    | 2000-2012   nan%  nan% S nan | 2013-now  77.2%  -19% S2.35 | 2020-now  77.2%  -19% S2.35 | 2020-2022 122.1%  -19% S3.05 | 2023-now  50.6%  -18% S1.80
+IS-picked k 1: OOS 2.27 weekly 2.48 minus 10 best days 1.82
+/app/sharpe3.py:465: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  ct = (pos_ * FR - pos_.diff().abs() * 2e-4).mean(1).reindex(w.index).fillna(0)
+trend (250,): corr stack -0.03 p4 0.03 (OOS 0.11)
+CTA (250,)                         | 2000-2012   nan%  nan% S nan | 2013-now   3.1%  -17% S0.41 | 2020-now   3.1%  -17% S0.41 | 2020-2022  10.3%   -9% S1.03 | 2023-now  -1.8%  -10% S-0.23
+p4 + CTA(250,) 0.25                | 2000-2012   nan%  nan% S nan | 2013-now  72.8%  -13% S2.74 | 2020-now  72.8%  -13% S2.74 | 2020-2022  91.8%  -10% S3.05 | 2023-now  60.3%  -13% S2.50
+p4 + CTA(250,) 0.5                 | 2000-2012   nan%  nan% S nan | 2013-now  74.2%  -13% S2.73 | 2020-now  74.2%  -13% S2.73 | 2020-2022  96.7%   -9% S3.12 | 2023-now  59.6%  -13% S2.43
+p4 + CTA(250,) 1                   | 2000-2012   nan%  nan% S nan | 2013-now  76.6%  -14% S2.65 | 2020-now  76.6%  -14% S2.65 | 2020-2022 106.3%  -12% S3.14 | 2023-now  57.9%  -14% S2.25
+p4 + CTA(250,) 1.5                 | 2000-2012   nan%  nan% S nan | 2013-now  78.8%  -15% S2.50 | 2020-now  78.8%  -15% S2.50 | 2020-2022 115.9%  -14% S3.06 | 2023-now  56.1%  -15% S2.06
+p4 + CTA(250,) 2                   | 2000-2012   nan%  nan% S nan | 2013-now  80.7%  -17% S2.34 | 2020-now  80.7%  -17% S2.34 | 2020-2022 125.4%  -17% S2.92 | 2023-now  54.2%  -16% S1.86
+IS-picked k 1: OOS 2.25 weekly 2.37 minus 10 best days 1.78
+/app/sharpe3.py:465: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  ct = (pos_ * FR - pos_.diff().abs() * 2e-4).mean(1).reindex(w.index).fillna(0)
+trend (60, 250): corr stack -0.07 p4 -0.04 (OOS 0.03)
+CTA (60, 250)                      | 2000-2012   nan%  nan% S nan | 2013-now   2.9%  -21% S0.38 | 2020-now   2.9%  -21% S0.38 | 2020-2022  10.9%   -9% S1.08 | 2023-now  -2.5%  -14% S-0.34
+p4 + CTA(60, 250) 0.25             | 2000-2012   nan%  nan% S nan | 2013-now  72.8%  -13% S2.76 | 2020-now  72.8%  -13% S2.76 | 2020-2022  92.1%  -10% S3.08 | 2023-now  60.1%  -13% S2.51
+p4 + CTA(60, 250) 0.5              | 2000-2012   nan%  nan% S nan | 2013-now  74.1%  -13% S2.77 | 2020-now  74.1%  -13% S2.77 | 2020-2022  97.3%  -10% S3.18 | 2023-now  59.1%  -13% S2.44
+p4 + CTA(60, 250) 1                | 2000-2012   nan%  nan% S nan | 2013-now  76.5%  -14% S2.71 | 2020-now  76.5%  -14% S2.71 | 2020-2022 107.7%  -12% S3.25 | 2023-now  57.0%  -14% S2.28
+p4 + CTA(60, 250) 1.5              | 2000-2012   nan%  nan% S nan | 2013-now  78.6%  -14% S2.58 | 2020-now  78.6%  -14% S2.58 | 2020-2022 118.0%  -14% S3.20 | 2023-now  54.7%  -14% S2.08
+p4 + CTA(60, 250) 2                | 2000-2012   nan%  nan% S nan | 2013-now  80.4%  -17% S2.41 | 2020-now  80.4%  -17% S2.41 | 2020-2022 128.3%  -17% S3.07 | 2023-now  52.3%  -16% S1.88
+IS-picked k 1: OOS 2.28 weekly 2.45 minus 10 best days 1.81
+
+== round 19: calendar and overnight ==
+SPY turn-of-month      S all 0.48 IS 0.34 OOS 0.65 corr p4 0.18 | IS-picked k 0: p4 OOS 2.55 | k .5 OOS 2.55
+SPY overnight          S all 0.47 IS 0.23 OOS 0.81 corr p4 0.37 | IS-picked k 0: p4 OOS 2.55 | k .5 OOS 2.54
+QQQ turn-of-month      S all 0.47 IS 0.26 OOS 0.68 corr p4 0.16 | IS-picked k 0: p4 OOS 2.55 | k .5 OOS 2.55
+QQQ overnight          S all 0.56 IS 0.17 OOS 0.95 corr p4 0.36 | IS-picked k 0: p4 OOS 2.55 | k .5 OOS 2.55
+IWM turn-of-month      S all 0.12 IS 0.13 OOS 0.12 corr p4 0.17 | IS-picked k 0: p4 OOS 2.55 | k .5 OOS 2.44
+IWM overnight          S all 0.83 IS 0.92 OOS 0.76 corr p4 0.37 | IS-picked k 0: p4 OOS 2.55 | k .5 OOS 2.52
+
+== round 20: PIT equity factors ==
+earnings yield         S all 0.37 IS 0.50 OOS 0.25 corr p4 -0.15 | IS-picked k 0.5: p4 OOS 2.64 | k .5 OOS 2.64
+gross profitability    S all 0.35 IS 0.43 OOS 0.28 corr p4 -0.04 | IS-picked k 0.25: p4 OOS 2.59 | k .5 OOS 2.60
+momentum 12-1          S all -0.01 IS -0.17 OOS 0.18 corr p4 -0.17 | IS-picked k 0.25: p4 OOS 2.58 | k .5 OOS 2.60
+composite              S all 0.47 IS 0.66 OOS 0.26 corr p4 -0.10 | IS-picked k 0.5: p4 OOS 2.62 | k .5 OOS 2.62
+p4           OOS 2.55 minus 10 best days 2.12 weekly 2.76 IS 2.94
+p4 + .5 EY   OOS 2.64 minus 10 best days 2.23 weekly 2.85 IS 3.06
+
+== round 21: reversal and earnings drift ==
+reversal 5d weekly     S all 0.85 IS 1.05 OOS 0.68 corr p4 0.29 | IS-picked k 0: p4 OOS 2.55 | k .5 OOS 2.53
+earnings drift SUE     S all -1.07 IS -0.66 OOS -1.61 corr p4 -0.02 | IS-picked k 0: p4 OOS 2.55 | k .5 OOS 2.27
+p4 + .5 EY           OOS 2.64 minus 10 best days 2.23 weekly 2.85 IS 3.06
+p4 + .5 EY + .5 REV  OOS 2.63 minus 10 best days 2.21 weekly 2.84 IS 3.02
+p4 + .5 EY + 1 REV   OOS 2.56 minus 10 best days 2.12 weekly 2.76 IS 2.89
+
+== round 24: insider, sentiment, analyst surprise, pre-FOMC ==
+insider any buy          S IS -1.60 OOS -1.46 corr p4 0.10 | IS-picked k 0: p4 OOS 2.55 minus 10 best 2.12 | k .5 OOS 2.15
+insider cluster          S IS -0.73 OOS -0.95 corr p4 0.07 | IS-picked k 0: p4 OOS 2.55 minus 10 best 2.12 | k .5 OOS 2.27
+sentiment 5d weekly      S IS -1.08 OOS -1.29 corr p4 -0.17 | IS-picked k 0: p4 OOS 2.55 minus 10 best 2.12 | k .5 OOS 2.35
+sentiment 1d daily       S IS -3.61 OOS -6.56 corr p4 -0.14 | IS-picked k 0: p4 OOS 2.55 minus 10 best 2.12 | k .5 OOS 1.52
+analyst surprise drift   S IS -0.81 OOS -1.20 corr p4 0.07 | IS-picked k 0: p4 OOS 2.55 minus 10 best 2.12 | k .5 OOS 2.15
+pre-FOMC SPY             S IS 1.21 OOS 0.40 corr p4 0.11 | IS-picked k 0.5: p4 OOS 2.56 minus 10 best 2.12 | k .5 OOS 2.56
+
+== rounds 25-27: option streams ==
+/app/sharpe3.py:528: Pandas4Warning: Sorting by default when concatenating all DatetimeIndex is deprecated.  In the future, pandas will respect the default of `sort=False`. Specify `sort=True` or `sort=False` to silence this message. If you see this warnings when not directly calling concat, report a bug to pandas.
+  R27 = pd.concat([pd.read_csv(f, index_col=0, parse_dates=True) for f in ("_eq_straddle.csv", "_eq_0dte.csv")], axis=1).reindex(w.index).fillna(0)
+pre-earnings long straddle S IS -0.45 OOS 0.42 corr p4 -0.01 | IS-picked k 0: p4 OOS 2.55 minus 10 best 2.12 | k .5 OOS 2.55
+pre-earnings short straddle S IS -1.83 OOS -2.63 corr p4 0.03 | IS-picked k 0: p4 OOS 2.55 minus 10 best 2.12 | k .5 OOS 1.88
+dispersion               S IS 0.19 OOS -0.28 corr p4 0.06 | IS-picked k 1: p4 OOS 1.89 minus 10 best 1.38 | k .5 OOS 2.27
+short SPY straddle       S IS 0.61 OOS 0.00 corr p4 0.17 | IS-picked k 1: p4 OOS 1.94 minus 10 best 1.48 | k .5 OOS 2.27
+long stock straddles     S IS -0.54 OOS -0.24 corr p4 -0.08 | IS-picked k 0: p4 OOS 2.55 minus 10 best 2.12 | k .5 OOS 2.41
+/app/sharpe3.py:448: RuntimeWarning: invalid value encountered in scalar divide
+  sr = lambda x: x.mean() / x.std() * 252 ** .5
+condor 0.5%              S IS nan OOS 0.66 corr p4 0.01 | IS-picked k 0: p4 OOS 2.55 minus 10 best 2.12 | k .5 OOS 2.61
+/app/sharpe3.py:448: RuntimeWarning: invalid value encountered in scalar divide
+  sr = lambda x: x.mean() / x.std() * 252 ** .5
+condor 0.8%              S IS nan OOS 0.88 corr p4 0.07 | IS-picked k 0: p4 OOS 2.55 minus 10 best 2.12 | k .5 OOS 2.63
+/app/sharpe3.py:448: RuntimeWarning: invalid value encountered in scalar divide
+  sr = lambda x: x.mean() / x.std() * 252 ** .5
+condor 1.0%              S IS nan OOS 0.69 corr p4 0.08 | IS-picked k 0: p4 OOS 2.55 minus 10 best 2.12 | k .5 OOS 2.55
+
+== round 28: all weak streams together ==
+/app/sharpe3.py:538: Pandas4Warning: Sorting by default when concatenating all DatetimeIndex is deprecated.  In the future, pandas will respect the default of `sort=False`. Specify `sort=True` or `sort=False` to silence this message. If you see this warnings when not directly calling concat, report a bug to pandas.
+  A = pd.concat([pd.read_csv(f, index_col=0, parse_dates=True).add_prefix(f[4:-4] + ": ") for f in sorted(glob.glob("_eq_*.csv")) + ["_intraday_sig.csv"]], axis=1)
+  excluded, IS S > .8: {'alt: pre-FOMC SPY': (np.float64(1.21), np.float64(0.15), 22), 'cb_pit: cb': (np.float64(1.12), np.float64(0.43), 531), 'cb_st: cb': (np.float64(0.97), np.float64(0.5), 517), 'factor2: reversal 5d weekly': (np.float64(1.05), np.float64(0.35), 706)}
+  factor: earnings yield                        S IS  0.50 OOS  0.25 corr p4 -0.15
+  factor: gross profitability                   S IS  0.43 OOS  0.28 corr p4 -0.04
+  factor: composite                             S IS  0.66 OOS  0.26 corr p4 -0.10
+  flow: O/S low minus high                      S IS  0.59 OOS -0.01 corr p4 0.01
+  flow: signed flow low minus high              S IS  0.76 OOS -0.12 corr p4 -0.01
+  mom_pit: mom                                  S IS  0.31 OOS  0.59 corr p4 0.29
+  mom_pit: tp20                                 S IS  0.30 OOS  0.63 corr p4 0.26
+  mom_pit: tp30                                 S IS  0.33 OOS  0.48 corr p4 0.27
+  mom_pit: tp40                                 S IS  0.48 OOS  0.54 corr p4 0.27
+  mom_pit: tp50                                 S IS  0.32 OOS  0.59 corr p4 0.28
+  mom_pit: sl5                                  S IS  0.32 OOS  0.78 corr p4 0.27
+  r29: EA premium 3d                            S IS  0.92 OOS -0.05 corr p4 0.05
+  r29: EA premium 5d                            S IS  0.97 OOS  0.16 corr p4 0.04
+  raday_sig: USO overnight                      S IS  0.60 OOS  0.40 corr p4 0.10
+  avg pairwise corr 0.15
+/app/sharpe3.py:549: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  eqw = Z.mean(1)
+  p4                                         IS  2.94 OOS  2.55 minus 10 best OOS  2.12 by year {2023: np.float64(3.78), 2024: np.float64(1.13), 2025: np.float64(2.38), 2026: np.float64(3.61)}
+  p4 + 0.5 equal-weight basket (14)          IS  2.96 OOS  2.55 minus 10 best OOS  2.12 by year {2023: np.float64(3.92), 2024: np.float64(1.34), 2025: np.float64(2.25), 2026: np.float64(3.48)}
+  p4 + 2.75 IS mean-variance basket          IS  3.21 OOS  2.54 minus 10 best OOS  2.11 by year {2023: np.float64(3.78), 2024: np.float64(1.42), 2025: np.float64(2.23), 2026: np.float64(3.39)}
+  p4 + 1 equal-weight basket                 IS  2.95 OOS  2.52 minus 10 best OOS  2.08 by year {2023: np.float64(3.95), 2024: np.float64(1.49), 2025: np.float64(2.11), 2026: np.float64(3.33)}
+  p4 + 2 equal-weight basket                 IS  2.87 OOS  2.39 minus 10 best OOS  1.94 by year {2023: np.float64(3.8), 2024: np.float64(1.69), 2025: np.float64(1.8), 2026: np.float64(3.01)}
