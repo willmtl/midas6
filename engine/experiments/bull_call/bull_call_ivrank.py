@@ -28,7 +28,10 @@ for n, (t, days) in enumerate(sorted(W.items())):
 
 
 def rank(r):
-    s = IV[r.tk]; s = s[(s.index >= r.d_in - pd.Timedelta(days=365)) & (s.index < r.d_in)]
+    s = IV[r.tk]
+    if s.empty:
+        return np.nan
+    s = s[(s.index >= r.d_in - pd.Timedelta(days=365)) & (s.index < r.d_in)]
     if len(s) < 13 or s.index[-1] != cal[cal < r.d_in][-1]:   # need the session before entry
         return np.nan
     return (s.iloc[-1] - s.min()) / (s.max() - s.min()) if s.max() > s.min() else np.nan
