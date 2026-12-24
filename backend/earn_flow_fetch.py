@@ -2,8 +2,8 @@
 Events: EODHD earnings 2020+ for 30 large option names with known timing. Entry day E = report day - 1 (BeforeMarket) or report day (AfterMarket);
 the reaction is close(E) -> close(E+1). Flow days E-4..E. Each trade is signed by the quote rule (price > mid buy, < mid sell, = mid unsigned; no tick
 rule). Per (ticker, day) and right: buy / sell contracts and premium, all expiries and dte <= 30, for the whole day and up to 15:45 (day E's tradable part).
-One parquet per name-day under backend/_eflow/; day E for every event first, then E-1, ..., so a partial run already has a 1-day signal.
-Run: deck-stack exec backend -- timeout 12h python earn_flow_fetch.py > _eflow.log; a file backend/_eflow/STOP ends it after the current calls."""
+One parquet per name-day under engine/.cache/backend/eflow/; day E for every event first, then E-1, ..., so a partial run already has a 1-day signal.
+Run: deck-stack exec backend -- timeout 12h python earn_flow_fetch.py > _eflow.log; a file engine/.cache/backend/eflow/STOP ends it after the current calls."""
 import os, sys, time, pathlib, django
 sys.path.insert(0, "/app")
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
@@ -14,7 +14,7 @@ from engine import data
 from thetadata import ThetaClient
 
 NAMES = ("AAPL MSFT NVDA AMZN GOOGL META TSLA NFLX AMD AVGO ORCL CRM ADBE INTC MU QCOM JPM BAC GS WMT COST HD DIS NKE BA PYPL UBER SBUX CAT XOM").split()
-OUT = pathlib.Path("_eflow"); OUT.mkdir(exist_ok=True)
+OUT = pathlib.Path("engine/.cache/backend/eflow"); OUT.mkdir(parents=True, exist_ok=True)
 DAYS = pd.DatetimeIndex(pd.read_sql("select date from core_candle where ticker = 'SPY' and date >= '2019-12-01' order by date", connection)["date"])
 
 def events():

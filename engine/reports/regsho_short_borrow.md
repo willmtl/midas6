@@ -19,10 +19,30 @@ entry (no look-ahead), fee accrued daily /360. 20 bp a side. In-sample to 2023, 
   - Stop +15%: median -12.7%, worst -136% (gapped opens).
   - Stop +25%: median -3.8%, out-of-sample -8.5%.
   - Stop +40%: median -1.3%, worst -140%.
-- Short stock + long call: not testable from cache. Only 1 event had cached 15:50 quotes for the first expiration >= 30 days;
-  put_spread_leads cached other expirations/days. A ThetaData refetch for ~114 names ran over an hour and the
-  deck connection dropped twice. Put debit spreads on the same events already failed (put_spread_leads), and the plain
-  shortable short has no edge to protect, so the hedge cannot rescue it. Not worth the refetch.
+- Short stock + long call (price >= $10, 53 events with 15:50 quotes, fetched by direct ThetaData login `THETA_DIRECT=1`):
+  - Plain short on the same 53: median +4.4%, without the top 5% +3.8%, worst 5% -19%, worst -60%; out-of-sample (n 25)
+    median +10.0%, ex-top5% +6.8%. The >= $10 optionable names short better than the whole set (small n, look-ahead free but post-hoc).
+  - Exit: the call is sold at the 15:50 bid, or exercised to cover the short when intrinsic is worth more (first run sold at the
+    bid only; illiquid names like TSL bid far below intrinsic, which left the worst trade at -59% despite the call).
+  - First expiration >= 30 days (n 53):
+    - Call at 1.15x spot (premium median 7.9%): median -4.2%, ex-top5% -2.5%, worst 5% -20%, worst -30%; OOS median -4.3%.
+    - Call at 1.25x (premium 5.6%): median -4.2%, ex-top5% -2.5%, worst -36%; OOS median -2.5%.
+    - Call at 1.40x (premium 4.2%): median -1.4%, ex-top5% -1.7%, worst -48%; OOS median -0.8%.
+  - First expiration >= 45 days (`DTE=45`, n 34; plain short on the same 34: median +4.2%, ex-top5% +4.8%, worst -60%):
+    - Call at 1.10x (premium median 10.6%): median -4.2%, ex-top5% -2.2%, worst 5% -18%, worst -28%; OOS median -3.9%.
+    - Call at 1.15x (premium 9.4%): median -4.2%, ex-top5% -1.6%, worst -33%.
+    - Call at 1.25x (premium 8.0%): median -3.6%, ex-top5% -1.0%, worst -38%.
+  - The call does cap the worst trade (-60% to about -30%), but the premium turns a +4% median into about -4% at every strike
+    and tenor. Refuted. Rows/txt for 45 days: `regsho_short_borrow_dte45_rows.csv`, `regsho_short_borrow_dte45.txt`.
+- Plain long put instead of the short (same names, bought at the 15:50 ask, sold at the exit-day bid or exercised if worth
+  more; P&L as % of the premium paid):
+  - 30 days, at the money (n 60, premium median 12.4% of spot): median -45%, win 33%, ex-top5% -30%; IS -63%, OOS -32%.
+  - 30 days, 10% out of the money (premium 8.5%): median -74%, win 27%; IS -88%, OOS -47%.
+  - 45 days, at the money (n 37, premium 15.5%): median -30%, win 38%; IS -45%, OOS -19%.
+  - 45 days, 10% out of the money (premium 11.1%): median -47%, win 30%; IS -67%, OOS -30%.
+  - Short stock on the same events: median +4.2 to +4.4% of spot. The put costs 8-16% of the stock price for a 20-session
+    hold because the 76% borrow fee and the high volatility are priced in; the stock's drop does not cover it. Refuted.
+  - Follow-up lead (backlog): plain short of >= $10 optionable Reg SHO joiners, shortable at IB, sized small for the -60% tail.
 
 Answers the earlier question "can a stop loss make shorting safe here": no. Stops cut median returns without capping the worst
 case (gaps). Only a long call caps it, and there is no positive base to pay for the premium.

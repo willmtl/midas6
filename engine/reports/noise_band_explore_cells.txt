@@ -1,0 +1,8 @@
+paper: sides/yr 461 | 1bp IS +0.87 OOS +0.81 | 0.5bp IS +1.11 OOS +1.07 | OOS 1bp without top 5 days +0.03 | break-even +2.74bp
+skip low vol: sides/yr 221 | 1bp IS +0.58 OOS +0.99 | 0.5bp IS +0.71 OOS +1.13 | OOS 1bp without top 5 days +0.18 | break-even +3.68bp
+once per day: sides/yr 300 | 1bp IS +0.57 OOS +0.78 | 0.5bp IS +0.76 OOS +0.98 | OOS 1bp without top 5 days +0.07 | break-even +2.66bp
+hold to close: sides/yr 300 | 1bp IS +0.96 OOS +0.61 | 0.5bp IS +1.08 OOS +0.73 | OOS 1bp without top 5 days -0.06 | break-even +4.32bp
+hourly checks: sides/yr 336 | 1bp IS +1.33 OOS +0.95 | 0.5bp IS +1.51 OOS +1.14 | OOS 1bp without top 5 days +0.21 | break-even +4.09bp
+band 1.5: sides/yr 291 | 1bp IS +0.61 OOS +0.63 | 0.5bp IS +0.82 OOS +0.86 | OOS 1bp without top 5 days -0.22 | break-even +2.47bp
+band 2: sides/yr 178 | 1bp IS -0.50 OOS +0.73 | 0.5bp IS -0.32 OOS +0.89 | OOS 1bp without top 5 days -0.17 | break-even +1.13bp
+hourly + skip low vol: sides/yr 161 | 1bp IS +0.80 OOS +1.10 | 0.5bp IS +0.91 OOS +1.21 | OOS 1bp without top 5 days +0.40 | break-even +5.25bp

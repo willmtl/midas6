@@ -10,7 +10,7 @@ p4 = pd.read_csv("_p4.csv", index_col=0, parse_dates=True).iloc[:, 0]
 I, O = slice("2020-03-03", "2022"), slice("2023", None)
 sr = lambda x: x.mean() / x.std() * 252 ** .5
 
-e = pd.read_parquet("_alt/earnings.parquet")
+e = pd.read_parquet("engine/.cache/backend/alt/earnings.parquet")
 e = e[e.report_date >= "2020-01-01"]
 names = sorted(e.code.str[:-3].unique())
 C = yf.download(names + ["SPY", "SVXY", "BIL", "^VIX", "^VIX3M"], start="2019-12-01", progress=False, auto_adjust=True)["Close"]
