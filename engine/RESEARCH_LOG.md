@@ -17797,3 +17797,5 @@ a lower delta. Code: engine/experiments/ideas25/stack_park.py.
 - Skip the day when the prior-day QQQ move is in the IS top 20% (band units), skipped days held flat. Sharpe 1.43 to 2.00 (IS 1.59 to 2.27, OOS 1.22 to 1.64). OOS without the top 5 days 10.6% to 18.9%. Skipped days mean -6.5 bp. Placebo p 0.000. Better in 5 of 6 years. SPY improves too; IWM does not.
 - Not volatility timing: vol-target sizing alone gives 1.45, and the flag correlates 0.11 with vol rank.
 - Found after seeing OOS, so paper-trade it live first. Report: engine/reports/noise_band_skipbig.md.
+
+- 2026-12-24 bull call follow-up 10: calls by delta 0.30-0.95 (risk-matched) score 2.74-2.76 blend vs shares 3.08; dynamic delta by IV/RV or drawdown picks shares in every IS bucket. engine/reports/bull_call_all.md.
