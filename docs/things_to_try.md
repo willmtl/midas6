@@ -105,7 +105,7 @@ Start with 46 to measure how quickly existing signals lose value. For each study
 
 ### 33. Buyback credibility
 
-- [ ] Join [8-K buyback announcements](../engine/experiments/buyback_8k.py) to the next four reported quarters of repurchase spending, issuance and split-adjusted shares. Separate companies that retire shares from those offsetting compensation. *Baseline refuted (RESEARCH_LOG 2026-12-16 8-K buyback); program-completion data missing.*
+- [x] Join [8-K buyback announcements](../engine/experiments/buyback_8k.py) to the next four reported quarters of repurchase spending, issuance and split-adjusted shares. Separate companies that retire shares from those offsetting compensation. *Baseline refuted (RESEARCH_LOG 2026-12-16 8-K buyback); program-completion data missing.* **Result (Sharpe-3 round 45):** share-count shrinker book as a sleeve on the Sharpe-3 mix refuted; raw lowers OOS 3.07 to 3.06 (monthly), minus SPY alone OOS -0.67. [report](../engine/reports/sharpe3_round45_shrinker_sleeve.md)
 - [ ] At each new announcement, score only previously completed programs. Compare 63-session returns with the announcement-only baseline and a trailing net-buyback-yield control. Require incremental performance beyond both.
 
 ### 34. Management forecast accuracy
