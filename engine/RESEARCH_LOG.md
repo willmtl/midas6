@@ -17246,7 +17246,8 @@ Verdict: refuted both ways. Gating cuts p4's best days; sizing up adds volatilit
 ## 2026-12-24 Short studies rerun with real IBKR borrow (IBorrowDesk export)
 - Reg SHO threshold-list shorts (regsho_short_borrow.md): gross median +16% lives in names IB could not lend (fee median 76%).
   Shortable at IB, after borrow: median +2.3%, ex-top5% -3.9%, worst 5% -60%, worst -209%. Buy stops at +15/+25/+40% make it
-  worse (median -12.7/-3.8/-1.3%) and gaps still pass them (worst -136/-140%). Call hedge: only 1 event cached, not tested. Refuted.
+  worse (median -12.7/-3.8/-1.3%) and gaps still pass them (worst -136/-140%). Call hedge (53 events, direct ThetaData login): median -1.4 to -4.2%, worst still -49 to -59%; refuted.
+  Lead: the plain short on those 53 >= $10 optionable names median +4.4%, ex-top5% +3.8%, OOS +10.0%, worst -60% (post-hoc).
 - 4%-day recoveries borrow split (swing_borrow_split.md): large caps fee median 0.25%, 2-5 flagged trades, none OOS. Refuted.
 - Hard-to-borrow put screen (borrow_put_screen_htb.md): implied borrow 0.3-0.7x IB fee; sold HTB puts OOS ex-top5% ~-2.2%. Refuted.
 - Volatility-pause and IPO day-150 shorts (pause_ipo_short_borrow.md): the edge sits in names IB cannot lend; shortable
@@ -17597,6 +17598,28 @@ Sharpe on monthly returns x sqrt(12) (reference on this measure: IS 3.36 / OOS 3
 Verdict: refuted. The raw book is mostly beta (corr 0.43) and lowers the mix at every weight; minus SPY it wins IS (4.06) and loses OOS
 (alone -0.67), the classic IS-fit trap. Item 33's 8-K join adds nothing the share-count rule does not already capture.
 
+## Sharpe-3 round 46: variance-swap-replicated variance risk premium as a size gate (2026-12-24) — refuted
+
+Script `backend/sharpe3_round46.py` (backlog 5). No ThetaData fetch needed: model-free 30d QQQ implied variance (CBOE VIX method, r = 0) from the
+cached 15:50 chains `engine/.cache/chain_1550/QQQ/days` (1,753 days 2020-2026; every day has expirations out to 42-53 DTE). Replicated vol median
+24.1%, correlation with VXN 0.987, median gap +0.27 vol points, so the "true replication" adds almost nothing over round 39's VXN proxy.
+Gate as round 39: halve (or x1.5) the turbulence-gated four-signal portfolio when the prior day's premium is in its trailing 252d (min 126) decile; + .5 EY.
+
+| premium decile | days IS / OOS | p4 inside IS / OOS | mix IS | mix OOS | no-10-best |
+|---|---|---|---|---|---|
+| reference (no gate) | | | 3.22 | 2.88 | 2.47 |
+| swap - realized bottom x.5 | 70 / 137 | 2.41 / 3.04 | 3.19 | 2.80 | 2.37 |
+| swap - realized bottom x1.5 | | | 3.23 | 2.86 | 2.45 |
+| swap - realized top x.5 | 60 / 130 | 4.26 / 2.19 | 3.17 | 3.00 | 2.59 |
+| swap - realized top x1.5 | | | 3.19 | 2.67 | 2.24 |
+| swap - GARCH bottom x.5 | 92 / 139 | 2.91 / 3.06 | 3.14 | 2.79 | 2.36 |
+| swap - GARCH bottom x1.5 (best IS) | | | 3.26 | 2.91 | 2.50 |
+| swap - GARCH top x.5 | 85 / 100 | 4.41 / 5.52 | 3.11 | 2.64 | 2.23 |
+| swap - GARCH top x1.5 | | | 3.20 | 3.00 | 2.59 |
+
+Verdict: refuted. The IS pick (GARCH bottom x1.5) reads OOS 2.91 / no-10-best 2.50, a tie with the reference; the swap - realized decile flips
+sign between IS and OOS, as the VXN proxy did. Backlog 5 closed.
+
 ## (195) Short-squeeze fade: paper-trade forward test scheduled (2026-12-24)
 - Follows log 193 (weak lead). `python -m engine.experiments.squeeze_fade paper` appends each new trigger of three configs from the last 5 sessions to the append-only ledger `engine/.cache/paper/squeeze_fade.jsonl`, with that day's IBKR borrow fee and shares available (IBKR ftp usa.txt, same source as the shell-short paper test).
 - Configs watched: OOS-best (top-0.5% alarm, +40% in 10 days, close 25% under the 5-day high), no detector (high short interest only, +100% in 5 days, close 15% under the high), IS-picked (top-2% alarm, +100% in 5 days, first down close). Trade rule unchanged: short at the next open, stop +50%, target -30%, 20 sessions.
@@ -17622,9 +17645,26 @@ Verdict: refuted. The raw book is mostly beta (corr 0.43) and lowers the mix at 
 ## (199) Short-squeeze dip entry: forward paper test started (2026-12-24)
 - Log 198's lone survivor (buy 5% under the open the day after a top-0.5% alarm name rises >= 25% in 3 sessions; stop -25%, target +30%, 10 sessions) is likely chance, but it is the only long entry positive in both halves, so its signals are logged forward to paper/squeeze_dip.jsonl by the daily squeeze-fade paper job. Judge at >= 30 signals by forward median. First run: 3 signals. Report: engine/reports/squeeze_entry4.md.
 
+<<<<<<< HEAD
 ## 2026-12-24 core_candle weekend-row bug sweep (BTC-USD is the only ticker with weekend rows)
 Report: engine/reports/core_candle_calendar_bug.md; raw old/new in engine/reports/core_candle_calendar_bug_raw/.
 - Affected (unfiltered core_candle pivot, no trading-day guard): sharpe3_factors.py, sharpe3_factors2.py, sharpe3_alt.py (+ sharpe3_ey_perfect.py via factors source). Fixed with `C = C[C.notna().sum(1) > 500]` + reindex; _eq_factor.csv, _eq_factor2.csv, _eq_alt.csv regenerated. Unaffected: SPY-guarded flow/iv/straddle scripts, per-ticker aggregates, ticker-filtered loaders.
 - Round 33 book (turbulence + .5 EY): IS 3.22 -> 3.17, OOS 2.88 -> 2.82, OOS without 10 best 2.47 -> 2.41; without EY unchanged 3.09 / 2.78. p4 + .5 EY: OOS 2.64 -> 2.60 (p4 2.55).
 - Factors fixed: EY alone OOS 0.25 -> -0.23; gross profitability OOS 0.28 -> 0.45 (p4 + .5 OOS 2.64, IS 0.24); reversal 0.85 -> 0.09 (now hurts); SUE drift -1.07 -> +0.28 (p4 + .25 OOS 2.57); analyst surprise IS 0.58 / OOS 0.28 (p4 + .5 OOS 2.43, hurts). Insider/sentiment still negative.
 - Rounds 38/39 variants all drop ~0.05-0.07; ranking unchanged. No verdict flips to adopt.
+=======
+## (200) Polymarket market-making thread: ideas saved (2026-12-24)
+- Reddit thread on a maker bot capped at ~$300/day: fills limited by taker flow and queue position, not size. Polymarket MM blocked here (no data, latency infra). Transferable: markouts at +5/30/60 s for the calendar paper trade, and a capacity check vs 15:50 quoted size. No numbers run. Report: engine/reports/polymarket_mm_thread.md.
+## (200) Round dividend-yield support: refuted (2026-12-24)
+- Idea: a price drop pushes a payer's trailing yield up through a round level (3%, 4%) and income buyers step in. 65,297 price-driven first crossings of 0.1%-grid levels, 742 tickers, 2004-2026, entry next open, excess over SPY.
+- Whole levels vs the other 0.1% levels: 10d median IS 0.32% vs 0.31%, OOS whole below SPY at every level 2-11%; hit rates and 10th/90th percentiles equal; by year 11 of 23 positive. Half levels (2.5%, 3.5%) same.
+- Price-driven yield crossings lag SPY OOS (20d median about -0.5%): falling knife, not support. Report: engine/reports/yield_round.md.
+## (200) Short-squeeze: different squeeze definition (covering / holding runs): refuted (2026-12-24)
+- Stricter labels on the 1,555 +50% runs: cover (SI falls >= 20% after the run; 311 of 1,283 with SI) and hold (still +30% over the base 10 sessions after the cross; 1,283). Alarm refit per label.
+- Detection: no gain. Top-0.5% precision for the cover label 1.4% IS / 1.0% OOS (old alarm 1.6% / 0.9%); for hold 6.1% / 5.2% (old 5.8% / 5.2%).
+- Entries (log 196 grid) on the new alarms: 0 of 162 configs positive in both halves for either; IS-best cover early +15%: IS +2.7%, OOS -4.9%. Report: engine/reports/squeeze_cover.md.
+## (200) Max pain as a direction: refuted (2026-12-24)
+- 37 tickers with OI, 2020-26, 49,716 entries (Mon-Thu closes of expiry week to the expiry close): trading shares toward max pain -0.079% of spot/trade (t -5.4, median -0.115, win 48%). This is market beta: max pain sits below spot 63% of the time.
+- Market-neutral (minus the same-week cross-section): all +0.002 OOS, single names -0.008, monthly -0.040, 1 day to expiry -0.036; medians are about 0 and win rates 50%. Index ETFs with gap > 1% are +0.134 OOS (t 3.4) but +0.033 IS (t 1.0), with overlapping entries; this is an index-vs-megacap spread and was not pursued.
+- With pinning.py (no pin, butterflies lose), this closes max pain. Report: engine/reports/max_pain_drift.md.
+>>>>>>> main
