@@ -16624,6 +16624,11 @@ minus QQQ: top 30 17.9% CAGR, Sharpe 0.74, Omega 1.29, 8.5% without the best 3 m
 +4-8%: x10 -1.74 (t -3.2). Weakened by survivorship, not adopted. x20 +2.3-2.6 (t 2.0-2.4) is what remains.
 Report: reports/mega_shock_pit.md.
 
+## 2026-12-24 3 down days hold 5 on IWM by size of the 3-day drop (`engine/reports/iwm_3down_depth.md`)
+IWM 2000+, close > SMA200, 2 bp a side. A minimum drop of 2% (138 trades) or 3% (85) adds the most to the stack: 2.19 -> 2.36
+(IS 2.59/2.70, OOS 2.09/1.96), against 2.22 with any drop. Drops under 1.5% lose since 2020; 4%+ has too few trades.
+Without the SMA200 filter every variant lowers the stack (1.58-1.75). Before 2020 the stream is weak (Sharpe 0.31-0.45),
+and the threshold was picked after the fact: lead, paper-trade first. Base rule +0.03 here vs +0.16 in smallcap_signals, not reconciled.
 ## 2026-12-24: Stack stock signals on small caps (`engine/experiments/smallcap_signals.py`)
 RSI(2) dip-buy, 3 down days hold 5, 5-bar z-score and deep pullback on point-in-time single names under $2B (delisted
 kept), biotech vs non-bio, 25 bp a side: none beats costs or raises the stack (best: biotech deep pullback 0.54, zero
@@ -16798,3 +16803,15 @@ cell; 50-day context split rescues nothing. Refuted. Report: reports/mtf_sweep_r
 - 82 XOP lag vs XLE on an oil rise (USO for WTI, FRED timed out): 4-5 IS trades, 0% wins, no OOS. Refuted.
 - 85 DJIA splits, DIA-SPY straddle gap: moves inside normal noise, 2 events. No effect.
 - engine/data.fred now falls back to fred/<series>.csv when FRED times out and no parquet copy exists.
+Knife-edge (same report): 3% is a local peak (3.5% has no edge before 2020, 2.5% weaker tails); hold 7 > 5 > 3 at every
+threshold. "drop >= 3%, hold 7": stack 2.43 (IS 2.76, OOS 2.05). Picked after the fact; paper-trade.
+
+## 2026-12-24 3 down days by drop size on XBI: refuted (`engine/reports/xbi_3down_depth.md`)
+Same study as iwm_3down_depth on XBI 2006+. Every one of 30 cells (min drop 0-7% x hold 3/5/7, SMA200 filter) lowers the
+stack: best 2.15 vs 2.19; without the filter 1.38-1.45. Without the best 10 days nearly all cells <= 0. The IWM lead does
+not carry to biotech.
+
+## 2026-12-24 3 down days by drop size on IWC: same lead as IWM (`engine/reports/iwc_3down_depth.md`)
+IWC 2005+, SMA200 filter. Drop >= 3%, hold 5 (70 trades): stack 2.19 -> 2.36 (IS 2.65, OOS 2.04), without best 10 days
+0.50; 2.5-3.5% x hold 5-7 all 2.30-2.43. Hold 3 and no-filter variants lower the stack. Confirms the IWM rule (signal days
+IWM 82 / IWC 103 / 58 shared), not a separate stream.
