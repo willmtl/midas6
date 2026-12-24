@@ -17493,3 +17493,9 @@ portfolio by `backend/sharpe3_round41.py <csv>`, then the round-33 turbulence ga
 Verdict: refuted. IS winners (vol-of-vol gate q.7 3.04, no-take-profit spread 3.05) lose OOS; the butterfly caps the crash payoff the hedge
 exists for; the deep-ITM call pays more extrinsic than the freed cash earns; sticky strike ties OOS but is far worse IS, so it would never be picked.
 Backlog 2, 3, 9, 10 closed. Every backlog item testable on disk is now tested; only 5 (variance-swap replication) waits on ThetaData.
+
+## (192) Short-squeeze other side after confirmation (bear call spreads, long puts): refuted
+- Same 799 confirmations and cached 15:50 chains as log 191; 695 priced. Bear call spreads ATM/+20%, ATM/+30%, +20%/+40%, first expiry >= 7d or 14d, exit after 5 or 10 sessions or at expiry; long ATM put.
+- Held to expiry, bear call spreads have positive medians in both halves (+4% to +11% of max risk, win 57-82%), the first positive medians in the squeeze series. Every sum is still negative: continuing squeezes cost the full max risk and outweigh the credits. Closest: daily +20%/+40% 7d: OOS median +4.2%, win 80%, sum -1.1 on n70 (IS sum -2.5 on n170).
+- Time exits worse (medians -12% to 0%); long ATM puts median -48% to -99%.
+- Verdict: selling the squeeze's rich calls is near break-even at best, not an edge. Report: [squeeze_entry2](reports/squeeze_entry2.md) part (e).

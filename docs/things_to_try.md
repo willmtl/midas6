@@ -625,3 +625,4 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [x] 23. Buyback-blackout share of QQQ cap. Refuted (round 38, 7 mega-cap proxy): heavy-blackout days IS 3.09 / OOS 2.11, sign flips; IS-consistent sizing OOS 2.68. [report](../engine/reports/sharpe3_round38_recon_blackout.md)
 - [x] 24. Meta-labeling the wheel entries. Refuted, round 42 (engine/reports/sharpe3_round42_wheel_strike_timing.md).
 - [x] 25. Conformal prediction band for the weekly strike. Refuted, round 42 (engine/reports/sharpe3_round42_wheel_strike_timing.md).
+- [x] Short-squeeze other side after confirmation: bear call spreads (ATM/+20-30%, +20%/+40%) and long ATM puts. **Refuted** (log 192): spreads held to expiry have positive medians (+4% to +11%, win 57-82%) but every sum negative (full-loss squeezes outweigh credits); puts median -48% to -99%. [report](../engine/reports/squeeze_entry2.md) part (e).

@@ -42,6 +42,14 @@ IS pick: top-5 watchlist, last 5 sessions, 30-minute opening-range breakout, int
 - Best: intraday long call >= 14d, exit after 5 sessions: IS median -45.3% (n184), OOS -61.4% (n116), win 21%. Rare outliers (best +3,102% IS, +1,333% OOS) do not pay for the rest.
 - Full table: `squeeze_entry2.txt` section (c); rows in `squeeze_entry2_options_rows.csv`.
 
+## (e) Other side after confirmation: bear call spreads and long puts (log 192): refuted
+
+- Same confirmations and cached 15:50 chains as (c); 695 priced. Bear call spread: sell the lower strike at the bid, buy the upper at the ask, buy back at the ask/bid after 5 or 10 sessions or settle at expiry; return on max risk (width minus credit). Long ATM put: ask in, bid out. Step `sell`; table in `squeeze_entry2_sell.txt`, rows in `squeeze_entry2_sell_rows.csv`.
+- Bear call spreads held to expiry are the only trades in the whole squeeze series with a positive median in both halves: +4% to +11% of max risk, win 57-82%. But every sum is negative: the squeezes that keep going lose the full max risk (1% worst -100%), and they outweigh the small credits.
+- Closest to break-even: daily bear call spread +20%/+40%, first expiry >= 7d, held to expiry: IS median +6.4% win 81% sum -2.5 (n170), OOS median +4.2% win 80% sum -1.1 (n70).
+- Exits after 5 or 10 sessions are worse (medians -12% to 0%): the call premium stays rich while the squeeze is live.
+- Long ATM puts lose: median -48% to -99% (premium 10-15% of spot).
+
 ## (d) Borrow snapshot
 
 `engine/experiments/borrow_snapshot.py` saves `engine/.cache/borrow/YYYYMMDD.parquet` from `auditor_scan.ibkr_borrow()`. The first snapshot, `20261223.parquet`, has 20,280 rows, 20,120 of them with a fee. It is not scheduled.

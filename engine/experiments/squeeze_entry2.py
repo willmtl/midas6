@@ -212,11 +212,11 @@ def capped(f, *a, s=240):   # _theta_call waits forever on a busy key: give up o
     try: return f(*a)
     finally: signal.alarm(0)
 
-def chain_at(t, d, e, hm='15h50min'):
+def chain_at(t, d, e, hm='15h50min', right='C'):
     try: q = capped(D.chain_5m, t, str(d.date()), str(e.date()))
     except Exception: return None
     if q is None or not len(q): return None
-    return q[(q.right == 'C') & (q.timestamp == pd.Timestamp(d).tz_localize(NY) + pd.Timedelta(hm))].set_index('strike')
+    return q[(q.right == right) & (q.timestamp == pd.Timestamp(d).tz_localize(NY) + pd.Timedelta(hm))].set_index('strike')
 
 def spot1550(t, d):
     b = fetch_5m(t, d)
@@ -281,6 +281,51 @@ def step_options():
     CD.joinpath('options_meta.json').write_text(json.dumps(dict(miss=miss, n=len(conf), src=conf.src.value_counts().to_dict())))
     say('option rows', len(R), miss)
 
+def step_sell():
+    """Other side after confirmation: bear call spread (sell the lower strike at the bid, buy the upper at the ask; buy back at
+    ask/bid; r on max risk = width - credit) and long ATM put (ask in, bid out). Exits after 5 or 10 sessions or at expiry."""
+    CAL = D.bars('QQQ').index
+    O = get('options'); rows = []
+    for (t, d, src, oos, dmin), g in O[(O.w == 0) & (O.exit == 'time5')].groupby(['t', 'd', 'src', 'oos', 'dte']):
+        s0 = g.spot.iloc[0]
+        exps = pd.Series(sorted(W.eod_chain(t, d, CAL[min(CAL.get_loc(d) + 12, len(CAL) - 1)]).expiration.unique()))
+        e = pd.Timestamp(exps[exps >= d + pd.Timedelta(days=int(dmin))].iloc[0])
+        last = CAL[CAL <= e][-1]; days = CAL[(CAL > d) & (CAL <= last)]
+        xd = {'time5': days[min(4, len(days) - 1)], 'time10': days[min(9, len(days) - 1)], 'expiry': last}
+        qc, qp = chain_at(t, d, e), chain_at(t, d, e, right='P')
+        if qc is None or qp is None: continue
+        s_last = spot1550(t, last)
+        for rule, d1 in xd.items():
+            c1 = None if rule == 'expiry' else chain_at(t, d1, e); p1 = None if rule == 'expiry' else chain_at(t, d1, e, right='P')
+            s1 = s_last if rule == 'expiry' else spot1550(t, d1)
+            for lo, hi in ((0, .2), (0, .3), (.2, .4)):
+                k1 = qc[qc.bid > 0].index; k1 = k1[np.abs(k1 - s0 * (1 + lo)).argmin()] if len(k1) else None
+                k2 = qc[(qc.index > (k1 or 0)) & (qc.ask > 0)].index
+                if k1 is None or not len(k2): continue
+                k2 = k2[np.abs(k2 - s0 * (1 + hi)).argmin()]; credit = qc.bid[k1] - qc.ask[k2]; risk = k2 - k1 - credit
+                if not (credit > 0 and risk > 0): continue
+                if c1 is not None and k1 in c1.index and k2 in c1.index and c1.ask[k1] > 0: cost = c1.ask[k1] - c1.bid[k2]
+                elif rule == 'expiry' and np.isfinite(s1): cost = max(s1 - k1, 0) - max(s1 - k2, 0)
+                else: continue
+                rows.append(dict(t=t, d=d, src=src, oos=oos, dte=dmin, kind=f'bear call spread +{lo:.0%}/+{hi:.0%}', exit=rule,
+                                 r=(credit - cost) / risk, prem=credit / s0, stock=s1 / s0 - 1))
+            kp = qp[qp.ask > 0].index
+            if not len(kp): continue
+            kp = kp[np.abs(kp - s0).argmin()]; debit = qp.ask[kp]
+            if p1 is not None and kp in p1.index: val = p1.bid[kp]
+            elif rule == 'expiry' and np.isfinite(s1): val = max(kp - s1, 0)
+            else: continue
+            rows.append(dict(t=t, d=d, src=src, oos=oos, dte=dmin, kind='long ATM put', exit=rule, r=val / debit - 1,
+                             prem=debit / s0, stock=s1 / s0 - 1))
+    R = pd.DataFrame(rows); csv(R, 'sell_rows')
+    out = [f'== (e) other side after confirmation: {R.groupby(["t", "d"]).ngroups} confirmations priced']
+    for (src, dte, kind, ex), g in R.groupby(['src', 'dte', 'kind', 'exit']):
+        out.append(f'{src} {kind} first expiry >= {dte}d, exit {ex} (premium median {g.prem.median():.1%} of spot)')
+        for o, l in ((False, 'IS 2020-23'), (True, 'OOS 2024+')):
+            h = g[g.oos == o]
+            if len(h): out.append('    ' + line(l, stats(h.r, h.d)) + f' | worst 1% {h.r.quantile(.01):+.0%}')
+    txt = '\n'.join(out); open(f'{OUT}_sell.txt', 'w').write(txt + '\n'); print(txt)
+
 def step_report():
     a = open(CD / 'part_a.txt').read(); b = open(CD / 'part_b.txt').read(); O = json.loads(CD.joinpath('options_meta.json').read_text())
     R = get('options')
@@ -296,4 +341,4 @@ def step_report():
     txt = '\n'.join(out); open(f'{OUT}.txt', 'w').write(txt + '\n'); print(txt)
 
 if __name__ == '__main__':
-    {'daily': step_daily, 'intraday': step_intraday, 'options': step_options, 'report': step_report}[sys.argv[1]]()
+    {'daily': step_daily, 'intraday': step_intraday, 'options': step_options, 'report': step_report, 'sell': step_sell}[sys.argv[1]]()
