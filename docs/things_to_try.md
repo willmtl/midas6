@@ -562,3 +562,33 @@ BTC sleeves and portfolio validation
 - [x] IV as the tie-break for the 4% up-day top-100 swing sleeve when slots are full. **Refuted (2026-12-24)**: only 2-3 of 73 trades ever contested; every order within random noise (stack_sleeve_iv.md).
 - [ ] Rising single-stock IV (Barchart "IV trend rising"; An-Ang-Bali-Cakici 2014 IV changes). *Blocked: month-end IV cache empty for 2020-05..2023-04; refetch on ThetaData* (stack_sleeve_iv.md).
 - [x] Short-squeeze with IBorrowDesk borrow history (fee, fee change, available shares vs 60d peak, previous-day snapshot) in detection and entry. **Refuted** (log 190): AUC 0.804 -> 0.812 OOS, top-0.5% precision 7.4 -> 8.8%; every stock entry OOS median negative (borrow watchlist -8.5%, fee-spike trigger -19.2%). [report](../engine/reports/squeeze_borrow.md).
+
+## New ideas batch (2026-12-24, engine/reports/new_ideas_2026-12-24.md)
+
+Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live stack.
+
+- [ ] 1. Fixed-premium strike instead of fixed 0.20 delta.
+- [ ] 2. Broken-wing put butterfly in place of the monthly 2/8% put spread.
+- [ ] 3. Deep-ITM call as stock replacement for assigned shares.
+- [ ] 4. In-the-money covered call (0.65-0.75 delta) to exit assigned shares fast.
+- [ ] 5. Variance-swap-replicated variance risk premium as a size gate.
+- [ ] 6. GARCH(1,1) / EGARCH forecast vs implied.
+- [ ] 7. Hidden Markov regime model.
+- [ ] 8. Change-point detection on QQQ volatility.
+- [ ] 9. Vol-of-vol gate for the weekly double calendar.
+- [ ] 10. Sticky-strike vs sticky-delta after down days.
+- [ ] 11. Skew steepening day-over-day as entry timing.
+- [ ] 12. Downside / upside semivariance ratio as delta selector.
+- [ ] 13. Half-Kelly sizing per stack leg.
+- [ ] 14. Component drawdown / leg correlation risk budget.
+- [ ] 15. Volatility-managed stack (Moreira-Muir).
+- [ ] 16. Turbulence index gate.
+- [ ] 17. Absorption ratio.
+- [ ] 18. Weekend theta: Friday vs Monday entry.
+- [ ] 19. Quarterly witching weeks.
+- [ ] 20. Nasdaq-100 annual reconstitution and special rebalances.
+- [ ] 21. Leveraged-ETF rebalancing flow at the close.
+- [ ] 22. Mega-cap earnings-cluster weeks.
+- [ ] 23. Buyback-blackout share of QQQ cap.
+- [ ] 24. Meta-labeling the wheel entries.
+- [ ] 25. Conformal prediction band for the weekly strike.
