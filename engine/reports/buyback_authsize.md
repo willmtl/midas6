@@ -63,3 +63,34 @@ Next: live/paper-trade log by scanning EDGAR 8-Ks each morning before the open; 
   | 1.00 | 76.3% | 2.23 | -20.5% | 2.16 | 2.31 |
   At 20 bp, w 0.25: 50.8% / 2.51. Tail check (no-average rule), w 0.25: without the best 5/10/20 trade days Sharpe 2.48 / 2.39 /
   2.27, so the gain over the stack rests on about 10-20 of 372 days; trade-day P&L median +0.34%, quartiles -1.2% / +1.7%.
+
+## Iteration 3: filters (earnings, market cap, size)
+
+Raw: `buyback_authsize_earn.txt`, `buyback_authsize_overlay.txt`. Trade unchanged: buy next-session open, sell close, short SPY, 10 bp.
+
+**Earnings timing** (EODHD report date within 3 days of the filing):
+
+| | n | mean | median | t | mean without top 5% |
+|---|---|---|---|---|---|
+| IS with earnings | 113 | +0.53% | +0.89% | 1.8 | +0.23% |
+| IS standalone | 59 | +0.32% | +0.23% | | +0.19% |
+| OOS with earnings | 316 | +0.66% | +0.50% | 3.1 | +0.16% |
+| OOS standalone | 135 | +0.29% | +0.32% | 1.4 | +0.00% |
+
+Control: every $1B+ earnings reaction session, open to close vs SPY: median -0.08% IS (n 18,355), -0.13% OOS (n 32,122).
+So the buyback edge is not generic post-earnings drift. But as a stack overlay (w 0.25) the earnings-only subset gives
+Sharpe 2.57 vs 2.59 for all events: fewer trade days cancel the higher per-trade edge. **Not a useful filter.**
+
+**Market cap** (the one filter that helps):
+
+| | IS median | IS 5%-trimmed mean | OOS median | OOS 5%-trimmed mean | overlay w 0.25 | without best 10 days |
+|---|---|---|---|---|---|---|
+| $1-5B (n 305) | +0.82% | +0.72% | +0.40% | +0.64% | 54.0% / Sharpe 2.64 | 2.43 |
+| > $5B (n 360) | +0.24% | +0.36% | +0.20% | +0.27% | 46.5% / 2.38 | 2.25 |
+| all $1B+ | | | | | 52.9% / 2.59 | 2.39 |
+
+The $1-5B tier earns about 2x per trade in both halves. Over $5B it barely adds to the stack (2.38 vs 2.36).
+Rule update: **trade $1-5B names only** (or size > $5B at half weight).
+
+**Authorization size**: >= 10% of market cap vs 5-10%: same OOS median (+0.34%), overlay 2.55 vs 2.45. Bigger is
+slightly better, not enough to cut the 5-10% bucket.
