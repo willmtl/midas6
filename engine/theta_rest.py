@@ -39,3 +39,7 @@ class ThetaClient:
                 raise RuntimeError(f"{CODES.get(x.code, x.code)}: {x.read()[:200]!r}") from None
             return pl.read_csv(io.BytesIO(body), try_parse_dates=True, infer_schema_length=None)
         return call
+
+
+if os.environ.get("THETA_DIRECT"):  # shortcut: direct login while the Terminal is kicked (HTTP 478); drop once the Terminal holds its session
+    from thetadata import ThetaClient  # noqa: F811
