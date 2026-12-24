@@ -17588,3 +17588,8 @@ Verdict: refuted. The raw book is mostly beta (corr 0.43) and lowers the mix at 
 
 ## (199) Short-squeeze dip entry: forward paper test started (2026-12-24)
 - Log 198's lone survivor (buy 5% under the open the day after a top-0.5% alarm name rises >= 25% in 3 sessions; stop -25%, target +30%, 10 sessions) is likely chance, but it is the only long entry positive in both halves, so its signals are logged forward to paper/squeeze_dip.jsonl by the daily squeeze-fade paper job. Judge at >= 30 signals by forward median. First run: 3 signals. Report: engine/reports/squeeze_entry4.md.
+
+## (200) Round dividend-yield support: refuted (2026-12-24)
+- Idea: a price drop pushes a payer's trailing yield up through a round level (3%, 4%) and income buyers step in. 65,297 price-driven first crossings of 0.1%-grid levels, 742 tickers, 2004-2026, entry next open, excess over SPY.
+- Whole levels vs the other 0.1% levels: 10d median IS 0.32% vs 0.31%, OOS whole below SPY at every level 2-11%; hit rates and 10th/90th percentiles equal; by year 11 of 23 positive. Half levels (2.5%, 3.5%) same.
+- Price-driven yield crossings lag SPY OOS (20d median about -0.5%): falling knife, not support. Report: engine/reports/yield_round.md.
