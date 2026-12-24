@@ -16626,6 +16626,29 @@ Report: reports/mega_shock_pit.md.
 - Grain export inspections (`grain_inspections`): FGIS certificates vs same-week 3-year norm, ETF 5-session drift after the Monday report. Positive IS for all 3 grains; OOS small: SOYB 4-week +23.1 pt (without top 10% +17.9, n72, win 62%), CORN/WEAT ~0 without top 10%; soybean pre-2020 negative. Weak lead; no grain options on disk.
 - Blocked (reports written): lithium turn (`lithium_turn`, no free price/shipment history), gold front-month backwardation (`gold_backwardation`, no COMEX curve by month), cattle on feed (`cattle_on_feed`, no per-contract cattle futures/options).
 - External data (EIA xls, FGIS csv, Yahoo HG=F, FRED csv) saved under `engine/.cache/ext/` in the run worktree; shared helpers in `engine/experiments/l12c/common.py`.
+## 2026-12-24 List 12 #71-80: international markets
+Underlying first; options only if the underlying shows an edge in both halves (none did). Scripts run through
+`engine/experiments/run_in_project_container.sh` (worktree not mounted in the backend container).
+- FEZ vs SPY on the EU–US manufacturing PMI gap (`eu_us_pmi_gap`): refuted. 92 ISM days 2019-2026, rank corr IS +0.03 / OOS −0.16; FEZ − FXE − SPY long-short negative without the top 10% in both halves (−17.7 / −28.0).
+- FXE after divergent ECB vs Fed 2y moves (`ecb_fed_divergence`): refuted. 127 decisions; FXE moves with the divergence in the same window (corr −0.47); 5/10d follow-through flips by half and horizon, ≈0 without the top 10%.
+- FXY after confirmed MoF intervention (`yen_intervention`): refuted / 6 episodes. 21d median −1.07% from confirmation, −0.86% after 25 non-intervention jumps: the yen gives back either way.
+- EWZ after BCB spot dollar sales (`brazil_fx_ops`): refuted. 137 days; IS open→5d median +1.16 but −11.4 without the top 10% (March 2020 cluster); OOS open→close median −0.40, 22% up.
+- EWW on Mexico shipment surprises vs the 21d move (`mexico_shipments`): refuted. IS f21 −32.3 without the top 10%; OOS +49.0 (1/month) but fading the 21d move alone on the same days does +56.2, so the data adds nothing.
+- EWY around Korea short-sale ban lifts (`korea_short_ban`): inconclusive, 2 events. EWY 21d +3.5 (2021) / +4.8 (2025), ahead of EWT/EWJ in 2021; 30-DTE put skew unchanged (3.35 → 3.78 vs EWJ 4.84 → 5.14); 2025 swamped by the tariff crash.
+- Blocked (`blocked_intl_76_78_79_80`): #76 India monsoon (IMD regional revisions in PDFs only), #78 South Africa power (no Eskom load-shedding / EAF history), #79 Australia iron ore (no Port Hedland history), #80 WCS–WTI (Alberta API 403, no WCS on EODHD).
+Reports: reports/eu_us_pmi_gap.md, ecb_fed_divergence.md, yen_intervention.md, brazil_fx_ops.md, mexico_shipments.md, korea_short_ban.md, blocked_intl_76_78_79_80.md.
+## 2026-12-24 — List 12 execution and contract selection, ideas 1-10 (engine/experiments/list12_exec/)
+QQQ chain_1550 and chain5m (5-minute NBBO snapshots) 2020-2026, settled on the raw close; IS 2020-23, OOS 2024+.
+- Synchronized quotes (`list12_stale_quotes`): wheel pick stale at 15:50 on 0.5% of 2194 days; fresh-only IS median 0.309 vs all 0.309 per $100 strike. Refuted, no effect.
+- Opening chain fill (`list12_open_chain_fill`): chain ready at 09:35 on 93% of 2210 days; wait minus fixed median 0; OOS not-ready days median -0.005. Refuted.
+- Statement-level fees (`list12_fees_by_order_type`): blocked, no broker statements. Partial: fees 0.4-1.7% of |net| per package; 1% of mean P&L wheel put, 10% credit spread, 15% double calendar; no wheel put below $30 credit, so a minimum-credit rule never binds.
+- One adverse tick on the widest leg (`list12_adverse_tick`): ticks absorbable (median P&L at mid / $1) wheel put 116 / 168, credit spread 62 / 90, double calendar 29 / 7.5 (its half-spread across legs $43 > OOS median edge). Ranking confirmed; calendar is fragile.
+- Leg order (`list12_leg_order`): hedge-first minus simultaneous median 0 (q10 -1.2, q90 +1.2 per $100 width); short-first +0.57 IS / +0.39 OOS but second leg not firm on 26-44% of 2020-23 days. Keep simultaneous.
+- Failed roll (`list12_failed_roll`): 424 events; retry next session minus wait median +$41 IS / +$68 OOS per contract, mean -$6 / +$32; down legs q50 -$171 / -$224. Mixed, weak lead.
+- Wider spreads, fewer contracts (`list12_spread_width`): $2,000 debit, long 2% OTM, short 5/8/11/15%; fees $8 -> $4, closing cost $25 -> $9; IS down months median payoff 4,642 / 5,643 / 5,103 / 3,721. Current 8% best; refuted.
+- Two feeds (`list12_two_feeds`): blocked, only ThetaData option quotes; chain_1550 vs chain5m identical on 100% of 65,244 quotes (same vendor).
+- Zero-bid long wings (`list12_zero_bid_wings`): 80,581 zero-bid OTM put quotes, paid at expiry on 0.01%, mean payoff $0.02 vs $0.65 fee to close. Keep the wing for the fee.
+- Delta range pick (`list12_delta_range`): differs from mid-delta pick on 1.4% of 1747 days; median range width 0.004. Refuted, no effect.
 
 ## 2026-12-24 — List 12 ideas 11-20: options on the 4% day swing trades, all refuted (swing_options_l12)
 - `engine/experiments/swing_wheel/swing_options_l12.py`: 102 pullback10 4% day trades (2020-03+, IS 77 / OOS 25), EOD chains, buying at the ask and selling at the bid. Output `engine/reports/swing_options_l12.txt`.
@@ -16687,3 +16710,10 @@ Script `engine/experiments/list12/industry.py`, output `engine/reports/list12_in
 ## Global liquidity and the dollar, Fidelity chart (2026-12-24)
 
 Source: Reddit r/Beat_the_benchmark, "Liquidity is still the major threat...", posting Timmer's chart (global M2 +5.4% y/y, DXY 106.7). Report: `engine/reports/global_liquidity_dollar.md`. No new run: the dollar trend (1974+, below plain trend), M2 growth (wrong sign) and net liquidity (CAGR-only) are all already tested. Global M2 in USD is a mix of M2 and the inverse dollar, and the FMR series is proprietary. Refuted as a timing signal.
+## 2026-12-24 — CRCL x USDC supply follow-up (engine/experiments/crcl_usdc.py)
+Is the crcl_three lead (hold CRCL while USDC 28d supply growth > 0) real? Refuted as a CRCL signal. Report: engine/reports/crcl_usdc.md.
+- DefiLlama row d = ~00:00 UTC snapshot of d, so lag 1 is ~20 h stale (tradable); no look-ahead.
+- On-spells +112% but +149% is the 2025-06-11..23 IPO run; without it on = -15%, off = -80%. 11 spells each; median on +3.9%, off -7.4%.
+- Windows: USDC 7/14/28d win, 21d +16%, 42d -44%, 56d -35%, 90d -25%; 28d lag 5 -21%. USDT loses everywhere; USDC share no edge.
+- CRCL own trend (10/20/50d MA, 20/28d mom) -53 to -19%; weekly lead-lag USDC -> CRCL 0.19 at 2 weeks (81 weeks, ~1.7 SE).
+- Same rule since CRCL IPO beats hold on COIN/HOOD/MSTR/BTC (+40..+64 pt) but loses 2023 (COIN -370, MSTR -323, HOOD -63 pt): a 2025-26 crypto-bear filter. No paper trade.

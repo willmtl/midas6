@@ -419,20 +419,20 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 - [x] Strip borrow costs out of the single-name put screen (put-call parity, dividends, borrow fees) vs the plain IV-vs-RV screen. Refuted on mega caps (borrow moves IV ~0.12 pts, rho 0.999), both lose OOS. *Hard-to-borrow part blocked: needs borrow-fee history.* [report](../engine/reports/borrow_put_screen.md)
 - [ ] SPX option pricing around clustered autocall dates (live notes near redemption thresholds), matched for expiry and month-end effects. *Blocked: needs autocall note terms at scale (SRP/Bloomberg or a 424B2 parser).* [report](../engine/reports/spx_autocall.md)
 - [x] FXI after an unexpected yuan fixing (fixing vs a frozen forecast), after the U.S. open, net of the Hong Kong session. Refuted; no follow-through after the US open (|rho| < 0.08), OOS sign reversed. [report](../engine/reports/fxi_yuan_fix.md)
-- [x] CRCL (Circle): wheel / covered calls on its rich premiums, USDC supply and BTC as signals, pair vs COIN. Options income and pair refuted; BTC signal refuted; USDC 28d supply growth > 0 is a lead on CRCL (+109% vs -44% hold, placebo p 0.06) but fails on COIN 2021+, so paper-trade only. [report](../engine/reports/crcl_three.md)
+- [x] CRCL (Circle): wheel / covered calls on its rich premiums, USDC supply and BTC as signals, pair vs COIN. Options income and pair refuted; BTC signal refuted; USDC 28d supply growth > 0 is a lead on CRCL (+109% vs -44% hold, placebo p 0.06) but fails on COIN 2021+; follow-up refuted it (one IPO spell, fragile window, a 2025-26 crypto-bear filter on every crypto name). [report](../engine/reports/crcl_three.md), [follow-up](../engine/reports/crcl_usdc.md)
 
 ### List 12
 Execution and contract selection
-- [ ] Synchronized quotes: score trades only when underlying and both legs refreshed in the same short window; measure edge lost when stale combinations are excluded.
-- [ ] Wait for the opening chain to fill (enough nearby strikes with firm two-sided quotes) vs fixed opening entry; charge the move missed while waiting.
-- [ ] Statement-level fees by order type (singles, spreads, rolls); which trades drop below minimum net credit.
-- [ ] One adverse tick on the widest leg of each spread; rank strategies by extra slippage absorbed before edge is gone.
-- [ ] Hedge-first vs short-first vs simultaneous entry: net cost, time exposed, setups abandoned when the second leg can't fill.
-- [ ] Failed roll rule: old put closed, replacement missed; wait for next original signal vs retry once next session.
-- [ ] Wider spreads, fewer contracts at the same max dollar loss; per-contract fees, whole-contract sizing, cost of closing the wider spread.
-- [ ] Verify suspicious quotes across two feeds (aligned timestamps, contract IDs); replay trades that flip sign on the second feed.
-- [ ] Zero-bid long wings: sell rest of spread and keep the wing vs close the package at an executable price; residual cash flows, exercise outcomes.
-- [ ] Strike selection by delta range from both quote sides (closest plausible range to target) vs midpoint-delta selection.
+- [x] Synchronized quotes: score trades only when underlying and both legs refreshed in the same short window; measure edge lost when stale combinations are excluded. Refuted, no effect; wheel pick stale on 0.5% of days, dropping stale quotes moves IS mean +0.005 per $100 strike. [report](../engine/reports/list12_stale_quotes.md)
+- [x] Wait for the opening chain to fill (enough nearby strikes with firm two-sided quotes) vs fixed opening entry; charge the move missed while waiting. Refuted; QQQ chain full at 09:35 on 93% of days, waiting gains median 0 (OOS not-ready days median -0.005 per $100). [report](../engine/reports/list12_open_chain_fill.md)
+- [x] Statement-level fees by order type (singles, spreads, rolls); which trades drop below minimum net credit. *Blocked: no broker statements in the repo.* Partial: no wheel put below a $30 credit; fees 1% of mean P&L on the wheel put, 10% credit spread, 15% double calendar. [report](../engine/reports/list12_fees_by_order_type.md)
+- [x] One adverse tick on the widest leg of each spread; rank strategies by extra slippage absorbed before edge is gone. Ranking: wheel put absorbs 116 / 168 ticks (IS / OOS median), credit spread 62 / 90, double calendar 29 / 7.5 (half-spread $43 already exceeds its OOS edge). [report](../engine/reports/list12_adverse_tick.md)
+- [x] Hedge-first vs short-first vs simultaneous entry: net cost, time exposed, setups abandoned when the second leg can't fill. Refuted for hedge-first (median 0 vs simultaneous); short-first +0.4-0.6 per $100 width but the second leg is not firm on 26-44% of 2020-23 days. Keep simultaneous. [report](../engine/reports/list12_leg_order.md)
+- [x] Failed roll rule: old put closed, replacement missed; wait for next original signal vs retry once next session. Mixed; retry next session beats waiting median +$41 IS / +$68 OOS per contract, IS mean -$6, down legs q50 -$171 / -$224. Weak lead, no rule change. [report](../engine/reports/list12_failed_roll.md)
+- [x] Wider spreads, fewer contracts at the same max dollar loss; per-contract fees, whole-contract sizing, cost of closing the wider spread. Refuted; wider/fewer saves $2-4 fees and $5-16 closing cost per month, while the current 8% short has the best IS down-month payoff (median $5,643). [report](../engine/reports/list12_spread_width.md)
+- [x] Verify suspicious quotes across two feeds (aligned timestamps, contract IDs); replay trades that flip sign on the second feed. *Blocked: only ThetaData option quotes on disk.* Partial: chain_1550 and chain5m 15:50 identical on 100% of 65,244 quotes (same vendor). Unblock: log broker quotes at order time. [report](../engine/reports/list12_two_feeds.md)
+- [x] Zero-bid long wings: sell rest of spread and keep the wing vs close the package at an executable price; residual cash flows, exercise outcomes. Keep the wing (saves $0.65 fee); zero-bid OTM puts paid at expiry on 0.01% of 80,581 quotes. 15% of credit spreads see a zero-bid wing. [report](../engine/reports/list12_zero_bid_wings.md)
+- [x] Strike selection by delta range from both quote sides (closest plausible range to target) vs midpoint-delta selection. Refuted, no effect; picks differ on 1.4% of days, median delta range width 0.004. [report](../engine/reports/list12_delta_range.md)
 Options on the 4%-day swing sleeve
 - [x] Protect only the first two nights with a put spread vs protection for the whole swing; when losses occur, premium spent. Refuted; 2-night put spread median IS +10.3 / OOS +13.9 vs shares +15.1 / +17.7, worst unchanged (-28.0 vs -28.3); only 26% of troughs fall in the first 2 sessions. [report](../engine/reports/swing_two_night_puts.md)
 - [x] Earnings during open swing: hold with put spread vs close and re-enter vs hold shares. Refuted; holding through the report is best (median IS +11.8 / OOS +19.8 vs hedge +11.2 / +17.6, re-enter +9.8 / +17.5), n 26. [report](../engine/reports/swing_earnings_hold.md)
@@ -500,16 +500,16 @@ Industry activity
 - [ ] Spot vs contract DRAM divergence: MU options only if one leads after costs. Needs dated pricing history. *Blocked: dated DRAM spot/contract history is paid (TrendForce).* [report](../engine/reports/dram_spot_contract.md)
 - [ ] Cross-border vs domestic payment volume acceleration: payment-network spreads; control FX. *Blocked: Visa/MA volumes only in release text; needs a parser.* [report](../engine/reports/crossborder_payments.md)
 International markets
-- [ ] Europe–US manufacturing survey gap: FEZ options vs equity pair, adjusted for EUR/USD.
-- [ ] Divergent ECB vs Fed rate-path surprises: FXE spreads only beyond the currency's own move.
-- [ ] Yen options after confirmed MoF intervention vs similar yen jumps without one.
-- [ ] Large Brazilian central bank FX operations: EWZ beyond the real and Brazil futures before US open.
-- [ ] Mexico industrial shipment data vs recent equity returns: EWW spreads vs peso-only signal.
-- [ ] Indian regional monsoon revisions mapped to industries: INDA options beyond shares (IMD).
-- [ ] Korea lifting short-sale ban: EWY skew and returns vs other Asian ETFs.
-- [ ] South African power availability deteriorating: EZA or miner spreads, control commodities and rand.
-- [ ] Australian iron-ore shipments vs Chinese demand diverging: EWA spreads vs shares.
-- [ ] WCS–WTI discount: Canadian-heavy producer spreads vs crude-only rule and less-exposed producers.
+- [x] Europe–US manufacturing survey gap: FEZ options vs equity pair, adjusted for EUR/USD. Refuted: 92 releases, rank corr IS +0.03 / OOS −0.16, both halves negative without the top 10%. [report](../engine/reports/eu_us_pmi_gap.md)
+- [x] Divergent ECB vs Fed rate-path surprises: FXE spreads only beyond the currency's own move. Refuted: 127 decisions, FXE prices the divergence at once (corr −0.47); follow-through flips sign by half and horizon, ≈0 without the top 10%. [report](../engine/reports/ecb_fed_divergence.md)
+- [x] Yen options after confirmed MoF intervention vs similar yen jumps without one. Refuted / too few: 6 episodes, FXY 21d median −1.07% after confirmation vs −0.86% after non-intervention jumps (n 25). [report](../engine/reports/yen_intervention.md)
+- [x] Large Brazilian central bank FX operations: EWZ beyond the real and Brazil futures before US open. Refuted: 137 BCB spot-sale days; IS open→5d +1.16 median but −11.4 without the top 10% (March 2020); OOS open→close median −0.40. [report](../engine/reports/brazil_fx_ops.md)
+- [x] Mexico industrial shipment data vs recent equity returns: EWW spreads vs peso-only signal. Refuted: data-surprise divergence IS f21 −32.3 without the top 10%; OOS +49.0 but fading the 21d move alone on the same days does +56.2. [report](../engine/reports/mexico_shipments.md)
+- [ ] Indian regional monsoon revisions mapped to industries: INDA options beyond shares (IMD). *Blocked: IMD regional revisions only in PDFs, no industry-region map, no INDA chains.* [report](../engine/reports/blocked_intl_76_78_79_80.md)
+- [x] Korea lifting short-sale ban: EWY skew and returns vs other Asian ETFs. Inconclusive (2 lifts): EWY 21d +3.5 / +4.8 vs controls, skew unchanged (2021 3.35→3.78 vs EWJ 4.84→5.14); 2025 swamped by tariff crash. [report](../engine/reports/korea_short_ban.md)
+- [ ] South African power availability deteriorating: EZA or miner spreads, control commodities and rand. *Blocked: no Eskom load-shedding / EAF history reachable.* [report](../engine/reports/blocked_intl_76_78_79_80.md)
+- [ ] Australian iron-ore shipments vs Chinese demand diverging: EWA spreads vs shares. *Blocked: no Port Hedland shipment history.* [report](../engine/reports/blocked_intl_76_78_79_80.md)
+- [ ] WCS–WTI discount: Canadian-heavy producer spreads vs crude-only rule and less-exposed producers. *Blocked: no WCS price history (Alberta API 403, not on EODHD).* [report](../engine/reports/blocked_intl_76_78_79_80.md)
 Funds, relative pricing, and hedge instruments
 - [ ] Dividends implied by index option forwards vs CME dividend futures, synchronized prices and financing. *Blocked: no CME dividend futures history; the implied-vs-realized half is buildable from chain_1550/SPY but not run.* [report](../engine/reports/dividend_futures_implied.md)
 - [ ] Oil curve shape change with XOP lagging XLE: paired options vs ETF pair. *Curve part blocked (no oil futures curve); WTI-spot version scripted in engine/experiments/hedge_instruments.py, not run yet.*

@@ -1,0 +1,19 @@
+FXY long, % from the US open; intervention days (MoF):
+       day  first_of_episode  jump_%  next_5  next_21  conf_5  conf_21
+2022-09-22              True    1.10   -1.12    -3.23   -1.88    -5.93
+2022-10-21              True    1.82    1.04     4.82    1.26     6.99
+2024-04-29              True    1.21    2.26    -0.19    0.75    -2.93
+2024-05-01             False    0.10   -0.54    -1.59    0.75    -2.93
+2024-07-11              True    1.80    0.44     7.73    3.85     3.80
+2024-07-12             False    0.67    0.32     7.35    3.85     3.80
+2026-04-30              True    2.39   -0.17    -1.96    0.15    -1.67
+2026-05-04             False    0.00    0.33    -1.54   -0.47    -1.67
+2026-05-06             False    0.86   -0.92    -2.38   -0.47    -1.67
+2026-07-30              True    2.58    0.64    -0.47    0.64    -0.47
+2026-07-31             False    0.14   -0.65    -2.10    0.64    -0.47
+2026-08-03             False    1.46   -1.13    -1.85    2.28     1.59
+
+intervention, first day of each episode    n   6 | next_5 median +0.54 up 67% | next_21 median -0.33 up 33% | conf_5 median +0.69 conf_21 median -1.07 up 33%
+intervention, all days                     n  12 | next_5 median +0.08 up 50% | next_21 median -1.56 up 25% | conf_5 median +0.69 conf_21 median -1.07 up 33%
+control jumps >= 1.5%, no intervention     n  25 | next_5 median -0.49 up 44% | next_21 median -0.86 up 36%
+control by period: IS 2019-23 n 15 next_21 median -0.22 up 40% | OOS 2024+ n 10 next_21 median -1.40 up 30%

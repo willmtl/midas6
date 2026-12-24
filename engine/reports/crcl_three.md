@@ -66,3 +66,7 @@ without them).
 ## Not checked
 
 Earnings-event options on CRCL, CRCL vs the 2y Treasury yield (reserve income), USDT supply, borrow cost history.
+
+**Follow-up (2026-12-24):** the USDC 28d lead is downgraded to refuted in [crcl_usdc.md](crcl_usdc.md): one IPO spell
+carries the on-gain, the window is fragile (42d -44%), and it is a 2025-26 crypto-bear filter (same rule on COIN, HOOD,
+MSTR wins since 2025-06, loses 2023 by 63-370 pt).
