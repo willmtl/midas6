@@ -17707,3 +17707,4 @@ live 20.01 vs hold 10.44. Confirmed: timed covered calls beat holding shares on 
 - 5% OTM ~30 DTE short puts on 118 names (`backend/buyback_puts.py`): 2020-23 shrinkers -0.28%/trade vs all -0.19%; heavy minus light t 0.3.
 - Index blackout timing on SPY/QQQ (`backend/buyback_blackout.py`): quintiles not monotonic, placebo p 0.28-0.98 in-sample.
 - No tradable buyback edge; the shrinker book's exposure = USMV. Panel `_bb/buyback_panel.csv` rebuilt with START=2009. Report: engine/reports/buyback_tradable_search.md.
+- 45k–55k pair: Deribit 1JAN27 smile gives 73.0% vs market 68%; 55k–60k rich (7.1% vs 10%). Edge ~5 points before spread, within model error; ~27% chance of losing the full $0.68. Report: engine/reports/btc_range_vs_options_iv.md. Kalshi book: pair fills at 0.667 (~+3¢ after fee); only 50k–55k YES at 0.27 keeps an edge (~+4.3¢); no buy-all arbitrage (asks sum 1.006).
