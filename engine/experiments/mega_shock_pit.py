@@ -8,7 +8,7 @@ import sys
 import pandas as pd
 
 from engine import data
-from engine.experiments.mega_shock_followup import stock_test
+from engine.experiments.mega_shock_followup import book, stock_test, tstat
 from engine.experiments.mega_shock_qqq import returns
 
 CAND = 100   # per month, names ranked by dollar volume before the ETF / no-earnings filter
@@ -54,7 +54,16 @@ def main():
         for m, ks in picks.items():
             member.loc[per == m, ks[:n]] = True
         print(f"\n===== top {n} by dollar volume (point in time) =====")
-        stock_test(q, r, earn, member)
+        ev = stock_test(q, r, earn, member)
+        ue = ev[(ev.move > 0) & ev.earn].dropna(subset=["x20"])
+        # no overlap: average the events in each 20-session calendar block, t over blocks
+        blk = ue.groupby(r.index.get_indexer(ue.date) // 20).x20.mean()
+        for lab, b in (("all", blk), ("-2022", blk[blk.index < r.index.get_loc(r.index[r.index.year <= 2022][-1]) // 20]),
+                       ("2023+", blk[blk.index >= r.index.get_loc(r.index[r.index.year >= 2023][0]) // 20])):
+            print(f"  up earnings x20, 20-session blocks {lab:6s} n {len(b):3d}  {b.mean()*100:+5.2f} (t {tstat(b):+4.1f})"
+                  f"  win {(b > 0).mean()*100:3.0f}%  median {b.median()*100:+5.2f}")
+        print("  book, hold 20:")
+        book(q, r, ue, hold=20)
 
 
 if __name__ == "__main__":
