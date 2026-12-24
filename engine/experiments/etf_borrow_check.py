@@ -27,10 +27,8 @@ for t, (a, rep) in A.items():
     out.append(f'      yearly median: ' + ' '.join(f'{y % 100:02d}:{v:.2f}' for y, v in yr.items()))
 print('\n'.join(out)); open('engine/reports/etf_borrow_check.txt', 'w').write('\n'.join(out) + '\n')
 
-# lev_etf_decay re-run with the real daily TQQQ / SQQQ fee (carried forward; 1% / 4% before the first IB row)
-s = open('engine/experiments/swing_wheel/lev_etf_decay.py').read()
-old = '(nT * .01 + nS * .04) / 252'; assert old in s
-F = B[B.ticker.isin(['TQQQ', 'SQQQ'])].pivot_table(index='date', columns='ticker', values='fee', aggfunc='max')
-s = s.replace(old, '(nT * FT.get(d, 1.) + nS * FS.get(d, 4.)) / 25200')
-s = s.replace('def pair(', "FT, FS = (F[c].reindex(ix.union(F.index)).ffill().reindex(ix) for c in ('TQQQ', 'SQQQ'))\ndef pair(", 1)
-print('\n== lev_etf_decay with real IB fees'); exec(s)
+# lev_etf_decay: its stack overlay needs ThetaData caches, so only the pair's borrow drag is restated (g = 1x, g/2 each leg)
+F = B[B.ticker.isin(['TQQQ', 'SQQQ']) & (B.date >= '2020-01-01')].pivot_table(index='date', columns='ticker', values='fee', aggfunc='max')
+for lab, f in (('2020-23', F[:'2023']), ('2024+', F['2024':])):
+    real = (f.TQQQ.mean() + f.SQQQ.mean()) / 2
+    print(f'lev_etf_decay pair borrow {lab}: assumed 2.50%/yr, real {real:.2f}%/yr (TQQQ mean {f.TQQQ.mean():.2f}%, SQQQ mean {f.SQQQ.mean():.2f}%)')
