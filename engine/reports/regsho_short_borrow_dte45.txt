@@ -34,3 +34,11 @@ call hedge (price >= $10, optionable, quotes found), n 34; plain on the same eve
   call1.25  all n  34 med   -3.6 win  44% mean   -0.1 ex-top5%   -1.0 p5  -20.9 worst   -38 best  +29  premium med 8.0% max loss med -32.0%
             IS  n  18 med   -4.5 win  44% mean   -1.5 ex-top5%   -2.9 p5  -14.9 worst   -25 best  +23
             OOS n  16 med   -1.7 win  44% mean   +1.4 ex-top5%   -0.4 p5  -23.7 worst   -38 best  +29
+long put 1.00x spot instead of the short (% of premium), n 37; premium med 15.5% of spot; short stock on the same events: med +4.2%
+  all n  37 med  -30.2 win  38% mean  -18.2 ex-top5%  -21.6 p5 -100.0 worst  -100 best +106
+  IS  n  20 med  -44.7 win  35% mean  -31.3 ex-top5%  -36.5 p5 -100.0 worst  -100 best  +67
+  OOS n  17 med  -19.3 win  41% mean   -2.7 ex-top5%   -9.5 p5 -100.0 worst  -100 best +106
+long put 0.90x spot instead of the short (% of premium), n 37; premium med 11.1% of spot; short stock on the same events: med +4.2%
+  all n  37 med  -46.7 win  30% mean  -31.4 ex-top5%  -35.3 p5 -100.0 worst  -100 best +107
+  IS  n  20 med  -67.0 win  25% mean  -44.8 ex-top5%  -50.9 p5 -100.0 worst  -100 best  +71
+  OOS n  17 med  -30.0 win  35% mean  -15.6 ex-top5%  -23.3 p5 -100.0 worst  -100 best +107

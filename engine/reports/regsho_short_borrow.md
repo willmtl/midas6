@@ -34,6 +34,14 @@ entry (no look-ahead), fee accrued daily /360. 20 bp a side. In-sample to 2023, 
     - Call at 1.25x (premium 8.0%): median -3.6%, ex-top5% -1.0%, worst -38%.
   - The call does cap the worst trade (-60% to about -30%), but the premium turns a +4% median into about -4% at every strike
     and tenor. Refuted. Rows/txt for 45 days: `regsho_short_borrow_dte45_rows.csv`, `regsho_short_borrow_dte45.txt`.
+- Plain long put instead of the short (same names, bought at the 15:50 ask, sold at the exit-day bid or exercised if worth
+  more; P&L as % of the premium paid):
+  - 30 days, at the money (n 60, premium median 12.4% of spot): median -45%, win 33%, ex-top5% -30%; IS -63%, OOS -32%.
+  - 30 days, 10% out of the money (premium 8.5%): median -74%, win 27%; IS -88%, OOS -47%.
+  - 45 days, at the money (n 37, premium 15.5%): median -30%, win 38%; IS -45%, OOS -19%.
+  - 45 days, 10% out of the money (premium 11.1%): median -47%, win 30%; IS -67%, OOS -30%.
+  - Short stock on the same events: median +4.2 to +4.4% of spot. The put costs 8-16% of the stock price for a 20-session
+    hold because the 76% borrow fee and the high volatility are priced in; the stock's drop does not cover it. Refuted.
   - Follow-up lead (backlog): plain short of >= $10 optionable Reg SHO joiners, shortable at IB, sized small for the -60% tail.
 
 Answers the earlier question "can a stop loss make shorting safe here": no. Stops cut median returns without capping the worst
