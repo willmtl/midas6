@@ -17691,3 +17691,8 @@ End-of-day 14 ETFs (722 trades): hold 299.2, every variant lower. Report: engine
 - Pools: SI / free float >= 30%, IBorrowDesk fee >= 50%, < 100k shares available, in combinations, with and without the top-2% alarm; no $3 floor.
 - Precision (+50% in 10 sessions): best stacks 4.7% IS / 1.2% OOS (all three), 7.0% / 6.3% (alarm + fee), vs the alarm alone 7.6% / 6.7%. No gain.
 - Entries (log 196 grid): 0 of 558 configs positive in both halves; IS-best all-three early +15%: IS +5.0% (n36), OOS -14.5% (n42). Report: engine/reports/squeeze_classic.md.
+
+## 2026-12-24 Asymmetric beta to SPY on small caps: refuted (`engine/reports/smallcap_asym_beta.md`)
+Up-beta minus down-beta vs SPY, trailing 252d, flagship small-cap panel, monthly quintiles. Asymmetry does not persist
+(next-year rank corr median -0.004). Up-asymmetric fifth 9.0% / Sharpe 0.42 / -72% vs universe 14.2% / 0.60; long-short
+-0.15 Sharpe. Every stack blend lowers 2.19.
