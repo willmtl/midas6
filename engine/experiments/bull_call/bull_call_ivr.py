@@ -21,14 +21,20 @@ from engine.experiments.bull_call.bull_call_swing2 import (T, V, F, trade, row, 
 PICK = os.environ.get('PICK', '30d ATM +10% swing')
 
 
-def call(tk, d, dout, dte=45):
-    """one ~ATM call held to the swing exit: daily marks per 1 debit, or None"""
+def call(tk, d, dout, dte=45, delta=None):
+    """one call held to the swing exit (~ATM, or the strike nearest delta): daily marks per 1 debit, or None"""
     c = calls(tk, d); c = c[(c.bid > 0) & (c.ask > c.bid)]
     S = spot(tk, d) if len(c) else np.nan
     if not np.isfinite(S):
         return None
     ex_ = c.expiration.unique(); e = ex_[np.argmin(np.abs((ex_ - d).days - dte))]; g = c[c.expiration == e]
-    lo = g.iloc[(g.strike - S).abs().argmin()]
+    if delta is None:
+        lo = g.iloc[(g.strike - S).abs().argmin()]
+    else:
+        dl = vol.bs_delta(S, g.strike.values, yrs(d, e), vol.implied_vol(((g.bid + g.ask) / 2).values, S, g.strike.values, yrs(d, e), 'C'), 'C')
+        if np.isnan(dl).all():
+            return None
+        lo = g.iloc[np.nanargmin(np.abs(dl - delta))]
     iv = float(vol.implied_vol((lo.bid + lo.ask) / 2, S, lo.strike, yrs(d, e), 'C'))
     xd = last_sess(e); stop = min(dout, xd); days = sess[(sess >= d) & (sess <= stop)]
     px = close(tk).reindex(days).ffill()
@@ -98,7 +104,7 @@ if __name__ == "__main__":
     tr['b_ir'] = pd.Series(np.select([tr.ir <= q1, tr.ir <= q2], ['low', 'mid'], 'high'), index=tr.index).where(tr.ir.notna())
     table(f"1. by IV / realized vol at entry (IS cuts {q1:.2f} / {q2:.2f}; spread = {PICK})", tr.b_ir)
 
-    full = [t for t in tr.tk.unique() if os.path.exists(f'engine/.cache/chain_1550/{t}/2020.parquet')]
+    full = [t for t in tr.tk.unique() if all(os.path.exists(f'engine/.cache/chain_1550/{t}/{y}.parquet') for y in range(2020, 2026))]   # no full-year fetches
     IVR = {}
     for t in full:
         s = atm_iv(t); lo, hi = s.shift(1).rolling(252, 120).min(), s.shift(1).rolling(252, 120).max()
@@ -125,6 +131,18 @@ if __name__ == "__main__":
         rows += [row('all shares', *book(MH, fl.index)), row('all calls', *book(MC, fl.index))]
         show(rows)
 
+    # 5. same risk: at f 10% a call carries ~5-10x the stock exposure, so scale each call trade by k = IS daily vol of the
+    # all-shares sleeve / IS daily vol of the all-calls sleeve (k fixed on IS), then redo 1 and 3
+    ix = list(tr.index[tr.b_ir.notna()]); isx = sess < pd.Timestamp('2024-01-01')
+    k = book(MH, ix)[1][isx].std() / book(MC, ix)[1][isx].std()
+    MCk = {i: None if m is None else 1 + k * (m - 1) for i, m in MC.items()}
+    MC, MC0 = MCk, MC
+    table(f"5a. as 1, calls scaled to the shares' risk (k = {k:.2f})", tr.b_ir)
+    hyb = {i: (MH if tr.b_ir[i] == 'high' or MC[i] is None else MC)[i] for i in ix}
+    print("\n5b. hybrid at the same risk"); show([row('hybrid', *book(hyb, ix)), row('all shares', *book(MH, ix)), row('all calls', *book(MC, ix))])
+    MC = MC0
+    if os.environ.get('ONLY5'):
+        raise SystemExit
     CS = {t: conds(atm_iv(t), close(t)) for t in full}
     cooling("4a. IV cooling on the stock's own IV (full-chain names)", CS, tr.index[tr.tk.isin(full)])
     CQ = conds(atm_iv('QQQ'), close('QQQ'))

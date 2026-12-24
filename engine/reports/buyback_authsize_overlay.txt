@@ -1,0 +1,43 @@
+stack 2020-03-03..2026-12-18: CAGR  44.9% Sharpe 2.36 DD  -11.0%
+
+cost 0.1%: trade days 372 of 1710, corr with stack -0.13
+  w 0.10: CAGR  48.1% Sharpe 2.49 DD  -11.1% | 2020-23 CAGR  49.3% Sharpe 2.64 DD   -6.5% | 2024+ CAGR  46.5% Sharpe 2.31 DD   -9.0%
+  w 0.25: CAGR  52.9% Sharpe 2.59 DD  -11.2% | 2020-23 CAGR  53.1% Sharpe 2.71 DD   -6.7% | 2024+ CAGR  52.6% Sharpe 2.45 DD   -9.4%
+  w 0.50: CAGR  60.8% Sharpe 2.56 DD  -13.1% | 2020-23 CAGR  59.2% Sharpe 2.61 DD   -7.9% | 2024+ CAGR  62.9% Sharpe 2.50 DD  -13.1%
+  w 1.00: CAGR  76.3% Sharpe 2.23 DD  -20.5% | 2020-23 CAGR  70.6% Sharpe 2.16 DD  -15.1% | 2024+ CAGR  84.0% Sharpe 2.31 DD  -20.5%
+  stack alone 2020-23 CAGR  46.8% Sharpe 2.53 DD   -7.3% | 2024+ CAGR  42.5% Sharpe 2.17 DD   -9.2%
+
+cost 0.2%: trade days 372 of 1710, corr with stack -0.13
+  w 0.10: CAGR  47.3% Sharpe 2.46 DD  -11.1% | 2020-23 CAGR  48.6% Sharpe 2.61 DD   -6.5% | 2024+ CAGR  45.6% Sharpe 2.28 DD   -9.0%
+  w 0.25: CAGR  50.8% Sharpe 2.51 DD  -11.3% | 2020-23 CAGR  51.2% Sharpe 2.64 DD   -6.8% | 2024+ CAGR  50.3% Sharpe 2.37 DD   -9.6%
+  w 0.50: CAGR  56.5% Sharpe 2.42 DD  -13.4% | 2020-23 CAGR  55.3% Sharpe 2.47 DD   -8.1% | 2024+ CAGR  58.1% Sharpe 2.36 DD  -13.4%
+  w 1.00: CAGR  67.0% Sharpe 2.03 DD  -21.4% | 2020-23 CAGR  62.3% Sharpe 1.97 DD  -15.4% | 2024+ CAGR  73.2% Sharpe 2.10 DD  -21.4%
+  stack alone 2020-23 CAGR  46.8% Sharpe 2.53 DD   -7.3% | 2024+ CAGR  42.5% Sharpe 2.17 DD   -9.2%
+w 0.25 without best  5 trade days: CAGR  49.6% Sharpe 2.48 DD  -11.2%
+w 0.25 without best 10 trade days: CAGR  47.2% Sharpe 2.39 DD  -11.2%
+w 0.25 without best 20 trade days: CAGR  43.9% Sharpe 2.27 DD  -11.2%
+w 0.25 without best 37 trade days: CAGR  40.2% Sharpe 2.12 DD  -11.2%
+w 0.25 without worst 10 trade days: CAGR  52.9% Sharpe 2.59 DD  -11.2% (as is) vs CAGR  57.2% Sharpe 2.76 DD  -11.2%
+trade-day P&L quantiles: [-0.0382, -0.0117, 0.0034, 0.017, 0.0502]
+
+with earnings: trade days 251
+  w 0.25: CAGR  52.1% Sharpe 2.57 DD  -11.0% | 2020-23 CAGR  50.7% Sharpe 2.62 DD   -6.7% | 2024+ CAGR  53.8% Sharpe 2.52 DD   -8.8%
+  w 0.5: CAGR  59.1% Sharpe 2.53 DD  -11.0% | 2020-23 CAGR  54.3% Sharpe 2.44 DD   -8.1% | 2024+ CAGR  65.6% Sharpe 2.64 DD   -9.9%
+  w 0.25 without best  5 trade days: CAGR  48.8% Sharpe 2.45 DD  -11.0%
+  w 0.25 without best 10 trade days: CAGR  46.3% Sharpe 2.37 DD  -11.0%
+  w 0.25 without best 20 trade days: CAGR  42.9% Sharpe 2.24 DD  -11.0%
+
+standalone: trade days 132
+  w 0.25: CAGR  46.7% Sharpe 2.41 DD  -11.0% | 2020-23 CAGR  50.2% Sharpe 2.67 DD   -6.6% | 2024+ CAGR  42.2% Sharpe 2.12 DD   -9.5%
+  w 0.5: CAGR  48.4% Sharpe 2.41 DD  -12.0% | 2020-23 CAGR  53.7% Sharpe 2.76 DD   -6.9% | 2024+ CAGR  41.8% Sharpe 2.02 DD  -12.0%
+  w 0.25 without best  5 trade days: CAGR  45.1% Sharpe 2.35 DD  -11.0%
+  w 0.25 without best 10 trade days: CAGR  44.2% Sharpe 2.31 DD  -11.0%
+  w 0.25 without best 20 trade days: CAGR  42.9% Sharpe 2.26 DD  -11.0%
+
+mcap $1-5B: n 305, OOS med +0.40% | w 0.25: CAGR  54.0% Sharpe 2.64 DD  -11.2% | without best 10: CAGR  47.8% Sharpe 2.43 DD  -11.2%
+
+mcap > $5B: n 360, OOS med +0.20% | w 0.25: CAGR  46.5% Sharpe 2.38 DD  -11.0% | without best 10: CAGR  43.2% Sharpe 2.25 DD  -11.0%
+
+size >= 10%: n 322, OOS med +0.34% | w 0.25: CAGR  51.1% Sharpe 2.55 DD  -11.0% | without best 10: CAGR  46.1% Sharpe 2.38 DD  -11.0%
+
+size 5-10%: n 343, OOS med +0.34% | w 0.25: CAGR  48.6% Sharpe 2.45 DD  -11.2% | without best 10: CAGR  43.8% Sharpe 2.27 DD  -11.2%

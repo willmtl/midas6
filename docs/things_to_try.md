@@ -573,7 +573,7 @@ BTC sleeves and portfolio validation
 - [x] Short-squeeze with IBorrowDesk borrow history (fee, fee change, available shares vs 60d peak, previous-day snapshot) in detection and entry. **Refuted** (log 190): AUC 0.804 -> 0.812 OOS, top-0.5% precision 7.4 -> 8.8%; every stock entry OOS median negative (borrow watchlist -8.5%, fee-spike trigger -19.2%). [report](../engine/reports/squeeze_borrow.md).
 
 ## New ideas batch (2026-12-24, engine/reports/new_ideas_2026-12-24.md)
-All 25 tested 2026-12-24: 0 beat the live stack; verdicts in engine/reports/ideas25_results.md (park: 4 ITM call, 25 conformal strike).
+All 25 tested 2026-12-24: 0 beat the live stack; verdicts in engine/reports/ideas25_results.md (park: 4 ITM call, 25 conformal strike). Stack runs (engine/reports/ideas25_park.md): ITM call refuted; conformal 10% band lone peak, watch item, recheck OOS mid-2027.
 
 Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live stack.
 
@@ -635,16 +635,22 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [x] Short-squeeze intraday long entries on the log 196 setups (open, prior-day-high, opening range, 5% dip). **Refuted** (log 198): 0% of configs positive median OOS; the lone dip survivor fails its neighbours.
 - [ ] Paper-test the short-squeeze dip entry (log 199): ledger paper/squeeze_dip.jsonl; score at >= 30 signals (~mid 2027).
 - [x] Bull call spread to reach Sharpe 3 (grid, sleeves, overlay on the stack + shells; QQQ/SPY, AAPL/MSFT/NVDA, top-5, top-10, sector ETFs + IWM; 16:15 and 15:50). **Refuted** (engine/reports/bull_call_all.md): no out-of-sample result beats the base (best 2.62 vs 2.65).
-- [ ] Bull call on the stack's own entry days (pullback10 swing trades, 15:50). *Top-20 names (88 of 163 trades): best 30d expiry w10% full 2.98, OOS 2.68 vs base 2.65 on 14 OOS trades; noise-sized. Next: all ~100 names (day-only fetch, ~20 min), then paper-trade (engine/reports/bull_call_all.md).*
+- [x] Bull call on the stack's own entry days (pullback10 swing trades, 15:50). *Top-20 names (88 of 163 trades): best 30d expiry w10% full 2.98, OOS 2.68 vs base 2.65 on 14 OOS trades; noise-sized. Next: all ~100 names (day-only fetch, ~20 min), then paper-trade (engine/reports/bull_call_all.md).*
+- [ ] Paper-trade the shares sleeve on swing entries (pullback10, 4% rule, top 100, +20% / 21 sessions, 10% per trade, 10% of the stack): 3.08 / OOS 2.77 backtest, the bull call version fails when marked daily (engine/reports/bull_call_all.md). Check overlap with the stack's own swing exposure first.
+- [ ] Swing entries on the top 300 with per-trade size scaled by trade count (ranks 101-300 work: +9.4% per trade, 77% win; at fixed 10% the sleeve gets too volatile).
+- [ ] IV rank on swing entries needs more full-chain names (only 13 trades on 8 names); calls when IV/RV is cheap win per trade (median +82%) but not at equal risk.
 - [ ] Polymarket crypto up/down market making (thread 2026-12-24). *Blocked: no Polymarket book data, needs sub-100 ms infra; unblock with a trade archive + queue-aware backtester (engine/reports/polymarket_mm_thread.md).*
 - [ ] Bull call on the stack's own entry days. *Blocked: the swing sleeve's 163 trades span about 100 names, only 20 have 15:50 chains; about 300 h of fetch to unblock (engine/reports/bull_call_all.md).*
 - [ ] Polymarket crypto up/down market making (thread 2026-12-24). Built polymm/ (log 204): recorder + queue-aware backtester + paper runner. Next: `deck-stack up polymm-recorder` for 2-4 weeks, then backtest (engine/reports/polymm_build.md).
 - [ ] Calendar paper trade: log fill vs mid plus markout at +5/30/60 s and time resting per leg (engine/reports/polymarket_mm_thread.md).
 - [ ] Option leg capacity: our size vs quoted bid/ask size at 15:50 (engine/reports/polymarket_mm_thread.md).
 - [x] Short-squeeze with a different squeeze definition (shorts covered / run held), alarm refit. **Refuted** (log 200): no better detection, 0 configs positive in both halves.
-- [ ] Reg SHO threshold-list joiners >= $10, optionable, shortable at IB: plain 20-session short median +4.4% (ex-top5% +3.8%, OOS +10.0%, n 53, worst -60%). Post-hoc subset: confirm on more years / small size. [report](../engine/reports/regsho_short_borrow.md)
+- [x] Reg SHO threshold-list joiners >= $10, optionable, shortable at IB: plain 20-session short median +4.4% (ex-top5% +3.8%, OOS +10.0%, n 53, worst -60%). Post-hoc subset: confirm on more years / small size. [report](../engine/reports/regsho_short_borrow.md)
 - [x] Reg SHO options gated by implied volatility / IV rank (52-week percentile) and IV/RV. **Result:** refuted; low IV rank is the worst bucket (30-day ATM put -53%), high IV rank puts IS +33% / OOS -28% on n 7/8; IV is below realized vol in 62%, so the loss is spread plus the small stock move, not overpriced IV. `engine/reports/regsho_iv_rank.md`
 - [ ] Lead from the IV rank split: Reg SHO joiners with IV rank >= 0.5 had plain short median +16.7% (n 13, IS +5.7 / OOS +16.7) vs +1.1% below 0.5. Post-hoc, tiny n; recheck as a stock-short filter when more events exist
 - [x] Short-squeeze covering label from IBorrowDesk daily availability. **Refuted** (log 201).
 - [x] Short-squeeze stock selection by stacked classic conditions (SI/float, fee, availability, alarm). **Refuted** (log 202). Untested: float size, retail attention.
-- [x] Short-squeeze detection combining volume, option skew / IV, borrow, EODHD news attention, days to cover and insider buying in one model. **Refuted** (log 206).
+- [x] Reg SHO lead, deeper look: wider joiner set, holding 5-40 sessions, IWM hedge, squeeze flag, fee buckets. **Result:** the breakout/optionable lead is refuted on n 307 (IS -1.2%). Fee >= 100% at entry on joiners >= $10 holds in both halves. `engine/reports/regsho_lead_deep.md`
+- [ ] LEAD: paper trade the Reg SHO joiner short, >= $10, IBKR borrow fee >= 100% at entry, 20 sessions, IWM-hedged, 2-3% per name (backtest median +11%, IS +6.3 n 17 / OOS +11.4 n 46, worst -93%). Log the live fee, availability and recalls
+- [ ] High-fee short outside Reg SHO: does an IBKR fee >= 100% (shortable) predict 20-session underperformance on any >= $10 name? This would test whether the fee itself is the signal
+- [x] Short-squeeze detection combining volume, option skew / IV, borrow, EODHD news attention, days to cover and insider buying in one model. **Refuted** (log 207).
