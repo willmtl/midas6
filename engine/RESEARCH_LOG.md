@@ -16616,6 +16616,40 @@ minus QQQ: top 30 17.9% CAGR, Sharpe 0.74, Omega 1.29, 8.5% without the best 3 m
 +4-8%: x10 -1.74 (t -3.2). Weakened by survivorship, not adopted. x20 +2.3-2.6 (t 2.0-2.4) is what remains.
 Report: reports/mega_shock_pit.md.
 
+## (List 12, ideas 51-60) Commodities and energy: 6 refuted, grain inspections weak lead, 3 blocked (2026-12-24)
+- Refiner crack (`refiner_crack`): NYH 3-2-1 crack 20-day change, VLO+MPC 21 sessions. Outright IS +51.8 / OOS +18.3 pt, but hedged vs XLE IS -21.8 / OOS -22.1 pt and pre-2020 negative. Refuted.
+- OIH on rigs vs oil (`oih_rigs`): monthly EIA oil rig count (weekly Baker Hughes 403), excess over oil-predicted change. Without top 10%: IS -4.7, OOS -12.6 pt. Refuted.
+- UNG salt-cavern storage (`ung_salt`): salt residual after total change, 5-session drift after release. IS +134.7 pt, OOS -70.1 pt (median -0.44%); partial rank corr OOS -0.02. Refuted.
+- COMEX vs LME copper (`copper_comex_lme`): monthly gap (IMF LME average, no daily LME). Gap mean-reverts (corr -0.5) but both legs move together; short CPER when rich OOS -64.8 pt, FCX OOS -112.4 pt. Refuted.
+- Silver underreaction (`slv_underreact`): SLV short of its GLD+DBB fit. 5d IS median -0.18% on n31, 10d IS -1.54%; plain same-direction controls as good OOS. Refuted.
+- Nitrogen vs gas (`nitrogen_gas`): PPI nitrogen minus 0.35 log Henry Hub. CF OOS -54.5 pt (median -2.99%), CF+LXU OOS -56.1; NTR PPI-only +43.2 pt OOS without top 10% +43.3 (n24) noted, not adopted. Refuted.
+- Grain export inspections (`grain_inspections`): FGIS certificates vs same-week 3-year norm, ETF 5-session drift after the Monday report. Positive IS for all 3 grains; OOS small: SOYB 4-week +23.1 pt (without top 10% +17.9, n72, win 62%), CORN/WEAT ~0 without top 10%; soybean pre-2020 negative. Weak lead; no grain options on disk.
+- Blocked (reports written): lithium turn (`lithium_turn`, no free price/shipment history), gold front-month backwardation (`gold_backwardation`, no COMEX curve by month), cattle on feed (`cattle_on_feed`, no per-contract cattle futures/options).
+- External data (EIA xls, FGIS csv, Yahoo HG=F, FRED csv) saved under `engine/.cache/ext/` in the run worktree; shared helpers in `engine/experiments/l12c/common.py`.
+## 2026-12-24 List 12 #71-80: international markets
+Underlying first; options only if the underlying shows an edge in both halves (none did). Scripts run through
+`engine/experiments/run_in_project_container.sh` (worktree not mounted in the backend container).
+- FEZ vs SPY on the EU–US manufacturing PMI gap (`eu_us_pmi_gap`): refuted. 92 ISM days 2019-2026, rank corr IS +0.03 / OOS −0.16; FEZ − FXE − SPY long-short negative without the top 10% in both halves (−17.7 / −28.0).
+- FXE after divergent ECB vs Fed 2y moves (`ecb_fed_divergence`): refuted. 127 decisions; FXE moves with the divergence in the same window (corr −0.47); 5/10d follow-through flips by half and horizon, ≈0 without the top 10%.
+- FXY after confirmed MoF intervention (`yen_intervention`): refuted / 6 episodes. 21d median −1.07% from confirmation, −0.86% after 25 non-intervention jumps: the yen gives back either way.
+- EWZ after BCB spot dollar sales (`brazil_fx_ops`): refuted. 137 days; IS open→5d median +1.16 but −11.4 without the top 10% (March 2020 cluster); OOS open→close median −0.40, 22% up.
+- EWW on Mexico shipment surprises vs the 21d move (`mexico_shipments`): refuted. IS f21 −32.3 without the top 10%; OOS +49.0 (1/month) but fading the 21d move alone on the same days does +56.2, so the data adds nothing.
+- EWY around Korea short-sale ban lifts (`korea_short_ban`): inconclusive, 2 events. EWY 21d +3.5 (2021) / +4.8 (2025), ahead of EWT/EWJ in 2021; 30-DTE put skew unchanged (3.35 → 3.78 vs EWJ 4.84 → 5.14); 2025 swamped by the tariff crash.
+- Blocked (`blocked_intl_76_78_79_80`): #76 India monsoon (IMD regional revisions in PDFs only), #78 South Africa power (no Eskom load-shedding / EAF history), #79 Australia iron ore (no Port Hedland history), #80 WCS–WTI (Alberta API 403, no WCS on EODHD).
+Reports: reports/eu_us_pmi_gap.md, ecb_fed_divergence.md, yen_intervention.md, brazil_fx_ops.md, mexico_shipments.md, korea_short_ban.md, blocked_intl_76_78_79_80.md.
+## 2026-12-24 — List 12 execution and contract selection, ideas 1-10 (engine/experiments/list12_exec/)
+QQQ chain_1550 and chain5m (5-minute NBBO snapshots) 2020-2026, settled on the raw close; IS 2020-23, OOS 2024+.
+- Synchronized quotes (`list12_stale_quotes`): wheel pick stale at 15:50 on 0.5% of 2194 days; fresh-only IS median 0.309 vs all 0.309 per $100 strike. Refuted, no effect.
+- Opening chain fill (`list12_open_chain_fill`): chain ready at 09:35 on 93% of 2210 days; wait minus fixed median 0; OOS not-ready days median -0.005. Refuted.
+- Statement-level fees (`list12_fees_by_order_type`): blocked, no broker statements. Partial: fees 0.4-1.7% of |net| per package; 1% of mean P&L wheel put, 10% credit spread, 15% double calendar; no wheel put below $30 credit, so a minimum-credit rule never binds.
+- One adverse tick on the widest leg (`list12_adverse_tick`): ticks absorbable (median P&L at mid / $1) wheel put 116 / 168, credit spread 62 / 90, double calendar 29 / 7.5 (its half-spread across legs $43 > OOS median edge). Ranking confirmed; calendar is fragile.
+- Leg order (`list12_leg_order`): hedge-first minus simultaneous median 0 (q10 -1.2, q90 +1.2 per $100 width); short-first +0.57 IS / +0.39 OOS but second leg not firm on 26-44% of 2020-23 days. Keep simultaneous.
+- Failed roll (`list12_failed_roll`): 424 events; retry next session minus wait median +$41 IS / +$68 OOS per contract, mean -$6 / +$32; down legs q50 -$171 / -$224. Mixed, weak lead.
+- Wider spreads, fewer contracts (`list12_spread_width`): $2,000 debit, long 2% OTM, short 5/8/11/15%; fees $8 -> $4, closing cost $25 -> $9; IS down months median payoff 4,642 / 5,643 / 5,103 / 3,721. Current 8% best; refuted.
+- Two feeds (`list12_two_feeds`): blocked, only ThetaData option quotes; chain_1550 vs chain5m identical on 100% of 65,244 quotes (same vendor).
+- Zero-bid long wings (`list12_zero_bid_wings`): 80,581 zero-bid OTM put quotes, paid at expiry on 0.01%, mean payoff $0.02 vs $0.65 fee to close. Keep the wing for the fee.
+- Delta range pick (`list12_delta_range`): differs from mid-delta pick on 1.4% of 1747 days; median range width 0.004. Refuted, no effect.
+
 ## 2026-12-24 — List 12 ideas 11-20: options on the 4% day swing trades, all refuted (swing_options_l12)
 - `engine/experiments/swing_wheel/swing_options_l12.py`: 102 pullback10 4% day trades (2020-03+, IS 77 / OOS 25), EOD chains, buying at the ask and selling at the bid. Output `engine/reports/swing_options_l12.txt`.
 - (11) Two-night put spread ATM/-10%: median IS +10.3 / OOS +13.9 vs shares +15.1 / +17.7, worst -28.0 vs -28.3. The median trough is at session 4, and only 26% of troughs fall within 2 sessions. A whole-swing hedge trims the OOS tail (-6.9 vs -12.2) for about 3-4 points of median. `swing_two_night_puts.md`
