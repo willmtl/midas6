@@ -587,9 +587,9 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [x] 17. Absorption ratio. Refuted as a gate (round 34): p4 earns more on high-AR days (IS 4.42 / OOS 3.76). Reversed sizing (1.5x on high AR + round 33 turbulence half-gate) + .5 EY OOS 2.94: weak, direction picked after the fact, not adopted. [report](../engine/reports/sharpe3_round34_absorption_ratio.md)
 - [ ] 18. Weekend theta: Friday vs Monday entry.
 - [x] 19. Quarterly witching weeks. Refuted on p4 (round 36): flat in witching weeks OOS 2.53 = p4; low inside-Sharpe comes from 2021-22 and 2026 only. [report](../engine/reports/sharpe3_round36_calendar_gates.md)
-- [ ] 20. Nasdaq-100 annual reconstitution and special rebalances.
-- [ ] 21. Leveraged-ETF rebalancing flow at the close.
+- [x] 20. Nasdaq-100 annual reconstitution and special rebalances. Refuted (round 38): effect flips sign IS 4.71 / OOS -0.26 inside window; IS pick OOS 2.83 < 2.88. [report](../engine/reports/sharpe3_round38_recon_blackout.md)
+- [x] 21. Leveraged-ETF rebalancing flow at the close. Already refuted at the underlying: [lev_etf_close](../engine/reports/lev_etf_close.md)
 - [x] 22. Mega-cap earnings-cluster weeks. Refuted (round 36, EODHD calendar): p4 earns more in clusters (IS 5.54 / OOS 3.27), but neither gating nor sizing up beats the turbulence gate alone (best OOS 2.84 vs 2.88). [report](../engine/reports/sharpe3_round36_calendar_gates.md)
-- [ ] 23. Buyback-blackout share of QQQ cap.
+- [x] 23. Buyback-blackout share of QQQ cap. Refuted (round 38, 7 mega-cap proxy): heavy-blackout days IS 3.09 / OOS 2.11, sign flips; IS-consistent sizing OOS 2.68. [report](../engine/reports/sharpe3_round38_recon_blackout.md)
 - [ ] 24. Meta-labeling the wheel entries.
 - [ ] 25. Conformal prediction band for the weekly strike.
