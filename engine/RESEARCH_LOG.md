@@ -17206,3 +17206,16 @@ Mega-cap earnings clusters (backlog 22): blocked. core_earningsevent has no rows
 - In-sample plateau pick (100-day high, 50-day expiry, long +2%, short +5%, hold 20, cost <= 15%): in-sample median +17% / ex top 10% -9%; out-of-sample median +2% / ex top 10% -13%. On the live stack at 1% per spread: out-of-sample 42.5% / 2.17 / -9.2% becomes 43.0% / 1.90 / -12.6%. Worse.
 - Original GLD-only rule: in-sample median -40% (placebo -46%), out-of-sample +85%. Placebo always-on GLD call spread gives the same stack CAGR (47.9% vs 48.0%), so it is gold beta from 2024+, not the breakout.
 - Report: engine/reports/breakout_call_spread.md.
+
+### Update: mega-cap earnings clusters, unblocked with the EODHD earnings calendar
+Data: `backend/_megacap_earn.csv` (EODHD calendar, 224 report dates 2019-01..2026-11, 32 per name). Cluster day = >= 2 of the 7 mega-caps reported in the trailing 5 trading days (13% of days).
+p4 earns more inside clusters, not less: IS 5.54 / OOS 3.27 inside vs 2.64 / 2.42 outside; inside by year 2020 7.27, 2021 3.86, 2022 5.71, 2023 1.46, 2024 0.83, 2025 2.89, 2026 6.92 (positive every year, above outside in 5 of 7).
+| variant | IS | OOS | OOS without 10 best |
+|---|---|---|---|
+| flat in clusters | 2.48 | 2.24 | 1.77 |
+| half in clusters | 2.76 | 2.43 | 1.99 |
+| 1.25x in clusters + turbulence half-gate + .5 EY | 3.26 | 2.84 | 2.41 |
+| 1.5x (IS pick) + turbulence + .5 EY | 3.27 | 2.78 | 2.34 |
+| 2x + turbulence + .5 EY | 3.26 | 2.64 | 2.15 |
+| turbulence + .5 EY (round 33 reference) | 3.22 | 2.88 | 2.47 |
+Verdict: refuted both ways. Gating cuts p4's best days; sizing up adds volatility faster than return, and every OOS figure is below the turbulence gate alone. Backlog 22 closed.
