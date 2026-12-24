@@ -1,0 +1,3 @@
+  never sell a call (hold shares)         20.92 / 0.94 / -34.68 |  23.11 / 0.98 / -34.68 |  18.14 / 0.88 / -22.39 | worst10d  -52.5 best10d  63.7 CAGR w/o best10d  10.44
+  live: 0.50 on down+intra, else none     31.46 / 1.77 / -10.48 |  33.57 / 1.83 / -10.48 |  28.78 / 1.68 /  -9.62 | worst10d  -45.4 best10d  64.1 CAGR w/o best10d  20.01
+  0.50 every day                          13.90 / 1.40 / -10.97 |  12.89 / 1.36 /  -6.33 |  15.22 / 1.45 / -10.97 | worst10d  -35.8 best10d  40.5 CAGR w/o best10d   7.48
