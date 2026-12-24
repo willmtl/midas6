@@ -47,3 +47,29 @@ current sleeve IS 52.42/2.57/-7.12, OOS 38.31/2.07/-10.22; best basket (10+ name
   OOS +0.5 to +1.5 CAGR from one event (2025-04-11), IS Sharpe lower. Not a rule to trade on two events.
 - "Replace with 6%+ top 100" ties the current sleeve (IS Sharpe 2.61 vs 2.57, OOS 2.26 vs 2.28): no reason to switch.
 - Outside crash rebounds, 6%+ days in ranks 101-500 have 20% of trades at ≤-10%: no edge.
+
+## Follow-up: "replace with 6%+ top 100" and every cap band (`stack_sleeve6_top100.py`, `stack_sleeve_caps.py`)
+
+Live stack, sleeve replaced (CAGR / Sharpe / maxDD):
+
+| sleeve | IS 2020-23 | OOS 2024+ | trades |
+|---|---|---|---|
+| current 4%-day top 100 | 52.73/2.57/-8.24 | 44.90/2.28/-11.06 | 162 |
+| 6%+ ranks 1-100 | 52.90/2.61/-8.24 | 45.45/2.26/-11.06 | 118 |
+| current, no crash days | 52.87/2.66/-8.24 | 44.68/2.28/-11.06 | 79 |
+| 6%+ ranks 1-100, no crash days | 52.46/2.63/-8.24 | 44.92/2.25/-11.06 | 42 |
+| 6%+ ranks 101-200 | 48.91/2.44/-8.24 | 42.81/2.18/-10.91 | 95 |
+| 6%+ ranks 201-300 | 45.81/2.30/-9.11 | 42.90/2.16/-10.91 | 83 |
+| 6%+ ranks 301-500 | 45.59/2.26/-9.94 | 43.58/2.20/-10.91 | 189 |
+| 6%+ ranks 1-200 | 52.58/2.55/-8.24 | 43.90/2.22/-11.06 | 213 |
+| 6%+ ranks 1-300 | 50.70/2.48/-8.24 | 42.51/2.16/-11.06 | 296 |
+
+Years, current vs 6%+ top 100: 2020 +81.2 / +82.8, 2021 +17.7 / +17.9, 2022 +69.5 / +73.1, 2023 +40.0 / +36.2, 2024 +4.3 / +5.4,
+2025 +62.2 / +63.6, 2026 +77.0 / +75.5. No-calendar stack ranks the same (6%+ top 100 IS 52.51/2.58, OOS 38.90/2.07 vs current
+52.42/2.57, 38.31/2.07).
+
+Per trade, other days only (crash days removed), IS 2017-23 | OOS: 6%+ ranks 1-100 +6.00% (38) | +8.11% (10); 101-200 +7.76% (19)
+| +1.36% (6); 201-300 +4.16% (25) | -6.29% (4); 301-500 +0.44% (60, 27% ≤-10%) | +4.40% (16). Crash days are +11-19% in every band.
+
+Verdict: 6%+ top 100 is a tie with the current sleeve (IS Sharpe +0.04, OOS -0.02, 64% of its trades on crash days, 42 other-day
+trades in 6.8 years). Every band below the top 100 lowers the stack. Keep the current sleeve.
