@@ -16,5 +16,5 @@ Knife-edge (2.5-3.5% x hold 3/5/7): hold 3 lowers the stack OOS everywhere (1.82
 Without the SMA200 filter every variant lowers the stack (best 1.78). Small drops (1.5-3%) lost in 2020-23
 (median -3.56%, 14 trades).
 
-Verdict: lead, same as IWM, not adopted. Signals largely coincide with IWM's (same small-cap selloffs), so this is
-confirmation of the IWM rule, not a second stream; not tested together. Paper-trade one of them.
+Verdict: lead, same as IWM, not adopted. Signal days (drop >= 3%, 2005+): IWM 82, IWC 103, 58 shared (71% of IWM's), so this mostly
+confirms the IWM rule rather than adding a second stream; the two not tested together. Paper-trade one of them.
