@@ -17761,3 +17761,13 @@ market cap carries it (OOS $1-5B med +0.50%, > $5B +0.30%). Candidate: market-on
 ## (205) polymm: Polymarket historical data check (2026-12-24)
 - No historical order book anywhere: CLOB `/book` and WebSocket are current-state only; no bulk download; third parties (Goldsky, Dune, Allium) carry on-chain trades, not books. A queue-aware maker backtest needs our own recording (polymm-recorder).
 - Available now: `data-api.polymarket.com/v2/trades?condition=<id>` (on-chain fills, 1 s block timestamps, cursor pages, 3-year window; `start`/`end` ignored without `user`); `v2/prices-history?token_id=&start=&end=&bucket_seconds=` (1-min kept >= 7 days, 5-min >= 60 days, ranges <= 15 days). v1 data-api and CLOB `prices-history` return "retired". polymm code uses neither. Report: engine/reports/polymm_build.md.
+
+## 2026-12-24 Reg SHO short lead, deeper look: the fee sorts it (new lead)
+Sample: every Nasdaq threshold-list joiner 2019-09..2026-11, shortable at IB (n 944); 20-session short with real borrow, 20 bp a side.
+- The breakout + optionable >= $10 lead (n 53, +4.4%) is refuted on the wider >= $10 breakout set: n 307, median +0.7, IS -1.2, OOS +4.8.
+- Holding 5-40 sessions and the IWM hedge do not change it.
+- The squeeze flag (shares available falling) flips sign between IS and OOS.
+- Entry IBKR fee sorts it monotonically. Joiners >= $10 with fee >= 100%, IWM-hedged: n 63, median +11.0, ex-top5% +7.8, IS +6.3 (n 17) / OOS +11.4 (n 46), worst -93.
+- Below $10, squeezes eat it (ex-top5% near 0).
+- Lead: paper trade with small size. Threshold chosen post hoc; weight in 2025-26.
+- Report: `engine/reports/regsho_lead_deep.md`.
