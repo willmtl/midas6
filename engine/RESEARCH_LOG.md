@@ -17243,6 +17243,7 @@ Verdict: refuted both ways. Gating cuts p4's best days; sizing up adds volatilit
 - 4% pullback swing (101 trades): shares +1017% summed vs 1 call +345, 2 calls +691; OOS +291 vs +142 / +283, worst-5 -25 vs -22 / -43.
 - RSI(2) ETFs (565 trades, 5-day holds): shares +336 vs 1 call -546 (mid +40); the spread and decay eat the move.
 - IBIT OI-reset (14 episodes): shares +47.6 vs 1 call +24.5, 2 calls +49.0; same profile, scaled. Keep shares everywhere.
+- Follow-up, whole mix with the freed capital kept in the stack (`swing_wheel/atm_call_mix.py`): swing sleeve as 2 calls per 100 shares, 44 trades as calls, 29 shares (no chain). Mix 47.64 / 2.39 / -9.97 vs shares 46.86 / 2.49 / -9.97; Sharpe IS 2.47 vs 2.64, OOS 2.27 vs 2.30. Monthly gain is the top 5 months only (without them IS -4.6%, OOS -0.8%). Not adopted.
 ## 2026-12-24 Short studies rerun with real IBKR borrow (IBorrowDesk export)
 - Reg SHO threshold-list shorts (regsho_short_borrow.md): gross median +16% lives in names IB could not lend (fee median 76%).
   Shortable at IB, after borrow: median +2.3%, ex-top5% -3.9%, worst 5% -60%, worst -209%. Buy stops at +15/+25/+40% make it
@@ -17679,3 +17680,4 @@ Refuted: stock replacement with calls (delta 0.5–0.9, 7–45d), covered calls 
 a covered call struck at the 5-day mean, and a call sold at the exit. 15:50 (208 trades): hold shares 141.9 (in-sample 92.7 /
 out-of-sample 49.2); best variant 5-day-mean strike 5d 143.9 (95.7 / 48.2, noise); stock replacement -12 to -22; filters 129–143.
 End-of-day 14 ETFs (722 trades): hold 299.2, every variant lower. Report: engine/reports/rsi2_call_variants.md.
+- Follow-up 2, call setup grid (`swing_wheel/atm_call_grid.py`, 36 variants: strike ATM / 5% / 10% ITM, 45 / 60 DTE, bid/ask < 5% filter, sleeve 30 / 45 / 60%): none beats the 30% share mix on IS CAGR and Sharpe; at every sleeve weight calls have lower Sharpe than shares, IS and OOS. Refuted; for more CAGR grow the share sleeve instead.
