@@ -17511,6 +17511,56 @@ Backlog 2, 3, 9, 10 closed. Every backlog item testable on disk is now tested; o
 - Same 799 confirmations and cached 15:50 chains as logs 191-192. Bull put spreads ATM/-20% and -20%/-40%; covered calls ATM and +20% (stock + 0.5% round trip); first expiry >= 7d or 14d; exit after 5 or 10 sessions or at expiry.
 - Held to expiry, -20%/-40% bull put spreads: medians +2% to +5% in both halves, win 61-70%, every sum negative (post-squeeze crashes take the full max risk). Best covered call (daily, ATM, >= 14d, expiry): IS median +2.6% sum -5.4 (n259), OOS +3.1% sum -0.8 (n130), worst -60% to -71%.
 - Verdict: selling the squeeze's rich premium in either direction gives positive medians but negative totals, the same pattern as the bear call spreads (log 192). No long entry into a squeeze found on historical data (logs 187-194). Report: [squeeze_entry2](reports/squeeze_entry2.md) part (f).
+## Sharpe-3 round 44: short sleeves (de-SPAC shells, ATM-offering shorts at fee >= 10%) (2026-12-24) — ATM short: lead, tail-driven; de-SPAC: refuted
+
+Scripts: `engine/experiments/sharpe3_short_sleeve.py` (daily sleeves from `short_leads_real_borrow.py` events, real IBKR borrow fee each held day,
+25 bp a side, equal entry notional, raw and hedged with a long SPY of the same marked notional), `backend/sharpe3_round44.py` (sleeve scaled to
+10% IS vol, weight picked on IS from 0.1-1.0), `backend/sharpe3_round44b.py` (robustness). Base = turbulence-gated four-signal portfolio + .5 earnings
+yield: IS 3.22 / OOS 2.88 / no-10-best 2.47. SEC full-text search returns HTTP 500 for the live quarter (2026Q4); that quarter is treated as empty.
+Report: [sharpe3_round44_short_sleeves](reports/sharpe3_round44_short_sleeves.md).
+
+| sleeve | alone IS | alone OOS | corr | w (IS) | mix IS | mix OOS | no-10-best |
+|---|---|---|---|---|---|---|---|
+| de-SPAC short raw (194 events) | 0.53 | -0.01 | -0.04 | 0.4 | 3.29 | 2.87 | 2.46 |
+| de-SPAC short SPY-hedged | 0.71 | 0.25 | 0.08 | 0.2 | 3.24 | 2.88 | 2.47 |
+| de-SPAC short, cover when fee doubles, raw | 0.16 | 0.32 | -0.04 | 0.2 | 3.23 | 2.91 | 2.50 |
+| de-SPAC short, cover when fee doubles, SPY-hedged | 0.27 | 0.50 | 0.05 | 0.1 | 3.21 | 2.90 | 2.49 |
+| ATM short fee >= 10% raw (817 events) | 0.61 | 0.67 | -0.20 | 0.7 | 3.46 | 3.16 | 2.78 |
+| ATM short fee >= 10% SPY-hedged | 0.96 | 1.09 | -0.01 | 0.5 | 3.33 | 3.12 | 2.73 |
+
+ATM short robustness (mix OOS / no-10-best; raw | SPY-hedged): fixed w .3 3.00/2.60 | 2.97/2.56; w 1.0 3.10/2.70 | 3.04/2.64;
++25 bp a side 3.11/2.71 | 3.06/2.66; +75 bp 3.01/2.61 | 2.95/2.55; enter one session later 3.06/2.66 | 3.00/2.60;
+drop 10 best events 3.03/2.63 | 3.00/2.60; **drop best 5% of events: sleeve alone OOS -0.13 | 0.02, mix 2.90/2.49 | 2.85/2.43**;
+drop 10 worst events 3.28/2.91 | 3.27/2.89. Event return (hedged): median +2.9%, win 61%, worst 5% -35%, best 5% +34.5%; ~6 positions open per day.
+Mix by year (hedged, w .5 vs base): 2020 4.31/4.35, 2021 2.61/2.51, 2022 2.92/2.78, 2023 3.90/3.64, 2024 1.21/1.17, 2025 3.32/3.22, 2026 3.96/3.84.
+
+Verdict: de-SPAC shorts refuted (no OOS lift). The ATM-offering short is the first sleeve to take the mix past 3 OOS (3.12-3.16), and it helps in 6 of
+7 years and survives +25 bp a side and a one-day-late entry (3.0-3.1). It is not Sharpe 3: the edge sits in the best 5% of events (without them the
+sleeve is flat OOS), no-10-best stays 2.6-2.8, and +75 bp a side or a later entry drops it to ~3.0. Names trade $1-10M a day and are hard to borrow
+(fee >= 10%), so capacity is small and borrow recalls are not modelled. Next: paper-trade it (fill price, borrow actually located, recalls) before any sizing.
+
+Addendum (same day): auditor-resignation shorts (8-K Item 4.01 resignations, no SPAC/name-change deal, entry >= $5, hold 126 sessions, 266 events)
+as a sleeve on the same base. Refuted. Raw: event median -3.4%, alone IS 0.50 / OOS -0.81, IS-picked w .8 drops the mix OOS to 1.34. SPY-hedged:
+event median +7.1% but alone OOS 0.02; IS-picked w .2 gives mix OOS 2.77 (below the 2.88 base); without the best 5% events alone OOS -0.38.
+ATM + auditor events pooled in one equal-notional sleeve (SPY-hedged): mix OOS 2.83-2.94 across weights, so pooling dilutes the ATM lead
+instead of spreading its tail risk. Script `backend/sharpe3_round44b.py` (event sets atm, aud, atm+aud).
+
+## Sharpe-3 round 45: credible buyback (share-count shrinker book) as a sleeve (2026-12-24) — refuted
+
+Script `backend/sharpe3_round45.py` (execs `backend/buyback_book_perfect.py`, inputs in `backend/_bb/` copied from the project folder).
+Backlog 33 (credible buyback = companies that actually retire shares): best cell of the shrinker book (shares shrink < -2%, low-vol half,
+large third, inverse-vol weight), monthly, scaled to 10% IS vol, added to the turbulence-gated four-signal portfolio + .5 earnings yield.
+Sharpe on monthly returns x sqrt(12) (reference on this measure: IS 3.36 / OOS 3.07 / without 3 best months 3.21; daily OOS is 2.88).
+
+| sleeve | alone IS | alone OOS | corr | w | mix IS | mix OOS | without 3 best months |
+|---|---|---|---|---|---|---|---|
+| shrinker book (IS pick) | 0.94 | 1.11 | 0.43 | 0.1 | 3.34 | 3.06 | 3.18 |
+| shrinker book | | | | 0.5 | 3.18 | 2.98 | 3.03 |
+| shrinker book minus SPY | 0.96 | -0.67 | -0.20 | 0.3 | 3.68 | 2.91 | 2.90 |
+| shrinker book minus SPY (IS pick) | | | | 1.0 | 4.06 | 1.99 | 1.74 |
+
+Verdict: refuted. The raw book is mostly beta (corr 0.43) and lowers the mix at every weight; minus SPY it wins IS (4.06) and loses OOS
+(alone -0.67), the classic IS-fit trap. Item 33's 8-K join adds nothing the share-count rule does not already capture.
 
 ## (195) Short-squeeze fade: paper-trade forward test scheduled (2026-12-24)
 - Follows log 193 (weak lead). `python -m engine.experiments.squeeze_fade paper` appends each new trigger of three configs from the last 5 sessions to the append-only ledger `engine/.cache/paper/squeeze_fade.jsonl`, with that day's IBKR borrow fee and shares available (IBKR ftp usa.txt, same source as the shell-short paper test).
