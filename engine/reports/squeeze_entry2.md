@@ -1,4 +1,4 @@
-**Verdict: refuted so far.** None of the precision filters (part a) or intraday breakout entries (part b) gives a positive OOS 2024+ median trade when every choice is fitted on IS 2020-23. Short-dated calls (part c) were not run because the ThetaData terminal session was invalid. The daily borrow snapshot (part d) works.
+**Verdict: refuted.** None of the precision filters (part a), intraday breakout entries (part b) or call structures after confirmation (part c) gives a positive median trade, IS 2020-23 or OOS 2024+. The daily borrow snapshot (part d) works.
 
 Script: `engine/experiments/squeeze_entry2.py` (steps `daily`, `intraday`, `options`, `report`). Full output: `squeeze_entry2.txt`. Rows: `squeeze_entry2_filter_grid.csv`, `squeeze_entry2_filter_rows.csv`, `squeeze_entry2_intraday_grid.csv`, `squeeze_entry2_intraday_rows.csv`.
 Method: each configuration is picked by the IS mean after dropping the top 5% of trades, with at least 20 IS trades (40 for part b). Both stocks traded at 15:50, using the round-1 exit family.
@@ -34,12 +34,13 @@ IS pick: top-5 watchlist, last 5 sessions, 30-minute opening-range breakout, int
 - Among the top 100 IS configurations, none has a positive OOS median; the best OOS median is -1.8%.
 - It does catch some real squeezes (BBBY 2022-08-02 and 2022-08-16 each gave +30%), but false breakouts outnumber them.
 
-## (c) Short-dated call spreads after confirmation: NOT RUN
+## (c) Call structures after confirmation: refuted
 
-- 456 daily and the intraday confirmations were prepared.
-- The ThetaData terminal returned `UNAUTHENTICATED: Invalid session ID` continuously from before 04:09 UTC through at least 04:26 UTC on 2026-12-24 (another terminal is using the key), so no chain was fetched.
-- The script now has a 240-second cap per request and writes progress to `engine/.cache/studies/squeeze_entry2/options.log`.
-- To rerun once the key is free: `deck-stack exec backend -- timeout 3h env THREADS=1 python -u -W ignore -m engine.experiments.squeeze_entry2 options`, then the `report` step.
+- 799 confirmations (456 daily, 343 intraday); 565 priced. Skipped: 80 no options, 40 no 15:50 chain, 77 no exit quote, 36 no exit, 1 no spot.
+- Buy at the 15:50 ask, sell at the bid. Long ATM call or ATM/+20%/+30% call spread, first expiry >= 7d or >= 14d, exit at 2x, after 5 or after 10 sessions: 48 configs. Debit median 7-13% of spot.
+- Every config loses: IS median -45% to -100%, OOS median -57% to -100%, win rate 12-30%, mean without the top 5% -35% to -81%, every sum negative.
+- Best: intraday long call >= 14d, exit after 5 sessions: IS median -45.3% (n184), OOS -61.4% (n116), win 21%. Rare outliers (best +3,102% IS, +1,333% OOS) do not pay for the rest.
+- Full table: `squeeze_entry2.txt` section (c); rows in `squeeze_entry2_options_rows.csv`.
 
 ## (d) Borrow snapshot
 
