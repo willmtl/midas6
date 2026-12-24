@@ -434,16 +434,16 @@ Execution and contract selection
 - [ ] Zero-bid long wings: sell rest of spread and keep the wing vs close the package at an executable price; residual cash flows, exercise outcomes.
 - [ ] Strike selection by delta range from both quote sides (closest plausible range to target) vs midpoint-delta selection.
 Options on the 4%-day swing sleeve
-- [ ] Protect only the first two nights with a put spread vs protection for the whole swing; when losses occur, premium spent.
-- [ ] Earnings during open swing: hold with put spread vs close and re-enter vs hold shares.
-- [ ] Mid-trade odds of the +20% target from call prices; does it improve hold/exit over price and time alone.
-- [ ] Downside-skew jump as exit (stock flat, puts reprice sharply) vs reducing on a matched stock decline.
-- [ ] Consolidate correlated swing positions into one sector call spread; lost stock-specific upside, cash released.
-- [ ] Shares vs call vs call spread on the same swing entry; has premium for upside beyond the target earned its cost.
-- [ ] Call butterfly centered at the profit target vs shares and vertical; how often the stock overshoots the payoff range.
-- [ ] Options only after the same stock qualifies a second time within a window vs on the first signal.
-- [ ] Spread for half the max holding period, renewed only if setup still qualifies, vs one full-period spread; cost and late-recovery capture.
-- [ ] Stock debit spreads when the company supplies most of the 4% move, sector spreads when shared; each vs shares.
+- [x] Protect only the first two nights with a put spread vs protection for the whole swing; when losses occur, premium spent. Refuted; 2-night put spread median IS +10.3 / OOS +13.9 vs shares +15.1 / +17.7, worst unchanged (-28.0 vs -28.3); only 26% of troughs fall in the first 2 sessions. [report](../engine/reports/swing_two_night_puts.md)
+- [x] Earnings during open swing: hold with put spread vs close and re-enter vs hold shares. Refuted; holding through the report is best (median IS +11.8 / OOS +19.8 vs hedge +11.2 / +17.6, re-enter +9.8 / +17.5), n 26. [report](../engine/reports/swing_earnings_hold.md)
+- [x] Mid-trade odds of the +20% target from call prices; does it improve hold/exit over price and time alone. Refuted; implied odds rank weakly (spearman IS +0.05 / OOS +0.17) but the exited third still earns +1.9% / +4.7% median. [report](../engine/reports/swing_target_odds.md)
+- [x] Downside-skew jump as exit (stock flat, puts reprice sharply) vs reducing on a matched stock decline. Refuted; after a skew jump with the stock flat the rest of the trade median is +8.0% IS / +5.3% OOS (20% / 29% negative), cutting loses. [report](../engine/reports/swing_skew_exit.md)
+- [x] Consolidate correlated swing positions into one sector call spread; lost stock-specific upside, cash released. Refuted; ETF ATM/+5% call spread median -9.7% IS (wide EOD ETF quotes) vs keeping both stocks +12.8%; 87% cash released, stock upside lost +2.8% median; OOS n 5. [report](../engine/reports/swing_consolidate_etf.md)
+- [x] Shares vs call vs call spread on the same swing entry; has premium for upside beyond the target earned its cost. Refuted; the +20% wing alone has median -99% / -100% and costs -0.34% / -0.63% of position median; the trade exits at the target. [report](../engine/reports/swing_call_wing.md)
+- [x] Call butterfly centered at the profit target vs shares and vertical; how often the stock overshoots the payoff range. Refuted; butterfly 1.10/1.20/1.30 median -94.6% IS / +90.4% OOS of debit, 0% of trades close above +30%, early exit and 4-leg unwind kill it. [report](../engine/reports/swing_butterfly.md)
+- [x] Options only after the same stock qualifies a second time within a window vs on the first signal. Refuted; second-signal spread median -0.01 IS / +26.0 OOS vs first +7.0 / +11.7; sign flips. [report](../engine/reports/swing_second_signal.md)
+- [x] Spread for half the max holding period, renewed only if setup still qualifies, vs one full-period spread; cost and late-recovery capture. Refuted; half-period + renewal costs 8.9% vs 6.9% of position IS, median P&L +2.8 vs +1.7 IS but +6.6 vs +7.7 OOS, worse q05 (-9.1 vs -7.0). [report](../engine/reports/swing_half_period_spread.md)
+- [x] Stock debit spreads when the company supplies most of the 4% move, sector spreads when shared; each vs shares. Refuted; stock-specific 4% days (n 30): stock spread median +55 IS / +2.7 OOS; sector-shared (n 72): ETF spread -62.7 IS / +51.0 OOS; no split holds. [report](../engine/reports/swing_stock_vs_sector.md)
 Market structure and settlement
 - [x] Put pricing after SEC Rule 201 trigger vs declines just short of it; are put spreads unusually expensive/cheap. Refuted: triggered put spreads lose like near misses (sum per $ -30% IS / -23% OOS vs -13% / -22%; median -100%). [report](../engine/reports/rule201_puts.md)
 - [ ] Dual-class conversions: listed options converge after ratio adjustment; vs stock pair, deliverable changes. *Blocked: second classes rarely have listed options; 1-3 cases ever.* [report](../engine/reports/dual_class_conversion.md)
@@ -489,16 +489,16 @@ Commodities and energy
 - [ ] Front-month gold backwardation after carry: GLD spreads vs plain gold breakout.
 - [ ] Cattle on Feed placements/weights as forward supply: nearby vs deferred cattle options (USDA).
 Industry activity
-- [ ] Homebuilder cancellation rates rising vs orders merely slowing; match mortgage rates and initial move.
-- [ ] Airline traffic vs ticket yields diverging: airline spreads vs passenger-count signal alone.
-- [ ] Hotel RevPAR from rate vs occupancy: hotelier options. Needs timestamped hotel data.
-- [ ] Trucking shipments vs revenue per shipment diverging: carrier options vs industrial ETF and own return.
-- [ ] Regional peak-load forecast revisions: generators with local exposure vs out-of-region utilities.
-- [ ] Architecture billings up while construction spending lags: building-product supplier spreads (AIA).
-- [ ] Hyperscaler capex changes mapped to disclosed supplier exposure: options after filings vs sector move.
-- [ ] Hospital procedure volumes for medical-device options vs broad healthcare and the maker's earnings signal.
-- [ ] Spot vs contract DRAM divergence: MU options only if one leads after costs. Needs dated pricing history.
-- [ ] Cross-border vs domestic payment volume acceleration: payment-network spreads; control FX.
+- [ ] Homebuilder cancellation rates rising vs orders merely slowing; match mortgage rates and initial move. *Blocked: per-builder cancellation rates are press-release text, not XBRL; needs an 8-K parser or a KPI vendor.* [report](../engine/reports/homebuilder_cancellations.md)
+- [x] Airline traffic vs ticket yields diverging: airline spreads vs passenger-count signal alone. Refuted; fares-up/traffic-down IS 63d median +9.2% (n 18), OOS -11.7% (n 6); traffic-only control no edge. [report](../engine/reports/airline_traffic_fares.md)
+- [ ] Hotel RevPAR from rate vs occupancy: hotelier options. Needs timestamped hotel data. *Blocked: no dated hotel rate/occupancy history (STR/CoStar paid).* [report](../engine/reports/hotel_revpar.md)
+- [x] Trucking shipments vs revenue per shipment diverging: carrier options vs industrial ETF and own return. Refuted; shipments-up/rate-down fires 1 month in 10 years; other quadrants flip IS to OOS, rank corr 0.04. [report](../engine/reports/trucking_cass.md)
+- [ ] Regional peak-load forecast revisions: generators with local exposure vs out-of-region utilities. *Blocked: ISO/EIA archives keep one forecast per hour, no revision vintages; generator exposure needs hand mapping.* [report](../engine/reports/peak_load_revisions.md)
+- [ ] Architecture billings up while construction spending lags: building-product supplier spreads (AIA). *Blocked: AIA billings history not public as a dated series.* [report](../engine/reports/aia_billings.md)
+- [x] Hyperscaler capex changes mapped to disclosed supplier exposure: options after filings vs sector move. Refuted; acceleration IS 63d +4.2% (75%, n 12), OOS -3.8% (45%, n 11). *Exposure weighting blocked: needs supply-chain data.* [report](../engine/reports/hyperscaler_capex.md)
+- [ ] Hospital procedure volumes for medical-device options vs broad healthcare and the maker's earnings signal. *Blocked: no timely public procedure-volume series.* [report](../engine/reports/device_procedure_volumes.md)
+- [ ] Spot vs contract DRAM divergence: MU options only if one leads after costs. Needs dated pricing history. *Blocked: dated DRAM spot/contract history is paid (TrendForce).* [report](../engine/reports/dram_spot_contract.md)
+- [ ] Cross-border vs domestic payment volume acceleration: payment-network spreads; control FX. *Blocked: Visa/MA volumes only in release text; needs a parser.* [report](../engine/reports/crossborder_payments.md)
 International markets
 - [ ] Europe–US manufacturing survey gap: FEZ options vs equity pair, adjusted for EUR/USD.
 - [ ] Divergent ECB vs Fed rate-path surprises: FXE spreads only beyond the currency's own move.

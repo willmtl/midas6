@@ -16616,6 +16616,18 @@ minus QQQ: top 30 17.9% CAGR, Sharpe 0.74, Omega 1.29, 8.5% without the best 3 m
 +4-8%: x10 -1.74 (t -3.2). Weakened by survivorship, not adopted. x20 +2.3-2.6 (t 2.0-2.4) is what remains.
 Report: reports/mega_shock_pit.md.
 
+## 2026-12-24 — List 12 ideas 11-20: options on the 4% day swing trades, all refuted (swing_options_l12)
+- `engine/experiments/swing_wheel/swing_options_l12.py`: 102 pullback10 4% day trades (2020-03+, IS 77 / OOS 25), EOD chains, buying at the ask and selling at the bid. Output `engine/reports/swing_options_l12.txt`.
+- (11) Two-night put spread ATM/-10%: median IS +10.3 / OOS +13.9 vs shares +15.1 / +17.7, worst -28.0 vs -28.3. The median trough is at session 4, and only 26% of troughs fall within 2 sessions. A whole-swing hedge trims the OOS tail (-6.9 vs -12.2) for about 3-4 points of median. `swing_two_night_puts.md`
+- (12) Report inside the swing (n 26): hold the shares (median +11.8 / +19.8) beats a put spread over the report (+11.2 / +17.6) and closing and re-entering (+9.8 / +17.5). `swing_earnings_hold.md`
+- (13) Call-spread-implied odds of +20% at session 10: spearman +0.05 IS / +0.17 OOS. The exited bottom third still earns +1.9% / +4.7% median, so it fails as an exit rule. `swing_target_odds.md`
+- (14) Downside skew jump >= +4.3 vol pts with the stock flat: rest of the trade median +8.0% IS / +5.3% OOS. A matched stock drop is even stronger (+13.5 / +22.3, mean reversion). Do not cut. `swing_skew_exit.md`
+- (15) Consolidating correlated pairs into an ETF ATM/+5% call spread: median -9.7% IS vs keeping both stocks +12.8%. EOD ETF quotes are very wide (XLF bid 0.75 / ask 1.62), so retest at 15:50 before final. OOS n 5. `swing_consolidate_etf.md`
+- (16) Premium beyond the +20% target: the wing alone has median -99% / -100% of premium. The trade exits at the target, so the vertical is the right shape. `swing_call_wing.md`
+- (17) Butterfly 1.10/1.20/1.30: median -94.6% IS / +90.4% OOS; 0% of trades close above +30%. Early exit and the 4-leg unwind kill it. `swing_butterfly.md`
+- (18) Second signal within 21 sessions: spread median -0.01 IS / +26.0 OOS vs first signal +7.0 / +11.7. The sign flips. `swing_second_signal.md`
+- (19) Half-period 10-18 day spread with renewal: costs 8.9% vs 6.9% of position, worse q05, OOS median +6.6 vs +7.7. `swing_half_period_spread.md`
+- (20) Stock-specific vs sector-shared 4% days (best-fit ETF share < 0.5, n 30 / 72): no split routes well in both halves. `swing_stock_vs_sector.md`
 ## (List 12, ideas 81-90) Funds, relative pricing, hedge instruments: 6 blocked, 4 scripted not run (2026-12-24)
 - 81 implied dividends vs CME dividend futures: blocked, no dividend futures history. Report: reports/dividend_futures_implied.md.
 - 83 structured-note payoff vs listed options: blocked, no note terms (424B2) or issuer CDS. Report: reports/structured_note_pricing.md.
@@ -16660,3 +16672,22 @@ After the upgrade, `option_flat_file_eod` works for recent days: 2026-12-22 has 
 - #96 miner hashprice vs power (`miner_hashprice.py`, `miner_hashprice.md`): refuted. MARA/RIOT/CLSK 20d return minus 120d beta x BTC. Low margin +7.5% IS (62% win), -3.5% OOS (46%). High margin -4.1% IS / -7.8% OOS, n 15 / 5 independent windows.
 - #98 hedge payoff timing (`hedge_timing.py`, `hedge_payoff_timing.md`): live stack drawdowns > 5% (5 IS, 5 OOS). Monthly QQQ 95% put at 0.3% budget pays +6% / +11% of the loss by the trough, gives back -17% / -9% after, -136k total. 95/85 spread +9% / +10%, then -16% / -8%. TLT ~0. GLD 10% unfunded -0.4% / -1.5% by trough, +68k total, +13% in the 8 worst months. Puts pay only when monetized at the trough; monthly accounting hides that.
 - #99 sleeve concentration (`sleeve_concentration.py`, `sleeve_concentration.md`): simplified BTC main sleeve 15% lifts OOS stack Sharpe 1.69 to 1.87; without top OOS episode 1.75, top 3 1.61. OI reset 5%: 1.73, without top 3 1.68 vs stack x0.95 1.69. All-period top 3 main episodes are IS (2020-10, 2020-12, 2023-10). Both sleeves are right-tail bets; keep sizes small.
+
+## (List 12, ideas 61-70) Industry activity: 3 refuted, 7 blocked (2026-12-24)
+Script `engine/experiments/list12/industry.py`, output `engine/reports/list12_industry.txt`; share proxies (basket minus benchmark), options not priced since no signal survived OOS. Current FRED vintages with conservative release lags.
+- Airline traffic vs fares (`airline_traffic_fares`, BTS RPM vs CPI airfares, 3m z, entry m+4): fares-up/traffic-down IS 63d median +9.2% (61%, n 18), OOS -11.7% (n 6); fares-up alone +6.9% IS / -7.8% OOS; traffic-only control flat both halves. Refuted.
+- Trucking (`trucking_cass`, Cass shipments vs expenditure per shipment YoY, carriers minus XLI): shipments-up/rate-down happened 1 month in 2016-2026; other quadrants flip sign IS to OOS; rank corr divergence vs 63d 0.04, own trailing 21d -0.06. Refuted.
+- Hyperscaler capex (`hyperscaler_capex`, SEC XBRL capex MSFT GOOGL AMZN META, event = last filing of the quarter): acceleration -> suppliers (NVDA AVGO ANET AMD MU MRVL) minus SMH 63d IS +4.2% (75%, n 12), OOS -3.8% (45%, n 11); decelerations OOS +8.1% median (AI-boom tail). Refuted; exposure weighting blocked (supply-chain data).
+- Blocked (reports written): homebuilder cancellations (`homebuilder_cancellations`, release text), hotel RevPAR split (`hotel_revpar`, STR), peak-load revisions (`peak_load_revisions`, no forecast vintages), AIA billings (`aia_billings`), device procedure volumes (`device_procedure_volumes`), DRAM spot vs contract (`dram_spot_contract`), cross-border payments (`crossborder_payments`, release text).
+## 2026-12-24 — List 12 ideas 11-20: options on the 4% day swing trades, all refuted (swing_options_l12)
+- `engine/experiments/swing_wheel/swing_options_l12.py`: 102 pullback10 4% day trades (2020-03+, IS 77 / OOS 25), EOD chains, buying at the ask and selling at the bid. Output `engine/reports/swing_options_l12.txt`.
+- (11) Two-night put spread ATM/-10%: median IS +10.3 / OOS +13.9 vs shares +15.1 / +17.7, worst -28.0 vs -28.3. The median trough is at session 4, and only 26% of troughs fall within 2 sessions. A whole-swing hedge trims the OOS tail (-6.9 vs -12.2) for about 3-4 points of median. `swing_two_night_puts.md`
+- (12) Report inside the swing (n 26): hold the shares (median +11.8 / +19.8) beats a put spread over the report (+11.2 / +17.6) and closing and re-entering (+9.8 / +17.5). `swing_earnings_hold.md`
+- (13) Call-spread-implied odds of +20% at session 10: spearman +0.05 IS / +0.17 OOS. The exited bottom third still earns +1.9% / +4.7% median, so it fails as an exit rule. `swing_target_odds.md`
+- (14) Downside skew jump >= +4.3 vol pts with the stock flat: rest of the trade median +8.0% IS / +5.3% OOS. A matched stock drop is even stronger (+13.5 / +22.3, mean reversion). Do not cut. `swing_skew_exit.md`
+- (15) Consolidating correlated pairs into an ETF ATM/+5% call spread: median -9.7% IS vs keeping both stocks +12.8%. EOD ETF quotes are very wide (XLF bid 0.75 / ask 1.62), so retest at 15:50 before final. OOS n 5. `swing_consolidate_etf.md`
+- (16) Premium beyond the +20% target: the wing alone has median -99% / -100% of premium. The trade exits at the target, so the vertical is the right shape. `swing_call_wing.md`
+- (17) Butterfly 1.10/1.20/1.30: median -94.6% IS / +90.4% OOS; 0% of trades close above +30%. Early exit and the 4-leg unwind kill it. `swing_butterfly.md`
+- (18) Second signal within 21 sessions: spread median -0.01 IS / +26.0 OOS vs first signal +7.0 / +11.7. The sign flips. `swing_second_signal.md`
+- (19) Half-period 10-18 day spread with renewal: costs 8.9% vs 6.9% of position, worse q05, OOS median +6.6 vs +7.7. `swing_half_period_spread.md`
+- (20) Stock-specific vs sector-shared 4% days (best-fit ETF share < 0.5, n 30 / 72): no split routes well in both halves. `swing_stock_vs_sector.md`
