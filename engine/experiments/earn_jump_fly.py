@@ -8,6 +8,7 @@ bid, buy at the ask. Exit at the reaction-day close at the far side (intrinsic i
 expiry at intrinsic. Return = P&L / max risk. Filters: all (blanket control), ratio > 1.0 / 1.2 / 1.5.
 Book: 1% of equity at risk per trade, start $208,623, P&L booked at exit, no interest. IS <= 2023, OOS 2024+.
   deck-stack exec backend -- python -m engine.experiments.earn_jump_fly"""
+import os
 import numpy as np
 import pandas as pd
 from engine import data, vol
@@ -107,10 +108,14 @@ for tk in NAMES:
                 l1 = [q(g1, x1, k, r) for k, r in ((k0, "C"), (k0, "P"), (ku, "C"), (kd, "P"))] if g1 is not None else [None]
                 close1 = l1[0][1] + l1[1][1] - l1[2][0] - l1[3][0] if all(l is not None for l in l1) else np.nan
             rows.append(dict(tk=tk, e0=e0, e1=e1, xs=xs, m=m, J=J, ratio=ratio, move=move, credit=credit, risk=risk,
-                             r_exit=(credit - close1) / risk, r_hold=(credit - val(C[xs])) / risk))
+                             r_exit=(credit - close1) / risk,
+                             r_hold=(credit - val(C[xs])) / risk if x1 <= sess[-1] else np.nan))   # expiry past the data: not settled
 
 df = pd.DataFrame(rows)
-df.to_csv(OUT / "earn_jump_fly.csv", index=False)
+_dst = OUT / "earn_jump_fly.csv"
+_tmp = str(_dst) + ".tmp"
+df.to_csv(_tmp, index=False)
+os.replace(_tmp, _dst)
 
 
 def st(r):
@@ -127,7 +132,7 @@ def book(sub, col, start=208_623, risk=0.01):
         p = (grp[col] * risk * eq).sum(); eq += p; pnl[x] = pnl.get(x, 0) + p
     e = start + pnl.cumsum()
     r = e.pct_change().dropna()
-    yrs = len(r) / 252
+    yrs = (e.index[-1] - e.index[0]).days / 365.25   # bdate index (~261/yr incl. holidays), not 252 sessions
     return dict(cagr=(e.iloc[-1] / start) ** (1 / yrs) - 1, sharpe=r.mean() / r.std() * 252 ** .5 if r.std() else np.nan,
                 max_dd=(e / e.cummax() - 1).min())
 
@@ -157,4 +162,6 @@ out.append(f"\ncorr(ratio, r_exit) wings 1.0: {d.ratio.corr(d.r_exit):.3f}; terc
 txt = "\n".join(out)
 print(txt)
 (OUT.parent / "reports" / "earn_jump_fly.txt").write_text(txt + "\n") if False else None
-open("engine/reports/earn_jump_fly.txt", "w").write(txt + "\n")
+_aw_tmp = str("engine/reports/earn_jump_fly.txt") + ".tmp"
+open(_aw_tmp, "w").write(txt + "\n")
+os.replace(_aw_tmp, "engine/reports/earn_jump_fly.txt")

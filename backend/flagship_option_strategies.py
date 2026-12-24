@@ -3,7 +3,7 @@
 (2022-09+, optionable), BS-price every structure from OptionSnapshot.atm_iv (FRICTIONLESS: no bid/ask, no skew -> an
 optimistic upper bound; a structure that fails here is dead). Hold ~1mo to expiry (terminal payoff). Build an EW
 portfolio of each and compare vs holding the STOCK.
-LONG-LEVERAGE (return on cash outlay/premium): deep-ITM/ITM/ATM/OTM calls, bull call spread, LEAPS-style (3mo).
+LONG-LEVERAGE (return on cash outlay/premium): deep-ITM/ITM/ATM/OTM calls, bull call spread (no LEAPS leg is run).
 OTHER: risk reversal (synthetic long), covered call (caps tail), cash-secured put (income).
 Saves BacktestResult[flagship_option_strategies]. NOTE: ignoring skew flatters the short-put structures (RR/CSP) most.
 Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/flagship_option_strategies.py"""
@@ -54,6 +54,7 @@ def main():
                     [p["ticker"] for p in months[i].get("picks", []) if p.get("ticker")]))
     all_tks = {t for _, _, ts in seq for t in ts}
     close = load_close(all_tks)
+    data_end = max(s.index.max() for s in close.values())
     iv = {}
     for tk, d, v in OptionSnapshot.objects.filter(ticker__in=list(all_tks)).exclude(atm_iv=None
             ).values_list("ticker", "date", "atm_iv"):
@@ -71,7 +72,7 @@ def main():
         s = iv.get(tk)
         if s is None:
             return None
-        w = s[(s.index >= d - pd.Timedelta(days=7)) & (s.index <= d + pd.Timedelta(days=3))]
+        w = s[(s.index >= d - pd.Timedelta(days=7)) & (s.index <= d)]      # PIT: no IV from after formation
         v = float(w.iloc[(w.index - d).map(lambda x: abs(x.days)).argmin()]) if len(w) else None
         return (v / 100.0 if v and v > 3 else v)
 
@@ -116,6 +117,8 @@ def main():
     monthly = {k: [] for k in STRATS}
     n_opt = 0
     for d0, d1, tks in seq:
+        if d1 > data_end:                                        # expiry past the data end -> unsettled, skip
+            continue
         T = max((d1 - d0).days, 1) / 365.0
         rr = {k: [] for k in STRATS}
         for tk in tks:
@@ -136,7 +139,7 @@ def main():
         if len(r) < 12:
             return {"n": len(r)}
         eq = (1 + r).prod(); yrs = len(r) / 12.0
-        dd = float(((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min())
+        dd = float(((1 + r).cumprod() / (1 + r).cumprod().cummax().clip(lower=1) - 1).min())
         def _s(v):
             return None if (v is None or not np.isfinite(v)) else v
         return {"n_mo": len(r), "total_pct": _s(round(float((eq - 1) * 100))),
@@ -158,7 +161,9 @@ def main():
     res["beats_stock"] = winners
     print(f"\nstructures beating the STOCK (even frictionless/no-skew): {winners or 'NONE'}", flush=True)
 
-    json.dump(res, open("/app/.data/studies/flagship_option_strategies.json", "w"), indent=2, default=str)
+    _tmp = str("/app/.data/studies/flagship_option_strategies.json") + ".tmp"
+    json.dump(res, open(_tmp, "w"), indent=2, default=str)
+    os.replace(_tmp, "/app/.data/studies/flagship_option_strategies.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

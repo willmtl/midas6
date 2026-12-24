@@ -1,6 +1,7 @@
 """Standalone one-name dip strategy (no options): the whole account sits in the single top-10 US stock by market cap that is
 >= X% below its all-time high with a green DD score (> 0), picking the deepest dip; sold the session after it closes within
 1% of its high, then the next pick; T-bills when nothing qualifies -> engine/reports/one_dip.html"""
+import os
 import dataclasses, html, json, sys, pandas as pd
 from engine import data, indicators as ind
 from engine.backtest import Backtest
@@ -39,8 +40,9 @@ def run(N, X, P):   # whole account in one top-10 name: enter on N, the highest 
     r = pd.Series([R.at[d, k] if isinstance(k, str) else tb[d] for d, k in h.items()], sess)
     return CAP * (1 + r).cumprod(), h, pd.DataFrame(trades)
 
-A = pd.DataFrame({k: b.adj_close for k, b in B.items()}).reindex(sess).ffill()
-RSI, EM = A.apply(ind.rsi), A.apply(lambda a: ind.ema(a.dropna(), 50))
+A0 = pd.DataFrame({k: b.adj_close for k, b in B.items()}).ffill()   # indicators warmed up on the bars since 2016-12, then cut to sess
+A = A0.reindex(sess).ffill()
+RSI0 = A0.apply(ind.rsi); RSI, EM = RSI0.reindex(sess), A0.apply(lambda a: ind.ema(a.dropna(), 50)).reindex(sess)
 up = lambda a, b: (a > b) & (a.shift(1) <= getattr(b, 'shift', lambda n: b)(1))   # crosses up
 G, ATH = D > 0, O <= 1
 V = {f'deepest dip >= {x}% with green DD': ((O >= x) & G, ATH, O) for x in (20, 25, 30, 35, 40)}
@@ -50,7 +52,7 @@ for en, m, x, st in (('RSI crosses up through 50', up(RSI, 50), dn(RSI, 50), RSI
                      ('either cross', up(RSI, 50) | up(A, EM), dn(RSI, 50) | dn(A, EM), (RSI < 50) | (A < EM))):
     V[f'green DD + {en} -> red DD + cross down'] = (G & m, ~G & x, D)
     V[f'green DD + {en} -> red DD + below'] = (G & m, ~G & st, D)
-RM = RSI.rolling(14).mean()   # RSI's moving average (TradingView default: SMA 14)
+RM = RSI0.rolling(14).mean().reindex(sess)   # RSI's moving average (TradingView default: SMA 14)
 V['green DD + RSI crosses up through 50 -> RSI crosses down its MA'] = (G & up(RSI, 50), dn(RSI, RM), D)
 V['green DD + RSI crosses up through 50 -> red DD + RSI crosses down its MA'] = (G & up(RSI, 50), ~G & dn(RSI, RM), D)
 V['green DD + RSI crosses up through 50 -> RSI under its MA'] = (G & up(RSI, 50), RSI < RM, D)
@@ -59,7 +61,7 @@ for en, m in (('RSI crosses up its MA', up(RSI, RM)), ('RSI crosses up its MA un
     V[f'green DD + {en} -> RSI crosses down its MA'] = (G & m, dn(RSI, RM), D)
     V[f'green DD + {en} -> red DD + RSI crosses down through 50'] = (G & m, ~G & dn(RSI, 50), D)
 ADX = pd.DataFrame({k: ind.dmi(b.adj_high, b.adj_low, b.adj_close).adx for k, b in B.items()}).reindex(sess).ffill()
-ER = (A - A.shift(20)).abs() / A.diff().abs().rolling(20).sum()   # Kaufman efficiency ratio: 1 = straight line, 0 = chop
+ER = ((A0 - A0.shift(20)).abs() / A0.diff().abs().rolling(20).sum()).reindex(sess)   # Kaufman efficiency ratio: 1 = straight line, 0 = chop
 SIDE = {'ADX > 20': ADX > 20, 'ADX > 25': ADX > 25, 'efficiency ratio 20d > 0.3': ER > 0.3, 'above a rising EMA50': (A > EM) & (EM > EM.shift(10))}
 for f, m in SIDE.items():   # sideways filters on the MA-cross entry
     V[f'green DD + RSI crosses up its MA + {f} -> red DD + RSI crosses down its MA'] = (G & up(RSI, RM) & m, ~G & dn(RSI, RM), D)
@@ -121,6 +123,8 @@ within 1% of its all-time high, then pick again. Nothing qualifies: T-bills. No 
 {tbl(['name', 'bought', 'price', 'off ATH at signal', 'DD at signal', 'sold', 'price', 'return', 'days'], rt)}
 <p class="n">Caveats: only {len(rt)} trades, so one bad pick changes the result; see the 20-40% thresholds in the table for how sensitive it is.
 Top-10 membership is recomputed every session from reported shares (no hindsight). All-time highs since 2016-12.
-Prices split-adjusted, dividends included via adjusted closes. One stock carries the whole account: a name that never recovers its high is held indefinitely.</p>"""
-open('engine/reports/one_dip.html', 'w').write(page)
+Prices split-adjusted only (dividends not included). One stock carries the whole account: a name that never recovers its high is held indefinitely.</p>"""
+_tmp = str('engine/reports/one_dip.html') + ".tmp"
+open(_tmp, 'w').write(page)
+os.replace(_tmp, 'engine/reports/one_dip.html')
 print('wrote engine/reports/one_dip.html; hold', hold)

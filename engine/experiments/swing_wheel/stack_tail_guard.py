@@ -20,4 +20,4 @@ print('spac split', c.groupby('spac').r.agg(['count', 'mean', 'median']).round(3
 for th in (.25, .30, .35, .40, .45):
     for c in (0., .002):
         g = pd.Series(np.where((vol5 > th).shift(1).fillna(False), .5, 1.), sess); x = .6 * g * b + .4 * s - .6 * c * g.diff().abs().fillna(0)
-        print(f"ROB vol>{th:.0%} cost {c:.1%} switches {int((g.diff() != 0).sum())} {st(eq(x))}")
+        print(f"ROB vol>{th:.0%} cost {c:.1%} switches {int(g.diff().fillna(0).ne(0).sum())} {st(eq(x))}")

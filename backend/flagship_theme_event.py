@@ -3,10 +3,11 @@
   blend_X     fixed X% flagship + (1-X)% SPY every month.
   theme_capN  at most N picks per theme (metals, energy, clean-tech, health); excess picks, in sector-rank
               (list) order, hold SPY in their slot. shortcut: no next-sector refill — that needs the engine.
-  event_veto  pick with dilution / going-concern / restatement / auditor / fraud headline in the 30 days up to
-              the buy date holds SPY in its slot. shortcut: core_newsitem headlines only (sparse, 2018+).
+  event_veto  pick with dilution / going-concern / restatement / auditor / fraud headline in the 30 days before
+              the buy date (buy day itself excluded) holds SPY in its slot. shortcut: core_newsitem headlines only (sparse, 2018+).
 Stdlib only: python3 -I flagship_theme_event.py <studies_dir> <news.json: [{ticker,d,title}]>
 """
+import os
 import json, sys, re, math, statistics as st
 from datetime import date, timedelta
 from pathlib import Path
@@ -69,8 +70,11 @@ def main():
             S[f"theme_cap{cap}"].append(slot(P, s, lambda x: x["ticker"] in over))
             if cap == 2:
                 capped += [(m["date"], x["ticker"], x["ret"]) for x in P if x["ticker"] in over]
-        lo = (date.fromisoformat(m["date"]) - timedelta(days=30)).isoformat()
-        hit = {x["ticker"]: [t for d, t in news.get(x["ticker"], []) if lo <= d <= m["date"]] for x in P}
+        buy = date.fromisoformat(m["date"])
+        while buy.weekday() >= 5:                    # label is a calendar month-end: the buy is the last weekday close
+            buy -= timedelta(days=1)
+        lo, buy = (buy - timedelta(days=30)).isoformat(), buy.isoformat()
+        hit = {x["ticker"]: [t for d, t in news.get(x["ticker"], []) if lo <= d < buy] for x in P}   # date-only stamps: a buy-date headline may post after the close
         S["event_veto"].append(slot(P, s, lambda x: hit[x["ticker"]]))
         vetoed += [dict(date=m["date"], ticker=x["ticker"], ret=round(x["ret"] * 100, 1), spy=round(s * 100, 1),
                         headline=hit[x["ticker"]][0][:100]) for x in P if hit[x["ticker"]]]
@@ -79,7 +83,10 @@ def main():
                    theme_cap2_excess=dict(n=len(capped), avg_ret=avg([r for *_, r in capped])),
                    event_veto=dict(n=len(vetoed), avg_ret=avg([v["ret"] / 100 for v in vetoed]),
                                    avg_spy=avg([v["spy"] / 100 for v in vetoed]), picks=vetoed))
-    (STUDIES / "flagship_theme_event.json").write_text(json.dumps(payload, indent=2))
+    _dst = STUDIES / "flagship_theme_event.json"
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    (_tmp).write_text(json.dumps(payload, indent=2))
+    os.replace(_tmp, _dst)
     print(json.dumps({k: v for k, v in payload.items() if k != "event_veto"}, indent=1))
     print({k: v for k, v in payload["event_veto"].items() if k != "picks"})
     for v in vetoed:

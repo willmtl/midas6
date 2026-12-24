@@ -49,14 +49,30 @@ def build():
     # regime axes (monthly, PIT)
     tlt_m = data["TLT"]["Close"].resample("ME").last().reindex(midx)
     tip_m = data["TIP"]["Close"].resample("ME").last().reindex(midx)
-    rates_up = tlt_m.pct_change(3) < 0
-    infl_up = (tip_m / tlt_m).pct_change(3) > 0
+    tlt_r3 = tlt_m.pct_change(3)
+    infl_r3 = (tip_m / tlt_m).pct_change(3)
+    rates_up = tlt_r3 < 0
+    infl_up = infl_r3 > 0
     spy_d = data[BENCH]["Close"]
-    bull_series = spy_d > spy_d.rolling(200).mean()
+    sma200 = spy_d.rolling(200).mean()
+    bull_series = spy_d > sma200
     bull_m = bull_series.reindex(midx, method="ffill").fillna(False).astype(bool)
+    # Axis flags are bool comparisons, so a NaN input (TLT/TIP 3mo warmup, missing month, SPY 200d warmup)
+    # silently became False = "falling"/"risk-off" and those months were counted in that bucket. Track
+    # where each axis is actually KNOWN and require it in `valid` below.
+    known = (tlt_r3.notna() & infl_r3.notna()
+             & sma200.notna().reindex(midx, method="ffill").fillna(False).astype(bool))
 
     # forward 3mo relative return per sector (vs SPY)
     srel = (em.shift(-FWD) / em - 1).sub((spy.shift(-FWD) / spy - 1), axis=0)
+    # The last month label is the CURRENT, in-progress month (resample("ME") labels it with its future
+    # month-end). The month whose forward window ends there would use a partial-month "month-end" price,
+    # so its forward return is not yet complete -> drop it.
+    last_bar = spy_d.index[-1]
+    # partial = business days remain in the last bar's month (a weekend month-end is NOT partial)
+    partial = len(midx) > 0 and (last_bar + pd.offsets.BDay(1)).month == last_bar.month
+    if partial and len(srel) > FWD:
+        srel.iloc[-FWD - 1] = np.nan
 
     axes = {
         "rates": (rates_up, "rising", "falling"),
@@ -64,7 +80,7 @@ def build():
         "market": (bull_m, "risk-on", "risk-off"),
     }
     # valid months = flags known AND forward return known
-    valid = rates_up.notna() & infl_up.notna() & srel.notna().any(axis=1)
+    valid = known & srel.notna().any(axis=1)
 
     def leaders(mask):
         rows = []
@@ -83,7 +99,8 @@ def build():
 
     # current regime + leaders that historically led in ALL three current states (avg of the 3 conditional means)
     now = {"rates": bool(rates_up.iloc[-1]), "inflation": bool(infl_up.iloc[-1]), "market": bool(bull_m.iloc[-1]),
-           "date": str(midx[-1].date())}
+           # actual last bar (not the in-progress month's future month-end label)
+           "date": str((last_bar if partial else midx[-1]).date())}
     m_now = {"rates": (rates_up == now["rates"]), "inflation": (infl_up == now["inflation"]),
              "market": (bull_m == now["market"])}
     scores = []
@@ -102,7 +119,7 @@ def build():
 
     base = _agg(srel.loc[valid].stack())
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"forward_months": FWD, "benchmark": BENCH, "n_months": int(valid.sum()),
                    "axes": {"rates": "TLT 3mo return < 0 = rising", "inflation": "TIP/TLT 3mo change > 0 = rising",
                             "market": "SPY > 200d MA = risk-on"}},
@@ -125,7 +142,9 @@ def main():
     payload = build()
     out = Path(__file__).resolve().parent / ".data" / "studies" / "regime.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = out.with_name(out.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, out)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

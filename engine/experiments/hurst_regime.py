@@ -27,7 +27,7 @@ def show(x):
 
 
 for tk in ('SPY', 'QQQ'):
-    c = data.bars(tk, '2016-01-01').adj_close
+    c = data.bars(tk, '2014-06-01').adj_close   # warmup: H (W<=250) and its 250-obs expanding cutoffs valid before 2017
     r = np.log(c).diff()
     nxt = c.pct_change().shift(-1)   # position set at today's close earns tomorrow
     m20, m5 = c.pct_change(20), c.pct_change(5)

@@ -7,6 +7,7 @@ from engine.metrics import stats
 
 import numpy as np
 from engine.experiments.auditor_scan import prices
+from engine.experiments.income_etfs import total_return
 M = [m for m in json.load(open(data.ROOT / "studies/flagship_history.json"))["months"] if m.get("basket_ret") is not None]
 q = pd.DataFrame([dict(date=m["date"], ticker=x["ticker"], ret=x["ret"], w=x["weight"], expo=m["exposure"], mae=x.get("mae")) for m in M for x in m["picks"] if x.get("ret") is not None])
 q["w"] = q.w / q.groupby("date").w.transform("sum") * q.expo
@@ -86,9 +87,11 @@ for name, d, a in (("no add", 0, 0),):
     ex = ex[~ex.index.duplicated(keep="last")].reindex(rw.index).fillna(0)
     for ix in ("IWM",):
      cc = prices(ix, 2014).adj_close
-     ir0 = cc.pct_change().reindex(rw.index).fillna(0)
+     ir0 = total_return(ix, "2014-01-01")[0].pct_change().reindex(rw.index).fillna(0)   # total return: the short hedge pays the dividends (cc price-only kept for beta)
      for gate in ("always", 126, 252):
-      on = pd.Series(1.0, rw.index) if gate == "always" else (rf0.rolling(gate).cov(ir0) / ir0.rolling(gate).var()).shift(1).clip(0, 1.5).fillna(0.74)
+      # trailing beta on the full flagship history (2016+), so 2020 has no warm-up gap (was filled with the full-sample 0.74)
+      ra = cc.pct_change().reindex(r0.index).fillna(0)
+      on = pd.Series(1.0, rw.index) if gate == "always" else (r0.rolling(gate).cov(ra) / ra.rolling(gate).var()).shift(1).reindex(rw.index).clip(0, 1.5).fillna(0)
       ir = ir0 * on
       print(f"  h source {gate}: mean {on.mean():.2f} min {on.min():.2f} max {on.max():.2f}", flush=True)
       for d in (0.5, 1.0):
@@ -96,10 +99,10 @@ for name, d, a in (("no add", 0, 0),):
         pass
         books[f"80/20 {gate} h {d}"] = mix(0.8, rw.index.to_period("Y-DEC"))
     for nm, r in books.items():
-        e = (1 + r).cumprod()
+        e = pd.concat([pd.Series(1.0, [we.index[0]]), (1 + r).cumprod()])   # base 1.0 at the wheel start close
         out = []
         for sl in (slice(None), slice(None, "2022-12-31"), slice("2023-01-01", None)):
-            x = e[sl]
+            x = e[sl] if sl.start is None else e["2022-12-30":]   # 2023+ equity from the 2022 year-end close
             st = stats(x)
             out.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(252):.2f} / {st['max_dd'] * 100:6.1f}")
         print(f"  {nm:24s} {' | '.join(out)}", flush=True)

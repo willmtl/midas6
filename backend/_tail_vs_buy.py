@@ -38,7 +38,8 @@ for tk in uni:
     trips = S.run_state_machine(0, cl, srsi, se, nr, ne, dd, ulc, valid, WARM)
     isb = tk in bankrupt
     for (ei, xi, reason, bac) in trips:
-        if xi < 0: xi = len(cl) - 1                      # still open -> mark to last bar
+        openend = xi < 0
+        if openend: xi = len(cl) - 1                     # still open -> mark to last bar
         if not (dvol[ei] >= S.MINVOL): continue
         mcv = mc[ei] if mc is not None else np.nan
         if not (np.isfinite(mcv) and mcv >= 1e9): continue
@@ -46,6 +47,7 @@ for tk in uni:
         ulv, ddv, srv, nrv = ulc[ei], dd[ei], srsi[ei], nr[ei]
         tail = bool(S.tuned_pass(ddv, ulv, bac, cap, srv, nrv, None))
         rt = (cl[xi] / cl[ei] - 1.0) * 100.0
+        if isb and openend: rt = -100.0                  # held into bankruptcy delisting -> wiped (as in sibling scripts)
         rec = dict(ticker=tk, cap=cap, ulcer=ulv, dd=ddv, is_tail=tail, rt=rt, hold=xi - ei)
         for hz in HZ:
             j = ei + hz
@@ -74,5 +76,7 @@ tl, nt = t[t["is_tail"]], t[~t["is_tail"]]
 print(f"TAIL vs non-tail BUY:  median rt {np.median(tl.rt):+.2f}% vs {np.median(nt.rt):+.2f}%  |  "
       f"win {np.mean(tl.rt>0)*100:.0f}% vs {np.mean(nt.rt>0)*100:.0f}%  |  "
       f"big% {np.mean(tl.rt>=50)*100:.1f} vs {np.mean(nt.rt>=50)*100:.1f}")
-t.to_csv("/app/.data/studies/sortino_clean_entries.csv", index=False)
+_tmp = str("/app/.data/studies/sortino_clean_entries.csv") + ".tmp"
+t.to_csv(_tmp, index=False)
+os.replace(_tmp, "/app/.data/studies/sortino_clean_entries.csv")
 print(f"\nwrote /app/.data/studies/sortino_clean_entries.csv ({len(t)} rows)")

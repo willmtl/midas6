@@ -90,17 +90,19 @@ def legx(tk, pnl, d0, right, K, exp, q):
     """One option leg on tk held to expiry: adds its daily $ P&L to pnl (q contracts, + long); returns (total $, entry $)."""
     T = T_(tk); S = T.close
     es = B.exp_s(exp); qt = T.quote(d0, right, K, exp)
-    if qt is None or es <= d0:
+    if qt is None or es <= d0 or pd.Timestamp(exp) > B.SESS[-1]:   # expiry past the data end: no settlement close
         return None
-    cost = prev = q * (buy(qt) if q > 0 else sell(qt)) + abs(q) * FEE / 100
+    cost = q * (buy(qt) if q > 0 else sell(qt)) + abs(q) * FEE / 100
+    v = prev = q * mid(qt)                                 # entry marked at mid: day-0 P&L = mid - fill - fee
+    pnl[d0] += (prev - cost) * 100
     for d in B.SESS[B.SESS.get_loc(d0) + 1:B.SESS.get_loc(es) + 1]:
         if d not in S.index:
             continue
         q1 = None if d == es else T.quote(d, right, K, exp)
-        v = q * (WH_intr(right, K, S[d]) if q1 is None else mid(q1))
+        if q1 is None and d != es:   # quote gap before expiry (e.g. 2023-12-27/28): carry the last mark, not intrinsic
+            continue
+        v = q *(WH_intr(right, K, S[d]) if q1 is None else mid(q1))
         pnl[d] += (v - prev) * 100; prev = v
-    pnl[d0] += (q * mid(qt) - cost) * 100 if T.quote(d0, right, K, exp) is not None else 0
-    pnl[d0] -= 0                                           # entry marked at mid: cost - mid already in the first line
     return (v - cost) * 100, cost * 100
 
 
@@ -280,10 +282,10 @@ def disagree(e0, log):
 def upcall(e0):
     B.head("4 7d 0.50/0.25 call spread after strong up days, by change in 7d 3% OTM call IV")
     S = X.t["QQQ"].close
-    ev = []
+    ev, busy = [], None
     for d in B.SESS[1:]:
         p = B.nxt(d, -1); r = S[d] / S[p] - 1
-        if r < 0.01:
+        if r < 0.01 or (busy is not None and d <= busy):   # one spread open at a time: non-overlapping t-stats
             continue
         s, s0 = surf("QQQ", d, "C", 7, 4, 12), surf("QQQ", p, "C", 7, 4, 12)
         if s is None or s0 is None:
@@ -294,7 +296,7 @@ def upcall(e0):
         o = spread2("QQQ", d, "C", [a, b], [1, -1])
         if o is None or a.strike >= b.strike or o[2] <= 0:
             continue
-        ev.append(dict(d=d, r=r, div=div, ret=o[1] / o[2], p=o[0], deb=o[2]))
+        ev.append(dict(d=d, r=r, div=div, ret=o[1] / o[2], p=o[0], deb=o[2])); busy = B.exp_s(a.expiration)
     ev = pd.DataFrame(ev)
     for th in (0.01, 0.015):
         x = ev[ev.r >= th]
@@ -520,6 +522,8 @@ def gamma(e0):
             qc, qp = T.quote(d, "C", K, exp), T.quote(d, "P", K, exp)
             if qc is None or qp is None:
                 continue
+            if pd.Timestamp(exp) > B.SESS[-1]:        # expiry past the data end: no settlement close
+                continue
             es = B.exp_s(exp); busy = es
             deb = (buy(qc) + buy(qp)) * 100 + 2 * FEE
             days = B.SESS[B.SESS.get_loc(d):B.SESS.get_loc(es) + 1]
@@ -535,7 +539,7 @@ def gamma(e0):
                         dlt = (rc.delta.iloc[0] + rp.delta.iloc[0]) * 100
                         if abs(dlt + h) > band * 100:
                             cost += abs(-dlt - h) * 0.01; h = -dlt
-                    hp += h * (S[days[j + 1]] - S[dd])
+                    hp += h * (S[days[j + 1]] - S[dd] + T.divs.get(days[j + 1], 0.0))   # shares held over an ex-date get / pay the cash dividend
                 cost += abs(h) * 0.01
                 row[f"b{band}"] = (payoff - deb + hp - cost) / deb
             res.append(row)

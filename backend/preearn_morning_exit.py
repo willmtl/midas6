@@ -4,8 +4,8 @@ full announcement day -- SELL IN THE MORNING of day t (capture the overnight gap
 print, then exit before the afternoon unwinds, still before the after-close print).
 
 Uses cached 4h parquets (.data/intraday/4h/<tk>.parquet, EODHD 1h->4h, ~2021-08+). Each RTH day has a 12:00-UTC
-'morning' bar (open~US open, close~noon ET) and a 16:00-UTC bar (close = daily close). 'Morning exit' = Close of
-the 12:00-UTC bar on day t. Buy daily close[t-K].
+'morning' bar (open~US open, close~noon ET) and a 16:00-UTC bar (close = daily close) -- true only under EDT, so
+EST-season events (~Nov-Mar) are skipped. 'Morning exit' = Close of the 12:00-UTC bar on day t. Buy daily close[t-K].
 
 Decompose (AMC events, ADV>=100M, K=10, ~2022-2026):
   LEG overnight+morning : morning_close[t] / daily_close[t-1] - 1   (the candidate extra capture)
@@ -44,6 +44,9 @@ def bar_map(tk):
         df = pd.read_parquet(p)
     except Exception:
         return None
+    # bars are UTC-aligned: only under EDT (UTC-4) does the 16:00-UTC bar end at the 16:00 ET close and the 12:00-UTC
+    # bar at noon ET. Under EST they end at 15:00 / 11:00 ET (last hour lands in the 20:00 bar) -> keep EDT days only.
+    df = df[df.index.tz_convert("America/New_York").strftime("%z") == "-0400"]
     df = df.copy(); df["d"] = df.index.tz_convert(None).normalize(); df["h"] = df.index.hour
     morn = df[df["h"] == 12].groupby("d")["Close"].last()
     reg = df[df["h"] == 16].groupby("d")["Close"].last()
@@ -199,11 +202,14 @@ def main():
         print(f"  {y}  " + "".join(f"{c:>13}" for c in cells), flush=True)
     out["by_year"] = yr_out
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), liq=LIQ, k=K, cost_bps=5, results=out,
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), liq=LIQ, k=K, cost_bps=5, results=out,
                    caveat="Intraday morning-exit for AMC earnings run-up. Morning = 12:00-UTC 4h bar close (~noon "
                    "ET) on day t. Legs overnight+morning / afternoon; run-up totals under 3 exit rules, demeaned "
                    "vs SPY. 4h parquet coverage ~2021-08+ (SHORT, no pre-COVID; suggestive-only). ADV>=100M AMC.")
-    Path("/app/.data/studies/preearn_morning_exit.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/preearn_morning_exit.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

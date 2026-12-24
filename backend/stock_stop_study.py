@@ -34,7 +34,7 @@ def _stats(r, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(np.maximum(eq, 1.0))) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return dict(total_return=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2),
                 max_drawdown=round(dd, 1), t_stat=round(t, 2) if t is not None else None, periods=n)
@@ -52,6 +52,9 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    # drop a trailing PARTIAL month (data ends before that month's last business day)
+    if len(etf_m) and etf_daily[BENCH].index[-1] < pd.offsets.BMonthEnd().rollback(etf_m.index[-1]):
+        etf_m = etf_m.iloc[:-1]
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     etf_trail = etf_m.pct_change(LOOKBACK)
@@ -68,7 +71,7 @@ def build():
     px = stock_m[common]
     shares, equity, ni, debt = map(Rf, (shares, equity, ni, debt))
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     print(f"months {len(midx)} | stocks {len(common)}", flush=True)
     warmup = max(LOOKBACK, 1)
@@ -76,7 +79,7 @@ def build():
     def pick_ret(pick, date, ndate, stop):
         """Realized return: if stop set and daily close hits S0*(1-stop) during the hold, exit there;
         else the normal rebalance return."""
-        base = _ret_delist(px[pick], date, ndate)
+        base = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
         if stop is None or pick not in stock_daily:
             return base
         c = stock_daily[pick]["Close"]
@@ -131,7 +134,7 @@ def build():
     best = max(results, key=lambda k: results[k]["vs_spy"])
     helped = best != "no_stop" and results[best]["vs_spy"] > base["vs_spy"] + 5
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"lookback_months": LOOKBACK, "top_n": TOP_N, "benchmark": BENCH, "months": int(len(midx)),
                    "stops_tested": [s for s in STOPS if s is not None]},
         "results": results, "best": best,
@@ -147,7 +150,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

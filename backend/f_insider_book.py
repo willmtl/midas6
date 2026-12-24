@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""F = INSIDER-BUY BOOK, time-stepped (the D/E/F/G winner promoted). Enter on the filed_date bar (PIT), hold N
+"""F = INSIDER-BUY BOOK, time-stepped (the D/E/F/G winner promoted). Signal on the filed_date bar, bought at the NEXT close (PIT), hold N
 trading days, equal-weight across concurrent positions, gross capped 1x (cash when none firing), net 10bps
 turnover. Variants: net-buyer / cluster(>=3 insiders) / big-$ (top-quartile buy_value). REGIME CHECK: insider
 buys cluster at market bottoms — split daily P&L by SPY>200dMA to see if the drift is real alpha or bear-bottom
@@ -34,10 +34,18 @@ dvol = (close * volp).rolling(20).mean()
 idx = close.index
 dates = [d.date() for d in idx]
 col = {t: i for i, t in enumerate(close.columns)}
-bvs = np.array([e[2] for e in ev if e[2] > 0]); bv_q75 = np.nanpercentile(bvs, 75)
+# "big" threshold must be POINT-IN-TIME: 75th pct of buy_value over events FILED STRICTLY BEFORE each event (a
+# full-sample percentile uses future filings). Needs >=200 prior buys, else the event is not classed "big".
+_byfd = {}
+for e in ev:
+    _byfd.setdefault(e[1], []).append(e[2])
+_prior, bv_q75 = [], {}
+for _fd in sorted(_byfd):
+    bv_q75[_fd] = float(np.percentile(_prior, 75)) if len(_prior) >= 200 else np.inf
+    _prior.extend(v for v in _byfd[_fd] if v > 0)
 
 spy = daily["SPY"]["Close"].reindex(idx, method="ffill")
-regime_up = (spy > spy.rolling(200).mean()).fillna(False).values     # bull if SPY>200dMA
+regime_up = (spy > spy.rolling(200).mean()).shift(1).fillna(False).astype(bool).values   # bull if SPY>200dMA at the PRIOR close (known before day t)
 spy_ret = spy.pct_change().fillna(0.0)
 
 
@@ -50,7 +58,7 @@ def entry_matrix(kind):
             continue
         if kind == "cluster" and bc < 3:
             continue
-        if kind == "big" and bv < bv_q75:
+        if kind == "big" and bv < bv_q75[fd]:
             continue
         j = bisect.bisect_left(dates, fd)       # first bar on/after filed_date
         if j >= len(dates):
@@ -74,7 +82,7 @@ def run(kind, hold):
     yrs = (idx[-1] - idx[0]).days / 365.25
     tot = (eq.iloc[-1] - 1) * 100
     cagr = ((eq.iloc[-1]) ** (1 / yrs) - 1) * 100
-    dd = ((eq / eq.cummax()) - 1).min() * 100
+    dd = ((eq / eq.cummax().clip(lower=1)) - 1).min() * 100
     sh = net.mean() / net.std() * np.sqrt(252) if net.std() > 0 else 0
     inv = (hs > 0).mean() * 100
     # regime attribution
@@ -88,7 +96,7 @@ def run(kind, hold):
 # SPY benchmark
 spy_eq = (1 + spy_ret).cumprod()
 spy_tot = (spy_eq.iloc[-1] - 1) * 100
-spy_dd = ((spy_eq / spy_eq.cummax()) - 1).min() * 100
+spy_dd = ((spy_eq / spy_eq.cummax().clip(lower=1)) - 1).min() * 100
 print(f"window {idx[0].date()}..{idx[-1].date()}  SPY {spy_tot:+.0f}% DD {spy_dd:.1f}%\n", flush=True)
 print(f"  {'variant':14}{'hold':>5}{'trades':>8}{'total%':>9}{'CAGR%':>7}{'maxDD%':>8}{'Sharpe':>7}{'inv%':>6}{'avgN':>6}   regime bp/day (bull|bear)", flush=True)
 for kind in ("net", "cluster", "big"):

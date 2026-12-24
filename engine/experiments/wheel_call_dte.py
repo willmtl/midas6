@@ -15,9 +15,10 @@ x = bt.t['QQQ'].ind
 up = (x.adj > ind.ema(x.adj, 50)).reindex(sig.index, fill_value=False)
 # the call fills at the next close: cancel it when that close has QQQ back above EMA50 / the signal already off
 nxt = lambda b: b.shift(-1, fill_value=False).astype(bool)
-C = {'signal': sig, 'cancel if above EMA50 at fill': sig & ~nxt(up), 'cancel if signal cleared at fill': sig & nxt(sig)}
+# ccancel (not a sig mask): a call filled at the same close (after an expiry, exp_same) cannot see the next close
+C = {'signal': None, 'cancel if above EMA50 at fill': nxt(up), 'cancel if signal cleared at fill': ~nxt(sig)}
 W = lambda calls, **k: wheel(bt, 'QQQ', calls, True, **{'pd_': 0.20, 'dte': 7, 'exp_same': True, 'cd': 0.5, 'cap': CAP, 'puts': ~blk, **k})
-V = {f'{c}, calls {n or 7} days': (C[c], dict(cdte=n)) for c in C for n in (None, 3, 4, 5)}
+V = {f'{c}, calls {n or 7} days': (sig, dict(cdte=n, ccancel=C[c])) for c in C for n in (None, 3, 4, 5)}
 res = {}
 for k, (c, r) in V.items():
     e, log = W(c, **r); s = stats(e)

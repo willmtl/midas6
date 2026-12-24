@@ -39,12 +39,14 @@ for tk in ('SPY', 'QQQ'):
     with ThreadPoolExecutor(8) as ex:
         rows = [r for r in ex.map(lambda d: day_row(tk, d), days) if r]
     df = pd.DataFrame(rows).set_index('d').sort_index()
-    df['r1'] = df.p10 / df.close.shift() - 1   # previous 16:00 to 10:00, overnight included as in the paper
+    prev_ok = df.index.to_series().shift() == pd.Series(days[:-1], days[1:]).reindex(df.index)   # prior row = prior session (not across a dropped half day)
+    df['close_prev'] = df.close.shift().where(prev_ok)
+    df['r1'] = df.p10 / df.close_prev - 1   # previous 16:00 to 10:00, overnight included as in the paper
     df['r12'] = df.p1530 / df.p15 - 1
     df['r13'] = df.close / df.p1530 - 1
     df['vrel'] = df.v1 / df.v1.rolling(20).mean().shift()
     df['rv'] = (df.close / df.close.shift() - 1).abs().rolling(20).mean().shift()
-    df = df.dropna()
+    df = df.dropna(subset=['r1', 'r12', 'r13', 'vrel', 'rv'])
     print(f"\n{tk} {df.index[0]:%Y-%m-%d}..{df.index[-1]:%Y-%m-%d}  last half-hour mean {df.r13.mean() * 1e4:+.1f}bp sd {df.r13.std() * 1e4:.0f}bp")
     for x in ('r1', 'r12'):
         b = np.polyfit(df[x], df.r13, 1)
@@ -56,7 +58,7 @@ for tk in ('SPY', 'QQQ'):
     line('sign(r1)', s1)
     agree = np.sign(df.r1) == np.sign(df.r12)
     line('sign(r1) when r12 agrees', s1[agree])
-    vq = df.vrel.rank(pct=True)
+    vq = df.vrel.expanding(60).rank(pct=True)   # trailing terciles, as hv below: no full-sample ranks
     for lab, m in (('first 30m volume low tercile', vq < 1 / 3), ('first 30m volume mid', (vq >= 1 / 3) & (vq < 2 / 3)),
                    ('first 30m volume high tercile', vq >= 2 / 3)):
         line(f'sign(r1), {lab}', s1[m])
@@ -72,7 +74,7 @@ for tk in ('SPY', 'QQQ'):
         line(f'rev, {lab} ({rv_[m].sum() / yrs * 100:+.1f}%/yr)', rv_[m])
     # Baltussen, Da, Lammers & Martens 2021 / Cheng & Madhavan 2009: dealer gamma and leveraged-ETF rebalancing push the
     # last half-hour in the direction of the day so far (previous close to 15:30), more on big-move days.
-    rd = df.p1530 / df.close.shift() - 1
+    rd = df.p1530 / df.close_prev - 1
     print("  day-so-far books (sign of close-to-15:30 or of r12), 1bp round trip")
     sd = np.sign(rd) * df.r13 - COST
     s12 = np.sign(df.r12) * df.r13 - COST

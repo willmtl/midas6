@@ -21,6 +21,7 @@ django.setup()
 
 from pathlib import Path
 import config, sector_holdings, price_basis
+from flagship_checks import basket_risk, signature
 from seq_fundamental_study import load_candles, load_financial_reports
 from trend_stock_studies import _pit_monthly_panel, _available_at, _ret_delist, CRYPTO
 from backtest_lowpb import _monthly_close, _tstat_from_returns, BENCH
@@ -274,7 +275,7 @@ def _usd_factor_matrix(tickers, midx):
             fac[tk] = np.nan; continue
         if ccy not in ccy_ser:
             ccy_ser[ccy] = _fx_monthly(ccy, midx, frm)
-        fac[tk] = ccy_ser[ccy].values * (0.01 if suf == "L" else 1.0)
+        fac[tk] = ccy_ser[ccy].values * (0.01 if suf in ("L", "JO") else 1.0)   # LSE pence, JSE cents
     return fac, ccy_ser
 
 
@@ -291,7 +292,7 @@ MIN_PRICE = 0.0   # NO price floor — a genuine low-priced name is FINE as long
 MIN_PB = 0.1      # P/B SANITY FLOOR: reject sub-0.1 book multiples. These are ~always corrupt fundamentals
                   # (missing shares/equity -> fake ~0 P/B that auto-wins the cheapest-P/B pick, e.g. RTX shown
                   # at $109M mktcap, BKR/PKX/FOXA at $0). Genuine value bottoms out ~0.1-0.4; nothing real is <0.1.
-PHARMA_ETFS = {"XLV", "XBI", "ARKG"}   # healthcare / biotech / genomics
+PHARMA_ETFS = {"XLV", "XBI", "ARKG", "IDNA", "GNOM"}   # healthcare / biotech / genomics (Genomics sleeve is IDNA since 2026-08-17; GNOM via GENO_ETF)
 MICRO_PHARMA_MIN = 5e7   # bar sub-$50M pharma/biotech = nano shells only (NLSP $3M-type). Keeps ALL legit small-
                          # pharma ($350-470M winners FATE/TVTX/CDNA untouched); removes just the true garbage.
                          # ($500M and $250M were too aggressive — sweep: 0/50M/250M/500M documented.)
@@ -346,7 +347,7 @@ def _perf(r, spy, ppy=12.0):
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     ann = (float(np.prod(1 + r)) ** (ppy / n) - 1) * 100 if n else 0.0
     sh = float(r.mean() / r.std(ddof=1) * np.sqrt(ppy)) if r.std(ddof=1) > 1e-9 else 0.0   # ddof=1 (audit 2026-08-19): sample std, not population; raw (not excess) Sharpe
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(np.maximum(eqc, 1.0))) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return dict(total=round(tot, 1), annual=round(ann, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2),
                 dd=round(dd, 1), t_stat=round(t, 2) if t is not None else None, months=n)
@@ -458,6 +459,8 @@ def build():
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
     midx = etf_m.index
+    _lastbar = max(d.index.max() for t, d in etf_daily.items() if t in etf_tk and len(d))
+    _partial = int(_lastbar + pd.offsets.BDay(1) <= midx[-1])   # newest month still trading: not a full hold month
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
     mom6 = etf_m.pct_change(6)          # 6-month momentum LEVEL (trend), for sector-state scenarios
     mom3 = etf_m.pct_change(3)          # 3-month momentum LEVEL
@@ -589,6 +592,12 @@ def build():
                 bankrupt_tk.add(_tk)
         print(f"bankruptcy set: {len(bankrupt_tk)}/{len(delisted_sector)} delisted names flagged distress -> -100% on delist", flush=True)
     stock_m = _monthly_close(stock_daily).reindex(midx)
+    # a name that stopped trading mid-month would carry its stale last close to that month-end: it'd stay
+    # selectable and its hold "end" would look alive. Blank month-ends > 7 days after its last bar.
+    _glast = max((df.index.max() for df in stock_daily.values() if len(df)), default=None)
+    for _tk, _df in stock_daily.items():
+        if _tk in stock_m.columns and len(_df) and _df.index.max() < _glast - pd.Timedelta(days=7):
+            stock_m.loc[stock_m.index > _df.index.max() + pd.Timedelta(days=7), _tk] = np.nan
     smom6 = stock_m.pct_change(6)     # per-stock 6-month price momentum (for the growth-sector 'buy the winner' rule)
     smret_m = stock_m.pct_change()    # per-stock MONTHLY returns (downside-correlation / diversification metric)
     def _rsi10_monthly():
@@ -1061,7 +1070,7 @@ def build():
           f"{len(unknown)} {unknown[:8]}", flush=True)
     for cur, s in sorted(ccy_ser.items()):
         print(f"  FX {cur}->USD  first={s.iloc[0]:.4g} last={s.iloc[-1]:.4g} min={s.min():.4g} max={s.max():.4g}", flush=True)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (eq > 0) & ((dt / eq.where(eq > 0)) < 1.0)   # D/E<1 among POSITIVE-equity names (neg equity is NOT "low debt")
     # ROE for the PREMIUM-NORMALIZED value test: justified P/B rises with ROE, so raw-cheapest-P/B avoids
     # quality (mega-caps like GOOG never qualify). P/B÷ROE = cheapness PER UNIT of quality (lower = cheaper).
@@ -1142,7 +1151,7 @@ def build():
             _svol[tk] = dd["Close"].pct_change().rolling(126).std().pipe(_me).reindex(midx)
     stock_vol = pd.DataFrame(_svol).reindex(index=midx, columns=common)
     si_days = _short_interest_panel(midx, common)                      # PIT short interest (days-to-cover)
-    si_pct_m = _si_pct_panel(midx, common, sh)                         # PIT SI as fraction of shares-out (SI_EXCLUDE_LAB)
+    si_pct_m = _si_pct_panel(midx, common, mktcap / as_traded.where(as_traded > 0))   # as-traded shares: FINRA SI is raw shares at settlement                         # PIT SI as fraction of shares-out (SI_EXCLUDE_LAB)
     print(f"short-interest panel: {si_days.notna().any().sum()} names covered, "
           f"{100*float(si_days.notna().mean().mean()):.0f}% cell coverage", flush=True)
     QFACTORS = {
@@ -1268,7 +1277,7 @@ def build():
             continue
         r = _rsi(d["Close"], 10); s = r.rolling(10).mean()
         bull = r > s
-        cross = bull & (~bull.shift(1).fillna(False))    # RSI crossed above its SMA (dashboard's fresh signal)
+        cross = bull & (~bull.shift(1, fill_value=False))    # RSI crossed above its SMA (dashboard's fresh signal)
         rsi_m[t] = r.pipe(_me).reindex(midx)
         rsi14_m[t] = _rsi(d["Close"], 14).pipe(_me).reindex(midx)
         if {"Open", "High", "Low"} <= set(d.columns):
@@ -1674,7 +1683,7 @@ def build():
         _sd = pd.Timestamp(start_date) if start_date else None
         _ed = pd.Timestamp(end_date) if end_date else None
         _i0 = max(6, warmup)
-        for i in range(_i0, len(midx) - (0 if live else _step)):
+        for i in range(_i0, len(midx) - (0 if live else _step + _partial)):
             if ((i - _i0) % _step) != 0:
                 continue                # REBAL cadence: only re-select on rebalance-boundary months (hold between)
             date = midx[i]; ndate = midx[i + _step] if (i + _step) < len(midx) else None   # ndate None = LIVE pick month
@@ -1954,7 +1963,7 @@ def build():
                         _typ = ("commodity" if etf in COMMODITY_ETFS else "bond" if etf in BOND_ETFS
                                 else "crypto" if etf in CRYPTO_ETFS else "foreign")
                         if (proxy_etf is True) or (_typ in proxy_etf):
-                            re = etf_m[etf].iloc[i + _step] / etf_m[etf].iloc[i] - 1 if etf in etf_m.columns else np.nan
+                            re = (0.0 if ndate is None else etf_m[etf].iloc[i + _step] / etf_m[etf].iloc[i] - 1) if etf in etf_m.columns else np.nan
                             if np.isfinite(re):
                                 proxy_hold[etf] += 1; proxy_contrib += float(re)
                                 wsum += 1.0; rr += 1.0 * float(re)
@@ -2288,7 +2297,7 @@ def build():
                         if e in BOND_ETFS and e in etf_m.columns:
                             _bond = e; break
                     if _bond is not None:
-                        _br = etf_m[_bond].iloc[i + _step] / etf_m[_bond].iloc[i] - 1
+                        _br = 0.0 if ndate is None else etf_m[_bond].iloc[i + _step] / etf_m[_bond].iloc[i] - 1   # LIVE: no forward month (was IndexError)
                         if np.isfinite(_br):
                             wsum = 1.0; rr = float(_br)
                             if tr is not None:
@@ -2332,9 +2341,8 @@ def build():
                 _mret = max(-0.99, _lev * _mret)
             rets.append(_mret); spies.append(float(sp)); mrets.append((str(pd.Timestamp(date).date()), float(_mret)))
             if tr is not None:
-                # basket worst intra-month drawdown = weighted mean of each holding's max adverse excursion
-                _mw = [(pk.get("mae"), pk.get("weight") or 1.0) for pk in tr["picks"] if pk.get("mae") is not None]
-                tr["basket_mae"] = (sum(mv * wv for mv, wv in _mw) / sum(wv for _, wv in _mw)) if _mw else None
+                tr["basket_mae"], tr["basket_drawdown"] = basket_risk(
+                    tr, stock_daily, etf_daily, _spy_d.index, date, ndate)
                 tr["basket_ret"] = float(rr / wsum); tr["spy_ret"] = float(sp)
                 try:                                   # QQQ (Nasdaq-100 / mega-cap growth) benchmark for the same month
                     _qr = qqq_close_m.iloc[i + _step] / qqq_close_m.iloc[i] - 1
@@ -2679,7 +2687,7 @@ def build():
         def bstats(series):
             s = np.asarray(series, dtype=float)
             eq = np.cumprod(1 + s); total = (eq[-1] - 1) * 100
-            peak = np.maximum.accumulate(eq); dd = float((eq / peak - 1).min()) * 100
+            peak = np.maximum.accumulate(np.maximum(eq, 1.0)); dd = float((eq / peak - 1).min()) * 100
             sharpe = float(np.mean(s) / np.std(s) * np.sqrt(12)) if np.std(s) > 0 else 0.0
             return total, dd, sharpe
 
@@ -3439,7 +3447,7 @@ def build():
         def _metrics(rets):
             r = np.asarray(rets, float); tot = (np.prod(1 + r) - 1) * 100
             sh = r.mean() / r.std(ddof=1) * np.sqrt(12) if r.std(ddof=1) > 1e-9 else 0.0
-            eq = np.cumprod(1 + r); dd = ((eq / np.maximum.accumulate(eq)) - 1).min() * 100
+            eq = np.cumprod(1 + r); dd = ((eq / np.maximum.accumulate(np.maximum(eq, 1.0))) - 1).min() * 100
             return tot, sh, dd
         sc = np.mean([sm[d] for d in dates]) * 100; lc = np.mean([lm[d] for d in dates]) * 100
         print("\n=== LONGSHORT_LAB (honest 2016-2026): long tl_rsi value + short expensive-weak-sector names ===", flush=True)
@@ -3466,7 +3474,7 @@ def build():
         def _metrics(rets):
             r = np.asarray(rets, float); tot = (np.prod(1 + r) - 1) * 100
             sh = r.mean() / r.std(ddof=1) * np.sqrt(12) if r.std(ddof=1) > 1e-9 else 0.0
-            eq = np.cumprod(1 + r); dd = ((eq / np.maximum.accumulate(eq)) - 1).min() * 100
+            eq = np.cumprod(1 + r); dd = ((eq / np.maximum.accumulate(np.maximum(eq, 1.0))) - 1).min() * 100
             return tot, sh, dd
         def _line(lab, maps):
             rets = [np.mean([m[d] for m in maps]) for d in dates]
@@ -3563,7 +3571,7 @@ def build():
         def _stats(r):
             tot = (np.prod(1 + r) - 1) * 100
             sh = r.mean() / r.std(ddof=1) * np.sqrt(12) if r.std(ddof=1) > 1e-9 else 0.0
-            eq = np.cumprod(1 + r); dd = ((eq / np.maximum.accumulate(eq)) - 1).min() * 100
+            eq = np.cumprod(1 + r); dd = ((eq / np.maximum.accumulate(np.maximum(eq, 1.0))) - 1).min() * 100
             n = len(r); cagr = ((1 + tot / 100) ** (12.0 / n) - 1) * 100 if n else 0.0
             return tot, cagr, sh, dd
 
@@ -3622,7 +3630,7 @@ def build():
         def _metrics(rets):
             r = np.asarray(rets, float); tot = (np.prod(1 + r) - 1) * 100
             sh = r.mean() / r.std(ddof=1) * np.sqrt(12) if r.std(ddof=1) > 1e-9 else 0.0
-            eq = np.cumprod(1 + r); dd = ((eq / np.maximum.accumulate(eq)) - 1).min() * 100
+            eq = np.cumprod(1 + r); dd = ((eq / np.maximum.accumulate(np.maximum(eq, 1.0))) - 1).min() * 100
             return tot, sh, dd
         def _line(lab, rets, n=None):
             t, s, dd = _metrics(rets); nt = f"  ({n})" if n else ""
@@ -3669,7 +3677,7 @@ def build():
         def _metrics(rets):
             r = np.asarray(rets, float); tot = (np.prod(1 + r) - 1) * 100
             sh = r.mean() / r.std(ddof=1) * np.sqrt(12) if r.std(ddof=1) > 1e-9 else 0
-            eq = np.cumprod(1 + r); dd = ((eq / np.maximum.accumulate(eq)) - 1).min() * 100
+            eq = np.cumprod(1 + r); dd = ((eq / np.maximum.accumulate(np.maximum(eq, 1.0))) - 1).min() * 100
             return tot, sh, dd
         def _gate(thr, low=True):
             rets = []; nsel = 0
@@ -4090,8 +4098,11 @@ def build():
                         "curve": curve, "calendar": calendar,
                         "final_100k": round(100000 * (1 + rF["total"] / 100))})
             print(f"  {name}: FULL {rF['total']:.0f}% Sh{rF['sharpe']} DD{rF['dd']}% pre{rp['total']:.0f} post{rq['total']:.0f}", flush=True)
-        Path("/app/.data/studies/configs_compare.json").write_text(_j.dumps(
+        _dst = Path("/app/.data/studies/configs_compare.json")
+        _tmp = _dst.with_name(_dst.name + ".tmp")
+        _tmp.write_text(_j.dumps(
             {"configs": out, "spy_curve": _spycurve}, default=str))
+        os.replace(_tmp, _dst)
         print("saved configs_compare.json", flush=True)
         sys.exit(0)
 
@@ -4494,8 +4505,8 @@ def build():
                 # MOMENTUM pick = highest trailing 6-month return
                 qm = [x for x in sm if pd.notna(smom6.loc[date, x])]
                 mp = max(qm, key=lambda h: smom6.loc[date, h]) if qm else vp
-                vr = _ret_delist(px_usd[vp], date, ndate)
-                mr = _ret_delist(px_usd[mp], date, ndate)
+                vr = _ret_delist(px_usd[vp], date, ndate, daily=stock_daily[vp]["Close"] if vp in stock_daily else None)
+                mr = _ret_delist(px_usd[mp], date, ndate, daily=stock_daily[mp]["Close"] if mp in stock_daily else None)
                 nm = etf_name.get(etf, etf)
                 if vr is not None and np.isfinite(vr):
                     agg[nm]["val"].append(float(vr))
@@ -4928,7 +4939,7 @@ def build():
             from core.models import BacktestResult
             from django.utils import timezone
             BacktestResult.objects.update_or_create(kind="analyst_action_overlays",
-                defaults={"payload": {"computed_at": pd.Timestamp.utcnow().isoformat(), "baseline_total": base["total"],
+                defaults={"payload": {"computed_at": pd.Timestamp.now("UTC").isoformat(), "baseline_total": base["total"],
                                       "upside_cov": _cov_up, "netupg_cov": _cov_ng, "arms": rows,
                                       "note": "analyst action/revision overlays (veto downgrades, vetoabove, tiebreak) on full-coverage adaptive flagship"},
                           "computed_at": timezone.now()})
@@ -4965,7 +4976,7 @@ def build():
             from core.models import BacktestResult
             from django.utils import timezone
             BacktestResult.objects.update_or_create(kind="analyst_coverage_unlock",
-                defaults={"payload": {"computed_at": pd.Timestamp.utcnow().isoformat(), "baseline_total": base["total"],
+                defaults={"payload": {"computed_at": pd.Timestamp.now("UTC").isoformat(), "baseline_total": base["total"],
                                       "arms": rows, "note": "analyst overlay/blend vs drift-P/B flagship across stale_days coverage dial"},
                           "computed_at": timezone.now()})
             print("Saved BacktestResult[analyst_coverage_unlock]", flush=True)
@@ -4992,7 +5003,7 @@ def build():
             from core.models import BacktestResult
             from django.utils import timezone
             BacktestResult.objects.update_or_create(kind=f"universe_expand_adr{os.environ.get('ADD_ADRS','0')}",
-                defaults={"payload": {"computed_at": pd.Timestamp.utcnow().isoformat(), "baseline_total": base["total"],
+                defaults={"payload": {"computed_at": pd.Timestamp.now("UTC").isoformat(), "baseline_total": base["total"],
                                       "arms": rows, "add_adrs": os.environ.get("ADD_ADRS", "0"),
                                       "note": "foreign-gate relaxation on adaptive flagship; survivorship-biased upper bound"},
                           "computed_at": timezone.now()})
@@ -5025,7 +5036,7 @@ def build():
             from core.models import BacktestResult
             from django.utils import timezone
             BacktestResult.objects.update_or_create(kind="regime_conditional_selection",
-                defaults={"payload": {"computed_at": pd.Timestamp.utcnow().isoformat(), "baseline_total": base["total"],
+                defaults={"payload": {"computed_at": pd.Timestamp.now("UTC").isoformat(), "baseline_total": base["total"],
                                       "arms": rows, "note": "regime-conditional value-metric/conviction switch on adaptive flagship (_rsig PIT leadership)"},
                           "computed_at": timezone.now()})
             print("Saved BacktestResult[regime_conditional_selection]", flush=True)
@@ -5059,7 +5070,7 @@ def build():
             from core.models import BacktestResult
             from django.utils import timezone
             BacktestResult.objects.update_or_create(kind="si_exclusion_flagship",
-                defaults={"payload": {"computed_at": pd.Timestamp.utcnow().isoformat(),
+                defaults={"payload": {"computed_at": pd.Timestamp.now("UTC").isoformat(),
                                       "baseline_total": base["total"], "arms": rows,
                                       "note": "PIT SI %shares-out exclusion (settlement+10bday) on adaptive flagship"},
                           "computed_at": timezone.now()})
@@ -5091,8 +5102,8 @@ def build():
         tr = []; run(True, True, live=True, trace=tr, **_base)               # includes the current (ndate=None) month
         tr2 = []; run(True, True, trace=tr2, **_base)                        # non-live backtest (stops one month short)
         live_month = tr[-1]
-        _lv = {t["date"]: [x["ticker"] for x in t["picks"] if x.get("ticker")] for t in tr}
-        _bt = {t["date"]: [x["ticker"] for x in t["picks"] if x.get("ticker")] for t in tr2}
+        _lv = {t["date"]: signature(t) for t in tr}
+        _bt = {t["date"]: signature(t) for t in tr2}
         _common = sorted(set(_lv) & set(_bt))[-1]
         _ok = _lv[_common] == _bt[_common]
         print(f"\n=== LIVE FLAGSHIP PICKS for {live_month['date']} (div4x + drift + tl_support; SAME engine as backtest) ===  exposure {live_month.get('exposure', 1.0)}", flush=True)
@@ -5105,20 +5116,29 @@ def build():
         _out = dict(live_month)                          # full trace month: date, top_sectors, all_sectors,
         _out["reconciled"] = _ok                          # deactivated, picks — everything the live scanner needs
         _out["reconcile_month"] = _common                 # to build the /rotation table from this single source
-        Path("/app/.data/studies/live_flagship_picks.json").write_text(
+        _dst = Path("/app/.data/studies/live_flagship_picks.json")
+        _tmp = _dst.with_name(_dst.name + ".tmp")
+        _tmp.write_text(
             json.dumps(_out, indent=2, default=str))
+        os.replace(_tmp, _dst)
         print("wrote /app/.data/studies/live_flagship_picks.json", flush=True)
         # forward test: freeze each month's book once its formation date has passed (append-only, first write wins),
         # so picks are on record before their returns exist; forward_score.py scores them from raw closes
         _led = Path("/app/.data/studies/forward_ledger.jsonl")
         _done = {json.loads(l)["date"] for l in _led.read_text().splitlines() if l.strip()} if _led.exists() else set()
-        if str(live_month["date"])[:10] <= pd.Timestamp.today().strftime("%Y-%m-%d") and str(live_month["date"])[:10] not in _done:
+        # once the new month has a bar, tr[-1] is that (future) month-end: freeze the latest formation date already passed
+        _today = pd.Timestamp.now(tz="America/New_York").strftime("%Y-%m-%d")   # NY date: the UTC clock is a day ahead after 20:00 ET
+        _frz = next((t for t in reversed(tr) if str(t["date"])[:10] <= _today), None)
+        if _frz is not None and str(_frz["date"])[:10] not in _done:
+            key = _frz["date"]
+            if key not in _bt or _lv[key] != _bt[key]:
+                raise RuntimeError(f"Cannot freeze unreconciled flagship book {key}")
             with _led.open("a") as fh:
-                fh.write(json.dumps({"date": str(live_month["date"])[:10], "recorded_at": pd.Timestamp.utcnow().isoformat(),
-                                     "reconciled": _ok, "exposure": live_month.get("exposure", 1.0), "params": {k: v for k, v in _base.items() if k != "country_ok"},
+                fh.write(json.dumps({"date": str(_frz["date"])[:10], "recorded_at": pd.Timestamp.now("UTC").isoformat(),
+                                     "reconciled": True, "exposure": _frz.get("exposure", 1.0), "params": {k: v for k, v in _base.items() if k != "country_ok"},
                                      "picks": [{k: p.get(k) for k in ("ticker", "weight", "sector", "etf", "conviction")}
-                                               for p in live_month["picks"] if p.get("ticker")]}, default=str) + "\n")
-            print(f"forward ledger: froze {str(live_month['date'])[:10]}", flush=True)
+                                               for p in _frz["picks"] if p.get("ticker")]}, default=str) + "\n")
+            print(f"forward ledger: froze {str(_frz['date'])[:10]}", flush=True)
         sys.exit(0)
 
     if os.environ.get("FLAGSHIP_TRACE"):
@@ -5175,7 +5195,7 @@ def build():
         if os.environ.get("PROFIT"):
             _kw = dict(_kw, profitable=os.environ["PROFIT"] if os.environ["PROFIT"] != "1" else True)   # loss-maker filter A/B: 1 | improving | runway
         perf = run(True, True, country_ok=_is_usca, trace=tr, **{"entry": "tl_support", **_kw})  # tl_support ungated (REGAUNTLET 2026-09-14: +27% net, ties/wins 4/5 periods)
-        out = {"computed_at": pd.Timestamp.utcnow().isoformat(), "arm": f"usca_small_{_ck}", "config": _ck,
+        out = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "arm": f"usca_small_{_ck}", "config": _ck,
                "perf": {k: perf.get(k) for k in ("total", "annual", "vs_spy", "sharpe", "dd", "t_stat", "months",
                                                  "delisted_picks")},
                "params": {"top_n": TOP_N, "small_cap_max": SMALL, "min_dvol": MIN_DVOL, "conv_weight": CONV,
@@ -5219,7 +5239,9 @@ def build():
             suffix += f"_tf{_tf}"                    # thin-book fill A/B -> own file
         fp = Path(f"/app/.data/studies/flagship_history{suffix}.json")
         fp.parent.mkdir(parents=True, exist_ok=True)
-        fp.write_text(json.dumps(out, indent=2, default=str))
+        _tmp = fp.with_name(fp.name + ".tmp")
+        _tmp.write_text(json.dumps(out, indent=2, default=str))
+        os.replace(_tmp, fp)
         print(f"FLAGSHIP_TRACE[{_ck}] written: {fp}  months={len(tr)}  total={perf.get('total')}%", flush=True)
         sys.exit(0)
 
@@ -5437,8 +5459,10 @@ def build():
         _bundle = dict(pb=pb, pe_ttm=pe_ttm, mktcap_usd=mktcap_usd, midx=midx, common=list(common),
                        surv_sector=dict(surv_sector), delisted_sector=dict(delisted_sector),
                        bankrupt_tk=set(bankrupt_tk), bench=BENCH)
-        with open(_path, "wb") as _fh:
+        _aw_tmp = str(_path) + ".tmp"
+        with open(_aw_tmp, "wb") as _fh:
             pickle.dump(_bundle, _fh, protocol=4)
+        os.replace(_aw_tmp, _path)
         print(f"EXPORT_PANELS: wrote {_path} (pb{pb.shape} pe{pe_ttm.shape} mcap{mktcap_usd.shape} "
               f"universe={len(common)} sectors={len(set(surv_sector.values()))})", flush=True)
         sys.exit(0)
@@ -5532,7 +5556,7 @@ def build():
             _oversold = ((_sR.shift(1) < _THR) & (_sR >= _THR)).fillna(False) & (_pr.reindex(_rs.index).fillna(False) if _pr is not None else False)
             _pm = _rs.shift(1).rolling(_BW, min_periods=max(20, _BW // 2)).max()
             _breakout = (_rs > _pm) & (_rs.shift(1) <= _pm)
-            _regd = _reg.reindex(_rs.index, method="ffill").fillna(True)
+            _regd = _reg.reindex(_rs.index, method="ffill").fillna(True).astype(bool)
             _adaptive = (_regd & _oversold.fillna(False)) | ((~_regd) & _breakout.fillna(False))
             _ent = {"oversold": _oversold.fillna(False), "breakout": _breakout.fillna(False), "adaptive": _adaptive.fillna(False)}
             _pbL = pb[_stk].reindex(_rs.index, method="ffill") if _stk in pb.columns else pd.Series(np.nan, index=_rs.index)
@@ -5624,7 +5648,7 @@ def build():
             _green = _hc > _ho
             _s20 = _rc.rolling(20, min_periods=20).mean(); _s50 = _rc.rolling(50, min_periods=50).mean()
             _s100 = _rc.rolling(100, min_periods=100).mean(); _pm = _rc.shift(1).rolling(126, min_periods=100).max()
-            _sig = {"ha_flip": _green & (~_green.shift(1).fillna(False)),
+            _sig = {"ha_flip": _green & (~_green.shift(1, fill_value=False)),
                     "ma_gx": (_s20 > _s50) & (_s20.shift(1) <= _s50.shift(1)),
                     "reclaim100": (_rc > _s100) & (_rc.shift(1) <= _s100.shift(1)),
                     "newhi126": (_rc > _pm) & (_rc.shift(1) <= _pm)}
@@ -5915,7 +5939,7 @@ def build():
                 if len(x) < 12:
                     return (float("nan"),) * 4
                 eq = (1 + x).prod(); cagr = eq ** (12 / len(x)) - 1 if eq > 0 else -1
-                dd = ((1 + x).cumprod() / (1 + x).cumprod().cummax() - 1).min()
+                dd = ((1 + x).cumprod() / (1 + x).cumprod().cummax().clip(lower=1) - 1).min()
                 return (round((eq - 1) * 100), round(cagr * 100, 1),
                         round(x.mean() / x.std() * _np.sqrt(12), 2) if x.std() > 0 else 0, round(dd * 100, 1))
             mid = len(s) // 2
@@ -6004,7 +6028,7 @@ def build():
                 if len(x) < 12:
                     return (float("nan"),) * 4
                 eq = (1 + x).prod(); c = eq ** (12 / len(x)) - 1 if eq > 0 else -1
-                dd = ((1 + x).cumprod() / (1 + x).cumprod().cummax() - 1).min()
+                dd = ((1 + x).cumprod() / (1 + x).cumprod().cummax().clip(lower=1) - 1).min()
                 return (round((eq - 1) * 100), round(c * 100, 1), round(x.mean() / x.std() * _np.sqrt(12), 2) if x.std() > 0 else 0, round(dd * 100, 1))
             mid = len(s) // 2
             return _st(s), _st(s.iloc[:mid]), _st(s.iloc[mid:])
@@ -6041,7 +6065,7 @@ def build():
                 if len(x) < 12:
                     return (float("nan"),) * 4
                 eq = (1 + x).prod(); c = eq ** (12 / len(x)) - 1 if eq > 0 else -1
-                dd = ((1 + x).cumprod() / (1 + x).cumprod().cummax() - 1).min()
+                dd = ((1 + x).cumprod() / (1 + x).cumprod().cummax().clip(lower=1) - 1).min()
                 return (round((eq - 1) * 100), round(c * 100, 1), round(x.mean() / x.std() * _np.sqrt(12), 2) if x.std() > 0 else 0, round(dd * 100, 1))
             mid = len(s) // 2
             return _st(s), _st(s.iloc[:mid]), _st(s.iloc[mid:])
@@ -6078,7 +6102,7 @@ def build():
                 if len(x) < 6:
                     return (float("nan"),) * 4
                 eq = (1 + x).prod(); cagr = eq ** (12 / len(x)) - 1 if eq > 0 else -1
-                dd = ((1 + x).cumprod() / (1 + x).cumprod().cummax() - 1).min()
+                dd = ((1 + x).cumprod() / (1 + x).cumprod().cummax().clip(lower=1) - 1).min()
                 return (round((eq - 1) * 100), round(cagr * 100, 1),
                         round(x.mean() / x.std() * _np.sqrt(12), 2) if x.std() > 0 else 0, round(dd * 100, 1))
             mid = len(s) // 2
@@ -6204,7 +6228,7 @@ def build():
                 if len(x) < 12:
                     return (float("nan"),) * 4
                 eq = (1 + x).prod(); cagr = eq ** (12 / len(x)) - 1 if eq > 0 else -1
-                dd = ((1 + x).cumprod() / (1 + x).cumprod().cummax() - 1).min()
+                dd = ((1 + x).cumprod() / (1 + x).cumprod().cummax().clip(lower=1) - 1).min()
                 return (round((eq - 1) * 100), round(cagr * 100, 1),
                         round(x.mean() / x.std() * _np.sqrt(12), 2) if x.std() > 0 else 0, round(dd * 100, 1))
             mid = len(s) // 2
@@ -6573,7 +6597,7 @@ def build():
            "The proxy fallback HELPS — worth keeping/enabling live.")
     )
     print("\n" + proxy_verdict, flush=True)
-    return {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    return {"computed_at": pd.Timestamp.now("UTC").isoformat(),
             "params": {"top_n": TOP_N, "small_cap_max": SMALL, "min_dvol": MIN_DVOL, "min_price": MIN_PRICE,
                        "months": int(results['survivors_only_all']['months']),
                        "n_survivors": len(surv_sector), "n_delisted_mapped": len(delisted_sector),
@@ -6593,7 +6617,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone
@@ -6602,6 +6628,7 @@ def main():
         print("Saved BacktestResult[survivorship_smallcap]", flush=True)
     except Exception as e:
         print("DB save failed:", e, flush=True)
+        raise   # non-zero exit so the recompute task reports it
 
 
 if __name__ == "__main__":

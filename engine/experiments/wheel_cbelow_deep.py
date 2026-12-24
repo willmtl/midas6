@@ -33,6 +33,8 @@ def trades(bt, sess, sig, a=0.02, b=0.0, D=7):
         if lo.name >= hi.name:
             continue
         x = lo.expiration; lg = [(1, "C", lo.name, x), (-1, "C", hi.name, x)]
+        if x > sess[-1]:   # expiry past the data: not settled
+            continue
         deb = book(q, sess, d, lg) + 2 * FEE
         if not deb > 0:
             continue

@@ -4,13 +4,14 @@ correlated COUNTRY is ALSO hot (e.g. Korea #1 + Semis #2 -> buy Semis). And the 
 is hot, is its DOMINANT SECTOR the better buy than the country basket itself?
 
 Method (monthly, ETF-only, fast): accel = 3mo momentum minus its 3mo-lagged self (same as flagship). Country->
-sector links are DATA-DRIVEN: full-sample return correlation, each sector's single most-correlated country.
+sector links are DATA-DRIVEN: expanding return correlation known at each date (>=12 months), each sector's
+single most-correlated country.
   Q1 CONFLUENCE: sector fwd-ret | (sector in accel top-tercile AND its linked country also top-tercile)
                  vs sector fwd-ret | (sector top-tercile, linked country NOT) -> lift + t.
   Q2 DECOMPOSITION: when a country is in accel top-tercile, compare next-month return of the country ETF vs its
                  dominant sector ETF -> which is the better expression?
--> BacktestResult[country_sector_confluence] + JSON. (First pass: full-sample corr = mild look-ahead in the
-   LINK MAP only, not the signal; flagged. Refine with trailing corr if the effect is real.)
+-> BacktestResult[country_sector_confluence] + JSON. (Link map uses expanding corr through the formation month,
+   so no look-ahead in which country pairs with which sector.)
 Run: MSYS_NO_PATHCONV=1 docker exec rotation-celery-worker-1 python -u /app/country_sector_confluence.py
 """
 import os, json, warnings
@@ -52,6 +53,9 @@ def main():
     daily = load_candles(all_etfs)
     m = _monthly_close({t: d for t, d in daily.items() if t in daily})
     m = m.dropna(axis=1, how="all")
+    last = max(d.index.max() for d in daily.values())
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():
+        m = m.iloc[:-1]                                  # current month is partial: never book it as a full month
     countries = [c for c in countries if c in m.columns]
     sectors = [s for s in sectors if s in m.columns]
     ret = m.pct_change()
@@ -59,14 +63,21 @@ def main():
     fwd = ret.shift(-1)                              # next-month return
     midx = m.index
 
-    # DATA-DRIVEN LINK: each sector's single most-correlated country (full-sample return corr)
-    corr = ret[countries + sectors].corr()
-    link = {}
-    for s in sectors:
-        cc = corr.loc[s, countries].dropna()
-        if len(cc):
-            c = cc.idxmax()
-            link[s] = (c, float(cc.max()))
+    # DATA-DRIVEN LINK: each sector's single most-correlated country, from returns KNOWN at the date (expanding corr)
+    def links_at(i):
+        corr = ret.iloc[:i + 1][countries + sectors].corr(min_periods=12)
+        lk, cs = {}, {}
+        for s in sectors:
+            cc = corr.loc[s, countries].dropna()
+            if len(cc):
+                lk[s] = (cc.idxmax(), float(cc.max()))
+        for c in countries:
+            cc = corr.loc[c, sectors].dropna()
+            if len(cc):
+                cs[c] = (cc.idxmax(), float(cc.max()))
+        return lk, cs
+    LINKS = {i: links_at(i) for i in range(9, len(midx) - 1)}
+    link = links_at(len(midx) - 1)[0]                # latest map, for the printed link table only
 
     # accel tercile membership per month (top third = "hot")
     def hot(row, universe):
@@ -83,10 +94,11 @@ def main():
         date = midx[i]
         hot_s = hot(accel.loc[date], sectors)
         hot_c = hot(accel.loc[date], countries)
+        lk = LINKS[i][0]
         for s in hot_s:
-            if s not in link:
+            if s not in lk:
                 continue
-            c, rho = link[s]
+            c, rho = lk[s]
             fr = fwd.loc[date, s]
             if not np.isfinite(fr):
                 continue
@@ -99,16 +111,12 @@ def main():
         return float(np.mean(x)) * 100 if x else float("nan")
 
     # Q2 DECOMPOSITION: country hot -> country ETF vs its dominant sector next month
-    # invert link: for each country, the sector most correlated to it
-    csec = {}
-    for c in countries:
-        cc = corr.loc[c, sectors].dropna()
-        if len(cc):
-            csec[c] = (cc.idxmax(), float(cc.max()))
+    # invert link: for each country, the sector most correlated to it (expanding, known at the date)
     ctry_ret, dom_sec_ret = [], []
     for i in range(9, len(midx) - 1):
         date = midx[i]
         hot_c = hot(accel.loc[date], countries)
+        csec = LINKS[i][1]
         for c in hot_c:
             if c not in csec:
                 continue
@@ -129,7 +137,7 @@ def main():
     print(f"  its DOMINANT SECTOR next-mo: {avg(dom_sec_ret):+.2f}%/mo  n={len(dom_sec_ret)}  t={_tstat_from_returns(dom_sec_ret):.2f}", flush=True)
     print(f"  SECTOR-OVER-COUNTRY EDGE = {avg(dom_sec_ret) - avg(ctry_ret):+.2f}%/mo", flush=True)
 
-    print("\n=== strongest country<->sector links (full-sample corr) ===", flush=True)
+    print("\n=== strongest country<->sector links (latest expanding corr) ===", flush=True)
     top_links = sorted(link.items(), key=lambda kv: -kv[1][1])[:15]
     for s, (c, rho) in top_links:
         print(f"  {tick_to_name.get(s, s)[:26]:<27} ~ {tick_to_name.get(c, c)[:20]:<21} corr={rho:.2f}", flush=True)
@@ -141,12 +149,13 @@ def main():
         "q2_decomposition": {"country_mean_pct": avg(ctry_ret), "dom_sector_mean_pct": avg(dom_sec_ret),
                              "sector_over_country_pct_mo": avg(dom_sec_ret) - avg(ctry_ret), "n": len(ctry_ret)},
         "links": {tick_to_name.get(s, s): {"country": tick_to_name.get(c, c), "corr": round(rho, 3)} for s, (c, rho) in link.items()},
-        "caveat": "First pass: link map uses FULL-SAMPLE corr (mild look-ahead in WHICH country pairs with WHICH "
-                  "sector, not in the accel signal itself). ETF-only, monthly, no fees. If lift is real, redo with "
-                  "trailing-window corr for a clean OOS read.",
+        "caveat": "Link map uses EXPANDING corr known at each formation date (min 12 months); the 'links' table "
+                  "shown is the latest map. ETF-only, monthly, no fees.",
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

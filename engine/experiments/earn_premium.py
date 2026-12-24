@@ -69,8 +69,9 @@ def main():
           f" invested {(n > 0).mean():.0%} of sessions, mean {n[n > 0].mean():.0f} names")
     mk = pd.Series(dr.get("SPY", pd.Series(dtype=float))).reindex(sess).fillna(0)
     for name, sl in (("all", slice(None)), ("2017-2021", slice(None, "2021-12-31")), ("2022+", slice("2022-01-01", None))):
-        s = stats((1 + r[sl]).cumprod())
-        x = stats((1 + (r - mk * (n > 0))[sl]).cumprod())
+        k = 0 if sl.start is None else len(r[:sl.start]) - 1   # from the close before the window: keep its first return
+        s = stats((1 + r.iloc[k:][:sl.stop]).cumprod())
+        x = stats((1 + (r - mk * (n > 0)).iloc[k:][:sl.stop]).cumprod())
         print(f"{name:10} CAGR {s['cagr']:+.1%} Sharpe {s['sharpe']:.2f} DD {s['max_dd']:+.1%} | minus SPY on held days: CAGR {x['cagr']:+.1%} Sharpe {x['sharpe']:.2f}")
     print((1 + r).groupby(r.index.year).prod().sub(1).to_string(float_format=lambda v: f"{v:+.1%}"))
 

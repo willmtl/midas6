@@ -39,7 +39,7 @@ def main():
     # per-ticker daily candles -> DataFrame with its own shortened-week flag
     cand = {}
     for tk in tks:
-        rows = list(Candle.objects.filter(ticker=tk).values("date", "high", "low", "close", "volume"))
+        rows = list(Candle.objects.filter(ticker=tk, interval="1d").values("date", "high", "low", "close", "volume"))
         if not rows:
             continue
         df = pd.DataFrame(rows); df["date"] = pd.to_datetime(df["date"])
@@ -60,7 +60,7 @@ def main():
             miss += 1; continue
         d = pd.Timestamp(t["date"])
         sub = df.loc[:d]
-        if not len(sub):
+        if not len(sub) or (d - sub.index[-1]).days > 4:   # no candle near the rebalance (past data end / stale)
             miss += 1; continue
         row = sub.iloc[-1]                                   # last trading day <= rebalance date = execution day
         recs.append(dict(ticker=t["ticker"], exec_day=sub.index[-1], month=d.month,
@@ -79,7 +79,9 @@ def main():
     res["pct_exec_in_short_week"] = round(float(f.short.mean()) * 100, 1) if len(f) else None
 
     print(json.dumps(res, indent=1, default=str))
-    json.dump(res, open(OUT, "w"), indent=1, default=str)
+    _tmp = str(OUT) + ".tmp"
+    json.dump(res, open(_tmp, "w"), indent=1, default=str)
+    os.replace(_tmp, OUT)
     try:
         from django.utils import timezone
         BacktestResult.objects.update_or_create(kind="holiday_slippage",

@@ -24,7 +24,7 @@ CAP = 208_627
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
 sess = pd.DatetimeIndex(bt.sessions)
 t, S = bt.t['QQQ'], bt.t['QQQ'].close
-IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+IS, OOS = slice(None, '2023-12-31'), slice('2023-12-29', None)   # from the 2023 year-end close
 blk = pd.Series(earnings_block(bt.sessions), sess)
 calls = rules(bt, 'QQQ')['down+intra']
 base = dict(calls=calls, roll=True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=CAP, puts=~blk)
@@ -32,6 +32,11 @@ run = lambda **k: (lambda r: (r[0].reindex(sess).ffill().fillna(CAP), r[1]))(whe
 e0, log0 = run()
 LEV = {L: stats(run(lev=L)[0]) for L in np.arange(0.5, 1.51, 0.1).round(1)}
 f = lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}"
+
+
+def yret(v, y):   # calendar-year return from the prior year-end close (first session included)
+    p = v[:str(y - 1)]
+    return v[:str(y)].iloc[-1] / (p.iloc[-1] if len(p) else v[str(y)].iloc[0]) - 1
 
 
 def edge(s):
@@ -54,7 +59,7 @@ def puts_of(log):
     """(sale day, strike, expiration session, finished ITM) per put sold, held to expiry whatever the wheel did."""
     out = []
     for l in log:
-        if l[1] == 'sold P':
+        if l[1] == 'sold P' and pd.Timestamp(l[4]) <= sess[-1]:   # expiry past the data end: outcome unknown
             k = np.searchsorted(sess, l[4], side='right') - 1
             out.append((l[0], l[2], sess[k], S[sess[k]] < l[2]))
     return pd.DataFrame(out, columns=['d', 'k', 'x', 'itm'])
@@ -181,7 +186,7 @@ def hedge_test():
                f"{p['n']} contracts, strike {p['k']:g} exp {p['exp'].date()}, " +
                (f"paid {x:.2f} (ask)" if a == 'bought put' else f"sold at {x:.2f} vs cost {p['cost']:.2f}" if x is not None else 'no quote')]
               for d, a, p, x in lg]
-        yr = ''.join(f"<tr><td>{y}</td><td>{(e1[str(y)].iloc[-1] / e1[str(y)].iloc[0] - e0[str(y)].iloc[-1] / e0[str(y)].iloc[0]) * 100:+.2f}%</td></tr>"
+        yr = ''.join(f"<tr><td>{y}</td><td>{(yret(e1, y) - yret(e0, y)) * 100:+.2f}%</td></tr>"
                      for y in sorted(set(sess.year)))
         desc = f"""<p><b>Idea.</b> Insurance next to the live QQQ wheel (no wheel rule changes): one ~30-day QQQ put a little under spot,
 bought every month. It costs about 1 point of CAGR a year and pays in sharp drops; selling half once it has tripled banks part of the crash gain.</p>
@@ -200,13 +205,15 @@ GFC -18.4 -> -7.5 / -11.6. From 2020-01 (before COVID): DD -17.6 -> -8.5 / -9.9 
 <p><b>By year (wheel + put minus wheel, return points).</b></p><table><tr><th>year</th><th>diff</th></tr>{{yr}}</table>
 <p>Source: <code>engine/experiments/wheel_ten.py hedge</code> (PAGE=1, OTM=1, SIZE=1, FILL=1, WF=1), <code>wheel_crash_put_synth.py</code>, RESEARCH_LOG 2026-12-16.
 Status: lead, not in live.</p>""".replace('{yr}', yr)
+        _tmp = str('engine/reports/qqq_wheel_crashput_chart.json') + ".tmp"
         json.dump(dict(desc=desc, title='QQQ wheel + monthly 2% OTM 30-day crash put (x0.5 notional, half sold at 3x), 2020-03 to now',
                        note=f'{len(lg)} put events. Marker = put bought / sold / closed at its strike.',
                        stats={'wheel + put, half at 3x': st(e1), 'wheel': st(e0), 'wheel + put held': st(e2)},
                        dates=[str(d.date()) for d in sess],
                        equity={'wheel + put, half at 3x': list(e1.values), 'wheel': list(e0.values), 'wheel + put held': list(e2.values)},
                        names={'QQQ': dict(px=list(S.reindex(sess).values), trades=tr, shade=[0] * len(sess), panels=[])}),
-                  open('engine/reports/qqq_wheel_crashput_chart.json', 'w'), default=float)
+                  open(_tmp, 'w'), default=float)
+        os.replace(_tmp, 'engine/reports/qqq_wheel_crashput_chart.json')
         return
     if os.environ.get('SIZE'):   # size / take level / take share around the 1-2% lead
         grid = tuple(dict(otm=o, ratio=r, k=k, frac=fr) for o in (0.01, 0.02) for r, k, fr in
@@ -234,8 +241,8 @@ Status: lead, not in live.</p>""".replace('{yr}', yr)
             out[yr] = cand[best].diff().fillna(cand[best]).values[yr]
         print('  picks', {y: f'{o:.0%}/{k}x' for y, (o, k) in pick_.items()})
         w = e0 + out.cumsum(); fx = e0 + cand[(0.02, 3)]
-        show('walk-forward pick, 2021+', w['2021':]); show('fixed 2% 50% at 3x, 2021+', fx['2021':])
-        show('plain wheel, 2021+', e0['2021':])
+        show('walk-forward pick, 2021+', w['2020-12-31':]); show('fixed 2% 50% at 3x, 2021+', fx['2020-12-31':])   # from the 2020 year-end close
+        show('plain wheel, 2021+', e0['2020-12-31':])
         return
     for k, frac, otm in grid:
         h, sold = overlay(otm=otm, k=k, frac=frac)
@@ -282,7 +289,7 @@ def d50_test():
                     pnl[d] += h['n'] * 100 * (max(h['kl'] - S[d], 0) - max(h['ks'] - S[d], 0)); h = None; continue
                 sp = q(d, o['k'], o['exp'])
                 nxt = sess[sess > d][:1]
-                if sp is None or not len(nxt):
+                if not len(nxt) or (sp is None and not (h and d == days[-1])):   # last day: close the spread even without a short-put quote
                     continue
                 if h is None and abs(sp.delta) >= 0.5 and d < days[-1]:
                     g = t.surface(nxt[0], 'P', bt.rate.get(nxt[0], 0)); g = g[g.expiration == o['exp']] if g is not None else []
@@ -291,7 +298,7 @@ def d50_test():
                         sh = g.iloc[(g.strike - o['k'] * (1 - w)).abs().argmin()]
                         h = dict(kl=o['k'], ks=sh.strike, n=max(1, round(ratio * o['n'])))
                         pnl[nxt[0]] -= h['n'] * 100 * (lo.iloc[0].ask - sh.bid); n_on += 1
-                elif h and (abs(sp.delta) < 0.30 or d == days[-1]):     # recovered or the wheel left the put: close
+                elif h and (d == days[-1] or abs(sp.delta) < 0.30):     # recovered or the wheel left the put: close
                     a1, a2 = q(nxt[0], h['kl'], o['exp']), q(nxt[0], h['ks'], o['exp'])
                     if a1 is not None and a2 is not None:
                         pnl[nxt[0]] += h['n'] * 100 * (a1.bid - a2.ask)
@@ -310,7 +317,7 @@ def d50_test():
 def tom_test():
     head('10. no new call around month end')
     m = pd.Series(sess, sess).groupby(sess.to_period('M'))
-    pos, rpos = m.cumcount(), m.cumcount(ascending=False)
+    pos, rpos = m.cumcount(), m.cumcount(ascending=False).where(sess < sess[-1].to_period('M').start_time, 99)   # partial last month: no month end yet
     win = (pos < 3) | (rpos < 3)
     sold_c = [l[0] for l in log0 if l[1] == 'sold C']
     print(f"  calls sold {len(sold_c)}, in window {sum(win.get(pd.Timestamp(d), False) for d in sold_c)}")

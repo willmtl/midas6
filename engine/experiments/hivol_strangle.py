@@ -33,7 +33,9 @@ def entry_chain(tk, year, max_dte=60):
                     df["date"] = d
                     out.append(df[COLS])
         f.parent.mkdir(parents=True, exist_ok=True)
-        (pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=COLS)).to_parquet(f)
+        _tmp = str(f) + ".tmp"
+        (pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=COLS)).to_parquet(_tmp)
+        os.replace(_tmp, f)
     return pd.read_parquet(f).astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]", "strike": float,
                                       "bid": float, "ask": float})
 
@@ -49,8 +51,8 @@ def legs(t, d, S, exp_close):
             return None
         ix = t.close.index.searchsorted(r.expiration, side="right") - 1
         e = t.close.index[ix]
-        if e <= d or e < r.expiration - pd.Timedelta(days=4) or any(d < s <= e for s in t.splits):
-            return None                                   # no settlement close or a split inside the trade
+        if e <= d or e < r.expiration - pd.Timedelta(days=4) or r.expiration > t.close.index[-1] or any(d < s <= e for s in t.splits):
+            return None                                   # no settlement close (incl. expiry past the data) or a split inside the trade
         X = t.close.iloc[ix]
         pay = max(r.strike - X, 0) if right == "P" else max(X - r.strike, 0)
         out[right] = ((r.bid - fee - pay) / S, r.iv, e)
@@ -92,13 +94,19 @@ for tk in sorted(set(os.listdir(data.ROOT / "chain_eod")) | set(NEW.read_text().
                          trend=a[d] > t.ind.ema50[d], ret20=a[d] / a.iloc[max(i - 20, 0)] - 1,
                          earn=bool(t.events and t.events.spans(i, t.sidx.get(L["P"][2])))))
     mine = [r for r in rows if r["tk"] == tk]
-    pd.DataFrame(mine, columns=["tk", "d", "S", "rv", "piv", "civ", "put", "call", "trend", "ret20", "earn"]).to_csv(OUT / f"{tk}.csv", index=False)
+    _dst = OUT / f"{tk}.csv"
+    _tmp = str(_dst) + ".tmp"
+    pd.DataFrame(mine, columns=["tk", "d", "S", "rv", "piv", "civ", "put", "call", "trend", "ret20", "earn"]).to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)
     print(tk, len(mine), flush=True)
 
 df = pd.DataFrame(rows)
 df["strangle"] = df.put + df.call
 df["ivrv"] = (df.piv + df.civ) / 2 / df.rv
-df.to_csv(data.ROOT / f"hivol_strangle_{DTE}.csv", index=False)
+_dst = data.ROOT / f"hivol_strangle_{DTE}.csv"
+_tmp = str(_dst) + ".tmp"
+df.to_csv(_tmp, index=False)
+os.replace(_tmp, _dst)
 
 
 def tab(g, col="strangle"):
@@ -126,6 +134,7 @@ for f in ("trend", "earn"):
 p = df.groupby("d").strangle.mean()
 per = 52 if DTE <= 10 else 12
 eq = (1 + p).cumprod()
-cagr = eq.iloc[-1] ** (per / len(p)) - 1
-print(f"\nbook 1x: CAGR {cagr * 100:.1f}%  Sharpe {p.mean() / p.std() * np.sqrt(per):.2f}  maxDD {(eq / eq.cummax() - 1).min() * 100:.1f}%"
-      f"  periods {len(p)} of {len(set(pd.DatetimeIndex(bt.sessions).to_period('W' if DTE <= 10 else 'M')))}  (QQQ wheel 31.31 / 1.83 / -9.56)")
+nper = len(set(pd.DatetimeIndex(bt.sessions).to_period("W" if DTE <= 10 else "M")))
+cagr = eq.iloc[-1] ** (per / nper) - 1                     # over all calendar periods (idle ones in cash), not only traded ones
+print(f"\nbook 1x: CAGR {cagr * 100:.1f}%  Sharpe {p.mean() / p.std() * np.sqrt(per):.2f}  maxDD {(eq / eq.cummax().clip(lower=1) - 1).min() * 100:.1f}%"
+      f"  periods {len(p)} of {nper}  (QQQ wheel 31.31 / 1.83 / -9.56)")

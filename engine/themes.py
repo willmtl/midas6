@@ -7,7 +7,7 @@ Prices: yfinance ^GSPC, ^IXIC 1985+, oil CL=F and gold GC=F 2000+ (price only, n
    session after the GPR day (the index counts that day's articles). Forward 1/5/20/60 sessions minus the average
    forward return of all days, t on the events; eras 1985-2008 / 2009+.
 2. Level: GPRD 30-day mean in its trailing 5-year top decile vs the rest, forward 20 / 60 sessions.
-3. Countries: monthly GPRC spike (log z vs the trailing 60 months > 2, first in 6 months); next month's return.
+3. Countries: monthly GPRC spike (log z vs the trailing 60 months > 2, first in 6 months); return of the month after it is published (m+2).
 4. Tariffs: Caldara et al. daily Trade Policy Uncertainty (TPUD, newspaper articles on tariffs / trade policy, 2015+),
    same spike study. 5. Inflation fear: 20-session change in log(TIP / IEF) (TIPS vs nominal Treasuries ~ breakeven;
    FRED T5YIE blocked from here, 2004+) z > 2 vs the trailing
@@ -16,6 +16,7 @@ Prices: yfinance ^GSPC, ^IXIC 1985+, oil CL=F and gold GC=F 2000+ (price only, n
 7. weekly(): GPR per diary week (mean, z, act/threat, labelled event) for engine.diary.
 Descriptive: GPR counts articles, so a spike is a news-flow measure, not a forecast of escalation.
   deck-stack exec backend -- python -m engine.themes"""
+import os
 import itertools
 import io
 import re
@@ -51,6 +52,14 @@ def _dta(f):
     return pd.read_stata(io.BytesIO(r))
 
 
+def _yf(tickers, **kw):
+    """yf.download of settled sessions only: during (or right after) a session its row is a live price, and the gpr/
+    caches built from it are never refetched, so that partial close would stay in them for good."""
+    import yfinance as yf
+    x = yf.download(tickers, **kw)
+    return x[x.index.date < pd.Timestamp.now("America/New_York").date()]
+
+
 def gpr_daily():
     g = data._cached("gpr/daily", lambda: _dta("data_gpr_daily_recent.dta"))
     return g.set_index(pd.to_datetime(g["date"]))[["GPRD", "GPRD_ACT", "GPRD_THREAT", "GPRD_MA30", "event"]]
@@ -84,8 +93,7 @@ def gpr_country():
 
 
 def prices():
-    import yfinance as yf
-    px = data._cached("gpr/prices", lambda: yf.download(list(ASSETS), start="1985-01-01", auto_adjust=True,
+    px = data._cached("gpr/prices", lambda: _yf(list(ASSETS), start="1985-01-01", auto_adjust=True,
                                                         progress=False)["Close"].rename(columns=ASSETS))
     return px.dropna(how="all")
 
@@ -218,7 +226,7 @@ def table(px, days, eras=(("1985-2008", "1985", "2008"), ("2009+", "2009", "2100
 def level(px, g):
     """Forward 20 / 60 sessions when the 30-day GPR mean is in its trailing 5-year top decile."""
     m = g["GPRD_MA30"].dropna()
-    hi = (m >= m.rolling(1260, min_periods=500).quantile(.9).shift()).reindex(px.index, method="ffill")
+    hi = (m >= m.rolling(1260, min_periods=500).quantile(.9).shift()).shift(1, freq="D").reindex(px.index, method="ffill")
     rows = []
     for h in H:
         f = (px.shift(-h) / px - 1) * 100
@@ -230,14 +238,14 @@ def level(px, g):
 
 
 def countries(px, c):
-    """Next calendar month's return after a country's GPR spike month."""
-    mr = px.resample("ME").last().pct_change().shift(-1) * 100   # month after the spike month, entry at month-end close
+    """Return of the month after the GPRC publication month (spike month m -> published early m+1 -> month m+2)."""
+    mr = px[px.index < px.index[-1].to_period("M").to_timestamp()].resample("ME").last().pct_change().shift(-1) * 100   # drop the (possibly partial) last month   # month after the spike month, entry at month-end close
     mr.index = mr.index.to_period("M").to_timestamp()
     rows = []
     for k in c:
         d = spikes(c[k].dropna(), win=60, z=2, gap=180)
         d = d[d >= "1985-01-01"]
-        e = mr.reindex(d)
+        e = mr.reindex(d + pd.DateOffset(months=1))   # GPRC for m is published early m+1: enter at the close of m+1
         rows.append(dict(country=k, spikes=" ".join(f"{x:%Y-%m}" for x in d),
                          **{a: f"{(e[a] - mr[a].mean()).mean():+.2f} (n {e[a].notna().sum()})" for a in px}))
     return pd.DataFrame(rows).set_index("country")
@@ -248,7 +256,7 @@ def weekly(index):
     g = gpr_daily()
     w = g[["GPRD", "GPRD_ACT", "GPRD_THREAT"]].resample("W-FRI").mean()
     l = np.log(w["GPRD"])
-    ev = g["event"].astype(str).str.strip().replace("", np.nan).dropna().resample("W-FRI").agg("; ".join)
+    ev = g["event"].fillna("").astype(str).str.strip().replace("", np.nan).dropna().resample("W-FRI").agg("; ".join)
     return pd.DataFrame({"gpr": w["GPRD"], "gpr_z": (l - l.rolling(52).mean().shift()) / l.rolling(52).std().shift(),
                          "gpr_act": w["GPRD_ACT"] / (w["GPRD_ACT"] + w["GPRD_THREAT"]) * 100,
                          "gpr_event": ev}).reindex(index).fillna({"gpr_event": ""})
@@ -256,27 +264,29 @@ def weekly(index):
 
 def events(g, px):
     """Theme event days (inner layer), the outer-layer masks on S&P days, and the 10-year yield; shared with engine.regimes."""
-    import yfinance as yf
     ev = {"any day (base rate)": None}
     for col, lab in (("GPRD", "all"), ("GPRD_ACT", "acts"), ("GPRD_THREAT", "threats")):
         ev[f"war news {lab}"] = spikes(g[col].dropna())
-    ev["labelled war events"] = g.index[g["event"].astype(str).str.strip() != ""]
+    ev["labelled war events"] = g.index[g["event"].fillna("").astype(str).str.strip() != ""]
     ev["tariff"] = spikes(tpu_daily().dropna(), z=2)
-    tb = data._cached("gpr/tip_ief", lambda: yf.download(["TIP", "IEF"], start="2003-12-01", auto_adjust=True, progress=False)["Close"])
-    d = spikes(np.log(tb.TIP / tb.IEF).dropna().diff(20).dropna(), z=2, log=False)
+    tb = data._cached("gpr/tip_ief", lambda: _yf(["TIP", "IEF"], start="2003-12-01", auto_adjust=True, progress=False)["Close"])
+    s = np.log(tb.TIP / tb.IEF).dropna().diff(20).dropna()
+    d = spikes(s, z=2, log=False)
+    pos = s.index.searchsorted(d, "right")   # a price trigger fires at a close: the next session is the event day (as trig below)
+    d = s.index[pos[pos < len(s)]]
     rising = cpi_rising().reindex(d.to_period("M").to_timestamp()).fillna(False).values.astype(bool)
     ev["inflation fear, CPI rising"], ev["inflation fear, CPI not rising"] = d[rising], d[~rising]
     for lab, e in (("QE start / expansion", QE), ("taper", TAPER), ("QT start", QT), ("QT end / slowdown", QT_END)):
         ev[lab] = pd.DatetimeIndex(list(e))   # 2pm statements: measured from the close before, like every other event
     for lab, e in (("US presidential election", US_PRES), ("US midterm", US_MID), ("foreign vote shock", VOTES)):
         ev[lab] = pd.DatetimeIndex(list(e))
-    tnx = data._cached("gpr/tnx", lambda: yf.download("^TNX", start="1985-01-01", auto_adjust=True, progress=False)[
+    tnx = data._cached("gpr/tnx", lambda: _yf("^TNX", start="1985-01-01", auto_adjust=True, progress=False)[
         ["Close"]].droplevel(1, axis=1))["Close"].dropna()
     oil, spx = px["oil"].dropna(), px["S&P 500"].dropna()
-    yc = lambda t, start: data._cached(f"gpr/{t.strip('^=').replace('-', '_').replace('.', '_')}", lambda: yf.download(
+    yc = lambda t, start: data._cached(f"gpr/{t.strip('^=').replace('-', '_').replace('.', '_')}", lambda: _yf(
         t, start=start, auto_adjust=True, progress=False)[["Close"]].droplevel(1, axis=1))["Close"].dropna()
     vix, dxy, jpy = yc("^VIX", "1990-01-01"), yc("DX-Y.NYB", "1985-01-01"), yc("JPY=X", "1996-01-01")
-    hy = data._cached("gpr/hyg_ief", lambda: yf.download(["HYG", "IEF"], start="2007-04-01", auto_adjust=True, progress=False)["Close"])
+    hy = data._cached("gpr/hyg_ief", lambda: _yf(["HYG", "IEF"], start="2007-04-01", auto_adjust=True, progress=False)["Close"])
     hy = (hy.HYG / hy.IEF).dropna()
     # price triggers fire at a close; shift(1) makes that close the entry (event day = next session), no look-ahead
     trig = {"oil relief (15% off 60d high)": oil <= .85 * oil.rolling(60).max(),
@@ -329,9 +339,11 @@ if __name__ == "__main__":
     cv = curve(px["S&P 500"].dropna(), ev)
     print("\n## Curve check, S&P: excess pts vs all days at 3/10/40 and the peak over h 1..60\n", cv.to_string())
     out = Path(__file__).parent / "reports" / "themes_probs.html"
-    out.write_text("<h2>Theme events: odds over 3 / 10 / 40 sessions</h2><p>From the close before the event day; dips = "
+    _tmp = out.with_name(out.name + ".tmp")
+    _tmp.write_text("<h2>Theme events: odds over 3 / 10 / 40 sessions</h2><p>From the close before the event day; dips = "
                    "worst close within h sessions; base rate = every day.</p>"
                    + "".join(f"<h3>{a}</h3>" + pt.loc[a].round(1).to_html() for a in px)
                    + "<h2>Context inside context: S&P by outer layer at the event</h2>" + lt.round(1).to_html()
                    + "<h2>Check: excess vs all days at h 1..60 (pts), quoted 3/10/40 vs the peak</h2>" + cv.to_html())
+    os.replace(_tmp, out)
     print("wrote", out)

@@ -39,7 +39,7 @@ def one(t):
         for sd, r in sp:
             if sd > d + pd.offsets.MonthEnd(0):
                 f *= r
-        if b.get("close") and b.get("adjusted_close"):
+        if b.get("close") and b.get("adjusted_close") and d + pd.offsets.MonthEnd(0) < pd.Timestamp.today().normalize():   # partial month: not a month-end close (and the cache never refreshes it)
             out[str((d + pd.offsets.MonthEnd(0)).date())] = [round(b["close"] / f, 6), round(b["adjusted_close"], 6)]
     return t, out
 
@@ -49,6 +49,8 @@ with ThreadPoolExecutor(3) as ex:                         # 8 threads hit EODHD 
         if r is not None:
             res[t] = r
         if i % 300 == 0:
-            json.dump(res, open(OUT, "w")); print(f"  {i}/{len(todo)}", flush=True)
-json.dump(res, open(OUT, "w"))
+            json.dump(res, open(str(OUT) + ".tmp", "w")); os.replace(str(OUT) + ".tmp", OUT); print(f"  {i}/{len(todo)}", flush=True)
+_tmp = str(OUT) + ".tmp"
+json.dump(res, open(_tmp, "w"))
+os.replace(_tmp, OUT)
 print(f"wrote {OUT}: {len(res)} names, {sum(bool(v) for v in res.values())} with bars", flush=True)

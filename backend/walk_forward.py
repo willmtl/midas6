@@ -54,6 +54,8 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    if len(etf_m) and etf_daily[BENCH].index.max() + pd.offsets.BDay(1) <= etf_m.index[-1]:
+        etf_m = etf_m.iloc[:-1]                                       # data ends mid-month: drop the partial last month
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     etf_trail = etf_m.pct_change(LOOKBACK)
@@ -70,7 +72,7 @@ def build():
     px = stock_m[common]
     shares, equity, ni, debt = map(R, (shares, equity, ni, debt))
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     warmup = max(LOOKBACK, 1)
 
@@ -91,7 +93,7 @@ def build():
             if not use:
                 continue
             pick = pb.loc[date, use].idxmin()
-            r = _ret_delist(px[pick], date, ndate)
+            r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
             if r is not None and np.isfinite(r):
                 slot.append(float(r))
         if slot:
@@ -136,7 +138,7 @@ def build():
           f"{roll['beat_pct']}% rolling windows)", flush=True)
 
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"lookback_months": LOOKBACK, "top_n": TOP_N, "benchmark": BENCH, "months": int(len(midx))},
         "full": full, "halves": halves, "thirds": thirds, "years": years, "rolling_12mo": roll,
         "robust": bool(robust),
@@ -151,8 +153,12 @@ def build():
 
 def main():
     p = build()
+    if not p["full"]["months"]:
+        raise SystemExit("walk_forward: no realized periods (data missing?) -- not overwriting the saved result")
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

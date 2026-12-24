@@ -27,7 +27,7 @@ for tk, df in daily.items():
     for i in np.flatnonzero(sig.values):
         if dv.iloc[i] < 5e6:
             continue
-        for j in range(i, min(i + 15, len(idx))):
+        for j in range(i + 1, min(i + 16, len(idx))):   # from the NEXT session: the daily signal needs day-i close
             s.add(idx[j].date())
     if s:
         allowed[tk] = s

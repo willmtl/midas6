@@ -41,7 +41,9 @@ def bars():
         t = pd.to_datetime([b["t"] for b in out], unit="ms", utc=True).tz_convert(NY)
         df = pd.DataFrame({"t": t.tz_localize(None), "close": [b["c"] for b in out]})
         df = df[(df.t.dt.hour * 60 + df.t.dt.minute >= 450) & (df.t.dt.hour * 60 + df.t.dt.minute <= 570)]
-        df.to_parquet(PM)
+        _tmp = str(PM) + ".tmp"
+        df.to_parquet(_tmp)
+        os.replace(_tmp, PM)
     return pd.read_parquet(PM)
 
 
@@ -94,14 +96,14 @@ def main():
     WH.pick = tied(lambda a, b: a if spread(a) <= spread(b) else b)
     blk = WH.earnings_block(pd.DatetimeIndex(bt.sessions))
     call = WH.rules(bt, "QQQ")["down+intra"]
-    b, opens = bars(), bt.t["QQQ"].bars["open"]
+    b = bars()
     print("pre-market bars", len(b), "days", b.t.dt.normalize().nunique(), flush=True)
     runs = [(None, None, None)] + [(m, h, g) for f in (0.5, 0.0) for m, h, g in (
         ((-1, f), None, None), ((0.0, f), None, None), ((0.01, f), None, None),
         (None, (0.01, 0.02, f), None), (None, (0.03, 0.02, f), None),
         (None, None, (0.01, False, f)), (None, None, (0.02, False, f)), (None, None, (0.03, False, f)))]
     for HOUR in map(float, os.environ.get("HOURS", "8,9").split(",")):
-        WH.O = premarket(b, bt.sessions, HOUR, opens if HOUR >= 8 else bt.t["QQQ"].bars["close"].shift(1))  # before 8: no trade yet = prior close (the open is look-ahead)
+        WH.O = premarket(b, bt.sessions, HOUR, bt.t["QQQ"].bars["close"].shift(1))  # no trade yet = prior close (the 09:30 open is after any HOUR < 9.5: look-ahead)
         print(HOUR, "days with a trade by then", b[b.t.dt.hour + b.t.dt.minute / 60 <= HOUR].t.dt.normalize().nunique(), flush=True)
         for SPM in (1.0, 2.0):
             for WH.MORN, WH.HEDGE, WH.GAP in runs[(HOUR, SPM) != (8.0, 1.0):]:

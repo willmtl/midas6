@@ -108,12 +108,16 @@ def build(thr, min_impact):
     by_ticker = {}    # (tk, cls) -> [(idx, {H: fwd})]
     deep_gap, deep_intraday = [], []   # 10-25% good-news crashes: overnight gap % + intraday open->close %
     n_events = 0
+    data_end = max((fr.index[-1] for fr in frames.values() if len(fr)), default=None)
 
     for (tk, rd), e in ev.items():
         f = frames.get(tk)
         if f is None or len(f) < 30:
             continue
         s = f["Close"]; o = f["Open"]
+        # Delisted name (history stops >5d before the data end): a horizon past its last bar realizes
+        # at the last traded close instead of being dropped (dropping it = survivorship, inflates bounce).
+        delisted = data_end is not None and s.index[-1] < data_end - pd.Timedelta(days=5)
         pos = s.index.searchsorted(rd)          # first candle on/after the reaction date
         if pos >= len(s):
             continue
@@ -124,7 +128,12 @@ def build(thr, min_impact):
         fwd = {}
         for H in HZ:
             j = idx + H
-            fwd[H] = (float(s.iloc[j]) / base - 1.0) if j < len(s) else None
+            if j < len(s):
+                fwd[H] = float(s.iloc[j]) / base - 1.0
+            elif delisted and idx < len(s) - 1:
+                fwd[H] = float(s.iloc[-1]) / base - 1.0
+            else:
+                fwd[H] = None
         abn = e["abn"]
         # Prefer the grounded earnings verdict where we have it; else the summed headline sentiment.
         grounded = gv.get((tk, rd))
@@ -162,12 +171,17 @@ def build(thr, min_impact):
         for (tk, cls), lst in by_ticker.items():
             if cls != class_key:
                 continue
-            lst.sort()
-            keep = _episode_starts([i for i, _ in lst], gap=GAP)
+            # sort on idx only (dicts don't compare); weekend/holiday reaction dates map to the same
+            # session, so count each session once
+            lst.sort(key=lambda x: x[0])
+            # per horizon, kept events are >= max(GAP, H) sessions apart so H-day windows don't overlap
+            idxs = [i for i, _ in lst]
+            keeps = {H: _episode_starts(idxs, gap=max(GAP, H)) for H in HZ}
             for idx, fwd in lst:
-                if idx not in keep:
-                    continue
                 for H in HZ:
+                    if idx not in keeps[H]:
+                        continue
+                    keeps[H].discard(idx)
                     v = fwd[H]
                     if v is None:
                         continue
@@ -213,7 +227,7 @@ def build(thr, min_impact):
     }
 
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"thr_pct": thr, "min_impact": min_impact, "horizons": HZ,
                    "episode_gap_days": GAP, "n_events": n_events},
         "classes": {c: rows_for(acc[c]) for c in CLASSES},
@@ -245,7 +259,9 @@ def main():
     args = ap.parse_args()
     payload = build(args.thr, args.min_impact)
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

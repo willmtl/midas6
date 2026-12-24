@@ -40,8 +40,10 @@ def run(mask, right, delta, dte=7):
         x = pd.Timestamp(o.expiration); busy = x
         sx = S.asof(x)
         p = o.bid - (max(sx - o.strike, 0) if right == 'C' else max(o.strike - sx, 0))
-        out.append((d, p - w.ask + max(w.strike - sx, 0) if w is not None else p))
-    return pd.Series([v for _, v in out], pd.DatetimeIndex([d for d, _ in out]), dtype=float)
+        out.append((d, p - w.ask + max(w.strike - sx, 0) if w is not None else p, x))
+    s = pd.Series([v for _, v, _ in out], pd.DatetimeIndex([d for d, _, _ in out]), dtype=float)
+    s.attrs['exp'] = {d: x for d, _, x in out}
+    return s
 
 
 def stretches(mask):
@@ -70,14 +72,14 @@ sp = run(idle_h, 'PS', 0.20, 7)
 e = e.reindex(sess).ffill()
 f = pd.Series(1.0, sess)
 for d, v in sp.items():
-    x = sess[sess.searchsorted(d) + 5] if sess.searchsorted(d) + 5 < len(sess) else sess[-1]    # ~7 calendar days later
+    x = sess[sess.searchsorted(sp.attrs['exp'][d])]    # booked at its expiry (pick's 7d target can land 4..10 days out)
     f[x:] *= 1 + v * (e[d] / S[d]) / e[x]
 g = e * f
 fs = lambda v: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats(v))
-print(f"\nfinal {fs(e)} | OOS {fs(e['2024':])}\nfinal + bull put spread while held {fs(g)} | OOS {fs(g['2024':])}")
+print(f"\nfinal {fs(e)} | OOS {fs(e['2023-12-29':])}\nfinal + bull put spread while held {fs(g)} | OOS {fs(g['2023-12-29':])}")
 lev = lambda L: wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5, cap=208_627,
                       puts=~pd.Series(earnings_block(bt.sessions), sess), lev=L)[0].reindex(sess).ffill()
 lo, hi = 1.0, 1.6
 for _ in range(7):
     m = (lo + hi) / 2; lo, hi = (m, hi) if stats(lev(m))['max_dd'] > stats(g)['max_dd'] else (lo, m)
-print(f"final at lev {lo:.2f} (same max DD) {fs(lev(lo))} | OOS {fs(lev(lo)['2024':])}")
+print(f"final at lev {lo:.2f} (same max DD) {fs(lev(lo))} | OOS {fs(lev(lo)['2023-12-29':])}")

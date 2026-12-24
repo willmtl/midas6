@@ -4,6 +4,7 @@ one lane per family showing its 20-session active window, odds per level on QQQ 
   deck-stack exec backend -- env PYTHONPATH=.pylib python -W ignore -m engine.experiments.risk_meter
   add --refresh to re-download the inputs (cached parquets are otherwise never updated).
 Writes engine/reports/risk_meter.html."""
+import os
 import html
 import sys
 from pathlib import Path
@@ -34,7 +35,7 @@ FAM = {"credit HYG/IEF 20d": (hy.pct_change(20) <= -.05, hy.pct_change(20) <= -.
        "oil 20d": (oil.pct_change(20) >= .25, oil.pct_change(20) >= .125),
        "GPR news z": (df.gpr_z > 2.5, df.gpr_z > 1.5)}
 on = {lab: first(e.shift(1)) for lab, (_, e) in FAM.items()}
-hit = pd.DataFrame({lab: pd.Series(1, ds).reindex(p.index, fill_value=0) for lab, ds in on.items()})
+hit = pd.DataFrame({lab: pd.Series(1, p.index[np.unique(p.index.searchsorted(ds[ds <= p.index[-1]]))]).reindex(p.index, fill_value=0) for lab, ds in on.items()})   # onsets on non-US sessions move to the next one
 METER = [c for c in FAM if not c.startswith("GPR")]  # user: war news is one-of-a-kind; the meter tracks the non-war families
 
 
@@ -122,7 +123,8 @@ if __name__ == "__main__":
                   f"<td>{on[c][-1]:%Y-%m-%d}</td><td>{'<b>now: ' if act[c].iloc[-1] else ''}~{e:%Y-%m-%d}</td></tr>"
                   for c, (r, f, v) in RULE.items() for e in [end(on[c][-1])])
     out = Path(__file__).parents[1] / "reports" / "risk_meter.html"
-    out.write_text(f"""<html><head><meta charset="utf-8"><title>Risk meter</title><style>body{{font-family:sans-serif;margin:20px}}
+    _tmp = out.with_name(out.name + ".tmp")
+    _tmp.write_text(f"""<html><head><meta charset="utf-8"><title>Risk meter</title><style>body{{font-family:sans-serif;margin:20px}}
 table{{border-collapse:collapse}}td,th{{border:1px solid #ccc;padding:3px 10px;text-align:right}}</style></head><body>
 <h2>Risk meter on QQQ: {k} families active ({LVL[min(k, 3)][1].split()[1]}) at {q.index[-1]:%Y-%m-%d}</h2>
 <p>Active: {html.escape(', '.join(now) or 'none')}. 40d P dip 5% {row[3]}% vs {ODDS[0][3]}% base; P up {row[2]}% vs {ODDS[0][2]}%. War news (GPR) drawn as a lane but not counted: one-of-a-kind.
@@ -137,4 +139,5 @@ Background colour = level. Level drops when a family's 20 sessions run out.</li>
 <table><tr><th>family</th><th>early trigger (counts)</th><th>full event</th><th>last close</th><th>last onset</th><th>active until</th></tr>{fam}</table>
 <h3>Odds by level (QQQ 1999+, from the onset day)</h3><table><tr><th>level</th><th>n</th><th>full event in 30d %</th>
 <th>40d P up %</th><th>40d P dip 5% %</th></tr>{tbl}</table></body></html>""")
+    os.replace(_tmp, out)
     print(f"{k} active {now} -> {out}")

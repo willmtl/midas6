@@ -7,9 +7,11 @@ import numpy as np
 import pandas as pd
 from engine import data
 from engine.experiments.combo_forecast import g
+from engine.experiments.income_etfs import total_return
 
 m = g.CRSP_SPvw.dropna()
-spy = data.bars('SPY', '1993-01-01').adj_close.resample('ME').last().pct_change().dropna()
+spy = total_return("SPY", "1993-01-01")[0]   # with dividends, like CRSP_SPvw (adj_close is split-only)
+spy = spy[spy.index < spy.index[-1].to_period('M').to_timestamp()].resample('ME').last().pct_change().dropna()   # drop the (possibly partial) last month
 m = pd.concat([m, spy[spy.index > m.index[-1]]])   # SPY after the CRSP file ends
 rf = g.Rfree.reindex(m.index).fillna(0.003)
 print(f"monthly data {m.index[0]:%Y-%m}..{m.index[-1]:%Y-%m}; recent Septembers:",
@@ -21,7 +23,7 @@ for a, b in (('1927', '1949'), ('1950', '1989'), ('1990', '2009'), ('2010', '203
     print(f"{a}-{b[:4]}: Sept mean {s.mean() * 100:+.2f}% down {(s < 0).mean():.0%} of {len(s)} yrs, others {o.mean() * 100:+.2f}%,"
           f" t {(s.mean() - o.mean()) / (s.var() / len(s) + o.var() / len(o)) ** .5:+.1f}, rank {rk:.0f}/12")
 y = m.index.year
-q4 = (1 + m[m.index.month >= 10]).groupby(y[m.index.month >= 10]).prod() - 1
+q4 = (1 + m[m.index.month >= 10]).groupby(y[m.index.month >= 10]).agg(lambda v: v.prod() if len(v) == 3 else np.nan) - 1   # full Q4s only (2026 ends in Dec)
 sp = m[m.index.month == 9].groupby(y[m.index.month == 9]).last()
 d = pd.DataFrame({'sep': sp, 'q4': q4}).dropna()
 for a, b in (('1927', '1989'), ('1990', '2030')):

@@ -46,11 +46,12 @@ def main():
         nfr += 1
         o, h, l, c = df["Open"], df["High"], df["Low"], df["Close"]
         cv = c.values; n = len(cv)
+        n_bpd = n / df.index.normalize().nunique()                             # 4h bars per trading day
         bodyhi = pd.concat([o, c], axis=1).max(axis=1)
         bodylo = pd.concat([o, c], axis=1).min(axis=1)
         atr = ta.volatility.average_true_range(h, l, c, window=14)
         sma50 = c.rolling(50).mean()
-        annv = c.pct_change().rolling(20).std() * (252 ** 0.5)
+        annv = c.pct_change().rolling(20).std() * ((252 * n_bpd) ** 0.5)      # 4h bars: annualize by bars/day, not 1
         body = (c - o).abs()
         f = {}
         for hz in HZ:
@@ -65,10 +66,16 @@ def main():
             bull = ((c > o) & (o <= prior_lo) & (c >= prior_hi)).fillna(False).values
             bear = ((c < o) & (o >= prior_hi) & (c <= prior_lo)).fillna(False).values
             for side, sig, ctx in (("bull", bull, decl), ("bear", bear, adv)):
+                last = {hz: -10 ** 9 for hz in HZ}   # per-ticker spacing: an hz-bar return is kept only if windows don't overlap
                 for i in np.flatnonzero(sig):
-                    if not (np.isfinite(f[3][i]) and np.isfinite(magv[i]) and np.isfinite(annvv[i])):
+                    if not (np.isfinite(f[3][i]) and np.isfinite(magv[i]) and np.isfinite(annvv[i]) and np.isfinite(sma50.values[i])):
                         continue
-                    rec[(N, side)].append((f[3][i], f[6][i], f[8][i], magv[i],
+                    r = {hz: (f[hz][i] if i - last[hz] >= hz else np.nan) for hz in HZ}
+                    if not any(np.isfinite(v) for v in r.values()):
+                        continue
+                    for hz in HZ:
+                        if np.isfinite(r[hz]): last[hz] = i
+                    rec[(N, side)].append((r[3], r[6], r[8], magv[i],
                                            bool(upv[i]), bool(ctx[i]), bool(annvv[i] >= 0.50)))
     b = {hz: float(np.mean(base[hz])) for hz in HZ}
     print(f"4h cached for {nfr} names; base rate  " + "  ".join(f"{hz}b {b[hz]:+.3f}%" for hz in HZ) + "\n", flush=True)

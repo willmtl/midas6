@@ -110,8 +110,11 @@ def run_momentum_strategy(prices, returns, lookback_months, hold_months, top_n, 
         for etf in top_sectors:
             if etf in hold_prices.columns:
                 start_p = hold_prices[etf].iloc[0]
-                end_p = hold_prices[etf].iloc[-1]
-                if start_p > 0:
+                # last VALID price in the hold: a NaN final month (ETF data gap/stops) made the
+                # whole equity curve NaN from that rebalance on
+                valid = hold_prices[etf].dropna()
+                end_p = valid.iloc[-1] if len(valid) else np.nan
+                if start_p > 0 and np.isfinite(end_p):
                     port_ret += (end_p / start_p - 1) / top_n
 
         equity *= (1 + port_ret)
@@ -139,7 +142,9 @@ def run_momentum_strategy(prices, returns, lookback_months, hold_months, top_n, 
 
     # Compute stats
     total_ret = (equity - 1) * 100
-    n_years = len(equity_curve) * hold_months / 12
+    # calendar span first rebalance -> last hold end (the final hold can be shorter than hold_months
+    # and skipped rebalances still elapse), not len(curve) * hold_months
+    n_years = (pd.Timestamp(trades[-1]["end_date"]) - pd.Timestamp(trades[0]["date"])).days / 365.25
     annual_ret = ((equity ** (1 / max(n_years, 0.1))) - 1) * 100 if n_years > 0 else 0
 
     spy_total = (spy_equity - 1) * 100

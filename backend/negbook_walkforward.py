@@ -41,6 +41,9 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     midx = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk}).index
+    last = max(d.index.max() for d in etf_daily.values())
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():
+        midx = midx[:-1]                                  # current month is partial: never book it as a full month
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     stock_daily = load_candles(all_holds)
     stock_m = _monthly_close(stock_daily).reindex(midx)
@@ -70,7 +73,7 @@ def build():
             e_ = eq.loc[date, h]
             if pd.isna(e_):
                 continue
-            r = _ret_delist(px[h], date, ndate)
+            r = _ret_delist(px[h], date, ndate, daily=stock_daily[h]["Close"] if h in stock_daily else None)
             if r is None or not np.isfinite(r):
                 continue
             r = float(r)
@@ -112,7 +115,7 @@ def build():
 
     robust = (h1d - h1s > 0) and (h2d - h2s > 0) and (beats >= len(peryear) - 1)
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "full": {"distressed_total": round(full_d, 1), "vs_spy": round(full_d - full_s, 1),
                  "sharpe": round(_sh(df.dist), 2), "cheap_total": round(full_c, 1), "spy_total": round(full_s, 1)},
         "halves": {"h1_vs_spy": round(h1d - h1s, 1), "h2_vs_spy": round(h2d - h2s, 1)},
@@ -136,7 +139,9 @@ def main():
     from pathlib import Path
     OUT = Path(__file__).resolve().parent / ".data" / "studies" / "negbook_walkforward.json"
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

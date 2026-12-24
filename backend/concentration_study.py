@@ -34,7 +34,7 @@ def _perf(r, spy):
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     ann = (float(np.prod(1 + r)) ** (12.0 / n) - 1) * 100 if n else 0.0
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1.0)) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return dict(total=round(tot, 1), annual=round(ann, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2),
                 dd=round(dd, 1), t_stat=round(t, 2) if t is not None else None, months=n)
@@ -62,7 +62,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol, adl_m = {}, {}
     for t in common:
@@ -105,7 +105,7 @@ def build():
                 if not p:
                     continue
                 held.add(p)
-                r = _ret_delist(px[p], date, ndate)
+                r = _ret_delist(px[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 w = conv if accumulating(p, date) else 1.0
@@ -141,7 +141,7 @@ def build():
     )
     print("\n" + verdict, flush=True)
     return {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_ns": TOP_NS, "convs": CONVS, "min_dvol": MIN_DVOL, "benchmark": BENCH,
                    "months": int(base["months"]), "pb_basis": "as-traded", "objective": "MAX TOTAL RETURN"},
         "results": results, "best_return": best, "verdict": verdict,
@@ -154,7 +154,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

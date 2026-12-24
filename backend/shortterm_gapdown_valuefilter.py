@@ -18,6 +18,7 @@ django.setup()
 from pathlib import Path
 from seq_fundamental_study import load_candles, load_financial_reports
 import price_basis
+from pit_fundamentals import repaired_avail_dates
 
 CACHE = Path("/tmp/beat_candles.pkl")
 LIQ, GAP = 100e6, -0.03
@@ -39,6 +40,7 @@ def main():
     candles = pickle.loads(CACHE.read_bytes())
     tks = sorted(candles)
     reps = robust(lambda: load_financial_reports(tks)) or {}
+    splits = price_basis.load_splits()
     print(f"  {len(candles)} tickers, {len(reps)} with reports", flush=True)
 
     # collect gap-down events with PIT P/B + quality flags
@@ -48,11 +50,15 @@ def main():
             continue
         o = df["Open"].values.astype(float); c = df["Close"].values.astype(float)
         idx = df.index; n = len(c)
+        # AS-TRADED close for P/B (candles are split-adjusted; a later split would make past P/B look ~1/N)
+        c_at = c * price_basis._future_split_factor(splits.get(tk, {}), idx).to_numpy(dtype=float)
         dvol = (df["Close"] * df["Volume"]).rolling(20).median().values
         rep = reps.get(tk)
         rad = eqa = sha = nittm = None
         if rep is not None and len(rep):
-            r2 = rep.dropna(subset=["avail_date"]).sort_values("avail_date").reset_index(drop=True)
+            # raw avail_date can be <= period_end (look-ahead) or NaN: repair before use
+            r2 = rep.assign(avail_date=repaired_avail_dates(rep["period_end"], rep["avail_date"]).values)
+            r2 = r2.dropna(subset=["avail_date"]).sort_values("avail_date").reset_index(drop=True)
             rad = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]))
             eqa = pd.to_numeric(r2.get("total_equity"), errors="coerce").to_numpy(dtype=float) if "total_equity" in r2 else None
             sha = pd.to_numeric(r2.get("shares_outstanding"), errors="coerce").to_numpy(dtype=float) if "shares_outstanding" in r2 else None
@@ -73,7 +79,7 @@ def main():
                     eq = eqa[q] if eqa is not None else np.nan
                     sh = sha[q] if sha is not None else np.nan
                     if np.isfinite(eq) and eq > 0 and np.isfinite(sh) and sh > 0:
-                        pb = c[t] * sh / eq; eq_pos = True
+                        pb = c_at[t] * sh / eq; eq_pos = True
                     prof = bool(nittm is not None and np.isfinite(nittm[q]) and nittm[q] > 0)
             ev.append((idx[t], on, pb, eq_pos, prof))
 
@@ -101,7 +107,7 @@ def main():
             net = gross - cost / 1e4
             eq = float(np.prod(1 + net) - 1)
             cagr = ((1 + eq) ** (1 / span_yrs) - 1) * 100 if span_yrs > 0 else None
-            ec = np.cumprod(1 + net); maxdd = float((ec / np.maximum.accumulate(ec) - 1).min() * 100)
+            ec = np.cumprod(1 + net); maxdd = float((ec / np.maximum.accumulate(np.maximum(ec, 1.0)) - 1).min() * 100)
             res[f"cagr_{cost}bps"] = round(cagr, 1) if cagr is not None else None
             res[f"maxdd_{cost}bps"] = round(maxdd, 1)
             if cost == 5:
@@ -133,7 +139,7 @@ def main():
               f"{str(r['cagr_5bps']):>7} {str(r['maxdd_5bps']):>7} {str(r['win%']):>5} | "
               f"{str(r['cagr_10bps']):>8} {str(r['maxdd_10bps']):>7}", flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "base": f"liquid>$100M gap<{int(GAP*100)}%",
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "base": f"liquid>$100M gap<{int(GAP*100)}%",
                "total_entries": tot, "results": out,
                "caveat": "P/B = as-traded close * PIT shares / PIT total_equity (latest report avail<=entry). "
                          "Nightly equal-weight net, flat spread cost. Filters reduce entries; watch CAGR vs MAXDD "

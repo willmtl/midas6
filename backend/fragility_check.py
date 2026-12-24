@@ -34,6 +34,9 @@ def build():
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
     midx = etf_m.index
+    _last = etf_daily[BENCH].index.max()
+    if _last < _last + pd.offsets.BMonthEnd(0):                  # partial last month (data ends mid-month) -> drop
+        midx = midx[midx < _last.to_period("M").to_timestamp()]
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
     stock_m = _monthly_close(load_candles(all_holds)).reindex(midx)
@@ -44,7 +47,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
 
     rets, spies = [], []

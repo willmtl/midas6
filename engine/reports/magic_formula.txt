@@ -1,0 +1,38 @@
+MAGIC FORMULA (video SNKRYjuQVtw: Greenblatt, mktcap >= $500M, profitable, rank by earnings yield EBIT/EV + return
+months 2016-11..2026-11, eligible names median 604
+
+all
+  magic  CAGR  +11.7% maxDD  -37.3% CAGR w/o best 5% months   +2.9% n 121
+  pool   CAGR  +13.3% maxDD  -30.8% CAGR w/o best 5% months   +5.9% n 121
+  spy    CAGR  +14.8% maxDD  -23.9% CAGR w/o best 5% months   +8.5% n 121
+  magic-pool mean -0.8%/yr t -0.3
+2017+ (video window)
+  magic  CAGR  +11.5% maxDD  -37.3% CAGR w/o best 5% months   +3.8% n 119
+  pool   CAGR  +12.7% maxDD  -30.8% CAGR w/o best 5% months   +6.3% n 119
+  spy    CAGR  +14.5% maxDD  -23.9% CAGR w/o best 5% months   +8.9% n 119
+  magic-pool mean -0.5%/yr t -0.2
+2017-21
+  magic  CAGR  +10.1% maxDD  -37.3% CAGR w/o best 5% months   +0.8% n 60
+  pool   CAGR  +16.1% maxDD  -30.8% CAGR w/o best 5% months   +7.2% n 60
+  spy    CAGR  +18.3% maxDD  -19.4% CAGR w/o best 5% months  +11.5% n 60
+  magic-pool mean -4.5%/yr t -1.4
+2022+
+  magic  CAGR  +12.8% maxDD  -23.6% CAGR w/o best 5% months   +6.9% n 59
+  pool   CAGR   +9.4% maxDD  -18.9% CAGR w/o best 5% months   +5.3% n 59
+  spy    CAGR  +10.6% maxDD  -20.2% CAGR w/o best 5% months   +6.5% n 59
+  magic-pool mean +3.6%/yr t +1.0
+
+calendar years (%)
+      magic  pool   spy
+date                   
+2016    4.1   6.9   5.8
+2017   17.8  28.4  21.7
+2018  -13.7 -10.9  -4.6
+2019   24.9  28.2  31.2
+2020   14.7  17.0  18.3
+2021   11.1  23.0  28.7
+2022  -13.2 -12.0 -18.2
+2023   26.8  21.1  26.2
+2024   10.5  10.2  24.9
+2025   36.1  18.6  17.7
+2026    9.5  11.6   8.3

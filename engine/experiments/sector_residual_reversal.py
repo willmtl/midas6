@@ -5,10 +5,11 @@ Also the mirror (buy most positive = residual momentum). Polygon daily starts 20
   deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/sector_residual_reversal.py"""
 import pandas as pd
 from engine import data
+from engine.experiments.income_etfs import total_return
 
 ETFS = ('XLK', 'XLF', 'XLE', 'XLV', 'XLY', 'XLP', 'XLI', 'XLU', 'XLB')
 px = pd.DataFrame({k: data.bars(k, start='1999-01-01').adj_close for k in ETFS + ('SPY',)}).dropna()
-r = px.pct_change().fillna(0)
+r = pd.DataFrame({k: total_return(k, "1999-01-01")[0] for k in px}).reindex(px.index).pct_change().fillna(0)   # with dividends (adj_close is split-only)
 m = r.SPY
 beta = pd.DataFrame({k: r[k].rolling(60).cov(m) / m.rolling(60).var() for k in ETFS})
 res = pd.DataFrame({k: r[k] - beta[k] * m for k in ETFS})
@@ -18,7 +19,7 @@ def stats(x):
     x = x.dropna(); x = x[x.index >= '2000-01-01']
     s = lambda y: (y.mean() / y.std() * 252 ** .5) if y.std() > 0 else 0
     eq = (1 + x).cumprod()
-    return dict(cagr=(eq.iloc[-1] ** (252 / len(x)) - 1) * 100, sharpe=s(x), max_dd=(eq / eq.cummax() - 1).min() * 100,
+    return dict(cagr=(eq.iloc[-1] ** (252 / len(x)) - 1) * 100, sharpe=s(x), max_dd=(eq / eq.cummax().clip(lower=1) - 1).min() * 100,
                 sh_is=s(x[x.index < '2021-07-01']), sh_oos=s(x[x.index >= '2021-07-01']))
 
 out = {}
@@ -30,10 +31,10 @@ for L in (1, 5, 20):
             w = (rk <= n).astype(float).div(n).where(z.notna().all(axis=1), 0, axis=0)
             if L > 1:   # rebalance every L days to keep turnover sane
                 w = w.where(pd.Series(range(len(w)), w.index) % L == 0).ffill().fillna(0)
-            w = w.shift(1)   # traded at next close
+            w = w.shift(2)   # signal at d's close, traded at d+1's close, earns from d+2
             cost = w.diff().abs().sum(axis=1) * 5e-4
             lo = (w * r[list(ETFS)]).sum(axis=1) - cost
-            hb = (w * beta.shift(1)).sum(axis=1)   # SPY hedge for portfolio beta
+            hb = (w * beta.shift(2)).sum(axis=1)   # SPY hedge for portfolio beta
             hedged = lo - hb * m - hb.diff().abs() * 5e-4
             out[f'{side} L{L} top{n} long'] = stats(lo)
             out[f'{side} L{L} top{n} hedged'] = stats(hedged)

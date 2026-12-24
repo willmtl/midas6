@@ -5,6 +5,7 @@ Signal = percentile of share (or near) vs the ticker's prior 52 expiries (no loo
 Outcomes: pre = d -> E (expiry week), post = E -> 5 sessions later; |move| in units of 20d RV * sqrt(sessions), and the
 signed log return in %. Splits inside a window are skipped. Columns all | IS <= 2023 | OOS 2024+.
   deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/oi_expiry.py"""
+import os
 import numpy as np, pandas as pd
 from engine import data
 
@@ -32,7 +33,7 @@ for tk in TICKERS:
     oi = cached('open_interest', tk)
     S = data.bars(tk)['close']
     sp = data.splits(tk); splits = pd.to_datetime(sp['execution_date']) if len(sp) else pd.Series([], dtype='datetime64[ns]')
-    lr = np.log(S).diff()
+    lr = np.log(data.bars(tk)['adj_close']).diff()   # adjusted: a split in the 20-day window would inflate rv
     rv = lr.rolling(20).std()
     sess = S.index
     week = pd.Series(sess, index=sess).dt.to_period('W')
@@ -64,7 +65,10 @@ for col in ('share', 'near', 'pcr'):
     r[f'{col}_p'] = r.groupby('tk')[col].transform(
         lambda x: x.rolling(53, min_periods=27).apply(lambda w: (w[:-1] < w[-1]).mean(), raw=True))
 r['oos'] = r.E.dt.year >= 2024
-r.to_csv(data.ROOT / 'oi_expiry.csv', index=False)
+_dst = data.ROOT / 'oi_expiry.csv'
+_tmp = str(_dst) + ".tmp"
+r.to_csv(_tmp, index=False)
+os.replace(_tmp, _dst)
 
 
 def diff(a, b):

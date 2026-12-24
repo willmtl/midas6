@@ -34,6 +34,9 @@ def main():
     growth = [g for g in GROWTH if g in config.SECTOR_ETFS]
     etf_daily = load_candles(sorted({config.SECTOR_ETFS[g] for g in growth}) + ["SPY"] + [config.SECTOR_ETFS[n] for n in config.SECTOR_ETFS])
     etf_m = pd.DataFrame({n: etf_daily[e]["Close"].resample("ME").last() for n, e in config.SECTOR_ETFS.items() if e in etf_daily and etf_daily[e] is not None})
+    _last = etf_daily["SPY"].index.max()
+    if _last < _last + pd.offsets.BMonthEnd(0):                  # partial last month (data ends mid-month) -> drop
+        etf_m = etf_m[etf_m.index < _last.to_period("M").to_timestamp()]
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
     midx = etf_m.index[etf_m.index >= "2016-01-01"]
     topaccel = {d: set(accel.loc[d].dropna().nlargest(TOP_ACCEL).index) if d in accel.index and accel.loc[d].notna().any() else set() for d in midx}
@@ -112,7 +115,9 @@ def main():
             print(f"  {f:>7}: winner avg-rank {a.mean():.3f}  (n={len(a)})  winner-in-top-20%: {(a>=0.8).mean()*100:.0f}%  (random=20%)", flush=True)
 
     out = {"n_events": len(rows), "winner_signature": summary, "events": rows}
-    open("/app/.data/studies/growth_winners.json", "w").write(json.dumps(out, indent=2, default=float))
+    _tmp = str("/app/.data/studies/growth_winners.json") + ".tmp"
+    open(_tmp, "w").write(json.dumps(out, indent=2, default=float))
+    os.replace(_tmp, "/app/.data/studies/growth_winners.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

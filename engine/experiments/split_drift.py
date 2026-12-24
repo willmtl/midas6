@@ -1,82 +1,59 @@
-"""Post-split drift (Ikenberry, Rankine & Stice 1996, JFQA; Desai & Jain 1997, JB): stocks that split forward keep
-outperforming for a year. Polygon market-wide splits (execution dates; announcement dates are not in the data, so
-the trade enters at the close of the first split-adjusted day, after the announcement pop). Forward splits
-(ratio >= 1.5) of top-500-by-dollar-volume members (pairs_ggr.py universe) 2017-2026. Abnormal return vs SPY and vs
-the equal-weight live members in the same prior-252-day-return decile (split stocks have run up; momentum control),
-over 21 / 63 / 126 / 252 days. Mean %, t (events overlap, so t is optimistic) [all | <=2021 | 2022+].
-Calendar-time book: hold each split stock 126 days, equal weight, minus the matched decile, monthly Sharpe.
-  deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/split_drift.py"""
+"""Post-split drift (video KayNeFqZoAo: "1,968 US forward splits 2000-2025: the drift has disappeared"; Ikenberry et al. 1996
+found ~+8% excess in year 1). Cache only: Polygon splits (engine/.cache/splits, latest file per ticker) x cached daily bars
+(engine/.cache/bars). Forward splits with ratio >= 1.5, ex-date 2000+, price >= $5 the day before. Entry at the ex-date close (the
+announcement is earlier, so this is the tradable post-split drift). Excess vs SPY over 20/60/250 sessions. Baseline: the same
+tickers' month-end entries (same pool, so survivorship hits both). Per era, mean/median/hit, t on the mean."""
+import glob
+import os
 import numpy as np
 import pandas as pd
-from engine import data
-from engine.experiments.auditor_scan import prices
 
-TOP = 500
-
-
-def members(year):   # same as volume_batch.py
-    for day in range(2, 12):
-        g = data._polygon(f"/v2/aggs/grouped/locale/us/market/stocks/{year}-01-{day:02d}", adjusted="false")
-        if g:
-            break
-    g = [r for r in g if r['T'].isalpha() and r['c'] >= 5]
-    return [r['T'] for r in sorted(g, key=lambda r: -r['c'] * r['v'])[:TOP]]
-
-
-cols = {}
-for y in range(2017, 2027):
-    for tk in members(y):
-        try:
-            b = prices(tk, y - 1)
-        except Exception:
-            continue
-        b = b[b.index < f'{y + 1}-01-01']
-        if len(b) < 260 or b.index[-1] < pd.Timestamp(f'{y}-01-31'):
-            continue
-        for k, s in (('c', b.adj_close),):
-            cols.setdefault(k, {}).setdefault(tk, []).append(s)
-        cols.setdefault('live', {}).setdefault(tk, []).append(pd.Series(True, b[f'{y}':].index))
-P = {k: pd.DataFrame({tk: pd.concat(v).groupby(level=0).last() for tk, v in d.items()}).sort_index() for k, d in cols.items()}
-c = P['c']['2016':]
-live = P['live'].reindex(c.index).fillna(False).astype(bool)
-spy = data.bars('SPY', '2016-01-01').adj_close.reindex(c.index)
-S = pd.DataFrame(data._polygon("/v3/reference/splits", **{"execution_date.gte": "2017-01-01"}, limit=1000))
-S = S[(S.split_to / S.split_from >= 1.5) & S.ticker.isin(c.columns)]
-dec = c.pct_change(252, fill_method=None).where(live).rank(axis=1, pct=True).mul(10).clip(upper=9.99).floordiv(1)
-r = c.pct_change(fill_method=None).shift(-1)   # r[t] = close t -> t+1
-ctrl = pd.DataFrame({k: r.where(live & (dec == k)).mean(1) for k in range(10)})
-ev = []
-for _, e in S.iterrows():
-    i = c.index.searchsorted(pd.Timestamp(e.execution_date))
-    if i >= len(c) or not live.iat[i, c.columns.get_loc(e.ticker)] or np.isnan(dec.iat[i, c.columns.get_loc(e.ticker)]):
+latest = {}
+for p in sorted(glob.glob('engine/.cache/splits/*.parquet')):
+    latest[p.split('/')[-1].rsplit('_', 1)[0]] = p
+bars = {}   # largest cached file per ticker (longest history); empty files skipped
+for p in glob.glob('engine/.cache/bars/*.parquet'):
+    tk, n = p.split('/')[-1].split('_')[0], os.path.getsize(p)
+    if tk in latest | {'SPY': 0} and n > bars.get(tk, ('', 0))[1]:
+        bars[tk] = (p, n)
+spy = pd.read_parquet(bars.pop('SPY')[0])['adj_close']
+H = (20, 60, 250)
+ev, base = [], []
+for tk, (p, _) in bars.items():
+    b = pd.read_parquet(p)
+    c, raw = b['adj_close'].dropna(), b['close']
+    c = c[~c.index.duplicated()]
+    if len(c) < 300:
         continue
-    k = int(dec.iat[i, c.columns.get_loc(e.ticker)])
-    row = dict(d=c.index[i], tk=e.ticker, k=k)
-    for h in (21, 63, 126, 252):
-        if i + h >= len(c):
+    s = pd.read_parquet(latest[tk])
+    s = s[(s.split_to / s.split_from >= 1.5)]
+    sp = spy.reindex(c.index).ffill()
+    def fwd(i):
+        return [c.iloc[i + h] / c.iloc[i] - sp.iloc[i + h] / sp.iloc[i] if i + h < len(c) else np.nan for h in H]
+    for d in pd.to_datetime(s.execution_date):
+        i = c.index.searchsorted(d)
+        if d.year < 2000 or i < 1 or i >= len(c) or (c.index[i] - d).days > 4 or raw.iloc[i - 1] < 5:
             continue
-        rs = r[e.ticker].iloc[i:i + h]
-        if rs.isna().any():
-            continue
-        row[f'spy{h}'] = (1 + rs).prod() - spy.iat[i + h] / spy.iat[i]
-        row[f'm{h}'] = (1 + rs).prod() - (1 + ctrl[k].iloc[i:i + h]).prod()
-    ev.append(row)
-E = pd.DataFrame(ev).set_index('d').sort_index()
-print(f"forward splits in universe {len(E)}, prior-252d decile mean {E.k.mean():.1f} (4.5 = average)")
-for h in (21, 63, 126, 252):
-    for b in ('spy', 'm'):
-        x = E[f'{b}{h}'].dropna()
-        print(f"  {h:3d}d vs {'SPY' if b == 'spy' else 'momentum decile':15s} n {len(x):3d} " + ' | '.join(
-            f"{s.mean() * 100:+5.2f}% t {s.mean() / s.std() * len(s) ** .5:+.1f}" for s in (x, x[:'2021'], x['2022':])))
-W = pd.DataFrame(0.0, c.index, c.columns)
-X = pd.Series(0.0, c.index)
-n = pd.Series(0.0, c.index)
-for d, e in E.iterrows():
-    i = c.index.get_loc(d)
-    W.iloc[i:i + 126, c.columns.get_loc(e.tk)] += 1
-    X.iloc[i:i + 126] += ctrl[e.k].iloc[i:i + 126].fillna(0).values
-book = ((W * r.fillna(0)).sum(1) - X) / W.sum(1).replace(0, np.nan)
-m = (1 + book.fillna(0)).resample('ME').prod() - 1
-m = m['2017':]
-print("calendar-time 126d book minus matched decile, monthly: " + ' | '.join(
-    f"{s.mean() * 100:+.2f}%/mo t {s.mean() / s.std() * len(s) ** .5:+.1f} Shp {s.mean() / s.std() * 12 ** .5:.2f}" for s in (m, m[:'2021'], m['2022':])))
+        ev.append([tk, c.index[i], *fwd(i)])
+    me = c.index.to_series().groupby(c.index.to_period('M')).last()
+    for d in me[me >= '2000-01-01']:
+        i = c.index.get_loc(d)
+        if raw.iloc[i] >= 5:
+            base.append([tk, d, *fwd(i)])
+cols = ['tk', 'd'] + [f'{h}d' for h in H]
+ev, base = (pd.DataFrame(x, columns=cols).set_index('d').sort_index() for x in (ev, base))
+ERAS = {'all': ('2000', '2026'), '00-13': ('2000', '2013'), '14-19': ('2014', '2019'), '20-23': ('2020', '2023'), '24+': ('2024', '2026')}
+out = [f'forward splits >= 1.5:1, ex-date entry, excess vs SPY in %: mean / median / hit / t; {ev.tk.nunique()} tickers']
+for era, (a, z) in ERAS.items():
+    out.append(era)
+    for nm, x in (('splits', ev.loc[a:z]), ('baseline', base.loc[a:z])):
+        cells = []
+        for h in H:
+            y = x[f'{h}d'].dropna() * 100
+            cells.append(f'{h}d {y.mean():+6.2f}/{y.median():+6.2f}/{(y > 0).mean()*100:3.0f}% t{y.mean() / y.std() * np.sqrt(len(y)):+5.1f}')
+        out.append(f'  {nm:9s} n {len(x):6d}  ' + ' | '.join(cells))
+y = ev['250d'].dropna()
+out.append(f'splits 250d mean without top 10 events: {y.drop(y.nlargest(10).index).mean()*100:+.2f}% (with {y.mean()*100:+.2f}%)')
+txt = '\n'.join(out)
+print(txt)
+open('engine/reports/split_drift.txt', 'w').write(txt + '\n')

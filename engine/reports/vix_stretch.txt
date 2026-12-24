@@ -1,0 +1,38 @@
+Connors VIX stretch (video HH95xQCKf8A, RIP Backtest short): buy SPY's close when the VIX closes >= 10% above its 10-day SMA
+
+SPY
+  RSI2<10                       93-13  n 252 win  74% PF 2.22 mean +0.64% in  19% Sharpe +0.73 overlap RSI2 100%
+  RSI2<10                       14-19  n  64 win  77% PF 1.53 mean +0.24% in  15% Sharpe +0.38 overlap RSI2 100%
+  RSI2<10                       20-23  n  51 win  76% PF 3.83 mean +1.06% in  16% Sharpe +1.32 overlap RSI2 100%
+  RSI2<10                       24+    n  39 win  85% PF 3.50 mean +0.75% in  20% Sharpe +0.96 overlap RSI2 100%
+  VIX stretch 1d                93-13  n 136 win  76% PF 2.63 mean +0.62% in   9% Sharpe +0.65 overlap RSI2  63%
+  VIX stretch 1d                14-19  n  73 win  77% PF 1.89 mean +0.32% in  16% Sharpe +0.60 overlap RSI2  61%
+  VIX stretch 1d                20-23  n  35 win  71% PF 1.41 mean +0.30% in  13% Sharpe +0.37 overlap RSI2  67%
+  VIX stretch 1d                24+    n  40 win  78% PF 1.93 mean +0.39% in  19% Sharpe +0.67 overlap RSI2  73%
+  VIX stretch 3d                93-13  n  33 win  85% PF 2.85 mean +0.80% in   2% Sharpe +0.35 overlap RSI2  82%
+  VIX stretch 3d                14-19  n  21 win  71% PF 1.23 mean +0.11% in   5% Sharpe +0.11 overlap RSI2  74%
+  VIX stretch 3d                20-23  n  12 win  67% PF 1.58 mean +0.41% in   4% Sharpe +0.25 overlap RSI2  71%
+  VIX stretch 3d                24+    n  13 win  77% PF 1.26 mean +0.19% in   8% Sharpe +0.18 overlap RSI2  88%
+  VIX stretch 1d & not RSI2<10  93-13  n 100 win  75% PF 3.00 mean +0.60% in   6% Sharpe +0.58 overlap RSI2  46%
+  VIX stretch 1d & not RSI2<10  14-19  n  57 win  72% PF 1.82 mean +0.29% in  12% Sharpe +0.50 overlap RSI2  45%
+  VIX stretch 1d & not RSI2<10  20-23  n  25 win  72% PF 1.00 mean -0.00% in   9% Sharpe +0.02 overlap RSI2  53%
+  VIX stretch 1d & not RSI2<10  24+    n  30 win  70% PF 1.29 mean +0.14% in  15% Sharpe +0.24 overlap RSI2  65%
+
+QQQ
+  RSI2<10                       93-13  n 187 win  71% PF 2.41 mean +1.03% in  19% Sharpe +0.78 overlap RSI2 100%
+  RSI2<10                       14-19  n  65 win  65% PF 1.68 mean +0.39% in  16% Sharpe +0.49 overlap RSI2 100%
+  RSI2<10                       20-23  n  41 win  66% PF 2.07 mean +0.63% in  15% Sharpe +0.64 overlap RSI2 100%
+  RSI2<10                       24+    n  38 win  82% PF 3.60 mean +1.02% in  18% Sharpe +1.01 overlap RSI2 100%
+  VIX stretch 1d                93-13  n  90 win  68% PF 1.51 mean +0.37% in   9% Sharpe +0.28 overlap RSI2  59%
+  VIX stretch 1d                14-19  n  71 win  72% PF 1.49 mean +0.28% in  17% Sharpe +0.43 overlap RSI2  61%
+  VIX stretch 1d                20-23  n  39 win  77% PF 1.44 mean +0.36% in  13% Sharpe +0.35 overlap RSI2  61%
+  VIX stretch 1d                24+    n  39 win  79% PF 2.14 mean +0.64% in  18% Sharpe +0.87 overlap RSI2  67%
+  VIX stretch 3d                93-13  n  21 win  52% PF 1.77 mean +0.64% in   2% Sharpe +0.18 overlap RSI2  90%
+  VIX stretch 3d                14-19  n  25 win  72% PF 1.21 mean +0.13% in   6% Sharpe +0.12 overlap RSI2  76%
+  VIX stretch 3d                20-23  n  14 win  71% PF 1.53 mean +0.43% in   5% Sharpe +0.21 overlap RSI2  57%
+  VIX stretch 3d                24+    n  13 win  69% PF 1.16 mean +0.17% in   8% Sharpe +0.12 overlap RSI2  86%
+  VIX stretch 1d & not RSI2<10  93-13  n  73 win  68% PF 1.55 mean +0.38% in   7% Sharpe +0.27 overlap RSI2  47%
+  VIX stretch 1d & not RSI2<10  14-19  n  57 win  77% PF 1.58 mean +0.31% in  12% Sharpe +0.43 overlap RSI2  45%
+  VIX stretch 1d & not RSI2<10  20-23  n  31 win  71% PF 1.27 mean +0.25% in   9% Sharpe +0.22 overlap RSI2  40%
+  VIX stretch 1d & not RSI2<10  24+    n  31 win  74% PF 1.39 mean +0.25% in  14% Sharpe +0.33 overlap RSI2  58%
+

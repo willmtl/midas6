@@ -16,6 +16,7 @@ from pathlib import Path
 from collections import defaultdict
 from seq_fundamental_study import load_candles, load_financial_reports, MIN_BARS, _chunk
 from signal_discovery import _universe, PRICE_FLOOR
+from pit_fundamentals import repaired_avail_dates
 
 LIQ = 100e6
 COST_HALF = (5 / 2) / 1e4
@@ -30,8 +31,11 @@ def perf(dret):
     eq = (1 + dret.values).cumprod(); yrs = len(dret) / 252.0
     cagr = (eq[-1] ** (1 / yrs) - 1) * 100 if eq[-1] > 0 else -100.0
     sh = dret.mean() / dret.std() * math.sqrt(252) if dret.std() > 0 else 0.0
-    dd = (eq / np.maximum.accumulate(eq) - 1).min() * 100
+    dd = (eq / np.maximum.accumulate(np.maximum(eq, 1.0)) - 1).min() * 100
     return dict(total=round((eq[-1] - 1) * 100, 1), cagr=round(cagr, 1), sharpe=round(sh, 2), maxdd=round(dd, 1))
+
+
+SESS = None   # real trading sessions (SPY), set in main: freq="B" would add ~9 zero-return holidays/yr
 
 
 def book_series(contrib):
@@ -39,7 +43,7 @@ def book_series(contrib):
     if len(days) < 60:
         return None
     b = pd.Series([np.mean(contrib[d]) for d in days], index=pd.DatetimeIndex(days)).sort_index()
-    full = pd.date_range(b.index[0], b.index[-1], freq="B")
+    full = SESS[(SESS >= b.index[0]) & (SESS <= b.index[-1])] if SESS is not None else pd.date_range(b.index[0], b.index[-1], freq="B")
     return b.reindex(full).fillna(0.0)
 
 
@@ -54,6 +58,10 @@ def main():
             edates[tk].append(pd.Timestamp(rd))
     spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY").values_list("date", "close")), columns=["d", "c"])
     spy["d"] = pd.to_datetime(spy["d"]); spy_ret = spy["c"].astype(float).groupby(spy["d"]).last().sort_index().pct_change()
+    global SESS
+    SESS = spy_ret.index
+    from price_basis import load_splits
+    splits = load_splits()
 
     sweep = {K: defaultdict(list) for K in KS_SWEEP}          # K-sweep contrib
     # headline K=10 events with attrs: list of (dates_slice, rets_slice, profitable, pb)
@@ -70,6 +78,8 @@ def main():
             # PIT fundamentals arrays
             r = reps.get(tk); av = ni = te = sh = None
             if r is not None and len(r):
+                # raw avail_date can be <= period_end (look-ahead): repair before as-of lookups
+                r = r.assign(avail_date=repaired_avail_dates(r["period_end"], r["avail_date"]).values)
                 rr = r.dropna(subset=["avail_date"]).sort_values("avail_date")
                 av = pd.to_datetime(rr["avail_date"]).values
                 ni = rr["net_income"].values if "net_income" in rr else None
@@ -110,7 +120,12 @@ def main():
                             ttm = np.nansum(ni[j - 3:j + 1])
                             prof = bool(ttm > 0)
                         if te is not None and sh is not None and np.isfinite(te[j]) and te[j] > 0 and np.isfinite(sh[j]):
-                            pb = (sh[j] * float(close[a])) / te[j]
+                            # as-traded price: candles are split-adjusted, reported shares are not
+                            fm = 1.0
+                            for sd_, sr_ in (splits.get(tk) or {}).items():
+                                if sd_ > str(entry.date()) and sr_ and float(sr_) > 0:
+                                    fm *= float(sr_)
+                            pb = (sh[j] * float(close[a]) * fm) / te[j]
                 ds = []; rs = []
                 for d in range(a + 1, b + 1):
                     rr_ = dret[d]
@@ -155,9 +170,25 @@ def main():
                 c[d].append(r)
         return c, nev
 
-    # pooled P/B median (positive pb only)
+    # pooled P/B median (positive pb only) -- reported only; the cheap/expensive split uses an EXPANDING median of
+    # events that entered strictly earlier (a full-sample median is look-ahead)
     pbs = [pb for _, _, _, pb in ev_daily if pb is not None and pb > 0]
     pbmed = float(np.median(pbs)) if pbs else None
+    order = sorted(range(len(ev_daily)), key=lambda i: ev_daily[i][0][0])
+    hist, pend, cur_day, cheap = [], [], None, [None] * len(ev_daily)
+    for i in order:
+        day0, pb = ev_daily[i][0][0], ev_daily[i][3]
+        if day0 != cur_day:
+            for v in pend:
+                bisect.insort(hist, v)
+            pend, cur_day = [], day0
+        if pb is not None and pb > 0:
+            if len(hist) >= 50:
+                m = len(hist) // 2
+                med = hist[m] if len(hist) % 2 else 0.5 * (hist[m - 1] + hist[m])
+                cheap[i] = bool(pb < med)
+            pend.append(pb)
+    ev_daily = [(ds, rs, p, cheap[i]) for i, (ds, rs, p, _pb) in enumerate(ev_daily)]
 
     # ---- (2) SUBPERIODS on headline all-book ----
     call_c, _ = build(lambda p, pb: True)
@@ -190,9 +221,9 @@ def main():
         "ALL": lambda p, pb: True,
         "profitable (TTM>0)": lambda p, pb: p is True,
         "unprofitable": lambda p, pb: p is False,
-        "cheap (P/B<median)": lambda p, pb: pb is not None and 0 < pb < pbmed,
-        "expensive (P/B>median)": lambda p, pb: pb is not None and pb >= pbmed,
-        "profitable & cheap": lambda p, pb: p is True and pb is not None and 0 < pb < pbmed,
+        "cheap (P/B<median)": lambda p, pb: pb is True,
+        "expensive (P/B>median)": lambda p, pb: pb is False,
+        "profitable & cheap": lambda p, pb: p is True and pb is True,
     }
     out["overlay"] = {}
     for label, f in filts.items():
@@ -204,11 +235,14 @@ def main():
         out["overlay"][label] = dict(events=nev, book=bp, spy=sp)
         print(f"  {label:22}{nev:>8}{bp['cagr']:>8.1f}{bp['sharpe']:>6.2f}{bp['maxdd']:>8.1f}{bp['cagr']-sp['cagr']:>8.1f}", flush=True)
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), liq=LIQ, cost_bps=5, ks=KS_SWEEP,
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), liq=LIQ, cost_bps=5, ks=KS_SWEEP,
                    headline_k=HEADLINE_K, pb_median=pbmed, results=out,
                    caveat="Robustness for pre-earnings run-up stock book. K-sweep, subperiods+ex-2020, and PIT "
-                   "value/quality overlay (TTM net_income>0; P/B=mktcap/total_equity vs pooled median). EW, net 5bps.")
-    Path("/app/.data/studies/preearn_runup_robust.json").write_text(json.dumps(payload, default=str))
+                   "value/quality overlay (TTM net_income>0; P/B=as-traded mktcap/total_equity vs expanding median of earlier events). EW, net 5bps.")
+    _dst = Path("/app/.data/studies/preearn_runup_robust.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

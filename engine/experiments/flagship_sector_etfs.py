@@ -15,7 +15,8 @@ spy = pd.Series([m["spy_ret"] for m in M], ix).astype(float)
 def line(r):
     out = []
     for sl in (slice(None), slice(None, "2020-12-31"), slice("2021-01-01", None)):
-        st = stats((1 + r[sl]).cumprod())
+        x = r[sl]
+        st = stats(pd.concat([pd.Series([1.0], [x.index[0] - pd.DateOffset(months=1)]), (1 + x).cumprod()]))   # base one month earlier: month one counts
         out.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(12):.2f} / {st['max_dd'] * 100:6.1f}")
     return " | ".join(out)
 

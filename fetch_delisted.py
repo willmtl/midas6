@@ -98,10 +98,11 @@ def date_from_candles(commit=True):
     its last-trade / delisting date. Also CREATES a row for any stale ticker we hold candles for but have
     no delisted record of, so the survivorship reference is complete. Idempotent.
     """
-    mkt = Candle.objects.filter(ticker=MARKET_REF).aggregate(m=Max("date"))["m"]
+    mkt = Candle.objects.filter(ticker=MARKET_REF, interval="1d").aggregate(m=Max("date"))["m"]
     if not mkt:
         print(f"[date] no {MARKET_REF} candles — cannot establish market date; skip"); return {}
-    last = {r["ticker"]: r["last"] for r in Candle.objects.values("ticker").annotate(last=Max("date"))}
+    last = {r["ticker"]: r["last"] for r in
+            Candle.objects.filter(interval="1d").values("ticker").annotate(last=Max("date"))}
     stale = {t: d for t, d in last.items() if (mkt - d).days > STALE_DAYS}
 
     existing = {}
@@ -116,6 +117,14 @@ def date_from_candles(commit=True):
                 rec.delisted_date = d; to_update.append(rec); updated += 1
         else:
             to_create.append(DelistedCompany(ticker=t, exchange="", name=t, delisted_date=d)); created += 1
+    # A ticker that was only stale because OUR feed stalled (candle import outage) got dated as delisted and
+    # stayed excluded forever (consumers drop any ticker with delisted_date) even after it caught up. Every
+    # date here is candle-derived (the EODHD feed has none), so clear it once the ticker trades again.
+    revived = 0
+    for rec in DelistedCompany.objects.exclude(delisted_date=None).only("id", "ticker", "delisted_date"):
+        d = last.get(rec.ticker)
+        if d is not None and (mkt - d).days <= STALE_DAYS and d > rec.delisted_date:
+            rec.delisted_date = None; to_update.append(rec); revived += 1
 
     if commit:
         if to_update:
@@ -124,7 +133,8 @@ def date_from_candles(commit=True):
             DelistedCompany.objects.bulk_create(to_create, batch_size=1000, ignore_conflicts=True)
     print(f"[date] market({MARKET_REF})={mkt} stale(>{STALE_DAYS}d)={len(stale)} "
           f"{'dated' if commit else 'WOULD date'} {updated} existing, "
-          f"{'created' if commit else 'WOULD create'} {created} new")
+          f"{'created' if commit else 'WOULD create'} {created} new, "
+          f"{'cleared' if commit else 'WOULD clear'} {revived} revived")
 
     # visibility: dead sleeves in the ACTIVE rotation universe (config cruft surfaces here)
     try:
@@ -137,7 +147,7 @@ def date_from_candles(commit=True):
         print(f"[date] ACTIVE UNIVERSE no-candles sleeves ({len(nodata)}): {nodata}")
     except Exception as e:
         print(f"[date] universe report skipped: {e}")
-    return {"stale": len(stale), "updated": updated, "created": created}
+    return {"stale": len(stale), "updated": updated, "created": created, "revived": revived}
 
 
 def probe(exchange="US"):

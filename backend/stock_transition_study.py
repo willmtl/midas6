@@ -38,7 +38,7 @@ def _stats(r, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(np.maximum(eq, 1.0))) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return dict(total_return=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2),
                 max_drawdown=round(dd, 1), t_stat=round(t, 2) if t is not None else None, periods=n)
@@ -62,6 +62,9 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    # drop a trailing PARTIAL month (data ends before that month's last business day)
+    if len(etf_m) and etf_daily[BENCH].index[-1] < pd.offsets.BMonthEnd().rollback(etf_m.index[-1]):
+        etf_m = etf_m.iloc[:-1]
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     etf_accel = (etf_m.pct_change(3) - etf_m.pct_change(3).shift(3))     # sector signal (validated)
@@ -78,7 +81,7 @@ def build():
     px = stock_m[common]
     shares, equity, ni, debt = map(Rf, (shares, equity, ni, debt))
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     s_mom6 = px.pct_change(6)
     s_accel = px.pct_change(3) - px.pct_change(3).shift(3)
@@ -106,18 +109,19 @@ def build():
                 continue
             # baseline pick = cheapest P/B
             bpick = pb.loc[date, use].idxmin()
-            br = _ret_delist(px[bpick], date, ndate)
+            br = _ret_delist(px[bpick], date, ndate, daily=stock_daily[bpick]["Close"] if bpick in stock_daily else None)
             if br is not None and np.isfinite(br):
                 b_slot.append(float(br))
-                w = pd.notna(s_mom6.loc[date, bpick]) and s_mom6.loc[date, bpick] < 0
-                a = pd.notna(s_accel.loc[date, bpick]) and s_accel.loc[date, bpick] > 0
-                key = ("weak_" if w else "strong_") + ("accel" if a else "fade")
-                quad[key].append(float(br))
+                if pd.notna(s_mom6.loc[date, bpick]) and pd.notna(s_accel.loc[date, bpick]):   # no history = no quadrant
+                    w = s_mom6.loc[date, bpick] < 0
+                    a = s_accel.loc[date, bpick] > 0
+                    key = ("weak_" if w else "strong_") + ("accel" if a else "fade")
+                    quad[key].append(float(br))
             # transition-tilt = cheapest P/B among WEAK+ACCELERATING; fallback to plain
             trans = [c for c in use if (pd.notna(s_mom6.loc[date, c]) and s_mom6.loc[date, c] < 0)
                      and (pd.notna(s_accel.loc[date, c]) and s_accel.loc[date, c] > 0)]
             tpick = pb.loc[date, trans].idxmin() if trans else bpick
-            tr = _ret_delist(px[tpick], date, ndate)
+            tr = _ret_delist(px[tpick], date, ndate, daily=stock_daily[tpick]["Close"] if tpick in stock_daily else None)
             if tr is not None and np.isfinite(tr):
                 t_slot.append(float(tr))
         if b_slot:
@@ -142,7 +146,7 @@ def build():
 
     wa = quads["weak_accel"]; best_quad = max(quads, key=lambda k: quads[k]["mean_pct"] if quads[k] else -9)
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"lookback_months": LOOKBACK, "top_n": TOP_N, "benchmark": BENCH, "months": int(len(midx)),
                    "weak": "stock 6mo momentum < 0", "accel": "stock 3mo-now minus prior-3mo > 0"},
         "quadrants": quads, "best_quadrant": best_quad, "baseline": base, "transition_tilt": trans,
@@ -162,7 +166,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

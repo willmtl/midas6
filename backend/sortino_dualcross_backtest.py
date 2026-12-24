@@ -110,12 +110,13 @@ def book(trips, maxpos=0, tail_only=False):
     eq = (1 + pr).cumprod(); yrs = (pr.index[-1] - pr.index[0]).days / 365.25
     return dict(n=len(ts), total=round(float(eq.iloc[-1]-1)*100), cagr=round(((eq.iloc[-1])**(1/yrs)-1)*100, 1) if yrs > 0 else 0,
                 sharpe=round(float(pr.mean()/pr.std()*np.sqrt(252)), 2) if pr.std() > 0 else 0,
-                maxdd=round(float(((eq-eq.cummax())/eq.cummax()).min()*100), 1))
+                maxdd=round(float(((eq-eq.cummax().clip(lower=1.0))/eq.cummax().clip(lower=1.0)).min()*100), 1))
 
 def bench(sym, a, z):
     s = sq.get(sym, {}).get("Close");
     if s is None: return None
-    s = s.dropna(); s = s[(s.index >= pd.Timestamp(a)) & (s.index <= pd.Timestamp(z))]
+    s = s.dropna(); prev = s.index[s.index < pd.Timestamp(a)]          # base = prior close (master[0] is a return date)
+    s = s[(s.index >= (prev[-1] if len(prev) else pd.Timestamp(a))) & (s.index <= pd.Timestamp(z))]
     return round(float(s.iloc[-1]/s.iloc[0]-1)*100) if len(s) > 1 else None
 
 LAB = {"none": "no RSI gate", "spy": "SPY RSI>50 only", "stock": "stock RSI>50 only", "both": "both RSI>50"}
@@ -137,9 +138,11 @@ sp = bench("SPY", str(pd.to_datetime(master[0]).date()), str(pd.to_datetime(mast
 qq = bench("QQQ", str(pd.to_datetime(master[0]).date()), str(pd.to_datetime(master[-1]).date()))
 print(f"{'SPY / QQQ':<20}{'':>7}{'':>7}{'':>7}{'':>6}{sp:>+8}{'':>6}{'':>7}{'':>7}{'':>7}{qq:>+7}")
 payload = dict(strategy=f"sortino_dualcross RSI-gate decomposition (align<={ALIGN_WIN}, RSI>{RSI_MIN:g})",
-               computed_at=pd.Timestamp.utcnow().isoformat(), align_win=ALIGN_WIN, rsi_min=RSI_MIN,
+               computed_at=pd.Timestamp.now("UTC").isoformat(), align_win=ALIGN_WIN, rsi_min=RSI_MIN,
                variants=out, spy=sp, qqq=qq)
-json.dump(payload, open("/app/.data/studies/sortino_dualcross.json", "w"), indent=1, default=str)
+_tmp = str("/app/.data/studies/sortino_dualcross.json") + ".tmp"
+json.dump(payload, open(_tmp, "w"), indent=1, default=str)
+os.replace(_tmp, "/app/.data/studies/sortino_dualcross.json")
 try:
     from core.models import BacktestResult as BR
     from django.utils import timezone as tz

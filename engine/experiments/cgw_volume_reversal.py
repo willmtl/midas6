@@ -22,19 +22,19 @@ def ols_t(X, y):
 def show(x):
     def one(s):
         return (f"CAGR {((1 + s).prod() ** (252 / len(s)) - 1) * 100:+6.1f}% Shp {s.mean() / s.std() * 252 ** .5:+.2f} "
-                f"DD {((1 + s).cumprod() / (1 + s).cumprod().cummax() - 1).min() * 100:6.1f}%")
+                f"DD {((1 + s).cumprod() / (1 + s).cumprod().cummax().clip(lower=1) - 1).min() * 100:6.1f}%")
     return ' | '.join(one(s) for s in (x, x[:'2021'], x['2022':]))
 
 
 for tk in ('SPY', 'QQQ'):
-    b = data.bars(tk, '2016-01-01')
+    b = data.bars(tk, '2014-06-01')   # warmup: V (250d) and its 250-obs expanding median valid before 2017
     r = b.adj_close.pct_change()
     lv = np.log(b.volume * b.close / b.adj_close)
     V = lv - lv.rolling(250).mean().shift()
     print(f"\n{tk}   t of (b: r, c: r x V)   [all | <=2021 | 2022+]")
     for h in (1, 5):
         y = b.adj_close.shift(-h) / b.adj_close - 1
-        d = pd.DataFrame({'r': r, 'rv': r * V, 'y': y}).dropna()['2017':]
+        d = pd.DataFrame({'r': r, 'rv': r * V, 'y': y}).dropna()['2017':].iloc[::h]   # every h-th day: non-overlapping y
         print(f"  next {h}d: " + ' | '.join('b {:+.1f} c {:+.1f}'.format(*ols_t(s[['r', 'rv']].values, s.y.values))
                                            for s in (d, d[:'2021'], d['2022':])))
     hi = V > V.expanding(250).median()

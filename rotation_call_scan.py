@@ -68,8 +68,44 @@ def build():
     from profitability_guard import guard_flags
     gflags = guard_flags(univ)
 
+    # Freshest bar across the loaded set: a pick whose candles stopped updating (delisted/halted/
+    # fetch gap) used to report its frozen RSI as a live "DIP — enter" call.
+    _ref = max((d.index[-1] for d in px.values() if d is not None and len(d)), default=None)
+
+    # The Fundamental snapshot table is no longer filled (0 rows), so every pb_ratio was None and ALL ten
+    # leaders silently fell through to the "hold the ETF" branch (SMH, XLK, IBUY... as is_etf_proxy). Fall back
+    # to the backtest's own P/B (backtest_lowpb arm3_lowpb): as-traded close x PIT shares / PIT book equity,
+    # avail-dated (repaired) as of the freshest bar; names with stale candles get no P/B (not tradeable now).
+    _need = [t for t in univ if (funds.get(t) or {}).get("pb_ratio") is None]
+    if _need and _ref is not None:
+        from seq_fundamental_study import load_financial_reports
+        from trend_stock_studies import _pit_monthly_panel
+        import price_basis
+        _ix = pd.DatetimeIndex([_ref])
+        _reps = load_financial_reports(_need)
+        _sh = _pit_monthly_panel(_reps, "shares_outstanding", _ix)
+        _eq = _pit_monthly_panel(_reps, "total_equity", _ix)
+        _cl = {t: float(px[t]["Close"].iloc[-1]) for t in _need
+               if px.get(t) is not None and len(px[t]) and (_ref - px[t].index[-1]).days <= 7}
+        # ADRs whose statements are in a foreign ccy (TSM=TWD, BIRK=EUR...) would be USD price / foreign equity
+        # = fake-cheap (fetch_reporting_ccy.py); skip them rather than pick them on a currency artefact.
+        try:
+            _repccy = json.load(open("/app/.data/reporting_ccy.json"))
+        except Exception:
+            _repccy = {}
+        _cl = {t: c for t, c in _cl.items() if t not in _repccy}
+        if _cl:
+            _at = price_basis.as_traded_close(pd.DataFrame(_cl, index=_ix)).iloc[0]
+            for t, c in _at.items():
+                s = _sh[t].iloc[0] if t in _sh.columns else None
+                e = _eq[t].iloc[0] if t in _eq.columns else None
+                if pd.notna(c) and pd.notna(s) and pd.notna(e) and e != 0:
+                    funds.setdefault(t, {})["pb_ratio"] = float(c * s / e)
+
     def _rsi_state(dfp):
         rsi, last = None, None
+        if dfp is not None and len(dfp) and _ref is not None and (_ref - dfp.index[-1]).days > 7:
+            return None, None
         if dfp is not None and len(dfp) >= 15:
             c = dfp["Close"]
             last = float(c.iloc[-1])
@@ -125,7 +161,7 @@ def build():
         picks.append(row)
 
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "regime": {"date": reg["now"]["date"], **now_labels},
         "params": {"top_n_sectors": TOP_N_SECTORS, "enter_rsi": ENTER_RSI, "deep_rsi": DEEP_RSI,
                    "rule": ("regime-leader sectors -> cheapest positive-P/B holding -> enter on an "
@@ -149,8 +185,14 @@ def main():
     from pathlib import Path
     out = Path(__file__).resolve().parent / ".data" / "studies" / "rotation_call.json"
     payload = build()
+    if not payload["picks"]:
+        # Empty regime leaders (data outage) would overwrite the live rotation_call with nothing.
+        print("No picks — keeping the previous rotation_call payload.", flush=True)
+        return
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = out.with_name(out.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, out)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

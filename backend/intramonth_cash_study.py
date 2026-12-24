@@ -74,7 +74,7 @@ def main():
         s = cand.get(tk)
         if s is None:
             continue
-        pr = s[(s.index > bd) & (s.index <= nd)].pct_change().dropna()
+        pr = pd.concat([s[s.index <= bd].iloc[-1:], s[(s.index > bd) & (s.index <= nd)]]).pct_change().dropna()   # base = buy close
         if len(pr) < 3:
             continue
         key = str(bd.date())
@@ -92,7 +92,7 @@ def main():
 
     base = basket(rows_full)
     bt, bsh = _compound(base)
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "n_months": len(base),
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "n_months": len(base),
                "baseline": {"total": bt, "sharpe": bsh}, "variants": {}}
     print(f"\n  {'policy':34}{'total':>10}{'Sharpe':>9}{'vs base':>10}", flush=True)
     print(f"  {'baseline: hold full month':34}{bt:>9.1f}%{bsh:>9}{0.0:>+9.1f}", flush=True)
@@ -120,7 +120,9 @@ def main():
     print("\nVERDICT:", payload["verdict"], flush=True)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         BacktestResult.objects.update_or_create(kind="intramonth_cash",
             defaults={"payload": json.loads(json.dumps(payload, default=str)), "computed_at": timezone.now()})

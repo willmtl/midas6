@@ -13,6 +13,7 @@ on fills: the backtest fills a session later):
 Samples with a split before expiry are dropped. t-stats treat samples as independent; they are not (overlapping
 holds, names on the same day move together), so read |t| < ~4 as noise.
   deck-stack exec backend -- python -m engine.experiments.event_study --every 3"""
+import os
 import argparse
 import numpy as np
 import pandas as pd
@@ -58,7 +59,7 @@ def samples(bt, every):
                     continue
                 k = sess.searchsorted(row.expiration, side="right") - 1          # last session on/before expiry
                 e = sess[k] if k >= 0 else None
-                if e is None or e <= d or any(d < s <= e for s in t.splits):
+                if e is None or e <= d or pd.Timestamp(row.expiration) > sess[-1] or any(d < s <= e for s in t.splits):   # expiry past the data: no settle
                     continue
                 ST = t.close.iloc[k]
                 legs[right] = (row.bid - max(row.strike - ST, 0)) / row.strike * 1e4 if right == "P" \
@@ -68,7 +69,7 @@ def samples(bt, every):
                 continue
             tf = third_friday(d)
             c25 = pick(surf.get("C"), 0.25, 30, (0.18, 0.32), cfg.costs)
-            pv, cv = (surf[k].volume.sum() if surf.get(k) is not None else np.nan for k in "PC")
+            pv, cv = (surf[k].volume.sum() if surf.get(k) is not None and "volume" in surf[k] else np.nan for k in "PC")   # QUOTE=15:50 chains carry no volume
             rows.append(dict(tk=tk, day=d, put_bp=legs.get("P"), call_bp=legs.get("C"), stock_pct=legs.get("stock"),
                              regime=bt.regime.get(d), trend="above50" if x.adj[d] > x.ema50[d] else "below50",
                              dd="dd+" if x.isortino[d] > 0 else "dd-", dd_w="dd+" if x.isortino_w[d] > 0 else "dd-",
@@ -96,7 +97,7 @@ def samples(bt, every):
     df["skew"] = terc("skew_v").map({0: "flat", 1: "mid", 2: "steep"})
     df["pc_volume"] = terc("pc_v").map({0: "call-heavy", 1: "mid", 2: "put-heavy"})
     spy_pc = df[df.tk == "SPY"].set_index("day").pc_v              # market-wide sentiment: SPY's own put/call volume
-    df["spy_pc"] = df.day.map(pd.qcut(spy_pc, 3, labels=["call-heavy", "mid", "put-heavy"]))
+    df["spy_pc"] = df.day.map(pd.qcut(spy_pc, 3, labels=["call-heavy", "mid", "put-heavy"])) if spy_pc.notna().any() else np.nan   # QUOTE=15:50: no volume
     df["pc_oi"] = terc("pc_oi_v").map({0: "call-heavy", 1: "mid", 2: "put-heavy"})
     df["oi_trend"] = pd.cut(df.oi_tr, [0, 0.9, 1.1, 99], labels=["falling<0.9", "steady", "rising>1.1"])
     df["spy_move5"] = pd.cut(df.spy5, [-9, -0.02, 0.02, 9], labels=["down>2%", "flat", "up>2%"])
@@ -125,9 +126,15 @@ if __name__ == "__main__":
     df = samples(bt, a.every)
     out = OUT / "event_study"
     out.mkdir(parents=True, exist_ok=True)
-    df.to_csv(out / "samples.csv", index=False)
+    _dst = out / "samples.csv"
+    _tmp = str(_dst) + ".tmp"
+    df.to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)
     md = [f"# Event study ({len(df)} name-days, every {a.every} sessions from {a.start})", "", __doc__, ""]
     for col in DIMS:
         md += [f"## {col}", "", md_table(table(df, col), ".2f"), ""]
-    (out / "REPORT.md").write_text("\n".join(md))
+    _dst = out / "REPORT.md"
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    (_tmp).write_text("\n".join(md))
+    os.replace(_tmp, _dst)
     print("\n".join(md))

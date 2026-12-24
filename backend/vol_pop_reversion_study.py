@@ -35,6 +35,7 @@ def main():
     etfs = set(Sector.objects.values_list("etf", flat=True)) | {"SPY", "QQQ"}
     tickers = sorted(set(Fundamental.objects.values_list("ticker", flat=True)) - etfs)
     print(f"universe (stocks w/ fundamentals): {len(tickers)}", flush=True)
+    data_end = pd.Timestamp(Candle.objects.filter(ticker="SPY", interval="1d").latest("date").date)
 
     events = []      # (thr_hit_flags..., vol, fwd returns...) captured per pop day
     n_names = 0
@@ -52,9 +53,16 @@ def main():
         logp = np.log(s)
         # forward cumulative returns at each horizon (from the pop-day close)
         fwd = {h: (s.shift(-h) / s - 1) for h in HORIZONS}
+        if s.index[-1] < data_end - pd.Timedelta(days=10):    # delisted: realize at the last print, don't drop the event
+            fwd = {h: f.fillna(s.iloc[-1] / s - 1) for h, f in fwd.items()}
         # candidate pop days: any single-day return >= smallest threshold, with a valid trailing vol
         mask = (ret >= THRESHOLDS[0]) & tvol.notna() & (tvol > 0)
-        idx = s.index[mask]
+        # gap-dedup 5 sessions per name: back-to-back pops gave overlapping f5 windows counted as independent in the t
+        keep, last = [], -10 ** 9
+        for p in np.flatnonzero(mask.values):
+            if p - last >= 5:
+                keep.append(p); last = p
+        idx = s.index[keep]
         for dt in idx:
             r = float(ret[dt]); v = float(tvol[dt])
             row = {"tk": tk, "ret": r, "vol": v}
@@ -72,7 +80,7 @@ def main():
         return "HIGH >4%"
     df["vb"] = df["vol"].apply(bucket)
 
-    out = {"computed_at": pd.Timestamp.utcnow().isoformat(), "n_names": n_names, "n_events": int(len(df)),
+    out = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "n_names": n_names, "n_events": int(len(df)),
            "grid": {}}
     print("\n=== forward return after a single-day pop, by TRAILING-VOL bucket × threshold ===", flush=True)
     print("  (reversion => NEGATIVE forward return; f5 = 5-day fwd; t = t-stat of f5)\n", flush=True)
@@ -105,7 +113,9 @@ def main():
         print("VERDICT:", out["verdict"], flush=True)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(out, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         BacktestResult.objects.update_or_create(kind="vol_pop_reversion",
             defaults={"payload": json.loads(json.dumps(out, default=str)), "computed_at": timezone.now()})

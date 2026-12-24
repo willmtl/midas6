@@ -60,7 +60,7 @@ def scores(px, ret, qr, i, peak):
 
 def stats(r):
     eq = (1 + r).cumprod(); yrs = len(r) / 252
-    return f"{eq.iloc[-1] ** (1 / yrs) - 1:+6.1%} Sh {r.mean() / r.std() * 252 ** .5:4.2f} DD {(eq / eq.cummax() - 1).min():6.1%}"
+    return f"{eq.iloc[-1] ** (1 / yrs) - 1:+6.1%} Sh {r.mean() / r.std() * 252 ** .5:4.2f} DD {(eq / eq.cummax().clip(lower=1) - 1).min():6.1%}"
 
 
 def hedged(p, rv, m, ivx, h=None, hrv=None, beta=1.0):
@@ -81,7 +81,7 @@ def hedged(p, rv, m, ivx, h=None, hrv=None, beta=1.0):
 
 
 def mdd(r):
-    eq = (1 + r).cumprod(); return (eq / eq.cummax() - 1).min()
+    eq = (1 + r).cumprod(); return (eq / eq.cummax().clip(lower=1) - 1).min()
 
 
 def dd_fixes(bk, full):
@@ -115,7 +115,7 @@ def main():
             for kind, day in (("dip", dip), ("bounce", bo)):
                 if day is None:
                     continue
-                i = idx.get_loc(day); j_end = idx.get_loc(end)
+                i = idx.get_loc(day); j_end = min(idx.get_loc(end) + 1, len(idx) - 1)   # end = last underwater close: hold through the new-high session
                 for n in NS:
                     u = [t for t in unis[day][:n] if t in px]
                     sc = scores(px[u], ret[u], qr, i, peak)
@@ -149,7 +149,7 @@ def main():
                   + "  ".join(f"{k} {g[k].mean():+.1%}/{x[k].mean():+.1%} t{t[k]:+.1f} {(x[k] > 0).mean():.0%}" for k in best))
         full = qr.loc[START:].fillna(0)
         print(f"book (dip close to QQQ high, cash between) 2018+ | QQQ B&H {stats(full)}")
-        qb = pd.concat([qr.iloc[idx.get_loc(e[1]) + 1:idx.get_loc(e[4]) + 1] for e in es]).reindex(full.index).fillna(0)
+        qb = pd.concat([qr.iloc[idx.get_loc(e[1]) + 1:idx.get_loc(e[4]) + 2] for e in es]).reindex(full.index).fillna(0)
         print(f"  QQQ dips-only {stats(qb)}")
         bk = {key: pd.concat(p).groupby(level=0).mean().reindex(full.index).fillna(0) for key, p in book.items()}
         dd_fixes(bk, full)

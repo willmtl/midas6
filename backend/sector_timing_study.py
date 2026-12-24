@@ -36,7 +36,7 @@ def _stats(r, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return dict(total_return=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2),
                 max_drawdown=round(dd, 1), t_stat=round(t, 2) if t is not None else None, periods=n)
@@ -60,6 +60,9 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    # drop a trailing PARTIAL month (data ends before that month's last business day)
+    if len(etf_m) and etf_daily[BENCH].index[-1] < pd.offsets.BMonthEnd().rollback(etf_m.index[-1]):
+        etf_m = etf_m.iloc[:-1]
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     mom = {lb: etf_m.pct_change(lb) for lb in LBS}
@@ -77,7 +80,7 @@ def build():
     px = stock_m[common]
     shares, equity, ni, debt = map(Rf, (shares, equity, ni, debt))
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     print(f"months {len(midx)} | stocks {len(common)}", flush=True)
     warmup = 12
@@ -91,7 +94,7 @@ def build():
         if not use:
             return None
         pick = pb.loc[date, use].idxmin()
-        r = _ret_delist(px[pick], date, ndate)
+        r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
         return float(r) if (r is not None and np.isfinite(r)) else None
 
     # ---- 1. lookback sweep ----
@@ -149,7 +152,7 @@ def build():
     fresh_better = (fresh_res.get("fresh_1-2") and fresh_res.get("estab_5+")
                     and fresh_res["fresh_1-2"]["win_pct"] > fresh_res["estab_5+"]["win_pct"] + 2)
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "benchmark": BENCH, "months": int(len(midx)), "lookbacks": LBS},
         "lookback_sweep": lb_res, "freshness": fresh_res, "acceleration": accel_res, "best_lookback": best_lb,
         "verdict": (f"Best sector-momentum lookback = {best_lb} (vsSPY {lb_res[best_lb]['vs_spy']}%). "
@@ -165,7 +168,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

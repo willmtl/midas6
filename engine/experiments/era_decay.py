@@ -59,7 +59,7 @@ for tk in TICK:
     rsi2 = 100 - 100 / (1 + rsi2_up / rsi2_dn)
     bdays = pd.Series(d, index=d)
     month = d.to_period("M")
-    last_day = bdays.groupby(month).transform("max") == bdays
+    last_day = (bdays.groupby(month).transform("max") == bdays) & (month != month[-1])   # data end is not a month end
     first3 = bdays.groupby(month).cumcount() < 3
     gap = on
     # (name, signal mask, return series measured, baseline series)
@@ -85,7 +85,7 @@ for tk in TICK:
             else:
                 me = era(m.reindex(x.index).fillna(False).astype(bool), y0, y1)
                 bp, t, n = welch(xe[me], be)
-            rec[en] = (bp, t, n)
+            rec[en] = (bp, t / 5 ** .5 if name.startswith("5d") else t, n)   # overlapping 5d windows: t / sqrt(5) (rough)
         # break test: era C signal excess vs A+B signal excess
         if m is not None:
             mm = m.reindex(x.index).fillna(False).astype(bool)

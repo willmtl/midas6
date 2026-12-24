@@ -151,7 +151,7 @@ def backtest(D, CONFL_WK, HOLD_D, want_trades=False):
     MKT_UP = int(os.environ.get("MKT_UP", 0))                # 1 = only enter when the broad market is above its 50d MA (crash-avoidance)
     n = len(days)
     dsum = np.zeros(n); dcnt = np.zeros(n)
-    open_until = {}; trades = []
+    open_until = {}; trades = []; n_tr = 0
     for ev in D["cands"]:
         if ev["sec_wk"] > CONFL_WK:                          # stage-1 freshness window (the "widen" knob)
             continue
@@ -177,7 +177,7 @@ def backtest(D, CONFL_WK, HOLD_D, want_trades=False):
         if is_bank:
             hold_ret = -1.0
             kj = min(exit_di + 1, n - 1); dsum[kj] += -1.0; dcnt[kj] += 1
-        open_until[t] = exit_di + 1
+        open_until[t] = exit_di + 1; n_tr += 1
         if want_trades:
             trades.append(dict(date=str(days[di].date()), exit=str(seg.index[-1].date()), ticker=t, sector=ev["sector"],
                                pb=round(ev["pb"], 3), pe=round(ev["pe"], 1),
@@ -191,21 +191,22 @@ def backtest(D, CONFL_WK, HOLD_D, want_trades=False):
     yrs = (days[-1] - days[1]).days / 365.25
     cagr = ((1 + total / 100) ** (1 / yrs) - 1) * 100
     sh = float(pr.mean() / pr.std(ddof=1) * np.sqrt(252)) if pr.std(ddof=1) > 0 else float("nan")
-    dd = float(((eq - eq.cummax()) / eq.cummax()).min()) * 100
+    pk = eq.cummax().clip(lower=1.0); dd = float(((eq - pk) / pk).min()) * 100
     inv = float((dcnt[1:] > 0).mean()) * 100
     avg_pos = float(dcnt[dcnt > 0].mean()) if (dcnt > 0).any() else 0.0
     corr = None
     if flm:
         mo = (1 + pr).resample("ME").prod() - 1
-        idx = [str(x.date()) for x in mo.index]
-        fv = np.array([flm.get(d, np.nan) for d in idx]); mv = mo.values.astype(float)
+        # flagship monthly_net is labelled by FORMATION date (month M label = return earned in M+1): shift +1 month
+        fser = pd.Series({pd.Timestamp(d).to_period("M") + 1: float(r) for d, r in flm.items()})
+        fv = np.array([fser.get(x.to_period("M"), np.nan) for x in mo.index], dtype=float); mv = mo.values.astype(float)
         m = np.isfinite(fv) & np.isfinite(mv)
         if m.sum() > 10:
             corr = round(float(np.corrcoef(mv[m], fv[m])[0, 1]), 3)
     rets = [x["ret_pct"] for x in trades] if want_trades else []
     res = dict(confl_wk=CONFL_WK, hold_d=HOLD_D, total=round(total, 1), cagr=round(cagr, 1), sharpe=round(sh, 2),
                dd=round(dd, 1), pct_days_invested=round(inv, 0), avg_concurrent=round(avg_pos, 1),
-               n_trades=(len(trades) if want_trades else int(sum(1 for _ in _count(D, CONFL_WK, HOLD_D)))), corr_flagship=corr)
+               n_trades=n_tr, corr_flagship=corr)
     if want_trades:
         res["win_rate"] = round(100 * sum(1 for x in rets if x > 0) / max(1, len(rets)), 1)
         res["mean_ret"] = round(float(np.mean(rets)) if rets else 0.0, 2)
@@ -241,7 +242,7 @@ def main():
     CW = int(os.environ.get("CONFL_WK", 8)); HD = int(os.environ.get("HOLD_D", 21))
     res, trades = backtest(D, CW, HD, want_trades=True)
     print(f"\n=== STANDALONE SYNTHETIC (event-driven; profitable; mcap>=$100M)  CONFL_WK={CW} HOLD_D={HD} ===", flush=True)
-    print(f"  UPTURN={os.environ.get('UPTURN','1')} MOM_D={os.environ.get('MOM_D','10')}", flush=True)
+    print(f"  UPTURN={os.environ.get('UPTURN','0')} MOM_D={os.environ.get('MOM_D','10')}", flush=True)
     print(f"  total={res['total']:,.0f}%  CAGR={res['cagr']:.1f}  Sharpe={res['sharpe']:.2f}  maxDD={res['dd']:.1f}%  "
           f"trades={res['n_trades']}  win={res['win_rate']}%  avg_concurrent={res['avg_concurrent']}  "
           f"%days_invested={res['pct_days_invested']:.0f}  CORR_vs_flagship={res['corr_flagship']}", flush=True)
@@ -253,7 +254,9 @@ def main():
                 corr_flagship=res["corr_flagship"], n_trades=res["n_trades"], win_rate=res["win_rate"],
                 avg_concurrent=res["avg_concurrent"], pct_days_invested=res["pct_days_invested"],
                 mean_ret=res["mean_ret"], median_ret=res["median_ret"])
-    json.dump(dict(summary=summ, trades=trades), open("/app/.data/studies/synth_trades.json", "w"), indent=0)
+    _tmp = str("/app/.data/studies/synth_trades.json") + ".tmp"
+    json.dump(dict(summary=summ, trades=trades), open(_tmp, "w"), indent=0)
+    os.replace(_tmp, "/app/.data/studies/synth_trades.json")
     print(f"saved synth_trades.json ({len(trades)} trades)", flush=True)
     try:
         from core.models import BacktestResult as BR

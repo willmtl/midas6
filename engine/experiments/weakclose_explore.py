@@ -5,7 +5,8 @@ DD -33.9, 2010+, idle cash at T-bill), explored:
 2. Tradeable MOC: the signal from 5-minute bars at 15:50 (QQQ gap from the prior close, clv of the 15:45 bar's close in
    the day's range so far; VIX up proxied by VIXY 15:45 close > VIXY prior-day last bar, no intraday VIX) -> buy TQQQ at
    the 15:55 bar open, hold 5. Agreement with the close signal; book vs the close-signal book on the same days (2017+).
-3. Options instead (QQQ EOD chains, 2020-03+): at the signal close sell a 0.30-delta put ~7 DTE at the bid, or buy a
+3. Options instead (QQQ chains, 2020-03+): the next session's 15:50 quotes after the signal close (the backtest chains are 15:50
+   NBBO, before the 16:00 close and VIX close the signal needs), sell a 0.30-delta put ~7 DTE at the bid, or buy a
    0.50-delta call ~7 DTE at the ask, settled at intrinsic on expiry; vs the same trade on every session (unconditional).
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/weakclose_explore.py"""
 import dataclasses
@@ -28,7 +29,7 @@ def stats(r, pos, start='2010'):
     r, pos = r[start:], pos[start:]
     eq = (1 + r).cumprod()
     yrs = (r.index[-1] - r.index[0]).days / 365.25
-    return (f"{100 * (eq.iloc[-1] ** (1 / yrs) - 1):6.1f}% Sh {sh(r):5.2f} DD {100 * (eq / eq.cummax() - 1).min():6.1f}% "
+    return (f"{100 * (eq.iloc[-1] ** (1 / yrs) - 1):6.1f}% Sh {sh(r):5.2f} DD {100 * (eq / eq.cummax().clip(lower=1) - 1).min():6.1f}% "
             f"in {100 * (pos > 0).mean():3.0f}% n {int((pos.diff() > 0).sum())}")
 
 
@@ -103,36 +104,39 @@ d0 = pd.Series(0.0, c.index)
 for d in m.index[s50.to_numpy()]:
     i = c.index.get_loc(d)
     pos.iloc[i + 1:i + 6] = 1.0
-    d0.iloc[i] = m.day0[d]
+    if pos.iloc[i] == 0:   # already held: no second day-0 position
+        d0.iloc[i] = m.day0[d]
 r = book(pos) + d0 - COST * (d0 != 0)
 print(f"  15:50 signal           {stats(r, pos, '2017')}")
 pc5 = pos5.copy()
 print(f"  close signal (same yrs) {stats(book(pc5), pc5, '2017')}")
 
-# 3. options at the signal close
-print("\n3. options at the signal close, QQQ EOD chains 2020-03+: per trade mean (t) | unconditional every session")
+# 3. options entered the next session (chains are 15:50 quotes; the signal needs the 16:00 close)
+print("\n3. options the session after the signal close (15:50 quotes), QQQ 2020-03+: per trade mean (t) | unconditional every session")
 bt = Backtest(dataclasses.replace(Config(), universe=('QQQ',)), '2020-03-02')
 t = bt.t['QQQ']; S = t.close; sess = [d for d in bt.sessions if d in S.index]
 out = []
 for i, d in enumerate(sess):
-    if d in t.splits:
+    if i + 1 >= len(sess) or sess[i + 1] in t.splits:
         continue
+    e = sess[i + 1]   # 15:50 chains: enter the session after the signal close (same-day quotes predate the close)
     for r_, dl in (('P', .30), ('C', .50)):
-        s = t.surface(d, r_, bt.rate[d])
+        s = t.surface(e, r_, bt.rate[e])
         p = pick(s, dl, 7, (dl - .1, dl + .1), bt.cfg.costs) if s is not None else None
-        if p is None:
+        if p is None or pd.Timestamp(p.expiration) > sess[-1]:   # expiry past the data: no settle
             continue
         k = np.searchsorted(sess, p.expiration, side='right') - 1
-        if k <= i:
+        if k <= i + 1:
             continue
         x = S[sess[k]]
         if r_ == 'P':
             v = (p.bid - max(p.strike - x, 0) - .0065) / p.strike  # cash-secured, return on strike
         else:
             v = (max(x - p.strike, 0) - p.ask - .0065) / p.ask  # return on premium
-        out.append(dict(d=d, kind=r_, v=v, days=k - i, sig=bool(sig.get(d, False))))
+        out.append(dict(d=d, kind=r_, v=v, i=i + 1, days=k - i - 1, sig=bool(sig.get(d, False))))
 op = pd.DataFrame(out)
 for kind, name in (('P', 'sell 0.30d put ~7 DTE (% of strike)'), ('C', 'buy 0.50d call ~7 DTE (% of premium)')):
     x = op[op.kind == kind]
-    f = lambda y: f"{100 * y.v.mean():+.2f}% (t {y.v.mean() / y.v.std() * np.sqrt(len(y)):+.1f}, n {len(y)}, hit {(y.v > 0).mean():.0%})"
+    ne = lambda y: min(len(y), (y.i.max() - y.i.min() + y.days.mean()) / y.days.mean())   # overlapping holds: ~non-overlapping count
+    f = lambda y: f"{100 * y.v.mean():+.2f}% (t {y.v.mean() / y.v.std() * np.sqrt(ne(y)):+.1f}, n {len(y)}, hit {(y.v > 0).mean():.0%})"
     print(f"  {name:38s} signal {f(x[x.sig])} | every session {f(x)}")

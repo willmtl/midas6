@@ -11,6 +11,9 @@ RSI first < 25 is back in: under the cash switch at 10 positions it earns 18.4% 
   -50% or more: RSI first below 25
   SPY/QQQ -30% or more: 2nd dip below RSI 30
 WATCH = a 2nd-dip divergence in the last 10 sessions, still waiting for the 4%+ day (check near 15:50).
+BUY lines show the signal day's volume vs its prior 50-day average; 4%-day signals under 1.3x are marked LOW VOL (display only, nothing
+is filtered): on ST 1999+ the 4% day with volume >= 1.3x earned +5.5% / +5.6% per trade (1999-2020 / 2021+) vs +2.8% / +1.7% under
+1.3x (engine/RESEARCH_LOG.md 2026-12-22, daysize / predloss). Not yet confirmed on the PIT list (TODO there).
 Stocks firing also get their own 30d ATM IV vs its peak 5-45 sessions earlier (ThetaData EOD chains, through yesterday; needs
 THETADATA_API_KEY): not lower = the better half (2nd dip < 30 + 4% day 2020+: 73/41% +10/+20 vs 58/24% when lower).
 Universe: ST + this year's point-in-time top 100 (pit_top; needs the DB, else ST only).
@@ -69,7 +72,10 @@ def pit_top(n=100):
         cur.execute("""select ticker, extract(year from date)::int, avg(close * volume) from core_candle where interval = '1d'
                        group by 1, 2 having count(*) > 150""")
         dv = pd.DataFrame(cur.fetchall(), columns=["t", "y", "dv"])
-        cur.execute("""select ticker, extract(year from avail_date)::int, sum(revenue) from core_financialreport where avail_date is not null
+        # impossible avail_dates (< period_end+10d) moved to period_end+45d, as pit_fundamentals.repaired_avail_dates
+        # shortcut: always the 45d quarterly floor (annual reporters get 120d there); use the Python repair if it matters
+        cur.execute("""select ticker, extract(year from case when avail_date < period_end + 10 then period_end + 45 else avail_date end)::int,
+                       sum(revenue) from core_financialreport where avail_date is not null
                        group by 1, 2 having sum(revenue) >= 5e9""")
         big = {(t, y) for t, y, _ in cur.fetchall()}
     etf = {"SPY", "QQQ", "IWM", "DIA", "TLT", "GLD", "EEM", "XLF", "HYG", "LQD", "EFA", "SLV", "USO", "VXX", "UVXY", "SQQQ", "TQQQ", "SOXL", "XLE", "GDX", "SMH",
@@ -77,6 +83,42 @@ def pit_top(n=100):
     dv = dv[~dv.t.isin(etf) & np.array([(t, y) in big for t, y in zip(dv.t, dv.y)])]
     top = {y + 1: set(g.nlargest(n, "dv").t) for y, g in dv.groupby("y")}
     return top
+
+
+def pit_universe(top, start="2016-01-01"):
+    """(X, live) for pit_top's names: DB daily closes (split-adjusted; delisted names kept, which yfinance drops) with
+    "-" tickers, and the year-by-year membership mask (years past the data skipped)"""
+    from core.models import Candle
+    c = pd.DataFrame(list(Candle.objects.filter(ticker__in={t for s in top.values() for t in s}, interval="1d", date__gte=start)
+                          .values_list("ticker", "date", "close")), columns=["t", "d", "c"])
+    X = c.pivot(index="d", columns="t", values="c").astype(float).rename(columns=lambda t: t.replace(".", "-"))
+    X.index = pd.to_datetime(X.index)
+    live = pd.DataFrame(False, X.index, X.columns)
+    for y, s in top.items():
+        if y <= X.index[-1].year:
+            live.loc[str(y), [t.replace(".", "-") for t in s if t.replace(".", "-") in X]] = True
+    return X, live & X.notna()
+
+
+VOL_MIN = 1.3
+
+
+def vol_ratio(V, d):
+    """signal-day volume / mean of the 50 sessions before it (None if unknown)"""
+    V = V.dropna(); d = pd.Timestamp(d)
+    if d not in V.index:
+        return None
+    i = V.index.get_loc(d)
+    base = V.iloc[max(0, i - 50):i]
+    return float(V.iloc[i] / base.mean()) if len(base) >= 20 and base.mean() > 0 else None
+
+
+def vol_note(k, vr):
+    """text for a scanner line: volume ratio, and LOW VOL on 4%-day BUY signals under VOL_MIN"""
+    if vr is None:
+        return "vol n/a"
+    low = k.startswith("BUY") and "4% day" in k and vr < VOL_MIN
+    return f"vol {vr:.2f}x" + (f"  LOW VOL (<{VOL_MIN}x, weaker)" if low else "")
 
 
 def scan(t, C, back, day=.04, day30=None, L35=35, L30=30, a=5, b=30, w=10, volk=1.5):
@@ -119,7 +161,7 @@ if __name__ == "__main__":
     if not rows:
         print("nothing firing")
     for d, t, k, dd, r, x in sorted(rows):
-        print(f"{d}  {t:<6} {k:<36} drop {dd:+.0%}  RSI {r:4.1f}  day {x:+.1%}")
+        print(f"{d}  {t:<6} {k:<36} drop {dd:+.0%}  RSI {r:4.1f}  day {x:+.1%}  {vol_note(k, vol_ratio(px[t].Volume, d))}")
     if os.environ.get("THETADATA_API_KEY"):
         for t in sorted({r[1] for r in rows} - {"SPY", "QQQ"}):
             print(iv_check(t))

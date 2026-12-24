@@ -42,6 +42,13 @@ for t in NAMES:   # Polygon counts before a later split are pre-split (NVDA 2.5B
         best[d] = sh.at[d, t] * min(cands, key=lambda c: abs(np.log(sh.at[d, t] * c / last)))
     sh[t] = best
 print(sh.iloc[[0, len(sh) // 2, -1]].div(1e9).round(2))
+
+
+def eqm(x, m):   # equity over slice m, based at the prior close so the first session's return counts
+    e = (1 + x[x.index[x.index < m.start][-1]:m.stop]).cumprod()
+    return e / e.iloc[0]
+
+
 mcap = (px * sh)
 lead = mcap.idxmax(axis=1).where(mcap.notna().sum(axis=1) > 0)
 print("leader spells:", [(d.date(), t) for d, t in lead[lead != lead.shift()].items()])
@@ -58,12 +65,12 @@ for confirm in (1, 5, 20):
     r = pd.Series([tr.at[d, t] if isinstance(t, str) else 0.0 for d, t in pos.items()], index=pos.index).fillna(0)
     r -= (pos != pos.shift(1)).astype(float) * 2 * COST * pos.notna()
     for part, m in (('all', slice('2017-01-01', None)), ('<2021', slice('2017-01-01', '2020-12-31')), ('2021+', slice('2021-01-01', None))):
-        s = metrics.stats((1 + r[m]).cumprod())
+        s = metrics.stats(eqm(r, m))
         print(f"top-1 confirm {confirm:2d} {part:6s} CAGR {s['cagr']*100:5.1f}% Shp {s['sharpe']:.2f} DD {s['max_dd']*100:6.1f}% "
               f"switches {(pos[m] != pos[m].shift(1)).sum() - 1}")
-ew = tr.loc['2017-01-01':].mean(axis=1).fillna(0)
+ew = tr.mean(axis=1).fillna(0)
 for name, x in (('EW megacaps', ew), ('QQQ', data.bars('QQQ', start='2016-12-01')['adj_close'].pct_change()),
                 ('SPY', data.bars('SPY', start='2016-12-01')['adj_close'].pct_change())):
     for part, m in (('all', slice('2017-01-01', None)), ('<2021', slice('2017-01-01', '2020-12-31')), ('2021+', slice('2021-01-01', None))):
-        s = metrics.stats((1 + x[m].fillna(0)).cumprod())
+        s = metrics.stats(eqm(x.fillna(0), m))
         print(f"{name:12s} {part:6s} CAGR {s['cagr']*100:5.1f}% Shp {s['sharpe']:.2f} DD {s['max_dd']*100:6.1f}%")

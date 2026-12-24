@@ -11,9 +11,9 @@ import numpy as np
 import pandas as pd
 
 f = lambda s: pd.read_csv(f'engine/.cache/fred/{s}.csv', index_col=0, parse_dates=True, na_values='.').iloc[:, 0].dropna()
-nq = f('NASDAQCOM').resample('ME').last()
+nq = f('NASDAQCOM').pipe(lambda s: s.resample('ME').last()[:s.index[-1] + pd.offsets.BDay(1) - pd.offsets.MonthEnd(1)])   # drop a partial last month
 um = f('UMCSENT').resample('ME').last().shift(1)   # published around month end
-cl = np.log(f('ICSA').rolling(4).mean().resample('ME').last())
+cl = np.log(f('ICSA').rolling(4).mean().pipe(lambda s: s.set_axis(s.index + pd.Timedelta(days=5))).resample('ME').last())   # week ending Sat is released the next Thu
 SIG = {'sentiment vs 36m mean': um - um.rolling(36).mean(), 'sentiment 3m change': um.diff(3),
        'claims 4wk vs 1y ago': cl - cl.shift(12)}
 PER = (('1986-2004', '1986', '2004'), ('2005-2016', '2005', '2016'), ('2017+', '2017', '2030'), ('all', '1986', '2030'))
@@ -25,7 +25,7 @@ def tstat(x, y):
 
 def show(z):
     eq = (1 + z).cumprod()
-    return f"{(eq.iloc[-1] ** (12 / len(z)) - 1) * 100:+5.1f}% {z.mean() / z.std() * 12 ** .5:.2f} {(eq / eq.cummax() - 1).min() * 100:+4.0f}"
+    return f"{(eq.iloc[-1] ** (12 / len(z)) - 1) * 100:+5.1f}% {z.mean() / z.std() * 12 ** .5:.2f} {(eq / eq.cummax().clip(lower=1) - 1).min() * 100:+4.0f}"
 
 
 print("slope t (overlapping for 3m/12m)  [" + ' | '.join(p for p, _, _ in PER) + "]")
@@ -39,5 +39,5 @@ print(f"  {'buy-and-hold':30s} " + ' | '.join(show(y['1986':].dropna()[a:b]) for
 for lab, s in SIG.items():
     hi = s > s.rolling(36).median()
     for bl, m in (('top half', hi), ('bottom half', ~hi & s.rolling(36).median().notna())):
-        z = y.where(m, 0)['1986':].dropna()
+        z = y.where(m, 0)[y.notna()]['1986':]   # NaN next return (last month) is not a cash month
         print(f"  {lab + ' ' + bl:30s} " + ' | '.join(show(z[a:b]) for _, a, b in PER))

@@ -9,6 +9,7 @@ One run per signal instead of 29 runs per signal x exit.
 Output: per signal, the return curve + peak day + returns at key intervals.
 """
 
+import os
 import warnings
 warnings.filterwarnings("ignore")
 
@@ -21,7 +22,7 @@ from pathlib import Path
 
 import config
 import data_fetcher
-from studies import SIGNALS, _rolling_sortino, _rolling_omega
+from studies import SIGNALS, _rolling_sortino, _rolling_omega, _rsi_of_sortino
 
 MAX_HOLD = 90
 RESULTS_DIR = Path(__file__).parent / ".data" / "studies"
@@ -155,6 +156,10 @@ def run_all_curves():
         df["_omega"] = _rolling_omega(df)
         df["_rsi"] = ta.momentum.rsi(df["Close"], window=10)
         df["_rsi_sma"] = df["_rsi"].rolling(10).mean()
+        # RSI-of-Sortino columns (as studies.run_all): ~23 signals read them; without them they raised
+        # KeyError inside sig_fn and were silently skipped (missing from curves.json).
+        df["_rsi_sort"] = _rsi_of_sortino(df)
+        df["_rsi_sort_sma"] = df["_rsi_sort"].rolling(10).mean()
 
     signals = list(SIGNALS.keys())
     print(f"Running {len(signals)} signal curves (max hold {MAX_HOLD} days)...")
@@ -185,8 +190,14 @@ def run_all_curves():
     }
 
     path = RESULTS_DIR / "curves.json"
-    with open(path, "w") as f:
+    if not results:
+        # Data-fetch outage -> zero signals; don't wipe the served curves.json.
+        print(f"No signal curves computed — leaving {path} untouched.")
+        return
+    _tmp = str(path) + ".tmp"
+    with open(_tmp, "w") as f:
         json.dump(output, f)
+    os.replace(_tmp, path)
     print(f"Saved to {path}")
 
     # Print top 20

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""P/B BASIS FIX (finding #2) — the pb panel uses dividend/split-ADJUSTED close x as-reported shares. Future
+"""P/B BASIS FIX (finding #2) — the pb panel uses split-ADJUSTED close x as-reported shares. Future
 splits back-adjust the historical price DOWN, so a name that later split 10:1 (NVDA/AVGO) or 50:1 (CMG) shows a
 historical pb ~1/N of reality and gets spuriously picked as 'cheapest P/B' — a LOOK-AHEAD (you couldn't know the
 future split) that pulls mega-cap winners into the 'value' book and inflates returns. FIX: recover the
 as-traded (split-as-known-at-t) price = adj_close x product(future split ratios), and rank pb on THAT. Returns
-still use the adjusted DB close (correct for total return). Re-run the deployed flagship (top-10 div_2x) with
+still use the split-adjusted DB close (price-only: no dividends). Re-run the deployed flagship (top-10 div_2x) with
 corrected pb and compare. Splits cached to /app/.data/splits_cache.json.
 -> BacktestResult[pb_split_fix]. Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/pb_split_fix_study.py
 """
@@ -43,8 +43,10 @@ def _load_splits(tickers):
         except Exception:
             cache[t] = {}
         if (i + 1) % 100 == 0:
-            json.dump(cache, open(SPLIT_CACHE, "w")); print(f"  {i+1}/{len(todo)}", flush=True); time.sleep(0.1)
-    json.dump(cache, open(SPLIT_CACHE, "w"))
+            json.dump(cache, open(str(SPLIT_CACHE) + ".tmp", "w")); os.replace(str(SPLIT_CACHE) + ".tmp", SPLIT_CACHE); print(f"  {i+1}/{len(todo)}", flush=True); time.sleep(0.1)
+    _tmp = str(SPLIT_CACHE) + ".tmp"
+    json.dump(cache, open(_tmp, "w"))
+    os.replace(_tmp, SPLIT_CACHE)
     return cache
 
 
@@ -68,7 +70,7 @@ def _perf(port_rets, spy_rets):
     tot = float(np.prod(1 + r) - 1) * 100; sp = float(np.prod(1 + np.asarray(spy_rets)) - 1) * 100
     ann = (float(np.prod(1 + r)) ** (12.0 / n) - 1) * 100 if n else 0.0
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1.0)) - 1).min() * 100)   # peak floored at the 1.0 start
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), annual=round(ann, 1),
                 sharpe=round(sh, 2), dd=round(dd, 1), months=n, spy_total=round(sp, 1))
 
@@ -105,7 +107,7 @@ def build():
 
     pb_adj = (px * sh) / eq.where(eq != 0)          # OLD (buggy) — adjusted close
     pb_raw = (px_raw * sh) / eq.where(eq != 0)      # FIXED — as-traded close
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     adl_m, dvol = {}, {}
     for t in common:
@@ -142,7 +144,7 @@ def build():
                 if not g:
                     continue
                 pick = min(g, key=lambda h: pb.loc[date, h])
-                r = _ret_delist(px[pick], date, ndate)
+                r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 is_div = bool(pd.notna(adsl.get(pick)) and pd.notna(pr3.get(pick)) and adsl.get(pick) > 0 and pr3.get(pick) < 0)
@@ -170,7 +172,7 @@ def build():
     print(f"  future-splitters picked  OLD: {split_in_old}", flush=True)
     print(f"  future-splitters picked  NEW: {split_in_new}", flush=True)
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "benchmark": BENCH, "min_dvol": MIN_DVOL, "months": int(len(midx))},
         "old_adjusted_pb": old_perf, "new_astraded_pb": new_perf,
         "future_splitters_picked_OLD": split_in_old, "future_splitters_picked_NEW": split_in_new,
@@ -181,8 +183,8 @@ def build():
                     + ("MATERIAL — the adjusted-close basis was inflating returns via hindsight splitters; the as-traded basis is honest."
                        if abs(new_perf['total'] - old_perf['total']) > 25 else
                        "Minor — the split look-ahead exists but barely moves the deployed number.")),
-        "caveat": "Split-corrected (dividend drag ~5-10% on some names left uncorrected — small). Returns use adjusted "
-                  "close (correct for total return); only pb RANKING uses as-traded price. PIT, no fees.",
+        "caveat": "Split-corrected. Returns use split-adjusted "
+                  "close (price-only, no dividends); only pb RANKING uses as-traded price. PIT, no fees.",
     }
     return payload
 
@@ -190,7 +192,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/pb_split_fix.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/pb_split_fix.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

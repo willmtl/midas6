@@ -54,6 +54,10 @@ def tree_price_delta(S, K, T, sigma, right, r=0.0, divs=(), steps=100):
     Discrete dividends escrowed: the tree runs on S less the PV of the cash dividends paid before expiry, exercise
     values add back the PV still to come. divs: (years to ex-date, cash) pairs. Arrays of options, one scalar right."""
     S, K, T, sigma = np.broadcast_arrays(*(np.asarray(a, float) for a in (S, K, T, sigma)))
+    if steps < 2:
+        raise ValueError("Tree delta requires at least two steps")
+    shape = S.shape
+    S, K, T, sigma = (x.ravel() for x in (S, K, T, sigma))
     T = np.maximum(T, 1e-9); sigma = np.maximum(sigma, 1e-4)
     dt = T / steps
     u = np.exp(sigma * np.sqrt(dt)); d = 1 / u
@@ -69,20 +73,21 @@ def tree_price_delta(S, K, T, sigma, right, r=0.0, divs=(), steps=100):
         V = np.maximum(disc[:, None] * (p[:, None] * V[:, 1:] + (1 - p[:, None]) * V[:, :-1]), sign * (Sn - K[:, None]))
         if n == 1:
             delta = (V[:, 1] - V[:, 0]) / (Sn[:, 1] - Sn[:, 0])
-    return V[:, 0], delta
+    return V[:, 0].reshape(shape), delta.reshape(shape)
 
 
 def tree_iv_delta(price, S, K, T, right, r=0.0, divs=(), iters=30):
     """Bisection on the tree price; NaN outside no-arbitrage bounds. Returns (iv, delta)."""
     price, S, K, T = np.broadcast_arrays(*(np.asarray(a, float) for a in (price, S, K, T)))
     a = np.full(price.shape, 0.005); b = np.full(price.shape, 3.0)
-    ok = (price > tree_price_delta(S, K, T, a, right, r, divs)[0]) & (price < tree_price_delta(S, K, T, b, right, r, divs)[0])
+    ok = (T > 0) & (price > tree_price_delta(S, K, T, a, right, r, divs)[0]) & (price < tree_price_delta(S, K, T, b, right, r, divs)[0])
     for _ in range(iters):
         m = 0.5 * (a + b)
         hi_side = tree_price_delta(S, K, T, m, right, r, divs)[0] > price
         b = np.where(hi_side, m, b); a = np.where(hi_side, a, m)
     iv = np.where(ok, 0.5 * (a + b), np.nan)
-    return iv, tree_price_delta(S, K, T, np.nan_to_num(iv, nan=0.3), right, r, divs)[1]
+    delta = tree_price_delta(S, K, T, np.where(ok, iv, 0.3), right, r, divs)[1]
+    return iv, np.where(ok, delta, np.nan)
 
 
 def expected_move(iv, t_years):
@@ -91,11 +96,20 @@ def expected_move(iv, t_years):
 
 
 def year_frac(ts, expiration):
-    """Years from timestamp(s) to the 16:00 ET close of the expiration date."""
-    exp = pd.Timestamp(expiration).tz_localize("America/New_York") + pd.Timedelta(hours=16) \
-        if pd.Timestamp(expiration).tzinfo is None else pd.Timestamp(expiration)
-    return (exp - pd.to_datetime(ts)).total_seconds() / YEAR_SECONDS if np.isscalar(ts) or isinstance(ts, pd.Timestamp) \
-        else (exp - pd.to_datetime(ts)).dt.total_seconds().to_numpy() / YEAR_SECONDS
+    """Actual/365 to 16:00 New York for a date, or an explicit aware expiry.
+    Naive observation times are New York wall times. Return a scalar or array.
+    """
+    zone = "America/New_York"
+    exp = pd.Timestamp(expiration)
+    if exp.tzinfo is None:
+        exp = (exp.normalize() + pd.Timedelta(hours=16)).tz_localize(zone)
+    times = pd.to_datetime(ts)
+    if isinstance(times, pd.Series):
+        times = pd.DatetimeIndex(times)
+    if times.tzinfo is None:
+        times = times.tz_localize(zone)
+    seconds = (exp - times).total_seconds()
+    return np.asarray(seconds) / YEAR_SECONDS if isinstance(times, pd.DatetimeIndex) else seconds / YEAR_SECONDS
 
 
 # ---- realized vol (daily close-to-close, annualized) ----
@@ -135,23 +149,41 @@ def bucket(values, edges):
     return np.searchsorted(np.asarray(edges), np.asarray(values, float), side="right")
 
 
-def iv_zscore(df, lookback_sessions=20, min_samples=10, robust=False, smooth=3):
+def iv_zscore(df, lookback_sessions=20, min_samples=10, robust=False, smooth=3, *, sessions=None):
     """df columns: session (date), slot (time-of-day key), right, dbucket, tbucket, iv.
     df must be time-sorted within each session (EMA runs across slots). For each row: z of iv vs the same key's observations from the previous `lookback_sessions`
     sessions only (never the current session). Returns a Series aligned with df (EMA-smoothed per
     key within each session)."""
     key = ["right", "dbucket", "tbucket", "slot"]
     w = df.groupby(["session"] + key)["iv"].mean().unstack(key).sort_index()   # sessions a key missed stay NaN
+    if sessions is not None:
+        # Count even sampled sessions with no usable quote against the lookback.
+        w = w.reindex(pd.Index(sessions, name="session").unique().sort_values())
     past = w.shift(1).rolling(lookback_sessions, min_samples)                  # window counts sessions, not rows
     if robust:
         mu = past.median()
         sd = past.apply(lambda x: np.nanmedian(np.abs(x - np.nanmedian(x))), raw=True) * 1.4826
     else:
         mu, sd = past.mean(), past.std()
-    g = pd.concat({"mu": mu.stack(key), "sd": sd.stack(key)}, axis=1).reset_index()
-    out = df.merge(g, on=key + ["session"], how="left")
-    z = (out["iv"] - out["mu"]) / out["sd"].where(out["sd"] > 1e-4)      # near-zero sd -> NaN
+    # Look up observed keys directly, without materializing a Cartesian product
+    # of strike buckets, expirations and time slots during stack().
+    rows = w.index.get_indexer(df["session"])
+    cols = w.columns.get_indexer(pd.MultiIndex.from_frame(df[key]))
+    valid = (rows >= 0) & (cols >= 0)
+    z = np.full(len(df), np.nan)
+    if valid.any():
+        pos = rows[valid], cols[valid]
+        scale = sd.to_numpy()[pos]
+        z[valid] = (df["iv"].to_numpy(dtype=float)[valid] - mu.to_numpy()[pos]) / np.where(scale > 1e-4, scale, np.nan)
     if smooth and smooth > 1:
-        z = z.groupby([out[k] for k in ["right", "dbucket", "tbucket", "session"]]).transform(
-            lambda s: s.ewm(span=smooth, adjust=False).mean()).where(z.notna())   # no carry into NaN rows
-    return pd.Series(z.to_numpy(), index=df.index)
+        # A simultaneous quote is not an earlier observation. Feed one mean per
+        # slot into the EMA, then blend each quote with the previous slot's EMA.
+        keys = ["session", "right", "dbucket", "tbucket", "slot"]
+        frame = df[keys].reset_index(drop=True).assign(z=z)
+        slots = frame.groupby(keys, sort=False, observed=True)["z"].mean().reset_index()
+        slots["prior"] = slots.groupby(keys[:-1], sort=False, observed=True)["z"].transform(
+            lambda x: x.ewm(span=smooth, adjust=False, ignore_na=True).mean().shift())
+        prior = frame.merge(slots[keys + ["prior"]], on=keys, how="left", sort=False)["prior"].to_numpy()
+        alpha = 2 / (smooth + 1)
+        z = np.where(np.isnan(prior), z, alpha * z + (1 - alpha) * prior)
+    return pd.Series(z, index=df.index)

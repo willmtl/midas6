@@ -74,7 +74,7 @@ def sharpe(r):
 
 def row(r):
     e = (1 + r.fillna(0)).cumprod()
-    return f"{(e.iloc[-1] ** (252 / len(e)) - 1) * 100:6.1f} / {sharpe(r):5.2f} / {(e / e.cummax() - 1).min() * 100:6.1f}"
+    return f"{(e.iloc[-1] ** (252 / len(e)) - 1) * 100:6.1f} / {sharpe(r):5.2f} / {(e / e.cummax().clip(lower=1) - 1).min() * 100:6.1f}"
 
 
 if __name__ == '__main__' and sys.argv[1:] == ['universe']:
@@ -104,9 +104,10 @@ elif __name__ == '__main__':
     bad = sorted({j[0] for j, r in out.items() if isinstance(r, str)})
     print('names', len(names), 'failed:', {t: next(r for j, r in out.items() if j[0] == t and isinstance(r, str)) for t in bad})
     ok = [t for t in names if t not in bad]
-    act = INU[ok]
-    bh = px[ok].pct_change().reindex(SESS)
-    spy = data.bars('SPY')['adj_close'].pct_change().reindex(SESS)
+    act = INU[ok].shift(1, fill_value=False)   # membership flips on d's close: held from d+1
+    from engine.experiments.income_etfs import total_return   # bars adj_close is split-only: buy-hold benchmarks with dividends
+    bh = pd.DataFrame({t: total_return(t, '2020-06-01')[0] for t in ok}).pct_change().reindex(SESS)
+    spy = total_return('SPY', '2020-06-01')[0].pct_change().reindex(SESS)
     book = lambda R: (R * act).sum(1) / act.sum(1).replace(0, np.nan)
     IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
     res = []

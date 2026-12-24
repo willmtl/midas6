@@ -64,6 +64,9 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    last = max(d.index.max() for d in etf_daily.values())
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():
+        etf_m = etf_m.iloc[:-1]                           # current month is partial: never book it as a full month
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     spy_ret = spy_m.pct_change().shift(-1)               # next-month SPY return, aligned to date
@@ -77,7 +80,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol = pd.DataFrame({t: (stock_daily[t]["Close"] * stock_daily[t]["Volume"]).rolling(20).mean()
                          .resample("ME").last().reindex(midx) for t in common
@@ -139,7 +142,7 @@ def build():
             if not g:
                 continue
             pick = min(g, key=lambda h: pb.loc[date, h])
-            r = fret.loc[date, pick]
+            r = _ret_delist(px[pick], date, midx[i + 1], stock_daily.get(pick, {}).get("Close"))   # delisted pick = real exit, not NaN-dropped
             pcv = pcrow.get(pick)
             if pd.isna(r) or pd.isna(pcv) or pd.isna(med):
                 continue
@@ -159,7 +162,7 @@ def build():
             spreads.append((k, round(b[max(b)]["avg"] - b[min(b)]["avg"], 2)))
     strongest = max(spreads, key=lambda x: abs(x[1])) if spreads else (None, 0)
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"benchmark": BENCH, "options_window": f"{win_months.min().date()}..{win_months.max().date()}" if len(win_months) else None,
                    "n_option_months": int(len(win_months))},
         "results": res, "strongest_angle": {"angle": strongest[0], "hi_lo_spread_pp": strongest[1]},
@@ -167,7 +170,7 @@ def build():
                     f"{res.get('extreme_pcvol_top10',{}).get('spread_pp')}pp; flagship lift {lift}pp. "
                     "⚠️ EXPLORATORY — 47mo options data (2022-09..2026-08, ~30k stock-months for pc_vol), spanning multiple regimes. "
                     "Suggestive at best; would need multi-year options history to validate as a live overlay."),
-        "caveat": "Options data ~14mo single regime; monthly-sampled put/call; market-adjusted fwd returns. NOT validatable "
+        "caveat": "Options data ~47mo (2022-09..2026-08), single provider; monthly-sampled put/call; market-adjusted fwd returns. NOT validatable "
                   "on this window — a scouting pass to see if put/call deserves a longer-history data pull.",
     }
     return payload
@@ -176,7 +179,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/putcall.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/putcall.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

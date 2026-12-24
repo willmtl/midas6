@@ -31,6 +31,7 @@ def _spy_regime():
         "ma50_up": (c.rolling(50).mean() > c.rolling(50).mean().shift(10)),
         "ret20": (c / c.shift(20) - 1) * 100,
     })
+    df = df.shift(1)                       # regime for day d = as of the PRIOR close (d's close unknown intraday)
     df.index = pd.to_datetime(spy.index).normalize()
     return df
 
@@ -156,7 +157,7 @@ def main():
     rows.sort(key=lambda r: -r["total_return_pct"])
 
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "scheme": "steep_2x", "signals": C.COMBINED, "hold_bars": C.HOLD_BARS,
         "n_eligible_trades": len(eligible), "diagnostics": diag, "filters": rows,
         "note": ("Where the H4-on-C dip-buy loses, and filters to cut the losing streaks. Trades = the "
@@ -166,7 +167,10 @@ def main():
     }
     STUD = Path(__file__).resolve().parent / ".data" / "studies"
     STUD.mkdir(parents=True, exist_ok=True)
-    (STUD / "h4_c_regime.json").write_text(json.dumps(payload, indent=2, default=str))
+    _dst = STUD / "h4_c_regime.json"
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    (_tmp).write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -68,6 +68,9 @@ def build():
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
     midx = etf_m.index
+    _last = etf_daily[BENCH].index.max()
+    if _last < _last + pd.offsets.BMonthEnd(0):                  # partial last month (data ends mid-month) -> drop
+        midx = midx[midx < _last.to_period("M").to_timestamp()]
     etf_trail = etf_m.pct_change(LOOKBACK)
     stock_daily = load_candles(all_holds)
     stock_m = _monthly_close(stock_daily).reindex(midx)
@@ -80,9 +83,10 @@ def build():
     def Rf(p):
         return p.reindex(index=midx, columns=common)
     px = stock_m[common]
+    px_x = px.ffill()                    # exit price: a name delisted mid-hold keeps its last close (not dropped)
     shares, equity, ni, debt = map(Rf, (shares, equity, ni, debt))
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     vlow_debt = (debt / equity.where(equity != 0)) < 0.5
     rsi = pd.DataFrame({t: _rsi(stock_daily[t]["Close"]).resample("ME").last().reindex(midx)
@@ -131,9 +135,9 @@ def build():
                 continue
             for lab, H, mny, dte in VARIANTS:
                 j = i + H
-                if j >= len(midx) or pd.isna(px.loc[midx[j], pick]):
+                if j >= len(midx) or pd.isna(px_x.loc[midx[j], pick]):
                     continue
-                ret = float(px.loc[midx[j], pick] / S0 - 1)
+                ret = float(px_x.loc[midx[j], pick] / S0 - 1)
                 if mny is None:
                     out[lab].append(ret)
                     continue
@@ -159,7 +163,7 @@ def build():
     def lift(a, b):
         return None if not (res.get(a) and res.get(b)) else round(res[a]["mean_pct"] - res[b]["mean_pct"], 1)
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"lookback_months": LOOKBACK, "top_n": TOP_N, "benchmark": BENCH,
                    "note": "perfect plays; option DTE = hold + ~60d buffer"},
         "results": res,
@@ -177,7 +181,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

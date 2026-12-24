@@ -49,7 +49,7 @@ def _stats(rets, spy_rets):
     total = float(np.prod(1 + r) - 1) * 100
     spy = float(np.prod(1 + np.array(spy_rets)) - 1) * 100
     sharpe = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100)  # DD from start equity 1.0
     t = _tstat_from_returns(list(r))
     te = _tstat_from_returns(list(r - np.asarray(spy_rets, float)[:n]))  # t of monthly excess vs SPY: the alpha test
     return {"total_return": round(total, 1), "vs_spy": round(total - spy, 1), "sharpe": round(sharpe, 2),
@@ -92,7 +92,9 @@ def build():
     book_stable = equity >= equity.shift(12)                 # book not shrinking vs ~1yr ago
     profitable = ni > 0
     ni_improving = ni > ni.shift(4)                          # net income better than ~2 quarters ago
-    trap = (ni < 0) & (~book_stable)                         # unprofitable AND book shrinking
+    # trap needs a KNOWN shrink: with <12mo of equity history shift(12) is NaN, and ~book_stable
+    # (NaN>=x = False) used to flag every unprofitable name a trap during the first test year
+    trap = (ni < 0) & (equity < equity.shift(12))            # unprofitable AND book shrinking
 
     print(f"months {len(midx)} | stocks {stock_m.shape[1]} | pb {pb.shape}", flush=True)
     warmup = max(LOOKBACK, 1)
@@ -129,7 +131,7 @@ def build():
 
     def _etf_ret(etf, date, ndate):
         if etf in etf_m.columns:
-            r = _ret_delist(etf_m[etf], date, ndate)
+            r = _ret_delist(etf_m[etf], date, ndate, daily=etf_daily[etf]["Close"] if etf in etf_daily else None)
             return r if r is not None and np.isfinite(r) else None
         return None
 
@@ -146,7 +148,7 @@ def build():
                 _, holds = sector_map.get(etf, (etf, []))
                 pk = _pick(variant, holds, date)
                 if pk is not None:
-                    r = _ret_delist(stock_m[pk], date, ndate)
+                    r = _ret_delist(stock_m[pk], date, ndate, daily=stock_daily[pk]["Close"] if pk in stock_daily else None)
                     if r is not None and np.isfinite(r):
                         slot.append(float(r)); continue
                 if fallback:
@@ -175,7 +177,7 @@ def build():
     helps = results[best]["no_fallback"]["vs_spy"] > base["vs_spy"]
 
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"lookback_months": LOOKBACK, "top_n_sectors": TOP_N, "benchmark": BENCH,
                    "months": int(len(midx)), "limit": limit,
                    "note": "same arm3_lowpb selection; profitability filter varies the candidate set (PIT)"},
@@ -195,7 +197,9 @@ def build():
 def main():
     payload = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

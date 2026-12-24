@@ -6,9 +6,8 @@ float, market cap) to see which kinds of companies actually rebound.
 Universe = every ticker that has BOTH DB candles AND a Fundamental row, minus the sector
 ETFs / benchmarks. Signal defaults to `seq_rsi20_ad_rising_rsi`; exit defaults to `6m`.
 
-⚠️ LOOKAHEAD CAVEAT: fundamentals are yfinance's CURRENT snapshot, not point-in-time. A
-trade from 3y ago is bucketed by the company's PE/float TODAY. Read results as directional
-(does 'the kind of company that looks good now' rebound better historically), not tradable.
+Buckets are POINT-IN-TIME (pit_fundamentals metrics as of each entry date, same as
+all_on_all_study). Earlier versions bucketed by the CURRENT yfinance snapshot (lookahead).
 
 Run in the backend container:
   docker compose run --rm backend python -u seq_fundamental_study.py --db
@@ -46,6 +45,8 @@ def build_universe():
     have_candles = set(Candle.objects.values_list("ticker", flat=True).distinct())
     return sorted((have_candles & have_fund) - etfs)
 
+DAILY_CLOSE = {}   # ticker -> daily Close from every load_candles call; _ret_delist falls back to it at delistings
+
 
 def load_candles(tickers, interval="1d"):
     import os
@@ -64,6 +65,8 @@ def load_candles(tickers, interval="1d"):
     out = {}
     for tk, g in big.groupby("ticker", sort=False):
         out[tk] = g.sort_values("date").set_index("date")[["Open", "High", "Low", "Close", "Volume"]]
+        if interval == "1d":
+            DAILY_CLOSE[tk] = out[tk]["Close"]
     return out
 
 
@@ -365,7 +368,10 @@ def _compute_trades(candles, sig_fn, exit_fn):
         n = len(close)
         for d in sig[sig].index:
             idx = sdf.index.get_loc(d)
-            exit_idx = exit_fn(sdf, idx)
+            try:
+                exit_idx = exit_fn(sdf, idx)
+            except Exception:   # one bad exit used to abort the whole chunk
+                exit_idx = None
             if exit_idx is None or exit_idx <= idx or exit_idx >= n:
                 continue
             ep = float(close[idx])
@@ -387,7 +393,35 @@ def _worker(payload):
         pass  # already set up (e.g. fork); safe to ignore
     _, sig_fn = SIGNALS[signal_key]
     _, exit_fn = EXITS[exit_key]
-    return _compute_trades(load_candles(tickers), sig_fn, exit_fn)
+    candles = load_candles(tickers)
+    trades = _compute_trades(candles, sig_fn, exit_fn)
+    return _label_trades(candles, trades)
+
+
+def _label_trades(candles, trades):
+    """Attach POINT-IN-TIME dimension labels to each (ticker, entry_idx, ret) trade.
+    Previously the bucket loop read `funds[tk][field]` — today's snapshot — for every dim, so
+    Market cap / Profit margin / Float buckets were labelled with CURRENT values on years-old
+    trades (lookahead), and the other PIT dims (pe, ps, ...) were all NA. Mirrors all_on_all."""
+    from pit_fundamentals import prepare_pit_metrics, load_splits
+    tks = sorted({t[0] for t in trades})
+    if not tks:
+        return []
+    reports, divs = load_financial_reports(tks), load_dividends(tks)
+    insider, filings = load_insider(tks), load_filings(tks)
+    darkpool, news, splits = load_darkpool(tks), load_news(tks), load_splits(tks)
+    funds = load_fundamentals(tks)
+    spy = load_candles(["SPY"]).get("SPY")
+    spy = spy["Close"] if spy is not None else None
+    pit_cache, out = {}, []
+    for tk, idx, r in trades:
+        pm = pit_cache.get(tk)
+        if pm is None:
+            pm = pit_cache[tk] = prepare_pit_metrics(
+                candles[tk], reports.get(tk), divs.get(tk), spy, insider.get(tk), filings.get(tk),
+                darkpool.get(tk), news.get(tk), splits.get(tk))
+        out.append((tk, idx, r, label_trade(pm, candles[tk].index[idx], funds.get(tk, {}))))
+    return out
 
 
 def _chunk(seq, n):
@@ -414,9 +448,11 @@ def run(signal_key, exit_key, limit=None, jobs=1):
     funds = load_fundamentals(tickers)
     print(f"Signal: {sig_name}  |  Exit: {exit_name}  |  jobs: {jobs}\n")
 
-    trades = []  # (ticker, return_pct)
+    trades = []  # (ticker, entry_idx, return_pct, pit_labels)
     if jobs <= 1:
-        trades = _compute_trades(load_candles(tickers), sig_fn, exit_fn)
+        _c = load_candles(tickers)
+        trades = _label_trades(_c, _compute_trades(_c, sig_fn, exit_fn))
+        del _c
     else:
         # More chunks than workers -> better load balancing as fast workers steal work.
         import concurrent.futures as cf
@@ -445,11 +481,11 @@ def run(signal_key, exit_key, limit=None, jobs=1):
     # bucket below inherits the same flags.
     from collections import defaultdict
     idxs_by_tk = defaultdict(list)
-    for tk, idx, _r in trades:
+    for tk, idx, _r, _lab in trades:
         idxs_by_tk[tk].append(idx)
     ep_by_tk = {tk: _episode_starts(sorted(ix)) for tk, ix in idxs_by_tk.items()}
     # Augment each trade with is_episode; buckets carry (ret, is_ep) pairs.
-    trades = [(tk, idx, r, idx in ep_by_tk[tk]) for tk, idx, r in trades]
+    trades = [(tk, idx, r, idx in ep_by_tk[tk], lab) for tk, idx, r, lab in trades]
 
     def _agg(pairs):
         # pairs: list of (return_pct, is_episode)
@@ -463,7 +499,7 @@ def run(signal_key, exit_key, limit=None, jobs=1):
                 "eff_trades": len(eff),
                 "t_stat": _tstat_from_returns(eff)}
 
-    all_pairs = [(r, is_ep) for _tk, _idx, r, is_ep in trades]
+    all_pairs = [(r, is_ep) for _tk, _idx, r, is_ep, _lab in trades]
     overall = _agg(all_pairs)
     print(f"=== {signal_key} on ALL STOCKS ({overall['trades']} trades, "
           f"eff {overall['eff_trades']}, t={overall['t_stat']}) ===")
@@ -471,14 +507,11 @@ def run(signal_key, exit_key, limit=None, jobs=1):
 
     # Bucket by each fundamental dimension
     by_dimension = {}
-    # NOTE: this standalone single-signal path buckets by the current snapshot only, so
-    # point-in-time dims (which read from the PIT metrics frame, not `funds`) fall to NA
-    # here. The all-on-all engine (all_on_all_study.py) does true point-in-time bucketing.
+    # Labels are point-in-time (see _label_trades), identical to the all-on-all engine.
     for dim_name, field, bucket_fn, order, _pit in DIMENSIONS:
         buckets = {}
-        for tk, _idx, r, is_ep in trades:
-            fv = funds.get(tk, {}).get(field)
-            buckets.setdefault(bucket_fn(fv), []).append((r, is_ep))
+        for tk, _idx, r, is_ep, lab in trades:
+            buckets.setdefault(lab.get(dim_name, "NA"), []).append((r, is_ep))
         rows = []
         print(f"--- {dim_name} ---")
         for label in order:
@@ -499,7 +532,9 @@ def run(signal_key, exit_key, limit=None, jobs=1):
         "by_dimension": by_dimension,
     }
     path = STUDIES_DIR / f"seq_fundamental_{signal_key}.json"
-    path.write_text(json.dumps(out, indent=2))
+    _tmp = path.with_name(path.name + ".tmp")
+    _tmp.write_text(json.dumps(out, indent=2))
+    os.replace(_tmp, path)
     print(f"Saved -> {path}")
     return out
 

@@ -1,15 +1,17 @@
 """Dash for cash (Etula, Rinne, Suominen & Vaittinen 2020, RFS): month-end payment needs make investors sell equities
 in the days before the turn of the month. US returns are low on trading days -7..-4 before the last trading day (0) and
-high on -3..+3. SPY / QQQ daily 2017-2026 (data.bars). Mean return per window and per relative day, t, [all | <=2021 | 2022+],
+high on -3..+3. SPY / QQQ daily 2017-2026 (total return, dividends in). Mean return per window and per relative day, t, [all | <=2021 | 2022+],
 and an avoid-the-dash book (cash on days -7..-4) vs buy-and-hold.
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/dash_for_cash.py"""
 import numpy as np
 import pandas as pd
-from engine import data
+from engine.experiments.income_etfs import total_return
 
 for tk in ('SPY', 'QQQ'):
-    c = data.bars(tk, '2016-11-01').adj_close
+    c = total_return(tk, '2016-11-01')[0]   # with dividends: SPY/QQQ go ex near the 3rd Friday (days ~-7..-4), a price-only ex-day drop would fake a dash
     r = c.pct_change()['2017':]
+    if c.index[-1] < c.index[-1] + pd.offsets.BMonthEnd(0):   # partial last month: its last day is not the turn of the month
+        r = r[r.index < c.index[-1].to_period('M').start_time]
     m = r.index.to_period('M')
     pos = r.groupby(m).cumcount()
     rel = pos - r.groupby(m).transform('size') + 1   # 0 = last trading day of the month, -1 the day before ...

@@ -4,9 +4,10 @@ django.setup()
 
 import numpy as np, pandas as pd
 from seq_fundamental_study import build_universe, load_candles, load_financial_reports
+from pit_fundamentals import repaired_avail_dates
 from studies import SIGNALS
 from all_on_all_study import _prepare_indicators
-from pit_fundamentals import _ad_state
+from pit_fundamentals import _ad_state, _split_factor, load_splits
 from core.models import Fundamental
 from api.tasks import GICS2ETF
 
@@ -20,7 +21,7 @@ def trail_exit(close, p, n):
             peak = close[k]
         if close[k] <= peak * (1 - TRAIL / 100):
             return k
-    return min(p + MAXH, n - 1)
+    return p + MAXH if p + MAXH < n else None  # still open at the data end: drop, not booked
 
 
 tks = build_universe()
@@ -32,25 +33,27 @@ spy = mkt['SPY']['Close']; spy63 = spy.pct_change(63)
 cap = lambda df: (SIGNALS['new_52low'][1](df).fillna(False).values | SIGNALS['rsi_oversold20'][1](df).fillna(False).values)
 
 recs = []
-cd = load_candles([t for t in tks if t in t2etf])
+cd = load_candles([t for t in tks if t in t2etf]); splits = load_splits(list(cd))  # Close is split-adjusted, EDGAR shares as reported
 for tk, df in cd.items():
     if len(df) < 260:
         continue
     rep = reports.get(tk)
     if rep is None or not len(rep):
         continue
-    r2 = rep.dropna(subset=["avail_date", "shares_outstanding"]).sort_values("avail_date")
+    r2 = rep.dropna(subset=["period_end", "shares_outstanding"]).assign(period_end=lambda x: pd.to_datetime(x["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
+    r2 = r2.assign(avail_date=repaired_avail_dates(r2["period_end"], r2["avail_date"])).sort_values("avail_date", kind="stable")   # raw avail can predate period_end (look-ahead)
     if not len(r2):
         continue
     pit_dates = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy())
     pit_sh = r2["shares_outstanding"].to_numpy(dtype=float)
+    sf = _split_factor(df.index, splits.get(tk)).values  # as-traded price = Close*sf
     _prepare_indicators(df)
     close = df['Close'].values; n = len(close); idx = df.index
     st = _ad_state(df).values
     e = mkt[t2etf[tk]]['Close']; e63 = e.pct_change(63)
     A = cap(df) & (st == 2)
     for p in range(252, n - 2):
-        if not A[p] or close[p] < 1 or p + 5 >= n:
+        if not A[p] or close[p] * sf[p] < 1 or p + 5 >= n:
             continue
         d = idx[p]
         if not (pd.notna(e63.asof(d)) and pd.notna(spy63.asof(d)) and e63.asof(d) > spy63.asof(d)):
@@ -58,8 +61,10 @@ for tk, df in cd.items():
         j = int(pit_dates.searchsorted(d, "right")) - 1
         if j < 0 or np.isnan(pit_sh[j]):
             continue
-        mc = pit_sh[j] * close[p]
+        mc = pit_sh[j] * close[p] * sf[p]
         xi = trail_exit(close, p, n)
+        if xi is None:
+            continue
         recs.append((mc, (close[xi] - close[p]) / close[p] * 100))
 
 D = pd.DataFrame(recs, columns=['mcap', 'ret'])

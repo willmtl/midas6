@@ -54,6 +54,8 @@ def main():
             data[tk] = g.sort_values("date").set_index("date")
     spy_m = data["SPY"]["close"].resample("ME").last()
     midx = spy_m.index[spy_m.index >= "2016-01-01"]
+    if data["SPY"].index[-1] + pd.offsets.BDay(1) <= midx[-1]:   # data ends mid-month: drop partial last month
+        midx = midx[:-1]
     cm = pd.DataFrame({tk: data[tk]["close"].resample("ME").last().reindex(midx) for tk in tickers if tk in data})
     fret = cm.shift(-1) / cm - 1.0
     spy_fwd = spy_m.reindex(midx).shift(-1) / spy_m.reindex(midx) - 1.0
@@ -117,19 +119,19 @@ def main():
         rets, prev, ncount = [], set(), []
         for d in midx[:-1]:
             fr = fret.loc[d]; row = mask.loc[d]
-            names = [t for t in mask.columns if pd.notna(fr[t]) and pit_ok(t, d) and bool(row[t])]
+            names = [t for t in mask.columns if pd.notna(cm.loc[d, t]) and pit_ok(t, d) and bool(row[t])]
             ncount.append(len(names))
             if len(names) < 5:
                 rets.append(np.nan); prev = set(); continue
             cur = set(names); turn = len(cur ^ prev) / (2 * max(len(cur), 1))
-            rets.append(float(fr[names].mean()) - turn * 2 * cost_bps / 1e4); prev = cur
+            rets.append(float(fr[names].fillna(0.0).mean()) - turn * 2 * cost_bps / 1e4); prev = cur
         return pd.Series(rets, index=midx[:-1]), float(np.mean(ncount))
 
     def ctrl():
         rets = []
         for d in midx[:-1]:
-            fr = fret.loc[d]; names = [t for t in cm.columns if t != "SPY" and pd.notna(fr[t]) and pit_ok(t, d)]
-            rets.append(float(fr[names].mean()) if len(names) >= 5 else np.nan)
+            fr = fret.loc[d]; names = [t for t in cm.columns if t != "SPY" and pd.notna(cm.loc[d, t]) and pit_ok(t, d)]   # priced at formation, not survivors of next month
+            rets.append(float(fr[names].fillna(0.0).mean()) if len(names) >= 5 else np.nan)
         return pd.Series(rets, index=midx[:-1])
 
     def stats(pr, bench=None):
@@ -139,7 +141,7 @@ def main():
         eq = np.cumprod(1 + pr.values); yrs = len(pr) / 12.0
         o = {"n": int(len(pr)), "cagr_pct": float((eq[-1] ** (1 / yrs) - 1) * 100) if eq[-1] > 0 else -100.0,
              "sharpe": float(pr.mean() / pr.std() * math.sqrt(12)) if pr.std() > 0 else 0.0,
-             "maxdd_pct": float((eq / np.maximum.accumulate(eq) - 1).min() * 100)}
+             "maxdd_pct": float((eq / np.maximum(np.maximum.accumulate(eq), 1.0) - 1).min() * 100)}
         if bench is not None:
             b = bench.reindex(pr.index).fillna(0.0); o["vs_spy_pp"] = float(((eq[-1] - 1) - (np.cumprod(1 + b.values)[-1] - 1)) * 100)
         return o
@@ -163,7 +165,9 @@ def main():
         print(f"{lab:>24} {avgn:>5.0f} {st.get('cagr_pct',0):>+6.1f}% {st.get('sharpe',0):>5.2f} {st.get('vs_spy_pp',0):>+6.0f} {vc:>+6.1f}", flush=True)
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    open(OUT, "w").write(json.dumps(res, indent=2, default=float))
+    _tmp = str(OUT) + ".tmp"
+    open(_tmp, "w").write(json.dumps(res, indent=2, default=float))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

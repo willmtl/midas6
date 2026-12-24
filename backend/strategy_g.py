@@ -94,6 +94,8 @@ def build_panels(uni, tgts):
         for tk, r in _reports.items():
             if field not in r.columns:
                 continue
+            from pit_fundamentals import repaired_avail_dates   # raw avail_date can be <= period_end (look-ahead)
+            r = r.assign(avail_date=repaired_avail_dates(r["period_end"], r["avail_date"]).values)
             d = r[["period_end", "avail_date", field]].dropna(subset=[field]).copy()
             if d.empty:
                 continue
@@ -110,6 +112,10 @@ def build_panels(uni, tgts):
     mvol = close_d.pct_change().rolling(60, min_periods=20).std().resample("ME").last().reindex(midx)
     fwd = mclose.shift(-1) / mclose - 1.0
     spy_ret = mclose["SPY"].shift(-1) / mclose["SPY"] - 1.0
+    # data ends mid-month -> the last bar is a partial month: its fwd/spy_ret (booked at midx[-2]) is NOT a full
+    # month; blank it. midx/mclose keep the partial bar so latest_picks still sees the most recent close.
+    if len(midx) >= 2 and close_d.index.max() + pd.offsets.BDay(1) <= midx[-1]:
+        fwd.loc[midx[-2]] = np.nan; spy_ret.loc[midx[-2]] = np.nan
     return dict(mclose=mclose, mdvol=mdvol, ups=ups, ttm_ni=ttm_ni, mvol=mvol, fwd=fwd, spy_ret=spy_ret, midx=midx)
 
 
@@ -175,10 +181,12 @@ def perf(ret, spy_ret, posw=None):
     """Summary stats. Percentages as numbers (e.g. 31.1). Returns dict(total,cagr,sharpe,maxdd,hit,beat_spy,n_mo,pos_win)."""
     pr = ret.dropna(); eq = np.cumprod(1 + pr.values)
     yrs = len(pr) / 12.0; sr = spy_ret.reindex(pr.index).values
+    eq1 = np.concatenate([[1.0], eq]); ok = np.isfinite(sr)          # DD from base 1; beat_spy only where SPY known
     return dict(total=(eq[-1] - 1) * 100, cagr=(eq[-1] ** (1 / yrs) - 1) * 100,
                 sharpe=float(pr.mean() / pr.std() * np.sqrt(12)),
-                maxdd=float((eq / np.maximum.accumulate(eq) - 1).min() * 100),
-                hit=float((pr.values > 0).mean() * 100), beat_spy=float(np.nanmean(pr.values > sr) * 100),
+                maxdd=float((eq1 / np.maximum.accumulate(eq1) - 1).min() * 100),
+                hit=float((pr.values > 0).mean() * 100),
+                beat_spy=float((pr.values[ok] > sr[ok]).mean() * 100) if ok.any() else float("nan"),
                 n_mo=int(len(pr)), pos_win=None if posw is None else float(posw * 100))
 
 
@@ -222,7 +230,7 @@ def build_payload(P):
     last_d = sorted(r25["holdings"])[-1]
     spy = perf(P["spy_ret"], P["spy_ret"])
     return dict(
-        computed_at=pd.Timestamp.utcnow().isoformat(),
+        computed_at=pd.Timestamp.now("UTC").isoformat(),
         config=dict(top_frac=TOP_FRAC, profit_gate=True, weight="equal", dvol_floor=DVOL_FLOOR,
                     price_floor=PRICE_FLOOR, stale_days=STALE_DAYS, rebalance="monthly"),
         cost_grid=core_grid + smooth_grid, spy=spy,
@@ -262,7 +270,8 @@ def main():
     if a.sweep:
         _print_sweep(P)
     p = build_payload(P)
-    OUT.parent.mkdir(parents=True, exist_ok=True); OUT.write_text(json.dumps(p, indent=2, default=str))
+    OUT.parent.mkdir(parents=True, exist_ok=True); tmp = OUT.with_suffix(".tmp")
+    tmp.write_text(json.dumps(p, indent=2, default=str)); tmp.replace(OUT)   # StrategyGView serves OUT live: no half-written reads
     print(f"verdict: {p['walk_forward']['verdict']}", flush=True)
     if a.db:
         try:

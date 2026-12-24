@@ -29,7 +29,7 @@ from seq_fundamental_study import load_candles, load_financial_reports
 from trend_stock_studies import _pit_monthly_panel, _available_at, _ret_delist, CRYPTO
 from backtest_lowpb import _monthly_close, BENCH
 import price_basis
-from core.models import OptionSnapshot
+from core.models import OptionSnapshot, DividendHistory
 
 OUT = Path(__file__).resolve().parent / ".data" / "studies" / "deep_itm.json"
 LOOKBACK, TOP_N, R_F = 6, 10, 0.04
@@ -89,8 +89,12 @@ def build():
         return p.reindex(index=midx, columns=common)
     px = stock_m[common]
     shares, equity, ni, debt = map(Rf, (shares, equity, ni, debt))
-    pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    at = price_basis.as_traded_close(px)
+    pb = (at * shares) / equity.where(equity != 0)
+    divs = pd.DataFrame.from_records(list(DividendHistory.objects.filter(ticker__in=list(common)).values_list(
+        "ticker", "ex_date", "amount")), columns=["ticker", "ex_date", "amount"])
+    divs["ex_date"] = pd.to_datetime(divs["ex_date"])
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     vlow_debt = (debt / equity.where(equity != 0)) < 0.5
     rsi = pd.DataFrame({t: _rsi(stock_daily[t]["Close"]).resample("ME").last().reindex(midx)
@@ -127,14 +131,14 @@ def build():
         top5 = set(ranks[:5]); picks = []
         for etf in ranks:
             _, holds = sector_map.get(etf, (etf, []))
-            cands = [h for h in holds if h in px.columns and _available_at(px[h], date)
+            cands = [h for h in holds if h in px.columns and all(h != q[1] for q in picks) and _available_at(px[h], date)
                      and pd.notna(pb.loc[date, h]) and pb.loc[date, h] > 0 and not bool(trap.loc[date, h])]
             ld = [c for c in cands if bool(low_debt.loc[date, c])]
             use = ld or cands
             if not use:
                 continue
             pick = pb.loc[date, use].idxmin()
-            r = _ret_delist(px[pick], date, ndate)
+            r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
             if r is not None and np.isfinite(r):
                 picks.append((etf, pick, float(r)))
         if not picks:
@@ -152,7 +156,7 @@ def build():
                 continue
             iv1 = iv1 if iv1 is not None else iv0
             n_opt += 1
-            ST = S0 * (1 + ret)
+            ST = S0 * (1 + ret)   # candle close is split-adjusted only: ret is already the price return the option holder gets
             grp = "perfect" if sc >= 4 else None
             B["stock"]["all"].append(ret)
             if grp:
@@ -175,6 +179,8 @@ def build():
     print(f"\n=== DEEP-ITM / LEAPS (leveraged stock replacement) — coverage {cov}% ===", flush=True)
     print(f"  {'struct':11} {'lev':>4}  {'PERFECT mean/med/win':26}  {'avgWin/avgLoss/worst'}", flush=True)
     sp = res["stock"]["perfect"]
+    if not sp:
+        raise SystemExit("no perfect-play picks with IV coverage: nothing to compare")
     print(f"  {'stock':11} {'1.0':>4}  {sp['mean_pct']}/{sp['median_pct']}/{sp['win_pct']}%{'':6}  "
           f"{sp['avg_win_pct']}/{sp['avg_loss_pct']}/{sp['worst_pct']}%", flush=True)
     for lab, _, _ in STRUCTS:
@@ -185,11 +191,11 @@ def build():
               f"{p['avg_win_pct']}/{p['avg_loss_pct']}/{p['worst_pct']}%", flush=True)
 
     # pick the structure with best perfect-play mean that also keeps median > -50 (not a lottery)
-    cand = [(lab, res[lab]["perfect"]) for lab, _, _ in STRUCTS if res[lab]["perfect"]]
+    cand = [(lab, res[lab]["perfect"]) for lab, _, _ in STRUCTS if res[lab]["perfect"] and res[lab]["perfect"]["median_pct"] > -50]
     best = max(cand, key=lambda kv: kv[1]["mean_pct"])[0] if cand else None
     bp = res[best]["perfect"] if best else None
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"structs": [{"label": l, "moneyness": m, "dte": d} for l, m, d in STRUCTS],
                    "avg_leverage": avg_lev, "coverage_pct": cov, "hold": "to monthly rebalance"},
         "results": res, "best_mean_struct": best,
@@ -207,7 +213,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

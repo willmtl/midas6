@@ -1,0 +1,10 @@
+rows 2924 (9 names, 346 Fridays); implied borrow (ann.) median by name: AAPL -0.61%, AMZN -0.27%, AVGO -2.05%, COST -0.95%, GOOGL -0.21%, META -0.26%, MSFT -0.78%, NVDA -0.36%, TSLA -0.23%
+  |iv_f - iv_p| median 0.12 vol pts, p90 0.56; rank corr plain vs strip 0.999
+
+plain: top3 - bottom3 per Friday (pt of strike) sum +38.35 IS +98.43 OOS -60.08 | median +0.089 win 53% | top5% |x| weeks +8.85, rest +29.50; top3 alone sum +268.65 worst week -17.63, bottom3 sum +230.31 worst -24.35
+  IS  rank corr(plain, pnl) +0.074 n 1763
+  OOS rank corr(plain, pnl) +0.059 n 1161
+
+strip: top3 - bottom3 per Friday (pt of strike) sum +37.29 IS +95.72 OOS -58.44 | median +0.105 win 54% | top5% |x| weeks +8.85, rest +28.43; top3 alone sum +266.87 worst week -17.63, bottom3 sum +229.58 worst -24.35
+  IS  rank corr(strip, pnl) +0.072 n 1763
+  OOS rank corr(strip, pnl) +0.060 n 1161

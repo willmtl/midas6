@@ -1,0 +1,11 @@
+months 95 (2019-01..2026-11); used-car CPI 3m change median -0.11%; lenders minus XLF 21d, all months median +0.06%
+  big decline                    2019       n  3 short-vs-XLF sum  +0.69pt median +0.65 win 67% ex-top10%  -0.49 | lenders raw median +0.28% | months 19-04, 19-05, 19-06
+  big decline                    IS 2020-23 n 17 short-vs-XLF sum -19.71pt median -0.88 win 47% ex-top10%  -5.44 | lenders raw median +3.41% | months 20-05, 20-06, 20-07, 21-01, 21-09, 22-04, 22-05, 22-09
+  big decline                    OOS 2024+  n 10 short-vs-XLF sum +15.21pt median +2.18 win 70% ex-top10% +25.78 | lenders raw median -2.45% | months 24-01, 24-02, 24-03, 24-05, 24-06, 24-07, 24-08, 26-01
+  big decline + delinquency up   2019       n  1 short-vs-XLF sum  +1.17pt median +1.17 win 100% ex-top10%  +0.00 | lenders raw median +0.28% | months 19-04
+  big decline + delinquency up   IS 2020-23 n 15 short-vs-XLF sum -23.77pt median -0.88 win 47% ex-top10%  -9.51 | lenders raw median +3.45% | months 20-05, 20-06, 20-07, 22-04, 22-05, 22-09, 22-10, 22-11
+  big decline + delinquency up   OOS 2024+  n  7 short-vs-XLF sum +17.34pt median +0.45 win 71% ex-top10%  +8.61 | lenders raw median -2.06% | months 24-01, 24-02, 24-03, 24-05, 24-06, 24-07, 24-08
+  other months                   2019       n  9 short-vs-XLF sum  -0.39pt median -2.14 win 33% ex-top10%  -6.07 | lenders raw median +1.97% | months 19-01, 19-02, 19-03, 19-07, 19-08, 19-09, 19-10, 19-11
+  other months                   IS 2020-23 n 31 short-vs-XLF sum -20.91pt median -0.64 win 42% ex-top10% -10.31 | lenders raw median +5.21% | months 20-01, 20-02, 20-03, 20-04, 20-08, 20-09, 20-10, 20-11
+  other months                   OOS 2024+  n 24 short-vs-XLF sum  +4.75pt median +0.98 win 54% ex-top10% +24.28 | lenders raw median -0.65% | months 24-04, 24-09, 24-10, 24-11, 24-12, 25-01, 25-02, 25-03
+rank corr(used-car 3m change, lenders-XLF 21d) IS +0.02 OOS +0.17

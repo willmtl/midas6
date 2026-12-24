@@ -38,14 +38,16 @@ OUT = Path(__file__).resolve().parent / ".data" / "studies" / "earnings_cut.json
 
 
 def load_miss_dates(tickers):
-    """ticker -> sorted list of (report_ts, grounded_score, eps_surprise_pct)."""
+    """ticker -> sorted list of (known_ts, grounded_score, eps_surprise_pct). known_ts = report_date, or
+    report_date+31d when the score includes guidance (ground_earnings reads an estimate snapshot up to 30d AFTER the report)."""
     from core.models import EarningsEvent
     out = {}
     for r in EarningsEvent.objects.filter(ticker__in=list(tickers)).values(
-            "ticker", "report_date", "grounded_score", "eps_surprise_pct"):
+            "ticker", "report_date", "grounded_score", "eps_surprise_pct", "guidance_eps_pct"):
         if r["report_date"]:
+            lag = pd.Timedelta(days=31) if (r["grounded_score"] is not None and r["guidance_eps_pct"] is not None) else pd.Timedelta(0)
             out.setdefault(r["ticker"], []).append(
-                (pd.Timestamp(r["report_date"]), r["grounded_score"], r["eps_surprise_pct"]))
+                (pd.Timestamp(r["report_date"]) + lag, r["grounded_score"], r["eps_surprise_pct"]))
     for t in out:
         out[t].sort(key=lambda x: x[0])
     return out
@@ -70,7 +72,7 @@ def _perf(r, spy):
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     ann = (float(np.prod(1 + r)) ** (12.0 / n) - 1) * 100 if n else 0.0
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1.0)) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), annual=round(ann, 1), sharpe=round(sh, 2),
                 dd=round(dd, 1), t_stat=round(t, 2) if t is not None else None, months=n, spy_total=round(sp, 1))
@@ -99,7 +101,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol, adl_m = {}, {}
     for t in common:
@@ -141,15 +143,15 @@ def build():
             if not np.isfinite(sp):
                 continue
             # --- 1. exits (evaluated at `date`, before earning date->ndate) ---
-            survivors = {}
+            survivors = {}; cut = set()          # cut = exited on miss/max-hold: not re-picked at this date
             for t, pos in held.items():
                 hm = i - pos["entry_i"]           # complete months already held
                 if policy == "rotate_1mo":
                     rot_exits += 1; hold_lens.append(hm + 1); continue
                 if hm >= max_hold:
-                    maxhold_exits += 1; hold_lens.append(hm + 1); continue
+                    maxhold_exits += 1; hold_lens.append(hm + 1); cut.add(t); continue
                 if policy == "cut_on_miss" and missed_between(earn.get(t), pos["entry_date"], date):
-                    miss_exits += 1; hold_lens.append(hm + 1); continue
+                    miss_exits += 1; hold_lens.append(hm + 1); cut.add(t); continue
                 survivors[t] = pos
             # --- 2. fill top-accel sectors not already represented by a survivor ---
             rep_sectors = {p["etf"] for p in survivors.values()}
@@ -159,7 +161,7 @@ def build():
                     break
                 if etf in rep_sectors:
                     continue
-                pick = eligible(etf, date, set(survivors.keys()))
+                pick = eligible(etf, date, set(survivors.keys()) | cut)
                 if pick is None:
                     continue
                 survivors[pick] = {"entry_i": i, "entry_date": date, "etf": etf}
@@ -168,7 +170,7 @@ def build():
             # --- 3. weight (div_2x) + realize date->ndate ---
             wsum = rr = 0.0; live = {}
             for t, pos in held.items():
-                r = _ret_delist(px[t], date, ndate)
+                r = _ret_delist(px[t], date, ndate, daily=stock_daily[t]["Close"] if t in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     hold_lens.append(i - pos["entry_i"] + 1); continue   # delisted -> exits
                 w = divweight(t, date)
@@ -217,13 +219,13 @@ def build():
     )
     print("\n" + verdict, flush=True)
     return {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "min_dvol": MIN_DVOL, "max_holds": MAX_HOLDS, "benchmark": BENCH,
                    "months": int(len(midx)), "miss_rule": "grounded_score<0 (else eps_surprise<-1%) in hold window",
                    "pb_basis": "as-traded", "weight": "div_2x"},
         "results": results, "verdict": verdict,
         "caveat": "Positions persist; one per top-accel sector; exit on 1mo (baseline) / max-hold / earnings-miss. "
-                  "PIT, no fees, present-day-holdings survivorship. grounded_score PIT at report. Held names whose "
+                  "PIT, no fees, present-day-holdings survivorship. grounded_score known at report, +31d when it includes guidance. Held names whose "
                   "sector leaves top-10 are kept until miss/max-hold (that IS the ride-winners premise).",
     }
 
@@ -231,7 +233,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

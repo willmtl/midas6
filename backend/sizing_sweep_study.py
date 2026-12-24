@@ -29,7 +29,7 @@ def _stats(r, spy):
         return dict(total=0, vs_spy=0, sharpe=0, dd=0, win=0)
     tot = float(np.prod(1 + r) - 1) * 100; sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1.0)) - 1).min() * 100)
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 win=round((r > 0).mean() * 100, 1))
 
@@ -45,6 +45,9 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    # drop a trailing PARTIAL month (data ends before that month's last business day)
+    if len(etf_m) and etf_daily[BENCH].index[-1] < pd.offsets.BMonthEnd().rollback(etf_m.index[-1]):
+        etf_m = etf_m.iloc[:-1]
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
@@ -57,7 +60,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     mret = px.pct_change()
     vol6 = mret.rolling(6).std()                        # trailing ~6mo monthly-return vol (for inv-vol)
@@ -115,7 +118,7 @@ def build():
             if not g:
                 continue
             pick = min(g, key=lambda h: pb.loc[date, h])
-            r = _ret_delist(px[pick], date, ndate)
+            r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
             if r is None or not np.isfinite(r):
                 continue
             is_div = bool(pd.notna(adsl.get(pick)) and pd.notna(pr3.get(pick)) and adsl.get(pick) > 0 and pr3.get(pick) < 0)
@@ -144,7 +147,7 @@ def build():
     best_ret = max(res, key=lambda k: res[k]["total"])
     base = res["top10_equal"]
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_ns": TOP_NS, "schemes": SCHEMES, "benchmark": BENCH, "months": int(len(spies))},
         "results": res, "best_sharpe": best_sh, "best_return": best_ret, "baseline_top10_equal": base,
         "verdict": (f"Best Sharpe = {best_sh} (Sh {res[best_sh]['sharpe']}, total {res[best_sh]['total']}%, DD {res[best_sh]['dd']}%); "
@@ -158,7 +161,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/sizing_sweep.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/sizing_sweep.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

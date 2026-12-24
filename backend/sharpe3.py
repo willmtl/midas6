@@ -40,7 +40,7 @@ def st(x):
         return np.nan, np.nan, np.nan
     eq = (1 + x).cumprod()
     yrs = len(x) / 252
-    return eq.iloc[-1] ** (1 / yrs) - 1, (eq / eq.cummax() - 1).min(), x.mean() / x.std() * 252 ** .5
+    return eq.iloc[-1] ** (1 / yrs) - 1, (eq / eq.cummax().clip(lower=1) - 1).min(), x.mean() / x.std() * 252 ** .5
 
 
 def line(k, x):
@@ -89,8 +89,9 @@ for b, f in books.items():
 
 # all low-corr sleeves together on the stack: MR K5 above200 + BTC 20d trend (crypto_momentum.py's most robust sleeve) + TSMOM; weights grid-picked on 2020-22
 btc = yf.download("BTC-USD", start="2017-01-01", progress=False, auto_adjust=True)["Close"].squeeze()
-S["BTC 20d trend"] = btc.pct_change().where((btc > btc.shift(20)).shift(fill_value=False), 0)
 w = pd.read_csv("_stack_equity.csv", index_col=0, parse_dates=True).filter(regex="take 4x, wait").iloc[:, 0].pct_change().dropna()
+td = lambda r: (1 + r.fillna(0)).cumprod().reindex(w.index, method="ffill").pct_change().fillna(0)   # calendar-day crypto -> stack days, weekends compounded in
+S["BTC 20d trend"] = td(btc.pct_change().where((btc > btc.shift(20)).shift(fill_value=False), 0))
 X = pd.DataFrame({k: S[k].reindex(w.index).fillna(0) for k in ("MR K5 above200", "BTC 20d trend", "TSMOM 8 ETF")})
 print("\n== stack + sleeves overlay (stack weight 1, sleeves added on margin) ==")
 line("BTC 20d trend", S["BTC 20d trend"])
@@ -250,7 +251,7 @@ for c in (1, .3, .2, .1):
     port = pd.concat(parts)
     yr = port.groupby(port.index.year).apply(lambda r: r.mean() / r.std() * 252 ** .5).round(2).to_dict()
     eq = (1 + port).cumprod(); mo = eq.resample("ME").last().pct_change().dropna()
-    print(f"cap {c}: 2021+ S{port.mean() / port.std() * 252 ** .5:.2f} 2023+ S{port['2023':].mean() / port['2023':].std() * 252 ** .5:.2f} monthly 2023+ {mo['2023':].mean() / mo['2023':].std() * 12 ** .5:.2f} DD {(eq / eq.cummax() - 1).min():.0%} | {yr}")
+    print(f"cap {c}: 2021+ S{port.mean() / port.std() * 252 ** .5:.2f} 2023+ S{port['2023':].mean() / port['2023':].std() * 252 ** .5:.2f} monthly 2023+ {mo['2023':].mean() / mo['2023':].std() * 12 ** .5:.2f} DD {(eq / eq.cummax().clip(lower=1) - 1).min():.0%} | {yr}")
 s21 = w["2021":]; print(f"stack alone 2021+ S{s21.mean() / s21.std() * 252 ** .5:.2f}")
 
 # round 9: long-vol tail hedge. A hedge h raises Sharpe only if its Sharpe > corr * stack Sharpe
@@ -333,7 +334,7 @@ for d in first:
     intr = abs(spot[fe] - K)
     bx = QI.loc[(fe, be, K)].sb if (fe, be, K) in QI.index else np.nan
     tr.append((fe, (F.sb - intr) / S, (intr - F.sa) / S, (F.sb - intr - B.sa + bx) / S))
-T = pd.DataFrame(tr, columns=["date", "short straddle", "long straddle", "calendar"]).set_index("date").dropna()
+T = pd.DataFrame(tr, columns=["date", "short straddle", "long straddle", "calendar"]).set_index("date")   # no row dropna: a missing calendar leg must not drop the straddles
 wk = lambda r: (1 + r).resample("W-FRI").prod() - 1
 SW = T.groupby(T.index).sum().resample("W-FRI").sum().reindex(wk(w).index).fillna(0)
 sw_ = lambda r: r.mean() / r.std() * 52 ** .5
@@ -418,7 +419,7 @@ CO = "BTC ETH SOL XRP BNB ADA DOGE LTC LINK AVAX DOT BCH".split()
 CP = yf.download([c + "-USD" for c in CO], start="2019-06-01", progress=False, auto_adjust=True)["Close"]
 on = (CP > CP.shift(20)).shift(fill_value=False)
 CR = (CP.pct_change().where(on, 0) - on.astype(int).diff().abs() * 1e-3)
-cb = CR.where(CP.notna().shift(21, fill_value=False)).mean(1).reindex(w.index).fillna(0)
+cb = td(CR.where(CP.notna().shift(21, fill_value=False)).mean(1))
 cbtc = X6["BTC 20d trend"].reindex(w.index).fillna(0)
 print(f"basket corr stack {w.corr(cb):.2f} p4 {p4.corr(cb):.2f} BTC-trend {cbtc.corr(cb):.2f}"); line("crypto trend basket", cb)
 p4x = p4 - .15 * cbtc  # round-4 pick without its BTC sleeve
@@ -462,7 +463,7 @@ for L in ((60,), (250,), (60, 250)):
     sig = sum(np.sign(FP / FP.shift(l) - 1) for l in L) / len(L)
     pos_ = (sig * .1 / vol).clip(-3, 3).shift()
     ct = (pos_ * FR - pos_.diff().abs() * 2e-4).mean(1).reindex(w.index).fillna(0)
-    ct = ct * .1 / (ct.std() * 252 ** .5)  # scale to 10% vol
+    ct = ct * .1 / (ct[:"2022"].std() * 252 ** .5)  # scale to 10% vol (IS vol: the k pick below must not see 2023+)
     print(f"trend {L}: corr stack {w.corr(ct):.2f} p4 {p4.corr(ct):.2f} (OOS {p4['2023':].corr(ct['2023':]):.2f})"); line(f"CTA {L}", ct)
     ks18 = (0, .25, .5, 1, 1.5, 2)
     for k in ks18[1:]:
@@ -484,7 +485,7 @@ for t in "SPY QQQ IWM".split():
     R19[f"{t} overnight"] = o / c.shift() - 1 - .0002
 R19 = pd.DataFrame(R19).reindex(w.index).fillna(0)
 for k in R19:
-    z = R19[k] * .1 / (R19[k].std() * 252 ** .5)
+    z = R19[k] * .1 / (R19[k][:"2022"].std() * 252 ** .5)  # IS vol scale
     kb = max((0, .25, .5, 1), key=lambda q: sr((p4 + q * z)["2020-03-03":"2022"]))
     print(f"{k:22} S all {sr(z):.2f} IS {sr(z['2020-03-03':'2022']):.2f} OOS {sr(z['2023':]):.2f} corr p4 {p4.corr(z):.2f} | IS-picked k {kb}: p4 OOS {sr((p4 + kb * z)['2023':]):.2f} | k .5 OOS {sr((p4 + .5 * z)['2023':]):.2f}")
 
@@ -492,10 +493,10 @@ for k in R19:
 print("\n== round 20: PIT equity factors ==")
 R20 = pd.read_csv("_eq_factor.csv", index_col=0, parse_dates=True).reindex(w.index).fillna(0)
 for k in R20:
-    z = R20[k] * .1 / (R20[k].std() * 252 ** .5)
+    z = R20[k] * .1 / (R20[k][:"2022"].std() * 252 ** .5)  # IS vol scale
     kb = max((0, .25, .5, 1), key=lambda q: sr((p4 + q * z)["2020-03-03":"2022"]))
     print(f"{k:22} S all {sr(z):.2f} IS {sr(z['2020-03-03':'2022']):.2f} OOS {sr(z['2023':]):.2f} corr p4 {p4.corr(z):.2f} | IS-picked k {kb}: p4 OOS {sr((p4 + kb * z)['2023':]):.2f} | k .5 OOS {sr((p4 + .5 * z)['2023':]):.2f}")
-z = R20["earnings yield"] * .1 / (R20["earnings yield"].std() * 252 ** .5)
+z = R20["earnings yield"] * .1 / (R20["earnings yield"][:"2022"].std() * 252 ** .5)
 for lab, x in (("p4", p4), ("p4 + .5 EY", p4 + .5 * z)):
     o = x["2023":]
     print(f"{lab:12} OOS {sr(o):.2f} minus 10 best days {sr(o.drop(o.nlargest(10).index)):.2f} weekly {sr(o.resample('W').sum()) / 252 ** .5 * 52 ** .5:.2f} IS {sr(x['2020-03-03':'2022']):.2f}")
@@ -504,11 +505,11 @@ for lab, x in (("p4", p4), ("p4 + .5 EY", p4 + .5 * z)):
 print("\n== round 21: reversal and earnings drift ==")
 R21 = pd.read_csv("_eq_factor2.csv", index_col=0, parse_dates=True).reindex(w.index).fillna(0)
 for k in R21:
-    z = R21[k] * .1 / (R21[k].std() * 252 ** .5)
+    z = R21[k] * .1 / (R21[k][:"2022"].std() * 252 ** .5)  # IS vol scale
     kb = max((0, .25, .5, 1), key=lambda q: sr((p4 + q * z)["2020-03-03":"2022"]))
     print(f"{k:22} S all {sr(z):.2f} IS {sr(z['2020-03-03':'2022']):.2f} OOS {sr(z['2023':]):.2f} corr p4 {p4.corr(z):.2f} | IS-picked k {kb}: p4 OOS {sr((p4 + kb * z)['2023':]):.2f} | k .5 OOS {sr((p4 + .5 * z)['2023':]):.2f}")
-z = R20["earnings yield"] * .1 / (R20["earnings yield"].std() * 252 ** .5)
-z2 = R21["reversal 5d weekly"] * .1 / (R21["reversal 5d weekly"].std() * 252 ** .5)
+z = R20["earnings yield"] * .1 / (R20["earnings yield"][:"2022"].std() * 252 ** .5)
+z2 = R21["reversal 5d weekly"] * .1 / (R21["reversal 5d weekly"][:"2022"].std() * 252 ** .5)
 for lab, x in (("p4 + .5 EY", p4 + .5 * z), ("p4 + .5 EY + .5 REV", p4 + .5 * z + .5 * z2), ("p4 + .5 EY + 1 REV", p4 + .5 * z + z2)):
     o = x["2023":]
     print(f"{lab:20} OOS {sr(o):.2f} minus 10 best days {sr(o.drop(o.nlargest(10).index)):.2f} weekly {sr(o.resample('W').sum()) / 252 ** .5 * 52 ** .5:.2f} IS {sr(x['2020-03-03':'2022']):.2f}")

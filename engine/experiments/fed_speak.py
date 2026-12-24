@@ -23,7 +23,8 @@ def month_news(m):
         [{"t": r["published_utc"], "title": r["title"], "pub": r.get("publisher", {}).get("name")}
          for r in _polygon("/v2/reference/news", limit=1000, order="asc", sort="published_utc",
                            **{"published_utc.gte": str(a.start_time.date()),
-                              "published_utc.lt": str((a + 1).start_time.date())})]))
+                              "published_utc.lt": str((a + 1).start_time.date())})]),
+        final=a < pd.Timestamp.now(tz="America/New_York").tz_localize(None).to_period("M"))   # never cache the current partial month
 
 
 def events():
@@ -44,9 +45,10 @@ def main():
     px = q["adj_close"] if "adj_close" in q else q["close"]
     r1, r5 = px.pct_change(), px.shift(-5) / px - 1
     days = px.index
-    # event day: first session whose 16:00 close is after publication
-    ev["day"] = [days[days.searchsorted(ts.tz_localize(None).normalize(), "right")]
-                 if ts.hour >= 16 else days[days.searchsorted(ts.tz_localize(None).normalize())] for ts in ev.ts]
+    # event day: first session whose 16:00 close is after publication (headlines after the last bar have none -> dropped)
+    pos = [days.searchsorted(ts.tz_localize(None).normalize(), "right" if ts.hour >= 16 else "left") for ts in ev.ts]
+    ev = ev[np.array(pos) < len(days)].copy()
+    ev["day"] = days[[p for p in pos if p < len(days)]]
     ev = ev.drop_duplicates(["who", "day", "side"]).sort_values("ts")
     ev["r1"], ev["r5"] = r1.reindex(ev.day).values, r5.reindex(ev.day).values
     intra = []
@@ -59,8 +61,9 @@ def main():
             intra.append((np.nan, np.nan)); continue
         b = b["close"]
         b.index = b.index.tz_localize(None) if b.index.tz is not None else b.index
-        p0 = b[b.index <= t].iloc[-1]
-        intra.append((b[b.index <= t + pd.Timedelta(minutes=60)].iloc[-1] / p0 - 1, b.iloc[-1] / p0 - 1))
+        # index = bar START: a bar is closed (its close known) at start + 5 min
+        p0 = b[b.index <= t - pd.Timedelta(minutes=5)].iloc[-1]
+        intra.append((b[b.index <= t + pd.Timedelta(minutes=55)].iloc[-1] / p0 - 1, b.iloc[-1] / p0 - 1))
     ev["i60"], ev["i_close"] = zip(*intra)
     base = pd.DataFrame({"r1": r1, "r5": r5}).loc[ev.day.min():]
     pd.set_option("display.width", 200, "display.max_colwidth", 110, "display.max_rows", 400)

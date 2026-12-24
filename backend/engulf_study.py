@@ -47,12 +47,13 @@ def main():
         nfr += 1
         o, h, l, c = df["Open"], df["High"], df["Low"], df["Close"]
         cv = c.values; n = len(cv)
+        n_bpd = n / df.index.normalize().nunique()                             # 4h bars per trading day
         rng = (h - l)
         body = (c - o)
         po, pc = o.shift(1), c.shift(1)
         atr = ta.volatility.average_true_range(h, l, c, window=14)
         sma50 = c.rolling(50).mean()
-        annv = c.pct_change().rolling(20).std() * (252 ** 0.5)
+        annv = c.pct_change().rolling(20).std() * ((252 * n_bpd) ** 0.5)      # 4h bars: annualize by bars/day, not 1
         prior3 = c.shift(1) / c.shift(4) - 1.0                                   # 3-bar move INTO the pattern bar
         bull = (pc < po) & (c > o) & (c >= po) & (o <= pc)                       # green body engulfs prior red
         bear = (pc > po) & (c < o) & (c <= po) & (o >= pc)                       # red body engulfs prior green
@@ -64,10 +65,17 @@ def main():
         up = (c > sma50).values
         p3 = prior3.values
         for side, sig in (("bull", bull.fillna(False).values), ("bear", bear.fillna(False).values)):
+            last3 = last6 = -10 ** 9                 # per-ticker spacing: an h-bar return is kept only if its window doesn't overlap
             for i in np.flatnonzero(sig):
-                if not (np.isfinite(f3[i]) and np.isfinite(mag[i]) and np.isfinite(p3[i]) and np.isfinite(annv.values[i])):
+                if not (np.isfinite(f3[i]) and np.isfinite(mag[i]) and np.isfinite(p3[i]) and np.isfinite(annv.values[i]) and np.isfinite(sma50.values[i])):
                     continue
-                rec[side].append((f3[i], f6[i], mag[i], bool(up[i]), bool(p3[i] < 0), bool(annv.values[i] >= 0.50)))
+                r3 = f3[i] if i - last3 >= H3 else np.nan
+                r6 = f6[i] if (i - last6 >= H6 and np.isfinite(f6[i])) else np.nan
+                if not (np.isfinite(r3) or np.isfinite(r6)):
+                    continue
+                if np.isfinite(r3): last3 = i
+                if np.isfinite(r6): last6 = i
+                rec[side].append((r3, r6, mag[i], bool(up[i]), bool(p3[i] < 0), bool(annv.values[i] >= 0.50)))
     b3 = float(np.mean(base3)); b6 = float(np.mean(base6))
     print(f"4h cached for {nfr} names; base rate 3b {b3:+.3f}%  6b {b6:+.3f}%", flush=True)
     print(f"bull engulf n={len(rec['bull'])}  bear engulf n={len(rec['bear'])}\n", flush=True)

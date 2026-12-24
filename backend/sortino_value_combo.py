@@ -75,9 +75,10 @@ def book(trips, maxpos=0):
     eq = (1 + pr).cumprod(); yrs = (pr.index[-1] - pr.index[0]).days / 365.25
     return dict(n=len(ts), total=round(float(eq.iloc[-1]-1)*100), cagr=round(((eq.iloc[-1])**(1/yrs)-1)*100, 1) if yrs > 0 else 0,
                 sharpe=round(float(pr.mean()/pr.std()*np.sqrt(252)), 2) if pr.std() > 0 else 0,
-                maxdd=round(float(((eq-eq.cummax())/eq.cummax()).min()*100), 1))
+                maxdd=round(float((eq/eq.cummax().clip(lower=1)-1).min()*100), 1))
 def bench(sym):
-    s = sq.get(sym, {}).get("Close"); s = s.dropna(); s = s[(s.index >= pd.to_datetime(master[0])) & (s.index <= pd.to_datetime(master[-1]))]
+    s = sq.get(sym, {}).get("Close"); s = s.dropna(); s = s[s.index <= pd.to_datetime(master[-1])]
+    s = s.iloc[max(int(s.index.searchsorted(pd.to_datetime(master[0]))) - 1, 0):]   # from the close before the first return day
     return round(float(s.iloc[-1]/s.iloc[0]-1)*100) if len(s) > 1 else None
 
 print("VALUE + SORTINO combination (historical, per-ticker, $1B+)\n")
@@ -91,9 +92,11 @@ for k in VARIANTS:
     out[k] = dict(trades=len(rt), mean=round(float(np.mean(rt)), 2), median=round(float(np.median(rt)), 2), all=a, max10=b10)
 print("-" * 80)
 print(f"{'SPY / QQQ':<16}{'':>8}{'':>7}{'':>7}{'':>6}{bench('SPY'):>+8}{'':>6}{'':>6}{'':>7}{bench('QQQ'):>+7}")
-payload = dict(strategy="value+sortino combo (Sortino BUY + PIT P/B/profit gate)", computed_at=pd.Timestamp.utcnow().isoformat(),
+payload = dict(strategy="value+sortino combo (Sortino BUY + PIT P/B/profit gate)", computed_at=pd.Timestamp.now("UTC").isoformat(),
                variants=out, spy=bench("SPY"), qqq=bench("QQQ"))
-json.dump(payload, open("/app/.data/studies/sortino_value_combo.json", "w"), indent=1, default=str)
+_tmp = str("/app/.data/studies/sortino_value_combo.json") + ".tmp"
+json.dump(payload, open(_tmp, "w"), indent=1, default=str)
+os.replace(_tmp, "/app/.data/studies/sortino_value_combo.json")
 try:
     from core.models import BacktestResult as BR
     from django.utils import timezone as tz

@@ -2,6 +2,7 @@
 May-Oct vs Nov-Apr seasonality, RSI(2) extremes. Each moves the put delta or the put size. IS <= 2023, OOS 2024+."""
 import dataclasses
 import pandas as pd
+from pandas.tseries.holiday import USFederalHolidayCalendar
 from engine import indicators as ind
 from engine.backtest import Backtest
 from engine.config import Config
@@ -10,11 +11,13 @@ from engine.experiments.wheel import wheel, rules, stats, earnings_block
 CAP = 208_627
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
 sess = pd.DatetimeIndex(bt.sessions)
-IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+IS, OOS = slice(None, '2023-12-31'), slice('2023-12-29', None)   # from the 2023 year-end close
 ER = ~earnings_block(bt.sessions)
 base = dict(calls=rules(bt, 'QQQ')['down+intra'], roll=True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=CAP, puts=ER)
 m = pd.Series(sess.to_period('M'), sess)
 k = m.groupby(m).cumcount(); n = m.map(m.value_counts())
+L = m.iloc[-1]                                                       # partial last month (data ends mid-month): full session count
+n[m == L] = len(pd.bdate_range(L.start_time, L.end_time.normalize(), freq="C", holidays=USFederalHolidayCalendar().holidays(L.start_time, L.end_time)))
 TOM = pd.Series(((k < 3) | (k >= n - 4)).to_numpy(), sess)          # first 3 / last 4 sessions of the month
 SUMMER = pd.Series(sess.month.isin(range(5, 11)), sess)
 R2 = ind.rsi(bt.t['QQQ'].ind.adj, 2).reindex(sess).ffill()

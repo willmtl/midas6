@@ -173,21 +173,23 @@ def gld_test(bt, sess):
     for d in sess[sess.day_of_week == 4]:
         if d not in both.index or not pd.notna(qa.pct_change(20).get(d)):
             continue
-        r = dict(d=d, both=bool(both[d]))
+        r = dict(d=d, both=bool(both[d])); xs = []
+        if d < nxt[r["both"]]:   # one open ~30d spread per state: weekly entries would overlap ~4x and inflate the t-stats
+            continue
         for key, T, w, right in (("gld", gl, 1.05, "C"), ("qqq", q, 0.95, "P")):
             g = chain(T, bt, d, right, 30, tol=8)
             if g is None:
                 break
             S = T.close[d]; k1, k2 = near(g, S), near(g, S * w)
-            if k1.name == k2.name:
+            if k1.name == k2.name or k1.expiration > sess[-1]:   # expiry past the data: not settled
                 break
             lg = [(1, right, k1.name, k1.expiration), (-1, right, k2.name, k1.expiration)]
             deb, v = book(T, sess, d, lg), book(T, sess, k1.expiration, lg)
             if not deb or deb <= 0 or v is None:
                 break
-            r[key] = (v - deb - 4 * FEE) / (deb + 2 * FEE)
+            r[key] = (v - deb - 4 * FEE) / (deb + 2 * FEE); xs.append(k1.expiration)
         else:
-            out.append(r)
+            out.append(r); nxt[r["both"]] = max(xs)
     df = pd.DataFrame(out).set_index("d")
     print(f"\n== 14 GLD call spread vs QQQ put spread, Fridays, ~30d held to expiry, P&L per $ debit (same debit = compare these)")
     for lab, m in (("QQQ & TLT 20d both down", df.both), ("all other Fridays", ~df.both)):
@@ -220,7 +222,7 @@ def span_test(bt, sess):
             v0, v1 = book(q, sess, e, lg), book(q, sess, d0, lg)
             if v1 is not None:
                 r |= dict(span=(v1 - v0 - 2 * FEE) / p.name, left=v1 / v0, sprem=-v0 / p.name,
-                          shold=(book(q, sess, p.expiration, lg) - v0 - FEE) / p.name)
+                          shold=(book(q, sess, p.expiration, lg) - v0 - FEE) / p.name if p.expiration <= sess[-1] else np.nan)
         b = chain(q, bt, e, "P", 3, tol=3, before=d0)
         if b is not None and b.dte.iloc[0] >= 1:
             p = bydelta(b, 0.20); lg = [(-1, "P", p.name, p.expiration)]
@@ -244,7 +246,7 @@ def cbelow_test(bt, sess, log):
             continue
         f, K, x = l[0], l[2], l[4]
         g = chain(q, bt, f, "C", (x - f).days, tol=0)
-        if g is None or K not in g.index:
+        if g is None or K not in g.index or x > sess[-1]:   # expiry past the data: not settled
             continue
         lo = near(g, q.close[f] * 0.98)
         if lo.name >= K:
@@ -283,6 +285,8 @@ def bearf_test(bt, sess, log):
         if w.name <= s.name:
             return None
         x, S = a.expiration, q.close[d]
+        if x > sess[-1]:   # expiry past the data: not settled
+            return None
         put = [(1, "P", a.name, x)]; fin = put + [(-1, "C", s.name, x), (1, "C", w.name, x)]
         o = {}
         for key, lg in (("put", put), ("fin", fin)):
@@ -309,7 +313,7 @@ def fund_test(bt, sess):
             return None
         S = q.close[d]; c7, c14, w14 = near(a, S), near(b, S), near(b, S * 1.03)
         x7 = c7.expiration; j = sess.searchsorted(x7) - 1
-        if w14.name <= c14.name or sess[j] <= d:
+        if w14.name <= c14.name or sess[j] <= d or x7 > sess[-1]:   # 7d expiry past the data
             return None
         ex = sess[j]
         call = [(1, "C", c7.name, x7)]; fund = call + [(-1, "C", c14.name, c14.expiration), (1, "C", w14.name, c14.expiration)]
@@ -338,6 +342,8 @@ def take_test(bt, sess):
         if b.name <= a.name:
             return None
         x = a.expiration; lg = [(1, "C", a.name, x), (-1, "C", b.name, x)]
+        if x > sess[-1]:   # expiry past the data: not settled
+            return None
         deb, end, W = book(q, sess, d, lg), book(q, sess, x, lg), b.name - a.name
         if not deb or deb <= 0 or end is None:
             return None

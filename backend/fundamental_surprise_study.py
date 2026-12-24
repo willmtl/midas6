@@ -22,6 +22,7 @@ from trend_stock_studies import _pit_monthly_panel, _available_at, _ret_delist, 
 from backtest_lowpb import _monthly_close, _tstat_from_returns, BENCH
 from statsmodels.tsa.statespace.sarimax import SARIMAX
 from scipy.stats import spearmanr
+from pit_fundamentals import repaired_avail_dates
 
 TOP_N = 10; MIN_DVOL = 5e6; FWD_M = 3
 OUT = Path(__file__).resolve().parent / ".data" / "studies" / "fundamental_surprise.json"
@@ -37,6 +38,9 @@ def build():
     etf_tk = list(etfs.values())
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    last = max(d.index.max() for d in etf_daily.values())
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():
+        etf_m = etf_m.iloc[:-1]                           # current month is partial: never book it as a full month
     midx = etf_m.index
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
     stock_daily = load_candles(all_holds)
@@ -48,7 +52,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol = {}
     for t in common:
@@ -68,7 +72,7 @@ def build():
 
     # 1) flagship picks with forward 3-month return
     picks = []
-    for i in range(9, len(midx) - 1):
+    for i in range(9, len(midx) - FWD_M):                # full FWD_M-month horizon only (no truncated last picks)
         date = midx[i]
         top = accel.loc[date].dropna().sort_values(ascending=False).head(TOP_N).index
         held = set()
@@ -77,7 +81,7 @@ def build():
             if not p:
                 continue
             held.add(p)
-            r = _ret_delist(px[p], date, midx[min(i + FWD_M, len(midx) - 1)])
+            r = _ret_delist(px[p], date, midx[i + FWD_M])
             if r is not None and np.isfinite(r):
                 picks.append({"date": date, "ticker": p, "fwd": float(r)})
     print(f"{len(picks)} flagship picks; forecasting quarterly revenue (SARIMA) per pick...", flush=True)
@@ -93,7 +97,7 @@ def build():
         g = rev_by.get(pk["ticker"])
         if g is None:
             continue
-        av = pd.to_datetime(g["avail_date"], errors="coerce")
+        av = repaired_avail_dates(g["period_end"], g["avail_date"])   # raw avail_date can be <= period_end (look-ahead)
         hist = g[av <= pk["date"]].dropna(subset=["revenue"]).sort_values("period_end")
         rev = pd.to_numeric(hist["revenue"], errors="coerce").dropna().values
         if len(rev) < 12:
@@ -143,7 +147,7 @@ def build():
            "(revenue growth may already be in the price / P/B; small sample).")
     )
     print("\n" + verdict, flush=True)
-    return {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    return {"computed_at": pd.Timestamp.now("UTC").isoformat(),
             "params": {"top_n": TOP_N, "fwd_months": FWD_M, "n_picks": len(picks), "n_forecast": len(have),
                        "model": "SARIMAX(1,1,0)(1,1,0,4) on quarterly revenue, PIT (avail_date)"},
             "buckets": out_b, "q4_minus_q1_pp": spread, "ic_spearman": round(ic, 4), "verdict": verdict,
@@ -157,7 +161,9 @@ def main():
     if p is None:
         return
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

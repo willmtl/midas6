@@ -25,6 +25,8 @@ LIQ = 100e6
 COST_BPS = 5
 COST_HALF = (COST_BPS / 2) / 1e4
 
+SESS = None
+
 
 def perf(dret):
     dret = dret.dropna()
@@ -33,7 +35,7 @@ def perf(dret):
     eq = (1 + dret.values).cumprod(); yrs = len(dret) / 252.0
     cagr = (eq[-1] ** (1 / yrs) - 1) * 100 if eq[-1] > 0 else -100.0
     sh = dret.mean() / dret.std() * math.sqrt(252) if dret.std() > 0 else 0.0
-    dd = (eq / np.maximum.accumulate(eq) - 1).min() * 100
+    dd = (eq / np.maximum.accumulate(np.maximum(eq, 1.0)) - 1).min() * 100
     return dict(total=round((eq[-1] - 1) * 100, 1), cagr=round(cagr, 1), sharpe=round(sh, 2), maxdd=round(dd, 1))
 
 
@@ -42,7 +44,8 @@ def book_series(contrib):
     if len(days) < 60:
         return None
     b = pd.Series([np.mean(contrib[d]) for d in days], index=pd.DatetimeIndex(days)).sort_index()
-    full = pd.date_range(b.index[0], b.index[-1], freq="B")
+    full = (SESS[(SESS >= b.index[0]) & (SESS <= b.index[-1])] if SESS is not None
+            else pd.date_range(b.index[0], b.index[-1], freq="B"))
     return b.reindex(full).fillna(0.0)
 
 
@@ -62,6 +65,7 @@ def main():
     spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY").values_list("date", "close")), columns=["d", "c"])
     spy["d"] = pd.to_datetime(spy["d"]); spy_c = spy.set_index("d")["c"].astype(float).sort_index()
     spy_ret = spy_c.pct_change()
+    global SESS; SESS = spy_c.index   # book on real SPY sessions (freq="B" adds holidays as 0-return days)
 
     # per-trade rows per K: (hist_mean_by_N dict, runup_excess, runup_ret, dates_slice, rets_slice)
     # accumulate into: per (K,N,bucket) -> per-trade excess list, and book contrib
@@ -121,7 +125,9 @@ def main():
                     for N in NS:
                         if i - N < 0:
                             continue
-                        prior = [reac[i - k] for k in range(1, N + 1)]
+                        # a prior reaction ends at close[tp+1]; only usable if known by the entry close a
+                        prior = [reac[i - k] if (tpos[i - k] is not None and tpos[i - k] + 1 <= a) else np.nan
+                                 for k in range(1, N + 1)]
                         prior = [x for x in prior if np.isfinite(x)]
                         if len(prior) < N:      # require full N history
                             continue
@@ -164,11 +170,14 @@ def main():
                   f"{(row['POScagr'] or 0):>9.1f}{(row['POSsh'] or 0):>7.2f}{(row['POSvsSPY'] or 0):>10.1f}"
                   f"{row['NEGn']:>7}{(row['NEGcagr'] or 0):>9.1f}{(row['NEGvsSPY'] or 0):>10.1f}{cc:>8.4f}", flush=True)
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), liq=LIQ, cost_bps=COST_BPS, ks=KS, ns=NS,
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), liq=LIQ, cost_bps=COST_BPS, ks=KS, ns=NS,
                    results=out, caveat="Run-up (buy t-K sell t-1) bucketed by sign of MEAN of last N earnings "
                    "reactions (N=1..10; reaction=close[tp-1]->[tp+1]). Requires full N in-sample history. POS/NEG "
                    "per-trade exSPY + EW book vs SPY; corr(hist_mean, run-up excess). ADV>=100M.")
-    Path("/app/.data/studies/preearn_runup_history.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/preearn_runup_history.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

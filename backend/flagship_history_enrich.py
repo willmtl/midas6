@@ -157,7 +157,7 @@ def main():
     best_picks = sorted(all_picks, key=lambda x: -x["ret"])[:20]
 
     # buy-and-hold-till-TODAY per name: return from the FIRST purchase-month close to the latest close
-    # (never sold). Uses split/div-adjusted closes; delisted names -> to their last traded price.
+    # (never sold). Uses split-adjusted, price-only closes (no dividends); delisted names -> to their last traded price.
     import pandas as pd
     from seq_fundamental_study import load_candles
     _cands = load_candles(list(by_stock.keys()))
@@ -264,7 +264,9 @@ def main():
         "by_stock": stocks, "by_sector": sectors, "curve": curve, "calendar": cal,
         "best_picks": best_picks, "worst_picks": worst_picks, "months": months,
     }
-    OUT.write_text(json.dumps(out, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(out, default=str))
+    os.replace(_tmp, OUT)
     S = out["summary"]
     print(f"enriched -> {OUT}")
     print(f"  months {S['months']}  stocks {S['unique_stocks']}  picks {S['total_picks']}  "

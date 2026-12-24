@@ -17,7 +17,9 @@ else:
     we, _ = WH.wheel(bt, "QQQ", WH.rules(bt, "QQQ")["down+intra"], True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=208623, puts=~blk, fill=0.5)
     we.index = pd.DatetimeIndex(we.index).tz_localize(None).normalize()
     rw = we.pct_change().dropna()
-    rw.to_csv(CSV)
+    _tmp = str(CSV) + ".tmp"
+    rw.to_csv(_tmp)
+    os.replace(_tmp, CSV)
 
 m = mix[10].reindex(rw.index).fillna(0)
 g = R.GLD.reindex(rw.index).fillna(0)
@@ -26,7 +28,7 @@ def row(nm, r):
     for sl in (slice(None), slice(None, "2023-12-31"), slice("2024-01-01", None)):
         x = r[sl]
         e = (1 + x).cumprod()
-        out.append(f"{(e.iloc[-1] ** (252 / len(x)) - 1) * 100:6.1f} {(e / e.cummax() - 1).min() * 100:6.1f} {x.mean() / x.std() * np.sqrt(252):5.2f}")
+        out.append(f"{(e.iloc[-1] ** (252 / len(x)) - 1) * 100:6.1f} {(e / e.cummax().clip(lower=1) - 1).min() * 100:6.1f} {x.mean() / x.std() * np.sqrt(252):5.2f}")
     print(f"{nm:34s} {' | '.join(out)}")
 
 # monthly rebalance, no hindsight: weights drift inside the month

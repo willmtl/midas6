@@ -25,7 +25,8 @@ t_stat (one-sample vs 0 over non-overlapping monthly periods), periods, and an e
 
 PIT discipline: selection at a rebalance date uses ONLY data available at that date
 (_available_at); single-name holds realize via _ret_delist (a delisting is a real exit, not a
-drop -> no survivorship lookahead). Baskets use next-month realized returns (delisted -> dropped).
+drop -> no survivorship lookahead); stock baskets do the same per name. The 200-MA rotation
+holds cash (0%) in months with no sector above its 200d MA.
 
 Run AFTER the heavy recompute finishes (loads stock candles -> avoid OOM competing for memory):
   docker exec -i rotation-backend-1 python -u /app/backtest_lowpb.py
@@ -70,7 +71,7 @@ def _stats(rets, spy_rets):
     ann = (float(np.prod(1 + r)) ** (12.0 / n) - 1) * 100
     sharpe = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
     eq = np.cumprod(1 + r)
-    dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    dd = float(((eq / pd.Series(eq).cummax().clip(lower=1).values) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     te = _tstat_from_returns(list(r - np.asarray(spy_rets, float)[:n]))  # t of monthly excess vs SPY: the alpha test
     return {"total_return": round(total, 1), "spy_total": round(spy_total, 1),
@@ -134,6 +135,9 @@ def build():
     etf_daily = load_candles(etf_tickers + [BENCH])
     etf_monthly = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tickers})
     spy_daily = etf_daily.get(BENCH)
+    _last = max(d.index[-1] for t, d in etf_daily.items() if t in etf_tickers)
+    if pd.offsets.BMonthEnd().rollforward(_last).normalize() > _last.normalize():   # partial last month -> never a full fwd month
+        etf_monthly = etf_monthly[etf_monthly.index < _last.to_period("M").to_timestamp()]
     midx = etf_monthly.index
     spy_m = (spy_daily["Close"].resample("ME").last().reindex(midx) if spy_daily is not None
              else pd.Series(index=midx, dtype=float))
@@ -185,7 +189,7 @@ def build():
 
     def _etf_ret(etf, date, ndate):
         if etf in etf_monthly.columns:
-            r = _ret_delist(etf_monthly[etf], date, ndate)
+            r = _ret_delist(etf_monthly[etf], date, ndate, daily=etf_daily[etf]["Close"] if etf in etf_daily else None)
             if r is not None:
                 return r
         return 0.0
@@ -202,9 +206,17 @@ def build():
             else:  # momentum
                 row = stock_trail.loc[date, [c for c in cands if c in stock_trail.columns]].dropna()
                 picks = row.nlargest(TOP_N_STOCKS).index
-            fwd = stock_fwd.loc[date, [p for p in picks if p in stock_fwd.columns]].dropna()
-            return float(fwd.mean()) if len(fwd) else None
+            return _basket_ret(picks, i)
         return sel
+
+    def _basket_ret(names, i):
+        """Equal-weight realized return of a basket; a name delisted mid-month exits at its last
+        trade (_ret_delist) instead of being dropped as NaN (survivorship)."""
+        date, ndate = midx[i], midx[i + 1]
+        rr = [_ret_delist(stock_monthly[t], date, ndate, daily=stock_daily[t]["Close"] if t in stock_daily else None)
+              for t in names if t in stock_monthly.columns]
+        rr = [r for r in rr if r is not None]
+        return float(np.mean(rr)) if rr else None
 
     # ---- ARM 2: rotation only (top momentum sector ETFs) --------------------
     def _rotation_only(i):
@@ -227,7 +239,7 @@ def build():
                 _, holds = sector_map.get(etf, (etf, []))
                 pick = _pick_in_sector(holds, date, panel, direction)
                 if pick is not None:
-                    r = _ret_delist(stock_monthly[pick], date, ndate)
+                    r = _ret_delist(stock_monthly[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
                     rets.append(r if r is not None else _etf_ret(etf, date, ndate))
                 else:                       # no qualifying stock -> hold the ETF (mirror _pick_return)
                     rets.append(_etf_ret(etf, date, ndate))
@@ -257,7 +269,7 @@ def build():
         date = midx[i]
         ranks = _sma200_ranks(date)
         if not ranks:
-            return None                           # all sectors below 200d MA -> cash (skip period)
+            return 0.0                            # all sectors below 200d MA -> cash (a 0% month, not a dropped one)
         fwd = etf_fwd.loc[date, [e for e in ranks if e in etf_fwd.columns]].dropna()
         return float(fwd.mean()) if len(fwd) else None
 
@@ -268,13 +280,13 @@ def build():
             date, ndate = midx[i], midx[i + 1]
             ranks = _sma200_ranks(date)
             if not ranks:
-                return None
+                return 0.0                        # cash month (see _sma200_rotation_only)
             rets = []
             for etf in ranks:
                 _, holds = sector_map.get(etf, (etf, []))
                 pick = _pick_in_sector(holds, date, panel, direction)
                 if pick is not None:
-                    r = _ret_delist(stock_monthly[pick], date, ndate)
+                    r = _ret_delist(stock_monthly[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
                     rets.append(r if r is not None else _etf_ret(etf, date, ndate))
                 else:
                     rets.append(_etf_ret(etf, date, ndate))
@@ -322,9 +334,7 @@ def build():
 
         def _sig_alone(i):
             date = midx[i]
-            firing = [t for t in _firers(date) if t in stock_fwd.columns]
-            fwd = stock_fwd.loc[date, firing].dropna() if firing else pd.Series(dtype=float)
-            return float(fwd.mean()) if len(fwd) else None
+            return _basket_ret(_firers(date), i)
 
         def _sig_lowpb(i):
             date, ndate = midx[i], midx[i + 1]
@@ -336,7 +346,7 @@ def build():
             if not len(row):
                 return None
             pick = row.idxmin()
-            r = _ret_delist(stock_monthly[pick], date, ndate)
+            r = _ret_delist(stock_monthly[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
             return r if r is not None else None
 
         vxt["signals"].append({
@@ -347,7 +357,7 @@ def build():
         })
 
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"lookback_months": LOOKBACK, "top_n_stocks": TOP_N_STOCKS,
                    "top_n_sectors": TOP_N_SECTORS, "rebalance": "monthly", "benchmark": BENCH,
                    "limit": limit},
@@ -380,7 +390,9 @@ def _save_db(kind, payload):
 def main():
     payload = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2))
+    os.replace(_tmp, OUT)
     _save_db("decomposition", payload)
 
     print("\n=== 3-ARM DECOMPOSITION (monthly, equal-weight, PIT) ===", flush=True)

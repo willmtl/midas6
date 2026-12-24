@@ -4,6 +4,7 @@ EODHD daily crypto bars (UTC days, 7 days a week). Signal at day t's close, held
 - XS: long the k best of the coins by L-day return, only if that return > 0 (absolute filter)
 Pick on IS 2018..2022, read OOS 2023+. Overlay on the stack: stack + w x sleeve on stack sessions (crypto weekend P&L
 summed into the next session). Run in backend: PYTHONPATH=/app python engine/experiments/crypto_momentum.py"""
+import os
 import itertools, time, urllib.error, pandas as pd
 from engine import data
 
@@ -42,10 +43,12 @@ for n, x in sleeves.items():
     y = on_stack(x)
     comb = {w: stack + w * y for w in (0.05, 0.1, 0.2, 0.3, 0.5, 1, 2, 3)}
     w, c = max(comb.items(), key=lambda t: sh(t[1][IS], 252))
-    dd = ((1 + x[IS.start:]).cumprod() / (1 + x[IS.start:]).cumprod().cummax() - 1).min()
+    dd = ((1 + x[IS.start:]).cumprod() / (1 + x[IS.start:]).cumprod().cummax().clip(lower=1) - 1).min()
     rows.append(dict(rule=n, IS=sh(x[IS]), OOS=sh(x[OOS]), dd=dd, corr=y.corr(stack), w=w,
                      comb_IS=sh(c[IS], 252), comb_OOS=sh(c[OOS], 252), comb_all=sh(c, 252)))
 T = pd.DataFrame(rows).sort_values('comb_IS', ascending=False).round(2)
 print(f'stack: all {sh(stack, 252):.2f} IS {sh(stack[IS], 252):.2f} OOS {sh(stack[OOS], 252):.2f}; coin starts:', P.apply(lambda s: s.first_valid_index().date()).to_dict())
 print(T.to_string(index=False))
-open('engine/reports/crypto_momentum.md', 'w').write('# Crypto momentum vs the stack\n\n```\n' + T.to_string(index=False) + '\n```\n')
+_tmp = str('engine/reports/crypto_momentum.md') + ".tmp"
+open(_tmp, 'w').write('# Crypto momentum vs the stack\n\n```\n' + T.to_string(index=False) + '\n```\n')
+os.replace(_tmp, 'engine/reports/crypto_momentum.md')

@@ -14,7 +14,9 @@ Yield curve:
   - INVERTED: 10Y < short rate (negative slope)
 """
 
+import os
 import warnings
+import time
 warnings.filterwarnings("ignore")
 
 import numpy as np
@@ -89,7 +91,7 @@ def get_rates(period="5y"):
 
     # 2) Cache from a prior yfinance pull.
     try:
-        if cache_file.exists():
+        if cache_file.exists() and time.time() - cache_file.stat().st_mtime < 86400:   # refresh daily
             df = pd.read_pickle(cache_file)
             if len(df) > 100:
                 return df
@@ -116,7 +118,9 @@ def get_rates(period="5y"):
     # Save cache
     try:
         CACHE_DIR.mkdir(exist_ok=True)
-        df.to_pickle(cache_file)
+        _tmp = str(cache_file) + ".tmp"
+        df.to_pickle(_tmp)
+        os.replace(_tmp, cache_file)
     except Exception:
         pass
 

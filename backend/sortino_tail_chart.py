@@ -61,7 +61,7 @@ const NAME={"ALL-signals EW":"Tail basket (all, EW)","max5 EW":"Tail basket (max
 function getcss(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
 const on={}; ORDER.forEach(k=>on[k]=true);
 // stat tiles
-function fin(series){const eqv=series[series.length-1][1]; let peak=-1,dd=0; for(const p of series){peak=Math.max(peak,p[1]); dd=Math.min(dd,(p[1]-peak)/peak);} return {tot:(eqv-1)*100, dd:dd*100};}
+function fin(series){const eqv=series[series.length-1][1]; let peak=1,dd=0; for(const p of series){peak=Math.max(peak,p[1]); dd=Math.min(dd,(p[1]-peak)/peak);} return {tot:(eqv-1)*100, dd:dd*100};}
 const tiles=document.getElementById('tiles');
 function tile(k,label){const s=DATA[k]; if(!s)return ''; const f=fin(s); const st=STATS[k]||{};
   const cagr=st.cagr!=null?`<small> &middot; CAGR ${st.cagr>0?'+':''}${st.cagr}%</small>`:'';
@@ -132,5 +132,7 @@ const mo=new MutationObserver(draw); mo.observe(document.documentElement,{attrib
 html = (html.replace("__DATA__", data_json).replace("__STATS__", stats_json)
         .replace("__SPAN__", span).replace("__CFG__", cfgtxt))
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
-open(OUT, "w", encoding="utf-8").write(html)
+_tmp = str(OUT) + ".tmp"
+open(_tmp, "w", encoding="utf-8").write(html)
+os.replace(_tmp, OUT)
 print(f"wrote {OUT}  {len(html):,} bytes")

@@ -24,13 +24,17 @@ VOLWIN = 30
 
 
 def _tag_series(df):
-    """Per-bar point-in-time trailing vol (% annualized) and 20-bar dollar volume."""
+    """Per-bar point-in-time trailing vol (% annualized) and 20-day avg DAILY dollar volume (prior full days)."""
     close = df["Close"].values
     n = len(close)
     ret = np.zeros(n); ret[1:] = close[1:] / close[:-1] - 1
     vol = pd.Series(ret).rolling(VOLWIN).std().values * np.sqrt(2 * 252) * 100
     if "Volume" in df:
-        dv = (df["Close"] * df["Volume"]).rolling(20).mean().values
+        # MIN_DVOL is $/day: sum the 4h bars per session (a per-bar mean is ~1/2 a day's), then 20-day mean
+        # of COMPLETED prior sessions so the floor is known at bar i.
+        dates = pd.Index(df.index.date)
+        daily = (df["Close"] * df["Volume"]).groupby(dates).sum()
+        dv = pd.Series(daily.rolling(20).mean().shift(1).reindex(dates).values).values
     else:
         dv = np.full(n, np.inf)
     return vol, dv
@@ -102,13 +106,16 @@ def main():
                   f"DD {m['max_dd_pct']:>7} @{m.get('dd_start')}->{m.get('dd_end')}  Sh {m['sharpe']:>5}  "
                   f"[data from {m.get('data_start')}]", flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "rows": rows,
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "rows": rows,
                "params": {"vol_band_pct": [VOL_LO, VOL_HI], "min_dvol": MIN_DVOL, "signals": SIGS},
                "note": ("H4 dip-buy on a high-volatility liquid universe (PIT trailing vol in [50,300]%, $5M "
                         "dvol floor) vs high-vol∩C vs C-only. Cash-aware engine; baseline (steep_2x+gate) and "
                         "the winning steep_4x+SPY-hedge config. Gross of fees; cached-4h universe.")}
     Path("/app/.data/studies").mkdir(parents=True, exist_ok=True)
-    Path("/app/.data/studies/h4_vol_dipbuy.json").write_text(json.dumps(payload, indent=2, default=str))
+    _dst = Path("/app/.data/studies/h4_vol_dipbuy.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

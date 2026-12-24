@@ -15,7 +15,7 @@ from engine.experiments.wheel import wheel, rules, stats, earnings_block
 CAP = 208_627
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
 sess = pd.DatetimeIndex(bt.sessions)
-IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+IS, OOS = slice(None, '2023-12-31'), slice('2023-12-29', None)   # from the 2023 year-end close
 t = bt.t['QQQ']; x, b = t.ind, t.bars
 c, h, l, v = x.adj, b['adj_high'], b['adj_low'], b['volume']
 skip = pd.Series(earnings_block(bt.sessions), sess)
@@ -34,8 +34,8 @@ rq, rs = c.pct_change(), bt.t['SPY'].ind.adj.reindex(c.index).pct_change()
 bu, bd = beta(rq, rs, rs > 0, 120), beta(rq, rs, rs < 0, 120)
 mid = c.rolling(20).mean(); sd = c.rolling(20).std()
 mh = macd_hist(c)
-vxn = data.fred('VXNCLS').reindex(sess).ffill()
-ts = (data.fred('VIXCLS') / data.fred('VXVCLS')).reindex(sess).ffill()
+vxn = data.fred('VXNCLS').reindex(sess).ffill().shift(1)   # FRED VXN/VIX close at 16:15, after the 16:00 decision: prior day's
+ts = (data.fred('VIXCLS') / data.fred('VXVCLS')).reindex(sess).ffill().shift(1)
 iv = pd.Series({d: getattr(pick(t.surface(d, 'P', bt.rate[d]), 0.5, 7, (0.4, 0.6), bt.cfg.costs), 'iv', np.nan) for d in bt.sessions}).ffill()
 rank = iv.rolling(252, min_periods=60).rank(pct=True)
 piv = ((h + l + c) / 3).shift(1)

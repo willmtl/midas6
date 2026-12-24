@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 from engine import data
 from engine.backtest import Backtest, Ticker, pick
+from engine.experiments.income_etfs import total_return
 
 bt = Backtest(universe=["QQQ"])
 cfg = bt.cfg
@@ -48,7 +49,7 @@ def run(dte, take, stop=0, fill="eod", up=0, dn=0, rule=None):
             E += E * bt.rate[idx[i - 1]] * (d - idx[i - 1]).days / 365
         if pos is not None:
             intr = max(pos["K"] - X, 0)
-            if d >= pos["exp"]:
+            if d >= pos["exp"] or (i + 1 < len(idx) and idx[i + 1] > pos["exp"]):   # expiry close, or the last session before a holiday expiry
                 E -= pos["q"] * intr
                 pos = None
             else:
@@ -102,13 +103,17 @@ def stats(eq):
             f"DD {(eq / eq.cummax() - 1).min() * 100:6.1f}%")
 
 
-qqq = t.ind.adj.reindex(idx)
+def oos(eq):   # OOS from the last IS close, so the first 2024 session's return counts
+    return eq[eq.index >= eq.index[eq.index < "2024-01-01"][-1]]
+
+
+qqq = total_return("QQQ", "2019-01-01")[0].reindex(idx)   # with dividends (ind.adj is split-only)
 print(f"QQQ cash-secured 0.20d short put, {idx[0].date()}..{idx[-1].date()}  [all | IS <=2023 | OOS 2024+]")
-print(f"  QQQ buy & hold          {stats(qqq)} | {stats(qqq[:'2023-12-31'])} | {stats(qqq['2024-01-01':])}")
+print(f"  QQQ buy & hold          {stats(qqq)} | {stats(qqq[:'2023-12-31'])} | {stats(oos(qqq))}")
 if os.environ.get("DAYS"):
     import itertools
     hold = run(7, 0)[0]
-    print(f"   7 DTE hold to expiry        {stats(hold)} | {stats(hold[:'2023-12-31'])} | {stats(hold['2024-01-01':])}")
+    print(f"   7 DTE hold to expiry        {stats(hold)} | {stats(hold[:'2023-12-31'])} | {stats(oos(hold))}")
     res = []
     for k, b, act in itertools.product((1, 2, 3, 4), (0.005, 0.01, 0.02, 0.03, 0.05, None), itertools.product((0, 1), repeat=3)):
         if any(act):
@@ -132,7 +137,7 @@ if os.environ.get("DAYS"):
     print(f"  {len(res)} rules; OOS Sharpe of the IS-best 10 vs all: median {np.median([x[1] for x in res]):.2f}")
     for si, so, k, b, act, eq, ex in res[:10]:
         a = "/".join(f"{c}:{'close' if v else 'hold'}" for c, v in zip(("up", "flat", "down"), act))
-        print(f"   day {k} band {'HH/LL' if b is None else f'{b * 100:.1f}%'} {a:28s} {stats(eq)} | {stats(eq[:'2023-12-31'])} | {stats(eq['2024-01-01':])} | exits {ex}")
+        print(f"   day {k} band {'HH/LL' if b is None else f'{b * 100:.1f}%'} {a:28s} {stats(eq)} | {stats(eq[:'2023-12-31'])} | {stats(oos(eq))} | exits {ex}")
     raise SystemExit
 if os.environ.get("MOVE"):
     for dte in (7, 14, 30):
@@ -142,12 +147,12 @@ if os.environ.get("MOVE"):
                     continue
                 eq, n, nt, ns, m, nf = run(dte, 0, 0, "eod", up, dn)
                 print(f"  {dte:2d} DTE up +{up * 100:.0f}% down -{dn * 100:.0f}%  {stats(eq)} | {stats(eq[:'2023-12-31'])} | "
-                      f"{stats(eq['2024-01-01':])} | puts {n} takes {nt} stops {ns}", flush=True)
+                      f"{stats(oos(eq))} | puts {n} takes {nt} stops {ns}", flush=True)
     raise SystemExit
 modes = {"hold to expiry": (0, 0, "eod"), "take 50% EOD": (1, 0, "eod"), "stop EOD": (0, 1, "eod"),
          "take + stop EOD": (1, 1, "eod"), "take 50% 5m": (1, 0, "5m"), "stop 5m": (0, 1, "5m"), "take + stop 5m": (1, 1, "5m")}
 for dte in (7, 14, 30, 45):
     for name, v in modes.items():
         eq, n, nt, ns, m, nf = run(dte, *v)
-        print(f"  {dte:2d} DTE {name:16s} {stats(eq)} | {stats(eq[:'2023-12-31'])} | {stats(eq['2024-01-01':])} | "
+        print(f"  {dte:2d} DTE {name:16s} {stats(eq)} | {stats(eq[:'2023-12-31'])} | {stats(oos(eq))} | "
               f"puts {n} takes {nt} stops {ns} missing {m} no5m {nf}", flush=True)

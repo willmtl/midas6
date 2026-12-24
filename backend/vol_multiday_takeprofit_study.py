@@ -6,7 +6,7 @@ found SINGLE-day pops in low-vol names DON'T revert — they drift up). Two new 
     multi-day version revert where the single-day didn't? Forward f1/f5/f21 from the run's end. Gap-deduped
     (>=5d between events) so overlapping windows don't inflate the t-stat.
 (B) TAKE-PROFIT at +100%: after a stock has DOUBLED over trailing 126d (6mo), does it revert (take-profit
-    smart) or keep running (let it ride)? Buckets 50-100 / 100-200 / >200%. Forward f21/f63. Gap-deduped 21d.
+    smart) or keep running (let it ride)? Buckets 50-100 / 100-200 / >200%. Forward f21/f63. Gap-deduped 63d (non-overlapping f63 per name).
 -> .data/studies/vol_multiday_takeprofit.json + BacktestResult[vol_multiday_takeprofit].
 Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/vol_multiday_takeprofit_study.py
 """
@@ -50,6 +50,7 @@ def main():
     etfs = set(Sector.objects.values_list("etf", flat=True)) | {"SPY", "QQQ"}
     tickers = sorted(set(Fundamental.objects.values_list("ticker", flat=True)) - etfs)
     print(f"universe: {len(tickers)}", flush=True)
+    data_end = pd.Timestamp(Candle.objects.filter(ticker="SPY", interval="1d").latest("date").date)
 
     pop5, runup = [], []
     n_names = 0
@@ -63,27 +64,30 @@ def main():
             continue
         n_names += 1
         arr = s.values
-        tvol = s.pct_change().rolling(60).std().shift(1).values
+        tvol = s.pct_change().rolling(60).std().shift(5).values      # vol BEFORE the 5d window (the pop must not inflate it)
+        delisted = s.index[-1] < data_end - pd.Timedelta(days=10)    # stopped trading: realize at the last print
         cum5 = np.concatenate([[np.nan] * 5, arr[5:] / arr[:-5] - 1])
         run126 = np.concatenate([[np.nan] * 126, arr[126:] / arr[:-126] - 1])
         n = len(arr)
 
         def fwd(i, h):
-            return arr[i + h] / arr[i] - 1 if i + h < n else np.nan
+            if i + h < n:
+                return arr[i + h] / arr[i] - 1
+            return arr[-1] / arr[i] - 1 if delisted else np.nan
         # (A) multi-day 5d pop, low events gap-deduped 5d
-        cand = [i for i in range(126, n - 21) if np.isfinite(cum5[i]) and cum5[i] >= POP5_THR[0]
+        cand = [i for i in range(126, n - 1 if delisted else n - 21) if np.isfinite(cum5[i]) and cum5[i] >= POP5_THR[0]
                 and np.isfinite(tvol[i]) and tvol[i] > 0]
         for i in _dedup(cand, 5):
             pop5.append({"tk": tk, "pop5": float(cum5[i]), "vol": float(tvol[i]),
                          "f1": fwd(i, 1), "f5": fwd(i, 5), "f21": fwd(i, 21)})
-        # (B) runup >=50% over 126d, gap-deduped 21d
-        cand = [i for i in range(126, n - 63) if np.isfinite(run126[i]) and run126[i] >= 0.50]
-        for i in _dedup(cand, 21):
+        # (B) runup >=50% over 126d, gap-deduped 63d
+        cand = [i for i in range(126, n - 1 if delisted else n - 63) if np.isfinite(run126[i]) and run126[i] >= 0.50]
+        for i in _dedup(cand, 63):          # 63 = longest horizon: a 21d gap left f63 windows 3x overlapping (inflated t)
             runup.append({"tk": tk, "runup": float(run126[i]),
                           "f21": fwd(i, 21), "f63": fwd(i, 63)})
     dfp = pd.DataFrame(pop5); dfr = pd.DataFrame(runup)
     print(f"names {n_names} | 5d-pop events {len(dfp)} | runup(>=50%) events {len(dfr)}", flush=True)
-    out = {"computed_at": pd.Timestamp.utcnow().isoformat(), "n_names": n_names,
+    out = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "n_names": n_names,
            "n_pop5": int(len(dfp)), "n_runup": int(len(dfr)), "multiday": {}, "takeprofit": {}}
 
     # (A) multi-day pop by vol bucket x threshold
@@ -121,7 +125,9 @@ def main():
               f"{(round(t21,2) if t21 else 0):>8}{(round(t63,2) if t63 else 0):>8}{100*(g63>0).mean():>8.0f}%", flush=True)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(out, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         BacktestResult.objects.update_or_create(kind="vol_multiday_takeprofit",
             defaults={"payload": json.loads(json.dumps(out, default=str)), "computed_at": timezone.now()})

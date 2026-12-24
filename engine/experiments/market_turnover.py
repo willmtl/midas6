@@ -49,6 +49,7 @@ spv = data.bars('SPY', '2015-01-01')
 M = pd.DataFrame({'xs_median': rel(v).where(live).median(axis=1),
                   'spy_volume': rel(spv.volume * spv.close / spv.adj_close).reindex(v.index)})['2017':]
 me = M.groupby(M.index.to_period('M')).tail(1).dropna()
+me = me[me.index.to_period('M') < M.index[-1].to_period('M')]   # data ends mid-December: not a month end
 pm = px.reindex(me.index)
 print(f"{len(me)} month ends {me.index[0]:%Y-%m}..{me.index[-1]:%Y-%m}; corr of the two measures {me.corr().iloc[0, 1]:+.2f}")
 for meas in me:
@@ -57,7 +58,7 @@ for meas in me:
     for tk in ('SPY', 'QQQ'):
         for h in (1, 3, 6):
             d = pd.DataFrame({'x': x, 'y': pm[tk].shift(-h) / pm[tk] - 1}).dropna()
-            ts = ' | '.join(f"{tstat(s.x.values, s.y.values):+.1f}" for s in (d, d[:'2021'], d['2022':]))
+            ts = ' | '.join(f"{tstat(s.x.values, s.y.values) / h ** .5:+.1f}" for s in (d, d[:'2021'], d['2022':]))   # overlapping h-month windows: t / sqrt(h) (rough)
             hiq = d.x > d.x.quantile(.8)
             print(f"  {tk} next {h}m slope t {ts}; top-quintile months {d.y[hiq].mean() * 100:+.2f}% vs rest {d.y[~hiq].mean() * 100:+.2f}%")
     y = pm.QQQ.shift(-1) / pm.QQQ - 1

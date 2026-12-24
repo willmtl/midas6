@@ -44,10 +44,11 @@ def main():
         if len(al) < 250:
             continue
         corr = float(al["e"].corr(al["s"]))
-        beta = float(np.cov(al["e"], al["s"])[0, 1] / np.var(al["s"]))
+        beta = float(np.cov(al["e"], al["s"])[0, 1] / np.var(al["s"], ddof=1))
+        spy_w = spy.loc[c.index[0]:c.index[-1]]          # SPY over the SAME window (late-launch ETFs have shorter history)
         rows.append({"name": name, "etf": e, "commodity": is_commodity(name),
                      "ret5y": round(float(c.iloc[-1] / c.iloc[0] - 1) * 100, 1),
-                     "vs_spy": round(float(c.iloc[-1] / c.iloc[0] - 1) * 100 - spy_5y, 1),
+                     "vs_spy": round(float(c.iloc[-1] / c.iloc[0] - spy_w.iloc[-1] / spy_w.iloc[0]) * 100, 1),
                      "corr": round(corr, 2), "beta": round(beta, 2),
                      "ann_vol": round(float(r.std() * np.sqrt(252)) * 100, 1)})
 

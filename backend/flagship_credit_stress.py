@@ -45,7 +45,7 @@ def _perf(r, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(np.maximum(eqc, 1.0))) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 t_stat=round(t, 2) if t is not None else None, months=len(r))
@@ -77,7 +77,7 @@ def build():
 
     out = {"baseline": base, "regimes": {}}
     for name, reg in regimes.items():
-        prior = reg.shift(1)                              # decide from prior month-end
+        prior = reg   # flagship dates are FORMATION month-ends (ret earned in M+1): reg at M is already the prior month-end (shift(1) lagged it 2 months)
         on_mask = np.array([prior.iloc[i] == True for i in range(len(midx))])   # noqa: E712
         off_mask = np.array([prior.iloc[i] == False for i in range(len(midx))]) # noqa: E712
         # (A) diagnostic: mean monthly ret + mean vs-SPY excess by regime
@@ -117,7 +117,7 @@ def build():
                + "Full-history HYG/LQD proxy (2015-2026) since FRED HY OAS is 2023+ only.")
     print("\n" + verdict, flush=True)
     out["verdict"] = verdict
-    out["computed_at"] = pd.Timestamp.utcnow().isoformat()
+    out["computed_at"] = pd.Timestamp.now("UTC").isoformat()
     out["caveat"] = ("Credit stress proxied by HYG/LQD (HY vs IG bond ETFs), full 2015-2026 history "
                      "(FRED BAMLH0A0HYM2 truncated to 2023+). Whole-book regime overlay on the exact deployed "
                      "flagship (PIT, same survivorship as base). Regime as-of prior month-end (no look-ahead). "
@@ -128,7 +128,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

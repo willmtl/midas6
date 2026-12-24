@@ -5,18 +5,20 @@ Question: do US congressional disclosed BUYS have forward edge vs SPY?
 
 METHOD (point-in-time, observational):
   - Universe = distinct US tickers in CongressTrade that have candle history.
-  - For each trade, ENTER at the first trading day whose date >= report_date (the
-    PUBLIC disclosure date — NOT transaction_date). This is the moment the info
-    became public, so it is the only tradeable, non-lookahead entry.
+  - For each trade, ENTER at the close of the first trading day AFTER report_date (the
+    PUBLIC disclosure date — NOT transaction_date; filings post at any hour, so the
+    report_date close pre-dates the info).
   - Forward RAW return over 21 / 63 / 126 trading days (~1m/3m/6m). SPY return over
     the SAME calendar window. Market-adjusted return AR = stock_ret - spy_ret (%).
-  - Drop trades too recent to have the full window, or with no post-entry candles.
+  - Drop trades too recent to have the full window, or with no post-entry candles. A name
+    delisted inside the window exits at its last trade (not dropped).
   - Aggregate AR overall and sliced by transaction_type, chamber, party, amount
     bucket (amount_min), and the top-15 members by trade count. Report n, avg AR%,
     win-rate (%AR>0), t_stat.
 
 This is DIRECTIONAL / OBSERVATIONAL — not a tradeable backtest (no costs, slippage,
-position sizing, or overlap control).
+position sizing). t_stat is computed on overlap-deduped episodes (eff_n): same ticker
+within EFFECTIVE_GAP sessions = one draw.
 """
 import os
 import argparse
@@ -30,7 +32,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from seq_fundamental_study import load_candles  # noqa: E402
-from studies import _tstat_from_returns  # noqa: E402
+from studies import _tstat_from_returns, _episode_starts  # noqa: E402
 import config  # noqa: E402
 from core.models import CongressTrade  # noqa: E402
 
@@ -61,8 +63,9 @@ def _fwd_return(close, entry_idx, horizon):
 
 
 def _entry_idx(idx, report_date):
-    """First candle position whose date >= report_date (searchsorted, PIT)."""
-    pos = idx.searchsorted(pd.Timestamp(report_date), side="left")
+    """First candle position whose date > report_date (searchsorted, PIT): disclosures post at
+    any hour on report_date, so its close pre-dates the public info -> enter the NEXT session."""
+    pos = idx.searchsorted(pd.Timestamp(report_date), side="right")
     if pos >= len(idx):
         return None
     return int(pos)
@@ -81,17 +84,34 @@ def _amount_bucket(amount_min):
     return "250k+"
 
 
-def _cell(ars):
-    """Summary dict for a list of AR values."""
-    arr = np.asarray([x for x in ars if x is not None and np.isfinite(x)], dtype=float)
+def _eff_ars(items):
+    """Overlap-deduped ARs for the t-stat. Several members disclosing the same ticker on the same
+    day (or within EFFECTIVE_GAP sessions) share one forward window — counting each as an
+    independent draw inflated t. Average ARs per (ticker, entry bar), then keep one per episode."""
+    by_tk = {}
+    for ar, tk, eidx in items:
+        by_tk.setdefault(tk, {}).setdefault(eidx, []).append(ar)
+    out = []
+    for tk, d in by_tk.items():
+        starts = _episode_starts(sorted(d))
+        out.extend(float(np.mean(d[i])) for i in sorted(d) if i in starts)
+    return out
+
+
+def _cell(items):
+    """Summary dict for a list of (AR, ticker, entry_idx). t_stat is on overlap-deduped episodes."""
+    items = [x for x in items if x[0] is not None and np.isfinite(x[0])]
+    arr = np.asarray([x[0] for x in items], dtype=float)
     n = len(arr)
     if n == 0:
-        return {"n": 0, "avg_ar": None, "win_rate": None, "t_stat": None}
+        return {"n": 0, "avg_ar": None, "win_rate": None, "eff_n": 0, "t_stat": None}
+    eff = _eff_ars(items)
     return {
         "n": int(n),
         "avg_ar": round(float(arr.mean()), 3),
         "win_rate": round(float((arr > 0).mean() * 100.0), 1),
-        "t_stat": _tstat_from_returns(list(arr)),
+        "eff_n": len(eff),
+        "t_stat": _tstat_from_returns(eff),
     }
 
 
@@ -166,11 +186,23 @@ def compute(limit=None, horizons=(21, 63, 126)):
             "party": t["party"] or "unknown",
             "amount_bucket": _amount_bucket(t["amount_min"]),
             "member": t["member"] or "unknown",
+            "tk": tk, "eidx": int(eidx),
         }
         contributed = False
+        delisted = idx[-1] < bench_idx[-1] - pd.Timedelta(days=10)
         for h in horizons:
-            sret = _fwd_return(close, eidx, h)
-            bret = _fwd_return(bench_close, int(beidx), h)
+            if eidx + h < len(close):
+                sret = _fwd_return(close, eidx, h)
+                # SPY over the SAME calendar window: last bench bar on/before the stock's exit date
+                bxidx = int(bench_idx.searchsorted(idx[eidx + h], side="right")) - 1
+                bret = _fwd_return(bench_close, int(beidx), bxidx - int(beidx)) if bxidx > beidx else None
+            elif delisted:
+                # delisted inside the window: realize at the last trade (proceeds to cash), not dropped
+                p0, p1 = close.iloc[eidx], close.iloc[-1]
+                sret = (p1 / p0 - 1.0) * 100.0 if (p0 > 0 and np.isfinite(p1)) else None
+                bret = _fwd_return(bench_close, int(beidx), h)
+            else:
+                continue
             if sret is None or bret is None:
                 continue
             ar = sret - bret
@@ -190,7 +222,7 @@ def compute(limit=None, horizons=(21, 63, 126)):
             if txn_filter is not None and meta["transaction_type"] != txn_filter:
                 continue
             g = keyfn(meta)
-            groups.setdefault(g, []).append(ar)
+            groups.setdefault(g, []).append((ar, meta["tk"], meta["eidx"]))
         return {g: _cell(v) for g, v in groups.items()}
 
     # top-15 members by trade count (across all horizons' first horizon set)
@@ -200,22 +232,23 @@ def compute(limit=None, horizons=(21, 63, 126)):
     top_members = set(sorted(mem_counts, key=lambda k: mem_counts[k], reverse=True)[:15])
 
     out = {
-        "computed_at": str(pd.Timestamp.utcnow()),
+        "computed_at": str(pd.Timestamp.now("UTC")),
         "benchmark": BENCH,
         "universe_size": len(have),
         "trades_used": used,
         "horizons": horizons,
         "note": ("DIRECTIONAL / OBSERVATIONAL — PIT entry on report_date (public "
                  "disclosure). Market-adjusted AR = stock_ret - SPY_ret. No costs/"
-                 "slippage/overlap control; not a tradeable backtest."),
+                 "slippage; t_stat on overlap-deduped episodes (eff_n); not a tradeable backtest."),
         "by_horizon": {},
     }
 
     for h in horizons:
         recs = records[h]
-        all_ars = [r[0] for r in recs]
-        buy_ars = [r[0] for r in recs if r[3]["transaction_type"] == "buy"]
-        sell_ars = [r[0] for r in recs if r[3]["transaction_type"] == "sell"]
+        _k = lambda r: (r[0], r[3]["tk"], r[3]["eidx"])
+        all_ars = [_k(r) for r in recs]
+        buy_ars = [_k(r) for r in recs if r[3]["transaction_type"] == "buy"]
+        sell_ars = [_k(r) for r in recs if r[3]["transaction_type"] == "sell"]
         # baseline raw returns for buys vs SPY
         buy_raw = [r[1] for r in recs if r[3]["transaction_type"] == "buy"]
         buy_spy = [r[2] for r in recs if r[3]["transaction_type"] == "buy"]
@@ -317,11 +350,19 @@ def main():
 
     out = compute(limit=args.limit, horizons=horizons)
 
+    if args.limit or not out["trades_used"]:
+        # A --limit test run (or an empty one) used to overwrite the served congress_study payload.
+        print("[congress] limited/empty run — not persisting JSON/DB.")
+        print_summary(out)
+        return
+
     outdir = "/app/.data/studies"
     os.makedirs(outdir, exist_ok=True)
     outpath = os.path.join(outdir, "congress_study.json")
-    with open(outpath, "w") as f:
+    _tmp = str(outpath) + ".tmp"
+    with open(_tmp, "w") as f:
         json.dump(out, f, indent=2, default=str)
+    os.replace(_tmp, outpath)
     print(f"\n[congress] wrote {outpath}")
 
     try:   # persist to Postgres like every other study (JSON-roundtrip for JSONField safety)

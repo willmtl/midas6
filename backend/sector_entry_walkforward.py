@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """WALK-FORWARD the ACCELERATION sector signal vs 6mo momentum — is the +422% real or overfit? Runs
-mom6 (baseline), accel, accel_conf; slices each monthly return series into first/second half, thirds,
+mom6 (baseline), accel, accel_conf; slices each monthly return series into first/second half and
 per-year (vs SPY). Acceleration's +280pp edge must show in BOTH halves and most years to be trusted.
 -> BacktestResult[sector_entry_wf] + JSON.
 Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/sector_entry_walkforward.py
@@ -47,6 +47,9 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    last = max(d.index.max() for d in etf_daily.values())
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():
+        etf_m = etf_m.iloc[:-1]                           # current month is partial: never book it as a full month
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     m3, m6 = etf_m.pct_change(3), etf_m.pct_change(6)
@@ -64,7 +67,7 @@ def build():
     px = stock_m[common]
     shares, equity, ni, debt = map(Rf, (shares, equity, ni, debt))
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     print(f"months {len(midx)} | stocks {len(common)}", flush=True)
     warmup = 9
@@ -131,7 +134,7 @@ def build():
     ac, m6r = results["accel"], results["mom6"]
     survives = ac["both_halves_positive"] and ac["weaker_half"] > m6r["weaker_half"]
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "benchmark": BENCH, "months": int(len(midx))},
         "results": results, "accel_survives": bool(survives),
         "verdict": (f"Acceleration {'SURVIVES' if survives else 'does NOT survive'} walk-forward: full "
@@ -147,8 +150,12 @@ def build():
 
 def main():
     p = build()
+    if not p["results"]["mom6"]["full"]["months"]:
+        raise SystemExit("sector_entry_wf: no realized periods (data missing?) -- not overwriting the saved result")
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

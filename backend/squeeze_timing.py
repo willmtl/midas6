@@ -85,7 +85,7 @@ def main():
         eq = (1 + r).prod(); yrs = len(r) / 252.0
         return {"cagr_pct": float((eq ** (1 / yrs) - 1) * 100) if eq > 0 else -100.0,
                 "sharpe": float(r.mean() / r.std() * math.sqrt(252)) if r.std() > 0 else 0.0,
-                "maxdd_pct": float(((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min() * 100)}
+                "maxdd_pct": float(((1 + r).cumprod() / (1 + r).cumprod().cummax().clip(lower=1) - 1).min() * 100)}
 
     res = {"n_files": len(recs), "cost_bps_per_side": COST, "arms": {}}
     print(f"\n=== Squeeze Momentum per-stock LONG/FLAT timing vs BUY-&-HOLD (PIT-gated portfolio, {COST}bps/flip) ===", flush=True)
@@ -107,7 +107,7 @@ def main():
                 a_s, a_b = annual(sret), annual(ret)
                 if a_s and a_b:
                     per.append((a_s["cagr_pct"], a_b["cagr_pct"]))
-                    pm = pit_daily_mask(tk, c.index)
+                    pm = pit_daily_mask(tk, c.index).shift(1, fill_value=False)   # month-end membership applies from the NEXT session (was: gated the month-end day's own return)
                     SR.append((sret.where(pm)).rename(tk)); BR.append((ret.where(pm)).rename(tk)); IV.append((pos.where(pm)).rename(tk))
             if not per:
                 continue
@@ -127,7 +127,9 @@ def main():
     print("  (portCAGR/Sh = EW portfolio of timed strategies, gated to PIT top-150 membership; BHCAGR = same-universe hold)", flush=True)
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    open(OUT, "w").write(json.dumps(res, indent=2, default=float))
+    _tmp = str(OUT) + ".tmp"
+    open(_tmp, "w").write(json.dumps(res, indent=2, default=float))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

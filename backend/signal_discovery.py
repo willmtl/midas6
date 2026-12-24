@@ -104,6 +104,8 @@ def _worker(payload):
             continue
         _prepare_indicators(sdf); _prepare_alt(sdf, insider.get(tk), filings.get(tk))
         dates = sdf.index
+        # delisted = last bar >5 sessions before the data end (a live name merely missing the final bar is not dead)
+        dead = int(ew_level.index.searchsorted(dates[-1])) < len(ew_level) - 5
         bench_al = ew_level.reindex(dates).values                 # EW-universe index aligned to this ticker's dates
         bull_al = (spy_c.reindex(dates) > spy_ma.reindex(dates)).values
         exit_cache = {}                                           # (ek, idx) -> exit_idx; the exit depends only on
@@ -137,7 +139,9 @@ def _worker(payload):
                         except Exception:
                             xi = None
                         if xi is None or xi >= n:
-                            xi = n - 1                            # SURVIVORSHIP: exit at last bar (delisting outcome)
+                            # SURVIVORSHIP: a delisted name exits at its last bar (delisting outcome); a LIVE name whose
+                            # trade is still open at the data end is dropped (not booked as a truncated finished trade)
+                            xi = n - 1 if dead else -1
                         exit_cache[ck] = xi
                     if xi <= idx:
                         continue
@@ -163,7 +167,13 @@ def _finalize(acc):
             continue
         tot_sum = sum(v[1] for v in months.values()); tot_w = sum(v[3] for v in months.values())
         tot_raw = sum(v[4] for v in months.values())
-        mmeans = [v[1] / v[0] for v in months.values() if v[0] > 0]
+        # multi-month exits overlap adjacent monthly means: t on months >= the hold apart (non-overlapping)
+        step = {"8w": 2, "12w": 3, "6m": 6}.get(ek, 1)
+        mmeans, lastm = [], -10 ** 9
+        for ym in sorted(months):
+            mi = int(ym[:4]) * 12 + int(ym[5:7])
+            if months[ym][0] > 0 and mi - lastm >= step:
+                mmeans.append(months[ym][1] / months[ym][0]); lastm = mi
         mean = tot_sum / tot_n
         t = None
         if len(mmeans) >= 6:
@@ -207,14 +217,17 @@ def run(jobs, limit=None, signal_keys=None, save_db=True):
                 _mrg(f.result())
                 print(f"  chunk {i+1}/{len(chunks)} merged (keys {len(acc)})", flush=True)
     rows = _finalize(acc)
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), arm="daily", universe=len(universe),
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), arm="daily", universe=len(universe),
                    delisted=len(delisted), n_signals=len(sig_keys), exits=EXIT_SET, rows=rows,
                    caveat="Standalone per-signal, survivorship-aware (exit-at-last-bar through delisting), "
                           "split-adjusted, market-demeaned, winsorized [-100,150], episode-deduped, monthly-panel t, "
                           "regime-split, LONG+SHORT. CANDIDATE GENERATOR — multiple-testing across 381x13x2; every "
                           "top hit needs its own validation before trust.")
     Path("/app/.data/studies").mkdir(parents=True, exist_ok=True)
-    Path("/app/.data/studies/signal_discovery.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/signal_discovery.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     # leaderboard preview: bull-regime long+short, ranked by |demeaned| among robust cells
     lb = sorted([r for r in rows if r["regime"] == "bull" and r["t"] is not None and abs(r["t"]) >= 3
                  and r["months"] >= 12], key=lambda r: -abs(r["demeaned"]))[:30]

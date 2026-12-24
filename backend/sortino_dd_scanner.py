@@ -14,6 +14,18 @@ Three jobs:
 
 Follows pine.txt EXACTLY (own-return Sortino, NO SPY ref; DD+Ulcer entry gates; OHLC4 RSI for exit).
 
+FIXED 2026-12 (union-calendar bug, [[sortino-union-calendar-bug]]): main() used to build every panel on the
+UNION calendar of all names (incl. foreign-market days), so each US series carried NaN gaps that broke the
+rolling Sortino/RSI/MA windows, the cross detection and the state machine, and the book lost the move
+across every gap. Now (same approach as sortino_clean_backtest.py) indicators, gates, the Pine state
+machine, fills, fwd returns and round trips are computed PER TICKER on its OWN calendar; the union grid is
+only the portfolio's date axis, and run_book books own-calendar returns onto it.
+EXECUTION: a BUY signalled at close of bar i fills at the NEXT session's open (else its close); fwd{h} and
+rt_ret are based at that fill (fwd{h} = close h sessions after the fill session). `date` stays the SIGNAL
+date (all features are as of it); `fill_date`/`fill_px`/`fill_at` give the fill; hold_days = own bars from
+the signal bar to the exit bar (so date + hold_days still lands on the exit bar). Exits stay at the Pine
+SELL bar's close (as in sortino_clean_backtest).
+
 Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/sortino_dd_scanner.py
 Env: SORT_WIN(14) SORT_SMOOTH(14) SORT_RSI(14) SORT_EMA(14) RF(0.02) CONFIRM_WIN(10)
      OHLC_RSI(14) OHLC_EMA(14) DD_RET(14) DD_DOWN(14) DD_DD(60) DD_W(0.10) DD_SMOOTH(0) DD_BUY_MIN(0.01) DD_HARD(3.0)
@@ -263,6 +275,22 @@ def bin_report(entries, feat, edges, horizon_key="fwd21"):
     return rows
 
 
+def _bench_eq(s, days, a_date, z_date):
+    """Benchmark equity on the book's grid over [a_date, z_date], BASED at the bench close BEFORE a_date
+    (the book's first point already contains day a's return, so its base is the prior close)."""
+    s = s.dropna(); s = s[s > 0]
+    a, z = pd.Timestamp(a_date), pd.Timestamp(z_date)
+    bi = int(s.index.searchsorted(a)) - 1
+    base = float(s.iloc[bi]) if bi >= 0 else (float(s[s.index >= a].iloc[0]) if (s.index >= a).any() else np.nan)
+    ss = s.reindex(days.union(s.index)).ffill().reindex(days)
+    ss = ss[(ss.index >= a) & (ss.index <= z)].dropna()
+    if len(ss) < 1 or not np.isfinite(base) or base <= 0:
+        return None
+    eq = ss / base
+    uw = (eq / eq.cummax().clip(lower=1.0) - 1.0) * 100      # DD measured from the base of 1
+    return eq, uw
+
+
 def _equity_export(books, spy, qqq, days):
     """Daily equity+drawdown series for the two headline books + SPY/QQQ (normalized to the book span), for charting."""
     out = {}
@@ -275,11 +303,10 @@ def _equity_export(books, spy, qqq, days):
         for name, s in (("SPY", spy), ("QQQ", qqq)):
             if s is None:
                 continue
-            ss = s.reindex(days).ffill()
-            ss = ss[(ss.index >= pd.Timestamp(a)) & (ss.index <= pd.Timestamp(z))].dropna()
-            if len(ss) < 2:
+            r = _bench_eq(s, days, a, z)
+            if r is None or len(r[0]) < 2:
                 continue
-            eq = ss / ss.iloc[0]; uw = ((eq - eq.cummax()) / eq.cummax()) * 100
+            eq, uw = r
             out[name] = [[str(d.date()), round(float(e), 4), round(float(u), 2)] for d, e, u in zip(eq.index, eq.values, uw.values)]
     return out
 
@@ -287,12 +314,18 @@ def _equity_export(books, spy, qqq, days):
 def run_book(trips, close_np, days, maxpos=0, weight_by=None):
     """Daily equal-weight (or ulcer-weighted) portfolio of the tail trips. maxpos=0 = hold ALL open signals
     (each sized 1/open-count); maxpos>0 = cap concurrent names, greedy first-come by entry day. Returns
-    (metrics_dict, monthly_list)."""
+    (metrics_dict, monthly_list, equity_list).
+    trip = (col, ei, xi, is_bank, ulcer[, P]) with ei/xi = rows of close_np/days. P>0 -> filled at price P on
+    day ei (e.g. that session's open) and the fill->close move is booked on ei; P<=0 -> filled at close[ei].
+    Returns are OWN-CALENDAR: a name only enters the day's average on rows where it has a close, and each
+    return is measured from its previous real close (a union-grid gap is neither a 0% day nor a lost move)."""
     n = len(days)
     if maxpos > 0:                                                    # capacity: admit in entry-date order while a slot is free
         adm = []; open_ends = []
         for tr in sorted(trips, key=lambda x: x[1]):
-            open_ends = [e for e in open_ends if e > tr[1]]
+            P_new = tr[5] if len(tr) > 5 else 0.0
+            # an exit at close on day d frees its slot for a close-fill on d, but NOT for an open-fill on d
+            open_ends = [e for e in open_ends if (e > tr[1]) or (e == tr[1] and P_new > 0)]
             if len(open_ends) < maxpos:
                 adm.append(tr); open_ends.append(tr[2])
         trips = adm
@@ -301,14 +334,21 @@ def run_book(trips, close_np, days, maxpos=0, weight_by=None):
         c, ei, xi, isb, ulc = tr[0], tr[1], tr[2], tr[3], tr[4]
         P = tr[5] if len(tr) > 5 else 0.0                             # optional limit/entry price override
         w = (ulc if weight_by == "ulcer" else 1.0)
-        if P > 0 and close_np[ei, c] > 0:                            # entered intraday at P on day ei -> book the fill-to-close move
-            dsum[ei] += w * (close_np[ei, c] / P - 1.0); wsum[ei] += w; cnt[ei] += 1
+        prev = close_np[ei, c]
+        if P > 0 and prev > 0:                                        # entered intraday at P on day ei -> book the fill-to-close move
+            dsum[ei] += w * (prev / P - 1.0); wsum[ei] += w; cnt[ei] += 1
+        if not (prev > 0):
+            continue
         for t in range(ei + 1, xi + 1):
-            r = (close_np[t, c] / close_np[t - 1, c] - 1.0) if (close_np[t - 1, c] > 0 and close_np[t, c] > 0) else 0.0
+            ct = close_np[t, c]
+            if not (ct > 0):
+                continue                                              # no bar for this name today: not in today's average
+            r = ct / prev - 1.0
+            prev = ct
             if isb and t == xi:
                 r = -1.0                                              # confirmed bankruptcy -> -100% on the exit bar
             dsum[t] += w * r; wsum[t] += w; cnt[t] += 1
-    port = np.where(wsum > 0, dsum / wsum, 0.0)
+    port = np.divide(dsum, wsum, out=np.zeros(n), where=wsum > 0)
     inv = np.where(cnt > 0)[0]
     if len(inv) < 2:
         return None, [], []
@@ -319,10 +359,10 @@ def run_book(trips, close_np, days, maxpos=0, weight_by=None):
     yrs = max((days[z] - days[a]).days / 365.25, 1e-9)
     cagr = ((1 + total / 100) ** (1 / yrs) - 1) * 100 if total > -100 else -100.0
     sh = float(pr.mean() / pr.std(ddof=1) * np.sqrt(252)) if pr.std(ddof=1) > 0 else float("nan")
-    dd = float(((eq - eq.cummax()) / eq.cummax()).min()) * 100
+    underwater = (eq / eq.cummax().clip(lower=1.0) - 1.0) * 100      # DD from the starting capital (base 1)
+    dd = float(underwater.min())
     avg_conc = float(cnt[a:z + 1].mean()); max_conc = int(cnt.max())
     monthly = [[str(d.date()), float(v)] for d, v in ((1 + pr).resample("ME").prod() - 1).items()]
-    underwater = ((eq - eq.cummax()) / eq.cummax()) * 100
     eqd = [[str(d.date()), round(float(e), 4), round(float(u), 2)]                 # [date, equity(×), drawdown%]
            for d, e, u in zip(eq.index, eq.values, underwater.values)]
     return dict(total=round(total, 1), cagr=round(cagr, 1), sharpe=round(sh, 2), maxdd=round(dd, 1),
@@ -331,14 +371,13 @@ def run_book(trips, close_np, days, maxpos=0, weight_by=None):
 
 
 def bench_hold(cd_close, days, a_date, z_date):
-    """Buy-hold total return of a benchmark close series over [a_date, z_date]."""
-    s = cd_close.reindex(days).ffill()
-    s = s[(s.index >= pd.Timestamp(a_date)) & (s.index <= pd.Timestamp(z_date))].dropna()
-    if len(s) < 2:
+    """Buy-hold total return of a benchmark close series over [a_date, z_date] (based at the close before
+    a_date, same base as the book; DD measured from that base of 1)."""
+    r = _bench_eq(cd_close, days, a_date, z_date)
+    if r is None or len(r[0]) < 1:
         return None
-    eq = s / s.iloc[0]
-    dd = float(((eq - eq.cummax()) / eq.cummax()).min()) * 100
-    return dict(total=round(float(eq.iloc[-1] - 1) * 100, 1), maxdd=round(dd, 1))
+    eq, uw = r
+    return dict(total=round(float(eq.iloc[-1] - 1) * 100, 1), maxdd=round(float(uw.min()), 1))
 
 
 def main():
@@ -353,152 +392,173 @@ def main():
         print(f"SECTOR_FILTER={sorted(keep_sec)} -> {len(universe)} names", flush=True)
 
     cd = load_candles(universe)
+    # UNION grid = only the portfolio book's date axis (run_book books OWN-CALENDAR returns onto it). Every
+    # indicator, gate, the Pine state machine, fills, fwd returns and round trips are computed PER TICKER on
+    # that name's OWN trading calendar (see the union-calendar note in the module docstring).
     close = pd.DataFrame({t: cd[t]["Close"] for t in universe if t in cd and "Close" in cd[t]}).sort_index()
     close = close[close > 0]
     days = close.index
-    op = pd.DataFrame({t: cd[t]["Open"] for t in universe if t in cd}).reindex(index=days, columns=close.columns)
-    hp = pd.DataFrame({t: cd[t]["High"] for t in universe if t in cd}).reindex(index=days, columns=close.columns)
-    lp = pd.DataFrame({t: cd[t]["Low"] for t in universe if t in cd}).reindex(index=days, columns=close.columns)
-    vol = pd.DataFrame({t: cd[t]["Volume"] for t in universe if t in cd}).reindex(index=days, columns=close.columns)
-    ohlc4 = (op + hp + lp + close) / 4.0
-    dvol = (close * vol).rolling(63, min_periods=20).mean()
-    ma50 = close.rolling(50).mean(); ma200 = close.rolling(200).mean()
-
-    ind = compute_indicators(close, ohlc4)
     cols = list(close.columns)
     close_np = close.to_numpy()
-    low_np = lp.reindex(index=close.index, columns=close.columns).to_numpy()   # intraday low, for limit-fill detection
     valid_np = close.notna().to_numpy()
-    srsi = ind["srsi"].to_numpy(); srsi_ema = ind["srsi_ema"].to_numpy()
-    nrsi = ind["nrsi"].to_numpy(); nrsi_ema = ind["nrsi_ema"].to_numpy()
-    dd = ind["dd_score"].to_numpy(); ulcer = ind["ulcer"].to_numpy()
-    dvol_np = dvol.to_numpy(); ma50_np = ma50.to_numpy(); ma200_np = ma200.to_numpy()
-    disthi_np = ind["dist_hi"].to_numpy()
-    mom_np = close.pct_change(MOM_WIN).to_numpy()                   # stock trailing momentum (SKIP-SIDEWAYS gate, window=MOM_WIN)
     SWEEP_WINS = [10, 21, 42, 63, 126]                             # candidate lookbacks to sweep (2wk..6mo)
-    mom_sweep = {w: close.pct_change(w).to_numpy() for w in SWEEP_WINS}
-    _ma50 = close.rolling(50).mean(); _ma20 = close.rolling(20).mean()
-    above_rising_ma50 = ((close > _ma50) & (_ma50 > _ma50.shift(20))).to_numpy()   # price above a RISING 50MA
-    above_rising_ma20 = ((close > _ma20) & (_ma20 > _ma20.shift(10))).to_numpy()   # price above a RISING 20MA (faster)
-    warm = max(SORT_WIN + SORT_SMOOTH + SORT_RSI + SORT_EMA, DD_DD, 200)   # indicator warmup floor
+    warm = max(SORT_WIN + SORT_SMOOTH + SORT_RSI + SORT_EMA, DD_DD, 200)   # indicator warmup floor (own bars)
 
-    # PIT market cap: monthly panel ffilled to daily
-    capd = None
-    if mcap_m is not None:
-        capd = mcap_m.sort_index().reindex(columns=cols).reindex(days, method="ffill")
-        capd_np = capd.to_numpy()
-    # PIT top-N mcap membership mask (optional)
+    mcap_s = mcap_m.sort_index() if mcap_m is not None else None   # PIT market cap (monthly), ffilled per name
+    # PIT top-N mcap membership mask (optional; cross-sectional -> union grid, looked up at the signal's row)
     top_ok = None
-    if TOP_MCAP and mcap_m is not None:
-        tm = mcap_m.sort_index().reindex(columns=cols)
+    if TOP_MCAP and mcap_s is not None:
+        tm = mcap_s.reindex(columns=cols)
         top = (tm.rank(axis=1, ascending=False) <= TOP_MCAP)
         top_ok = top.reindex(days, method="ffill").fillna(False).to_numpy()
 
-    start_i = int(np.searchsorted(days.values, np.datetime64(START_DATE)))
+    start_ts = pd.Timestamp(START_DATE)
     n = len(days)
     # MARKET GATE: only buy when SPY's own RSI is above its moving average (user 2026-09-25)
-    mkt_ok = np.ones(n, bool)
+    mkt_ser = None                                                    # bool on SPY's native dates (None = gate open)
     if MKT_GATE:
         _spy = load_candles(["SPY"]).get("SPY", {}).get("Close")
         if _spy is not None:
             _spy = _spy.dropna(); _spy = _spy[_spy > 0]
-            _sr = wilder_rsi(_spy, MKT_RSI_LEN)                        # RSI on SPY's NATIVE bars (not reindexed)
+            _sr = wilder_rsi(_spy, MKT_RSI_LEN)                        # RSI on SPY's NATIVE bars
             _ma = ema(_sr, MKT_MA_LEN) if MKT_MA_TYPE == "ema" else _sr.rolling(MKT_MA_LEN).mean()
-            mkt_ok = (_sr > _ma).reindex(days, method="ffill").fillna(False).to_numpy()  # map to trading days
-            _win = days >= pd.Timestamp(START_DATE)                    # report buyable% over the ACTUAL entry window (SPY exists 2015+)
-            print(f"MKT_GATE on: SPY RSI{MKT_RSI_LEN} > {MKT_MA_TYPE.upper()}{MKT_MA_LEN} -> buyable on {mkt_ok[_win].mean()*100:.0f}% of days (>= {START_DATE})", flush=True)
-    last_valid = np.where(valid_np.any(axis=0), n - 1 - np.argmax(valid_np[::-1], axis=0), -1)  # last real bar per name
+            mkt_ser = (_sr > _ma).astype(float)
+            _w = mkt_ser[mkt_ser.index >= start_ts]
+            print(f"MKT_GATE on: SPY RSI{MKT_RSI_LEN} > {MKT_MA_TYPE.upper()}{MKT_MA_LEN} -> buyable on {_w.mean()*100:.0f}% of SPY days (>= {START_DATE})", flush=True)
+    last_valid = np.where(valid_np.any(axis=0), n - 1 - np.argmax(valid_np[::-1], axis=0), -1)  # last real bar per name (union row)
     entries = []
-    port_trips = []                                                   # (c, ei, xi, is_bank, ulcer) for TUNED entries (momentum-gated) -> portfolio
-    tail_trips_all = []                                               # same, but BEFORE the momentum gate -> for the lookback sweep
+    port_trips = []       # (c, fill_row, exit_row, is_bank, ulcer, P) for TUNED entries (momentum-gated) -> portfolio
+    tail_trips_all = []   # same, but BEFORE the momentum gate -> for the lookback sweep
+    tail_gate = []        # per tail_trips_all item: trend-gate values AT THE SIGNAL BAR (no fill-day look-ahead)
     live_buys = []; live_armed = []
     raw_buy_count = 0
 
     for c, t in enumerate(cols):
-        trips = run_state_machine(c, close_np[:, c], srsi[:, c], srsi_ema[:, c], nrsi[:, c], nrsi_ema[:, c],
-                                  dd[:, c], ulcer[:, c], valid_np[:, c], warm)
+        d = cd[t]
+        cs = d["Close"].dropna().sort_index(); cs = cs[cs > 0]
+        cs = cs[~cs.index.duplicated(keep="last")]
+        if len(cs) == 0:
+            continue
+        idx = cs.index; L = len(cs)
+        gpos = days.get_indexer(idx)                                  # own bar -> union row
+        def _col(k):
+            return d[k].reindex(idx) if k in d else pd.Series(np.nan, index=idx)
+        o_raw = _col("Open"); hi_ = _col("High"); lo_ = _col("Low"); vo_ = _col("Volume")
+        ohlc4 = (o_raw.ffill() + hi_.ffill() + lo_.ffill() + cs) / 4.0
+        ind = compute_indicators(cs.to_frame(t), ohlc4.to_frame(t))
+        cl = cs.to_numpy(dtype=float); op_np = o_raw.to_numpy(dtype=float)
+        s_ = ind["srsi"][t].to_numpy(); se_ = ind["srsi_ema"][t].to_numpy()
+        nr_ = ind["nrsi"][t].to_numpy(); ne_ = ind["nrsi_ema"][t].to_numpy()
+        dd_ = ind["dd_score"][t].to_numpy(); ul_ = ind["ulcer"][t].to_numpy()
+        dh_ = ind["dist_hi"][t].to_numpy()
+        valid = np.isfinite(cl)
+        dvol_ = (cs * vo_).rolling(63, min_periods=20).mean().to_numpy()
+        ma50_ = cs.rolling(50).mean().to_numpy(); ma200_ = cs.rolling(200).mean().to_numpy()
+        mom_ = cs.pct_change(MOM_WIN).to_numpy()                      # stock trailing momentum (SKIP-SIDEWAYS gate)
+        msw_ = {w: cs.pct_change(w).to_numpy() for w in SWEEP_WINS}
+        _m50 = cs.rolling(50).mean(); _m20 = cs.rolling(20).mean()
+        ar50_ = ((cs > _m50) & (_m50 > _m50.shift(20))).to_numpy()   # price above a RISING 50MA
+        ar20_ = ((cs > _m20) & (_m20 > _m20.shift(10))).to_numpy()   # price above a RISING 20MA (faster)
+        mc_ = (mcap_s[t].reindex(idx, method="ffill").to_numpy(dtype=float)
+               if (mcap_s is not None and t in mcap_s.columns) else None)
+        mk_ = ((mkt_ser.reindex(idx, method="ffill").fillna(0.0).to_numpy() > 0.5)
+               if mkt_ser is not None else np.ones(L, bool))
+        delisted = bool(last_valid[c] < n - 3)                        # no bar in the last sessions = gone
+        isbk = t in bankrupt_tk
+
+        trips = run_state_machine(c, cl, s_, se_, nr_, ne_, dd_, ul_, valid, warm)
         sec = sec_of.get(t); secname = SECTOR_NAME.get(sec, sec or "?")
         for (ei, xi, reason, bac) in trips:
             raw_buy_count += 1
-            if ei < start_i:
+            if idx[ei] < start_ts:
                 continue
             # liquidity filter at entry (scanner realism)
-            if not (dvol_np[ei, c] >= MINVOL):
+            if not (dvol_[ei] >= MINVOL):
                 continue
-            if top_ok is not None and not top_ok[ei, c]:
+            if top_ok is not None and not top_ok[gpos[ei], c]:
                 continue
-            mc_ei = capd_np[ei, c] if capd is not None else np.nan
-            if MCAP_FLOOR > 0 and not (np.isfinite(mc_ei) and mc_ei >= MCAP_FLOOR):
+            mc = mc_[ei] if mc_ is not None else np.nan
+            if MCAP_FLOOR > 0 and not (np.isfinite(mc) and mc >= MCAP_FLOOR):
                 continue                                              # HARD $1B+ PIT floor (tradeable universe)
-            if MKT_GATE and not mkt_ok[ei]:
+            if MKT_GATE and not mk_[ei]:
                 continue                                              # only buy when SPY RSI > its average
-            ep = close_np[ei, c]
-            if not (ep > 0):
-                continue
-            rec = dict(ticker=t, sector=secname, sector_etf=sec, date=str(days[ei].date()),
-                       dd_score=float(dd[ei, c]), ulcer=float(ulcer[ei, c]),
-                       srsi=float(srsi[ei, c]), srsi_spread=float(srsi[ei, c] - srsi_ema[ei, c]),
-                       nrsi=float(nrsi[ei, c]), nrsi_spread=float(nrsi[ei, c] - nrsi_ema[ei, c]),
-                       bars_after_cross=int(bac), dist_hi=float(disthi_np[ei, c]) * 100.0,
-                       above_ma50=bool(np.isfinite(ma50_np[ei, c]) and ep > ma50_np[ei, c]),
-                       above_ma200=bool(np.isfinite(ma200_np[ei, c]) and ep > ma200_np[ei, c]),
-                       dvol_m=round(float(dvol_np[ei, c]) / 1e6, 1))
-            mc = capd_np[ei, c] if capd is not None else np.nan
+            sp = cl[ei]                                               # signal-bar close (features only; NOT the fill)
+            fi = ei + 1                                               # FILL = this name's next session
+            if fi >= L:
+                continue                                              # signal on the last bar: not filled yet (see live scanner)
+            fo = op_np[fi]
+            fill_open = bool(np.isfinite(fo) and fo > 0)
+            ep = float(fo) if fill_open else float(cl[fi])            # next open, else next close
+            rec = dict(ticker=t, sector=secname, sector_etf=sec, date=str(idx[ei].date()),
+                       fill_date=str(idx[fi].date()), fill_px=round(ep, 4), fill_at=("open" if fill_open else "close"),
+                       dd_score=float(dd_[ei]), ulcer=float(ul_[ei]),
+                       srsi=float(s_[ei]), srsi_spread=float(s_[ei] - se_[ei]),
+                       nrsi=float(nr_[ei]), nrsi_spread=float(nr_[ei] - ne_[ei]),
+                       bars_after_cross=int(bac), dist_hi=float(dh_[ei]) * 100.0,
+                       above_ma50=bool(np.isfinite(ma50_[ei]) and sp > ma50_[ei]),
+                       above_ma200=bool(np.isfinite(ma200_[ei]) and sp > ma200_[ei]),
+                       dvol_m=round(float(dvol_[ei]) / 1e6, 1))
             rec["cap"] = cap_bucket(mc); rec["mcap_b"] = round(float(mc) / 1e9, 2) if np.isfinite(mc) else None
-            rec["mom"] = float(mom_np[ei, c]) * 100.0 if np.isfinite(mom_np[ei, c]) else None
-            # forward returns (signal-bar close -> +h close)
+            rec["mom"] = float(mom_[ei]) * 100.0 if np.isfinite(mom_[ei]) else None
+            # forward returns: fill -> close h own sessions after the fill session
             for h in HORIZONS:
-                j = ei + h
-                rec[f"fwd{h}"] = float(close_np[j, c] / ep - 1.0) * 100.0 if j < n and close_np[j, c] > 0 else np.nan
-            # realized round trip (Pine exit)
-            if xi > 0 and close_np[xi, c] > 0:
-                rr = close_np[xi, c] / ep - 1.0
-                if reason != "open" and (t in bankrupt_tk) and xi >= n - 3:
-                    rr = -1.0
-                rec["rt_ret"] = float(rr) * 100.0; rec["hold_days"] = int(xi - ei); rec["exit_reason"] = reason
+                j = fi + h
+                rec[f"fwd{h}"] = float(cl[j] / ep - 1.0) * 100.0 if j < L else np.nan
+            # realized round trip (Pine exit at the signal close xi), from the fill
+            if xi > 0:
+                xe, why = xi, reason
+            elif delisted:
+                xe, why = L - 1, "delisted"                           # still held when the name stopped trading
             else:
-                rec["rt_ret"] = np.nan; rec["hold_days"] = int(n - 1 - ei); rec["exit_reason"] = "open"
+                xe, why = -1, "open"                                  # live & unrealized: not a round trip
+            if xe >= fi:
+                rr = cl[xe] / ep - 1.0
+                if isbk and delisted and xe == L - 1:                 # held into a confirmed bankruptcy -> -100%
+                    rr = -1.0; why = "bankrupt"
+                rec["rt_ret"] = float(rr) * 100.0; rec["hold_days"] = int(xe - ei); rec["exit_reason"] = why
+            else:
+                rec["rt_ret"] = np.nan; rec["hold_days"] = int(L - 1 - ei); rec["exit_reason"] = "open"
             is_tail = tuned_pass(rec["dd_score"], rec["ulcer"], rec["bars_after_cross"], rec["cap"], rec["srsi"], rec["nrsi"], None)  # tail set, momentum-agnostic
-            mv = mom_np[ei, c]
+            mv = mom_[ei]
             mom_ok = (SCAN_MOM_MIN <= -9) or (np.isfinite(mv) and mv > SCAN_MOM_MIN)
             rec["tuned"] = bool(is_tail and mom_ok)
             entries.append(rec)
             if is_tail:                                              # collect trips (tail_trips_all = pre-momentum, for the sweep)
-                xe = xi if xi > 0 else int(last_valid[c])
-                isb = (t in bankrupt_tk) and (xe >= last_valid[c]) and (last_valid[c] < n - 3)
-                if xe > ei:
-                    tail_trips_all.append((c, ei, xe, bool(isb), float(ulcer[ei, c])))
+                xp = xi if xi > 0 else L - 1                          # still-open -> marked to the last bar
+                isb = isbk and delisted and xp == L - 1
+                P = ep if fill_open else 0.0
+                if xp > fi or (xp == fi and P > 0):
+                    tr = (c, int(gpos[fi]), int(gpos[xp]), bool(isb), float(ul_[ei]), P)
+                    tail_trips_all.append(tr)
+                    tail_gate.append(dict(mom={w: msw_[w][ei] for w in SWEEP_WINS},
+                                          ar20=bool(ar20_[ei]), ar50=bool(ar50_[ei])))
                     if mom_ok:
-                        port_trips.append((c, ei, xe, bool(isb), float(ulcer[ei, c])))
+                        port_trips.append(tr)
 
-        # live scanner: recompute the state at the LAST valid bar for this name
-        li = np.where(valid_np[:, c])[0]
-        if len(li) == 0:
+        # live scanner: state at this name's LAST own bar
+        last = L - 1
+        if last < warm or gpos[last] < n - 3:   # no bar in the last sessions (delisted): not a live name
             continue
-        last = li[-1]
-        if last < warm:
-            continue
-        # is a fresh BUY on the last bar? (reuse the trip list -> entry on last bar)
+        # is a fresh BUY on the last bar? (reuse the trip list -> entry on last bar; fills next session)
         fresh = any(ei == last for (ei, _, _, _) in trips)
         # armed = a bull cross within CONFIRM_WIN and sortino still bull and gates pass, but not yet fired
-        s_ = srsi[:, c]; se_ = srsi_ema[:, c]
         recent_cross = False; bac_live = -1
         for k in range(max(warm, last - CONFIRM_WIN), last + 1):
             if k >= 1 and s_[k - 1] <= se_[k - 1] and s_[k] > se_[k]:
                 recent_cross = True; bac_live = last - k
-        gates_ok = (dd[last, c] > 0) and (ulcer[last, c] > ULCER_MIN) and (s_[last] > se_[last])
-        mc_last = capd_np[last, c] if capd is not None else np.nan
-        liq_ok = (dvol_np[last, c] >= MINVOL and (top_ok is None or top_ok[last, c])
+        gates_ok = (dd_[last] > 0) and (ul_[last] > ULCER_MIN) and (s_[last] > se_[last])
+        mc_last = mc_[last] if mc_ is not None else np.nan
+        liq_ok = (dvol_[last] >= MINVOL and (top_ok is None or top_ok[gpos[last], c])
                   and (MCAP_FLOOR <= 0 or (np.isfinite(mc_last) and mc_last >= MCAP_FLOOR))
-                  and (not MKT_GATE or mkt_ok[last]))
-        row = dict(ticker=t, sector=SECTOR_NAME.get(sec, sec or "?"), date=str(days[last].date()),
-                   dd_score=round(float(dd[last, c]), 3), ulcer=round(float(ulcer[last, c]), 2),
+                  and (not MKT_GATE or mk_[last]))
+        row = dict(ticker=t, sector=SECTOR_NAME.get(sec, sec or "?"), date=str(idx[last].date()),
+                   dd_score=round(float(dd_[last]), 3), ulcer=round(float(ul_[last]), 2),
                    srsi=round(float(s_[last]), 1), srsi_ema=round(float(se_[last]), 1),
-                   bars_after_cross=int(bac_live), dvol_m=round(float(dvol_np[last, c]) / 1e6, 1))
-        cap_live = cap_bucket(capd_np[last, c] if capd is not None else np.nan)
+                   bars_after_cross=int(bac_live), dvol_m=round(float(dvol_[last]) / 1e6, 1))
+        cap_live = cap_bucket(mc_last)
         row["cap"] = cap_live
-        row["mom"] = round(float(mom_np[last, c]) * 100, 1) if np.isfinite(mom_np[last, c]) else None
-        row["tuned"] = bool(liq_ok and tuned_pass(float(dd[last, c]), float(ulcer[last, c]), int(bac_live), cap_live, float(s_[last]), float(nrsi[last, c]), mom_np[last, c] if np.isfinite(mom_np[last, c]) else None))
+        row["mom"] = round(float(mom_[last]) * 100, 1) if np.isfinite(mom_[last]) else None
+        row["tuned"] = bool(liq_ok and tuned_pass(float(dd_[last]), float(ul_[last]), int(bac_live), cap_live, float(s_[last]), float(nr_[last]), mom_[last] if np.isfinite(mom_[last]) else None))
         if fresh and liq_ok:
             live_buys.append(row)
         elif recent_cross and gates_ok and liq_ok and not fresh:
@@ -514,8 +574,10 @@ def main():
             if isinstance(o, np.bool_):
                 return bool(o)
             return str(o)
-        with open("/app/.data/studies/sortino_entries.json", "w") as _fh:
+        _aw_tmp = str("/app/.data/studies/sortino_entries.json") + ".tmp"
+        with open(_aw_tmp, "w") as _fh:
             _json.dump(entries, _fh, default=_conv)
+        os.replace(_aw_tmp, "/app/.data/studies/sortino_entries.json")
         print(f"DUMP_ENTRIES: wrote {len(entries)} entries -> sortino_entries.json", flush=True)
 
     n_ent = len(entries)
@@ -558,7 +620,7 @@ def main():
               f"captures {100*int((rtt>=50).sum())/max(1,big_all):.0f}% of ALL big trades in the universe", flush=True)
 
     # ---------- PORTFOLIO equity curve (return + drawdown) ----------
-    print("\n=== PORTFOLIO (tail basket; entry=signal close, exit=Pine exit; equal-weight) ===", flush=True)
+    print("\n=== PORTFOLIO (tail basket; entry=NEXT-session open (else close), exit=Pine exit close; equal-weight; own-calendar returns) ===", flush=True)
     books = {}
     qd = load_candles(["SPY", "QQQ"])
     spy = qd.get("SPY", {}).get("Close"); qqq = qd.get("QQQ", {}).get("Close")
@@ -578,10 +640,15 @@ def main():
                   f"QQQ {qq['total']:+,.0f}% (maxDD {qq['maxdd']:.0f}%)", flush=True)
 
     # ---------- SKIP-SIDEWAYS LOOKBACK SWEEP (user: 6mo may be too long on daily; try shorter/other) ----------
-    def sweep_gate(trips, arr, thr=0.0, boolmode=False):
-        if boolmode:
-            return [tr for tr in trips if bool(arr[tr[1], tr[0]])]
-        return [tr for tr in trips if np.isfinite(arr[tr[1], tr[0]]) and arr[tr[1], tr[0]] > thr]
+    def sweep_gate(trips, key, thr=0.0, boolmode=False):
+        """Filter tail_trips_all by a trend gate evaluated at each trip's SIGNAL bar (tail_gate)."""
+        assert trips is tail_trips_all
+        out = []
+        for tr, g in zip(trips, tail_gate):
+            v = g[key] if boolmode else g["mom"][key]
+            if (bool(v) if boolmode else (np.isfinite(v) and v > thr)):
+                out.append(tr)
+        return out
     base = len(tail_trips_all)
     print(f"\n=== SKIP-SIDEWAYS SWEEP (trend gate on tail set, n={base}) ===", flush=True)
     _midi = int(np.searchsorted(days.values, np.datetime64("2021-01-01")))
@@ -597,12 +664,12 @@ def main():
               f"[H1 16-20 {h1s}  H2 21-26 {h2s}]", flush=True)
     sline("no gate (all tail)", tail_trips_all)
     for w in SWEEP_WINS:
-        sline(f"return[{w}d] > 0", sweep_gate(tail_trips_all, mom_sweep[w], 0.0))
-    sline("price>rising 20MA", sweep_gate(tail_trips_all, above_rising_ma20, boolmode=True))
-    sline("price>rising 50MA", sweep_gate(tail_trips_all, above_rising_ma50, boolmode=True))
+        sline(f"return[{w}d] > 0", sweep_gate(tail_trips_all, w, 0.0))
+    sline("price>rising 20MA", sweep_gate(tail_trips_all, "ar20", boolmode=True))
+    sline("price>rising 50MA", sweep_gate(tail_trips_all, "ar50", boolmode=True))
     # combos: fast + medium both up
-    both = [tr for tr in tail_trips_all if np.isfinite(mom_sweep[21][tr[1], tr[0]]) and mom_sweep[21][tr[1], tr[0]] > 0
-            and np.isfinite(mom_sweep[63][tr[1], tr[0]]) and mom_sweep[63][tr[1], tr[0]] > 0]
+    both = [tr for tr, g in zip(tail_trips_all, tail_gate)
+            if all(np.isfinite(g["mom"][w]) and g["mom"][w] > 0 for w in (21, 63))]
     sline("return[21d]>0 & [63d]>0", both)
 
     # ---------- criteria attribution (which criteria find the best trades) ----------
@@ -679,9 +746,15 @@ def main():
         portfolio_equity=_equity_export(books, spy, qqq, days),
         as_of=str(days[-1].date()), live_buys=live_buys, live_buys_tuned=[r for r in live_buys if r.get("tuned")],
         live_armed=live_armed)
-    json.dump(payload, open(f"{OUT_DIR}/sortino_dd_scanner.json", "w"), indent=0)
+    _dst = f"{OUT_DIR}/sortino_dd_scanner.json"
+    _tmp = str(_dst) + ".tmp"
+    json.dump(payload, open(_tmp, "w"), indent=0)
+    os.replace(_tmp, _dst)
     # full entries table (for later re-analysis / re-tuning)
-    pd.DataFrame(entries).to_csv(f"{OUT_DIR}/sortino_dd_entries.csv", index=False)
+    _dst = f"{OUT_DIR}/sortino_dd_entries.csv"
+    _tmp = str(_dst) + ".tmp"
+    pd.DataFrame(entries).to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)
     print(f"\nwrote {OUT_DIR}/sortino_dd_scanner.json  (+ sortino_dd_entries.csv, {n_ent} rows)", flush=True)
     try:
         from core.models import BacktestResult as BR

@@ -74,10 +74,11 @@ def build():
         R = lambda p: p.reindex(index=midx, columns=common)
         px = stk_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
         pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-        trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+        trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
         low = (dt / eq.where(eq != 0)) < 1.0
         rets, spies = [], []
-        for i in range(9, len(midx) - 1):
+        partial = int(spy_daily.index[-1] + pd.offsets.BDay(1) <= spy_daily.index[-1] + pd.offsets.MonthEnd(0))
+        for i in range(9, len(midx) - 1 - partial):     # data ends mid-month: don't book the partial last month
             date, ndate = midx[i], midx[i + 1]
             sp = spy_m.iloc[i + 1] / spy_m.iloc[i] - 1
             if not np.isfinite(sp):

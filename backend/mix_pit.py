@@ -11,19 +11,15 @@ from exits import bracket, days
 from mag7 import P, Q, mom, run, stats
 from mix_macd import macd_trades
 from swing_portfolio import sim
-from swing_scanner import pit_top, scan
+from swing_scanner import pit_top, pit_universe, scan
 
 sw = Q > Q.rolling(150).mean()
 
 
 def book(N):
     """momentum book daily returns on the point-in-time top N (mom_pit.py)"""
-    top = pit_top(N)
-    X = yf.download(sorted({t.replace(".", "-") for s in top.values() for t in s}), start="2016-01-01", progress=False, auto_adjust=True).Close
-    live = pd.DataFrame(False, X.index, X.columns)
-    for y, s in top.items():
-        live.loc[str(y), [t.replace(".", "-") for t in s if t.replace(".", "-") in X]] = True
-    return run(mom(X, sw=sw.reindex(X.index).fillna(False).astype(float), live=live & X.notna()), X.pct_change(fill_method=None), "2018")
+    X, live = pit_universe(pit_top(N))
+    return run(mom(X, sw=sw.reindex(X.index).fillna(False).astype(float), live=live), X.pct_change(fill_method=None), "2018")
 
 
 top = pit_top(100)
@@ -33,17 +29,23 @@ C = pd.DataFrame(list(Candle.objects.filter(ticker__in=sorted(set().union(*top.v
 BARS = {t: b.set_index(pd.to_datetime(b.d)).sort_index()[["Open", "High", "Low", "Close", "Volume"]].astype(float) for t, b in C.groupby("t")}
 inpit = lambda t, d: t in top.get(d.year, ())
 play = []
+BARSP = {}                                                 # BARS with delisted names padded flat (for trade paths)
 for t, b in BARS.items():
+    c0 = b.Close
+    if b.index[-1] < Q.index[-1] - pd.Timedelta(days=10):   # delisted: hold through the window at its last traded price (swing_pit.py)
+        b = pd.concat([b, pd.DataFrame({k: b.Close.iloc[-1] for k in ("Open", "High", "Low", "Close")}, index=Q.index[Q.index > b.index[-1]][:63])])
+    BARSP[t] = b
     o, h, l, c = (b[k].values for k in ("Open", "High", "Low", "Close"))
-    for d, _, k, *_ in scan(t, b.Close, len(b)):
+    for d, _, k, *_ in scan(t, c0, len(c0)):
         i = b.index.get_loc(pd.Timestamp(d))
-        if d.year >= START and i >= 252 and i + 22 <= len(b) and "WATCH" not in k and inpit(t, b.index[i]):
+        if d.year >= START and i >= 252 and i + 1 < len(c0) and i + 22 <= len(b) and "WATCH" not in k and inpit(t, b.index[i]):
             n = days(o, h, l, i, 21, .2, -9)
             play.append((b.index[i + 1], b.index[i + n], ("25" in k) * -2 + ("30 +" in k) * -1, t, bracket(o, h, l, c, i, 21, .2, -9),
                          pd.Series(c[i + 1:i + n + 1] / o[i + 1], b.index[i + 1:i + n + 1])))
 play.sort(key=lambda q: q[0])
 if __name__ == "__main__":
-    macd = macd_trades(w=6, k=6, drop=-.2, bars={t: b for t, b in BARS.items() if len(b) > 252}, live=inpit, start=2018)
+    macd = macd_trades(w=6, k=6, drop=-.2, bars={t: BARSP[t] for t, b in BARS.items() if len(b) > 252}, live=inpit, start=2018,
+                       real={t: len(b) for t, b in BARS.items()})   # padded bars: a signal in the last 21 sessions before a delisting is kept
     S = {"playbook": play, "MACD 6/6 -20%": macd, "both": sorted(play + macd, key=lambda q: q[0])}
     per = lambda r: f"{stats(r)} | {stats(r[:'2019'])} | {stats(r['2020':'2023'])} | {stats(r['2024':])}"
     print(f"{'':44} 2018+ | 2018-19 | 2020-23 | 2024+  (CAGR / DD / Sharpe)")

@@ -14,7 +14,7 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 import django
 django.setup()
 
-import config, sector_holdings
+import config, sector_holdings, price_basis
 from seq_fundamental_study import load_candles, load_financial_reports
 from trend_stock_studies import _pit_monthly_panel, _available_at, _ret_delist, CRYPTO
 from backtest_lowpb import _monthly_close, BENCH
@@ -28,7 +28,7 @@ def _stats(r, spy):
         return dict(total=0, vs_spy=0, sharpe=0, dd=0, win=0)
     tot = float(np.prod(1 + r) - 1) * 100; sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(np.maximum(eq, 1))) - 1).min() * 100)
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 win=round((r > 0).mean() * 100, 1))
 
@@ -68,9 +68,9 @@ def build():
     common = stock_m.columns.intersection(sh.columns).intersection(eq.columns)
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
-    mktcap = px * sh
+    mktcap = price_basis.as_traded_close(px) * sh   # PIT shares are as-traded; px is split-adjusted
     pb = mktcap / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol = pd.DataFrame({t: (stock_daily[t]["Close"] * stock_daily[t]["Volume"]).rolling(20).mean()
                          .resample("ME").last().reindex(midx) for t in common
@@ -95,7 +95,7 @@ def build():
             g = [x for x in c if bool(low.loc[date, x])] or c
             if g:
                 pick = pb.loc[date, g].idxmin()
-                r = _ret_delist(px[pick], date, ndate)
+                r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
                 if r is not None and np.isfinite(r):
                     fslot.append(float(r)); fnames.append(pick)
                     f_dv.append(float(dvol.loc[date, pick])); f_mc.append(float(mktcap.loc[date, pick]))
@@ -108,7 +108,7 @@ def build():
             e_ = eq.loc[date, h]
             if pd.isna(e_) or e_ >= 0 or not (pd.notna(ni.loc[date, h]) and ni.loc[date, h] <= 0):
                 continue
-            r = _ret_delist(px[h], date, ndate)
+            r = _ret_delist(px[h], date, ndate, daily=stock_daily[h]["Close"] if h in stock_daily else None)
             if r is not None and np.isfinite(r):
                 dslot.append(float(r)); dnames.append(h)
                 d_dv.append(float(dvol.loc[date, h])); d_mc.append(float(mktcap.loc[date, h]))
@@ -153,7 +153,7 @@ def build():
     base = out["base_1.0%"]
     edge_survives = base["blend20"]["sharpe"] > fb_net["sharpe"] + 0.02
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "flagship_roundtrip": F_COST, "months": int(len(flag)),
                    "flagship_turnover": round(f_to, 3), "distressed_turnover": round(d_to, 3)},
         "liquidity": {"flagship_dvol_m": round(np.median(f_dv) / 1e6, 1), "flagship_mktcap_b": round(np.median(f_mc) / 1e9, 2),
@@ -177,7 +177,9 @@ def main():
     from pathlib import Path
     OUT = Path(__file__).resolve().parent / ".data" / "studies" / "blend_cost.json"
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

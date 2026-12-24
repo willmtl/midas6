@@ -35,7 +35,7 @@ def _stats(r, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(np.maximum(eq, 1))) - 1).min() * 100)
     return dict(vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), max_drawdown=round(dd, 1), periods=n)
 
 
@@ -72,7 +72,7 @@ def build():
     px = stock_m[common]
     shares, equity, ni, debt = map(Rf, (shares, equity, ni, debt))
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
 
     # ---- preload alt-data into monthly per-ticker panels ----
@@ -124,16 +124,16 @@ def build():
         if not np.isfinite(sp):
             continue
         ranks = etf_accel.loc[date].dropna().sort_values(ascending=False).head(TOP_N).index
-        b_slot, it_slot, an_slot = [], [], []
+        b_slot, it_slot, an_slot = [], [], []; held = set()   # one slot per stock
         for etf in ranks:
             _, holds = sector_map.get(etf, (etf, []))
-            cands = [h for h in holds if h in px.columns and _available_at(px[h], date)
+            cands = [h for h in holds if h in px.columns and h not in held and _available_at(px[h], date)
                      and pd.notna(pb.loc[date, h]) and pb.loc[date, h] > 0 and not bool(trap.loc[date, h])]
             guarded = [c for c in cands if bool(low_debt.loc[date, c])] or cands
             if not guarded:
                 continue
-            bpick = pb.loc[date, guarded].idxmin()
-            br = _ret_delist(px[bpick], date, ndate)
+            bpick = pb.loc[date, guarded].idxmin(); held.add(bpick)
+            br = _ret_delist(px[bpick], date, ndate, daily=stock_daily[bpick]["Close"] if bpick in stock_daily else None)
             if br is None or not np.isfinite(br):
                 continue
             br = float(br); b_slot.append(br); allp.append(br)
@@ -147,13 +147,13 @@ def build():
             # tilt: cheapest-P/B among INSIDER-BUYING guarded; fallback baseline
             ibnames = [g for g in guarded if (g in ins_panel.columns and ins_panel.loc[date, g] > 0)]
             it = pb.loc[date, ibnames].idxmin() if ibnames else bpick
-            itr = _ret_delist(px[it], date, ndate)
+            itr = _ret_delist(px[it], date, ndate, daily=stock_daily[it]["Close"] if it in stock_daily else None)
             if itr is not None and np.isfinite(itr):
                 it_slot.append(float(itr))
             # tilt: cheapest-P/B AVOIDING negative-news guarded; fallback baseline
             annames = [g for g in guarded if not (g in nws_panel.columns and nws_panel.loc[date, g] < 0)]
             an = pb.loc[date, annames].idxmin() if annames else bpick
-            anr = _ret_delist(px[an], date, ndate)
+            anr = _ret_delist(px[an], date, ndate, daily=stock_daily[an]["Close"] if an in stock_daily else None)
             if anr is not None and np.isfinite(anr):
                 an_slot.append(float(anr))
         if b_slot:
@@ -187,7 +187,7 @@ def build():
 
     il = (cond["insider_buying"]["on"]["mean_pct"] - cond["insider_buying"]["off"]["mean_pct"]) if (ins_on and ins_off) else None
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "benchmark": BENCH, "months": int(len(midx)),
                    "note": "Congress data unusable (0 purchases in window, corrupt dates) — excluded."},
         "conditional": cond, "baseline": base, "insider_tilt": ins_tilt, "avoid_neg_news": avoid,
@@ -203,7 +203,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

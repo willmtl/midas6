@@ -50,6 +50,13 @@ def main():
         if s is None or not ds:
             continue
         dt = pd.Timestamp(ds)
+        # after-close rating, or one dated on a non-session (weekend/holiday): the first tradable close is the next
+        # session (a weekend rating priced at Friday's close would bank Monday's reaction)
+        if str(r.get("time") or "") >= "16:00" or dt not in s.index:
+            nxt = s.index[s.index > dt]
+            if len(nxt) == 0:
+                continue
+            dt = nxt[0]
         past = s[s.index <= dt]
         if len(past) < 2:
             continue
@@ -60,7 +67,8 @@ def main():
         f21 = (float(fut.iloc[20]) / px0 - 1) if len(fut) > 20 else np.nan
         f63 = (float(fut.iloc[62]) / px0 - 1) if len(fut) > 62 else np.nan
         pt, ppt = r.get("price_target"), r.get("previous_price_target")
-        upside = (pt / px0 - 1) if (pt and px0) else np.nan
+        apt = r.get("adjusted_price_target") or pt     # split-adjusted target, same basis as the adjusted close
+        upside = (float(apt) / px0 - 1) if (apt and px0) else np.nan
         pt_dir = 0
         if pt and ppt:
             pt_dir = 1 if pt > ppt * 1.001 else (-1 if pt < ppt * 0.999 else 0)
@@ -74,7 +82,7 @@ def main():
         return dict(n=int(len(g)), f21=round(float(g["f21"].mean()) * 100, 2),
                     f63=round(float(g["f63"].mean()) * 100, 2), win21=round(float((g["f21"] > 0).mean()) * 100, 1))
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "n_rows": len(rows), "n_events": int(len(df))}
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "n_rows": len(rows), "n_events": int(len(df))}
 
     # (1) by rating action
     print("=== forward return by RATING ACTION ===", flush=True)
@@ -124,7 +132,9 @@ def main():
     print("\nVERDICT:", payload["verdict"], flush=True)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         BacktestResult.objects.update_or_create(kind="analyst_ratings_study",
             defaults={"payload": json.loads(json.dumps(payload, default=str)), "computed_at": timezone.now()})

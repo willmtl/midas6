@@ -44,7 +44,6 @@ def build():
     if spy is None:
         print("no SPY", flush=True); return None
     spy_c = spy["Close"]
-    spy_fwd = (spy_c.shift(-HOLD) / spy_c - 1)         # SPY forward-HOLD return by date
 
     trades = {name: [] for name in CONDS}
     base = []                                          # unconditional base rate (non-overlapping)
@@ -57,7 +56,8 @@ def build():
         c = d["Close"]
         fwd = (c.shift(-HOLD) / c - 1).to_numpy()
         dvol = (c * d["Volume"]).rolling(20).mean().to_numpy()
-        sfwd = spy_fwd.reindex(d.index).to_numpy()
+        exit_dt = pd.Series(d.index, index=d.index).shift(-HOLD)          # the stock's own exit date (gaps/halts)
+        sfwd = (spy_c.reindex(exit_dt.values).to_numpy() / spy_c.reindex(d.index).to_numpy() - 1)   # SPY over the SAME window
         liquid = dvol >= MIN_DVOL
         # base rate: non-overlapping days where liquid & fwd valid
         last = -HOLD
@@ -113,7 +113,7 @@ def build():
     )
     print("\n" + verdict, flush=True)
     return {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"hold_days": HOLD, "min_dvol": MIN_DVOL, "universe": n_names, "benchmark": BENCH,
                    "adjust": "market-adjusted (stock - SPY over same window)", "trades": "non-overlapping >=HOLD apart"},
         "base_rate": br, "results": results, "winners_t2": winners, "verdict": verdict,
@@ -129,7 +129,9 @@ def main():
     if p is None:
         return
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

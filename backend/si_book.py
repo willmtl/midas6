@@ -19,6 +19,9 @@ import numpy as np, pandas as pd
 from pathlib import Path
 from collections import defaultdict
 from seq_fundamental_study import load_candles, load_financial_reports, MIN_BARS, _chunk
+from pit_fundamentals import repaired_avail_dates
+import price_basis
+SPL = price_basis.load_splits()   # cached splits; uncached tickers stay unadjusted
 from signal_discovery import _universe, PRICE_FLOOR
 
 SI_FILE = Path("/app/.data/short_interest_polygon.jsonl")
@@ -35,7 +38,7 @@ def perf(mret, ann=12):
     eq = (1 + mret.values).cumprod(); yrs = len(mret) / ann
     cagr = (eq[-1] ** (1 / yrs) - 1) * 100 if eq[-1] > 0 else -100.0
     sh = mret.mean() / mret.std() * math.sqrt(ann) if mret.std() > 0 else 0.0
-    dd = (eq / np.maximum.accumulate(eq) - 1).min() * 100
+    dd = (eq / np.maximum(np.maximum.accumulate(eq), 1.0) - 1).min() * 100
     return dict(total=round((eq[-1] - 1) * 100, 1), cagr=round(cagr, 1), sharpe=round(sh, 2), maxdd=round(dd, 1))
 
 
@@ -59,8 +62,9 @@ def main():
     spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY").values_list("date", "close")), columns=["d", "c"])
     spy["d"] = pd.to_datetime(spy["d"]); spy_c = spy.set_index("d")["c"].astype(float).sort_index()
     spy_m = spy_c.resample("ME").last()
-    spy_mret = spy_m.pct_change()
+    spy_mret = spy_m.pct_change().shift(-1)   # m -> m+1, as the book's rets[m] (fwd = next month-end / this one)
     spy_ma200 = spy_c.rolling(200).mean()
+    data_end = spy_c.index[-1]   # last session: a month whose label lies past it is still in progress
 
     # monthly rebalance dates from SPY
     months = spy_m.index
@@ -69,11 +73,13 @@ def main():
         r = reps.get(tk)
         if r is None or "shares_outstanding" not in r.columns:
             return None
-        d = r[["avail_date", "shares_outstanding"]].dropna().sort_values("avail_date")
+        d = r[["period_end", "avail_date", "shares_outstanding"]].dropna(subset=["period_end", "shares_outstanding"])
+        d = d.assign(period_end=pd.to_datetime(d["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
         if d.empty:
             return None
-        s = pd.Series(d["shares_outstanding"].values, index=pd.to_datetime(d["avail_date"]))
+        s = pd.Series(d["shares_outstanding"].values, index=pd.DatetimeIndex(repaired_avail_dates(d["period_end"], d["avail_date"])))   # raw avail can predate period_end (look-ahead)
         s = s[~s.index.duplicated(keep="last")].sort_index()
+        s = s * price_basis._future_split_factor(SPL.get(tk, {}), s.index).values   # today's split basis, as SI below
         return s.reindex(s.index.union(pd.DatetimeIndex(dates))).ffill().reindex(pd.DatetimeIndex(dates)).values
 
     # per (month) -> list of (ticker, si_pct_float, cap_dvol, fwd_1m_ret)
@@ -92,8 +98,9 @@ def main():
             sh = shares_ff(reps, tk, cl_m.index)
             obs = si[tk]
             obs_dates = [o[0] for o in obs]
+            fsp = price_basis._future_split_factor(SPL.get(tk, {}), obs_dates).values
             for mi, m in enumerate(cl_m.index):
-                if mi + 1 >= len(cl_m):
+                if mi + 1 >= len(cl_m) or cl_m.index[mi + 1] > data_end:   # no fwd month ending on the partial month
                     continue
                 px = cl_m.iloc[mi]; pxn = cl_m.iloc[mi + 1]
                 if not (np.isfinite(px) and np.isfinite(pxn) and px > PRICE_FLOOR):
@@ -110,7 +117,7 @@ def main():
                 k = np.searchsorted(obs_dates, cutoff_date, side="right") - 1
                 if k < 0:
                     continue
-                sint = obs[k][1]
+                sint = obs[k][1] * fsp[k]
                 if sh is None or not np.isfinite(sh[mi]) or sh[mi] <= 0:
                     continue
                 sipf = 100.0 * sint / sh[mi]
@@ -176,7 +183,10 @@ def main():
                      "(=100*SI/shares, PIT). Entry lagged 10td after settlement (dissemination). EW, net 10bps, "
                      "hold 1mo. Regime split SPY>200dMA. 2018-2026 (SI 2017-12+). HIGH-SI leg shown to confirm "
                      "short-side underperformance. vs SPY same months.")
-    Path("/app/.data/studies/si_book.json").write_text(json.dumps(out, default=str))
+    _dst = Path("/app/.data/studies/si_book.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(out, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

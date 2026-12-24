@@ -74,7 +74,7 @@ def adridem_rsi_sma(close_df):
     adj = (1.0 + RF) ** (1.0 / 365.0) - 1.0
     srt = (m - adj) / dsd.replace(0.0, np.nan)
     srt_s = srt.rolling(SMOOTH, min_periods=SMOOTH).mean()
-    r14 = wilder_rsi(srt_s.ffill().fillna(0.0), RSI14)
+    r14 = wilder_rsi(srt_s.ffill(), RSI14)   # no fillna(0): a 0 -> first-value jump pinned new listings' RSI at 0/100
     return r14, r14.rolling(SMA).mean(), srt_s
 
 
@@ -127,7 +127,9 @@ def run_portfolio(events, scl, days, del_sector, bankrupt_tk, flm, weighted, exi
         if di >= n or di < open_until.get(t, -1):
             continue
         sub = exit_np[di:, c]                                         # exit-signal for this name from entry onward
-        exit_row = di + int(np.argmax(sub)) if sub.any() else min(di + MAXHOLD, n - 1)
+        exit_row = di + int(np.argmax(sub)) + 1 if sub.any() else di + MAXHOLD   # exit signal on a close -> filled at the NEXT close (as run_concentrated)
+        is_open = exit_row > n - 1                                    # no exit fill before the data end: still OPEN, marked at the last close
+        exit_row = min(exit_row, n - 1)
         sc = scl[t]; seg = sc.iloc[di:exit_row + 1].dropna()
         if len(seg) < 2:
             continue
@@ -136,6 +138,7 @@ def run_portfolio(events, scl, days, del_sector, bankrupt_tk, flm, weighted, exi
             j = days.get_loc(d); dws[j] += w * rr; dwt[j] += w; dcnt[j] += 1
         entry_p = float(seg.iloc[0]); exit_p = float(seg.iloc[-1]); hold_ret = exit_p / entry_p - 1.0
         exit_di = days.get_loc(seg.index[-1])
+        is_open = is_open and seg.index[-1] == days[-1]               # (a name whose data ends earlier was delisted: a real exit)
         ended_early = seg.index[-1] < days[-1] and not bool(sub.any())  # data ran out before an exit signal
         is_bank = (t in bankrupt_tk) and ended_early and (sc.iloc[di:].dropna().index[-1] < days[-1] - pd.Timedelta(days=10))
         if is_bank:
@@ -143,24 +146,26 @@ def run_portfolio(events, scl, days, del_sector, bankrupt_tk, flm, weighted, exi
         open_until[t] = exit_di + 1
         trades.append(dict(date=str(days[di].date()), exit=str(seg.index[-1].date()), ticker=t,
                            rsi14=round(float(r14e), 1), weight=round(w, 1), hold_days=int(exit_di - di),
-                           ret_pct=round(hold_ret * 100, 2), delisted=(t in del_sector), bankrupt=is_bank))
+                           ret_pct=round(hold_ret * 100, 2), delisted=(t in del_sector), bankrupt=is_bank, open=is_open))
     port = np.where(dwt > 0, dws / np.where(dwt > 0, dwt, 1), 0.0)
     pr = pd.Series(port, index=days).iloc[1:]; eq = (1 + pr).cumprod()
     total = float(eq.iloc[-1] - 1) * 100; yrs = (days[-1] - days[1]).days / 365.25
     cagr = ((1 + total / 100) ** (1 / yrs) - 1) * 100
     sh = float(pr.mean() / pr.std(ddof=1) * np.sqrt(252)) if pr.std(ddof=1) > 0 else float("nan")
-    dd = float(((eq - eq.cummax()) / eq.cummax()).min()) * 100
+    dd = float((eq / eq.cummax().clip(lower=1) - 1).min()) * 100
     inv = float((dcnt[1:] > 0).mean()) * 100; avg = float(dcnt[dcnt > 0].mean()) if (dcnt > 0).any() else 0.0
     corr = None
     if flm:
-        mo = (1 + pr).resample("ME").prod() - 1; idx = [str(x.date()) for x in mo.index]
-        fv = np.array([flm.get(d, np.nan) for d in idx]); mv = mo.values.astype(float)
+        mo = (1 + pr).resample("ME").prod() - 1
+        # flagship monthly_net is labelled by FORMATION date (month M label = return earned in M+1): shift +1 month
+        fser = pd.Series({pd.Timestamp(d).to_period("M") + 1: float(r) for d, r in flm.items()})
+        fv = np.array([fser.get(x.to_period("M"), np.nan) for x in mo.index], dtype=float); mv = mo.values.astype(float)
         m = np.isfinite(fv) & np.isfinite(mv)
         if m.sum() > 10:
             corr = round(float(np.corrcoef(mv[m], fv[m])[0, 1]), 3)
-    rets = [x["ret_pct"] for x in trades]
+    rets = [x["ret_pct"] for x in trades if not x["open"]]          # finished trades only; open ones counted in n_open
     return dict(total=round(total, 1), cagr=round(cagr, 1), sharpe=round(sh, 2), dd=round(dd, 1), corr_flagship=corr,
-                n_trades=len(trades), win_rate=round(100 * sum(1 for x in rets if x > 0) / max(1, len(rets)), 1),
+                n_trades=len(trades), n_open=sum(1 for x in trades if x["open"]), win_rate=round(100 * sum(1 for x in rets if x > 0) / max(1, len(rets)), 1),
                 avg_concurrent=round(avg, 1), pct_days_invested=round(inv, 0),
                 mean_ret=round(float(np.mean(rets)) if rets else 0, 2), median_ret=round(float(np.median(rets)) if rets else 0, 2),
                 monthly=[[str(d.date()), float(v)] for d, v in ((1 + pr).resample("ME").prod() - 1).items()]), trades
@@ -198,43 +203,48 @@ def run_concentrated(sig_np, cross_np, rank_np, exit_np, scl, days, del_sector, 
                 trail_hit = trail_pct > 0 and px[t, c] <= openpos[c]["hi"] * (1.0 - trail_pct)
             else:
                 trail_hit = False
-            if ei < t and (bool(exit_np[t, c]) or trail_hit or t >= last_valid[c]):
+            if ei < t and (bool(exit_np[t - 1, c]) or trail_hit or t >= last_valid[c]):   # exit signal on the prior close, filled at this close (as entries)
                 xr = min(t, last_valid[c]); ret = px[xr, c] / openpos[c]["ep"] - 1.0
-                daily[xr] -= (cost_bps / 1e4) / maxpos                                      # exit transaction cost (per slot)
-                is_bank = (t >= last_valid[c]) and not bool(exit_np[t, c]) and (cols[c] in bankrupt_tk) and (last_valid[c] < n - 3)
+                is_open = last_valid[c] == n - 1 and t == n - 1 and not bool(exit_np[t - 1, c]) and not trail_hit   # data end, no exit: OPEN
+                if not is_open:
+                    daily[xr] -= (cost_bps / 1e4) / maxpos                                  # exit transaction cost (per slot)
+                is_bank = (t >= last_valid[c]) and not bool(exit_np[t - 1, c]) and (cols[c] in bankrupt_tk) and (last_valid[c] < n - 3)
                 if is_bank:
                     ret = -1.0
                 trades.append(dict(ticker=cols[c], date=str(days[ei].date()), exit=str(days[min(t, last_valid[c])].date()),
                                    cross_rsi=round(openpos[c]["cr"], 1), weight=round(max(1.0, GATE - openpos[c]["cr"]) if weighted else 1.0, 1),
                                    hold_days=int(min(t, last_valid[c]) - ei), ret_pct=round(ret * 100, 2),
-                                   delisted=bool(cols[c] in del_sector), bankrupt=bool(is_bank)))
+                                   delisted=bool(cols[c] in del_sector), bankrupt=bool(is_bank), open=bool(is_open)))
                 del openpos[c]
         if len(openpos) < maxpos:                                                          # fill free slots: BEST entry first (rank_np desc)
-            row = np.where(sig_np[t])[0]
-            cands = sorted(((rank_np[t, c], c) for c in row if c not in openpos
-                            and np.isfinite(rank_np[t, c]) and np.isfinite(cross_np[t, c]) and t < last_valid[c]),
+            s = t - 1                                                                        # signal on the prior close, filled at this close (docstring)
+            row = np.where(sig_np[s])[0]
+            cands = sorted(((rank_np[s, c], c) for c in row if c not in openpos
+                            and np.isfinite(rank_np[s, c]) and np.isfinite(cross_np[s, c]) and t < last_valid[c]),
                            key=lambda x: -x[0])
             for sc, c in cands:
                 if len(openpos) >= maxpos:
                     break
-                openpos[c] = dict(ei=t, cr=float(cross_np[t, c]), ep=px[t, c])
+                openpos[c] = dict(ei=t, cr=float(cross_np[s, c]), ep=px[t, c])
                 daily[t] -= (cost_bps / 1e4) / maxpos                                       # entry transaction cost (per slot)
     pr = pd.Series(daily, index=days).iloc[1:]; eq = (1 + pr).cumprod()
     total = float(eq.iloc[-1] - 1) * 100; yrs = (days[-1] - days[1]).days / 365.25
     cagr = ((1 + total / 100) ** (1 / yrs) - 1) * 100 if total > -100 else -100.0
     sh = float(pr.mean() / pr.std(ddof=1) * np.sqrt(252)) if pr.std(ddof=1) > 0 else float("nan")
-    dd = float(((eq - eq.cummax()) / eq.cummax()).min()) * 100
+    dd = float((eq / eq.cummax().clip(lower=1) - 1).min()) * 100
     inv = float((dcnt[1:] > 0).mean()) * 100; avg = float(dcnt[dcnt > 0].mean()) if (dcnt > 0).any() else 0.0
     corr = None
     if flm:
-        mo = (1 + pr).resample("ME").prod() - 1; idx = [str(x.date()) for x in mo.index]
-        fv = np.array([flm.get(d, np.nan) for d in idx]); mv = mo.values.astype(float)
+        mo = (1 + pr).resample("ME").prod() - 1
+        # flagship monthly_net is labelled by FORMATION date (month M label = return earned in M+1): shift +1 month
+        fser = pd.Series({pd.Timestamp(d).to_period("M") + 1: float(r) for d, r in flm.items()})
+        fv = np.array([fser.get(x.to_period("M"), np.nan) for x in mo.index], dtype=float); mv = mo.values.astype(float)
         m = np.isfinite(fv) & np.isfinite(mv)
         if m.sum() > 10:
             corr = round(float(np.corrcoef(mv[m], fv[m])[0, 1]), 3)
-    rets = [x["ret_pct"] for x in trades]
+    rets = [x["ret_pct"] for x in trades if not x["open"]]          # finished trades only; open ones counted in n_open
     return dict(total=round(total, 1), cagr=round(cagr, 1), sharpe=round(sh, 2), dd=round(dd, 1), corr_flagship=corr,
-                n_trades=len(trades), win_rate=round(100 * sum(1 for x in rets if x > 0) / max(1, len(rets)), 1),
+                n_trades=len(trades), n_open=sum(1 for x in trades if x["open"]), win_rate=round(100 * sum(1 for x in rets if x > 0) / max(1, len(rets)), 1),
                 avg_concurrent=round(avg, 1), pct_days_invested=round(inv, 0),
                 mean_ret=round(float(np.mean(rets)) if rets else 0, 2), median_ret=round(float(np.median(rets)) if rets else 0, 2),
                 monthly=[[str(d.date()), float(v)] for d, v in ((1 + pr).resample("ME").prod() - 1).items()]), trades
@@ -310,7 +320,7 @@ def main():
     # EXIT rule (B1 variants):
     if EXIT == "weekly_break":                                         # trend-trailing: HOLD while the WEEKLY Sortino-RSI is above its SMA
         wke = scl.resample("W-FRI").last(); we_r14, we_sma, _ = adridem_rsi_sma(wke)
-        weekly_up = (we_r14 > we_sma).reindex(scl.index, method="ffill").fillna(False)
+        weekly_up = (we_r14 > we_sma).reindex(scl.index, method="ffill").fillna(False).astype(bool)
         exit_sig = (~weekly_up)                                        # exit only when the weekly momentum rolls over
     elif EXIT == "trail":                                             # pure price trailing stop, applied in the runner (TRAIL_PCT)
         exit_sig = pd.DataFrame(False, index=scl.index, columns=scl.columns)
@@ -367,11 +377,16 @@ def main():
                         win=WIN, hold_d=HOLD_D, top_mcap=TOP_MCAP, maxpos=MAXPOS, weekly=WEEKLY,
                         **{k: res[k] for k in ("total", "cagr", "sharpe", "dd", "n_trades", "win_rate", "avg_concurrent", "pct_days_invested", "mean_ret", "median_ret")})
             summ["corr_flagship"] = res["corr_flagship"]
-            json.dump(dict(summary=summ, trades=trades), open("/app/.data/studies/sortino_rsi_trades.json", "w"), indent=0)
+            _tmp = str("/app/.data/studies/sortino_rsi_trades.json") + ".tmp"
+            json.dump(dict(summary=summ, trades=trades), open(_tmp, "w"), indent=0)
+            os.replace(_tmp, "/app/.data/studies/sortino_rsi_trades.json")
             if SCENARIO:
                 os.makedirs("/app/.data/studies/scenarios", exist_ok=True)
+                _dst = f"/app/.data/studies/scenarios/{SCENARIO}.json"
+                _tmp = str(_dst) + ".tmp"
                 json.dump(dict(name=SCENARIO, summary=summ, monthly=res["monthly"]),
-                          open(f"/app/.data/studies/scenarios/{SCENARIO}.json", "w"))
+                          open(_tmp, "w"))
+                os.replace(_tmp, _dst)
                 print(f"  scenario saved: {SCENARIO}", flush=True)
             try:
                 from core.models import BacktestResult as BR

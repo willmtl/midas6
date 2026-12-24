@@ -1,12 +1,13 @@
 """Mag 7 rebound vs fundamentals: in a QQQ rebound, does the Mag 7 name with the best fundamentals rebound fastest?
 Episodes: QQQ closes >= 10% below its running high; the episode ends at a new high. Two entries per episode: the
-trough close (hindsight) and the first close 10% above the trough low while still in the episode (tradable).
+trough close (hindsight) and the first close 10% above the running low (once 10%+ down) while still in the episode (tradable).
 Fundamentals point-in-time at the entry (SEC EDGAR companyfacts, only quarters filed on or before the entry): TTM
 revenue growth YoY, TTM operating margin, TTM FCF margin, TTM net income growth; composite = mean rank of the four.
 Outcome: each name's return over 20/60/120 sessions after entry minus the Mag 7 equal-weight mean, and sessions to
 regain its own pre-trough high. Control: the name's own fall (deeper falls bounce harder, beta).
 Baseline: the same composite at every month-end (no rebound condition) vs the next 60 sessions.
   deck-stack exec backend -- python -m engine.experiments.mag7_rebound_fundamentals"""
+import os
 import numpy as np
 import pandas as pd
 from engine import data
@@ -50,9 +51,9 @@ def episodes(qqq, dd=0.10, bounce=0.10):
     for _, s in qqq[under].groupby(grp[under]):
         if (s / hi[s.index] - 1).min() > -dd:
             continue
-        tr = s.idxmin(); low = s.min()
-        after = s[tr:]; hit = after[after >= low * (1 + bounce)]
-        out.append((qqq[:s.index[0]].index[-1], tr, hit.index[0] if len(hit) else None, s.index[-1]))
+        tr = s.idxmin(); low = s.cummin()                            # running low: the final trough is hindsight
+        hit = s[(s >= low * (1 + bounce)) & (low / hi[s.index] - 1 <= -dd)]
+        out.append((qqq[:s.index[0]].index[-2], tr, hit.index[0] if len(hit) else None, s.index[-1]))
     return out
 
 
@@ -114,7 +115,10 @@ def main():
     b = pd.DataFrame(base)
     print(f"\nbaseline month-ends n={len(b)}: rho_60 mean {b.rho.mean():.3f}, top3-bot3 60d {b.spread.mean():.3%} "
           f"(overlapping windows, t not valid; sign check only)")
-    ep.to_csv(data.ROOT / "mag7_rebound_fundamentals.csv", index=False)
+    _dst = data.ROOT / "mag7_rebound_fundamentals.csv"
+    _tmp = str(_dst) + ".tmp"
+    ep.to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)
 
 
 if __name__ == "__main__":

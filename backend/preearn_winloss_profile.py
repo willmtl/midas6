@@ -28,6 +28,7 @@ import numpy as np, pandas as pd
 from pathlib import Path
 from collections import defaultdict
 from seq_fundamental_study import load_candles, load_financial_reports, MIN_BARS, _chunk
+from pit_fundamentals import repaired_avail_dates
 from signal_discovery import _universe, PRICE_FLOOR
 
 K = 10
@@ -60,6 +61,8 @@ def main():
     spy["d"] = pd.to_datetime(spy["d"]); spy_c = spy.set_index("d")["c"].astype(float).sort_index()
     spy_ret_s = spy_c.pct_change()
     spy_ma50 = spy_c.rolling(50).mean()
+    from price_basis import load_splits
+    splits = load_splits()   # reported shares are as-traded; candle closes are split-adjusted
 
     FEATS = ["mom20", "rsi10", "vol20", "beta60", "dvol", "pb", "prof", "prev_up", "regime", "spy_win"]
     rows = []            # dict per trade
@@ -85,7 +88,8 @@ def main():
             # PIT fundamentals
             r = reps.get(tk); av = ni = te = shs = None
             if r is not None and len(r):
-                rr2 = r.dropna(subset=["avail_date"]).sort_values("avail_date")
+                rr2 = r.dropna(subset=["period_end"]).assign(period_end=lambda x: pd.to_datetime(x["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
+                rr2 = rr2.assign(avail_date=repaired_avail_dates(rr2["period_end"], rr2["avail_date"])).sort_values("avail_date", kind="stable")   # raw avail can predate period_end (look-ahead)
                 av = pd.to_datetime(rr2["avail_date"]).values
                 ni = rr2["net_income"].values if "net_income" in rr2 else None
                 te = rr2["total_equity"].values if "total_equity" in rr2 else None
@@ -110,7 +114,7 @@ def main():
                 prev_up = np.nan
                 if i > 0:
                     tp = tpos[i - 1]
-                    if 0 <= tp - 1 and tp + 1 < n and np.isfinite(close[tp - 1]) and np.isfinite(close[tp + 1]) and close[tp - 1] > 0:
+                    if 0 <= tp - 1 and tp + 1 <= a and np.isfinite(close[tp - 1]) and np.isfinite(close[tp + 1]) and close[tp - 1] > 0:
                         prev_up = 1.0 if (close[tp + 1] / close[tp - 1] - 1.0) > 0 else 0.0
                 # pb / prof at entry
                 pbv = prof = np.nan
@@ -120,7 +124,11 @@ def main():
                         if ni is not None and j >= 3:
                             prof = 1.0 if np.nansum(ni[j - 3:j + 1]) > 0 else 0.0
                         if te is not None and shs is not None and np.isfinite(te[j]) and te[j] > 0 and np.isfinite(shs[j]):
-                            pbv = (shs[j] * pa) / te[j]
+                            fm = 1.0   # adj -> as-traded price at entry
+                            for sd_, sr_ in (splits.get(tk) or {}).items():
+                                if sd_ > str(pd.Timestamp(dates[a]).date()) and sr_ and float(sr_) > 0:
+                                    fm *= float(sr_)
+                            pbv = (shs[j] * pa * fm) / te[j]
                 rows.append(dict(ret=ret, exc=exc,
                                  mom20=close[a] / close[a - 20] - 1.0 if close[a - 20] > 0 else np.nan,
                                  rsi10=rsi[a], vol20=vol20[a], beta60=beta[a], dvol=dvol20[a],
@@ -181,11 +189,14 @@ def main():
                   f"| excess_win {100*(s.exc>0).mean():.1f}% mean_exc {100*s.exc.mean():.3f}%", flush=True)
     out["conditional"] = cond
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), liq=LIQ, k=K, cost_bps=5, results=out,
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), liq=LIQ, k=K, cost_bps=5, results=out,
                    caveat="Winner/loser profile of K=10 pre-earnings run-up trades (ADV>=100M). RAW win vs "
                    "EXCESS-vs-SPY win. Features PIT at entry t-K except spy_win (contemporaneous beta capture). "
                    "regime=SPY>50dMA at entry. Full daily history.")
-    Path("/app/.data/studies/preearn_winloss_profile.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/preearn_winloss_profile.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

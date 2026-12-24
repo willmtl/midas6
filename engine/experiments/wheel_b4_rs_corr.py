@@ -59,10 +59,10 @@ def frontier(bt):
 
 def edge(fr, e, x=None):
     s = WH.stats(e)
-    at_dd = np.interp(-s["max_dd"], fr.dd, fr.cagr)
+    at_dd = (lambda f: np.interp(-s["max_dd"], f.dd, f.cagr))(fr.sort_values("dd"))
     out = f"edge vs uniform at matched DD {(s['cagr'] - at_dd) * 100:+.2f}"
     if x is not None:
-        out += f", at matched exposure {(s['cagr'] - np.interp(x, fr.x, fr.cagr)) * 100:+.2f}"
+        out += f", at matched exposure {(s['cagr'] - (lambda f: np.interp(x, f.x, f.cagr))(fr.sort_values("x"))) * 100:+.2f}"
     return out
 
 

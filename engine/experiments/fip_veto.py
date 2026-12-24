@@ -13,7 +13,7 @@ M = [m for m in json.load(open(data.ROOT / "studies/flagship_history.json"))["mo
 q = pd.DataFrame([dict(date=m["date"], ticker=x["ticker"], ret=x["ret"], w=x["weight"], expo=m["exposure"]) for m in M for x in m["picks"] if x.get("ret") is not None])
 q["w"] = q.w / q.groupby("date").w.transform("sum") * q.expo
 spyr = {m["date"]: m["spy_ret"] for m in M}
-base = pd.Series({m["date"]: m["basket_ret"] for m in M})
+base = pd.Series({m["date"]: m["basket_ret"] * m["exposure"] for m in M})   # same exposure as the scaled pick weights
 q["spy"] = q.date.map(spyr).astype(float)
 
 
@@ -44,5 +44,7 @@ for name, bad in (("top ID tercile", q.t3 == "discrete"), ("ID > 0", q.id > 0)):
     for per, sl in (("all", slice(None)), ("2016-2020", slice(None, "2020-12-31")), ("2021+", slice("2021-01-01", None))):
         for nm, r in (("baseline", base), ("veto", veto)):
             z = r.set_axis(pd.to_datetime(r.index))[sl]
-            st = stats((1 + z).cumprod())
+            # formation-labelled: month i is realised at label i+1, base 1 at the first label (CAGR / DD need the base)
+            eq = (1 + z).cumprod().set_axis(pd.DatetimeIndex(list(z.index[1:]) + [z.index[-1] + pd.DateOffset(months=1)]))
+            st = stats(pd.concat([pd.Series([1.0], [z.index[0]]), eq]))
             print(f"  {per:9} {nm:8} CAGR {st['cagr']:+.1%} Sharpe {z.mean() / z.std() * 12 ** .5:.2f} DD {st['max_dd']:+.1%}", flush=True)

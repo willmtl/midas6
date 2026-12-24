@@ -1,0 +1,126 @@
+# Bull call spread: every technique, sleeve next to the stack, Sharpe-3 goal; Reddit 10-delta bull put (2026-12-22)
+
+Scripts: `engine/experiments/bull_call/bull_call_all.py` (grid), `bull_call_sleeve.py` (sleeve + blend with the stack),
+`bull_put_reddit.py` + `bull_put_paths.py` (Reddit r/options 1kw98a4, title only: the post text could not be fetched).
+QQQ + SPY, 2020-03..2026-12, 15:50 NBBO quotes. Trades go back to back, one open at a time. Long legs fill at the ask and short legs at the bid.
+
+## Bull call grid
+- 9,408 variants: 7 delta pairs x 7/14/30 DTE x 7 exits (hold, tp50, tp100, w80, sl50, tp50+sl50, half time) x ~33 gates
+  (trend, RSI, dips, RV, IV rank, IV vs RV, ATM IV skew, VIX term, MACD, Bollinger, weekly HA, earnings window, combos).
+- 8,634 variants have n>=20. 4,230 of them have mean>0. Only 163 (1.9%) pass all of IS>0, OOS>0, trimmed mean>0 and excess>0. That is about the chance rate.
+- Excess = return on debit minus the P&L of the entry net delta held in shares. Ungated hold excess is negative in every pair x DTE on both tickers (-0.03..-0.17).
+  A bull call is leveraged beta minus the spread cost. Positive ungated means (QQQ 0.30/0.10 30d +0.31) come from beta.
+- Stops and time exits (sl50, tp50+sl50, half time) are mostly negative. 0.70/0.50 is the worst pair. The worst trade is -100% in almost every row. Top-5 share is 0.2-0.77.
+- Rows that hold up on both tickers (placebo p<=0.005): ATM put IV > call IV, 0.50/0.15 14d hold (QQQ +0.159, IS +0.153, OOS +0.167;
+  SPY +0.200). ATM call IV > put IV 0.60/0.40 14d also passes, so the IV-skew sign does not matter. That points to beta timing, not skew.
+  VIX backwardation 0.50/0.15 7d (QQQ +0.382 n35, SPY +0.338). Best single row: SPY 0.30/0.10 14d tp50 | EMA50 down
+  +0.298 t2.94, but QQQ on the same rule is -0.047.
+
+## Sleeve next to the stack (goal: Sharpe 3)
+Base: live stack 'A+3D take 4x, wait' + pullback10 swing sleeve = 48.00% CAGR / Sharpe 2.46 / DD -10.98 (OOS Sharpe 2.28).
+Sleeve = f of sleeve equity per trade, marked to market daily at mid. Blend = (1-w) base + w sleeve.
+- Ungated 0.50/0.25 7d: the sleeve alone loses money (QQQ f10% -11% CAGR, f25% -68%). Every blend lowers Sharpe.
+- Best gated sleeves on their own: Sharpe 0.6-1.1. Correlation to the base is +0.2..+0.35.
+- Best blend: SPY 0.30/0.10 14d tp50 | EMA50 down, f10% w10% = 47.87 / **2.55** / -9.92 (OOS 2.46). That is +0.09 Sharpe,
+  from the row that fails on QQQ. The next best are 2.46 (no better than base).
+- Sharpe 3 cannot be reached with bull calls. Two-asset maximum Sharpe = sqrt((S1²+S2²-2ρS1S2)/(1-ρ²)).
+  With S1 2.46, S2 1.04 and ρ 0.22 that is ~2.5. Even at ρ 0 it is 2.67. Sharpe 3 in this repo still needs the shell short book
+  (docs/swing_research.md, Guarded Stack + Shells 3.11 / OOS 3.00). Bull calls add nothing on top of it.
+
+## Reddit: 30-45 DTE bull put, short ~0.10 delta
+Return = P&L / max risk (width - credit). Pairs (short/long delta) 0.10/0.05, 0.10/0.03, 0.16/0.08, 0.20/0.10, with 30/45 DTE.
+- Win rate matches the title: 96-97% of all entry days win (0.10 short).
+  The edge is small: mean +2.1..+2.5% of risk per trade (QQQ 0.10/0.05 45d hold, IS +2.8%, OOS +2.1%).
+  2.2% of trades lose >=50% of risk. The worst trade is -100%.
+- Back-to-back 45d hold from the first day: 54 trades, 100% win, +5.0% per trade. That is one lucky path. Every start day inside
+  30 sessions lands on the same monthly expiries. On 30d hold every path hits a -100% trade.
+- tp50 (the usual tastytrade exit) is worse than hold in every row, because the big losses stay and the wins get cut.
+  tp50+21dte is about flat on 30d and +0.6..+1.6% per trade on 45d. sl2x helps little.
+- Excess over delta-equivalent shares is about +2% of risk per trade on 45d hold. This is the same short-put premium the live wheel already
+  sells (0.20-delta puts), here with defined risk. It is not a new uncorrelated source. Not added to the stack.
+- Grid: 2,761 variants n>=20, 817 pass IS/OOS/trim/excess. That count is high because the ungated short-put premium is positive.
+  Gated rows that beat the placebo on both tickers: RV high 0.16/0.08 45d hold (QQQ +0.092 p 0.000, SPY +0.085, IS +0.096,
+  OOS +0.073) and ATM put IV > call IV 0.10/0.05 45d hold (QQQ +0.051 p 0.02, SPY +0.039). Both are more premium when IV is rich.
+  That is the known wheel IV result.
+
+Verdict: the bull call is not profitable beyond beta, and no bull call sleeve gets the stack to Sharpe 3 (best 2.55).
+The Reddit bull put's 90% win rate is real, but the edge is small (+2% of risk per trade), the tail is -100%, and it duplicates the wheel.
+
+## Sharpe-3 follow-up: on Guarded Stack + Shells, gate portfolio, hindsight bound (`bull_call_shells.py`)
+- Guarded Stack + Shells rebuilt here (60% stack + pullback10, cut to half after QQQ 5d vol > 40%, 40% shells at 20% fee): 40.33 / 2.80 / -10.12, OOS 2.69.
+  docs/swing_research.md had 3.11 on an older data end; the same code on this cache gives 2.80.
+- The 9 cross-ticker sleeves (f 10%) at w 5/10/20%: best is SPY 0.30/0.10 14d tp50 EMA50-down. On Guarded that reaches 2.87 (OOS 2.84-2.90), and on stack + sleeve 2.55.
+  An equal-weight portfolio of all 9 sleeves (Sharpe 1.13, corr +0.28) gives 2.81-2.82 on Guarded and 2.81 on stack + sleeve at w 10%, with full-period CAGR down from 48.0 to 39.6.
+- Upper bound: the in-sample tangency mix (any weights, shorts allowed, full hindsight) of base + 9 sleeves gives **2.62** on stack + sleeve and **2.94** on Guarded Stack + Shells,
+  with the base taking ~90% of the weight. No weighting of these bull call sleeves reaches Sharpe 3, even with look-ahead.
+
+## All 163 passing variants, re-tuned base, IS-fit / OOS-scored weights (`bull_call_tune.py`)
+- 163 sleeves (f 10%; f only rescales a sleeve, so the weight fit covers any f): sleeve Sharpe median 0.54, max 1.04.
+- Base re-tuned over shell weight 30/40/50/60% x guard (QQQ 5d vol > 35/40/50%, none). The best base is shells 30% + guard 35-40%: Sharpe 2.90 (IS 3.08, OOS 2.65) with no bull call.
+- Long-only max-Sharpe weights fit on IS 2020-23 put 15-40% into 11-16 sleeves. They lift IS to 3.07-3.25 but **lower OOS in all 16 bases** (e.g. 2.65 -> 2.43, 2.70 -> 2.36, 2.54 -> 1.96).
+  The sleeves fit IS noise.
+- Hindsight full-sample fit (picking among 163 series with look-ahead) peaks at 3.00 on shells 30% + guard 35/40%. The base alone is 2.90 there, so the +0.10 is selection bias, not something to trade.
+- Verdict: no bull call configuration reaches Sharpe 3 out of sample. The best tradeable number is the re-tuned base without bull call (2.90 full, 2.65 OOS).
+
+## Single stocks: AAPL, MSFT, NVDA (`TK=AAPL,MSFT,NVDA END=2025-12-31`, 15:50 chains from rotation-3f5-1d5a, 2020-03 to 2025-12)
+- Grid: 14,553 variants. 1,923 of the 13,201 with n >= 20 pass IS/OOS/trim/excess (14.6%, vs 1.9% on QQQ/SPY).
+  NVDA beats delta-matched shares even ungated (e.g. 0.30/0.10 14d hold +0.33 per trade). AAPL is mixed and MSFT is mostly negative.
+- Caveat: the three tickers are hindsight picks (NVDA rose ~20x over 2020-25). This is survivorship, not an ex-ante rule. A real test needs a universe fixed in 2020 and its 15:50 chains (ThetaData terminal down).
+- Sleeves (f 10%) on the best base (shells 30%, guard vol>35%; base 2.90, IS 3.08, OOS 2024-25 2.65):
+
+| sleeve set | IS-fit mix full / IS / OOS | equal weight w10% full / IS / OOS | hindsight fit |
+|---|---|---|---|
+| top 150 passing (filter uses OOS > 0) | 3.18 / 3.62 / 2.56 | **3.01** / 3.22 / 2.72 | 3.26 |
+| top 150 by IS mean only | 3.15 / 3.63 / 2.45 | **3.00** / 3.25 / 2.64 | 3.27 |
+| all 441 ungated rows (no selection) | 2.97 / 3.19 / 2.66 | 2.66 / 2.81 / 2.45 | 3.01 |
+
+- A full-period Sharpe of 3.0 is reachable only when the sleeves are picked with knowledge of results: either the OOS > 0 filter (OOS +0.07 over the base) or IS selection on hindsight tickers. With IS-only selection, OOS is 2.64 vs 2.65 for the base, and the 3.00 comes entirely from 2020-23.
+  With no selection, sleeves cost Sharpe at every weight.
+- Verdict unchanged: no bull call variant lifts out-of-sample Sharpe to 3. The best honest number is still the base without bull call (2.90 / OOS 2.65).
+
+## Ex-ante universe: 10 largest US market caps at 2019-12-31 (AAPL MSFT GOOGL AMZN META BRK.B JPM V JNJ WMT)
+16:15 EOD chains, because 15:50 is not cached and ThetaData was busy with another session's fetch. 2020-03 to 2025-12, OOS 2024-25.
+- Grid: 48,084 variants. 2,138 of the 40,997 with n >= 20 pass (5.2%). Ungated excess over delta-equivalent shares is negative in most ticker/pair/DTE cells.
+- Sleeves on the best base (base 2.90, IS 3.08, OOS 2.65):
+
+| sleeve set | IS-fit mix full / IS / OOS | equal weight full / IS / OOS | hindsight fit |
+|---|---|---|---|
+| top 150 by IS mean only | 3.25 / 4.21 / **1.94** | w10% 2.99 / 3.27 / **2.59**; w20% 3.02 / 3.39 / 2.49 | 3.54 |
+| all 1,470 ungated rows (sleeve Sharpe median -0.12) | degenerate (1,470 series > IS days) | w10% 2.64 / 2.75 / 2.50 | 3.03 |
+
+- With a universe fixed in advance, IS-selected sleeves raise IS and lower OOS: weight fit 2.65 -> 1.94, equal weight 2.65 -> 2.59/2.49. The full-period ~3.0 is all 2020-23 selection.
+- Correction: 15:50 is slightly better than 16:15 for bull calls. On AAPL/MSFT, which have both, the ungated per-trade median is +0.02 higher and the pass share is +1 pt (AAPL 13.3% vs 12.4%, MSFT 1.4% vs 1.0%). So the 16:15 result is a lower bound. 15:50 chains for the other 8 tickers are being fetched to rerun it.
+- Verdict: bull call does not reach Sharpe 3 out of sample on index ETFs, on hindsight stocks, or on an ex-ante stock universe.
+- Top-5 subset (AAPL MSFT GOOGL AMZN META, the 2019 top-5) at 16:15, the baseline for the 15:50 rerun: 1,619 of 21,602 variants pass (7.5%).
+  - IS-selected 150: fitted mix OOS 2.09 (IS 3.84). Equal weight w10% 2.98 / IS 3.26 / OOS 2.58.
+  - Unselected 735: fitted OOS 2.59. Equal weight w10% 2.59 / OOS 2.43.
+  - Base OOS is 2.65.
+
+## Top-5 rerun at 15:50 (`QUOTE=15:50 TK=AAPL,MSFT,GOOGL,AMZN,META END=2025-12-31`)
+15:50 chains: AAPL/MSFT from rotation-3f5-1d5a, GOOGL/AMZN/META 2020-23 fetched here, META 2024-25 from rotation-u8n-66c7 (2023 file identical to ours apart from row order). All year files checked: no dates outside their year.
+- Grid: 1,804 of 21,771 variants with n >= 20 pass (8.3%, vs 7.5% at 16:15). Same shape as EOD: hold passes most (20%), tp50+sl50 least (0.4%); OTM 30d pairs pass most (0.50/0.15 30d 22%), deep ITM short-dated least.
+- Sleeves on the best base (at 15:50 the base is 2.89, IS 3.08, OOS 2.64):
+
+| sleeve set | IS-fit mix full / IS / OOS | equal weight w10% full / IS / OOS | hindsight fit |
+|---|---|---|---|
+| top 150 by IS mean (15:50) | 2.97 / 3.79 / **1.81** | 2.98 / 3.27 / **2.57** | 3.22 |
+| top 150 by IS mean (16:15) | - / 3.84 / 2.09 | 2.98 / 3.26 / 2.58 | - |
+| all 735 ungated rows (15:50) | 2.93 / 3.17 / **2.59** | 2.62 / 2.76 / 2.42 | 2.98 |
+| all 735 ungated rows (16:15) | - / - / 2.59 | 2.59 / - / 2.43 | - |
+
+- 15:50 quotes raise the pass share but not out-of-sample Sharpe: IS-selected sleeves score 1.81 fitted (2.09 at 16:15) and 2.57 equal weight, both below the base's 2.64. Without selection, the fit puts 95% on the base and still loses (2.59). Equal weight w20%/w30% falls to 2.44/2.24 (IS-selected) and 2.12/1.78 (all).
+- Verdict, final: no honest bull call sleeve reaches Sharpe 3, and none beats the base out of sample, whether on index ETFs, hindsight stocks, the ex-ante top-10 or the top-5, at 16:15 or 15:50. The 3.0 full-period numbers all come from choosing sleeves with 2020-23 results.
+
+## Top-10 rerun at 15:50 (`QUOTE=15:50 TK=AAPL,MSFT,GOOGL,AMZN,META,BRK.B,JPM,V,JNJ,WMT END=2025-12-31`)
+BRK.B/JPM/V/JNJ/WMT 2020-25 fetched at 15:50 here (about 19 h of ThetaData time, THREADS=1). All 60 year files checked: no dates outside their year.
+- Grid: 2,381 of 41,546 variants with n >= 20 pass (5.7%). Adding the five non-tech names lowers the pass share.
+- Sleeves on the same base (2.89, IS 3.08, OOS 2.64):
+
+| sleeve set | IS-fit mix IS / OOS | equal weight w10% full / IS / OOS | w20% OOS | w30% OOS | hindsight fit |
+|---|---|---|---|---|---|
+| top 150 by IS mean (15:50) | 4.19 / **1.78** (base wt 41%) | 3.00 / 3.28 / **2.60** | 2.50 | 2.35 | 3.57 |
+| top 150 by IS mean (16:15) | - / 1.94 | - / - / 2.59 | - | - | - |
+| all 1,470 ungated rows (15:50) | 1.52 / 0.90 (fit did not converge, base wt 0%) | 2.65 / 2.76 / **2.51** | 2.31 | 2.04 | 3.08 |
+
+- The pattern is the same as top-5: IS selection gives Sharpe 3.0-3.04 for the full period, but every OOS number is below the base's 2.64. The best OOS is equal weight w10% at 2.60. The 1,470-sleeve tangency fit failed (IS 1.52, below the base alone), so for the ungated set use the equal-weight rows. Their median sleeve Sharpe is -0.09.
+- Verdict holds at 15:50 on the full ex-ante top-10: bull call does not beat the stack out of sample, and Sharpe 3 is reached only with sleeves selected on 2020-23 data.

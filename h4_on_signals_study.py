@@ -3,6 +3,7 @@
 A (pure dip), B (capitulation), C (div_2x flagship). See
 docs/superpowers/specs/2026-08-16-h4-on-daily-signals-design.md. Reuses h4_study + intraday_data;
 modifies nothing. Pure functions import without Django; main() calls django.setup()."""
+import os
 import numpy as np
 import pandas as pd
 import h4_study as H
@@ -51,9 +52,10 @@ def backtest_ticker_masked(df, allowed_dates=None):
 
 
 def _month_dates(daily_index, start, end):
-    """Trading dates in [start, end) from a daily DatetimeIndex."""
+    """Trading dates in (start, end] from a daily DatetimeIndex: picks form at the start close, so the
+    window opens the NEXT session and runs through the next formation close."""
     s = pd.Timestamp(start); e = pd.Timestamp(end)
-    return {d.date() for d in daily_index if s <= d < e}
+    return {d.date() for d in daily_index if s < d <= e}
 
 
 def _windows_C():
@@ -174,7 +176,7 @@ def _windows_B(limit=None):
             continue
         s = set()
         for i in fires:
-            for j in range(i, min(i + B_WINDOW_DAYS, len(idx))):
+            for j in range(i + 1, min(i + 1 + B_WINDOW_DAYS, len(idx))):   # from the NEXT session: the daily signal needs day-i close
                 s.add(idx[j].date())
             nwin += 1
         allowed[tk] = s
@@ -204,7 +206,7 @@ def _windows_A_plus():
         s = set()
         for i in range(len(idx)):
             if (gap.iloc[i] >= GAP and VOL_LO <= vol.iloc[i] <= VOL_HI and dvol.iloc[i] >= DVOL_FLOOR):
-                for j in range(i, min(i + WIN, len(idx))):
+                for j in range(i + 1, min(i + 1 + WIN, len(idx))):   # from the NEXT session
                     s.add(idx[j].date())
                 nwin += 1
         if s:
@@ -248,7 +250,7 @@ def _windows_B_plus(limit=None):
                 continue
             if dvol.iloc[i] < DVOL_FLOOR:                            # liquidity floor (the proven keeper)
                 dropped += 1; continue
-            for j in range(i, min(i + B_PLUS_WIN, len(idx))):
+            for j in range(i + 1, min(i + 1 + B_PLUS_WIN, len(idx))):   # from the NEXT session
                 s.add(idx[j].date())
             nwin += 1
         if s:
@@ -284,7 +286,7 @@ def _windows_A_rs():
         for i in range(len(idx)):
             if (gap.iloc[i] >= GAP and rel.iloc[i] >= RS and VOL_LO <= vol.iloc[i] <= VOL_HI
                     and dvol.iloc[i] >= DVOL_FLOOR):
-                for j in range(i, min(i + WIN, len(idx))):
+                for j in range(i + 1, min(i + 1 + WIN, len(idx))):   # from the NEXT session
                     s.add(idx[j].date())
                 nwin += 1
         if s:
@@ -312,7 +314,7 @@ def _windows_A_vol():
         for i in range(len(idx)):
             if (gap.iloc[i] >= GAP and volavg.iloc[i] > 0 and v.iloc[i] >= VOLX * volavg.iloc[i]
                     and VOL_LO <= vol.iloc[i] <= VOL_HI and dvol.iloc[i] >= DVOL_FLOOR):
-                for j in range(i, min(i + WIN, len(idx))):
+                for j in range(i + 1, min(i + 1 + WIN, len(idx))):   # from the NEXT session
                     s.add(idx[j].date())
                 nwin += 1
         if s:
@@ -348,7 +350,7 @@ def _windows_A_pead():
             k = bisect.bisect_left(bar_dates, rd)            # first trading bar on/after report_date
             for i in (k, k + 1):                             # BMO reacts same bar, AMC the next -> check both
                 if 0 <= i < len(idx) and gap.iloc[i] >= GAP and dvol.iloc[i] >= DVOL_FLOOR:
-                    for j in range(i, min(i + WIN, len(idx))):
+                    for j in range(i + 1, min(i + 1 + WIN, len(idx))):   # from the NEXT session
                         s.add(idx[j].date())
                     nwin += 1
                     break
@@ -379,7 +381,7 @@ def _windows_B_climax(limit=None):
         for i in range(len(idx)):
             if (ret.iloc[i] <= DOWN and volavg.iloc[i] > 0 and v.iloc[i] >= VOLX * volavg.iloc[i]
                     and dvol.iloc[i] >= DVOL_FLOOR):
-                for j in range(i, min(i + WIN, len(idx))):
+                for j in range(i + 1, min(i + 1 + WIN, len(idx))):   # from the NEXT session
                     s.add(idx[j].date())
                 nwin += 1
         if s:
@@ -499,14 +501,17 @@ def main():
         payload["by_selector"][sel] = run_selector(sel, args.years, allow_fetch=not args.no_fetch, b_limit=args.b_limit)
         c = payload["by_selector"][sel]["candidates"]
         print(f"[{sel}] done: {c}", flush=True)
-    payload["computed_at"] = pd.Timestamp.utcnow().isoformat()
+    payload["computed_at"] = pd.Timestamp.now("UTC").isoformat()
     payload["note"] = ("Daily A/B/C signal selects the name; the H4 engine times a 0-3 day entry inside the "
                        "candidate window. Bucketed by magnitude; benchmarked vs standalone H4 (broad universe) "
                        "and the candidate base rate. Gross of fees; EODHD 1h depth varies (dropped names counted); "
                        "current-membership candidate universe = survivorship bias; small/mid-cap H4 liquidity thinner.")
     STUD = Path(__file__).resolve().parent / ".data" / "studies"
     STUD.mkdir(parents=True, exist_ok=True)
-    (STUD / "h4_on_signals.json").write_text(json.dumps(payload, indent=2, default=str))
+    _dst = STUD / "h4_on_signals.json"
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    (_tmp).write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

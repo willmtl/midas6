@@ -51,8 +51,12 @@ def main():
     for i, t in enumerate(tickers):
         fetch_country(t, cache)
         if i % 40 == 0:
-            CACHE.write_text(json.dumps(cache))
-    CACHE.write_text(json.dumps(cache))
+            _tmp = CACHE.with_name(CACHE.name + ".tmp")
+            _tmp.write_text(json.dumps(cache))
+            os.replace(_tmp, CACHE)
+    _tmp = CACHE.with_name(CACHE.name + ".tmp")
+    _tmp.write_text(json.dumps(cache))
+    os.replace(_tmp, CACHE)
 
     DOMESTIC = {"United States", "USA", "Canada", None}   # US+CA HQ = domestic (the flagship universe)
     dom = defaultdict(lambda: {"n": 0, "mo": 0, "contrib": 0.0, "names": []})

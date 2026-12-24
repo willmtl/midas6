@@ -7,6 +7,19 @@ from engine.metrics import stats
 
 import numpy as np
 from engine.experiments.auditor_scan import prices
+
+
+def tret(tk):
+    """Daily total return of a hedge ETF: split-adjusted close plus the cash dividend on the ex-date (a short pays it)."""
+    b = prices(tk, 2014)
+    c, k = b.adj_close, b.adj_close / b.close
+    dv = data.dividends(tk)
+    d = pd.Series(dv.cash_amount.values, pd.to_datetime(dv.ex_dividend_date)).groupby(level=0).sum() if len(dv) else pd.Series(dtype=float, index=pd.DatetimeIndex([]))
+    pos = c.index.searchsorted(d.index)   # an off-session ex-date (holiday-dated record, missing bar) counts on the next session
+    ok = (d.index >= c.index[0]) & (pos < len(c))
+    d = d[ok].groupby(c.index[pos[ok]]).sum()
+    return (c + d.reindex(c.index).fillna(0) * k) / c.shift(1) - 1
+
 M = [m for m in json.load(open(data.ROOT / "studies/flagship_history.json"))["months"] if m.get("basket_ret") is not None]
 q = pd.DataFrame([dict(date=m["date"], ticker=x["ticker"], ret=x["ret"], w=x["weight"], expo=m["exposure"], mae=x.get("mae")) for m in M for x in m["picks"] if x.get("ret") is not None])
 q["w"] = q.w / q.groupby("date").w.transform("sum") * q.expo
@@ -84,7 +97,7 @@ for name, d, a in (("no add", 0, 0),):
     rf0 = rf.copy()
     ex = pd.Series({d: m["exposure"] for m in M for d in pd.bdate_range(m["date"], m["ndate"])[1:]})
     ex = ex[~ex.index.duplicated(keep="last")].reindex(rw.index).fillna(0)
-    ir0 = prices("IWM", 2014).adj_close.pct_change().reindex(rw.index).fillna(0)
+    ir0 = tret("IWM").reindex(rw.index).fillna(0)   # total return: the short pays the dividend
     rf00 = rf0 - ex * (ir0 + 0.005 / 252)
     W = q.pivot_table(index="date", columns="ticker", values="w", aggfunc="sum").fillna(0).sort_index()
     to = W.diff().abs().sum(axis=1)
@@ -94,7 +107,7 @@ for name, d, a in (("no add", 0, 0),):
     to2.iloc[0] = W.iloc[0].sum()
     print(f"entries/exits only turnover {to2.mean():.2f} vs full {to.mean():.2f}; retained picks per month {keep.sum(axis=1).mean():.2f}, their mean |dw| {W.diff().abs().where(keep).stack().mean():.3f}", flush=True)
     print(f"flagship turnover per month: mean {to.mean():.2f}, median {to.median():.2f} (sum |dw|, both sides)", flush=True)
-    day = {d: rw.index[rw.index > pd.Timestamp(d)][0] for d in to.index if (rw.index > pd.Timestamp(d)).any()}
+    day = {d: rw.index[rw.index > pd.Timestamp(d)][0] for d in to.index if pd.Timestamp(d) >= we.index[0] and (rw.index > pd.Timestamp(d)).any()}   # pre-2020-03 rebalances are outside the window (were all piled onto the first session)
     books = {"wheel only": rw}
     exm = pd.Series({m["date"]: m["exposure"] for m in M}).sort_index()
     for c, ci, iw, bf, mode in [(0.0038, 0.0005, "delta", 0.005, "full"), (0.0038, 0.0005, "delta", 0.005, "entries/exits")]:
@@ -107,10 +120,10 @@ for name, d, a in (("no add", 0, 0),):
         books[f"flagship hedged, trade {mode}"] = rf
         books[f"80/20 yearly, trade {mode}"] = mix(0.8, rw.index.to_period("Y-DEC"))
     for nm, r in books.items():
-        e = (1 + r).cumprod()
+        e = pd.concat([pd.Series(1.0, [we.index[0]]), (1 + r).cumprod()])   # base 1.0 at the wheel start close
         out = []
         for sl in (slice(None), slice(None, "2022-12-31"), slice("2023-01-01", None)):
-            x = e[sl]
+            x = e[sl] if sl.start is None else e["2022-12-30":]   # 2023+ equity from the 2022 year-end close
             st = stats(x)
             out.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(252):.2f} / {st['max_dd'] * 100:6.1f}")
         print(f"  {nm:40s} {' | '.join(out)}", flush=True)

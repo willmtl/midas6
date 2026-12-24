@@ -26,7 +26,7 @@ def collect(allowedC, store, sectors):
     dvol_ser = {}
     for tk, d in daily.items():
         if d is not None and "Volume" in d and len(d) > 25:
-            dvol_ser[tk] = (d["Close"] * d["Volume"]).rolling(20).mean()
+            dvol_ser[tk] = (d["Close"] * d["Volume"]).rolling(20).mean().shift(1)   # as of the prior close
     trades = []
     for tk in sorted(allowedC):
         df = ID.get_4h(tk, 5, False)
@@ -83,13 +83,16 @@ def main():
               f"-> NET @{side_bps:>4}bps/side ({side_bps*2:.0f}bps rt) {net['total_return_pct']:>8}%  "
               f"DD {net['max_dd_pct']:>7}  Sh {net['net_sharpe'] if False else net['sharpe']:>5}", flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "rows": rows, "n_trades": len(trades),
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "rows": rows, "n_trades": len(trades),
                "note": ("Liquidity-floor sweep on the final C config (steep_4x + QQQ hedge). Each floor uses a "
                         "REALISTIC per-side spread cost for that liquidity tier ($5M->12bps ... $200M->2bps). "
                         "Net = what you'd actually capture trading only names above the floor. Higher floor = "
                         "fewer trades but far cheaper execution. Current-membership survivorship; PIT.")}
     Path("/app/.data/studies").mkdir(parents=True, exist_ok=True)
-    Path("/app/.data/studies/h4_c_liquidfloor.json").write_text(json.dumps(payload, indent=2, default=str))
+    _dst = Path("/app/.data/studies/h4_c_liquidfloor.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

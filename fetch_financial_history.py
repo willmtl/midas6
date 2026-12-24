@@ -129,7 +129,9 @@ def _collect_flow_cumulative(g, aliases):
                     continue
                 d = by_start.setdefault(f["start"], {})
                 prev = d.get(f["end"])
-                if prev is None or (f.get("filed") and f["filed"] < prev[1]):
+                # prev[1] can be None (fact with no `filed`): str < None raised TypeError, which the
+                # worker's broad except turned into "ERROR" and DROPPED THE WHOLE TICKER's reports.
+                if prev is None or (f.get("filed") and (prev[1] is None or f["filed"] < prev[1])):
                     d[f["end"]] = (f["val"], f.get("filed"))
     out = {}
     for start, ends in by_start.items():
@@ -219,7 +221,10 @@ def _extract_reports(cf):
     for end in ends:
         r_val, r_filed = rev.get(end, (None, None))
         n_val, n_filed = ni.get(end, (None, None))
-        filed = min([f for f in (r_filed, n_filed) if f], default=None)
+        # The row is only fully public once BOTH headline facts are: each is the earliest filing of
+        # that fact, and they can differ (e.g. one first tagged as a later comparative). min() let the
+        # later fact leak in early under the earlier date; max() is the PIT-safe availability.
+        filed = max([f for f in (r_filed, n_filed) if f], default=None)
         if not filed:
             continue
         lt = _nearest(debt_lt, end)

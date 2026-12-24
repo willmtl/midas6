@@ -73,18 +73,20 @@ def main():
         print("no SPY candles", flush=True); return
     spy = close["SPY"]
     idx = close.index
-    fwd = {h: close.shift(-h) / close - 1.0 for h in set(H_DAILY + H_WEEKLY)}
-    spyfwd = {h: spy.shift(-h) / spy - 1.0 for h in set(H_DAILY + H_WEEKLY)}
+    # entry next session after the close-confirmed event (was: entered at the event close itself)
+    fwd = {h: close.shift(-h - 1) / close.shift(-1) - 1.0 for h in set(H_DAILY + H_WEEKLY)}
+    spyfwd = {h: spy.shift(-h - 1) / spy.shift(-1) - 1.0 for h in set(H_DAILY + H_WEEKLY)}
     pos_of = {d: i for i, d in enumerate(idx)}
 
     # accumulate excess returns per (event, timeframe, horizon, cap)
     acc = defaultdict(list)
+    last_kept = {}   # (tk, ev, tf, h) -> last kept session pos: per-ticker events >= h sessions apart (non-overlapping t)
 
     def add_events(rec, tf, horizons):
         tk = rec["ticker"]
         if tk not in close.columns:
             return
-        series = rec.get(tf) or []
+        series = sorted((r for r in (rec.get(tf) or []) if r.get("t") is not None), key=lambda r: int(r["t"]))
         cb = cap_bucket(tk)
         for row in series:
             t = row.get("t")
@@ -92,7 +94,14 @@ def main():
                 continue
             d = pd.Timestamp(int(t), unit="s").normalize()
             # map to a trading day in our index (exact, else next available)
-            if d in pos_of:
+            if tf == "weekly":
+                # TV weekly bars are stamped at the week START; the event is only confirmed at the week's last
+                # session close (was: entered at Monday close = up to 4 days of look-ahead)
+                p = idx.searchsorted(d + pd.Timedelta(days=7)) - 1
+                if p < 0 or idx[p] < d or p >= len(idx) - 1 and idx[p] + pd.offsets.BDay(1) < d + pd.Timedelta(days=5):
+                    continue        # no session that week, or week still in progress at data end
+                dd = idx[p]
+            elif d in pos_of:
                 dd = d
             else:
                 p = idx.searchsorted(d)
@@ -102,9 +111,12 @@ def main():
             for ev in EVENTS:
                 if nz(row.get(ev)):
                     for h in horizons:
+                        if pos_of[dd] - last_kept.get((tk, ev, tf, h), -10 ** 9) < h:
+                            continue
                         fr = fwd[h].at[dd, tk] if (dd in fwd[h].index and tk in fwd[h].columns) else np.nan
                         sr = spyfwd[h].at[dd] if dd in spyfwd[h].index else np.nan
                         if pd.notna(fr) and pd.notna(sr):
+                            last_kept[(tk, ev, tf, h)] = pos_of[dd]
                             acc[(ev, tf, h, cb)].append(float(fr - sr))
                             acc[(ev, tf, h, "ALL")].append(float(fr - sr))
 
@@ -140,7 +152,9 @@ def main():
         print(f"{ev:>30} {tf:>6} {h:>5} {st['n']:>6} {st['mean_excess_pct']:>+9.3f} {st['hit_pct']:>6.1f} {st['t_stat']:>+6.2f}", flush=True)
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    open(OUT, "w").write(json.dumps(res, indent=2, default=float))
+    _tmp = str(OUT) + ".tmp"
+    open(_tmp, "w").write(json.dumps(res, indent=2, default=float))
+    os.replace(_tmp, OUT)
     print(f"\nwrote {OUT}", flush=True)
     try:
         from core.models import BacktestResult

@@ -1,5 +1,5 @@
-"""Hedged 80/20 mix (short IWM h x exposure on the flagship sleeve, yearly December rebalance) levered L x (daily, 5%/yr on
-the borrowed L-1; 7% and 9% for h 1.0 x1.3) to match the unhedged 80/20 drawdown: CAGR at equal DD; frames as wheel_flag_hedge."""
+"""Flagship monthly take-profit: rebuild the flagship book daily from pick paths, go flat for the rest of the holding month
+once the month-to-date gain reaches s (seen at close t, exit at close t+1); daily corr vs the QQQ wheel; 2020-03+ windows."""
 import json
 import pandas as pd
 from engine import data
@@ -84,16 +84,16 @@ for name, d, a in (("no add", 0, 0),):
             for _, g in rf.groupby(mid):
                 e = (1 + g).cumprod()
                 ref = 1.0
-                hit = (e / ref - 1 >= s).shift(1, fill_value=False).cummax()
+                hit = (e / ref - 1 >= s).shift(2, fill_value=False).cummax()   # breach seen at close t, exit at close t+1
                 out.append(g.where(~hit, 0.0))
                 if hit.any() and s >= 0.15:
                     print(f"    tp{int(s*100)} {g.index[0].date()} hit {hit.idxmax().date()} month {e.iloc[-1]-1:+.3f} after {(1+g[hit]).prod()-1:+.3f}")
             books[f"take profit {int(s * 100)}%"] = pd.concat(out).reindex(rf.index).fillna(0)
     for nm, r in books.items():
-        e = (1 + r).cumprod()
         o = []
         for sl in (slice(None), slice(None, "2022-12-31"), slice("2023-01-01", None)):
-            st = stats(e[sl])
+            rs = r[sl]   # base 1.0 at the prior session so the first day's return and DD from the start count
+            st = stats(pd.concat([pd.Series([1.0], [rs.index[0] - pd.offsets.BDay()]), (1 + rs).cumprod()]))
             o.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(252):.2f} / {st['max_dd'] * 100:6.1f}")
         print(f"  {nm:24s} {' | '.join(o)}  off {(r == 0).mean() - (rf == 0).mean():.2f}", flush=True)
 print("[2020-03+ | to 2022 | 2023+] cagr / daily sharpe / daily max dd; stop exits at next close, no costs")

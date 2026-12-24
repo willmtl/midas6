@@ -3,13 +3,14 @@ Meter variants: early thresholds x s (s < 1 = more sensitive), active window W s
 Score per variant: TPR (crash-ahead days in zone), FPR (other days in zone), J = TPR - FPR, P(crash ahead | zone) vs base,
 and episode recall (QQQ drawdowns of 15%+: zone on between the peak and the -10% close). Pick on 1999-2012, judge 2013+.
   deck-stack exec backend -- env PYTHONPATH=.pylib python -W ignore -m engine.experiments.crash_meter"""
+import os
 from pathlib import Path
 import pandas as pd
 from engine.experiments.risk_meter import chart, dxy, hy, jpy, odds, oil, tnx, vix, vj, yc
 from engine.themes import first
 
 q = yc("QQQ", "1999-01-01")
-fwd = q[::-1].rolling(40, min_periods=1).min()[::-1].shift(-1) / q - 1  # worst close in the next 40 sessions
+fwd = q[::-1].rolling(40, min_periods=40).min()[::-1].shift(-1) / q - 1  # worst close in the next 40 sessions (full window: the last 40 days are unlabelled)
 y = (fwd <= -.10)[fwd.notna()]
 peak = q.rolling(250, min_periods=1).max()  # 1-year high, so 2000-02 and 2008 count as separate episodes
 eps = []  # (peak date, first -10% close) of each 15%+ drawdown
@@ -32,7 +33,7 @@ def onsets(s):
 
 def score(z, a, b):
     zz, yy = z[a:b].reindex(y[a:b].index), y[a:b]
-    rec = [bool(z[p_:t].any()) for p_, t in eps if a <= str(p_.date()) <= b]
+    rec = [bool(z[p_:t].any()) for p_, t in eps if a <= str(p_.year) <= b]
     return {"TPR": zz[yy].mean() * 100, "FPR": zz[~yy].mean() * 100, "J": (zz[yy].mean() - zz[~yy].mean()) * 100,
             "P crash | zone": yy[zz].mean() * 100, "base": yy.mean() * 100, "zone time %": zz.mean() * 100,
             "episodes hit": f"{sum(rec)}/{len(rec)}"}
@@ -62,12 +63,14 @@ s, W, L = best
 svg, lvl, act = chart(q, hit=hits[s], W=W, ODDS=odds(q))
 out = Path(__file__).parents[1] / "reports" / "crash_meter.html"
 shade = "".join(f"<li>{a:%Y-%m-%d} peak, -10% on {b:%Y-%m-%d}</li>" for a, b in eps if b is not None)
-out.write_text(f"""<html><head><meta charset="utf-8"><title>Crash meter</title><style>body{{font-family:sans-serif;margin:20px}}
+_tmp = out.with_name(out.name + ".tmp")
+_tmp.write_text(f"""<html><head><meta charset="utf-8"><title>Crash meter</title><style>body{{font-family:sans-serif;margin:20px}}
 table{{border-collapse:collapse}}td,th{{border:1px solid #ccc;padding:3px 8px;text-align:right}}</style></head><body>
 <h2>Risk meter vs QQQ crashes, best in-sample variant s {s}, W {W}, L {L} (current meter: s 1, W 20, L 2)</h2>
 <p>Crash-ahead day = QQQ falls 10%+ within 40 sessions. Picked on 1999-2012, judged on 2013+.</p>{svg}
 <h3>Top 12 variants by in-sample J</h3>{r.sort_values("IS J", ascending=False).head(12).to_html()}
 <h3>15%+ drawdowns</h3><ul>{shade}</ul></body></html>""")
+os.replace(_tmp, out)
 print("->", out)
 
 # User: families are not equally important. Weight each family's W-window flag with a logit fit on 1999-2012, judge 2013+

@@ -42,7 +42,7 @@ if __name__ == "__main__":
     rv = spy.pct_change().rolling(20).std() * np.sqrt(252)
     t["regime"] = reg.reindex(t.open, method="ffill").values
     t["spy_rv"] = pd.qcut(rv.reindex(t.open, method="ffill").values, 3, labels=["low", "mid", "high"])
-    f = pd.concat([features(tk, g.open, spy).set_axis(g.index) for tk, g in t.groupby("tk")])
+    f = pd.concat([features(tk, g.open, spy).set_axis(g.index) for tk, g in t.groupby("tk")]).reindex(t.index)   # groupby sorts by tk; np.where below assigns by position
     t["trend"] = np.where(f.up, "above50", "below50")
     t["dd_ind"] = np.where(f.isortino > 0, "dd+", "dd-")
     for right, g in t.groupby("right"):

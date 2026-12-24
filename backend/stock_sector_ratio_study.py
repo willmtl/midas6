@@ -69,9 +69,10 @@ def main():
             if len(r) < 120:
                 continue
             sig = signals(r)
+            L = 1 if tf == "daily" else 0                 # daily signal known at close t -> enter next session
             for H in HZ[tf]:
-                sfwd = sc.shift(-H) / sc - 1.0            # STOCK absolute forward return
-                rfwd = r["c"].shift(-H) / r["c"] - 1.0    # ratio (vs-sector) forward return
+                sfwd = sc.shift(-H - L) / sc.shift(-L) - 1.0            # STOCK absolute forward return
+                rfwd = r["c"].shift(-H - L) / r["c"].shift(-L) - 1.0    # ratio (vs-sector) forward return
                 base[(tf, H)].extend(sfwd.dropna().tolist())
                 for ind, s in sig.items():
                     m = s.fillna(False) & sfwd.notna()
@@ -102,7 +103,9 @@ def main():
         print(f"  {k:26} n={s['n']:>6}  STKfwd={s['stk_mean_pct']:+.2f}% (base {s['stk_mean_pct']-s['stk_edge_vs_base_pct']:+.2f}, "
               f"edge {s['stk_edge_vs_base_pct']:+.2f}, t{s['stk_t']}, win{s['stk_win_pct']}%)  RATIOfwd={s['ratio_mean_pct']:+.2f}% (t{s['ratio_t']})", flush=True)
 
-    json.dump(res, open(OUT, "w"), indent=1)
+    _tmp = str(OUT) + ".tmp"
+    json.dump(res, open(_tmp, "w"), indent=1)
+    os.replace(_tmp, OUT)
     try:
         from django.utils import timezone
         BacktestResult.objects.update_or_create(kind="stock_sector_ratio", defaults=dict(payload=res, computed_at=timezone.now()))

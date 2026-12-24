@@ -18,10 +18,11 @@ for nm, kw in runs:
     we, _ = WH.wheel(bt, "QQQ", WH.rules(bt, "QQQ")["down+intra"], True, **{**live, **kw})
     we.index = pd.DatetimeIndex(we.index).tz_localize(None).normalize()
     r = we.pct_change().dropna()
-    e = (1 + r).cumprod()
+    e = we / we.iloc[0]   # from the start value, so day one's return counts
     out = []
-    for sl in (slice(None), slice(None, "2022-12-31"), slice("2023-01-01", None)):
-        st = stats(e[sl])
+    for sl, se in ((slice(None), slice(None)), (slice(None, "2022-12-31"), slice(None, "2022-12-31")),
+                   (slice("2023-01-01", None), slice("2022-12-30", None))):   # 2023+ equity from the 2022 year-end close
+        st = stats(e[se])
         out.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(252):.2f} / {st['max_dd'] * 100:6.1f}")
     print(f"  {nm:10s} {' | '.join(out)}", flush=True)
 print("[2020-03+ | to 2022 | 2023+] cagr / daily sharpe / daily max dd")

@@ -42,7 +42,7 @@ def main():
                 ic.COST = abs(ic.COST) * side
                 for hold in (2, 5, 21, 63):
                     r = side * ic.book(x, hold, sess, cl, op)
-                    a_, b_ = stats((1 + r[:"2020-12-31"]).cumprod()), stats((1 + r["2021-01-01":]).cumprod())
+                    a_, b_ = stats((1 + r[:"2020-12-31"]).cumprod()), stats((1 + r["2020-12-31":]).cumprod())   # OOS from the 2020 year-end close
                     rows.append(dict(grp=grp, off=off, side=side, hold=hold, n=len(x), is_cagr=a_["cagr"], is_sh=a_["sharpe"],
                                      oos_cagr=b_["cagr"], oos_sh=b_["sharpe"], oos_dd=b_["max_dd"]))
     print(pd.DataFrame(rows).sort_values("is_sh", ascending=False).head(12).to_string(index=False, float_format=lambda v: f"{v:+.2f}"))

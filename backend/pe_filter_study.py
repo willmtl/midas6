@@ -16,8 +16,10 @@ django.setup()
 
 import config, sector_holdings
 from seq_fundamental_study import load_candles, load_financial_reports
+from pit_fundamentals import repaired_avail_dates
 from trend_stock_studies import _pit_monthly_panel, _available_at, _ret_delist, CRYPTO
 from backtest_lowpb import _monthly_close, BENCH
+import price_basis
 
 TOP_N = 10
 CAPS = [None, 50, 40, 30, 25, 20]     # None = baseline flagship (no P/E veto)
@@ -29,7 +31,7 @@ def _stats(r, spy):
         return dict(total=0, vs_spy=0, sharpe=0, dd=0, win=0)
     tot = float(np.prod(1 + r) - 1) * 100; sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100)   # peak floored at the 1.0 start
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 win=round((r > 0).mean() * 100, 1))
 
@@ -47,7 +49,7 @@ def _ttm_ni(reps, midx, common, days=365):
         d = df.dropna(subset=["period_end"]).copy()
         pe = pd.to_datetime(d["period_end"]).values
         ni = pd.to_numeric(d["net_income"], errors="coerce").values.astype(float)
-        av = pd.to_datetime(d["avail_date"]).values if "avail_date" in d else pe
+        av = repaired_avail_dates(d["period_end"], d["avail_date"]).values if "avail_date" in d else pe   # raw avail can predate period_end (look-ahead)
         col = np.full(len(md), np.nan)
         for j in range(len(md)):
             m = (pe > los[j]) & (pe <= d0[j]) & (av <= d0[j])
@@ -79,9 +81,9 @@ def build():
     common = stock_m.columns.intersection(sh.columns).intersection(eq.columns)
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
-    mktcap = px * sh
+    mktcap = price_basis.as_traded_close(px) * sh      # as-traded price x as-reported shares (px is split-adjusted)
     pb = mktcap / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol = pd.DataFrame({t: (stock_daily[t]["Close"] * stock_daily[t]["Volume"]).rolling(20).mean()
                          .resample("ME").last().reindex(midx) for t in common
@@ -126,7 +128,7 @@ def build():
                     continue                                       # sector vetoed entirely -> skip slot
                 if c_ is not None and pick != base:
                     vetoed += 1
-                r = _ret_delist(px[pick], date, ndate)
+                r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
                 if r is not None and np.isfinite(r):
                     slots[k].append(float(r))
         if slots[keys[0]]:
@@ -149,7 +151,7 @@ def build():
     best = max((k for k in keys if k != base_k), key=lambda k: res[k]["sharpe"])
     helps = res[best]["sharpe"] > res[base_k]["sharpe"] + 0.03 and res[best]["vs_spy"] > res[base_k]["vs_spy"] - 10
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "caps": [c for c in CAPS], "benchmark": BENCH, "months": int(len(spies))},
         "results": res,
         "verdict": (f"Best P/E cap = {best} (Sh {res[best]['sharpe']} vs flagship {res[base_k]['sharpe']}, vsSPY "
@@ -168,7 +170,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/pe_filter.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/pe_filter.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

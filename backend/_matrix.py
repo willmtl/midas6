@@ -4,9 +4,12 @@ django.setup()
 
 import numpy as np, pandas as pd
 from seq_fundamental_study import build_universe, load_candles, load_financial_reports
+from pit_fundamentals import repaired_avail_dates
 from studies import SIGNALS, EXITS
 from all_on_all_study import _prepare_indicators
 from pit_fundamentals import _ad_state
+import price_basis
+SPLITS = price_basis.load_splits()
 from core.models import Fundamental
 from api.tasks import GICS2ETF
 
@@ -31,10 +34,11 @@ for tk, df in cd.items():
     rep = reports.get(tk)
     if rep is None or not len(rep):
         continue
-    r2 = rep.dropna(subset=["avail_date", "shares_outstanding"]).sort_values("avail_date")
+    r2 = rep.dropna(subset=["period_end", "shares_outstanding"]).assign(period_end=lambda x: pd.to_datetime(x["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
+    r2 = r2.assign(avail_date=repaired_avail_dates(r2["period_end"], r2["avail_date"])).sort_values("avail_date", kind="stable")   # raw avail can predate period_end (look-ahead)
     if not len(r2):
         continue
-    pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()); sh = r2["shares_outstanding"].to_numpy(dtype=float)
+    pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()); sh = r2["shares_outstanding"].to_numpy(dtype=float) * price_basis._future_split_factor(SPLITS.get(tk), pdd).values  # split-adj close x as-filed shares -> scale to current basis
     _prepare_indicators(df)
     close = df['Close'].values; n = len(close); idx = df.index
     st = _ad_state(df).values
@@ -44,12 +48,11 @@ for tk, df in cd.items():
     cap = (SIGNALS['new_52low'][1](df).fillna(False).values | SIGNALS['rsi_oversold20'][1](df).fillna(False).values)
     xcross = SIGNALS['seq_rsi20_rsi_10d'][1](df).fillna(False).values
     so30 = SIGNALS['rsi_oversold30'][1](df).fillna(False).values
-    last = -99
     for p in range(252, n - 2):
         a_level = bool(cap[p] and st[p] == 2)
         a_cross = bool(xcross[p] and st[p] == 2)
         b = bool(so30[p] and pos[p] >= 0.75)
-        if not (a_level or a_cross or b) or close[p] < 5 or p + 2 >= n or p - last < 10:
+        if not (a_level or a_cross or b) or close[p] < 5 or p + 2 >= n:   # 10-bar dedup is per trigger, in sim()
             continue
         d = idx[p]
         if not (pd.notna(e63.asof(d)) and pd.notna(spy63.asof(d)) and e63.asof(d) > spy63.asof(d)):
@@ -57,7 +60,6 @@ for tk, df in cd.items():
         j = int(pdd.searchsorted(d, "right")) - 1
         if j < 0 or np.isnan(sh[j]) or sh[j] * close[p] < 300e6:
             continue
-        last = p
         ex = {}
         for k in EXIT_KEYS:
             try:
@@ -67,16 +69,17 @@ for tk, df in cd.items():
             if xi is None or xi <= p:
                 xi = min(p + 1, n - 1)
             ex[k] = (float(close[xi]), idx[xi], pd.Series(close[p:xi + 1], index=idx[p:xi + 1]))
-        entries.append({'entry': d, 'a_level': a_level, 'a_cross': a_cross, 'b': b, 'ep': float(close[p]), 'exits': ex})
+        entries.append({'tk': tk, 'p': p, 'entry': d, 'a_level': a_level, 'a_cross': a_cross, 'b': b, 'ep': float(close[p]), 'exits': ex})
 print(f"{len(entries)} candidate entries collected")
 cal = spy.index[spy.index >= min(e['entry'] for e in entries)]
 
 
 def sim(trig_fn, exit_key, cal_slice):
-    be = {}
+    be = {}; last = {}
     for en in entries:
         take_a = trig_fn(en['a_level'], en['a_cross'])
-        if take_a or en['b']:
+        if (take_a or en['b']) and en['p'] - last.get(en['tk'], -99) >= 10:
+            last[en['tk']] = en['p']
             be.setdefault(en['entry'], []).append((en, 'A' if take_a else 'B'))
     base = CAP0; mode = 'spy'; op = []; eq = []
     for d in cal_slice:

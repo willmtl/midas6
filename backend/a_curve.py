@@ -35,6 +35,28 @@ qret = qdf["Close"].reindex(close.index).pct_change() if qdf is not None else pd
 Rf = R.fillna(0.0)
 
 
+def _qqq_div_ret(index):
+    """4h closes are price-only (split-adjusted, no dividends): a QQQ SHORT must PAY each dividend. Returns per-bar
+    dividend yield (cash / prior bar close) on the first bar on/after each ex-date, else 0."""
+    out = pd.Series(0.0, index=index)
+    if qdf is None:
+        return out
+    from engine import data as edata
+    dv = edata.dividends("QQQ")
+    qc = qdf["Close"].reindex(index).ffill()
+    for exd, amt in zip(pd.to_datetime(dv["ex_dividend_date"]), dv["cash_amount"].astype(float)):
+        if index.tz is not None:
+            exd = exd.tz_localize(index.tz)
+        pos = index.searchsorted(exd)
+        if 0 < pos < len(index) and np.isfinite(qc.iloc[pos - 1]) and qc.iloc[pos - 1] > 0:
+            out.iloc[pos] += amt / qc.iloc[pos - 1]
+    return out
+
+
+qdiv = _qqq_div_ret(close.index)
+
+
+
 def entries(kind):
     e = (gap >= GAP) & qual
     if kind == "union":
@@ -44,7 +66,7 @@ def entries(kind):
 
 def run(kind="gap", H=8, w_name=0.02, fee=1e-3, hedge=0.0):
     E = entries(kind)
-    held = E.shift(1).rolling(H, min_periods=1).max().fillna(0) > 0     # in a position for H bars after entry
+    held = E.rolling(H, min_periods=1).max().fillna(0) > 0   # bought at the signal close; W.shift(1) below earns bars t+1..t+H (an extra E.shift(1) skipped bar t+1)
     W = held.astype(float) * w_name
     row = W.sum(axis=1)                                                 # scale down if gross would exceed 1x
     scale = np.where(row > 1.0, 1.0 / row.replace(0, np.nan), 1.0)
@@ -56,11 +78,11 @@ def run(kind="gap", H=8, w_name=0.02, fee=1e-3, hedge=0.0):
         # PIT: decide the short from PRIOR bars (no same-bar hindsight). Stress regime = QQQ below its 50-bar MA
         # OR QQQ fell >1% on the PREVIOUS bar; short QQQ this bar (P&L = -hedge * this-bar QQQ return).
         qma = qret.add(1).cumprod()
-        regime = (qma < qma.rolling(50).mean()) | (qret.shift(1) < -0.01)
-        net = net - hedge * (qret * regime.shift(1).fillna(False).astype(float))
+        regime = (qma < qma.rolling(50).mean()) | (qret < -0.01)   # shifted below -> read at the PRIOR bar
+        net = net - hedge * ((qret + qdiv) * regime.shift(1).fillna(False).astype(float))
     eq = (1 + net).cumprod()
     total = (eq.iloc[-1] - 1) * 100
-    dd = ((eq / eq.cummax()) - 1).min() * 100
+    dd = ((eq / eq.cummax().clip(lower=1)) - 1).min() * 100
     sd = net.std()
     sh = net.mean() / sd * np.sqrt(bars_per_yr) if sd > 0 else 0.0
     return total, dd, sh

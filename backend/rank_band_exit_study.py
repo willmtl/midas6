@@ -33,6 +33,7 @@ from backtest_lowpb import _monthly_close, _tstat_from_returns, BENCH
 TOP_N = 10                                   # entry threshold + max simultaneous positions
 CONVICTION_MULT = 2.0
 MIN_DVOL = 5e6
+COST_BPS = float(os.environ.get("COST_BPS", 20))   # round-trip bps on turned-over basket fraction (bands differ in turnover)
 EXIT_BANDS = [10, 15, 20, 25, 30, 40]        # K: exit when sector accel-rank > K (10 == binary baseline)
 TARGETS = ["AVGO", "MTH", "GOLD", "GOOGL", "ANET", "NVDA"]   # the clipped winners
 OUT = Path(__file__).resolve().parent / ".data" / "studies" / "rank_band_exit.json"
@@ -44,7 +45,7 @@ def _perf(r, spy):
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     ann = (float(np.prod(1 + r)) ** (12.0 / n) - 1) * 100 if n else 0.0
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1)) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), annual=round(ann, 1), sharpe=round(sh, 2),
                 dd=round(dd, 1), t_stat=round(t, 2) if t is not None else None, months=n, spy_total=round(sp, 1))
@@ -64,6 +65,9 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    last = max(d.index.max() for d in etf_daily.values())
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():
+        etf_m = etf_m.iloc[:-1]                           # current month is partial: never book it as a full month
     midx = etf_m.index
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
     rank = accel.rank(axis=1, ascending=False)            # 1 = strongest accel; NaN where accel NaN
@@ -77,7 +81,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol, adl_m = {}, {}
     for t in common:
@@ -165,7 +169,7 @@ def build():
                                                      "rank": None if sr is None else round(sr, 0)})
             wsum = rr = 0.0; live = {}
             for t, pos in held.items():
-                r = _ret_delist(px[t], date, ndate)
+                r = _ret_delist(px[t], date, ndate, daily=stock_daily[t]["Close"] if t in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     hold_lens.append(i - pos["entry_i"]); continue
                 w = divweight(t, date)
@@ -173,9 +177,9 @@ def build():
             held = live
             if wsum <= 0:
                 continue
-            rets.append(rr / wsum); spies.append(float(sp))
             cur = set(held.keys())
             turns.append(1.0 - len(prev_names & cur) / max(len(cur), 1)); prev_names = cur
+            rets.append(rr / wsum - COST_BPS / 1e4 * turns[-1]); spies.append(float(sp))
         perf = _perf(rets, spies)
         perf["avg_hold_months"] = round(float(np.mean(hold_lens)), 2) if hold_lens else None
         perf["avg_turnover_pct"] = round(float(np.mean(turns)) * 100, 1) if turns else None
@@ -239,7 +243,7 @@ def build():
     )
     print("\n" + verdict, flush=True)
     return {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "min_dvol": MIN_DVOL, "exit_bands": EXIT_BANDS, "conviction_mult": CONVICTION_MULT,
                    "benchmark": BENCH, "months": int(len(midx)), "pb_basis": "as-traded", "weight": "div_2x",
                    "hold_rule": "hold the SAME name while sector accel-rank<=K; entry only when rank<=top_n & slot free"},
@@ -258,7 +262,7 @@ def build():
         "verdict": verdict,
         "caveat": "Holds the SAME name once bought (rides the winner) while its sector stays in the exit band; a "
                   "wider band means slots stay occupied by rank 11-K sectors, so fewer fresh top-10 entries -- that "
-                  "opportunity cost IS reflected in the returns. PIT, no fees, present-day-holdings survivorship. "
+                  "opportunity cost IS reflected in the returns. PIT, COST_BPS round-trip on turnover, present-day-holdings survivorship. "
                   "as-traded P/B for ranking, adjusted close for returns. K=10 holds the same name (deployed strat "
                   "re-picks monthly), so band_K10 is ~ but not identical to the live +313%.",
     }
@@ -267,7 +271,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

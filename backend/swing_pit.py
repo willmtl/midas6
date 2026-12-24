@@ -19,12 +19,15 @@ out, tr, S = [], [], []
 spy = C[C.t == "SPY"].set_index(pd.to_datetime(C[C.t == "SPY"].d)).c.astype(float).sort_index().loc["2017":]
 for t, b in C[C.t != "SPY"].groupby("t"):
     b = b.sort_values("d").set_index(pd.to_datetime(b.d.sort_values()).values).astype({k: float for k in "ohlc"})
+    c0 = b.c
+    if b.index[-1] < spy.index[-1] - pd.Timedelta(days=10):   # delisted: hold through the window at its last traded price
+        b = pd.concat([b, pd.DataFrame({k: b.c.iloc[-1] for k in "ohlc"}, index=spy.index[spy.index > b.index[-1]][:63])])
     o, h, l, c = b.o.values, b.h.values, b.l.values, b.c.values
-    for d, _, k, dd, rr, ret in scan(t, b.c, len(b), float(os.environ.get("DAY", .04)), float(os.environ.get("DAY30", 0)), int(os.environ.get("L35", 35)), int(os.environ.get("L30", 30)), int(os.environ.get("A", 5)), int(os.environ.get("B", 30)), int(os.environ.get("W", 10))):
+    for d, _, k, dd, rr, ret in scan(t, c0, len(c0),float(os.environ.get("DAY", .04)), float(os.environ.get("DAY30", 0)), int(os.environ.get("L35", 35)), int(os.environ.get("L30", 30)), int(os.environ.get("A", 5)), int(os.environ.get("B", 30)), int(os.environ.get("W", 10))):
         i = b.index.get_loc(pd.Timestamp(d))
-        if d.year >= 2017 and i >= 252 and i + 43 <= len(b):
+        if d.year >= 2017 and i >= 252 and i + 43 <= len(b) and i + 1 < len(c0):   # entry on a real bar
             S.append((t in top.get(d.year, ()), k, t, b.index, o, h, l, c, i, dd, rr, ret))
-        if d.year >= 2017 and i >= 252 and i + 22 <= len(b):
+        if d.year >= 2017 and i >= 252 and i + 22 <= len(b) and i + 1 < len(c0):
             out.append((k, t, d.year, t in top.get(d.year, ()), t.replace(".", "-") in ST, 100 * bracket(o, h, l, c, i, 21, .2, -9)))
             n = days(o, h, l, i, 21, .2, -9)
             tr.append((out[-1][3], out[-1][4], (b.index[i + 1], b.index[i + n], ("25" in k) * -2 + ("30 +" in k) * -1, t, out[-1][5] / 100,
@@ -37,9 +40,12 @@ if os.environ.get("GRID"):   # quick: only the playbook portfolio (no RSI<25, +2
     q = [(ix[i + 1], ix[i + n], ("25" in k) * -2 + ("30 +" in k) * -1, t, bracket(o, h, l, c, i, *X), pd.Series(c[i + 1:i + n + 1] / o[i + 1], ix[i + 1:i + n + 1]))
          for pit, k, t, ix, o, h, l, c, i, dd, rr, ret in S if pit and ("25" not in k or os.environ.get("ALL25")) and eval(F, dict(o=o, h=h, l=l, c=c, i=i, dd=dd, ret=ret, k=k))
          for n in [days(o, h, l, i, *X)]]
-    q, s, w = research(q, spy)
+    q, s, w = research(q, S0)   # full history: the 200d average must exist from 2017's first day
     if os.environ.get("EQ"):   # research: save the N=10 book's daily equity for blending
-        sim(q, 10, .002, spy[s:], tp[s:], True, w=w)[3].rename("cb").to_csv(os.environ["EQ"])
+        _dst = os.environ["EQ"]
+        _tmp = str(_dst) + ".tmp"
+        sim(q, 10, .002, spy[s:], tp[s:], True, w=w)[3].rename("cb").to_csv(_tmp)
+        os.replace(_tmp, _dst)
     print(f"GRID n {len(q)} mean {100 * np.mean([x[4] for x in q]):4.1f}%  " + "  ".join(f"N={N:<2} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (7, 10) for r in [sim(q, N, .002, spy[s:], tp[s:], True, w=w)]))
     raise SystemExit
 o = pd.DataFrame(out, columns=["rule", "t", "year", "pit", "st", "r"])
@@ -149,7 +155,7 @@ print("\nPIT size by market trend, no RSI<25, +20 / 21d (idle in SPY)")
 q = [(ix[i + 1], ix[i + n], ("30 +" in k) * -1, t, bracket(o, h, l, c, i, 21, .2, -9), pd.Series(c[i + 1:i + n + 1] / o[i + 1], ix[i + 1:i + n + 1]))
      for pit, k, t, ix, o, h, l, c, i, *_ in S if pit and "25" not in k for n in [days(o, h, l, i, *X)]]
 for lo, hi in [(1, 1), (.5, 1), (.5, 1.5), (1, 1.5), (1, 2), (.5, 2)]:
-    w = {(x[3], x[0]): lo if up200.asof(x[0]) else hi for x in q}
+    w = {(x[3], x[0]): lo if up200.asof(x[0] - pd.Timedelta(days=1)) else hi for x in q}   # trend at the signal close, not the entry day's
     print(f"SPY>200d x{lo}, below x{hi}   " + "  ".join(f"N={N:<2} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (7, 10) for r in [sim(q, N, .002, spy, True, True, w=w)]))
 
 print("\nPIT RSI<25 at a fraction of a slot (+20 / 21d, ranked, idle in SPY)")

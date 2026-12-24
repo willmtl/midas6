@@ -5,6 +5,7 @@ wheel at mid fills (fill=0.5): same trades and the same equity means the live sc
 
   deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/live/replay.py
 """
+import os
 import contextlib
 import dataclasses
 import io
@@ -60,22 +61,25 @@ class FakeIB:
 
     def reqMktData(self, c):
         if c.secType == "STK":
-            return NS(marketPrice=lambda: float(self.t.close[self.d]))
+            return NS(time=W.now_ny(), marketDataType=1, marketPrice=lambda: float(self.t.close[self.d]))
         r = self.row(c)
-        return NS(contract=c, bid=-1, ask=-1, modelGreeks=None) if r is None else \
-            NS(contract=c, bid=float(r.bid), ask=float(r.ask), modelGreeks=NS(delta=float(r.delta)))
+        return NS(time=W.now_ny(), marketDataType=1, contract=c, bid=-1, ask=-1, modelGreeks=None) if r is None else \
+            NS(time=W.now_ny(), marketDataType=1, contract=c, bid=float(r.bid), ask=float(r.ask), modelGreeks=NS(delta=float(r.delta)))
 
     def reqSecDefOptParams(self, *a):
         s = pd.concat([self.surf("P"), self.surf("C")])
         return [NS(exchange="SMART", tradingClass="QQQ", strikes=sorted(s.strike.unique()),
                    expirations=sorted({e.strftime("%Y%m%d") for e in s.expiration}))]
 
+    def managedAccounts(self):
+        return ["paper"]
+
     def positions(self):
-        return [NS(contract=NS(symbol="QQQ", secType="STK"), position=self.sh, avgCost=0)] * bool(self.sh) + \
-               [NS(contract=c, position=-n, avgCost=px * 100) for c, n, px in self.shorts]
+        return [NS(account="paper", contract=NS(symbol="QQQ", secType="STK"), position=self.sh, avgCost=0)] * bool(self.sh) + \
+               [NS(account="paper", contract=c, position=-n, avgCost=px * 100) for c, n, px in self.shorts]
 
     def accountValues(self):
-        return [NS(tag="CashBalance", currency="USD", value=str(self.cash))]
+        return [NS(account="paper", tag="CashBalance", currency="USD", value=str(self.cash))]
 
     def placeOrder(self, c, o):                                       # --live path: fills at once at its limit
         self.orders.append((c, o))
@@ -105,12 +109,14 @@ class FakeIB:
 def main():
     bt = Backtest(dataclasses.replace(Config(), universe=("SPY", "QQQ")), "2020-03-02")
     blk = earnings_block(pd.DatetimeIndex(bt.sessions))
-    base = wheel(bt, "QQQ", rules(bt, "QQQ")["down+intra"], True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=CAP, puts=~blk, fill=0.5)[0]
+    base = wheel(bt, "QQQ", rules(bt, "QQQ")["down+intra"], True, pd_=0.20, dte=7, exp_same=False, cd=0.5, cap=CAP, puts=~blk, fill=0.5)[0]
     WH.pick = tied(lambda a, b: a if spread(a) <= spread(b) else b)   # the live tie rule: tighter spread / mid
-    want, wlog = wheel(bt, "QQQ", rules(bt, "QQQ")["down+intra"], True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=CAP, puts=~blk, fill=0.5)
+    want, wlog = wheel(bt, "QQQ", rules(bt, "QQQ")["down+intra"], True, pd_=0.20, dte=7, exp_same=False, cd=0.5, cap=CAP, puts=~blk, fill=0.5)
 
     W.STATE = pathlib.Path("/tmp/wheel_state.json"); W.STATE.unlink(missing_ok=True)
+    W.OVL = pathlib.Path("/tmp/replay_no_overlays.json"); W.OVL.unlink(missing_ok=True)   # never the live overlays legs
     W.earnings_soon = lambda d: ["block"] if blk.get(pd.Timestamp(d), False) else []
+    W.now_ny = lambda: (W.CAL.session_close(ib.d) - pd.Timedelta(minutes=15)).tz_convert(W.NY).to_pydatetime()  # 15:45, 12:45 on early closes (else allowed() blocks them)
     ib, eq, log, out = FakeIB(bt), {}, [], io.StringIO()
     sess = [d for d in bt.sessions if d in bt.t["QQQ"].close.index]
     for i, d in enumerate(sess):
@@ -139,7 +145,10 @@ def main():
     print("largest gaps:\n", r.assign(diff=diff).nlargest(6, "diff").round(4).to_string())
     print("max equity gap %", f"{(got / want.reindex(got.index) - 1).abs().max() * 100:.2f}")
     pathlib.Path("engine/live/state").mkdir(exist_ok=True)
-    pathlib.Path("engine/live/state/replay.txt").write_text(out.getvalue() + "\n".join(map(str, wlog)))
+    _dst = pathlib.Path("engine/live/state/replay.txt")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(out.getvalue() + "\n".join(map(str, wlog)))
+    os.replace(_tmp, _dst)
     print({k: out.getvalue().count(k) for k in ("No liquid", "+roll flagged", "assignment", "no call signal", "No put")})
 
 

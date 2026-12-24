@@ -32,7 +32,7 @@ def _stats(r, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return dict(vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), max_drawdown=round(dd, 1),
                 t_stat=round(t, 2) if t is not None else None, periods=n)
@@ -79,6 +79,10 @@ def build():
 
     def run(D):
         etf_m = pd.DataFrame({t: to_monthly(etf_daily[t]["Close"], D) for t in etf_tk if t in etf_daily}).sort_index()
+        last = di.max()
+        if (pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize() if D >= 28
+                else etf_m.index[-1] > last + pd.Timedelta(days=3)):
+            etf_m = etf_m.iloc[:-1]                       # anchor not reached yet in the current month: partial, don't book it
         midx = etf_m.index
         spy_m = to_monthly(spy_close, D).reindex(midx)
         stk_m = pd.DataFrame({t: to_monthly(stock_daily[t]["Close"], D) for t in all_holds
@@ -93,7 +97,7 @@ def build():
         R = lambda p: p.reindex(index=midx, columns=common)
         shares, equity, ni, debt = R(shares), R(equity), R(ni), R(debt)
         pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-        trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+        trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
         low_debt = (debt / equity.where(equity != 0)) < 1.0
         rets, spies = [], []
         for i in range(9, len(midx) - 1):
@@ -127,7 +131,7 @@ def build():
     worst = min(results, key=lambda k: results[k]["vs_spy"])
     spread = round(results[best]["vs_spy"] - results[worst]["vs_spy"], 1)
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "benchmark": BENCH, "anchors": list(ANCHORS.keys())},
         "results": results, "best": best, "worst": worst, "spread_pp": spread,
         "verdict": (f"Best rebalance = {best} (+{results[best]['vs_spy']}%), worst = {worst} (+{results[worst]['vs_spy']}%), "
@@ -143,7 +147,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

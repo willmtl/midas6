@@ -20,7 +20,9 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings"); django.set
 import numpy as np, pandas as pd
 from collections import defaultdict, Counter
 from seq_fundamental_study import build_universe, load_candles, load_financial_reports
+from pit_fundamentals import repaired_avail_dates
 from core.models import NewsItem
+from pit_fundamentals import _split_factor, load_splits
 
 DRIFTS = [10, 21, 42]
 BETA_WIN = 60
@@ -69,6 +71,7 @@ def main():
     spy_ret = spy["Close"].pct_change()
     print("loading financial reports ...", flush=True)
     reports = load_financial_reports(tks)
+    splits = load_splits([t for t in cds if t != "SPY"])  # Close is split-adjusted, EDGAR shares as reported
 
     # news grouped by ticker -> list of (date, pos, neg, tags)
     print("loading news ...", flush=True)
@@ -86,13 +89,15 @@ def main():
         if not items:
             continue
         idx = df.index; close = df["Close"].values; n = len(close)
+        sf = _split_factor(idx, splits.get(tk)).values  # as-traded price = Close*sf
         mkt = spy["Close"].reindex(idx).ffill().values
         r = df["Close"].pct_change()
         both = pd.concat([r.rename("s"), spy_ret.rename("m")], axis=1).reindex(idx)
         beta = (both["s"].rolling(BETA_WIN).cov(both["m"]) / both["m"].rolling(BETA_WIN).var()).values
         rep = reports.get(tk)
         if rep is not None and len(rep):
-            r2 = rep.dropna(subset=["avail_date", "shares_outstanding"]).sort_values("avail_date")
+            r2 = rep.dropna(subset=["period_end", "shares_outstanding"]).assign(period_end=lambda x: pd.to_datetime(x["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
+            r2 = r2.assign(avail_date=repaired_avail_dates(r2["period_end"], r2["avail_date"])).sort_values("avail_date", kind="stable")   # raw avail can predate period_end (look-ahead)
             pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()) if len(r2) else None
             sh = r2["shares_outstanding"].to_numpy(float) if len(r2) else None
         else:
@@ -116,7 +121,7 @@ def main():
             rfrom, rmid, rto = d0 - 1, d0, d0 + 1
             if rfrom < BETA_WIN or rto + max(DRIFTS) >= n:
                 continue
-            if close[rto] < MIN_PRICE or close[rfrom] <= 0 or mkt[rfrom] <= 0 or mkt[rto] <= 0:
+            if close[rto] * sf[rto] < MIN_PRICE or close[rfrom] <= 0 or mkt[rfrom] <= 0 or mkt[rto] <= 0:
                 continue
             dr = np.sign(ss)
             b = beta[rfrom]; bc = min(max(b if np.isfinite(b) else 1.0, 0.0), 3.0)
@@ -124,8 +129,8 @@ def main():
             R = ((close[rto] / close[rfrom] - 1.0) - bc * react_mkt) * dr
             if not np.isfinite(R):
                 continue
-            m = (sh[max(0, int(pdd.searchsorted(idx[d0], "right")) - 1)] * close[rto]
-                 if (pdd is not None and len(pdd)) else None)
+            j = int(pdd.searchsorted(idx[d0], "right")) - 1 if (pdd is not None and len(pdd)) else -1
+            m = sh[j] * close[rto] * sf[rto] if j >= 0 else None   # no report filed yet -> unk
             cat = categorize(agg["tags"])
             drift = {}; ok = True
             for k in DRIFTS:

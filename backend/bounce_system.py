@@ -46,11 +46,11 @@ for t in ST + ["SPY", "QQQ"]:
     tr = {TRIG[0]: (rs < 30) & ~np.r_[False, rs[:-1] < 30], TRIG[1]: (rs > 30) & np.r_[False, rs[:-1] <= 30],
           TRIG[2]: (c > m20) & np.r_[False, c[:-1] <= m20[:-1]]}
     hiday = pd.Series(np.where(c >= C.rolling(252, min_periods=1).max().values, np.arange(len(c)), np.nan)).ffill().values
-    earn = np.zeros(len(c), bool)
+    earn = np.zeros(len(c), bool); e0 = len(c)              # e0 = first bar with earnings coverage; before it the gap is unknown -> blocked
     if t in ST and (ed := pd.read_pickle(f"dd_cache/.data/earn_{t}.pkl")) is not None:  # reaction day, as in big_moves.py
         p = [cal.searchsorted(ts.tz_localize(None).normalize(), "right" if ts.hour >= 12 else "left") for ts in ed[ed["Reported EPS"].notna()].index]
-        earn[[k for k in p if 0 < k < len(c)]] = True
-    egap = pd.Series(earn & (o / np.r_[np.nan, c[:-1]] - 1 <= -.1)).rolling(252, min_periods=1).max().values > 0
+        earn[[k for k in p if 0 < k < len(c)]] = True; e0 = min([k for k in p if 0 < k < len(c)], default=len(c))
+    egap = (pd.Series(earn & (o / np.r_[np.nan, c[:-1]] - 1 <= -.1)).rolling(252, min_periods=1).max().values > 0) | (np.arange(len(c)) < e0)
     D[t] = dict(o=o, h=h, l=l, c=c, rs=rs, dd=dd, tr=tr, fast=np.arange(len(c)) - hiday <= 196, egap=egap)
 
 
@@ -81,7 +81,7 @@ for t, x in D.items():
             r42 = (x["c"][k + 42] / x["o"][k + 1] - 1) * 100
             rows += [(t, k, cal[k].year, idx, float(e.split("%")[0]) / 100, e, *b, r42) for e in en]
 r = pd.DataFrame(rows, columns=["t", "i", "yr", "idx", "lv", "entry", "best", "g1", "g2", "g3", "g4", "r42"])
-r["late"] = r.yr >= 2013
+r["late"] = cal[r.i + 42].year >= 2013   # by outcome-window end: late-2012 signals look into 2013
 NY = 2026 - 1999 + 1
 pd.set_option("display.width", 250)
 
@@ -156,14 +156,14 @@ def system(z, kw, slots, start="1999"):
     p = pd.Series(np.nan_to_num(ret[s0:]), cal[s0:])
     eq, eq2 = (1 + p).cumprod(), (1 + p + (1 - inv[s0:]) * sp[s0:]).cumprod()  # idle cash 0 | idle in SPY
     cg = lambda e_: (e_.iloc[-1] ** (252 / len(p)) - 1) * 100
-    dd_ = lambda e_: (e_ / e_.cummax() - 1).min() * 100
+    dd_ = lambda e_: (e_ / e_.cummax().clip(lower=1) - 1).min() * 100
     yr = (1 + p).groupby(p.index.year).prod() - 1
     return np.array(out), inv[s0:].mean() * 100, cg(eq), dd_(eq), cg(eq2), dd_(eq2), (yr < 0).sum(), len(yr)
 
 
 for start in ("1999", "2013"):
     e_ = (1 + pd.Series(sp[cal.searchsorted(pd.Timestamp(start)):])).cumprod()
-    print(f"\nSPY {start}-2026: CAGR {(e_.iloc[-1] ** (252 / len(e_)) - 1) * 100:.1f}%, DD {(e_ / e_.cummax() - 1).min() * 100:.0f}%")
+    print(f"\nSPY {start}-2026: CAGR {(e_.iloc[-1] ** (252 / len(e_)) - 1) * 100:.1f}%, DD {(e_ / e_.cummax().clip(lower=1) - 1).min() * 100:.0f}%")
 # walk-forward: the top entries per band picked on 1999-2012 only, then traded 2013-2026
 WF = {lv: rank(r[~r.idx & ~r.late & (r.lv == lv)], 20, key).index[:2] for lv, key in KEY.items()}
 print("\nwalk-forward pick (1999-2012):", {f"{k:.0%}": list(v) for k, v in WF.items()})

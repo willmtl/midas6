@@ -10,7 +10,7 @@ low-debt, $5M floor, div_2x, month-end, hold 1mo). Every month a TARGET name is 
   - "runs": consecutive months a name stayed the pick (= how long we actually held before rotating out)
 
 Answers: (a) does extending the hold on these names beat the 1mo rotation? (b) entry/exit dates per run.
-Uses as-traded P/B for RANKING (honest), adjusted close for RETURNS (correct total return).
+Uses as-traded P/B for RANKING (honest), split-adjusted close for RETURNS (price-only: dividends not included).
 -> BacktestResult[splitter_hold] + JSON.
 Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/splitter_hold_study.py
 """
@@ -38,8 +38,8 @@ OUT = Path(__file__).resolve().parent / ".data" / "studies" / "splitter_hold.jso
 
 def _fwd(px_col, midx, i, h):
     """Cumulative return holding from month i to i+h (delist-aware). None if unavailable."""
-    j = min(i + h, len(midx) - 1)
-    if j <= i:
+    j = i + h                         # no clipping: a window past the data end is unavailable, not shorter
+    if j <= i or j >= len(midx):
         return None
     r = _ret_delist(px_col, midx[i], midx[j])
     return float(r) if r is not None and np.isfinite(r) else None
@@ -57,6 +57,9 @@ def build():
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
     midx = etf_m.index
+    _last = etf_daily[BENCH].index.max()
+    if _last < _last + pd.offsets.BMonthEnd(0):                  # partial last month (data ends mid-month) -> drop
+        midx = midx[midx < _last.to_period("M").to_timestamp()]
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
     stock_daily = load_candles(all_holds)
     stock_m = _monthly_close(stock_daily).reindex(midx)
@@ -67,7 +70,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     # dvol + A/D divergence for div_2x weighting (weight doesn't affect single-name forward returns,
     # but we keep the exact pick logic so picks match the flagship)
@@ -201,7 +204,7 @@ def build():
     print("\n" + verdict, flush=True)
 
     return {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "min_dvol": MIN_DVOL, "horizons_months": HORIZONS,
                    "benchmark": BENCH, "months": int(len(midx)), "pb_basis": "as-traded (honest)"},
         "targets": TARGETS, "present": present, "missing": missing,
@@ -215,7 +218,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

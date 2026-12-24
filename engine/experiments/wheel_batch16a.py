@@ -10,7 +10,7 @@
   7  one exit target for the covered-call position: shares + call bought back together once S - call ask >= (1 + tgt)
      x (spot - credit) at the call's sale; puts resume at once
   8  stock-price floor on the resting put order: paused (no fill, retried next session) when QQQ trades below
-     (1 - x) x the signal close during the fill session
+     (1 - x) x the signal close during the fill session (wheel pcancel: puts filled at an expiry close are not affected)
  10  leftover shares below one lot (USO 1:8 reverse split 2020-04-28): sell them or top up to a lot vs the old stall
 Edge = CAGR over the same strategy at the constant leverage with the same max DD. IS <= 2023, OOS 2024+.
   deck-stack exec backend -- python -m engine.experiments.wheel_batch16a"""
@@ -54,7 +54,7 @@ for name, fn in (("wheel", run), ("standalone", alone)):
                 o = dict(strike=l[2], bid=l[3], expiration=l[4], iv=iv_at(l[0], l[2], l[4]))
             elif l[1] == "stopped P" and o:
                 d = l[0]; q = t.quote(sess[sess.get_loc(d) + 1], "P", o["strike"], o["expiration"])
-                if q:
+                if q and pd.Timestamp(o["expiration"]) <= sess[-1]:   # expiry past the data: no intrinsic to compare
                     rec.append(dict(saved=max(o["strike"] - S[exp_session(o["expiration"])], 0) - q[1], prem=o["bid"],
                                     ok=bool(conf(m)(d, o, S[d]))))
         r = pd.DataFrame(rec)
@@ -122,15 +122,17 @@ for tgt in (0.01, 0.02, 0.03, 0.05):
 
 # ---------------------------------------------------------------- 8
 print("\n=== 8 stock-price floor on the resting put order"); print(H)
-nlow = LO.shift(-1)
-for name, fn, base in (("wheel", run, blk), ("standalone", alone, every)):
+# pcancel, not a puts mask: the mask also blocked puts filled at the expiry close (exp_same) with the next session's low
+# (look-ahead, RESEARCH_LOG (90)); pcancel only cancels next-session fills, as the resting order would be
+nlow = LO.shift(-1)                                         # low of the fill session, indexed on the signal day
+for name, fn in (("wheel", run), ("standalone", alone)):
     for x in (None, 0.005, 0.01, 0.015, 0.02):
-        p = base if x is None else base & ~(nlow < S * (1 - x))
-        e, lg = fn(puts=p)
+        c = None if x is None else nlow < S * (1 - x)
+        e, lg = fn(pcancel=c)
         s = sales(lg); a = sum(1 for l in lg if l[1] == "assigned")
         row(f"{name} floor {'none' if x is None else f'-{x:.1%}'}", e, len(s), fn)
         print(f"     credit/strike {(s.bid / s.K).mean() * 1e4:.1f} bp, assigned {a} ({a / len(s):.1%}), "
-              f"paused signals {int((base & (nlow < S * (1 - x))).sum()) if x else 0}")
+              f"floor days {int(c.sum()) if x else 0}")
 
 # ---------------------------------------------------------------- 10
 print("\n=== 10 leftover shares below a lot: USO from 2020-03-02 (1:8 reverse split 2020-04-28)")

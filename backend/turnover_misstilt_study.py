@@ -38,7 +38,7 @@ def _stats(r, spy):
         return dict(total=0, vs_spy=0, sharpe=0, dd=0, win=0)
     tot = float(np.prod(1 + r) - 1) * 100; sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100)
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 win=round((r > 0).mean() * 100, 1))
 
@@ -54,6 +54,9 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    last = max(d.index.max() for d in etf_daily.values())
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():
+        etf_m = etf_m.iloc[:-1]                           # current month is partial: never book it as a full month
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
@@ -66,7 +69,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol = pd.DataFrame({t: (stock_daily[t]["Close"] * stock_daily[t]["Volume"]).rolling(20).mean()
                          .resample("ME").last().reindex(midx) for t in common
@@ -146,7 +149,7 @@ def build():
         held_band = new_band
 
         def realize(names):
-            rs = [_ret_delist(px[t], date, ndate) for t in names.values()]
+            rs = [_ret_delist(px[t], date, ndate, daily=stock_daily[t]["Close"] if t in stock_daily else None) for t in names.values()]
             rs = [float(x) for x in rs if x is not None and np.isfinite(x)]
             return float(np.mean(rs)) if rs else None
 
@@ -159,8 +162,7 @@ def build():
         for prev, curr, tolist in ((base_prev, set(base_names.values()), base_to),
                                    (ntb_prev, set(new_ntb.values()), ntb_to),
                                    (band_prev, set(new_band.values()), band_to)):
-            if curr:
-                tolist.append(len(curr - prev) / len(curr))
+            tolist.append(len(curr - prev) / len(curr) if curr else 0.0)   # one entry per return month (net() aligns by position)
         base_prev, ntb_prev, band_prev = set(base_names.values()), set(new_ntb.values()), set(new_band.values())
 
     def net(r, to):
@@ -184,23 +186,31 @@ def build():
         sp = float(spy_m.iloc[i + 1] / spy_m.iloc[i] - 1)
         top = list(accel.loc[date].dropna().sort_values(ascending=False).head(TOP_N).index)
         grow = gsc.loc[date] if not gsc.empty else pd.Series(dtype=float)
-        b_slot, m_slot, be_slot = [], [], []
+        b_slot, m_slot, be_slot = [], [], []; held, held_m, held_be = set(), set(), set()   # one slot per stock, per portfolio
+
+        def tilt(holds, hset, sign):                  # the tilt portfolio's own pick (cheapest miss/beat, else its cheapest)
+            cv = [h for h in holds if h not in hset and qualifies(h, date)]
+            g = [x for x in cv if bool(low.loc[date, x])] or cv
+            tl = [x for x in g if x in grow.index and pd.notna(grow.get(x)) and grow.get(x) * sign > 0]
+            p = pb.loc[date, tl].idxmin() if tl else cheapest(cv, date)
+            if p:
+                hset.add(p)
+            return p
+
         for etf in top:
             _, holds = sector_map.get(etf, (etf, []))
-            c = [h for h in holds if qualifies(h, date)]
+            c = [h for h in holds if h not in held and qualifies(h, date)]
             base_pick = cheapest(c, date)
             if not base_pick:
                 continue
-            rb = _ret_delist(px[base_pick], date, ndate)
+            held.add(base_pick)
+            rb = _ret_delist(px[base_pick], date, ndate, daily=stock_daily[base_pick]["Close"] if base_pick in stock_daily else None)
             if rb is None or not np.isfinite(rb):
                 continue
             b_slot.append(float(rb))
-            g = [x for x in c if bool(low.loc[date, x])] or c
-            miss = [x for x in g if x in grow.index and pd.notna(grow.get(x)) and grow.get(x) < 0]
-            beat = [x for x in g if x in grow.index and pd.notna(grow.get(x)) and grow.get(x) > 0]
-            mp = pb.loc[date, miss].idxmin() if miss else base_pick
-            bp = pb.loc[date, beat].idxmin() if beat else base_pick
-            rm, rbe = _ret_delist(px[mp], date, ndate), _ret_delist(px[bp], date, ndate)
+            mp, bp = tilt(holds, held_m, -1), tilt(holds, held_be, +1)
+            rm = _ret_delist(px[mp], date, ndate, daily=stock_daily[mp]["Close"] if mp in stock_daily else None) if mp else None
+            rbe = _ret_delist(px[bp], date, ndate, daily=stock_daily[bp]["Close"] if bp in stock_daily else None) if bp else None
             m_slot.append(float(rm) if rm is not None and np.isfinite(rm) else float(rb))
             be_slot.append(float(rbe) if rbe is not None and np.isfinite(rbe) else float(rb))
         if b_slot:
@@ -213,7 +223,7 @@ def build():
 
     ntb = A["no_trade_band"]; bl = A["baseline_repick"]
     payload_A = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(), "cost_roundtrip": COST, "variants": A,
+        "computed_at": pd.Timestamp.now("UTC").isoformat(), "cost_roundtrip": COST, "variants": A,
         "verdict": (f"No-trade band cuts turnover {bl['turnover_pct']}%->{ntb['turnover_pct']}%/mo; NET Sharpe "
                     f"{bl['net']['sharpe']}->{ntb['net']['sharpe']}, net vsSPY {bl['net']['vs_spy']}->{ntb['net']['vs_spy']}. " + (
                     "The band WINS on net — less churn keeps more return AND (letting winners run) doesn't hurt gross. Adopt it."
@@ -223,7 +233,7 @@ def build():
         "caveat": "Cost=30bps flat (liquid flagship names). In-sample ~5y. Turnover one-sided.",
     }
     payload_B = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(), "variants": B,
+        "computed_at": pd.Timestamp.now("UTC").isoformat(), "variants": B,
         "verdict": (f"Miss-tilt {B['miss_tilt']['vs_spy']-B['baseline']['vs_spy']:+.1f}pp vs flagship, beat-tilt "
                     f"{B['beat_tilt']['vs_spy']-B['baseline']['vs_spy']:+.1f}pp. " + (
                     "Miss-tilt ADDS — buying the recent-misser value name is a real conviction amplifier."
@@ -241,7 +251,10 @@ def main():
     from core.models import BacktestResult
     from django.utils import timezone
     for kind, p in (("turnover_band", pa), ("miss_tilt", pb_)):
-        Path(f"/app/.data/studies/{kind}.json").write_text(json.dumps(p, indent=2, default=str))
+        _dst = Path(f"/app/.data/studies/{kind}.json")
+        _tmp = _dst.with_name(_dst.name + ".tmp")
+        _tmp.write_text(json.dumps(p, indent=2, default=str))
+        os.replace(_tmp, _dst)
         try:
             BacktestResult.objects.update_or_create(kind=kind, defaults={"payload": json.loads(json.dumps(p, default=str)), "computed_at": timezone.now()})
             print(f"Saved BacktestResult[{kind}]", flush=True)

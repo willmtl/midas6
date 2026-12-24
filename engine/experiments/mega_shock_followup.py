@@ -70,7 +70,7 @@ def book(q, r, ev, hold=10):
         for lab, x in (("all", ret), ("2019-22", ret[:"2022"]), ("2023+", ret["2023":])):
             eq = (1 + x).cumprod()
             print(f"  book {name:10s} {lab:8s} CAGR {(eq.iloc[-1] ** (252 / len(x)) - 1)*100:6.1f}%  Sharpe {x.mean() / x.std() * 252 ** .5:5.2f}"
-                  f"  DD {(eq / eq.cummax() - 1).min()*100:6.1f}%  in market {(n.loc[x.index] > 0).mean()*100:3.0f}%")
+                  f"  DD {(eq / eq.cummax().clip(lower=1) - 1).min()*100:6.1f}%  in market {(n.loc[x.index] > 0).mean()*100:3.0f}%")
     x = qr.dropna()
     print(f"  QQQ B&H            CAGR {((1 + x).prod() ** (252 / len(x)) - 1)*100:6.1f}%  Sharpe {x.mean() / x.std() * 252 ** .5:5.2f}")
 
@@ -90,7 +90,7 @@ def straddles():
         k = cc.strike.iloc[(cc.strike - S).abs().argmin()]
         a, b = cc[cc.strike == k], pp[pp.strike == k]
         later = t.close.index[t.close.index <= ex]
-        if b.empty or later[-1] <= d:
+        if b.empty or later[-1] <= d or ex > t.close.index[-1]:   # expiry past the data: not settled
             continue
         mv = abs(t.close[later[-1]] - k)
         mid = (a.bid.iloc[0] + a.ask.iloc[0] + b.bid.iloc[0] + b.ask.iloc[0]) / 2

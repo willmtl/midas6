@@ -1,3 +1,4 @@
+import math
 import threading
 from datetime import date
 
@@ -21,11 +22,12 @@ class SectorListView(APIView):
 class ScanView(APIView):
     def get(self, request):
         interval = request.query_params.get("interval", "1d")
-        force = request.query_params.get("force", "false") == "true"
+        if interval != "1d":   # compute_scan deletes + rebuilds: no arbitrary intervals, no forced rebuild on GET
+            return Response({"error": "bad interval"}, status=400)
 
         results = ScanResult.objects.filter(interval=interval).select_related("sector")
 
-        if not results.exists() or force:
+        if not results.exists():
             # Trigger computation
             from api.tasks import compute_scan
             compute_scan(interval)
@@ -56,7 +58,10 @@ class ScanView(APIView):
 class DrilldownView(APIView):
     def get(self, request, sector_name):
         from api.tasks import compute_drilldown
-        sector = Sector.objects.filter(name__icontains=sector_name).first()
+        # exact match first: icontains + name ordering sent "Energy" to "Clean Energy" and
+        # "Infrastructure" to "Digital Infrastructure"
+        sector = (Sector.objects.filter(name__iexact=sector_name).first()
+                  or Sector.objects.filter(name__icontains=sector_name).first())
         if not sector:
             return Response({"error": f"Sector '{sector_name}' not found"}, status=404)
 
@@ -70,6 +75,12 @@ class ChartView(APIView):
         interval = request.query_params.get("interval", "1d")
         sector_etf = request.query_params.get("sector_etf")
         period = request.query_params.get("period", "5y")
+        import re
+        m = re.fullmatch(r"(\d+)(y|mo|d)", period or "")
+        if m and int(m[1]) * {"y": 365, "mo": 31, "d": 1}[m[2]] > 36500:
+            # get_chart_data does last_ts - pd.Timedelta(days=N*...): past ~1677 that is an
+            # OutOfBounds/Overflow 500. >100y already means "everything", so clamp.
+            period = "100y"
 
         result = get_chart_data(ticker.upper(), interval, sector_etf, period)
         if result is None:
@@ -122,12 +133,16 @@ class StudyListView(APIView):
                     g["min_ret"] = ar if g["min_ret"] is None else min(g["min_ret"], ar)
                     g["max_ret"] = ar if g["max_ret"] is None else max(g["max_ret"], ar)
                 cur = g["best"]
-                if cur is None or (ar or -1e9) > (cur["avg_return"] or -1e9):
+                # explicit None check: a 0.0 avg_return is a real value and must not rank as -1e9
+                if cur is None or (ar if ar is not None else -1e9) > (cur["avg_return"] if cur["avg_return"] is not None else -1e9):
                     g["best"] = {"exit": r["exit_key"], "exit_name": r["exit_name"], "avg_return": ar,
                                  "win_rate": r["win_rate"], "trades": r["total_trades"],
                                  "t_stat": r["t_stat"], "avg_hold": r["avg_hold"],
                                  "avg_mae": r["avg_mae"], "clean_pct": r["clean_pct"]}
-            grouped = sorted(groups.values(), key=lambda x: -((x["best"] or {}).get("avg_return") or -1e9))
+            def _best_ret(x):
+                v = (x["best"] or {}).get("avg_return")
+                return v if v is not None else -1e9
+            grouped = sorted(groups.values(), key=lambda x: -_best_ret(x))
             # Live 'firing now' count per signal (signal_firing_scan.py) for the firing column.
             from core.models import SignalFiring
             fmap = dict(SignalFiring.objects.values_list("signal_key", "n_firing"))
@@ -395,7 +410,7 @@ class CurrentRegimeView(APIView):
                 "season": str(last_m.get("sell_in_may", "?")),
             })
         except Exception as e:
-            return Response({"error": str(e)})
+            return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
 class RegimeHistoryView(APIView):
@@ -447,7 +462,7 @@ class RegimeHistoryView(APIView):
 
             return Response({"data": points})
         except Exception as e:
-            return Response({"error": str(e)})
+            return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
 class DarkPoolView(APIView):
@@ -513,7 +528,8 @@ class DarkPoolView(APIView):
         return Response({
             "snapshot": snap, "snapshot_date": str(latest) if latest else None,
             "amplifier": amp,
-            "finra_last_week": str(DarkPoolWeek.objects.aggregate(m=Max("week_start"))["m"] or ""),
+            "finra_last_week": str(DarkPoolWeek.objects.filter(source="finra_ats")
+                                   .aggregate(m=Max("week_start"))["m"] or ""),
             "note": ("Polygon = daily blended off-exchange proxy (ATS+internalizers); FINRA = official "
                      "weekly ATS only, ~2-4wk publication lag."),
         })
@@ -531,6 +547,8 @@ class FundamentalsView(APIView):
             if f.name in ('id',):
                 continue
             val = getattr(latest, f.name, None)
+            if isinstance(val, float) and not math.isfinite(val):
+                continue   # inf/NaN ratio (e.g. P/E on ~0 EPS) is not JSON-serialisable -> 500
             if val is not None:
                 fields[f.name] = val
         # Convert date
@@ -553,13 +571,11 @@ class FundamentalsListView(APIView):
         # ONE query, newest-first, keep the first (latest) row per ticker. Was an N+1: a group-by
         # for the latest date, then a .first() per ticker → ~1000 round-trips per request.
         import math
+        # DISTINCT ON (ticker) in Postgres: was streaming every historical snapshot row into Python
+        # and discarding all but the first per ticker (grows by ~1000 rows per daily fetch).
         result = []
-        seen = set()
-        for row in Fundamental.objects.order_by('ticker', '-date').values(*FIELDS):
-            tk = row['ticker']
-            if tk in seen:
-                continue
-            seen.add(tk)
+        for row in (Fundamental.objects.order_by('ticker', '-date').distinct('ticker')
+                    .values(*FIELDS)):
             row['date'] = str(row['date'])
             # Sanitize non-finite floats (inf/-inf/nan) — some stored ratios are inf and would
             # raise "Out of range float values are not JSON compliant" on serialization.
@@ -681,7 +697,7 @@ class StockDrilldownListView(APIView):
 
 
 class RefreshView(APIView):
-    def get(self, request):
+    def post(self, request):  # destructive: never on GET (prefetchers/crawlers)
         ScanResult.objects.all().delete()
         return Response({"status": "cleared"})
 
@@ -1149,6 +1165,7 @@ class NewsEffectView(APIView):
         # show the hard-data verdict (beat_guided_down etc.) so headline sentiment isn't the last word.
         from core.models import EarningsEvent
         from datetime import timedelta as _td
+        from zoneinfo import ZoneInfo as _ZI
         _ge = {}
         for etk, erd, glab, gsc in (EarningsEvent.objects.filter(
                 ticker__in={r["ticker"] for r in rows}).exclude(grounded_label="")
@@ -1159,7 +1176,8 @@ class NewsEffectView(APIView):
             return None if (isinstance(v, float) and not math.isfinite(v)) else v
         clean = []
         for r in rows:
-            nd = r["dt"].date() if r["dt"] else None
+            # the news day in New York (dt is stored UTC: a 21:00 ET headline is the next UTC day)
+            nd = r["dt"].astimezone(_ZI("America/New_York")).date() if r["dt"] else None
             r["grounded_label"], r["grounded_score"] = None, None
             if nd and r["ticker"] in _ge:
                 for erd, glab, gsc in _ge[r["ticker"]]:
@@ -1269,6 +1287,25 @@ class NewsEffectChartView(APIView):
         })
 
 
+_XNYS = None
+
+
+def _next_nyse_session(d):
+    """d if it is an NYSE session, else the next one (skips weekends AND exchange holidays). Outside the
+    calendar's date range falls back to a plain weekend roll."""
+    global _XNYS
+    from datetime import timedelta
+    try:
+        import exchange_calendars as xc
+        import pandas as pd
+        _XNYS = _XNYS or xc.get_calendar("XNYS")
+        return _XNYS.date_to_session(pd.Timestamp(d), direction="next").date()
+    except Exception:
+        while d.weekday() >= 5:
+            d += timedelta(days=1)
+        return d
+
+
 class NewsClusterView(APIView):
     """Detect and analyze NEWS CLUSTERS — bursts of headlines on one ticker in a short window, the
     footprint of a promotion / "propping" campaign (user: "sometimes news come in like a bunch of
@@ -1333,9 +1370,15 @@ class NewsClusterView(APIView):
                 # day all carry that day's move, so summing per-item multiplied a single +X% day by
                 # the headline count (a 5-PR +10% day read as +50%). r[1] is a DateTimeField, so key
                 # on its .date() — keying on the raw timestamp leaves intraday same-day headlines
-                # un-collapsed and still double-counts.
-                _abn_by_day = {(r[1].date() if hasattr(r[1], "date") else r[1]): r[5]
-                               for r in run if r[5] is not None}
+                # un-collapsed and still double-counts. Key on the ET reaction date (after-close news
+                # reacts next session), not the UTC date, as the chart view does.
+                from zoneinfo import ZoneInfo; from datetime import timedelta
+                _et = [r[1].astimezone(ZoneInfo("America/New_York")) for r in run]
+                def _react_day(e):
+                    d = e.date() + timedelta(days=e.hour >= 16)
+                    return _next_nyse_session(d)   # Fri-after-close / weekend / holiday news reacts next session
+                _abn_by_day = {_react_day(e): r[5]
+                               for r, e in zip(run, _et) if r[5] is not None}
                 net_abn = round(sum(_abn_by_day.values()), 2) if _abn_by_day else None
                 span_days = (run[-1][1] - run[0][1]).days
                 n_dir = n_bull + n_bear
@@ -1714,29 +1757,48 @@ class SectorStockDrilldownView(APIView):
         return Response(result)
 
 
+def _serve_persisted(kind, json_path, missing_msg):
+    """DB-first, JSON fallback -- but the scripts write the JSON *before* the BacktestResult save and
+    swallow a failed save, so a DB row can be stale while a newer JSON exists. Serve the JSON when it
+    is clearly newer than the row (60 s slack: the JSON lands milliseconds before the DB save)."""
+    import os as _os, json as _json
+    from core.models import BacktestResult
+    row = BacktestResult.objects.filter(kind=kind).first()   # kind is unique
+    json_mtime = None
+    if json_path and _os.path.exists(json_path):
+        json_mtime = _os.path.getmtime(json_path)
+    # updated_at (auto_now) = when the row was saved; computed_at may be stamped at script start
+    if row and (json_mtime is None or json_mtime <= row.updated_at.timestamp() + 60):
+        data = dict(row.payload or {})
+        data["computed"] = True
+        data["last_updated"] = row.computed_at.isoformat()
+        return Response(data)
+    if json_mtime is not None:
+        try:
+            with open(json_path) as f:
+                data = _json.load(f)
+        except (OSError, ValueError):
+            data = None   # half-written / corrupt JSON: fall back to the DB row if there is one
+        if isinstance(data, dict):
+            data["computed"] = True
+            data["last_updated"] = data.get("computed_at")
+            return Response(data)
+        if row:
+            data = dict(row.payload or {})
+            data["computed"] = True
+            data["last_updated"] = row.computed_at.isoformat()
+            return Response(data)
+    return Response({"computed": False, "message": missing_msg})
+
+
 class BacktestLabView(APIView):
     """Sector-rotation lab: many rotation rules backtested vs SPY (phase1) + in/out-of-sample split
     (phase2) + top-signals portfolio (phase3). GET serves the precomputed JSON that
     backtest_concept.py writes; POST triggers a fresh recompute in the background."""
 
     def get(self, request):
-        import os as _os, json as _json
-        from core.models import BacktestResult
-        row = BacktestResult.objects.filter(kind="rotation_lab").first()
-        if row:
-            data = dict(row.payload or {})
-            data["computed"] = True
-            data["last_updated"] = row.computed_at.isoformat()
-            return Response(data)
-        path = "/app/.data/studies/backtest_concept.json"   # JSON fallback (pre-DB runs)
-        if not _os.path.exists(path):
-            return Response({"computed": False,
-                             "message": "Backtest lab not computed yet. POST to run it."})
-        with open(path) as f:
-            data = _json.load(f)
-        data["computed"] = True
-        data["last_updated"] = data.get("computed_at")
-        return Response(data)
+        return _serve_persisted("rotation_lab", "/app/.data/studies/backtest_concept.json",
+                                "Backtest lab not computed yet. POST to run it.")
 
     def post(self, request):
         import threading, subprocess
@@ -1756,23 +1818,8 @@ class BacktestDecompView(APIView):
     POST triggers a fresh recompute in the background."""
 
     def get(self, request):
-        import os as _os, json as _json
-        from core.models import BacktestResult
-        row = BacktestResult.objects.filter(kind="decomposition").first()
-        if row:
-            data = dict(row.payload or {})
-            data["computed"] = True
-            data["last_updated"] = row.computed_at.isoformat()
-            return Response(data)
-        path = "/app/.data/studies/backtest_lowpb.json"     # JSON fallback (pre-DB runs)
-        if not _os.path.exists(path):
-            return Response({"computed": False,
-                             "message": "Decomposition not computed yet. POST to run it."})
-        with open(path) as f:
-            data = _json.load(f)
-        data["computed"] = True
-        data["last_updated"] = data.get("computed_at")
-        return Response(data)
+        return _serve_persisted("decomposition", "/app/.data/studies/backtest_lowpb.json",
+                                "Decomposition not computed yet. POST to run it.")
 
     def post(self, request):
         import threading, subprocess
@@ -1793,21 +1840,8 @@ class _StudyResultView(APIView):
     json_path = None
 
     def get(self, request):
-        import os as _os, json as _json
-        from core.models import BacktestResult
-        row = BacktestResult.objects.filter(kind=self.kind).first()
-        if row:
-            data = dict(row.payload or {})
-            data["computed"] = True
-            data["last_updated"] = row.computed_at.isoformat()
-            return Response(data)
-        if self.json_path and _os.path.exists(self.json_path):
-            with open(self.json_path) as f:
-                data = _json.load(f)
-            data["computed"] = True
-            data["last_updated"] = data.get("computed_at")
-            return Response(data)
-        return Response({"computed": False, "message": f"{self.kind} not computed yet. POST to run it."})
+        return _serve_persisted(self.kind, self.json_path,
+                                f"{self.kind} not computed yet. POST to run it.")
 
     def post(self, request):
         import threading, subprocess
@@ -2285,17 +2319,20 @@ class GlobalView(APIView):
 
     def get(self, request):
         from core.models import GlobalSignal
-        from django.db.models import Max
+        from django.db.models import Max, F
         if not GlobalSignal.objects.exists():
             return Response({"computed": False, "results": [],
                              "message": "No burst scan yet. POST to run it (needs stock studies first)."})
-        rows = _clean_rows(list(GlobalSignal.objects.all().values(*self.FIELDS)))
+        rows = _clean_rows(list(GlobalSignal.objects.order_by("-global_score", "ticker").values(*self.FIELDS)))
         last = GlobalSignal.objects.aggregate(m=Max("computed_at"))["m"]
+        # scan-level flag (SPY > 200dMA at scan): read it off the most recent scan, not whichever row ranks first
+        bull = (GlobalSignal.objects.order_by(F("computed_at").desc(nulls_last=True))
+                .values_list("regime_bull", flat=True).first())
         return Response({
             "computed": True, "n_global": len(rows), "results": rows,
             "weights": {"burst": 12, "edge": 12, "ad": 12, "darkpool": 10, "smart_money": 8,
                         "fundamentals": 8, "regime": 8, "news": 15, "intraday": 15},
-            "regime_bull": bool(rows and rows[0].get("regime_bull")),
+            "regime_bull": bool(bull),
             "last_updated": last.isoformat() if last else None,
         })
 

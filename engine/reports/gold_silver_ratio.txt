@@ -1,0 +1,31 @@
+GSR check: max 126 on 2020-03-18, 2025-04 max 106, now 88; days GSR > 80: 29%
+all
+  A long SLV if GSR > 80           CAGR  +12.4% Sharpe +0.82 maxDD  -36.0% in-mkt  29%  no-top10 CAGR   +8.3%
+  B SLV - GLD if GSR > 80          CAGR   +4.9% Sharpe +0.49 maxDD  -34.1% in-mkt  29%  no-top10 CAGR   +1.8%
+  C z-score pair (252d, +-2 / 0)   CAGR   -1.9% Sharpe -0.01 maxDD  -57.3% in-mkt  56%  no-top10 CAGR   -6.1%
+  SLV buy-and-hold                 CAGR   +5.0% Sharpe +0.31 maxDD  -76.3% in-mkt  98%  no-top10 CAGR   +0.6%
+  GLD buy-and-hold                 CAGR   +8.2% Sharpe +0.52 maxDD  -45.6% in-mkt 100%  no-top10 CAGR   +5.2%
+06-13
+  A long SLV if GSR > 80           CAGR   +5.2% Sharpe +0.74 maxDD  -10.1% in-mkt   1%  no-top10 CAGR   -1.3%
+  B SLV - GLD if GSR > 80          CAGR   +4.7% Sharpe +0.84 maxDD   -2.9% in-mkt   1%  no-top10 CAGR   -0.4%
+  C z-score pair (252d, +-2 / 0)   CAGR   -5.4% Sharpe -0.21 maxDD  -57.3% in-mkt  47%  no-top10 CAGR  -13.3%
+  SLV buy-and-hold                 CAGR   +4.0% Sharpe +0.30 maxDD  -62.1% in-mkt  99%  no-top10 CAGR   -6.0%
+  GLD buy-and-hold                 CAGR   +7.8% Sharpe +0.46 maxDD  -37.8% in-mkt 100%  no-top10 CAGR   +0.8%
+14-19
+  A long SLV if GSR > 80           CAGR   +6.4% Sharpe +0.70 maxDD  -11.6% in-mkt  28%  no-top10 CAGR   +0.9%
+  B SLV - GLD if GSR > 80          CAGR   +1.0% Sharpe +0.19 maxDD  -14.2% in-mkt  29%  no-top10 CAGR   -2.9%
+  C z-score pair (252d, +-2 / 0)   CAGR   +3.8% Sharpe +0.39 maxDD  -16.3% in-mkt  70%  no-top10 CAGR   -1.3%
+  SLV buy-and-hold                 CAGR   -1.9% Sharpe +0.01 maxDD  -38.3% in-mkt  97%  no-top10 CAGR   -9.2%
+  GLD buy-and-hold                 CAGR   +3.5% Sharpe +0.33 maxDD  -24.5% in-mkt  99%  no-top10 CAGR   -1.8%
+20-23
+  A long SLV if GSR > 80           CAGR  +24.0% Sharpe +1.00 maxDD  -35.6% in-mkt  57%  no-top10 CAGR   +4.2%
+  B SLV - GLD if GSR > 80          CAGR  +11.0% Sharpe +0.70 maxDD  -31.4% in-mkt  58%  no-top10 CAGR   -1.7%
+  C z-score pair (252d, +-2 / 0)   CAGR   -1.3% Sharpe +0.02 maxDD  -29.4% in-mkt  57%  no-top10 CAGR  -13.1%
+  SLV buy-and-hold                 CAGR   +6.9% Sharpe +0.37 maxDD  -39.3% in-mkt  99%  no-top10 CAGR  -11.2%
+  GLD buy-and-hold                 CAGR   +7.6% Sharpe +0.54 maxDD  -22.0% in-mkt 100%  no-top10 CAGR   -0.8%
+24+
+  A long SLV if GSR > 80           CAGR  +30.8% Sharpe +1.22 maxDD  -17.0% in-mkt  63%  no-top10 CAGR  +10.1%
+  B SLV - GLD if GSR > 80          CAGR   +5.3% Sharpe +0.40 maxDD  -24.4% in-mkt  63%  no-top10 CAGR   -7.4%
+  C z-score pair (252d, +-2 / 0)   CAGR   -4.4% Sharpe -0.04 maxDD  -49.0% in-mkt  51%  no-top10 CAGR  -25.1%
+  SLV buy-and-hold                 CAGR  +20.0% Sharpe +0.64 maxDD  -65.1% in-mkt  99%  no-top10 CAGR   -5.5%
+  GLD buy-and-hold                 CAGR  +20.2% Sharpe +0.93 maxDD  -34.9% in-mkt 100%  no-top10 CAGR   +5.2%

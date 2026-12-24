@@ -18,7 +18,7 @@ BASE = "https://www.sec.gov/files/structureddata/data/insider-transactions-data-
 
 def _quarters(start_year):
     # Up to a safe upper bound; missing future quarters just 404 and are skipped.
-    for y in range(start_year, 2027):
+    for y in range(start_year, datetime.now().year + 1):
         for q in range(1, 5):
             yield f"{y}q{q}"
 
@@ -64,6 +64,10 @@ def _process_quarter(qtr, universe):
         for row in rd:
             sym = (row.get("ISSUERTRADINGSYMBOL") or "").strip().upper()
             if sym not in universe:
+                continue
+            # Amendments (4/A, 5/A) re-report the original filing's transactions -> counting them too
+            # double-counts buy/sell value on the amendment's filed_date (a fake second "buy" event).
+            if "/A" in (row.get("DOCUMENT_TYPE") or "").upper():
                 continue
             fd = _parse_date(row.get("FILING_DATE"))
             if fd:

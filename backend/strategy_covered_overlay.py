@@ -19,6 +19,7 @@ from bluechip_dip_stock import _bs_call
 
 BUFFERS = (0.20,)                 # call strike +B% above the reference price (fixed for the runup sweep)
 RUNUPS = (0.15, 0.30, 0.50, 1.00)  # sell the call only AFTER the position is up +G% — sweep the "move is spent" point
+FRIC = 0.05                        # premium haircut (bid/ask), as cc_top20_study
 
 
 def flagship_trades():
@@ -47,9 +48,11 @@ def sortino_trades(tuned_only=True):
         if not e.get("ticker") or not e.get("date"):
             continue
         hd = e.get("hold_days")
+        if e.get("fill_date") and hd:       # scanner fills the session after the signal; hold_days counts from the signal bar
+            hd -= 1
         if not hd or hd <= 0:
             continue
-        tr.append(dict(ticker=e["ticker"], entry=str(e["date"])[:10], hold_days=int(hd)))
+        tr.append(dict(ticker=e["ticker"], entry=str(e.get("fill_date") or e["date"])[:10], hold_days=int(hd)))
     return tr
 
 
@@ -58,6 +61,7 @@ def overlay(trades, label):
     cds = load_candles(names)
     rv_cache = {}
     rows = []
+    dend = max((d.index[-1] for d in cds.values() if d is not None and not d.empty), default=None)   # data end
     for t in trades:
         s = cds.get(t["ticker"])
         if s is None or s.empty:
@@ -73,7 +77,9 @@ def overlay(trades, label):
             xi = idx.searchsorted(pd.Timestamp(t["exit"]))
         else:
             xi = ei + 21
-        xi = min(xi, n - 1)
+        if xi > n - 1 and idx[-1] >= dend:   # hold runs past the data end: still open, not a finished trade
+            continue
+        xi = min(xi, n - 1)                  # delisted mid-hold: exit at the last bar
         if xi <= ei:
             continue
         entry = arr[ei]
@@ -95,8 +101,11 @@ def overlay(trades, label):
                     reached = False
                 else:
                     r = ei + 1 + int(up[0]); leg1 = arr[r] / entry - 1.0
-                    T2 = max(xi - r, 1) / 252.0
-                    prem2 = _bs_call(1.0, 1.0 + B, T2, vol)
+                    if r >= xi:                             # +G first hit on the exit bar: no time left to sell a call
+                        rows.append(dict(B=B, G=G, raw=raw, cov=raw, reached=True)); continue
+                    T2 = (xi - r) / 252.0
+                    v2 = rvv[r] if np.isfinite(rvv[r]) else vol   # vol when the call is sold, not at entry
+                    prem2 = _bs_call(1.0, 1.0 + B, T2, v2) * (1 - FRIC)
                     cov = (1 + leg1) * (1 + min(arr[xi] / arr[r] - 1.0, B) + prem2) - 1.0
                     reached = True
                 rows.append(dict(B=B, G=G, raw=raw, cov=cov, reached=reached))
@@ -134,7 +143,7 @@ def main():
         from django.utils import timezone
         BacktestResult.objects.update_or_create(kind=f"covered_overlay_{strat}",
             defaults=dict(computed_at=timezone.now(),
-                          payload=json.loads(json.dumps(dict(strategy=strat, runup=RUNUP, result=res,
+                          payload=json.loads(json.dumps(dict(strategy=strat, runup=list(RUNUPS), result=res,
                               note="Covered call on strategy positions, synthetic BS call off realized vol "
                                    "(conservative). cov@entry caps whole hold; cov@runup sells call after "
                                    "+15% then caps remainder. vs raw strategy return."), default=str))))

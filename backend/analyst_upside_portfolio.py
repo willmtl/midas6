@@ -57,6 +57,9 @@ def main():
         return pd.DataFrame(out)
     closes = monthly_close(tickers)
     spy = monthly_close(["SPY"])["SPY"]
+    last = pd.Timestamp(Candle.objects.filter(ticker="SPY", interval="1d").latest("date").date)
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():
+        closes = closes[closes.index < last.to_period("M").to_timestamp("M")]   # current month is partial: never book it as a full month
     midx = closes.index
     print(f"monthly panel: {closes.shape[1]} tickers x {len(midx)} months", flush=True)
 
@@ -83,7 +86,9 @@ def main():
         tgt[tk] = m
     tgt = pd.DataFrame(tgt).reindex(index=midx, columns=closes.columns)
 
-    upside = (tgt / closes.where(closes > 0)) - 1        # implied upside per name per month (PIT)
+    import price_basis   # targets are nominal; Candle.close is split-adjusted -> compare to the as-traded close
+    at_close = price_basis.as_traded_close(closes)
+    upside = (tgt / at_close.where(at_close > 0)) - 1    # implied upside per name per month (PIT)
 
     # monthly quintile portfolios (equal-weight, next-month return)
     qret = {q: [] for q in range(5)}
@@ -113,7 +118,7 @@ def main():
         if np.isfinite(qmean.get(4, np.nan)) and np.isfinite(qmean.get(0, np.nan)):
             ls.append(qmean[4] - qmean[0]); spies.append(float(sp))
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "stale_days": STALE_DAYS,
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "stale_days": STALE_DAYS,
                "n_rows": len(rows), "avg_names_ranked": round(float(np.mean(coverage)), 0) if coverage else 0,
                "months": len(spies)}
     print(f"\navg names ranked/month: {payload['avg_names_ranked']:.0f} | months: {payload['months']}\n", flush=True)
@@ -144,7 +149,9 @@ def main():
     print("\nVERDICT:", payload["verdict"], flush=True)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         BacktestResult.objects.update_or_create(kind="analyst_upside_portfolio",
             defaults={"payload": json.loads(json.dumps(payload, default=str)), "computed_at": timezone.now()})

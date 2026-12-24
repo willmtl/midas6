@@ -99,10 +99,10 @@ for name, g in (("SECTORS", [t for t in cols if t in sectors]), ("COMMODITIES", 
         m = d.date.dt.to_period("M").nunique()
         rows.append(dict(rule=lab, n=len(d), months=m, r6m=d.r126.mean() * 100, hit6=(d.r126 > 0).mean() * 100,
                          x6m=d.x126.mean() * 100, r12m=d.r252.mean() * 100, x12m=d.x252.mean() * 100,
-                         t12=d.x252.mean() / d.x252.std() * np.sqrt(m) if d.x252.std() > 0 else np.nan,
+                         t12=d.x252.mean() / d.x252.std() * np.sqrt(d.date.dt.year.nunique()) if d.x252.std() > 0 else np.nan,
                          exB=d.rB.mean() * 100, exB_vs_spy=d.xB.mean() * 100, exB_days=d.dB.median(),
                          exB_hit=(d.rB > 0).mean() * 100))
-    print(f"== {name} (returns %, x = minus SPY; t12 uses distinct signal months as n; exB = exit on red DD + RSI x down)")
+    print(f"== {name} (returns %, x = minus SPY; t12 uses distinct signal YEARS as n: 12m windows of signals in nearby months overlap; exB = exit on red DD + RSI x down)")
     print(pd.DataFrame(rows).set_index("rule").round(1).to_string() + "\n")
 
 # ROBUSTNESS of the near-low filters on sectors (user: "+5.7% vs SPY t 0.9 is not bad"): placebo = each ETF's green-DD
@@ -157,7 +157,7 @@ for lab, rule in (("near low", near), ("near low + green DD", near & green), ("a
         m = d.date.dt.to_period("M").nunique()
         rows.append(dict(rule=lab, exit="hold 252" if tp == 9 else f"TP {tp:.0%}" + (f" SL {sl:.0%}" if sl else ""), n=len(d),
                          hit_tp=(d.days < 252).mean() * 100, days=d.days.median(), r=d.r.mean() * 100, x=d.x.mean() * 100,
-                         t=d.x.mean() / d.x.std() * np.sqrt(m), r_yr=d.r.sum() / d.days.sum() * 25200,
+                         t=d.x.mean() / d.x.std() * np.sqrt(d.date.dt.year.nunique()), r_yr=d.r.sum() / d.days.sum() * 25200,
                          x_yr=d.x.sum() / d.days.sum() * 25200, worst=d.r.min() * 100))
 print(pd.DataFrame(rows).set_index(["rule", "exit"]).round(1).to_string())
 
@@ -204,7 +204,7 @@ for lab, rule in (("near low + vol >= 35%", near & (vol1y >= 0.35)), ("near low 
     d = trades(rule, sec).dropna(subset=["x252"]).sort_values("x252")
     m = d.date.dt.to_period("M").nunique()
     o = d.date < "2015"
-    print(f"{lab}: n {len(d)} x12 {d.x252.mean() * 100:+.1f} t {d.x252.mean() / d.x252.std() * np.sqrt(m):.1f} median "
+    print(f"{lab}: n {len(d)} x12 {d.x252.mean() * 100:+.1f} t {d.x252.mean() / d.x252.std() * np.sqrt(d.date.dt.year.nunique()):.1f} median "
           f"{d.x252.median() * 100:+.1f} | 2002-14 {d[o].x252.mean() * 100:+.1f} (n {o.sum()}) 2015-26 {d[~o].x252.mean() * 100:+.1f} "
           f"(n {(~o).sum()}) | drop best 5 {d.x252.iloc[:-5].mean() * 100:+.1f} | worst {d.x252.min() * 100:+.0f}")
 
@@ -220,7 +220,7 @@ for cut in (0.25, 0.30, 0.35, 0.40, 0.45, 0.50):
     null = [trades(hv & pd.DataFrame({t: np.roll(green[t].values, rng.integers(252, len(green) - 252)) for t in sec},
                                      index=green.index), sec).x252.mean() for _ in range(100)]
     no_dd = trades(hv, sec).x252.mean()
-    print(f"cut {cut:.0%}: n {len(d)} x12 {d.x252.mean() * 100:+.1f} t {d.x252.mean() / d.x252.std() * np.sqrt(m):.1f} "
+    print(f"cut {cut:.0%}: n {len(d)} x12 {d.x252.mean() * 100:+.1f} t {d.x252.mean() / d.x252.std() * np.sqrt(d.date.dt.year.nunique()):.1f} "
           f"median {d.x252.median() * 100:+.1f} | 02-14 {d[o].x252.mean() * 100:+.1f} (n {o.sum()}) 15-26 "
           f"{d[~o].x252.mean() * 100:+.1f} (n {(~o).sum()}) | no DD filter {no_dd * 100:+.1f} | placebo mean "
           f"{np.nanmean(null) * 100:+.1f} p {(np.array(null) >= d.x252.mean()).mean():.2f}")

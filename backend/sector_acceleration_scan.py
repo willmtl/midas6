@@ -45,7 +45,7 @@ def build():
         r["rank"] = i
         r["in_pick_zone"] = i <= TOP_N          # top-N by acceleration = where the rotation picks come from
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"lookback_days": LOOKBACK_D, "half_days": HALF, "top_n": TOP_N,
                    "signal": "acceleration = 3mo-now minus 3mo-3ago (2nd derivative of price)",
                    "backtest": "walk-forward +422% vs SPY / Sharpe 1.81 / beats SPY 5/5 yrs — replaced 6mo momentum"},
@@ -62,7 +62,9 @@ def main():
     OUT = Path(__file__).resolve().parent / ".data" / "studies" / "sector_acceleration.json"
     payload = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

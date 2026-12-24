@@ -30,7 +30,7 @@ def perf(dret):
     eq = (1 + dret.values).cumprod(); yrs = len(dret) / 252.0
     cagr = (eq[-1] ** (1 / yrs) - 1) * 100 if eq[-1] > 0 else -100.0
     sh = dret.mean() / dret.std() * math.sqrt(252) if dret.std() > 0 else 0.0
-    dd = (eq / np.maximum.accumulate(eq) - 1).min() * 100
+    dd = (eq / np.maximum.accumulate(np.maximum(eq, 1.0)) - 1).min() * 100
     return dict(days=len(dret), start=str(dret.index[0].date()), end=str(dret.index[-1].date()),
                 total=round((eq[-1] - 1) * 100, 1), cagr=round(cagr, 1), sharpe=round(sh, 2), maxdd=round(dd, 1))
 
@@ -103,7 +103,7 @@ def main():
                 if len(days) < 60:
                     continue
                 book = pd.Series([np.mean(contrib[(K, L, C)][d]) for d in days], index=pd.DatetimeIndex(days)).sort_index()
-                full = pd.date_range(book.index[0], book.index[-1], freq="B")
+                full = spy_c.index[(spy_c.index >= book.index[0]) & (spy_c.index <= book.index[-1])].union(book.index)  # session calendar, not freq="B" (holidays)
                 book = book.reindex(full).fillna(0.0)
                 bp = perf(book)
                 spy_al = spy_ret.reindex(book.index).fillna(0.0)
@@ -118,7 +118,7 @@ def main():
     hk = (10, 100e6, 5)
     days = sorted(contrib[hk])
     book = pd.Series([np.mean(contrib[hk][d]) for d in days], index=pd.DatetimeIndex(days)).sort_index()
-    full = pd.date_range(book.index[0], book.index[-1], freq="B"); book = book.reindex(full).fillna(0.0)
+    full = spy_c.index[(spy_c.index >= book.index[0]) & (spy_c.index <= book.index[-1])].union(book.index); book = book.reindex(full).fillna(0.0)  # session calendar, not freq="B"
     spy_al = spy_ret.reindex(book.index).fillna(0.0)
     byb = (1 + book).groupby(book.index.year).prod() - 1
     bys = (1 + spy_al).groupby(spy_al.index.year).prod() - 1
@@ -130,12 +130,15 @@ def main():
         yr[int(y)] = dict(book=round(bv, 1), spy=round(sv, 1), excess=round(bv - sv, 1))
         print(f"  {y:>6}{bv:>9.1f}{sv:>9.1f}{bv-sv:>9.1f}", flush=True)
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), ks=KS, liq_floors=LIQ_FLOORS, costs=COSTS,
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), ks=KS, liq_floors=LIQ_FLOORS, costs=COSTS,
                    variants=out, headline_by_year=yr,
                    caveat="Daily EW book of pre-earnings run-up positions in the STOCK: buy close t-K, sell close "
                    "t-1; overlapping EW; round-trip cost on entry+exit; in cash when none on. Survivorship-aware. "
                    "PIT assumes earnings date known ~K days ahead (scheduled announcement premium; K=5 safest).")
-    Path("/app/.data/studies/preearn_runup_book.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/preearn_runup_book.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

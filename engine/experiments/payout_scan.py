@@ -4,6 +4,7 @@ Paid from capital = max(0, price at start - price at end) / distributions paid o
 Two windows: since launch and the last 252 sessions. A market selloff also shows up as capital (no underlying split):
 read capital_12m against QQQ/SPY over the same year (pass them as tickers).
   deck-stack exec backend -- python -m engine.experiments.payout_scan [TICKER ...]"""
+import os
 import sys
 import pandas as pd
 from engine import data
@@ -22,7 +23,7 @@ YBIT YBST YBTC YBTY YETH YMAG YMAX YSPY YYY""".split()
 
 def from_capital(px, div):
     """Share of the distributions over the window covered by the price falling (px split-adjusted, div on its scale)."""
-    paid = div.sum()
+    paid = div.iloc[1:].sum()   # a payout on the start bar is already out of its price
     return max(0.0, px.iloc[0] - px.iloc[-1]) / paid if paid > 0 else float("nan")
 
 
@@ -34,7 +35,7 @@ def scan(tk):
     life, last = from_capital(px, div), from_capital(px.iloc[ttm], div.iloc[ttm])
     worst = max(life, last)
     bad = (px.pct_change().abs() > 1).any()  # unadjusted reverse split or a reused ticker: the numbers are wrong
-    return dict(ticker=tk, start=f"{b.index[0]:%Y-%m}", ttm_yield=div.iloc[ttm].sum() / px.iloc[-1],
+    return dict(ticker=tk, start=f"{b.index[0]:%Y-%m}", ttm_yield=div.iloc[-252:].sum() / px.iloc[-1],
                 price_life=px.iloc[-1] / px.iloc[0] - 1, price_12m=px.iloc[-1] / px.iloc[ttm].iloc[0] - 1,
                 capital_life=life, capital_12m=last,
                 verdict="bad data" if bad else "gains" if worst == 0 else "capital" if worst >= 0.5 else "partly" if worst > 0 else "no payout")
@@ -51,4 +52,7 @@ if __name__ == "__main__":
     pct = {c: "{:.0%}".format for c in ("ttm_yield", "price_life", "price_12m", "capital_life", "capital_12m")}
     print(df.to_string(index=False, formatters=pct))
     (OUT / "income_etfs").mkdir(parents=True, exist_ok=True)
-    df.to_csv(OUT / "income_etfs" / "payout_scan.csv", index=False)
+    _dst = OUT / "income_etfs" / "payout_scan.csv"
+    _tmp = str(_dst) + ".tmp"
+    df.to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)

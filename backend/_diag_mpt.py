@@ -4,9 +4,12 @@ django.setup()
 
 import numpy as np, pandas as pd
 from seq_fundamental_study import build_universe, load_candles, load_financial_reports
+from pit_fundamentals import repaired_avail_dates
 from studies import SIGNALS
 from all_on_all_study import _prepare_indicators
 from pit_fundamentals import _ad_state
+import price_basis
+SPLITS = price_basis.load_splits()
 from core.models import Fundamental
 from api.tasks import GICS2ETF
 
@@ -48,10 +51,11 @@ for tk, df in cd.items():
     rep = reports.get(tk)
     if rep is None or not len(rep):
         continue
-    r2 = rep.dropna(subset=["avail_date", "shares_outstanding"]).sort_values("avail_date")
+    r2 = rep.dropna(subset=["period_end", "shares_outstanding"]).assign(period_end=lambda x: pd.to_datetime(x["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
+    r2 = r2.assign(avail_date=repaired_avail_dates(r2["period_end"], r2["avail_date"])).sort_values("avail_date", kind="stable")   # raw avail can predate period_end (look-ahead)
     if not len(r2):
         continue
-    pd_ = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()); sh = r2["shares_outstanding"].to_numpy(dtype=float)
+    pd_ = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()); sh = r2["shares_outstanding"].to_numpy(dtype=float) * price_basis._future_split_factor(SPLITS.get(tk), pd_).values  # split-adj close x as-filed shares -> scale to current basis
     _prepare_indicators(df)
     close = df['Close'].values; n = len(close); idx = df.index
     st = _ad_state(df).values

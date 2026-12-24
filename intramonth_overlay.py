@@ -43,7 +43,7 @@ def _metrics(dates, ret):
     total = round((eq[-1] - 1) * 100, 1)
     sd = ret.std(ddof=1) if len(ret) > 1 else 0
     sharpe = round(float(ret.mean() / sd * np.sqrt(ANN)), 2) if sd > 0 else 0.0
-    peak = np.maximum.accumulate(eq)
+    peak = np.maximum(np.maximum.accumulate(eq), 1.0)     # start capital 1.0 is the first peak
     maxdd = round(float(((eq - peak) / peak).min() * 100), 1)
     return total, sharpe, maxdd
 
@@ -74,7 +74,7 @@ def main():
         s = cand.get(tk)
         if s is None:
             continue
-        w = s[(s.index > bd) & (s.index <= nd)]
+        w = s[(s.index >= bd) & (s.index <= nd)]      # include the formation close as the base of day-1 return
         for dt, rv in w.pct_change().dropna().items():
             by_date.setdefault(dt, []).append(float(rv))
     dates = sorted(dt for dt in by_date if dt in tmap)
@@ -94,10 +94,10 @@ def main():
     for r in rows:
         r["ret_vs_base_pp"] = round(r["total_return_pct"] - base_total, 1) if base_total is not None else None
     # SPY buy-hold over the same span, for context
-    span = spy[(spy.index >= dates[0]) & (spy.index <= dates[-1])]
+    span = spy[(spy.index >= spy.index[spy.index < dates[0]].max()) & (spy.index <= dates[-1])]   # base at the prior close
     spy_total = round((float(span.iloc[-1]) / float(span.iloc[0]) - 1) * 100, 1) if len(span) > 1 else None
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(),
                "n_days": len(dates), "span": [str(dates[0])[:10], str(dates[-1])[:10]],
                "spy_buyhold_pct": spy_total, "rows": rows,
                "note": ("Turn-of-month exposure overlay on the flagship's realized daily return (equal-weight "
@@ -106,7 +106,9 @@ def main():
                         "is a documented anomaly (more defensible than a random cut) but this is not walk-forward "
                         "validated. Gross of fees / hedge cost.")}
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         BacktestResult.objects.update_or_create(kind="intramonth_overlay",
             defaults={"payload": json.loads(json.dumps(payload, default=str)), "computed_at": timezone.now()})

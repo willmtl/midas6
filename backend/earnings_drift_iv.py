@@ -19,6 +19,7 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings"); django.set
 import numpy as np, pandas as pd
 from collections import defaultdict
 from seq_fundamental_study import build_universe, load_candles, load_financial_reports
+from pit_fundamentals import repaired_avail_dates
 from core.models import EarningsEvent, OptionSnapshot
 
 DRIFTS = [21, 42, 63]
@@ -81,7 +82,8 @@ def main():
         beta = (both["s"].rolling(BETA_WIN).cov(both["m"]) / both["m"].rolling(BETA_WIN).var()).values
         rep = reports.get(tk)
         if rep is not None and len(rep):
-            r2 = rep.dropna(subset=["avail_date", "shares_outstanding"]).sort_values("avail_date")
+            r2 = rep.dropna(subset=["period_end", "shares_outstanding"]).assign(period_end=lambda x: pd.to_datetime(x["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
+            r2 = r2.assign(avail_date=repaired_avail_dates(r2["period_end"], r2["avail_date"])).sort_values("avail_date", kind="stable")   # raw avail can predate period_end (look-ahead)
             pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()) if len(r2) else None
             sh = r2["shares_outstanding"].to_numpy(float) if len(r2) else None
         else:
@@ -113,8 +115,9 @@ def main():
             react_mkt = mkt[rto] / mkt[rfrom] - 1.0
             R_abn = (close[rto] / close[rfrom] - 1.0) - bc * react_mkt   # abnormal reaction (unoriented)
             fill = abs(R_abn) / E_iv
-            m = (sh[max(0, int(pdd.searchsorted(rd, "right")) - 1)] * close[rto]
-                 if (pdd is not None and len(pdd)) else None)
+            # shares as-of the report date; none published yet -> unk (sh[0] would be a later filing)
+            j = int(pdd.searchsorted(rd, "right")) - 1 if (pdd is not None and len(pdd)) else -1
+            m = sh[j] * close[rto] if j >= 0 else None
             drift = {}; ok = True
             for k in DRIFTS:
                 dm = mkt[rto + k] / mkt[rto] - 1.0

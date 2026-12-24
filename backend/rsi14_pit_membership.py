@@ -20,6 +20,8 @@ import django
 django.setup()
 from pathlib import Path
 from seq_fundamental_study import load_candles, load_financial_reports
+from pit_fundamentals import repaired_avail_dates
+import price_basis
 
 OUT = Path(__file__).resolve().parent / ".data" / "studies" / "rsi14_pit_membership.json"
 CACHE = Path("/tmp/beat_candles.pkl")
@@ -104,7 +106,8 @@ def main():
     mrows = robust(lambda: list(MacroSeries.objects.filter(series="BAMLH0A0HYM2").values("date", "value"))) or []
     hy = pd.DataFrame(mrows)
     hy["date"] = pd.to_datetime(hy["date"])
-    hy = hy.set_index("date")["value"].sort_index().reindex(master, method="ffill").astype(float)
+    # FRED daily series post the next day: lag 1 session so the close-d entry only sees d-1's print
+    hy = hy.set_index("date")["value"].sort_index().reindex(master, method="ffill").astype(float).shift(1)
     reg_hy_elevated = (hy > hy.rolling(252, min_periods=60).median())
 
     reps = robust(lambda: load_financial_reports(tks)) or {}
@@ -113,17 +116,20 @@ def main():
     print("building PIT mktcap panel...", flush=True)
     mcap_cols = {}
     shares_daily = {}
+    splits = price_basis.load_splits()
     for t in tks:
         df = candles.get(t); rep = reps.get(t)
         if df is None or len(df) == 0 or rep is None or not len(rep):
             continue
-        r2 = rep.dropna(subset=["avail_date", "shares_outstanding"]).sort_values("avail_date")
+        r2 = rep.dropna(subset=["period_end", "shares_outstanding"]).assign(period_end=lambda x: pd.to_datetime(x["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
+        r2 = r2.assign(avail_date=repaired_avail_dates(r2["period_end"], r2["avail_date"])).sort_values("avail_date", kind="stable")   # raw avail can predate period_end (look-ahead)
         if not len(r2):
             continue
         sh = pd.Series(pd.to_numeric(r2["shares_outstanding"], errors="coerce").to_numpy(),
                        index=pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]))).sort_index()
         sh = sh[~sh.index.duplicated(keep="last")].reindex(master, method="ffill")
         px = df["Close"].reindex(master, method="ffill")
+        px = px * price_basis._future_split_factor(splits.get(t, {}), master).to_numpy(dtype=float)   # as-traded: PIT shares x split-ADJUSTED close understated pre-split caps
         mcap_cols[t] = sh * px
         shares_daily[t] = sh
     mcap_panel = pd.DataFrame(mcap_cols)
@@ -150,7 +156,8 @@ def main():
         e_mom = etf_mom.get(t2etf.get(t))
         mem_t = member[t] if t in member.columns else None
         # PIT current ratio from reports
-        r2 = reps[t].dropna(subset=["avail_date"]).sort_values("avail_date").reset_index(drop=True)
+        r2 = reps[t].dropna(subset=["period_end"]).assign(period_end=lambda x: pd.to_datetime(x["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
+        r2 = r2.assign(avail_date=repaired_avail_dates(r2["period_end"], r2["avail_date"])).sort_values("avail_date", kind="stable").reset_index(drop=True)   # raw avail can predate period_end (look-ahead)
         rad = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]))
         ca = pd.to_numeric(r2.get("current_assets"), errors="coerce").to_numpy(dtype=float) if "current_assets" in r2 else None
         cl = pd.to_numeric(r2.get("current_liabilities"), errors="coerce").to_numpy(dtype=float) if "current_liabilities" in r2 else None
@@ -216,7 +223,7 @@ def main():
         a, bu, be = results[k]["all"], results[k]["bull"], results[k]["bear"]
         print(f"{k:18} | {cell(a)} | {cell(bu)} | {cell(be, wide=False)}", flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(),
                "params": {"win": 14, "hold_days": HOLD, "top_n": TOP_N, "base_entries": n_entries,
                           "membership": "point_in_time_daily_mktcap_rank"},
                "results": results,
@@ -224,7 +231,9 @@ def main():
                          "survivor MEMBERSHIP bias. Does NOT fix delisted survivorship (cache=currently-listed "
                          "tickers only). In-sample, no fees, per-trade excess vs SPY, not a book."}
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

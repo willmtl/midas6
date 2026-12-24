@@ -1,0 +1,9 @@
+MOVE, VXTLT, ^TNX daily 2010-01-04..2026-12-21; fit 250 sessions; avg MOVE elasticity +0.84
+resid change in log points x100 (positive = VXTLT catches up); RV-IV in vol points (21 sessions forward, close to close)
+MOVE +10%, VXTLT lags (z<=-1.5)      n   3 | dres h1 med +2.80 h5 med +5.52 | RV-IV med -8.89 mean -6.66 win 33% | IS n2 med -5.55 OOS n1 med -8.89 | best +0.2 med ex-best -10.10
+MOVE +10%, VXTLT kept up (z>-0.5)    n  54 | dres h1 med +0.16 h5 med -5.00 | RV-IV med -2.81 mean -1.86 win 19% | IS n42 med -2.04 OOS n12 med -4.73 | best +44.5 med ex-best -2.83
+any MOVE +10% day                    n  70 | dres h1 med +0.16 h5 med -2.58 | RV-IV med -2.32 mean -1.99 win 21% | IS n54 med -1.80 OOS n16 med -4.04 | best +44.5 med ex-best -2.38
+VXTLT lags (z<=-1.5), no MOVE jump   n  58 | dres h1 med +2.63 h5 med +6.04 | RV-IV med -1.72 mean -1.03 win 31% | IS n45 med -1.16 OOS n13 med -3.55 | best +42.6 med ex-best -1.74
+all days                             n3658 | dres h1 med +0.04 h5 med -0.05 | RV-IV med -1.74 mean -1.68 win 26% | IS n2939 med -1.52 OOS n719 med -2.82 | best +45.7 med ex-best -1.74
+
+signal dates (MOVE jump %, z, RV-IV): 2014-10-15(+36%,-2.3,-11.3) 2023-07-06(+22%,-1.8,+0.2) 2026-03-26(+18%,-3.0,-8.9)

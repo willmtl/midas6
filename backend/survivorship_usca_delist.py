@@ -70,7 +70,7 @@ def main():
     ret_factor = usd_factor_m.fillna(1.0)
     px_usd = px * ret_factor; as_traded_usd = as_traded * ret_factor
     mktcap_usd = mktcap * usd_factor_m
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol = {}
     for t in common:
@@ -83,6 +83,11 @@ def main():
 
     # last valid monthly close date per ticker
     last_valid = {t: (px[t].dropna().index[-1] if px[t].notna().any() else None) for t in common}
+    # last DAILY bar per ticker: a name delisting mid-month still has a (partial) month-end close at ndate, so the
+    # monthly label alone misses it; compare the last daily bar with the last session of the held month instead
+    last_bar = {t: stock_daily[t]["Close"].dropna().index[-1] for t in common
+                if t in stock_daily and stock_daily[t]["Close"].notna().any()}
+    sess = etf_daily[BENCH].index
 
     events = []
     for i in range(9, len(midx) - 1):
@@ -103,10 +108,11 @@ def main():
                 continue
             p = min(g, key=lambda h: pb.loc[date, h]); held.add(p)
             lv = last_valid.get(p)
-            # DELISTED WHILE HELD: series ends inside the held month (no price at next rebalance)
-            if not (p in delisted_sector and lv is not None and date <= lv < ndate):
+            lb = last_bar.get(p, lv)
+            # DELISTED WHILE HELD: daily series ends before the held month's last session (no price at next rebalance)
+            if not (p in delisted_sector and lb is not None and lb < sess[sess <= ndate][-1]):
                 continue
-            r = _ret_delist(px_usd[p], date, ndate)
+            r = _ret_delist(px_usd[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)
             m = dl_meta.get(p)
             events.append({
                 "buy_date": str(date.date()), "sector": etf_to_name.get(str(etf), str(etf)),
@@ -115,13 +121,15 @@ def main():
                 "pb": round(float(pb.loc[date, p]), 3),
                 "entry_mktcap_musd": round(float(mktcap_usd.loc[date, p]) / 1e6, 1),
                 "realized_ret_pct": (round(float(r) * 100, 2) if r is not None and np.isfinite(r) else None),
-                "last_traded_date": str(lv.date()), "last_price_usd": round(float(px_usd[p].dropna().iloc[-1]), 4),
+                "last_traded_date": str(lb.date()), "last_price_usd": round(float(px_usd[p].dropna().iloc[-1]), 4),
                 "delisted_date": (str(m.delisted_date) if m and m.delisted_date else None),
             })
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"config": "usca_small (US+Canada, <$2B USD, P/B>=0.1, FX-USD returns)",
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps({"config": "usca_small (US+Canada, <$2B USD, P/B>=0.1, FX-USD returns)",
                                "n_events": len(events), "events": events}, indent=2))
+    os.replace(_tmp, OUT)
     hdr = (f"{'buy_date':<12}{'sector':<22}{'ticker':<8}{'entry$':>9}{'P/B':>6}{'mcap$M':>9}"
            f"{'realized%':>10}{'last_date':>12}{'last$':>9}  company")
     print(hdr, flush=True); print("-" * len(hdr), flush=True)

@@ -48,7 +48,7 @@ def _stats(r, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return dict(total_return=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2),
                 max_drawdown=round(dd, 1), t_stat=round(t, 2) if t is not None else None, periods=n)
@@ -82,7 +82,7 @@ def build():
     px = stock_m[common]
     shares, equity, ni, debt = map(R, (shares, equity, ni, debt))
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     vlow_debt = (debt / equity.where(equity != 0)) < 0.5
     rsi = pd.DataFrame({t: _rsi(stock_daily[t]["Close"]).resample("ME").last().reindex(midx)
@@ -93,6 +93,7 @@ def build():
     # collect (score, fwd_ret) for every pick, and per-month picks with scores for the leverage sim
     by_score = {s: [] for s in range(6)}
     months = []                          # each = list of (score, ret)
+    month_spy = []                       # SPY return over the same month as months[j] (months skips pick-less months)
     for i in range(warmup, len(midx) - 1):
         date, ndate = midx[i], midx[i + 1]
         if not np.isfinite(spy_m.iloc[i + 1] / spy_m.iloc[i] - 1):
@@ -102,14 +103,14 @@ def build():
         picks = []
         for etf in ranks:
             _, holds = sector_map.get(etf, (etf, []))
-            cands = [h for h in holds if h in px.columns and _available_at(px[h], date)
+            cands = [h for h in holds if h in px.columns and all(h != q[1] for q in picks) and _available_at(px[h], date)
                      and pd.notna(pb.loc[date, h]) and pb.loc[date, h] > 0 and not bool(trap.loc[date, h])]
             ld = [c for c in cands if bool(low_debt.loc[date, c])]
             use = ld or cands
             if not use:
                 continue
             pick = pb.loc[date, use].idxmin()
-            r = _ret_delist(px[pick], date, ndate)
+            r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
             if r is None or not np.isfinite(r):
                 continue
             picks.append((etf, pick, float(r)))
@@ -126,7 +127,7 @@ def build():
             sc += int(pd.notna(rsi.loc[date, pick]) and rsi.loc[date, pick] < 45)  # oversold
             sc += int(etf in top5)                                           # strong sector
             by_score[sc].append(r); month.append((sc, r))
-        months.append(month)
+        months.append(month); month_spy.append(float(spy_m.iloc[i + 1] / spy_m.iloc[i] - 1))
 
     # forward return by conviction score
     score_tbl = {s: {"n": len(v), "avg_ret_%": round(float(np.mean(v)) * 100, 2) if v else None,
@@ -158,26 +159,13 @@ def build():
         return rets
 
     # build spy series aligned to months
-    spy_month = []
-    idxs = list(range(warmup, len(midx) - 1))
-    # rebuild aligned spy for the flat sim (all months included)
     flat_r, flat_spy, hi_r, hi_spy = [], [], [], []
-    mi = 0
-    for i in idxs:
-        date, ndate = midx[i], midx[i + 1]
-        sp = spy_m.iloc[i + 1] / spy_m.iloc[i] - 1
+    for month, sp in zip(months, month_spy):
         if not np.isfinite(sp):
-            continue
-        ranks = list(etf_trail.loc[date].dropna().sort_values(ascending=False).head(TOP_N).index)
-        # reuse months[mi] if exists
-        if mi >= len(months):
-            break
-        month = months[mi]; mi += 1
-        if not month:
             continue
         flat_r.append(float(np.mean([r for _, r in month]))); flat_spy.append(float(sp))
         ws = [(2.0 if sc >= 4 else 1.0) for sc, _ in month]
-        w = np.array(ws) / np.sum(ws)
+        w = np.array(ws) / np.sum(ws)                                      # normalised: a 2:1 tilt at 1x gross, not leverage
         hi_r.append(float(np.dot(w, [r for _, r in month]))); hi_spy.append(float(sp))
 
     sims = {"flat_1x": _stats(flat_r, flat_spy), "lever_top_tier_2x": _stats(hi_r, hi_spy)}
@@ -192,7 +180,7 @@ def build():
         print(f"    {k:18} vsSPY {v['vs_spy']:>7}%  total {v['total_return']}%  Sh {v['sharpe']}  DD {v['max_drawdown']}%", flush=True)
 
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"lookback_months": LOOKBACK, "top_n": TOP_N, "benchmark": BENCH, "months": int(len(midx)),
                    "score": "deep_value+profitable+very_low_debt+oversold+strong_sector (0-5)"},
         "by_score": score_tbl, "sims": sims, "conviction_monotonic": bool(is_mono),
@@ -209,7 +197,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

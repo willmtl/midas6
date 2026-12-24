@@ -39,7 +39,7 @@ from seq_fundamental_study import (
     load_dividends, load_insider, load_filings, load_darkpool, load_news, label_trade,
     DIMENSIONS, DEFAULT_JOBS, _chunk, MIN_BARS,
 )
-from pit_fundamentals import prepare_pit_metrics
+from pit_fundamentals import prepare_pit_metrics, load_splits
 
 STUDIES_DIR = Path(__file__).parent / ".data" / "studies"
 STUDIES_DIR.mkdir(parents=True, exist_ok=True)
@@ -130,6 +130,7 @@ def _worker(payload):
     filings = load_filings(tickers)
     darkpool = load_darkpool(tickers)
     news = load_news(tickers)
+    splits = load_splits(tickers)
     spy_close = load_candles(["SPY"]).get("SPY")
     spy_close = spy_close["Close"] if spy_close is not None else None
 
@@ -152,7 +153,7 @@ def _worker(payload):
         # Point-in-time metrics frame for this ticker (indexed by the price dates).
         pit_metrics = prepare_pit_metrics(sdf, reports.get(tk), divs.get(tk), spy_close,
                                           insider.get(tk), filings.get(tk),
-                                          darkpool.get(tk), news.get(tk))
+                                          darkpool.get(tk), news.get(tk), splits.get(tk))
         # Bucket labels depend only on the entry bar's date, so memoize per entry_idx
         # (signals fire on overlapping bars → reused across signals/exits, like exit_cache).
         label_cache = {}
@@ -338,10 +339,25 @@ def run(jobs, limit=None, min_trades=20, signal_keys=None, exit_keys=None, save_
         "min_trades": min_trades, "n_results": len(results),
         "results": results,
     }
-    path = STUDIES_DIR / "stock_studies_all.json"
-    path.write_text(json.dumps(out, indent=2))
+    if not results:
+        # An empty sweep (DB outage, bad --signals) must not wipe the JSON / delete every covered
+        # StockStudy row via _save_to_db's stale-combo cleanup.
+        print("\nNo combos cleared the floor — leaving JSON/DB untouched.")
+        return out
+    # A --limit / --signals / --exits run is partial: writing it over stock_studies_all.json
+    # replaced the full sweep with a subset. Partial runs go to a side file.
+    partial = bool(limit) or len(signal_keys) < len([s for s in SIGNALS if s not in SKIP_SIGNALS]) \
+        or len(exit_keys) < len(EXITS)
+    path = STUDIES_DIR / ("stock_studies_all.partial.json" if partial else "stock_studies_all.json")
+    _tmp = path.with_name(path.name + ".tmp")
+    _tmp.write_text(json.dumps(out, indent=2))
+    os.replace(_tmp, path)
     print(f"\nSaved {len(results)} combos (>= {min_trades} trades) -> {path}")
 
+    if save_db and limit:
+        # A --limit universe slice would upsert truncated-universe stats over the full-universe rows.
+        print("DB save skipped: --limit run covers only part of the universe.")
+        save_db = False
     if save_db:
         _save_to_db(results, len(tickers), signal_keys, exit_keys)
 

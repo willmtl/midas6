@@ -83,10 +83,10 @@ for name, d, a in (("no add", 0, 0),):
     books = {f"{int(a*100)}/{int(b*100)}/{int(c*100)} wheel/flag/GLD": mix3((a, b, c)) for a, b, c in
              ((1, 0, 0), (0.8, 0.2, 0), (0.7, 0.2, 0.1), (0.65, 0.2, 0.15), (0.75, 0.15, 0.1), (0.9, 0, 0.1))}
     for nm, r in books.items():
-        e = (1 + r).cumprod()
+        e = pd.concat([pd.Series(1.0, [we.index[0]]), (1 + r).cumprod()])   # base 1.0 at the wheel start close (first-day return was lost)
         o = []
         for sl in (slice(None), slice(None, "2022-12-31"), slice("2023-01-01", None)):
-            st = stats(e[sl])
+            st = stats(e[sl] if sl.start is None else e["2022-12-30":])
             o.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(252):.2f} / {st['max_dd'] * 100:6.1f}")
         print(f"  {nm:28s} {' | '.join(o)}", flush=True)
 print("[2020-03+ | to 2022 | 2023+] cagr / daily sharpe / daily max dd; yearly rebalance")

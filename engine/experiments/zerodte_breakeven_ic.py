@@ -67,7 +67,8 @@ def run(g, C, t0, fill):
             pnl += -iv_(s) + iv_(l)
         elif out[0] == 'stop':
             stops += 1
-            lb = ql.b.get(out[1], 0.0)
+            lb = ql.b.loc[:out[1]].dropna()   # no long quote at the stop mark: its last known bid, not 0
+            lb = lb.iloc[-1] if len(lb) else 0.0
             ev.append(dict(right=r, strike=s, long=l, t=out[1], stop=stop, ask=qs.a[out[1]], lb=lb))
             pnl += -out[2] + lb
             legs += 2
@@ -102,8 +103,14 @@ for d in days:
                 evs += [dict(d=d, t0=t0, **e) for e in ev] if fill == 'mark' else []
                 rows.append(dict(d=d, t=t0, fill=fill, C=C, **o))
 df = pd.DataFrame(rows)
-pd.DataFrame(evs).to_parquet(f'engine/.cache/zerodte_beic_stops_{TK}_{IV}' + ('_mid' + os.environ['MID'] if os.environ.get('MID') else '') + '.parquet')  # stop events for tick_stops.py
-df.to_parquet(f'engine/.cache/zerodte_beic_{DELTA}_{WING:.0f}' + ('' if (TK, IV) == ('SPXW', '5m') else f'_{TK}_{IV}') + '' + ('_mid' + os.environ['MID'] if os.environ.get('MID') else '') + '.parquet')
+_dst = f'engine/.cache/zerodte_beic_stops_{TK}_{IV}' + ('_mid' + os.environ['MID'] if os.environ.get('MID') else '') + '.parquet'
+_tmp = str(_dst) + ".tmp"
+pd.DataFrame(evs).to_parquet(_tmp)  # stop events for tick_stops.py
+os.replace(_tmp, _dst)
+_dst = f'engine/.cache/zerodte_beic_{DELTA}_{WING:.0f}' + ('' if (TK, IV) == ('SPXW', '5m') else f'_{TK}_{IV}') + '' + ('_mid' + os.environ['MID'] if os.environ.get('MID') else '') + '.parquet'
+_tmp = str(_dst) + ".tmp"
+df.to_parquet(_tmp)
+os.replace(_tmp, _dst)
 
 sh = lambda r: r.mean() / r.std() * np.sqrt(252)
 print(f"{TK} 0DTE break-even IC, {IV} marks, delta {DELTA}, wing {WING:.0f}, {df.d.nunique()} days, times {TIMES}")
@@ -115,10 +122,11 @@ for fill, x in df.groupby('fill'):
         print(f"  {t}: n {len(y)} P&L {y.pnl.mean():+.3f} t {y.pnl.mean() / y.pnl.std() * np.sqrt(len(y)):+.1f} dbl {(y.stops == 2).mean():.0%}")
     dd = x.groupby('d').agg(pnl=('pnl', 'sum'), cr=('credit', 'sum'))
     ret = dd.pnl / (50 * dd.cr)
+    ret = ret.reindex(spy.index[(spy.index >= ret.index[0]) & (spy.index <= ret.index[-1])], fill_value=0)   # no-trade sessions = 0 (sqrt(252) Sharpe)
     for name, m in (('all', ret.index.year > 0), ('IS', ret.index.year <= 2023), ('OOS', ret.index.year >= 2024)):
         r = ret[m]
         eq = (1 + r).cumprod()
         yrs = (r.index[-1] - r.index[0]).days / 365.25
         print(f"  book {name}: CAGR {100 * (eq.iloc[-1] ** (1 / yrs) - 1):+.1f}% Sharpe {sh(r):.2f} "
-              f"DD {100 * (eq / eq.cummax() - 1).min():.1f}% days {len(r)}")
+              f"DD {100 * (eq / eq.cummax().clip(lower=1) - 1).min():.1f}% days {r.index.isin(dd.index).sum()}")
     print("  by year %: " + " ".join(f"{y}:{100 * ((1 + r).prod() - 1):+.1f}" for y, r in ret.groupby(ret.index.year)))

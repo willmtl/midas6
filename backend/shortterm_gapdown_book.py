@@ -169,7 +169,7 @@ def main():
                  "MOC/MOO impact on a real basket must be measured live before sizing.")
     print("\n" + verdict, flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "threshold_sweep": sweep,
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "threshold_sweep": sweep,
                "by_year": year_res, "by_regime": regr, "book": book, "verdict": verdict,
                "params": {"liq_min_dvol": LIQ_MIN, "book_gap": GAP, "costs_bps": COSTS},
                "caveat": "Full-history daily cache; overnight=open[t+1]/close[t]-1 (adj cancels). Liquid=trailing "
@@ -177,7 +177,9 @@ def main():
                          "impact on a basket is NOT modeled and could be larger. Residual delisted survivorship "
                          "(current-listed universe) but 1-night holds are structurally survivorship-insensitive."}
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

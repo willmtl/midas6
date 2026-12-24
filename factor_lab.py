@@ -38,7 +38,7 @@ def _stats(rets, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.array(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100)  # base 1.0 peak
     t = _tstat_from_returns(list(r))
     te = _tstat_from_returns(list(r - np.asarray(spy, float)[:n]))  # t of monthly excess vs SPY: the alpha test
     return {"total_return": round(tot, 1), "vs_spy": round(tot - sp, 1), "sharpe": round(sh, 2),
@@ -62,6 +62,10 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    # drop a trailing PARTIAL month (data ends before that month's last business day) — otherwise the
+    # final hold is a partial month compounded as a full one (same trim as entry_signal_study)
+    if len(etf_m) and etf_daily[BENCH].index[-1] < pd.offsets.BMonthEnd().rollback(etf_m.index[-1]):
+        etf_m = etf_m.iloc[:-1]
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     etf_trail = etf_m.pct_change(LOOKBACK)
@@ -83,7 +87,7 @@ def build():
     px = stock_m[common]
     shares, equity, ni, rev, fcf, debt, gross = map(R, (shares, equity, ni, rev, fcf, debt, gross))
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    mktcap = px * shares
+    mktcap = price_basis.as_traded_close(px) * shares   # as-traded price x as-reported shares (no future-split leak)
 
     # ---- candle-derived panels (A/D accumulation, momentum, vol) ----
     adl_m, vol_m = {}, {}
@@ -104,7 +108,8 @@ def build():
     # ---- factor masks (True = candidate is eligible) ----
     book_stable = equity >= equity.shift(12)
     ni_improving = ni > ni.shift(4)
-    trap = (ni < 0) & (~book_stable) & (~ni_improving)
+    # KNOWN shrink / non-improvement only: ~book_stable is True when shift() history is NaN
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     M = {
         "profit_guard": ~trap,                                   # ex_trap_turn (our known win)
         "fcf_positive": fcf > 0,
@@ -155,12 +160,12 @@ def build():
                     if len(row):
                         pick = row.idxmin()
                 if pick is not None:
-                    r = _ret_delist(px[pick], date, ndate)
+                    r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
                     if r is not None and np.isfinite(r):
                         w = (1.0 / volp.loc[date, pick]) if (invvol and pd.notna(volp.loc[date, pick])
                                                              and volp.loc[date, pick] > 0) else 1.0
                         slot_nf.append(float(r)); w_nf.append(float(w)); slot_fb.append(float(r)); continue
-                er = _ret_delist(etf_m[etf], date, ndate) if etf in etf_m.columns else None
+                er = _ret_delist(etf_m[etf], date, ndate, daily=stock_daily[etf]["Close"] if etf in stock_daily else None) if etf in etf_m.columns else None
                 if er is not None and np.isfinite(er):
                     slot_fb.append(float(er))
             if slot_nf:
@@ -204,7 +209,7 @@ def build():
                        key=lambda k: variants[k]["no_fallback"]["sharpe"])
 
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"lookback_months": LOOKBACK, "top_n_sectors": TOP_N, "benchmark": BENCH,
                    "months": int(len(midx)), "limit": limit,
                    "selection": "arm3_lowpb baseline; each variant adds a filter/tilt/weighting"},
@@ -235,7 +240,9 @@ def _line(k, v):
 def main():
     payload = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

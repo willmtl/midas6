@@ -42,7 +42,8 @@ print(f"names: XBI rosters {len(live)}, delisted biotech {len(dead_bio)}, with >
 S = {}
 for t, c in px.items():
     sp = spy.reindex(c.index).ffill()
-    S[t] = dict(c=c.values, idx=c.index, spy=sp.values, ibb=ibb.reindex(c.index).ffill().values,
+    alive = c.index[-1] >= spy.index[-1] - pd.Timedelta(days=10)   # still trading at the data end
+    S[t] = dict(c=c.values, idx=c.index, alive=alive, spy=sp.values, ibb=ibb.reindex(c.index).ffill().values,
                 near=((c <= (1 + BAND) * c.cummin()) & (np.arange(len(c)) >= MIN_HIST)).values,
                 green=(ind.independent(c, sp, cfg).isortino > 0).values,
                 vol=(c.pct_change().rolling(252).std() * 252 ** 0.5).values)
@@ -55,6 +56,8 @@ def trades(mask_fn, green_of=lambda s: s["green"]):
         while i < n - 1:
             if m[i]:
                 e = i + 1
+                if s["alive"] and e + H > n - 1:                 # live name, 12m hold not complete by the data end: no trade
+                    break
                 k = min(e + H, n - 1)                       # dies within 12m -> exits at its last close
                 out.append(dict(name=t, date=s["idx"][i], r=c[k] / c[e] - 1, x=c[k] / c[e] - s["spy"][k] / s["spy"][e],
                                 xb=c[k] / c[e] - s["ibb"][k] / s["ibb"][e], died=k < e + H))
@@ -65,7 +68,8 @@ def trades(mask_fn, green_of=lambda s: s["green"]):
 
 
 def line(lab, d):
-    m, o = d.date.dt.to_period("M").nunique(), d.date < "2015"
+    # 12m holds started in adjacent months overlap: ~1 independent obs per 12 distinct entry months, not 1 per month
+    m, o = max(1.0, d.date.dt.to_period("M").nunique() / 12), d.date < "2015"
     print(f"{lab:38s} n {len(d):4d} 12m {d.r.mean() * 100:+6.1f} median {d.r.median() * 100:+6.1f} | vs SPY {d.x.mean() * 100:+6.1f} "
           f"t {d.x.mean() / d.x.std() * np.sqrt(m):4.1f} | vs IBB {d.xb.mean() * 100:+6.1f} | 03-14 {d[o].x.mean() * 100:+6.1f} "
           f"(n {o.sum()}) 15-26 {d[~o].x.mean() * 100:+6.1f} | died {d.died.mean() * 100:3.0f}% | drop best 5 "
@@ -86,8 +90,9 @@ for cut in (0.35, 0.50, 0.70, 1.00):
     print(f"{'':38s} placebo (green DD shifted, 50x): mean vs SPY {np.mean(null) * 100:+.1f}, p {(np.array(null) >= real.x.mean()).mean():.2f}")
 
 # POINT IN TIME: the run above lets a name that entered XBI in 2019+ trade in 2003-18 (it had survived), so the baseline
-# beats SPY. Here an entry needs the name in XBI's latest N-PORT roster on or before the entry day (rosters 2019-26 only).
-ros = {pd.Timestamp(q): set(v) for q, v in json.load(open(f"{DATA_IN}/nport_rosters.json"))["XBI"].items()}
+# beats SPY. Here an entry needs the name in XBI's latest N-PORT roster on or before the entry day (public 60 days after the
+# quarter end, as sleeve_sector_value; rosters 2019-26 only).
+ros = {pd.Timestamp(q) + pd.Timedelta(days=60): set(v) for q, v in json.load(open(f"{DATA_IN}/nport_rosters.json"))["XBI"].items()}
 qs = sorted(ros)
 for t, s_ in S.items():
     pos = np.searchsorted(np.array(qs, dtype="datetime64[ns]"), s_["idx"].values, side="right") - 1

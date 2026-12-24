@@ -5,6 +5,7 @@ deliberately NO forward P/E: our providers only expose today's estimate, which w
 Reads  /app/.data/studies/flagship_history_enriched.json
 Writes /app/.data/studies/flagship_history.html
 """
+import os
 import json, html
 from pathlib import Path
 
@@ -38,11 +39,10 @@ for _c in CONFIGS:
     except Exception:
         continue
     _f, _s, _pre, _post, _c["curve"] = 100000.0, 100000.0, 1.0, 1.0, []
-    for _m in _t["months"]:
-        if _m.get("basket_ret") is None:
-            continue
-        _f *= 1 + _m["basket_ret"]; _s *= 1 + (_m.get("spy_ret") or 0)
-        _c["curve"].append({"d": _m["date"], "f": round(_f), "s": round(_s)})
+    _spy = {_m["date"]: _m.get("spy_ret") for _m in _t["months"]}
+    for _d, _r in _t["monthly_net"]:      # NET (half-size/costs/leverage), same basis as perf total/dd; basket_ret is gross
+        _f *= 1 + _r; _s *= 1 + (_spy.get(_d) or 0)
+        _c["curve"].append({"d": _d, "f": round(_f), "s": round(_s)})
     for _d, _r in _t["monthly_net"]:
         if _d < "2020": _pre *= 1 + _r
         else: _post *= 1 + _r
@@ -666,12 +666,14 @@ def sector_chips(m):
 
 blotter = []
 for m in D["months"]:
+    if m["basket_ret"] is None or m["spy_ret"] is None:
+        continue
     picks = m["picks"]
     npos = sum(1 for p in picks if p["ret"] is not None)
     nskip = len(m["skipped"])
     exc = (m["basket_ret"] - m["spy_ret"]) * 100
     _mae = m.get("basket_mae")
-    _maetxt = (f' · <span class="ddw" title="Worst intra-month drawdown — the deepest the basket sank between the buy and sell dates before recovering. The real risk taken even when the month ended up.">worst −{abs(_mae)*100:.1f}%</span>'
+    _maetxt = (f' · <span class="ddw" title="Largest loss from entry at synchronized daily closes.">worst −{abs(_mae)*100:.1f}%</span>'
                if _mae is not None else "")
     blotter.append(f"""<tr class="mhdr">
       <td class="l mono" colspan="6"><b>bought {esc(m['date'])} close → sold {esc(m.get('ndate',''))} close</b> · {npos} holding{'s' if npos!=1 else ''} · {nskip} skipped{_maetxt}</td>
@@ -1327,5 +1329,7 @@ document.querySelectorAll("a[href^=\"#\"]").forEach(function(a){{
 </script>
 """
 
-OUT.write_text(HTML, encoding="utf-8")
+_tmp = OUT.with_name(OUT.name + ".tmp")
+_tmp.write_text(HTML, encoding="utf-8")
+os.replace(_tmp, OUT)
 print(f"wrote {OUT}  ({len(HTML):,} bytes)")

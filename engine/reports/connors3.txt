@@ -1,0 +1,30 @@
+Three Connors ETF rules not yet in the log (video gX8FjjKR7ec, "6 Larry Connors strategies", from High Probability ETF Trading;
+
+SPY
+  Double Seven          93-13  n 193 win  79% PF 2.88 mean +0.80% PF-ex-top5 2.58 in  28% Sharpe +0.81 overlap RSI2  18% entries RSI2<10  34%
+  Double Seven          14-19  n  69 win  75% PF 2.10 mean +0.48% PF-ex-top5 1.61 in  35% Sharpe +0.63 overlap RSI2  17% entries RSI2<10  39%
+  Double Seven          20-23  n  29 win  69% PF 1.25 mean +0.24% PF-ex-top5 0.74 in  24% Sharpe +0.21 overlap RSI2  21% entries RSI2<10  34%
+  Double Seven          24+    n  38 win  84% PF 2.70 mean +0.81% PF-ex-top5 2.04 in  40% Sharpe +1.03 overlap RSI2  20% entries RSI2<10  45%
+  %b < 0.2 x3           93-13  n 130 win  82% PF 3.18 mean +0.71% PF-ex-top5 2.68 in  10% Sharpe +0.71 overlap RSI2  27% entries RSI2<10  51%
+  %b < 0.2 x3           14-19  n  39 win  85% PF 1.64 mean +0.25% PF-ex-top5 1.11 in  11% Sharpe +0.30 overlap RSI2  32% entries RSI2<10  59%
+  %b < 0.2 x3           20-23  n  24 win  79% PF 3.32 mean +0.74% PF-ex-top5 1.72 in   9% Sharpe +0.75 overlap RSI2  33% entries RSI2<10  71%
+  %b < 0.2 x3           24+    n  28 win  89% PF 4.39 mean +0.83% PF-ex-top5 2.81 in  13% Sharpe +1.30 overlap RSI2  28% entries RSI2<10  43%
+  Cumulative RSI2 < 35  93-13  n 152 win  81% PF 3.91 mean +0.72% PF-ex-top5 3.47 in  10% Sharpe +0.81 overlap RSI2  38% entries RSI2<10  65%
+  Cumulative RSI2 < 35  14-19  n  48 win  69% PF 1.50 mean +0.20% PF-ex-top5 1.05 in  12% Sharpe +0.31 overlap RSI2  41% entries RSI2<10  58%
+  Cumulative RSI2 < 35  20-23  n  34 win  71% PF 2.25 mean +0.57% PF-ex-top5 1.41 in  12% Sharpe +0.74 overlap RSI2  39% entries RSI2<10  65%
+  Cumulative RSI2 < 35  24+    n  29 win  86% PF 3.49 mean +0.60% PF-ex-top5 2.18 in  14% Sharpe +0.87 overlap RSI2  40% entries RSI2<10  59%
+
+QQQ
+  Double Seven          93-13  n 125 win  75% PF 1.97 mean +0.78% PF-ex-top5 1.67 in  26% Sharpe +0.52 overlap RSI2  20% entries RSI2<10  40%
+  Double Seven          14-19  n  68 win  78% PF 2.15 mean +0.57% PF-ex-top5 1.70 in  35% Sharpe +0.61 overlap RSI2  23% entries RSI2<10  44%
+  Double Seven          20-23  n  33 win  70% PF 1.87 mean +0.86% PF-ex-top5 1.16 in  25% Sharpe +0.60 overlap RSI2  19% entries RSI2<10  21%
+  Double Seven          24+    n  37 win  76% PF 2.29 mean +0.90% PF-ex-top5 1.50 in  40% Sharpe +0.80 overlap RSI2  21% entries RSI2<10  41%
+  %b < 0.2 x3           93-13  n  86 win  78% PF 2.81 mean +0.88% PF-ex-top5 2.03 in   9% Sharpe +0.57 overlap RSI2  31% entries RSI2<10  55%
+  %b < 0.2 x3           14-19  n  46 win  80% PF 2.56 mean +0.57% PF-ex-top5 1.85 in  12% Sharpe +0.60 overlap RSI2  37% entries RSI2<10  67%
+  %b < 0.2 x3           20-23  n  26 win  85% PF 5.80 mean +1.11% PF-ex-top5 3.27 in   9% Sharpe +1.07 overlap RSI2  26% entries RSI2<10  46%
+  %b < 0.2 x3           24+    n  27 win  81% PF 2.96 mean +0.98% PF-ex-top5 1.81 in  13% Sharpe +0.92 overlap RSI2  33% entries RSI2<10  56%
+  Cumulative RSI2 < 35  93-13  n 104 win  77% PF 2.69 mean +0.82% PF-ex-top5 2.05 in  11% Sharpe +0.64 overlap RSI2  40% entries RSI2<10  70%
+  Cumulative RSI2 < 35  14-19  n  55 win  75% PF 1.62 mean +0.33% PF-ex-top5 1.16 in  15% Sharpe +0.39 overlap RSI2  44% entries RSI2<10  76%
+  Cumulative RSI2 < 35  20-23  n  29 win  72% PF 1.81 mean +0.46% PF-ex-top5 1.15 in  11% Sharpe +0.43 overlap RSI2  39% entries RSI2<10  72%
+  Cumulative RSI2 < 35  24+    n  31 win  74% PF 2.75 mean +0.73% PF-ex-top5 1.77 in  15% Sharpe +0.79 overlap RSI2  45% entries RSI2<10  71%
+

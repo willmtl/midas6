@@ -93,7 +93,7 @@ def rsi(c, n=14): d = c.diff(); return 100 - 100 / (1 + d.clip(lower=0).ewm(alph
 def intraday(x):
     i0 = sess.get_loc(x.d_in); idx = sess[max(0, i0 - 15):i0 + len(x.path.split())]
     b = pd.concat([D.bars_5m(x.t, f'{d:%Y-%m-%d}') for d in idx]).close
-    h1 = b.resample('60min', offset='30min').last().dropna(); h4 = b.resample('240min', offset='30min').last().dropna()   # 4h: 9:30-13:30, 13:30-16:00
+    h1 = b.resample('60min', offset='30min').last().dropna(); h4 = b.resample('240min', offset='90min').last().dropna()   # 4h: 9:30-13:30, 13:30-16:00
     m1, m4, r1 = macd_h(h1), macd_h(h4), rsi(h1)
     day = lambda s: s.groupby(s.index.date).last()
     f = pd.DataFrame({'h1_fall': day((m1 > 0) & (m1 < m1.shift()) & (m1.shift() < m1.shift(2))),

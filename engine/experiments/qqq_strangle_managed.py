@@ -16,6 +16,7 @@ import numpy as np
 import pandas as pd
 from engine import data
 from engine.backtest import Backtest, Ticker, pick
+from engine.experiments.income_etfs import total_return
 
 DTE, DELTA = int(os.environ.get("DTE", 45)), float(os.environ.get("DELTA", 0.16))
 TK, TAKE = os.environ.get("TK", "QQQ"), float(os.environ.get("TAKE", 0.5))
@@ -124,13 +125,16 @@ for d in entries:
         if r is not None:
             rows.append(dict(d=d, v=name, ret=r[0], rolls=r[1], exit=r[2], ivr=ivr[d]))
 df = pd.DataFrame(rows)
-df.to_csv(data.ROOT / f"{TK.lower()}_strangle_managed_{DTE}_{DELTA}_{TAKE}.csv", index=False)
+_dst = data.ROOT / f"{TK.lower()}_strangle_managed_{DTE}_{DELTA}_{TAKE}.csv"
+_tmp = str(_dst) + ".tmp"
+df.to_csv(_tmp, index=False)
+os.replace(_tmp, _dst)
 
 
 def stats(r):
     eq = (1 + r).cumprod()
     return (f"CAGR {(eq.iloc[-1] ** (12 / len(r)) - 1) * 100:5.1f}%  Sharpe {r.mean() / r.std() * np.sqrt(12):5.2f}  "
-            f"DD {(eq / eq.cummax() - 1).min() * 100:6.1f}%")
+            f"DD {(eq / eq.cummax().clip(lower=1) - 1).min() * 100:6.1f}%")
 
 
 print(f"{TK} {DELTA}d strangle {DTE} DTE, monthly, {df.d.min().date()}..{df.d.max().date()}; missing quotes priced: {missing[0]}"
@@ -144,6 +148,6 @@ for gate, m in [("all", lambda g: g.ivr > -1), ("IVR > 50", lambda g: g.ivr > 50
         k = g[m(g)]
         print(f"  {name:22s} n {len(k):3d} mean {k.ret.mean() * 100:+.2f}% win {(k.ret > 0).mean() * 100:3.0f}% worst {k.ret.min() * 100:5.1f}%"
               f" rolls {k.rolls.mean():.1f} | {stats(r)} | IS {stats(r[IS])} | OOS {stats(r[~IS])}")
-q = t.ind.adj.reindex([d for d in entries]).pct_change().shift(-1).dropna()
+q = total_return(TK, "2019-01-01")[0].reindex([d for d in entries])   # with dividends (ind.adj is split-only).pct_change().shift(-1).dropna()
 print(f" {TK} buy & hold monthly: {stats(q)}")
 print(" exits (all):", df.groupby("v").exit.value_counts().unstack(fill_value=0).to_dict("index"))

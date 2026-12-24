@@ -12,6 +12,7 @@ for tk in ('QQQ', 'SPY'):
     b = data.bars(tk, '2019-06-01')
     z = (ov * 100 / b.volume.reindex(ov.index)).dropna()
     z = z / z.rolling(60).mean().shift()
+    z = z.shift()   # the day's option volume is final only after the 16:00 close: usable from the next close
     c = b.adj_close
     print(f"\n{tk} {z.dropna().index[0]:%Y-%m-%d}..{z.index[-1]:%Y-%m-%d}  O/S median {(ov * 100 / b.volume).median():.2f}")
     for h in (5, 20):
@@ -25,6 +26,6 @@ for tk in ('QQQ', 'SPY'):
         print(f"  {h:2d}d  slope t/sqrt(h) {' | '.join(f'{x:+.1f}' for x in t)}   quintile means % " +
               ' '.join(f"{df.y[q == i].mean() * 100:+.2f}" for i in range(5)))
     r = c.pct_change().shift(-1).reindex(z.index).dropna()
-    top = (z.rank(pct=True) > .8).reindex(r.index)   # shortcut: full-sample quintile cut, look-ahead in the threshold only
+    top = (z.dropna().expanding(60).rank(pct=True) > .8).reindex(r.index, fill_value=False)   # top quintile vs history up to each day (no look-ahead)
     for lab, x in (('buy-and-hold', r), ('cash in top O/S quintile', r.where(~top, 0))):
         print(f"  {lab:26s} " + ' | '.join(f"Shp {s.mean() / s.std() * 252 ** .5:.2f}" for s in (x, x[:'2022'], x['2023':])))

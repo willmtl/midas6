@@ -34,7 +34,7 @@ def _stats(r, spy):
         return dict(total=0, vs_spy=0, sharpe=0, dd=0, win=0)
     tot = float(np.prod(1 + r) - 1) * 100; sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1)) - 1).min() * 100)   # base 1: a first-month loss counts
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 win=round((r > 0).mean() * 100, 1))
 
@@ -63,7 +63,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol = pd.DataFrame({t: (stock_daily[t]["Close"] * stock_daily[t]["Volume"]).rolling(20).mean()
                          .resample("ME").last().reindex(midx) for t in common
@@ -99,7 +99,7 @@ def build():
             e_ = eq.loc[date, h]
             if pd.isna(e_) or e_ >= 0 or not (pd.notna(ni.loc[date, h]) and ni.loc[date, h] <= 0):
                 continue
-            r = _ret_delist(px[h], date, ndate)
+            r = _ret_delist(px[h], date, ndate, daily=stock_daily[h]["Close"] if h in stock_daily else None)
             if r is not None and np.isfinite(r):
                 d_slot.append(float(r))
         core.append(float(np.mean(f_slot)))
@@ -131,14 +131,14 @@ def build():
         for name, series in (("core", leg_core), ("bear_gated", leg_bear), ("final", leg_full), ("spy", spies)):
             s = series[m22]
             b22[name] = dict(ret=round(float(np.prod(1 + s) - 1) * 100, 1),
-                             dd=round(float(((np.cumprod(1 + s) / np.maximum.accumulate(np.cumprod(1 + s))) - 1).min() * 100), 1))
+                             dd=round(float(((np.cumprod(1 + s) / np.maximum(np.maximum.accumulate(np.cumprod(1 + s)), 1)) - 1).min() * 100), 1))
         print(f"\n=== 2022 BEAR (the only in-sample crisis) ===", flush=True)
         for k, v in b22.items():
             print(f"  {k:12} return {v['ret']:>7}%  maxDD {v['dd']:>7}%", flush=True)
 
     fin = legs[f"+ {int(W_DIST*100)}% DISTRESS (final)"]; c = legs["CORE flagship"]
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "distress_weight": W_DIST, "warmup": WARMUP, "benchmark": BENCH,
                    "months": int(len(core)), "cash_gated_months": n_cash},
         "legs": legs, "spy": spy_ref, "bear_2022": b22,
@@ -163,7 +163,9 @@ def main():
     from pathlib import Path
     OUT = Path("/app/.data/studies/final_portfolio.json")
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

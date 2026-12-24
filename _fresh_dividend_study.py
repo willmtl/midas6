@@ -51,8 +51,8 @@ def _cross(x, sma):
 
 def fresh_events(df, mode="D"):
     """Dates where the fresh composite COMPLETES: the later of the two crossovers
-    lands today while the other crossover is within `window` and Sortino>0 & MACD green
-    hold today (matches trend_analyzer fresh_days==0). Deduped within `window` bars."""
+    lands today while the other crossover is within `window` and Sortino>0 holds today
+    (MACD removed; matches trend_analyzer fresh_days==0). Deduped within `window` bars."""
     if mode == "W":
         agg = {c: getattr(df[c].resample("W-FRI"), how)()
                for c, how in (("Open", "first"), ("High", "max"), ("Low", "min"),
@@ -180,5 +180,7 @@ for mode, label in (("D", "DAILY fresh"), ("W", "WEEKLY fresh")):
     for g, bs, es in sorted(rowsps, key=lambda r: r[1]["avg"], reverse=True):
         print(f"  {g:24} {bs['n']:>7} {bs['avg']:>7.2f}% {bs['hit']:>5.0f}% {es['avg']:>8.2f}% {bs['avg']-es['avg']:>+6.2f}%")
 
-json.dump(results, open(".data/dividends/fresh_dividend_study.json", "w"), indent=2, default=str)
+_tmp = str(".data/dividends/fresh_dividend_study.json") + ".tmp"
+json.dump(results, open(_tmp, "w"), indent=2, default=str)
+os.replace(_tmp, ".data/dividends/fresh_dividend_study.json")
 print("\nSaved -> .data/dividends/fresh_dividend_study.json")

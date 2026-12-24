@@ -1,0 +1,11 @@
+months 95 (2019-01..2026-11); 21-session NUE+STLD return after availability; all-month median +3.74%
+
+margin rule (long top third, short bottom third of 3m change, past-only terciles)
+  2019       trades   7 sum   +9.22pt median +7.87 win 57% | ex-top10% |x|  +21.44 | long n 6 median r +2.79%, short n 1 median r -8.33% | rank corr(margin, r) +0.10
+  IS 2020-23 trades  40 sum  +39.15pt median -2.46 win 45% | ex-top10% |x|  -71.02 | long n 18 median r +2.10%, short n 22 median r +4.96% | rank corr(margin, r) +0.09
+  OOS 2024+  trades  21 sum  +16.30pt median +0.54 win 52% | ex-top10% |x|  -18.19 | long n 12 median r +1.25%, short n 9 median r +7.47% | rank corr(margin, r) -0.06
+
+steel rule (long top third, short bottom third of 3m change, past-only terciles)
+  2019       trades  12 sum  +15.13pt median +2.97 win 58% | ex-top10% |x|   +2.91 | long n 0 median r +nan%, short n 12 median r -2.97% | rank corr(steel, r) -0.01
+  IS 2020-23 trades  45 sum  +94.80pt median +2.00 win 56% | ex-top10% |x|  -22.20 | long n 21 median r +6.11%, short n 24 median r +4.47% | rank corr(steel, r) +0.08
+  OOS 2024+  trades  31 sum +100.10pt median +2.91 win 58% | ex-top10% |x|  +32.86 | long n 17 median r +7.07%, short n 14 median r +3.33% | rank corr(steel, r) +0.28

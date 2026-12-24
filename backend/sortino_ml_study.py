@@ -100,7 +100,7 @@ for tk in uni:
     f.iloc[[t[0] for t in trips], f.columns.get_loc("pine_buy")] = True
     mc = mcap_m[tk].reindex(idx, method="ffill") if (mcap_m is not None and tk in mcap_m.columns) else pd.Series(np.nan, idx)
     f["log_mcap"] = np.log10(mc)
-    keep = (f["since_x"] <= POST) & (pos >= WARM) & (idx >= START) & (dvol >= S.MINVOL) & ~(mc < MCAP_FLOOR) & f["y"].notna()
+    keep = (f["since_x"] <= POST) & (pos >= WARM) & (idx >= START) & (dvol >= S.MINVOL) & ((mc >= MCAP_FLOOR) if mcap_m is not None else True) & f["y"].notna()   # unknown mcap is not eligible (NaN used to pass the floor)
     f = f[keep]
     f["tk"] = tk
     rows.append(f)
@@ -194,7 +194,13 @@ print("\nreference:", {k: {kk: round(vv, 4) for kk, vv in v.items()} for k, v in
 print("rank corr train vs holdout mean across rules:", round(ic(res.tr, res.ho), 3))
 
 os.makedirs(OUT, exist_ok=True)
-df.to_parquet(os.path.join(OUT, "sortino_ml_rows.parquet"))
+_dst = os.path.join(OUT, "sortino_ml_rows.parquet")
+_tmp = str(_dst) + ".tmp"
+df.to_parquet(_tmp)
+os.replace(_tmp, _dst)
+_dst = os.path.join(OUT, "sortino_ml_study.json")
+_tmp = str(_dst) + ".tmp"
 json.dump(dict(walk_forward=wf.to_dict("records"), holdout=hold, importance=imp.to_dict(), pdp=pdp,
                top_rules=res.head(100).to_dict("records"), reference=ref),
-          open(os.path.join(OUT, "sortino_ml_study.json"), "w"), indent=1, default=float)
+          open(_tmp, "w"), indent=1, default=float)
+os.replace(_tmp, _dst)

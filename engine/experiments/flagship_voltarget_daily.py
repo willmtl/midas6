@@ -60,7 +60,7 @@ for name, d, a in (("no add", 0, 0),):
             print("nan month", dt, nd[dt], flush=True)
         eq.append(lvl * book.iloc[1:])
         lvl *= book.iloc[-1]
-    e = pd.concat(eq)
+    e = pd.concat([pd.Series([1.0], [pd.Timestamp(q.date.min())])] + eq)   # 1.0 base at the first formation close: day one counts
     e = e[~e.index.duplicated(keep="last")]
     r0 = e.pct_change().dropna()
     rv = r0.rolling(20).std().shift(1) * np.sqrt(252)
@@ -71,10 +71,10 @@ for name, d, a in (("no add", 0, 0),):
             books[f"vt {tgt:.2f} cap {cap}"] = x * r0 - (x - 1).clip(lower=0) * 0.05 / 252 - x.diff().abs().fillna(0) * 0.001
     print(f"book realised vol {r0.std() * np.sqrt(252):.2f}", flush=True)
     for nm, r in books.items():
-        e = (1 + r).cumprod()
+        e = pd.concat([pd.Series([1.0], [r.index[0] - pd.offsets.BDay()]), (1 + r).cumprod()])   # 1.0 base: day one counts, DD from 1
         out = []
         for sl in (slice(None), slice(None, "2020-12-31"), slice("2021-01-01", None)):
-            x = e[sl]
+            x = e[sl] if sl.start is None else e["2020-12-31":]   # OOS levels from the 2020 close: keep the first 2021 return
             st = stats(x)
             out.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(252):.2f} / {st['max_dd'] * 100:6.1f}")
         print(f"  {nm:18s} {' | '.join(out)}", flush=True)

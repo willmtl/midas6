@@ -67,14 +67,16 @@ def rv(c, n):
 
 
 def raw_close(tk):
-    """Unadjusted Polygon daily closes 2022-09..2026-01 (cached): Candle closes are dividend-adjusted, option strikes are not."""
+    """Unadjusted Polygon daily closes 2022-09..2026-01 (cached): Candle closes are split-adjusted, option strikes are not."""
     fp = os.path.join(RAW_DIR, f"{tk}.json")
     if not os.path.exists(fp):
         r = requests.get(f"https://api.polygon.io/v2/aggs/ticker/{tk.replace('-', '.')}/range/1/day/2022-09-01/2026-01-31",
                          params=dict(adjusted="false", limit=50000, apiKey=os.environ["POLYGON_API_KEY"]), timeout=60).json()
         os.makedirs(RAW_DIR, exist_ok=True)
+        _tmp = str(fp) + ".tmp"
         json.dump({str(pd.Timestamp(b["t"], unit="ms").date()): b["c"]   # UTC date: recent bars carry t=02:00 UTC
-                   for b in r.get("results", [])}, open(fp, "w"))
+                   for b in r.get("results", [])}, open(_tmp, "w"))
+        os.replace(_tmp, fp)
     d = json.load(open(fp))
     return pd.Series(d.values(), index=pd.to_datetime(list(d.keys())), dtype=float)
 
@@ -159,7 +161,7 @@ def part_d(px):
                 continue
             i = int(dates.searchsorted(pd.Timestamp(r["entry_date"])))
             x = int(dates.searchsorted(pd.Timestamp(r["expiry"]), side="right")) - 1
-            if i < 252 or x <= i or x >= len(c):
+            if i < 252 or x <= i or x >= len(c) or pd.Timestamp(r["expiry"]) > dates[-1]:   # unexpired at data end: no settle
                 continue
             sp = option_spots(c, i, x, raw)
             if not sp:
@@ -182,7 +184,7 @@ def part_d(px):
                 prem = quotes[K]
                 if prem > bs_call(S0, K, T, 3 * v63[i]):   # split-unadjusted strikes / stale prints
                     continue
-                rh = c[x] / c[i] - 1                     # total return (adjusted closes); option legs on raw prices
+                rh = c[x] / c[i] - 1                     # price return (split-adjusted closes); option legs on raw prices
                 rc = rh + (prem * (1 - FRIC) - max(ST - K, 0)) / S0
                 bs = bs_call(S0, K, T, v63[i])
                 gates = [g for g in GATES if gate_open(c, i, g)]

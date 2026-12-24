@@ -278,7 +278,7 @@ def _macd_great(df):
 def sig_macd_great(df):
     """Day the MACD enters its 'great' state (MACD > signal AND MACD > 0)."""
     great = _macd_great(df)
-    return great & (~great.shift(1).fillna(False))
+    return great & (~great.shift(1, fill_value=False))
 
 
 DD_THRESHOLD = 0.30  # min drawdown from running ATH to qualify (0.30 = 30% below high)
@@ -2161,6 +2161,11 @@ def exit_fixed(df, entry_idx, days):
     exit_idx = entry_idx + days
     return exit_idx if exit_idx < len(df) else None
 
+def _timeout_exit(df, entry_idx, max_hold):
+    """No exit signal fired: time out at max_hold, or None (dropped, like exit_fixed) when the
+    series ends first, so a still-open trade is not booked as a finished one at the last bar."""
+    return exit_fixed(df, entry_idx, max_hold)
+
 def exit_next_gap_down(df, entry_idx, max_hold=60):
     """Hold until next gap down, max 60 days."""
     for i in range(entry_idx + 1, min(entry_idx + max_hold, len(df))):
@@ -2168,7 +2173,7 @@ def exit_next_gap_down(df, entry_idx, max_hold=60):
         cur_open = df["Open"].iloc[i]
         if prev_low > 0 and (cur_open - prev_low) / prev_low * 100 <= -0.5:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 def exit_next_gap_up(df, entry_idx, max_hold=60):
     """Hold until next gap up, max 60 days."""
@@ -2177,7 +2182,7 @@ def exit_next_gap_up(df, entry_idx, max_hold=60):
         cur_open = df["Open"].iloc[i]
         if prev_high > 0 and (cur_open - prev_high) / prev_high * 100 >= 0.5:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 def exit_rsi_cross_down(df, entry_idx, max_hold=60):
     """Hold until RSI crosses below its SMA."""
@@ -2186,7 +2191,7 @@ def exit_rsi_cross_down(df, entry_idx, max_hold=60):
     for i in range(entry_idx + 2, min(entry_idx + max_hold, len(df))):
         if rsi.iloc[i] < sma.iloc[i] and rsi.iloc[i-1] >= sma.iloc[i-1]:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 def exit_rsi_cross_up(df, entry_idx, max_hold=60):
     """Hold until RSI crosses above its SMA."""
@@ -2195,7 +2200,7 @@ def exit_rsi_cross_up(df, entry_idx, max_hold=60):
     for i in range(entry_idx + 2, min(entry_idx + max_hold, len(df))):
         if rsi.iloc[i] > sma.iloc[i] and rsi.iloc[i-1] <= sma.iloc[i-1]:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 def exit_rsi_overbought(df, entry_idx, max_hold=60):
     """Hold until RSI > 70."""
@@ -2203,7 +2208,7 @@ def exit_rsi_overbought(df, entry_idx, max_hold=60):
     for i in range(entry_idx + 1, min(entry_idx + max_hold, len(df))):
         if rsi.iloc[i] > 70:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 def exit_rsi_oversold(df, entry_idx, max_hold=60):
     """Hold until RSI < 30."""
@@ -2211,7 +2216,7 @@ def exit_rsi_oversold(df, entry_idx, max_hold=60):
     for i in range(entry_idx + 1, min(entry_idx + max_hold, len(df))):
         if rsi.iloc[i] < 30:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 def exit_trailing_stop(df, entry_idx, stop_pct=5, max_hold=120):
     """Trailing stop loss."""
@@ -2222,7 +2227,7 @@ def exit_trailing_stop(df, entry_idx, stop_pct=5, max_hold=120):
             peak = price
         if (price - peak) / peak * 100 <= -stop_pct:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 def exit_stop_loss(df, entry_idx, stop_pct=3, max_hold=60):
     """Fixed stop loss from entry."""
@@ -2230,7 +2235,7 @@ def exit_stop_loss(df, entry_idx, stop_pct=3, max_hold=60):
     for i in range(entry_idx + 1, min(entry_idx + max_hold, len(df))):
         if (df["Close"].iloc[i] - entry_price) / entry_price * 100 <= -stop_pct:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 def exit_take_profit(df, entry_idx, target_pct=5, max_hold=60):
     """Take profit at target %."""
@@ -2238,7 +2243,7 @@ def exit_take_profit(df, entry_idx, target_pct=5, max_hold=60):
     for i in range(entry_idx + 1, min(entry_idx + max_hold, len(df))):
         if (df["Close"].iloc[i] - entry_price) / entry_price * 100 >= target_pct:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 def exit_macd_cross_down(df, entry_idx, max_hold=60):
     """Hold until MACD crosses below signal."""
@@ -2247,7 +2252,7 @@ def exit_macd_cross_down(df, entry_idx, max_hold=60):
     for i in range(entry_idx + 2, min(entry_idx + max_hold, len(df))):
         if macd.iloc[i] < sig.iloc[i] and macd.iloc[i-1] >= sig.iloc[i-1]:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 
 def _exit_rsi_sort_cross_down(df, entry_idx, max_hold=90):
@@ -2257,7 +2262,7 @@ def _exit_rsi_sort_cross_down(df, entry_idx, max_hold=90):
     for i in range(entry_idx + 2, min(entry_idx + max_hold, len(df))):
         if rs.iloc[i] < rs_sma.iloc[i] and rs.iloc[i-1] >= rs_sma.iloc[i-1]:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 
 def _exit_rsi_sort_cross_up(df, entry_idx, max_hold=90):
@@ -2267,7 +2272,7 @@ def _exit_rsi_sort_cross_up(df, entry_idx, max_hold=90):
     for i in range(entry_idx + 2, min(entry_idx + max_hold, len(df))):
         if rs.iloc[i] > rs_sma.iloc[i] and rs.iloc[i-1] <= rs_sma.iloc[i-1]:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 
 def _exit_rsi_sort_below50(df, entry_idx, max_hold=90):
@@ -2276,7 +2281,7 @@ def _exit_rsi_sort_below50(df, entry_idx, max_hold=90):
     for i in range(entry_idx + 2, min(entry_idx + max_hold, len(df))):
         if rs.iloc[i] < 50 and rs.iloc[i-1] >= 50:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 
 def _exit_rsi_sort_below30(df, entry_idx, max_hold=90):
@@ -2285,7 +2290,7 @@ def _exit_rsi_sort_below30(df, entry_idx, max_hold=90):
     for i in range(entry_idx + 2, min(entry_idx + max_hold, len(df))):
         if rs.iloc[i] < 30:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 
 def _exit_rsi_sort_above70(df, entry_idx, max_hold=90):
@@ -2294,7 +2299,7 @@ def _exit_rsi_sort_above70(df, entry_idx, max_hold=90):
     for i in range(entry_idx + 2, min(entry_idx + max_hold, len(df))):
         if rs.iloc[i] > 70:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 
 def _exit_rsi_level(df, entry_idx, level, max_hold=90):
@@ -2303,7 +2308,7 @@ def _exit_rsi_level(df, entry_idx, level, max_hold=90):
     for i in range(entry_idx + 1, min(entry_idx + max_hold, len(df))):
         if rsi.iloc[i] > level:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 
 def _exit_rsi_ob70_then_cross_dn(df, entry_idx, max_hold=120):
@@ -2316,7 +2321,7 @@ def _exit_rsi_ob70_then_cross_dn(df, entry_idx, max_hold=120):
             hit_70 = True
         if hit_70 and i > entry_idx + 1 and rsi.iloc[i] < rsi_sma.iloc[i] and rsi.iloc[i-1] >= rsi_sma.iloc[i-1]:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 
 def _exit_rs_ob70_then_cross_dn(df, entry_idx, max_hold=120):
@@ -2329,7 +2334,7 @@ def _exit_rs_ob70_then_cross_dn(df, entry_idx, max_hold=120):
             hit_70 = True
         if hit_70 and i > entry_idx + 1 and rs.iloc[i] < rs_sma.iloc[i] and rs.iloc[i-1] >= rs_sma.iloc[i-1]:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 
 def _exit_both_ob70_then_cross_dn(df, entry_idx, max_hold=120):
@@ -2353,28 +2358,28 @@ def _exit_both_ob70_then_cross_dn(df, entry_idx, max_hold=120):
             rs_crossed = True
         if rsi_crossed and rs_crossed:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 
 def _exit_seq_above_then_below(df, entry_idx, col, level, max_hold=120):
     """Hold until indicator goes above level then drops below it."""
     s = df[col] if col in df.columns else None
     if s is None:
-        return min(entry_idx + max_hold, len(df) - 1)
+        return _timeout_exit(df, entry_idx, max_hold)
     went_above = False
     for i in range(entry_idx + 1, min(entry_idx + max_hold, len(df))):
         if s.iloc[i] > level:
             went_above = True
         if went_above and s.iloc[i] < level and s.iloc[i-1] >= level:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 
 def _exit_level_then_cross_dn(df, entry_idx, col, level, sma_period, max_hold=120):
     """Hold until indicator goes above level then crosses below its SMA."""
     s = df[col] if col in df.columns else None
     if s is None:
-        return min(entry_idx + max_hold, len(df) - 1)
+        return _timeout_exit(df, entry_idx, max_hold)
     sma = s.rolling(sma_period).mean()
     hit_level = False
     for i in range(entry_idx + 1, min(entry_idx + max_hold, len(df))):
@@ -2382,7 +2387,7 @@ def _exit_level_then_cross_dn(df, entry_idx, col, level, sma_period, max_hold=12
             hit_level = True
         if hit_level and i > entry_idx + 1 and s.iloc[i] < sma.iloc[i] and s.iloc[i-1] >= sma.iloc[i-1]:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 
 def _exit_price_above_then_below_sma(df, entry_idx, period, max_hold=120):
@@ -2395,7 +2400,7 @@ def _exit_price_above_then_below_sma(df, entry_idx, period, max_hold=120):
             went_above = True
         if went_above and close.iloc[i] < sma.iloc[i] and close.iloc[i-1] >= sma.iloc[i-1]:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 
 def _exit_rs_cross_up_then_down(df, entry_idx, max_hold=120):
@@ -2408,7 +2413,7 @@ def _exit_rs_cross_up_then_down(df, entry_idx, max_hold=120):
             crossed_up = True
         if crossed_up and rs.iloc[i] < rs_sma.iloc[i] and rs.iloc[i-1] >= rs_sma.iloc[i-1]:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 
 def _exit_rsi_cross_up_then_down(df, entry_idx, max_hold=120):
@@ -2421,7 +2426,7 @@ def _exit_rsi_cross_up_then_down(df, entry_idx, max_hold=120):
             crossed_up = True
         if crossed_up and rsi.iloc[i] < rsi_sma.iloc[i] and rsi.iloc[i-1] >= rsi_sma.iloc[i-1]:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 
 def _exit_rsi_sort_cross_level(df, entry_idx, level, direction, max_hold=90):
@@ -2432,7 +2437,7 @@ def _exit_rsi_sort_cross_level(df, entry_idx, level, direction, max_hold=90):
             return i
         if direction == "up" and rs.iloc[i] > level and rs.iloc[i-1] <= level:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 
 def _exit_rsi_sort_b30_cross_up(df, entry_idx, max_hold=90):
@@ -2445,7 +2450,7 @@ def _exit_rsi_sort_b30_cross_up(df, entry_idx, max_hold=90):
             went_below_30 = True
         if went_below_30 and rs.iloc[i] > rs_sma.iloc[i] and rs.iloc[i-1] <= rs_sma.iloc[i-1]:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 
 def _exit_sort_above(df, entry_idx, level, max_hold=90):
@@ -2454,7 +2459,7 @@ def _exit_sort_above(df, entry_idx, level, max_hold=90):
     for i in range(entry_idx + 2, min(entry_idx + max_hold, len(df))):
         if sortino.iloc[i] > level:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 
 def _exit_sort_positive(df, entry_idx, max_hold=90):
@@ -2463,7 +2468,7 @@ def _exit_sort_positive(df, entry_idx, max_hold=90):
     for i in range(entry_idx + 2, min(entry_idx + max_hold, len(df))):
         if sortino.iloc[i] > 0 and sortino.iloc[i-1] <= 0:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 
 def _exit_omega_above1(df, entry_idx, max_hold=90):
@@ -2472,7 +2477,7 @@ def _exit_omega_above1(df, entry_idx, max_hold=90):
     for i in range(entry_idx + 2, min(entry_idx + max_hold, len(df))):
         if omega.iloc[i] > 1 and omega.iloc[i-1] <= 1:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 
 def _exit_first_of(df, entry_idx, exit_a, exit_b):
@@ -2493,7 +2498,7 @@ def _exit_price_below_sma(df, entry_idx, period, max_hold=90):
     for i in range(entry_idx + 2, min(entry_idx + max_hold, len(df))):
         if close.iloc[i] < sma.iloc[i] and close.iloc[i-1] >= sma.iloc[i-1]:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 
 def _exit_lower_low(df, entry_idx, max_hold=90, lookback=10):
@@ -2504,7 +2509,7 @@ def _exit_lower_low(df, entry_idx, max_hold=90, lookback=10):
         prev_min = low.iloc[max(0,i-2*lookback):i-lookback].min()
         if curr_min < prev_min:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 
 def _exit_sortino_neg(df, entry_idx, max_hold=60):
@@ -2513,7 +2518,7 @@ def _exit_sortino_neg(df, entry_idx, max_hold=60):
     for i in range(entry_idx + 2, min(entry_idx + max_hold, len(df))):
         if sortino.iloc[i] < 0:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 def _exit_omega_below1(df, entry_idx, max_hold=60):
     """Hold until Omega drops below 1."""
@@ -2521,7 +2526,7 @@ def _exit_omega_below1(df, entry_idx, max_hold=60):
     for i in range(entry_idx + 2, min(entry_idx + max_hold, len(df))):
         if omega.iloc[i] < 1:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 def _exit_rsi_below50(df, entry_idx, max_hold=60):
     """Hold until RSI drops below 50."""
@@ -2529,7 +2534,7 @@ def _exit_rsi_below50(df, entry_idx, max_hold=60):
     for i in range(entry_idx + 1, min(entry_idx + max_hold, len(df))):
         if rsi.iloc[i] < 50:
             return i
-    return min(entry_idx + max_hold, len(df) - 1)
+    return _timeout_exit(df, entry_idx, max_hold)
 
 
 EXITS = {
@@ -3287,12 +3292,14 @@ def run_all():
         if hasattr(idx, 'tz') and idx.tz is not None:
             idx = idx.tz_localize(None)
 
+        # FRED yields (published next day) and the VIX close (settles 16:15, after the MOC
+        # entry) are not knowable at the entry close -> tag with the PRIOR bar's value.
         if rates_regime is not None:
-            df["_regime"] = rates_regime.reindex(idx, method="ffill").fillna("").values
+            df["_regime"] = rates_regime.reindex(idx, method="ffill").shift(1).fillna("").values
         if rates_curve is not None:
-            df["_curve"] = rates_curve.reindex(idx, method="ffill").fillna("").values
+            df["_curve"] = rates_curve.reindex(idx, method="ffill").shift(1).fillna("").values
         if market_vix is not None:
-            df["_vix"] = market_vix.reindex(idx, method="ffill").fillna("").values
+            df["_vix"] = market_vix.reindex(idx, method="ffill").shift(1).fillna("").values
         if market_spy is not None:
             df["_spy_trend"] = market_spy.reindex(idx, method="ffill").fillna("").values
         if market_season is not None:

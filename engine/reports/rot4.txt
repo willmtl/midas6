@@ -1,0 +1,32 @@
+Simple rotation momentum (YouTube short mZeD3V_NKVw, Quantified Strategies: SPY / TLT / EFA / EEM, "100k in 2002 -> 1.4M,
+3m picks share: EEM 34% SPY 27% TLT 25% EFA 13%
+ SPY buy & hold
+  all   Sh +0.58 CAGR  +9.4 DD -56.5 exp 100% top5%  307%
+  03-19 Sh +0.53 CAGR  +8.1 DD -56.5 exp 100% top5%  336%
+  IS    Sh +0.54 CAGR +10.3 DD -34.1 exp 100% top5%  318%
+  OOS   Sh +0.97 CAGR +15.5 DD -19.0 exp 100% top5%  179%
+ equal weight 4 (monthly)
+  all   Sh +0.48 CAGR  +6.3 DD -45.6 exp 100% top5%  369%
+  03-19 Sh +0.53 CAGR  +7.2 DD -45.6 exp 100% top5%  336%
+  IS    Sh +0.17 CAGR  +1.4 DD -30.2 exp 100% top5%  998%
+  OOS   Sh +0.64 CAGR  +7.9 DD -13.3 exp 100% top5%  270%
+ best 3m
+  all   Sh +0.67 CAGR +11.5 DD -37.1 exp 100% top5%  273%
+  03-19 Sh +0.80 CAGR +14.0 DD -25.5 exp 100% top5%  231%
+  IS    Sh +0.33 CAGR  +4.7 DD -37.1 exp 99% top5%  542%
+  OOS   Sh +0.44 CAGR  +6.6 DD -19.4 exp 100% top5%  412%
+ best 1m
+  all   Sh +0.42 CAGR  +6.2 DD -50.8 exp 100% top5%  427%
+  03-19 Sh +0.53 CAGR  +8.3 DD -29.3 exp 100% top5%  338%
+  IS    Sh -0.05 CAGR  -2.9 DD -50.8 exp 100% top5%  nan%
+  OOS   Sh +0.47 CAGR  +7.0 DD -19.0 exp 100% top5%  376%
+ best 6m
+  all   Sh +0.42 CAGR  +6.5 DD -37.1 exp 99% top5%  425%
+  03-19 Sh +0.41 CAGR  +6.1 DD -31.1 exp 99% top5%  445%
+  IS    Sh +0.23 CAGR  +2.6 DD -37.1 exp 100% top5%  766%
+  OOS   Sh +0.77 CAGR +14.5 DD -21.7 exp 100% top5%  234%
+ best 12m
+  all   Sh +0.39 CAGR  +5.8 DD -30.0 exp 100% top5%  465%
+  03-19 Sh +0.37 CAGR  +5.4 DD -30.0 exp 100% top5%  492%
+  IS    Sh +0.22 CAGR  +2.3 DD -26.0 exp 99% top5%  833%
+  OOS   Sh +0.71 CAGR +13.6 DD -23.4 exp 100% top5%  254%

@@ -1,0 +1,90 @@
+First 15-minute candle red, second closes below its low: short to late day (video zqr_tq5_Pfc, Nifty, 27 trades Jan-Aug 2026,
+win 63%, mean +0.07% a trade), 2026-12-23. On QQQ / SPY / IWM regular-session 15-minute bars 2020-2026: 9:30 bar red and the
+9:45 bar closes below the 9:30 low -> short at the 9:45 bar's close (10:00). Stop: the first 15-minute close above the 9:30 high
+(out at that close). Else out at the 14:45 bar's close (15:00, his 2:45 in a 3:30 session) or the 15:45 bar's close (16:00).
+Mirror 'long': 9:30 green, 9:45 closes above its high, long. 1 bp a side, 1x notional (no compounding of the % column).
+Columns: all | IS 2020-23 | OOS 2024+; tails = share of total from the top 5% of trades.
+  deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/red15.py
+QQQ short (red) out 15:00
+  all n  269 win  46% mean +0.003% t +0.06 Sh/yr +0.02
+  IS  n  136 win  48% mean +0.006% t +0.06 Sh/yr +0.03
+  OOS n  133 win  45% mean +0.001% t +0.01 Sh/yr +0.01
+  2026 n   42 win  55% mean +0.055% t +0.45 Sh/yr +0.45
+  trade % q05/50/95 -1.27 -0.04 +1.55; top 5% trades 2974% of total
+
+QQQ short (red) out 16:00
+  all n  269 win  46% mean +0.035% t +0.56 Sh/yr +0.21
+  IS  n  136 win  48% mean +0.041% t +0.40 Sh/yr +0.20
+  OOS n  133 win  45% mean +0.029% t +0.41 Sh/yr +0.24
+  2026 n   42 win  48% mean +0.065% t +0.45 Sh/yr +0.45
+  trade % q05/50/95 -1.32 -0.11 +1.87; top 5% trades 342% of total
+
+QQQ long (green) out 15:00
+  all n  344 win  55% mean +0.053% t +1.26 Sh/yr +0.48
+  IS  n  194 win  58% mean +0.098% t +1.52 Sh/yr +0.76
+  OOS n  150 win  52% mean -0.005% t -0.10 Sh/yr -0.06
+  2026 n   50 win  46% mean -0.053% t -0.58 Sh/yr -0.58
+  trade % q05/50/95 -1.05 +0.08 +1.21; top 5% trades 163% of total
+
+QQQ long (green) out 16:00
+  all n  344 win  55% mean +0.049% t +1.04 Sh/yr +0.39
+  IS  n  194 win  57% mean +0.080% t +1.08 Sh/yr +0.54
+  OOS n  150 win  53% mean +0.009% t +0.18 Sh/yr +0.11
+  2026 n   50 win  48% mean -0.080% t -0.87 Sh/yr -0.87
+  trade % q05/50/95 -1.11 +0.09 +1.35; top 5% trades 202% of total
+
+SPY short (red) out 15:00
+  all n  279 win  40% mean -0.052% t -1.22 Sh/yr -0.46
+  IS  n  148 win  39% mean -0.095% t -1.42 Sh/yr -0.71
+  OOS n  131 win  40% mean -0.002% t -0.04 Sh/yr -0.02
+  2026 n   41 win  54% mean +0.077% t +0.84 Sh/yr +0.84
+  trade % q05/50/95 -0.90 -0.14 +1.16; top 5% trades nan% of total
+
+SPY short (red) out 16:00
+  all n  279 win  41% mean -0.056% t -1.10 Sh/yr -0.42
+  IS  n  148 win  39% mean -0.115% t -1.40 Sh/yr -0.70
+  OOS n  131 win  42% mean +0.011% t +0.20 Sh/yr +0.11
+  2026 n   41 win  49% mean +0.072% t +0.64 Sh/yr +0.64
+  trade % q05/50/95 -0.96 -0.20 +1.39; top 5% trades nan% of total
+
+SPY long (green) out 15:00
+  all n  333 win  50% mean +0.019% t +0.63 Sh/yr +0.24
+  IS  n  201 win  54% mean +0.036% t +0.87 Sh/yr +0.43
+  OOS n  132 win  45% mean -0.008% t -0.21 Sh/yr -0.12
+  2026 n   47 win  38% mean -0.038% t -0.57 Sh/yr -0.57
+  trade % q05/50/95 -0.79 +0.02 +0.90; top 5% trades 323% of total
+
+SPY long (green) out 16:00
+  all n  333 win  50% mean +0.027% t +0.80 Sh/yr +0.30
+  IS  n  201 win  52% mean +0.055% t +1.14 Sh/yr +0.57
+  OOS n  132 win  48% mean -0.016% t -0.41 Sh/yr -0.24
+  2026 n   47 win  45% mean -0.051% t -0.77 Sh/yr -0.77
+  trade % q05/50/95 -0.79 +0.01 +0.97; top 5% trades 286% of total
+
+IWM short (red) out 15:00
+  all n  302 win  47% mean +0.008% t +0.16 Sh/yr +0.06
+  IS  n  179 win  47% mean -0.017% t -0.25 Sh/yr -0.12
+  OOS n  123 win  46% mean +0.045% t +0.63 Sh/yr +0.36
+  2026 n   48 win  46% mean +0.071% t +0.61 Sh/yr +0.61
+  trade % q05/50/95 -1.27 -0.06 +1.49; top 5% trades 1280% of total
+
+IWM short (red) out 16:00
+  all n  302 win  48% mean +0.002% t +0.04 Sh/yr +0.01
+  IS  n  179 win  52% mean -0.024% t -0.32 Sh/yr -0.16
+  OOS n  123 win  42% mean +0.040% t +0.52 Sh/yr +0.30
+  2026 n   48 win  40% mean +0.050% t +0.39 Sh/yr +0.39
+  trade % q05/50/95 -1.28 -0.04 +1.65; top 5% trades 6050% of total
+
+IWM long (green) out 15:00
+  all n  298 win  48% mean -0.038% t -0.75 Sh/yr -0.28
+  IS  n  178 win  51% mean +0.003% t +0.04 Sh/yr +0.02
+  OOS n  120 win  43% mean -0.099% t -1.40 Sh/yr -0.81
+  2026 n   44 win  34% mean -0.156% t -1.37 Sh/yr -1.37
+  trade % q05/50/95 -1.34 -0.03 +1.39; top 5% trades nan% of total
+
+IWM long (green) out 16:00
+  all n  298 win  49% mean -0.011% t -0.19 Sh/yr -0.07
+  IS  n  178 win  50% mean +0.036% t +0.45 Sh/yr +0.23
+  OOS n  120 win  47% mean -0.080% t -1.08 Sh/yr -0.62
+  2026 n   44 win  39% mean -0.117% t -0.96 Sh/yr -0.96
+  trade % q05/50/95 -1.37 -0.02 +1.52; top 5% trades nan% of total

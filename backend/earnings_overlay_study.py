@@ -33,7 +33,7 @@ def _stats(r, spy):
         return dict(total=0, vs_spy=0, sharpe=0, dd=0, win=0)
     tot = float(np.prod(1 + r) - 1) * 100; sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100)
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 win=round((r > 0).mean() * 100, 1))
 
@@ -56,8 +56,11 @@ def _earnings_panels(tickers, midx):
     panels = {f: {} for f in ["eps_surp", "gscore", "guid", "rdate_num"]}
     for tk, g in df.groupby("ticker", sort=False):
         g = g.sort_values("rdate").drop_duplicates("rdate", keep="last").set_index("rdate")
+        g.index = g.index + pd.Timedelta(days=1)   # after-close reports on a month-end are not known at that close
         for f in ["eps_surp", "gscore", "guid"]:
             s = pd.to_numeric(g[f], errors="coerce")
+            if f != "eps_surp":                 # guidance comes from an estimate snapshot up to 30d after report_date
+                s.index = s.index + pd.Timedelta(days=31)
             panels[f][tk] = s.reindex(s.index.union(midx)).ffill().reindex(midx)
         rnum = pd.Series(g.index.values.astype("int64"), index=g.index)   # last report_date as ns
         panels["rdate_num"][tk] = rnum.reindex(rnum.index.union(midx)).ffill().reindex(midx)
@@ -87,7 +90,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol = pd.DataFrame({t: (stock_daily[t]["Close"] * stock_daily[t]["Volume"]).rolling(20).mean()
                          .resample("ME").last().reindex(midx) for t in common
@@ -111,17 +114,17 @@ def build():
         top = accel.loc[date].dropna().sort_values(ascending=False).head(TOP_N).index
         srow, grow, urow, rrow = surp.loc[date], gsc.loc[date], guid.loc[date], rnum.loc[date]
         date_ns = date.value
-        f_slot, t_slot, fil_slot = [], [], []
+        f_slot, t_slot, fil_slot = [], [], []; held = set()   # one slot per stock
         for etf in top:
             _, holds = sector_map.get(etf, (etf, []))
-            c = [h for h in holds if h in px.columns and _available_at(px[h], date) and pd.notna(pb.loc[date, h])
+            c = [h for h in holds if h in px.columns and h not in held and _available_at(px[h], date) and pd.notna(pb.loc[date, h])
                  and pb.loc[date, h] > 0 and not bool(trap.loc[date, h])
                  and pd.notna(dvol.loc[date, h]) and dvol.loc[date, h] >= 5e6]
             g = [x for x in c if bool(low.loc[date, x])] or c
             if not g:
                 continue
-            pick = pb.loc[date, g].idxmin()
-            r = _ret_delist(px[pick], date, ndate)
+            pick = pb.loc[date, g].idxmin(); held.add(pick)
+            r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
             if r is None or not np.isfinite(r):
                 continue
             r = float(r); f_slot.append(r); pt += 1
@@ -139,7 +142,7 @@ def build():
             # TILT: cheapest-P/B among grounded-positive candidates (fallback flagship)
             gp = [x for x in g if pd.notna(grow.get(x)) and grow.get(x) > 0]
             tpick = pb.loc[date, gp].idxmin() if gp else pick
-            tr = _ret_delist(px[tpick], date, ndate)
+            tr = _ret_delist(px[tpick], date, ndate, daily=stock_daily[tpick]["Close"] if tpick in stock_daily else None)
             if tr is not None and np.isfinite(tr):
                 t_slot.append(float(tr))
             # FILTER: only take pick if it's grounded-positive
@@ -169,14 +172,15 @@ def build():
     beat, miss = _w(cond["beat"]), _w(cond["miss"])
     fresh = _w(cond["fresh_beat"])
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "fresh_days": FRESH_DAYS, "benchmark": BENCH, "months": int(len(flag)),
                    "coverage_pct": round(pw / max(pt, 1) * 100, 1)},
         "conditional": {k: _w(v) for k, v in cond.items()},
         "flagship": fb, "grounded_tilt": tb, "grounded_filter": flb,
         "tilt_lift_pp": round(tb["vs_spy"] - fb["vs_spy"], 1), "filter_lift_pp": round(flb["vs_spy"] - fb["vs_spy"], 1),
-        "verdict": (f"On the flagship pick: EPS beat {beat['mean_pct']}%/{beat['win_pct']}%win vs miss {miss['mean_pct']}%/"
-                    f"{miss['win_pct']}% ({beat['mean_pct']-miss['mean_pct']:+.2f}pp); fresh-beat (PEAD) "
+        "verdict": ((f"On the flagship pick: EPS beat {beat['mean_pct']}%/{beat['win_pct']}%win vs miss {miss['mean_pct']}%/"
+                     f"{miss['win_pct']}% ({beat['mean_pct']-miss['mean_pct']:+.2f}pp); " if beat and miss
+                     else "On the flagship pick: EPS beat/miss n/a (one side empty); ") + f"fresh-beat (PEAD) "
                     f"{fresh['mean_pct'] if fresh else 'n/a'}%. Grounded TILT {tb['vs_spy']-fb['vs_spy']:+.1f}pp, "
                     f"FILTER {flb['vs_spy']-fb['vs_spy']:+.1f}pp vs flagship. " + (
                     "Earnings surprise is a REAL confirming/timing overlay — beat>miss and the tilt lifts the flagship; "
@@ -185,7 +189,7 @@ def build():
                     "Earnings surprise does NOT improve the flagship at portfolio level — informational like the other "
                     "overlays; value+quality already prices the fundamentals in. PEAD is a standalone anomaly, not "
                     "additive to deep-value rotation.")),
-        "caveat": "PIT on report_date (grounded_score derived from reported numbers+guidance, known at report). "
+        "caveat": "PIT on report_date (eps_surp at report; grounded_score/guidance lagged 31d: estimate snapshot can be up to 30d after report). "
                   "Coverage < 100%. In-sample ~5y, no fees. FILTER cashes months with no grounded-positive pick.",
     }
     return payload
@@ -196,7 +200,9 @@ def main():
     from pathlib import Path
     OUT = Path("/app/.data/studies/earnings_overlay.json")
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

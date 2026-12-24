@@ -78,12 +78,14 @@ for tk in os.environ.get('TKS', 'SPY,QQQ,IWM').split(','):
             pnl = val - cost
             if pnl >= TAKE * cap or (fe - d2).days <= OUT_DTE:
                 break
+        else:  # data ends before the exit: trade not finished
+            continue
         pb = sum(s * px(d2, e, r, k, S2, -s) for e, r, k, s in legs[:3]) - bwb
         rows.append(dict(d=d, bwb=pb / cap, diag=(pnl - pb) / cap, mv=S2 / S - 1, ret=pnl / cap, hit=pnl >= TAKE * cap, days=days.index(d2) - i, cap=cap / S))
     r = pd.DataFrame(rows).set_index('d')
     st = lambda x: (f"n {len(x):3d} mean {x.mean():+.2%} win {(x > 0).mean():.0%} worst {x.min():+.1%} "
                     f"Sharpe {x.mean() / x.std() * np.sqrt(52):5.2f} CAGR {(1 + x).prod() ** (52 / len(x)) - 1:+.1%} "
-                    f"DD {((1 + x).cumprod() / (1 + x).cumprod().cummax() - 1).min():+.1%}")
+                    f"DD {((1 + x).cumprod() / (1 + x).cumprod().cummax().clip(lower=1) - 1).min():+.1%}")
     print(f"{tk} flyagonal DIAG {DIAG} FILL {FILL} TAKE {TAKE}: take hit {r.hit.mean():.0%}, mean days {r.days.mean():.1f}, "
           f"capital {r.cap.mean():.1%} of spot")
     if os.environ.get('DIAGN'):

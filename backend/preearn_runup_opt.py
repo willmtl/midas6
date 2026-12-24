@@ -4,7 +4,7 @@ earnings (entry IV still low), then let IV RAMP into the print. Two exits:
   PRE  = sell at t-1 (day before print): harvest run-up drift + IV ramp, NO event risk, NO VRP, NO IV crush.
   POST = sell at t+1 (day after print): adds the realized event move MINUS the IV crush.
 For each option-liquid earnings event (report>=2022-06, Polygon options-aggs coverage): pick expiry nearest
-on/after report (<=report+24d); at entry t-K choose ATM strike nearest entry spot; price CALL and STRADDLE from
+on/after t+1 (<=report+24d); at entry t-K choose ATM strike nearest entry spot; price CALL and STRADDLE from
 real daily contract closes at t-K, t-1, t+1. K in {5 (~1wk), 10 (~2wk)}. Net of per-side spread haircut.
 Resumable JSONL. --summarize aggregates + BacktestResult[preearn_runup_opt].
 Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/preearn_runup_opt.py [--summarize]"""
@@ -20,6 +20,18 @@ from threading import Lock
 from seq_fundamental_study import load_candles, MIN_BARS, _chunk
 from signal_discovery import _universe, PRICE_FLOOR
 from api.tasks import _polygon_get, _polygon_paginate
+from price_basis import load_splits
+_SPLITS = load_splits()
+
+
+def _future_split_mult(tk, day):
+    """Candles are split-ADJUSTED but option strikes as-of a past date are AS-TRADED: multiply an adjusted price at
+    `day` by the product of split ratios strictly after `day` to put it on the contract/strike basis."""
+    m, ds = 1.0, str(day)[:10]
+    for d, r in (_SPLITS.get(tk) or {}).items():
+        if d > ds and r and float(r) > 0:
+            m *= float(r)
+    return m
 
 OUT = Path("/app/.data/studies/preearn_runup_opt.jsonl")
 LIQ_MIN = 100e6
@@ -57,13 +69,16 @@ def build_worklist():
                 t = int(np.searchsorted(di, np.datetime64(rd), side="left"))
                 if t - max(KS) < 0 or t + 1 >= n:
                     continue
-                if not (np.isfinite(dvol20[t - 1]) and dvol20[t - 1] >= LIQ_MIN):
+                a0 = t - max(KS)            # liquidity read at the earliest entry (t-1 would peek past entry)
+                if not (np.isfinite(dvol20[a0]) and dvol20[a0] >= LIQ_MIN):
                     continue
-                sp = {str(K): (round(float(close[t - K]), 4), str(dates[t - K].date())) for K in KS}
+                # entry spot on the AS-TRADED basis (strikes as-of t-K are unadjusted; candles are split-adjusted)
+                sp = {str(K): (round(float(close[t - K]) * _future_split_mult(tk, dates[t - K]), 4), str(dates[t - K].date()))
+                      for K in KS}
                 if any(v[0] <= PRICE_FLOOR for v in sp.values()):
                     continue
                 work.append(dict(tk=tk, report=str(pd.Timestamp(rd).date()), t1=str(dates[t - 1].date()),
-                                 tp1=str(dates[t + 1].date()), entry=sp, liq=liq_tier(float(dvol20[t - 1]))))
+                                 tp1=str(dates[t + 1].date()), entry=sp, liq=liq_tier(float(dvol20[a0]))))
         done += len(ch)
     return work
 
@@ -104,7 +119,9 @@ def fetch_event(w):
             cons = None
         if not cons:
             continue
-        exps = sorted(set(c["expiration_date"] for c in cons))
+        exps = sorted(set(c["expiration_date"] for c in cons if c["expiration_date"] >= tp1))  # must survive the t+1 exit
+        if not exps:
+            continue
         exp = exps[0]
         cand = [c for c in cons if c["expiration_date"] == exp]
         strikes = sorted(set(c["strike_price"] for c in cand))
@@ -146,7 +163,7 @@ def run_fetch(workers=12):
     done = load_done()
     todo = [w for w in work if (w["tk"], w["report"]) not in done]
     print(f"already done {len(done)} | to fetch {len(todo)}", flush=True)
-    fh = OUT.open("a"); got = miss = 0; t0 = pd.Timestamp.utcnow()
+    fh = OUT.open("a"); got = miss = 0; t0 = pd.Timestamp.now("UTC")
 
     def one(w):
         try:
@@ -156,11 +173,11 @@ def run_fetch(workers=12):
         return w, r
     with ThreadPoolExecutor(max_workers=workers) as ex:
         for i, (w, r) in enumerate(ex.map(one, todo)):
-            rec = {"tk": w["tk"], "report": w["report"], "liq": w["liq"], "K": r}
+            rec = {"tk": w["tk"], "report": w["report"], "liq": w["liq"], "K": r, "basis": "as_traded"}
             fh.write(json.dumps(rec) + "\n")
             got += 1 if r else 0; miss += 0 if r else 1
             if (i + 1) % 200 == 0:
-                fh.flush(); el = (pd.Timestamp.utcnow() - t0).total_seconds()
+                fh.flush(); el = (pd.Timestamp.now("UTC") - t0).total_seconds()
                 print(f"  {i+1}/{len(todo)}  ok {got} miss {miss}  {(i+1)/max(el,1):.1f}/s  cache {len(_bar_cache)}", flush=True)
     fh.close()
     print(f"DONE ok {got} miss {miss}", flush=True)
@@ -170,6 +187,8 @@ def summarize():
     rows = [json.loads(l) for l in OUT.read_text().splitlines() if l.strip()]
     recs = []
     for r in rows:
+        if r.get("basis") != "as_traded" and _future_split_mult(r["tk"], pd.Timestamp(r["report"]) - pd.Timedelta(days=21)) != 1.0:
+            continue                     # legacy row: ATM picked off split-adjusted spot (wrong moneyness)
         for K, m in (r.get("K") or {}).items():
             recs.append(dict(tk=r["tk"], report=r["report"], liq=r["liq"], K=int(K), **m))
     df = pd.DataFrame(recs)
@@ -209,12 +228,15 @@ def summarize():
         yr[y] = dict(n=len(a), mean=round(a.mean(), 2), win=round((a > 0).mean() * 100, 1))
         print(f"  {y}  n{len(a):>5}  mean {a.mean():>+6.2f}%  win {(a>0).mean()*100:>4.1f}%", flush=True)
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), ks=KS, haircut=HAIRCUT, cov_start=COV_START,
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), ks=KS, haircut=HAIRCUT, cov_start=COV_START,
                    n_rows=len(df), cells=out, by_year_k10_strad_pre=yr,
                    caveat="Real Polygon daily contract closes. Buy ATM (nearest expiry <=report+24d) at t-K; exits "
                    "PRE=t-1, POST=t+1. Net per-side haircut. PRE avoids event+IV-crush (harvests drift+IV ramp). "
                    "Coverage 2022-06+ (older aggs 403 on plan).")
-    Path("/app/.data/studies/preearn_runup_opt.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/preearn_runup_opt.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

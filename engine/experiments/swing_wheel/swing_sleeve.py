@@ -13,7 +13,7 @@ def sleeve(g, S):
         busy = [d for d in busy if d >= x.d_in]
         if len(busy) >= S: continue
         busy.append(x.d_out); p = np.array(x.path.split(), float); p[-1] = 1 + x.r
-        v = np.r_[1 - COST, p * (1 - COST)]; v[-1] *= 1 - COST          # entry open = 1, cost each way
+        v = np.r_[1.0, p * (1 - COST)]; v[-1] *= 1 - COST          # entry open = 1, cost each way
         i = sess.get_loc(x.d_in); idx = sess[i:i + len(p)]
         R[idx] += (v[1:len(idx) + 1] / v[:len(idx)] - 1) / S            # entry day: open->close
         N[idx] += 1 / S

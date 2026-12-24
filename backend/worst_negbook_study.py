@@ -39,6 +39,9 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    last = max(d.index.max() for d in etf_daily.values())
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():
+        etf_m = etf_m.iloc[:-1]                           # current month is partial: never book it as a full month
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
@@ -68,7 +71,7 @@ def build():
             avail = [h for h in holds if h in px.columns and _available_at(px[h], date)
                      and pd.notna(dvol.loc[date, h]) and dvol.loc[date, h] >= 5e6]
             for h in avail:
-                r = _ret_delist(px[h], date, ndate)
+                r = _ret_delist(px[h], date, ndate, daily=stock_daily[h]["Close"] if h in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 r = float(r); grp["worst_all_stocks"].append(r)
@@ -79,7 +82,8 @@ def build():
                         grp["worst_negbook_unprof"].append(r)
             g = [h for h in avail if pd.notna(pb.loc[date, h]) and pb.loc[date, h] > 0]
             if g:
-                rr = _ret_delist(px[pb.loc[date, g].idxmax()], date, ndate)   # most expensive in worst sector
+                xp = pb.loc[date, g].idxmax()                                 # most expensive in worst sector
+                rr = _ret_delist(px[xp], date, ndate, daily=stock_daily[xp]["Close"] if xp in stock_daily else None)
                 if rr is not None and np.isfinite(rr):
                     grp["worst_expensive"].append(float(rr))
 
@@ -92,7 +96,7 @@ def build():
 
     wu = _w(grp["worst_negbook_unprof"])
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "benchmark": BENCH, "months": int(len(midx))},
         "groups": {k: _w(v) for k, v in grp.items() if k != "spy"}, "spy_month_mean_pct": spy["mean_pct"],
         "verdict": (f"Worst-sector + neg-book-unprofitable (the most-bearish combo) forward mean {wu['mean_pct']}%, "
@@ -111,7 +115,9 @@ def main():
     from pathlib import Path
     OUT = Path(__file__).resolve().parent / ".data" / "studies" / "worst_negbook.json"
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

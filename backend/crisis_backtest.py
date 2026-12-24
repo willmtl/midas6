@@ -31,7 +31,7 @@ def _dd(returns):
     if not len(returns):
         return 0.0
     eq = np.cumprod(1 + np.asarray(returns, float))
-    return float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    return float(((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100)
 
 
 def _stats(r, spy):
@@ -56,7 +56,7 @@ def _load():
     close = raw["Close"] if isinstance(raw.columns, pd.MultiIndex) else raw
     close = close.dropna(how="all")
     try:
-        os.makedirs("/app/.data", exist_ok=True); close.to_parquet(cache)
+        os.makedirs("/app/.data", exist_ok=True); close.to_parquet(str(cache) + ".tmp"); os.replace(str(cache) + ".tmp", cache)
     except Exception as e:
         print("cache write skipped:", e, flush=True)
     print(f"downloaded {close.shape[0]} rows {close.index.min().date()}..{close.index.max().date()}", flush=True)
@@ -66,6 +66,8 @@ def _load():
 def build():
     close = _load()
     monthly = close.resample("ME").last()
+    if pd.offsets.BMonthEnd().rollforward(close.index.max()).normalize() > close.index.max().normalize():
+        monthly = monthly.iloc[:-1]                       # current month is partial: never book it as a full month
     sec = [s for s in SECTORS if s in monthly.columns]
     accel = monthly[sec].pct_change(3) - monthly[sec].pct_change(3).shift(3)
     fwd = monthly.pct_change().shift(-1)              # next-month return aligned at month t
@@ -137,7 +139,7 @@ def build():
     cushions = [c["cushion_pp"] for c in crisis_out.values()]
     avg_cushion = float(np.mean(cushions)) if cushions else 0.0
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"sectors": sec, "benchmark": BENCH, "start": str(idx.min().date()), "end": str(idx.max().date()),
                    "months": len(base_s)},
         "full_period": variants, "spy_full": spy_full, "crises": crisis_out, "avg_crisis_cushion_pp": round(avg_cushion, 1),
@@ -163,7 +165,9 @@ def main():
     from pathlib import Path
     OUT = Path("/app/.data/studies/crisis_stress.json")
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

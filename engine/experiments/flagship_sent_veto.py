@@ -25,16 +25,17 @@ def main():
     print("picks with any rated article, by year:", p.assign(y=p.date.str[:4], a=p.pos + p.neg > 0).groupby("y").a.agg(["sum", "size"]).to_dict("index"))
     p["ex"] = p.ret - p.groupby("date").ret.transform("mean")
     spy = {m["date"]: m["spy_ret"] for m in M}
-    base = pd.Series({m["date"]: m["basket_ret"] for m in M})
+    base = pd.Series({m["date"]: m["basket_ret"] * m["exposure"] for m in M})   # same exposure as the scaled pick weights
     rules = {"net<=-1": p.net <= -1, "net<=-2": p.net <= -2, "net<=-3": p.net <= -3, "neg>=50%": p.neg >= (p.pos + p.neg).clip(lower=1) * .5}
     def run(r, lv=1.0):
         r = lv * r - (lv - 1) * .06 / 12
-        s = stats((1 + r).set_axis(pd.to_datetime(r.index)).cumprod())
-        return f"CAGR {s['cagr']:+.1%} Sharpe {r.mean() / r.std() * 12 ** .5:.2f} DD {s['max_dd']:+.1%}"
+        e = (1 + r).cumprod()   # base 1.0 before the first month (stats() would drop month 1 and its drawdown)
+        cagr, dd = e.iloc[-1] ** (12 / len(r)) - 1, (e / e.cummax().clip(lower=1) - 1).min()
+        return f"CAGR {cagr:+.1%} Sharpe {r.mean() / r.std() * 12 ** .5:.2f} DD {dd:+.1%}"
     for name, bad in rules.items():
         v = base + p[bad].assign(d=lambda x: x.w * (x.date.map(spy) - x.ret)).groupby("date").d.sum().reindex(base.index).fillna(0)
-        print(f"{name:9} vetoed {int(bad.sum())} picks, excess {p.ex[bad].mean():+.2%} t {p.ex[bad].mean() / p.ex[bad].std() * bad.sum() ** .5:+.2f} | dates {sorted(p.date[bad].unique())} | IS {run(v[:'2023-12'])} | OOS {run(v['2024-01':])}")
-    print(f"baseline  IS {run(base[:'2023-12'])} | OOS {run(base['2024-01':])}")
+        print(f"{name:9} vetoed {int(bad.sum())} picks, excess {p.ex[bad].mean():+.2%} t {p.ex[bad].mean() / p.ex[bad].std() * bad.sum() ** .5:+.2f} | dates {sorted(p.date[bad].unique())} | IS {run(v[:'2023-12-31'])} | OOS {run(v['2024-01':])}")
+    print(f"baseline  IS {run(base[:'2023-12-31'])} | OOS {run(base['2024-01':])}")
     # news volume (article count, all years): month-relative tercile; the veto side (most- or least-covered third)
     # and leverage are picked on 2021-07..2023, 2024+ is the check
     p["q"] = (p.groupby("date").arts.rank(pct=True) * 3 - 1e-9).astype(int).clip(0, 2)   # single-pick months land in 2
@@ -43,7 +44,7 @@ def main():
     isx = p[p.date < "2024"].groupby("q").ex.mean()
     bad = p.q == isx.idxmin()
     v = base + p[bad].assign(d=lambda x: x.w * (x.date.map(spy) - x.ret)).groupby("date").d.sum().reindex(base.index).fillna(0)
-    print(f"veto tercile {isx.idxmin()} (IS-worst) | IS {run(v[:'2023-12'])} | OOS {run(v['2024-01':])}")
+    print(f"veto tercile {isx.idxmin()} (IS-worst) | IS {run(v[:'2023-12-31'])} | OOS {run(v['2024-01':])}")
     for lv in (1.5, 2.0):
         print(f"baseline {lv}x OOS {run(base['2024-01':], lv)}")
 

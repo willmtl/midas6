@@ -47,9 +47,9 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    mktcap = px * sh
+    mktcap = price_basis.as_traded_close(px) * sh      # as-traded price x as-reported shares (px is split-adjusted)
     prior12 = px.pct_change(12)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol = pd.DataFrame({t: (stock_daily[t]["Close"] * stock_daily[t]["Volume"]).rolling(20).mean()
                          .resample("ME").last().reindex(midx) for t in common
@@ -73,7 +73,7 @@ def build():
                 if not g:
                     continue
                 t = pb.loc[date, g].idxmin()
-                r = _ret_delist(px[t], date, ndate)
+                r = _ret_delist(px[t], date, ndate, daily=stock_daily[t]["Close"] if t in stock_daily else None)
                 if r is not None and np.isfinite(r):
                     slot.append(float(r))
                     if etf_of is not None and r > 0.4:

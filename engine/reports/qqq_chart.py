@@ -1,5 +1,6 @@
 """QQQ wheel 'down+intra +roll' (next-session fills): price, every trade with the portfolio value after it and the
 rule that caused it, equity vs buy-hold -> reports/qqq_wheel_chart.json."""
+import os
 import dataclasses, json, sys
 SPREAD = sys.argv[1:] == ["spread"]   # spread: earn + held-shares bull put 0.10/0.02 x2 per 100 shares
 if SPREAD:
@@ -28,7 +29,7 @@ d = lambda v: str(v)[:10]
 rows, short, prev = [], None, None
 for l in log + [(e.index[-1], "end")]:
     day, kind = l[0], l[1]
-    if short and kind not in ("assigned", "called away", "rolled"):   # nothing happened to it before the next event: it expired
+    if short and kind not in ("assigned", "called away", "rolled") and not (kind == "end" and short["exp"] > day):   # nothing happened to it before the next event: it expired (still open at the data end: not)
         ex = max(s for s in sess if s <= short["exp"] and s <= day)
         rows.append([d(ex), "expired", short["k"], None, None, round(e[ex]),
                      f"Expiry: QQQ closed {S[ex]:.2f}, {'above' if short['r'] == 'P' else 'below'} the {short['k']:g} strike, so the "
@@ -101,6 +102,8 @@ if SPREAD:
     DESC += "<p><b>Extra: bull put spread while holding shares.</b> On every day the wheel holds shares (with or without a call open), sell a ~7-day ~0.10-delta put and buy a ~0.02-delta put of the same expiry, 2 spreads per 100 shares, $0.65 per contract and a quarter of each leg's bid/ask spread as slippage. Held to expiry, settled at intrinsic, never assigned (loss paid in cash, on margin while short). Max loss per spread = width minus credit.</p>"
 rows.sort(key=lambda r: r[0])
 DESC += "<p><b>Drawdowns of 10% or more</b> (blue line: running peak; red line: lowest close since it).</p><table><tr><th>peak</th><th>close</th><th>bottom</th><th>close</th><th>depth</th><th>reason</th></tr>" + "".join(DD) + "</table>"
+_dst = f"engine/reports/qqq_wheel{'_spread' if SPREAD else '_earn' if EARN else '_p20' if P20 else '_calls50' if C50 else '_best' if BEST else '_weekly' if DTE == 7 else ''}_chart.json"
+_tmp = str(_dst) + ".tmp"
 json.dump(dict(desc=DESC, title=f"QQQ wheel: down+intra +roll, {DTE}-day options{", 20-delta puts" if P20 else ""}{", earnings skip" if EARN else ""}{" + held-shares bull put spread 0.10/0.02 x2" if SPREAD else ""}{", 50-delta calls" if C50 else ""} (next-session fills{", resale at the expiry close" if BEST else ""}, 2020-03 to now)",
                note=f"Always a ~{PD * 100:.0f}-delta ~{DTE}-day put when flat{' (none while a mega cap reports within 10 days)' if EARN else ''}. Call (~{CD * 100:.0f} delta, {DTE} days) only when holding shares{"" if BEST else " above their cost"} and the call signal is on: "
                     "close under EMA50 and Sortino < 0 and close under the open. Shaded in the bottom panels: call signal on.",
@@ -112,4 +115,5 @@ json.dump(dict(desc=DESC, title=f"QQQ wheel: down+intra +roll, {DTE}-day options
                                                series={"Sortino": [r2(v) for v in x.isortino.reindex(e.index)]}, lines=[0]),
                                           dict(title="Close vs open (%): under 0 (red day) is one leg of the call signal",
                                                series={"close vs open %": [r2(v) for v in ((x.adj / b.adj_open - 1) * 100).reindex(e.index)]}, lines=[0], bars=True)])}),
-          open(f"engine/reports/qqq_wheel{'_spread' if SPREAD else '_earn' if EARN else '_p20' if P20 else '_calls50' if C50 else '_best' if BEST else '_weekly' if DTE == 7 else ''}_chart.json", "w"), default=float)
+          open(_tmp, "w"), default=float)
+os.replace(_tmp, _dst)

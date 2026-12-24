@@ -34,7 +34,7 @@ exit_red = rsi20 < RED_THR                                # EXIT when color goes
 
 df = pd.DataFrame({"close": px, "sortino": sortino, "sortino_s": sortino_s, "rsi14": rsi14, "rsi20": rsi20, "sma14": sma14,
                    "entry": entry.fillna(False), "exit_red": exit_red.fillna(False)}).dropna()
-buy = []; sell = []; held = []; in_pos = False; entry_px = None; trades = []; tnum = 0
+buy = []; sell = []; held = []; prev = []; in_pos = False; entry_px = None; trades = []; tnum = 0
 for i in range(len(df)):
     was = in_pos; b = s = False
     if not in_pos and bool(df["entry"].iloc[i]):
@@ -45,7 +45,7 @@ for i in range(len(df)):
         trades.append(dict(n=tnum, entry=str(entry_dt.date()), exit=str(df.index[i].date()),
                            entry_px=round(entry_px, 2), exit_px=round(xpx, 2), hold_days=int(i - entry_i),
                            rsi14_entry=round(entry_r14, 1), ret_pct=round((xpx / entry_px - 1) * 100, 1), open=False))
-    buy.append(b); sell.append(s); held.append(was or b)
+    buy.append(b); sell.append(s); held.append(was or b); prev.append(was)
 df["buy"] = buy; df["sell"] = sell; df["held"] = held
 if in_pos:
     xpx = float(df["close"].iloc[-1])
@@ -55,7 +55,7 @@ if in_pos:
 
 # strategy equity (long only while held) vs buy-and-hold, on this single ticker
 dret = df["close"].pct_change().fillna(0.0)
-heldser = df["held"].astype(bool)
+heldser = pd.Series(prev, index=df.index, dtype=bool)   # earn day-i return only if held at close i-1 (buy fills at close i)
 strat_ret = dret.where(heldser, 0.0)
 strat_eq = (1.0 + strat_ret).cumprod()
 bh_eq = df["close"] / float(df["close"].iloc[0])
@@ -78,7 +78,9 @@ out = dict(ticker=TK,
            buy=[bool(x) for x in df["buy"]], sell=[bool(x) for x in df["sell"]], held=[bool(x) for x in df["held"]],
            trades=trades, vtrades=vtrades,
            params=dict(win=WIN, smooth=SMOOTH, rsi14=RSI14, rsi20=RSI20, sma=SMA, green=GREEN_THR, red=RED_THR, gate=GATE))
-json.dump(out, open("/app/.data/studies/meta_sortino_viz.json", "w"))
+_tmp = str("/app/.data/studies/meta_sortino_viz.json") + ".tmp"
+json.dump(out, open(_tmp, "w"))
+os.replace(_tmp, "/app/.data/studies/meta_sortino_viz.json")
 print(TK, "range:", df.index[0].date(), "->", df.index[-1].date(), "| buys:", int(df["buy"].sum()), "| sells:", int(df["sell"].sum()))
 print("full-history round-trips:", len(trades), "| in-window:", len(vtrades))
 print("last 12:", [(t["entry"], t["exit"], f'{t["ret_pct"]:+}%') for t in trades[-12:]])

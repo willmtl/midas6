@@ -38,7 +38,7 @@ def _perf(port_rets, spy_rets):
     tot = float(np.prod(1 + r) - 1) * 100; sp = float(np.prod(1 + np.asarray(spy_rets)) - 1) * 100
     ann = (float(np.prod(1 + r)) ** (12.0 / n) - 1) * 100 if n else 0.0
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1)) - 1).min() * 100)
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), annual=round(ann, 1),
                 sharpe=round(sh, 2), dd=round(dd, 1), periods=n, spy_total=round(sp, 1))
 
@@ -54,7 +54,7 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
-    midx = etf_m.index
+    midx = etf_m.index[etf_m.index <= max(d.index.max() for d in etf_daily.values())]  # drop the partial last month
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
 
@@ -91,7 +91,7 @@ def build():
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     px_at = price_basis.as_traded_close(px, price_basis.refresh_splits(list(common)))
     pb = (px_at * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     adl_m, dvol = {}, {}
     for t in common:
@@ -149,7 +149,7 @@ def build():
                 pick, w = pr
                 if mode == "regime_tilt" and fav is not None and etf in fav:
                     w *= REGIME_TILT
-                r = _ret_delist(px[pick], date, ndate)
+                r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 picks.append((w, float(r)))
@@ -172,7 +172,7 @@ def build():
                if helps else
                "Regime conditioning does NOT beat pure acceleration out-of-sample (expanding-window leaders don't "
                "persist forward); the in-sample regime-leadership lift does not survive honest PIT. Accel already prices regime."))
-    return {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    return {"computed_at": pd.Timestamp.now("UTC").isoformat(),
             "params": {"top_n": TOP_N, "favored_k": FAVORED_K, "min_state_obs": MIN_STATE_OBS, "warmup": WARMUP,
                        "pb_basis": "as-traded (split-corrected)"},
             "results": out, "best": best, "verdict": verdict,
@@ -183,7 +183,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/regime_conditioning.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/regime_conditioning.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

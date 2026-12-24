@@ -23,14 +23,19 @@ etfs = set(Sector.objects.values_list("etf", flat=True)) | {"SPY", "QQQ"}
 frs = defaultdict(list)
 for tk, pe, ad, rev, sh in (FinancialReport.objects.exclude(revenue=None).filter(shares_outstanding__gt=0)
                             .values_list("ticker", "period_end", "avail_date", "revenue", "shares_outstanding")):
-    if tk not in etfs and ad:
-        frs[tk].append((pd.Timestamp(pe), pd.Timestamp(ad), float(rev), float(sh)))
+    if tk not in etfs and pe:
+        frs[tk].append((pd.Timestamp(pe), ad, float(rev), float(sh)))
+from pit_fundamentals import repaired_avail_dates   # raw avail_date can be <= period_end (look-ahead)
+for tk, rows in frs.items():
+    frs[tk] = [(r[0], pd.Timestamp(a), r[2], r[3]) for a, r in zip(repaired_avail_dates([r[0] for r in rows], [r[1] for r in rows]), rows)]
 print(f"names with revenue+shares {len(frs)}", flush=True)
 
 spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY", interval="1d", date__gte=START).values_list("date", "close")),
                    columns=["date", "close"])
 spy["date"] = pd.to_datetime(spy["date"])
 spy_m = spy.set_index("date")["close"].astype(float).resample("ME").last()
+if spy["date"].max() < spy["date"].max() + pd.offsets.BMonthEnd(0):   # data ends mid-month: drop the partial last month
+    spy_m = spy_m.iloc[:-1]
 midx = spy_m.index
 
 tickers = sorted(frs)
@@ -78,7 +83,7 @@ ok = (mcap >= MIN_MCAP) & (traded_m[cols] >= MIN_PRICE) & disc.notna()
 
 rows = []
 for h in (6, 12):
-    fwd = close_m[cols].shift(-h) / close_m[cols] - 1
+    fwd = close_m[cols].ffill().shift(-h) / close_m[cols] - 1   # delisted inside the horizon: exit at the last price, not dropped as NaN
     spy_fwd = spy_m.shift(-h) / spy_m - 1
     ex = fwd.sub(spy_fwd, axis=0)
     m = ok & ex.notna()
@@ -96,7 +101,7 @@ pd.set_option("display.width", 200)
 print(res.to_string(index=False, float_format=lambda x: f"{x:+.3f}"))
 
 # Monthly portfolio: equal-weight cheapest quintile (with revenue up), held 1 month, vs SPY
-r1 = close_m[cols].shift(-1) / close_m[cols] - 1
+r1 = close_m[cols].ffill().shift(-1) / close_m[cols] - 1   # delisted names exit at the last price
 spy1 = spy_m.shift(-1) / spy_m - 1
 port = {}
 for d in midx[:-1]:

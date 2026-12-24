@@ -42,7 +42,7 @@ if __name__ == "__main__":
     print("\nquintiles (edges from 2017-23): bad% / big% per quintile, 2017-23 then 2024+")
     for f in F:
         q = T.loc[T.per == "2017-23", f].quantile([.2, .4, .6, .8]).values
-        T["b"] = np.searchsorted(q, T[f].values)
+        T["b"] = np.where(T[f].notna(), np.searchsorted(q, T[f].values), -1)   # NaN would sort into the top quintile
         g = T.groupby(["per", "b"]).apply(tails)
         cell = lambda p: " ".join(f"{100 * g.loc[(p, k), 'bad']:3.0f}/{100 * g.loc[(p, k), 'big']:<3.0f}" if (p, k) in g.index else "   -   " for k in range(5))
         print(f"{f:9} edges {' '.join(f'{x:+.3g}' for x in q):34} 2017-23 {cell('2017-23')} | 2024+ {cell('2024+')}")

@@ -12,13 +12,13 @@ for name, legs in (('put 0.10 x2', (('P', 0.10, -1),)), ('bull put 0.10/0.02 x2'
 R = {k: v.pct_change().fillna(0).values for k, v in ser.items()}
 rng = np.random.default_rng(0)
 n, B = len(sess), 21
-starts = rng.integers(0, n - B, size=(2000, n // B + 1))
+starts = rng.integers(0, n - B + 1, size=(2000, n // B + 1))
 idx = (starts[:, :, None] + np.arange(B)).reshape(2000, -1)[:, :n]
 st = {}
 for k, r in R.items():
     x = r[idx]
     eq = np.cumprod(1 + x, axis=1)
-    st[k] = (x.mean(1) / x.std(1) * np.sqrt(252), eq[:, -1] ** (252 / n) - 1, (eq / np.maximum.accumulate(eq, axis=1) - 1).min(1))
+    st[k] = (x.mean(1) / x.std(1) * np.sqrt(252), eq[:, -1] ** (252 / n) - 1, (eq / np.maximum(np.maximum.accumulate(eq, axis=1), 1) - 1).min(1))   # DD from the start equity 1.0
 print("sharpe p5/p50/p95 | cagr p50 | max dd p50 / p5")
 for k, (sh, cg, dd) in st.items():
     print(f"  {k:22s} {np.percentile(sh, 5):.2f} / {np.median(sh):.2f} / {np.percentile(sh, 95):.2f} | {np.median(cg) * 100:5.1f} | "

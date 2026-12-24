@@ -93,6 +93,8 @@ def earn(eod=False):
             if debit <= 0:
                 continue
             out = dict(tk=tk, date=r, gap=g, persist=np.sign(px - o0) == np.sign(g), debit_pct=debit / px)
+            if ex > sess[-1]:                                      # expiry past the data
+                continue
             xs = sess.searchsorted(ex, "right") - 1
             for h in (10, 20, 99):
                 k = min(j + h, xs)
@@ -182,7 +184,7 @@ def oiflow():
     for f, _, k, bid, ex in sales:
         f, ex = pd.Timestamp(f), pd.Timestamp(ex)
         i = sess.get_loc(f)
-        if i < 21:
+        if i < 21 or ex > sess[-1]:                                # expiry past the data end: P&L unknown
             continue
         p = sess[i - 1]
         end = next((l for l in ends if pd.Timestamp(l[0]) >= f and pd.Timestamp(l[0]) <= ex), None)

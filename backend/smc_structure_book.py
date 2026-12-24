@@ -66,6 +66,8 @@ def main():
     close = pd.DataFrame(close).sort_index()
     spy_m = close["SPY"].resample("ME").last()
     midx = spy_m.index[spy_m.index >= "2016-01-01"]
+    if close["SPY"].last_valid_index() + pd.offsets.BDay(1) <= midx[-1]:   # data ends mid-month: drop partial last month
+        midx = midx[:-1]
     cm = close.resample("ME").last().reindex(midx)
     fret = cm.shift(-1) / cm - 1.0
     spy_fwd = spy_m.reindex(midx).shift(-1) / spy_m.reindex(midx) - 1.0
@@ -101,11 +103,11 @@ def main():
         rets, prev = [], set()
         for i, d in enumerate(midx[:-1]):
             fr = fret.loc[d]
-            names = [t for t in cm.columns if t != "SPY" and pd.notna(fr[t]) and pit_ok(t, d) and mask_fn(t, d)]
+            names = [t for t in cm.columns if t != "SPY" and pd.notna(cm.loc[d, t]) and pit_ok(t, d) and mask_fn(t, d)]   # priced at formation (was: next-month survivors)
             if len(names) < 5:
                 rets.append(np.nan); prev = set(); continue
             cur = set(names); turn = len(cur ^ prev) / (2 * max(len(cur), 1))
-            rets.append(float(fr[names].mean()) - turn * 2 * cost_bps / 1e4); prev = cur
+            rets.append(float(fr[names].fillna(0.0).mean()) - turn * 2 * cost_bps / 1e4); prev = cur
         return pd.Series(rets, index=midx[:-1])
 
     def stats(pr, bench=None):
@@ -116,7 +118,7 @@ def main():
         o = {"n": int(len(pr)), "total_pct": float((eq[-1] - 1) * 100),
              "cagr_pct": float((eq[-1] ** (1 / yrs) - 1) * 100) if eq[-1] > 0 else -100.0,
              "sharpe": float(pr.mean() / pr.std() * math.sqrt(12)) if pr.std() > 0 else 0.0,
-             "maxdd_pct": float((eq / np.maximum.accumulate(eq) - 1).min() * 100),
+             "maxdd_pct": float((eq / np.maximum(np.maximum.accumulate(eq), 1.0) - 1).min() * 100),
              "hit_pct": float((pr.values > 0).mean() * 100)}
         if bench is not None:
             b = bench.reindex(pr.index).fillna(0.0)
@@ -150,7 +152,9 @@ def main():
                 show(lab, st)
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    open(OUT, "w").write(json.dumps(res, indent=2, default=float))
+    _tmp = str(OUT) + ".tmp"
+    open(_tmp, "w").write(json.dumps(res, indent=2, default=float))
+    os.replace(_tmp, OUT)
     print(f"\nwrote {OUT}", flush=True)
     try:
         from core.models import BacktestResult

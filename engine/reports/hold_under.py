@@ -1,4 +1,5 @@
-"""'Assigned -> hold, no calls under cost': wheel down+intra +roll on the 9 ETFs and the 49-name book, next vs same fills."""
+"""'Assigned -> hold, no calls under cost': wheel down+intra +roll on the 9 ETFs, next vs same fills."""
+import os
 import dataclasses, sys
 import pandas as pd
 from engine.backtest import Backtest
@@ -13,4 +14,6 @@ for tk in ("QQQ", "SPY", "IWM", "GLD", "XLE", "XLF", "XLI", "XLP", "XLV"):
             e, log = wheel(bt, tk, calls, True, same=same, hold_under=hu)
             res[f"{tk} {'hold under cost' if hu else 'current'}; {'same' if same else 'next'}"] = stats(e) | {k: sum(1 for l in log if l[1] == k) for k in ("assigned", "called away", "sold C")}
     print(tk, flush=True)
-pd.DataFrame(res).T.to_csv("engine/reports/wheel/etf_hold_under.csv")
+_tmp = str("engine/reports/wheel/etf_hold_under.csv") + ".tmp"
+pd.DataFrame(res).T.to_csv(_tmp)
+os.replace(_tmp, "engine/reports/wheel/etf_hold_under.csv")

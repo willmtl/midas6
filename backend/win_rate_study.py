@@ -21,7 +21,7 @@ from pathlib import Path
 import config, sector_holdings
 import price_basis
 from seq_fundamental_study import load_candles, load_financial_reports
-from trend_stock_studies import _pit_monthly_panel, _available_at, CRYPTO
+from trend_stock_studies import _pit_monthly_panel, _available_at, _ret_delist, CRYPTO
 from backtest_lowpb import _monthly_close, BENCH
 
 OUT = Path(__file__).resolve().parent / ".data" / "studies" / "win_rate.json"
@@ -56,6 +56,9 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    last = max(d.index.max() for d in etf_daily.values())
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():
+        etf_m = etf_m.iloc[:-1]                           # current month is partial: never book it as a full month
     midx = etf_m.index
     etf_trail = etf_m.pct_change(LOOKBACK)
     stock_daily = load_candles(all_holds)
@@ -71,7 +74,7 @@ def build():
     px = stock_m[common]
     shares, equity, ni, debt = map(Rf, (shares, equity, ni, debt))
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     rsi = pd.DataFrame({t: _rsi(stock_daily[t]["Close"]).resample("ME").last().reindex(midx)
                         for t in common if t in stock_daily and len(stock_daily[t]) > 20}).reindex(index=midx, columns=common)
@@ -100,8 +103,9 @@ def build():
             fwd = {}
             for H in HOLDS:
                 j = i + H
-                if j < len(midx) and pd.notna(px.loc[midx[j], pick]):
-                    fwd[H] = float(px.loc[midx[j], pick] / S0 - 1)
+                rH = _ret_delist(px[pick], date, midx[j]) if j < len(midx) else None   # delisted mid-hold = real exit, not dropped
+                if rH is not None and np.isfinite(rH):
+                    fwd[H] = float(rH)
             recs.append((float(r_entry) if pd.notna(r_entry) else None, prof, fwd))
 
     def bucket(entry_fn, qual_fn, H):
@@ -138,7 +142,7 @@ def build():
             if s and s["mean_pct"] >= base_mean * 0.9 and s["win_pct"] > best_wr:
                 best_wr = s["win_pct"]; best = f"{name} @ {H}"
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"lookback_months": LOOKBACK, "top_n": TOP_N, "benchmark": BENCH, "holds": HOLDS,
                    "baseline_1mo_mean_pct": base_mean},
         "results": results, "best_winrate_keeping_edge": best, "best_win_pct": best_wr,
@@ -153,7 +157,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

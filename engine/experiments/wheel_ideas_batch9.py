@@ -46,7 +46,7 @@ def leg(pnl, d0, right, K, exp, q, d1=None):
     T, S = B.T, B.S
     es = B.exp_s(exp); d1 = min(d1 or es, es)
     qt = T.quote(d0, right, K, exp)
-    if qt is None or d1 < d0:
+    if qt is None or d1 < d0 or (d1 == es and pd.Timestamp(exp) > B.SESS[-1]):   # held to an expiry past the data
         return None
     cost = prev = q * (buy(qt) if q > 0 else sell(qt)) + abs(q) * FEE / 100
     for d in B.SESS[B.SESS.get_loc(d0):B.SESS.get_loc(d1) + 1]:
@@ -249,7 +249,7 @@ def recycle(e0, log):
     for x in (0.03, 0.05, 0.10):
         p, ev = defaultdict(float), []
         for u in B.puts(log):
-            if u["how"] != "expiry" or B.nxt(u["es"], -1) is None or B.nxt(u["es"], -1) <= u["f"]:
+            if u["how"] != "expiry" or pd.Timestamp(u["exp"]) > B.SESS[-1] or B.nxt(u["es"], -1) is None or B.nxt(u["es"], -1) <= u["f"]:
                 continue
             d, es, n = B.nxt(u["es"], -1), u["es"], u["n"]
             qt = B.T.quote(d, "P", u["K"], u["exp"])

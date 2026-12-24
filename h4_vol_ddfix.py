@@ -35,7 +35,7 @@ def _qqq():
     qd = load_candles(["QQQ"]).get("QQQ")
     regime = {}
     if qd is not None and len(qd) > 110:
-        c = qd["Close"]; ma = c.rolling(100).mean()
+        c = qd["Close"].shift(1); ma = c.rolling(100).mean()     # regime for day d = as of the PRIOR close
         for ts, cl, m in zip(pd.to_datetime(qd.index), c.values, ma.values):
             if pd.notna(m):
                 regime[ts.date()] = bool(cl > m)
@@ -95,7 +95,7 @@ def sim(trades, hbar, regime, sdaily, hedge_ratio, hedge_mode, regime_derisk, br
     total = round((eq[-1] - 1) * 100, 1)
     sd = rets.std(ddof=1) if len(rets) > 1 else 0
     sharpe = round(float(rets.mean() / sd * np.sqrt(E.C.BARS_PER_YEAR)), 2) if sd > 0 else 0.0
-    peaks = np.maximum.accumulate(eq); dds = (eq - peaks) / peaks
+    peaks = np.maximum(np.maximum.accumulate(eq), 1.0); dds = (eq - peaks) / peaks
     ti = int(dds.argmin()); pi = int(np.argmax(eq[:ti + 1])) if ti > 0 else 0
     return {"total_return_pct": total, "sharpe": sharpe, "max_dd_pct": round(float(dds.min() * 100), 1),
             "dd_start": str(eq_ts[pi])[:10], "dd_end": str(eq_ts[ti])[:10]}
@@ -129,14 +129,17 @@ def main():
         rows.append({"variant": name, **m})
         print(f"  {name:38} total {m['total_return_pct']:>8}%  DD {m['max_dd_pct']:>7} @{m['dd_start']}->{m['dd_end']}  Sh {m['sharpe']:>5}", flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "rows": rows, "n_trades": len(trades),
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "rows": rows, "n_trades": len(trades),
                "params": {"sizing": "vol_parity_x_conv", "regime_mult": REGIME_MULT,
                           "breaker": [BREAKER_ON, BREAKER_OFF, BREAKER_MULT]},
                "note": ("DD-control sweep on the broad high-vol dip-buy (vol_parity x conviction sizing). QQQ "
                         "hedge (stress vs CONTINUOUS beta-neutral), slow-regime de-risk (shrink adds while QQQ "
                         "< 100d MA), and a -20% DD breaker. Goal: DD < ~30% keeping return. Gross of fees.")}
     Path("/app/.data/studies").mkdir(parents=True, exist_ok=True)
-    Path("/app/.data/studies/h4_vol_ddfix.json").write_text(json.dumps(payload, indent=2, default=str))
+    _dst = Path("/app/.data/studies/h4_vol_ddfix.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

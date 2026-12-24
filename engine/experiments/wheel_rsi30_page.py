@@ -1,5 +1,6 @@
 """Chart JSON for the QQQ wheel page's 'hold QQQ while RSI(14) < 30' tab (render: chart_html.py, splice into qqq_wheel.html as a new tab).
 shortcut: splices daily returns (wheel.py has no buy-shares step); ignores buying back the open put and the switch; mid fills. 2026-12-20."""
+import os
 import dataclasses, json
 import pandas as pd
 from engine.backtest import Backtest
@@ -11,8 +12,8 @@ e0, log = WH.wheel(bt, "QQQ", calls=WH.rules(bt, "QQQ")["down+intra"], roll=True
 C = bt.t["QQQ"].close
 d = C.diff(); RSI = (100 - 100 / (1 + d.clip(lower=0).ewm(alpha=1 / 14).mean() / (-d.clip(upper=0)).ewm(alpha=1 / 14).mean())).reindex(e0.index)  # warm-up before 2020-03
 w, q = e0.pct_change().fillna(0), C.pct_change().reindex(e0.index).fillna(0); C = C.reindex(e0.index)
-st = lambda e: {**WH.stats(e), "cagr 2020-22": WH.stats(e[:"2022"])["cagr"], "cagr 2023+": WH.stats(e["2023":])["cagr"],
-                "sharpe 2020-23": WH.stats(e[:"2023"])["sharpe"], "sharpe 2024+": WH.stats(e["2024":])["sharpe"]}
+st = lambda e: {**WH.stats(e), "cagr 2020-22": WH.stats(e[:"2022"])["cagr"], "cagr 2023+": WH.stats(e["2022-12-30":])["cagr"],   # from the prior year-end close
+                "sharpe 2020-23": WH.stats(e[:"2023"])["sharpe"], "sharpe 2024+": WH.stats(e["2023-12-29":])["sharpe"]}
 S, ON = {}, {}
 for t in (30, 32):
     on = ON[t] = (RSI < t).shift(1, fill_value=False)    # signal at the close, QQQ return from the next session
@@ -42,11 +43,13 @@ Switching costs (put buy-back spread, share commissions) are not modelled.</p>
 <p><b>Episodes (&lt; 30).</b></p><table><tr><th>start</th><th>end</th><th>sessions</th><th>RSI</th><th>QQQ</th><th>wheel</th><th>edge</th></tr>{eps}</table>
 <p><b>Not modelled.</b> This is a splice of daily returns: wheel.py has no buy-shares step, so the open put's buy-back and the switch are ignored. Options at 15:50 (run with _run_1550.py).</p>
 <p>Source: <code>engine/experiments/wheel_rsi30_page.py</code>, RESEARCH_LOG 2026-12-20 RSI(14) &lt; 30 hold QQQ. Status: candidate, not in live.</p>"""
+_tmp = str("engine/reports/qqq_wheel_rsi30_chart.json") + ".tmp"
 json.dump(dict(desc=desc, title="QQQ wheel + hold QQQ while RSI(14) < 30 (live wheel paused, splice of daily returns, 2020-03 to now)",
                note=f"Shaded = account in QQQ shares. {len(E)} RSI(14) < 30 episodes; the other markers are the live wheel's trades.",
                stats={"wheel + hold QQQ RSI < 30": s30, "wheel (live)": s0, "wheel + hold QQQ RSI < 32": s32},
                dates=[str(x.date()) for x in e0.index],
                equity={"wheel + hold QQQ RSI < 30": list(S[30].values), "wheel (live)": list(e0.values), "wheel + hold QQQ RSI < 32": list(S[32].values)},
                names={"QQQ": dict(px=list(C.values), trades=tr, shade=[int(x) for x in on], panels=[])}),
-          open("engine/reports/qqq_wheel_rsi30_chart.json", "w"), default=float)
+          open(_tmp, "w"), default=float)
+os.replace(_tmp, "engine/reports/qqq_wheel_rsi30_chart.json")
 print(f2(s0), f2(s30), f2(s32), len(E), int(on.sum()), {k: round(v, 2) for k, v in s30.items() if 'sharpe' in k}, {k: round(v, 2) for k, v in s0.items() if 'sharpe' in k})

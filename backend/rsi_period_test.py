@@ -79,6 +79,7 @@ for tk, s in close_cache.items():
     bench = ew.reindex(c.index).values
     bull_al = bull.reindex(c.index).values
     cv = cff.values; base = c.values; dv = dvol20.values; n = len(cv)
+    dead = c.index[-1] < ew.index[-1]   # delisted: forward returns run through the last bar instead of dropping the event
     for period in (10, 14):
         r = rsi(c, period)
         fire = ((r < 30) & (r.shift(1) >= 30)).values
@@ -89,6 +90,8 @@ for tk, s in close_cache.items():
             ym = f"{c.index[k].year}-{c.index[k].month:02d}"
             for hl, h in HZ.items():
                 j = k + h
+                if j >= n and dead and k < n - 1:
+                    j = n - 1
                 if j >= n or not np.isfinite(bench[j]) or bench[j] <= 0:
                     continue
                 raw = (cv[j] - base[k]) / base[k] * 100.0

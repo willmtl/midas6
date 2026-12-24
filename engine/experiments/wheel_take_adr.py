@@ -28,16 +28,16 @@ for take in (0.5, 0.25, 0.1):
 b = bt.t['QQQ'].bars.reindex(sess)
 rng = (b.adj_high - b.adj_low) / b.adj_close
 adr = rng.rolling(20).mean()
-hi = adr > adr.rolling(252, min_periods=60).median()
+hi = (adr > adr.rolling(252, min_periods=60).median()).shift(1, fill_value=False)   # prior close: the put is sold at d's close
 print(f"(2) ADR on the wheel: QQQ ADR20 mean {adr.mean():.2%}, high-ADR share {hi.mean():.0%}")
 for lo_d, hi_d in ((0.20, 0.10), (0.20, 0.15), (0.20, 0.30), (0.25, 0.15), (0.30, 0.20), (0.15, 0.25)):
     row(f"put delta low ADR {lo_d:.2f} / high {hi_d:.2f}", run(pd.Series(np.where(hi, hi_d, lo_d), sess))[0].reindex(sess).ffill().dropna())
 for k in (1.5, 2.0, 2.5):
-    gate = earn & ~(rng > k * adr.shift(1))
+    gate = earn & ~(rng > k * adr.shift(1)).shift(1, fill_value=False)
     row(f"skip put after range > {k} x ADR20 ({(~gate & earn).sum()} days)", run(puts=gate)[0].reindex(sess).ffill().dropna())
 for k in (1.0, 1.5):
-    gate = earn & (rng <= k * adr.shift(1))
-    row(f"put only on range <= {k} x ADR20 days", run(puts=gate)[0].reindex(sess).ffill().dropna())
+    gate = earn & (rng <= k * adr.shift(1)).shift(1, fill_value=False)
+    row(f"put only after range <= {k} x ADR20 days", run(puts=gate)[0].reindex(sess).ffill().dropna())
 
 print('(3) ADR standalone, 5d forward return minus unconditional 5d mean, per signal and ETF')
 ETF = ('SPY', 'QQQ', 'IWM', 'DIA', 'XLK', 'XLF', 'XLE', 'XLV', 'XLI', 'XLY', 'XLP', 'XLU', 'XLB', 'GLD', 'TLT', 'EEM')
@@ -59,6 +59,11 @@ for tk in ETF:
     for name, s in sig.items():
         for per, m in (('IS', x5.index <= '2014-12-31'), ('OOS', x5.index > '2014-12-31')):
             v = x5[s & m].dropna()
+            keep, last = [], -5
+            for j, p in enumerate(c.index.get_indexer(v.index)):   # non-overlapping 5d windows: clustered signal days inflate t
+                if p - last >= 5:
+                    keep.append(j); last = p
+            v = v.iloc[keep]
             R.append(dict(sig=name, tk=tk, per=per, n=len(v), mean=v.mean(), t=v.mean() / v.std() * np.sqrt(len(v)) if len(v) > 2 else np.nan))
     calm = (a20 < a20.rolling(252, min_periods=60).median()).shift(1, fill_value=False)
     dr = c.pct_change().fillna(0)

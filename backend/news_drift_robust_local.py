@@ -16,7 +16,8 @@ import django, os
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings"); django.setup()
 import numpy as np, pandas as pd
 from collections import defaultdict
-from seq_fundamental_study import build_universe, load_candles
+from seq_fundamental_study import build_universe, load_candles, load_financial_reports
+from pit_fundamentals import repaired_avail_dates
 from core.models import NewsItem, Fundamental
 
 DRIFT = 63; BETA_WIN = 60; MIN_PRICE = 3.0; STRONG = 6.0
@@ -25,23 +26,36 @@ def main():
     tks = build_universe()
     print("loading candles + SPY ...", flush=True)
     cds = load_candles(tks + ["SPY"]); spy = cds.get("SPY"); spy_ret = spy["Close"].pct_change()
+    spy_idx = spy.index; spy_n = len(spy_idx)
     mcap = {f["ticker"]: (f["market_cap"] or 0) for f in Fundamental.objects.values("ticker", "market_cap")}
+    reports = load_financial_reports(tks)   # point-in-time shares for the size buckets
+    import price_basis; splits = price_basis.load_splits()
     news_by_tk = defaultdict(list)
     for r in NewsItem.objects.filter(local_rating__isnull=False).values("ticker", "dt", "local_rating", "local_impact"):
         news_by_tk[r["ticker"]].append(r)
 
     ev = []
     for tk, df in cds.items():
-        if tk == "SPY" or df is None or len(df) < BETA_WIN + DRIFT + 5:
+        if tk == "SPY" or df is None or len(df) < BETA_WIN + 5:
             continue
         items = news_by_tk.get(tk)
         if not items:
             continue
         idx = df.index; close = df["Close"].values; n = len(close)
+        # delisted (last bar >5 sessions before the data end): horizons past the end exit at the last
+        # close (market over the same window) instead of dropping the name — no survivorship
+        dead = int(spy_idx.searchsorted(idx[-1])) < spy_n - 5
         mkt = spy["Close"].reindex(idx).ffill().values
         r = df["Close"].pct_change()
         both = pd.concat([r.rename("s"), spy_ret.rename("m")], axis=1).reindex(idx)
         beta = (both["s"].rolling(BETA_WIN).cov(both["m"]) / both["m"].rolling(BETA_WIN).var()).values
+        rep = reports.get(tk); pdd = sh = None
+        if rep is not None and len(rep):
+            r2 = rep.dropna(subset=["period_end", "shares_outstanding"]).assign(period_end=lambda x: pd.to_datetime(x["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
+            r2 = r2.assign(avail_date=repaired_avail_dates(r2["period_end"], r2["avail_date"])).sort_values("avail_date", kind="stable")   # raw avail can predate period_end (look-ahead)
+            if len(r2):
+                pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy())
+                sh = r2["shares_outstanding"].to_numpy(float)
         day = defaultdict(lambda: {"net": 0, "maximp": 0})
         for it in items:
             d = pd.Timestamp(it["dt"]).tz_localize(None).normalize()
@@ -53,16 +67,26 @@ def main():
             if a["net"] <= 0 or a["maximp"] < 2:      # BULLISH, impact>=2 only
                 continue
             rfrom, rto = d0 - 1, d0 + 1
-            if rfrom < BETA_WIN or rto + DRIFT >= n or close[rto] < MIN_PRICE or mkt[rfrom] <= 0 or mkt[rto] <= 0:
+            if rfrom < BETA_WIN or rto >= n or (rto + DRIFT >= n and not dead):
+                continue
+            if int(spy_idx.searchsorted(idx[rto])) + DRIFT >= spy_n:
+                continue                   # window runs past the global data end
+            if close[rto] < MIN_PRICE or mkt[rfrom] <= 0 or mkt[rto] <= 0:
                 continue
             b = beta[rfrom]; bc = min(max(b if np.isfinite(b) else 1.0, 0.0), 3.0)
             react = ((close[rto] / close[rfrom] - 1.0) - bc * (mkt[rto] / mkt[rfrom] - 1.0)) * 100
-            dm = mkt[rto + DRIFT] / mkt[rto] - 1.0
-            fwd = ((close[rto + DRIFT] / close[rto] - 1.0) - bc * dm) * 100
+            x = min(rto + DRIFT, n - 1)    # delisted: exit at the last close
+            dm = mkt[x] / mkt[rto] - 1.0
+            fwd = ((close[x] / close[rto] - 1.0) - bc * dm) * 100
             if not (np.isfinite(react) and np.isfinite(fwd)):
                 continue
+            # size as of the event: latest filed shares x entry close; today's cap only if nothing filed yet
+            j = int(pdd.searchsorted(idx[rto], "right")) - 1 if pdd is not None else -1
+            # adj close x splits after the filing: as-traded price x the filed (as-traded) share count
+            mc = (sh[j] * close[rto] * np.prod([q for d, q in splits.get(tk, {}).items() if pd.Timestamp(d) > pdd[j]])
+                  if j >= 0 and np.isfinite(sh[j]) else mcap.get(tk, 0))
             ev.append(dict(imp=int(a["maximp"]), react_abs=abs(react),
-                           orient=fwd, date=idx[rto], mcap=mcap.get(tk, 0)))
+                           orient=fwd, date=idx[rto], mcap=mc))
     print("bullish impact>=2 events (LOCAL labels):", len(ev), flush=True)
     if len(ev) < 100:
         print("too few — let the moved-first classification pass fill more first"); return

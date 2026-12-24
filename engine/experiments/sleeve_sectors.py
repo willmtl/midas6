@@ -6,23 +6,26 @@ from engine import data, indicators as ind
 from engine.backtest import Backtest
 from engine.config import Config
 from engine.experiments.wheel import wheel, rules, stats, earnings_block
+from engine.experiments.income_etfs import total_return
 
 CAP = 208_627
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
 sess = pd.DatetimeIndex(bt.sessions); tb = pd.Series({d: bt.rate.get(d, 0) / 252 for d in sess})
 e = wheel(bt, 'QQQ', rules(bt, 'QQQ')['down+intra'], True, 0.20, dte=7, exp_same=True, cd=0.5, cap=CAP, puts=~earnings_block(bt.sessions))[0].reindex(sess)
 rw = e.pct_change().fillna(0)
-IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+IS, OOS = slice(None, '2023-12-31'), slice('2023-12-29', None)   # from the 2023 year-end close
 
 SEC = ('XLK', 'XLF', 'XLE', 'XLV', 'XLI', 'XLP', 'XLU', 'XLY', 'XLB', 'XLRE', 'XLC')
 spy = data.bars('SPY', start='2016-12-01').adj_close
 A = pd.DataFrame({k: data.bars(k, start='2016-12-01').adj_close for k in SEC})
 D = pd.DataFrame({k: ind.independent(A[k].dropna(), spy, Config().stock).isortino for k in SEC}).reindex(sess).ffill()
 RSI = A.apply(lambda a: ind.rsi(a.dropna())); RM = RSI.rolling(14).mean()
-RSI, RM, R = RSI.reindex(sess).ffill(), RM.reindex(sess).ffill(), A.pct_change().reindex(sess).fillna(0)
+RSI, RM = RSI.reindex(sess).ffill(), RM.reindex(sess).ffill()
+# holding returns incl. dividends (adj_close is split-only; the sleeve collects the ETFs' distributions)
+R = pd.DataFrame({k: total_return(k, start='2016-12-01')[0] for k in SEC}).pct_change().reindex(sess).fillna(0)
 up = lambda a, b: (a > b) & (a.shift(1) <= b.shift(1))
 G = D > 0
-N3 = up(RSI, RM).astype(int).rolling(3).max().astype(bool) & (RSI > RM) & G   # same entry as the top-3 stock sleeve
+N3 = up(RSI, RM).astype(int).rolling(3, min_periods=1).max().astype(bool) & (RSI > RM) & G   # same entry as the top-3 stock sleeve
 X0 = ~G & up(RM, RSI)                                                        # red DD + RSI crosses down its MA
 
 def slots(N, X, P, n=3, cost=0.001, every=None, names=SEC, pick=lambda d, k: (k,), RA=None):   # n equal slots, T-bills when empty; every=k: replace the book with the top n green names every k sessions
@@ -46,7 +49,7 @@ S = {'DD/RSI entry, top 3, parked exit': slots(N3, X0, D), 'DD/RSI entry, top 3,
      'top 3 green DD, weekly': slots(G, None, D, every=5), 'top 3 green DD, weekly, no XLK/XLC/XLY': slots(G, None, D, every=5, names=nq),
      'top 1 green DD, weekly': slots(G, None, D, n=1, every=5), 'equal-weight 11 sectors (control)': (R.mean(axis=1), None)}
 # most oversold that just went green: DD crossed up through 0 in the last 5 sessions, ranked by depth below the 52-week high or lowest 20-day RSI
-NG = up(D, 0 * D).astype(int).rolling(5).max().astype(bool) & G
+NG = up(D, 0 * D).astype(int).rolling(5, min_periods=1).max().astype(bool) & G
 DEEP = (1 - A / A.rolling(252).max()).reindex(sess).ffill()
 LOW = -RSI.rolling(20).min()
 for n in (1, 3):

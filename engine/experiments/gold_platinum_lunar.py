@@ -24,13 +24,15 @@ def show(z, k):
 
 d = pd.DataFrame({tk: data.bars(tk, '2016-12-01').adj_close for tk in ('GLD', 'PPLT', 'SPY', 'QQQ')}).dropna()
 m = d.resample('ME').last()
+if d.index[-1] < d.index[-1] + pd.offsets.BMonthEnd(0):   # partial last month (data ends mid-month): not a month-end close
+    m = m[m.index.to_period('M') < d.index[-1].to_period('M')]
 lr = np.log(m.GLD / m.PPLT)
 sig = lr - lr.rolling(12).mean()
 print("gold/platinum ratio: log GLD/PPLT minus trailing 12m mean  [all | <=2021 | 2022+]")
 for tk in ('SPY', 'QQQ'):
     for h in (1, 3):
         x = pd.DataFrame({'x': sig, 'y': m[tk].shift(-h) / m[tk] - 1}).dropna()
-        print(f"  {tk} next {h}m slope t " + ' | '.join(f"{tstat(s.x, s.y):+.1f}" for s in (x, x[:'2021'], x['2022':])) + f" (n {len(x)})")
+        print(f"  {tk} next {h}m slope t " + ' | '.join(f"{tstat(s.x, s.y) / h ** .5:+.1f}" for s in (x, x[:'2021'], x['2022':])) + f" (n {len(x)})")   # overlapping h-month windows: t / sqrt(h) (rough)
     x = pd.DataFrame({'x': sig, 'y': m[tk].pct_change().shift(-1)}).dropna()
     for lab, s in (('buy-and-hold', x.y), ('long when ratio high', x.y.where(x.x > 0, 0)), ('long when ratio low', x.y.where(x.x <= 0, 0))):
         print(f"    {lab:22s} {show(s, 12)}")

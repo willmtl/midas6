@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 L = open('engine/experiments/wheel_leads_combo.py').read().splitlines()
 HB = {'HLOG': []}                                    # crash put only: skip its leverage frontier and FRED reads; HLOG = its buys for the page
-exec('\n'.join(L[:23] + L[91:123]).replace('pnl[d] -= c.ask * 100 * n', 'pnl[d] -= c.ask * 100 * n; HLOG.append((d, c.strike, c.ask, c.expiration, n))'), HB)
+exec('\n'.join(L[:23] + L[93:125]).replace('pnl[d] -= c.ask * 100 * n', 'pnl[d] -= c.ask * 100 * n; HLOG.append((d, c.strike, c.ask, c.expiration, n))'), HB)
 overlay_b = HB['overlay_b']
 s = open('engine/experiments/wheel_dcal_fix.py').read()
 exec(s.split('miss = sorted')[0])                    # e, log, held, W, pA (fractional x2), dc (fixed), fs, edge, IS, OOS
@@ -48,6 +48,11 @@ for name, p in rows.items():
 
 # gap stress
 S = W.S
+def yret(v, y):   # calendar-year return from the prior year-end close (first session included)
+    p = v[:str(y - 1)]
+    return v[:str(y)].iloc[-1] / (p.iloc[-1] if len(p) else v[str(y)].iloc[0]) - 1
+
+
 def short_puts(entries):                                 # (start, end, strike, shares, sign)
     return entries
 wl = []
@@ -135,7 +140,7 @@ if os.environ.get('PAGE'):   # chart JSONs for the QQQ wheel page's three "best 
         gl = gaps.get(nm, ['wheel'] + [z for z in parts if z in books])
         g10, g20 = (gap(gl, x, 'D' in parts) for x in (0.10, 0.20))
         w10, w20 = gap(['wheel'], 0.10), gap(['wheel'], 0.20)
-        yr = ''.join(f"<tr><td>{y}</td>" + ''.join(f"<td>{(v[str(y)].iloc[-1] / v[str(y)].iloc[0] - 1) * 100:+.1f}%</td>" for v in eq.values()) + "</tr>"
+        yr = ''.join(f"<tr><td>{y}</td>" + ''.join(f"<td>{yret(v, y) * 100:+.1f}%</td>" for v in eq.values()) + "</tr>"
                      for y in sorted(set(sess.year)))
         desc = f"""<p><b>Pick.</b> {nm}: {why[tag]}{' among stacks with no liquidation risk (S0 and L excluded)' if SAFE else ''} (Sharpe first / CAGR first / middle ground tabs use the same stack list). No wheel rule changes.</p>
 <p><b>Rules.</b> Live wheel (7d 0.20-delta puts, +roll, earnings skip, 0.50-delta calls on down+intra days), plus: {'; '.join(RULE[c] for c in parts)}.</p>
@@ -148,9 +153,12 @@ Edge vs the plain wheel at the leverage giving the same DD: {edge(b, 'all'):+.2f
 <p><b>By year.</b></p><table><tr><th>year</th>{''.join(f'<th>{k}</th>' for k in eq)}</tr>{yr}</table>
 <p>Source: <code>engine/experiments/wheel_combo_full.py</code> (PAGE=1), RESEARCH_LOG 2026-12-16 full combo. Status: candidate, not in live.</p>"""
         tr.sort(key=lambda r: r[0])
+        _dst = f'engine/reports/qqq_wheel_combo_{tag}{"_safe" if SAFE else ""}_chart.json'
+        _tmp = str(_dst) + ".tmp"
         json.dump(dict(desc=desc, title=f'QQQ wheel best combo{" (no liquidation risk)" if SAFE else ""}, {tag}: {nm}, 2020-03 to now', note=f"{len(tr)} trades: wheel + every overlay entry. Marker = strike.",
                        stats={k: st(v) for k, v in eq.items()}, dates=[str(d.date()) for d in sess],
                        equity={k: list(v.reindex(sess).values) for k, v in eq.items()},
                        names={'QQQ': dict(px=list(W.S.reindex(sess).values), trades=tr, shade=[0] * len(sess), panels=[])}),
-                  open(f'engine/reports/qqq_wheel_combo_{tag}{"_safe" if SAFE else ""}_chart.json', 'w'), default=float)
+                  open(_tmp, 'w'), default=float)
+        os.replace(_tmp, _dst)
         print(f"page {tag}: {nm}", flush=True)

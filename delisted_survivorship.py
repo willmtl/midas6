@@ -209,8 +209,10 @@ def main():
     r = run_audit(top=args.top)
 
     os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
-    with open(OUT_PATH, "w") as f:
+    _tmp = str(OUT_PATH) + ".tmp"
+    with open(_tmp, "w") as f:
         json.dump(r, f, indent=2)
+    os.replace(_tmp, OUT_PATH)
 
     try:   # persist to Postgres like every other study
         from core.models import BacktestResult

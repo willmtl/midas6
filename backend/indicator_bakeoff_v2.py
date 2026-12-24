@@ -93,7 +93,7 @@ def main():
     ret_factor = usd_factor_m.fillna(1.0)
     px_usd = px * ret_factor; as_traded_usd = as_traded * ret_factor
     mktcap_usd = mktcap * usd_factor_m
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dtb / eq.where(eq != 0)) < 1.0
     dvol = {}
     for t in common:
@@ -159,17 +159,16 @@ def main():
                 p = min(g, key=lambda h: pb.loc[date, h]); held.add(p)
                 if not gate_ok(gate, p, date):
                     continue                                    # indicator gate rejects entry
-                r = _ret_delist(px_usd[p], date, ndate)
+                r = _ret_delist(px_usd[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 w = CONV if accumulating(p, date) else 1.0
                 wsum += w; rr += w * float(r)
-            if wsum > 0:
-                rets.append(rr / wsum)
+            rets.append(rr / wsum if wsum > 0 else 0.0)        # gate rejected every sleeve: cash that month, not a dropped month
         r = np.asarray(rets, float); n = len(r)
         tot = float(np.prod(1 + r) - 1) * 100
         shp = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-        eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+        eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1)) - 1).min() * 100)
         return dict(total=round(tot, 1), sharpe=round(shp, 2), dd=round(dd, 1),
                     t=round(_tstat_from_returns(list(r)) or 0, 2), months=n)
 
@@ -185,7 +184,9 @@ def main():
 
     payload = {"baseline": base, "results": results, "note": "entry overlay; gate rejects the pick if indicator fails."}
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

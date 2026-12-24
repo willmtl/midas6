@@ -29,15 +29,16 @@ def sim(tr, N, cost, spy, park=False, rank=False, w=None, sec=None, cap=99):
     for q in tr:
         E.setdefault(q[0], []).append(q)
     cash, op, eq, prev, n = 1 / P.iloc[0], [], [], 1., 0
+    Pq = P.iloc[0]   # park price at the previous close: entries fill at the open, so the park is sold before day d moves
     for d in spy.index:
-        for p in [p for p in op if p[1] <= d]:   # a day-1 exit (exit date = entry date) settles the next session
-            op.remove(p); cash += p[2] * (1 + p[3] - cost) / P[d]
-        for a, z, k, t, r, path in sorted(E.get(d, []), key=lambda q: (q[2] if rank else 0, q[3])):
+        for a, z, k, t, r, path in sorted(E.get(d, []), key=lambda q: (q[2] if rank else 0, q[3])):   # entries at the open:
             if len(op) < N and t not in {p[0] for p in op} and (sec is None or t not in sec or sum(sec.get(p[0]) == sec.get(t) for p in op) < cap):
-                s = min(cash * P[d], prev / N * (w or {}).get((t, a), 1)); cash -= s / P[d]; op.append((t, z, s, r, path)); n += 1
-        prev = cash * P[d] + sum(p[2] * p[4].asof(d) for p in op); eq.append(prev)
+                s = min(cash * Pq, prev / N * (w or {}).get((t, a), 1)); cash -= s / Pq; op.append((t, z, s, r, path)); n += 1
+        for p in [p for p in op if p[1] <= d]:   # exits settle at day d's close, AFTER the open's entries: a slot and its
+            op.remove(p); cash += p[2] * (1 + p[3] - cost) / P[d]   # proceeds free up for the next session, not this one
+        prev = cash * P[d] + sum(p[2] * p[4].asof(d) for p in op); eq.append(prev); Pq = P[d]
     e = pd.Series(eq, spy.index)
-    return n, 100 * (e.iloc[-1] ** (365.25 / (e.index[-1] - e.index[0]).days) - 1), 100 * (e / e.cummax() - 1).min(), e
+    return n, 100 * (e.iloc[-1] ** (365.25 / (e.index[-1] - e.index[0]).days) - 1), 100 * (e / e.cummax().clip(lower=1) - 1).min(), e   # base 1 = start cash
 
 
 if __name__ == "__main__":
@@ -64,7 +65,7 @@ if __name__ == "__main__":
         s0 = px["SPY"].Close.dropna()
         tp = (1 + s0.pct_change().fillna(0) * trend(s0, "sma200").shift().fillna(False)).cumprod().loc["1999":]
         tr = [q for q in T[list(EX)[-1]] if q[2] != -2 or os.environ.get("ALL25")]
-        tr, s, w = research(tr, spy)
+        tr, s, w = research(tr, s0)   # full history: the 200d average must exist from the first trimmed day
         if os.environ.get("DDLOG"):   # research: worst drawdown episodes of the N=10 book vs SPY over the same window
             e = sim(tr, 10, .002, spy[s:], tp[s:], True, w=w)[3]
             d = e / e.cummax() - 1
@@ -73,7 +74,10 @@ if __name__ == "__main__":
                 print(f"DD {d[t]:5.0%}  peak {p.date()}  trough {t.date()}  recovered {end.date()}  SPY {spy[t] / spy[p] - 1:+4.0%}")
                 d[p:end] = 0
         if os.environ.get("EQ"):   # research: save the N=10 book's daily equity for blending
-            sim(tr, 10, .002, spy[s:], tp[s:], True, w=w)[3].rename("cb").to_csv(os.environ["EQ"])
+            _dst = os.environ["EQ"]
+            _tmp = str(_dst) + ".tmp"
+            sim(tr, 10, .002, spy[s:], tp[s:], True, w=w)[3].rename("cb").to_csv(_tmp)
+            os.replace(_tmp, _dst)
         raise SystemExit(print("GRID " + "  ".join(f"N={N} {r[1]:5.1f}% {r[2]:4.0f}%" for N in (7, 10) for r in [sim(tr, N, .002, spy[s:], tp[s:], True, w=w)])))
     for x, tr in T.items():
         for N in (3, 5):

@@ -11,10 +11,11 @@ import pandas as pd
 from engine.backtest import Backtest
 from engine.config import Config
 from engine.experiments.wheel import wheel, rules, stats, earnings_block
+from engine.experiments.income_etfs import total_return
 
 CAP = 208_627
 NAMES = ('QQQ', 'AAPL', 'MSFT', 'NVDA', 'AMZN', 'META', 'GOOGL', 'AVGO', 'AMD', 'TSLA')
-IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+IS, OOS = slice(None, '2023-12-31'), slice('2023-12-29', None)   # from the 2023 year-end close
 f = lambda v: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats(v))
 
 
@@ -45,7 +46,7 @@ for tk in NAMES:
          '2 IV/RV > 1.2, own earnings skip': w(puts=ER & own & (q > 1.2)),
          '3 put spread, wing 10%': w(wing=(0.10, al)),
          '1+2+3 puts only, down50 exit, IV/RV > 1.0, wing': w(R['never'], exit=R['down'], puts=ER & own & (q > 1.0), wing=(0.10, al)),
-         'buy-hold': bt.t[tk].ind.adj.reindex(sess).ffill() / bt.t[tk].ind.adj.reindex(sess).ffill().iloc[0] * CAP}
+         'buy-hold': (lambda v: v / v.iloc[0] * CAP)(total_return(tk, '2020-01-01')[0].reindex(sess).ffill())}   # ind.adj is split-only: no dividends
     print(f"{tk}  IV/RV median {q.median():.2f}, days > 1.0 {(q > 1.0).mean():.0%}, > 1.2 {(q > 1.2).mean():.0%}")
     for k, v in V.items():
         print(f"  {k:48s} {f(v)} | {f(v[IS])} | {f(v[OOS])}", flush=True)

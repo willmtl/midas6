@@ -51,7 +51,7 @@ def _perf(r, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1.0)) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 t_stat=round(t, 2) if t is not None else None, months=n)
@@ -68,7 +68,7 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
-    midx = etf_m.index
+    midx = etf_m.index[etf_m.index <= max(d.index.max() for d in etf_daily.values())]  # drop the partial last month
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
     etf_ret = etf_m.pct_change()
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
@@ -81,7 +81,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol, adl_m = {}, {}
     for t in common:
@@ -106,7 +106,7 @@ def build():
     overlap = {}
     print("\n=== (A) OVERLAP of each suspect ETF vs the true sectors ===", flush=True)
     print(f"  {'suspect':<22}{'maxJaccard(with)':<26}{'maxReturnCorr(with)':<26}", flush=True)
-    for e in SUSPECTS:
+    for e in [s for s in SUSPECTS if s in etf_ret.columns]:   # removed from config.SECTOR_ETFS (SPLV, ARKK) -> skip
         js = [(jaccard(e, o), o) for o in others if sector_map[o][1]]
         jbest = max(js, key=lambda x: x[0]) if js else (0.0, None)
         cs = []
@@ -137,7 +137,7 @@ def build():
         return CONV if (pd.notna(a) and pd.notna(p) and a > 0 and p < 0) else 1.0
 
     def run(exclude):
-        keep = [e for e in etf_tk if e not in set(exclude)]
+        keep = [e for e in accel.columns if e not in set(exclude)]
         ac = accel[keep]
         rets, spies = [], []
         for i in range(9, len(midx) - 1):
@@ -152,7 +152,7 @@ def build():
                 if not p:
                     continue
                 held.add(p)
-                r = _ret_delist(px[p], date, ndate)
+                r = _ret_delist(px[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 w = wt(p, date); wsum += w; rr += w * float(r)
@@ -185,7 +185,7 @@ def build():
     )
     print("\n" + verdict, flush=True)
     return {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "min_dvol": MIN_DVOL, "conviction_mult": CONV, "benchmark": BENCH,
                    "months": int(len(midx)), "pb_basis": "as-traded", "weight": "div_2x",
                    "removal_sets": REMOVAL_SETS},
@@ -200,7 +200,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

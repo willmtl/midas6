@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """WALK-FORWARD the freshness variants — does each one's edge PERSIST out-of-sample, or is it carried by
 one lucky (concentrated) stretch? Runs every freshness selection variant, then slices its monthly return
-series into first/second half, thirds, per-year, reporting vs-SPY + win rate per slice. A robust edge
+series into first/second half and per-year, reporting vs-SPY + win rate per slice. A robust edge
 beats SPY in BOTH halves and most years; a concentration mirage shows a huge half and a weak/negative one.
 Settles drop_fading (+319% concentrated, 5 names) vs drop_stale_and_fading (+214%, Sharpe 1.45, 8 names).
 -> BacktestResult[freshness_walkforward] + JSON.
@@ -50,6 +50,9 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    last = max(d.index.max() for d in etf_daily.values())
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():
+        etf_m = etf_m.iloc[:-1]                           # current month is partial: never book it as a full month
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     mom6 = etf_m.pct_change(6)
@@ -67,7 +70,7 @@ def build():
     px = stock_m[common]
     shares, equity, ni, debt = map(Rf, (shares, equity, ni, debt))
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     print(f"months {len(midx)} | stocks {len(common)}", flush=True)
     warmup = 12
@@ -153,7 +156,7 @@ def build():
     # verdict: compare drop_fading vs surgical on weaker-half robustness
     df, sf = results["drop_fading"], results["drop_stale_and_fading"]
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "stale_months": STALE, "benchmark": BENCH, "months": int(len(midx))},
         "results": results,
         "verdict": (f"drop_fading full +{df['full']['vs_spy']}% but weaker-half +{df['weaker_half_vs_spy']}% "
@@ -169,8 +172,12 @@ def build():
 
 def main():
     p = build()
+    if not p["results"]["baseline"]["full"]["months"]:
+        raise SystemExit("freshness_walkforward: no realized periods (data missing?) -- not overwriting the saved result")
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

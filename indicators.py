@@ -508,8 +508,11 @@ def compute_fresh_crossovers(df: pd.DataFrame, window: int = 14,
     if sortino_timeframe.upper().startswith("W"):
         wk_close = df["Close"].resample("W-FRI").last().dropna()
         # Drop the in-progress week so confirmation uses only COMPLETED weekly
-        # bars (no repaint). A week is complete once its last daily bar is Friday.
-        if weekly_closed_only and len(df.index) and df.index[-1].dayofweek != 4:
+        # bars (no repaint). A week is complete once its last daily bar is a Friday that has closed
+        # (data_fetcher keeps today's partial bar before 16:00 ET).
+        now_et = pd.Timestamp.now(tz="America/New_York")
+        if weekly_closed_only and len(df.index) and (df.index[-1].dayofweek != 4 or (
+                df.index[-1].date() == now_et.date() and now_et.hour < 16)):
             wk_close = wk_close.iloc[:-1]
         wk_ret = np.log(wk_close / wk_close.shift(1)).dropna()
         wk_sortino = rolling_sortino(wk_ret, config.SORTINO_WINDOW).dropna()

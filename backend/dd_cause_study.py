@@ -60,9 +60,11 @@ for t, e in SEC_OF.items():
         for s in range(260, len(d) - 2):
             if dd[s] == 0:
                 armed = True
-            if not (armed and dd[s] <= -X) or d.index[s] < pd.Timestamp("1999-01-01") or np.isnan(bs[s]):
+            if not (armed and dd[s] <= -X):
                 continue
-            armed = False
+            armed = False   # disarm on every crossing, also the skipped pre-1999 / no-benchmark ones
+            if d.index[s] < pd.Timestamp("1999-01-01") or np.isnan(bs[s]):
+                continue
             h = s - min(s, 251) + int(hidx[s])  # index of the 252d high
             drop = c[s] / c[h] - 1
             mkt, sct = bm[s] * (mv[s] / mv[h] - 1), bs[s] * (sv[s] / sv[h] - 1)
@@ -72,7 +74,7 @@ for t, e in SEC_OF.items():
             for H in (63, 126, 252):
                 if s + H < len(d):
                     ret = c[s + H] / o[s + 1] - 1
-                    fwd.append((X, cause, t, yr, H, ret, ret - bm[s] * (mv[s + H] / mv[s] - 1)))
+                    fwd.append((X, cause, t, yr, H, ret, ret - bm[s] * (mv[s + H] / mv[s + 1] - 1)))   # same days as the stock leg (entry at s+1)
             if s + EXIT >= len(d):
                 continue
             ex, w = c[s + EXIT], range(s, s + WIN)
@@ -160,5 +162,5 @@ for X in (.15, .25):
                 p = pd.Series(np.where(N > 0, S / np.maximum(N, 1), 0), cal).loc["1999":]
                 eq = (1 + p).cumprod()
                 print(f"{cause:<9}{rule:<42}{p.mean() / p.std() * 252 ** .5:>7.2f}{(eq.iloc[-1] ** (252 / len(p)) - 1) * 100:>9.1f}"
-                      f"{p.std() * 252 ** .5 * 100:>9.1f}{(eq / eq.cummax() - 1).min() * 100:>8.1f}{np.mean(tdd) * 100:>15.1f}"
+                      f"{p.std() * 252 ** .5 * 100:>9.1f}{(eq / eq.cummax().clip(lower=1) - 1).min() * 100:>8.1f}{np.mean(tdd) * 100:>15.1f}"
                       f"{np.quantile(tdd, .1) * 100:>14.1f}")

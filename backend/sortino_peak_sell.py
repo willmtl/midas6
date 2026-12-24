@@ -19,7 +19,7 @@ for t in ST:
     so = r.rolling(63).mean() / np.sqrt((r.clip(upper=0) ** 2).rolling(63).mean()) * 252 ** .5
     pk = so.rolling(21).max()
     for H in (21, 63):
-        fx = ((c.shift(-H) / c - s.shift(-H) / s) * 100).values
+        fx = ((c.shift(-H - 1) / c.shift(-1) - s.shift(-H - 1) / s.shift(-1)) * 100).values   # signal at close t -> enter next session
         for PEAK, DROP in [(3, 1), (3, 2), (4, 2), (5, 3)]:
             on = ((pk >= PEAK) & (so <= pk - DROP)).values
             sig = on & ~np.r_[False, on[:-1]]

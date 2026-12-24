@@ -17,7 +17,7 @@ pct_52w, beta) from prepare_pit_metrics, plus cap bucket / sector / calendar qua
 VALIDATION = the gate: expanding-window WALK-FORWARD, train on years < Y, predict Y, roll. OUT-OF-SAMPLE ONLY.
 Reported: A -> OOS accuracy / AUC / Brier vs base rate; B -> OOS Spearman rank-IC per year + top-decile
 hold-into-print basket actual mean (net, SPY-excess) BY YEAR and segmented CAP x SECTOR. Univariate
-walk-forward decile sorts per feature show which signals carry any OOS power at all. Saved to
+full-sample decile sorts per feature (descriptive, NOT out-of-sample; by-year sign count) show which signals carry any power. Saved to
 BacktestResult[earnings_predict] (+JSON). If it only works in-sample it is reported REFUTED.
 Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/earnings_predict.py"""
 import os, sys, json
@@ -29,7 +29,7 @@ from collections import defaultdict
 from pathlib import Path
 from seq_fundamental_study import load_candles, load_financial_reports, MIN_BARS, _chunk
 from signal_discovery import _universe, DVOL_FLOOR, PRICE_FLOOR
-from pit_fundamentals import prepare_pit_metrics
+from pit_fundamentals import prepare_pit_metrics, load_splits
 
 COST_BPS = 10
 RIDGE_LAMBDA = 10.0
@@ -100,7 +100,7 @@ def main():
     cost = COST_BPS / 1e4
     done = 0
     for ch in _chunk(names, 40):
-        candles = load_candles(ch); reps = load_financial_reports(ch)
+        candles = load_candles(ch); reps = load_financial_reports(ch); spl = load_splits(ch)
         for tk, sdf in candles.items():
             if len(sdf) < MIN_BARS:
                 continue
@@ -113,7 +113,7 @@ def main():
             spy_al = spy_c.reindex(dates).ffill().values
             di = dates.values
             try:
-                pit = prepare_pit_metrics(sdf, reps.get(tk), None, spy_c)
+                pit = prepare_pit_metrics(sdf, reps.get(tk), None, spy_c, splits=spl.get(tk))
             except Exception:
                 pit = None
             evs = per_tkr.get(tk, [])
@@ -185,7 +185,7 @@ def main():
     FEATS = [c for c in df.columns if c.startswith("f_")]
     print(f"\nassembled {len(df)} events | {len(FEATS)} features | years {df.year.min()}-{df.year.max()}", flush=True)
 
-    # ---------- univariate walk-forward decile sorts (raw OOS predictive power) ----------
+    # ---------- univariate full-sample decile sorts (descriptive, in-sample: deciles cut on all years) ----------
     print("\n=== UNIVARIATE feature -> reaction (top-decile minus bottom-decile, %/trade, SPY-excess) ===", flush=True)
     print(f"  {'feature':12}{'n':>7}{'D10':>8}{'D1':>8}{'spread':>8}{'IC':>7}{'yr+':>6}", flush=True)
     uni = {}
@@ -304,7 +304,7 @@ def main():
             cells.append(f"{v:+.3f}".rjust(11) if v is not None else "·".rjust(11))
         print(f"  predB_Q{qb:<2}" + "".join(cells), flush=True)
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), cost_bps=COST_BPS, start_year=START_YEAR,
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), cost_bps=COST_BPS, start_year=START_YEAR,
                    n_events=len(df), n_scored=len(scored), features=FEATS,
                    ridge_lambda=RIDGE_LAMBDA,
                    univariate=uni,
@@ -322,7 +322,10 @@ def main():
                    "ridge+logistic; no GBM/SI/revision-momentum in v1. Success gate = year-stable positive OOS IC and "
                    "D10 basket beating SPY most years; else REFUTED.")
     Path("/app/.data/studies").mkdir(parents=True, exist_ok=True)
-    Path("/app/.data/studies/earnings_predict.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/earnings_predict.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

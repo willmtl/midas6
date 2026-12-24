@@ -37,7 +37,7 @@ def collect(allowedC, store, sectors):
         rec = opt.get(tk)
         if not rec:
             return None
-        i = bisect.bisect_right(rec[0], d) - 1
+        i = bisect.bisect_left(rec[0], d) - 1          # strictly before d: d's EOD snapshot is unknown at an intraday entry
         return {f: rec[1][f][i] for f in OPTF} if i >= 0 else None
 
     trades = []
@@ -127,13 +127,16 @@ def main():
         print(f"  {name:34} n{len(trs):>6}  gross {g['total_return_pct']:>8}%  DD {g['max_dd_pct']:>7}  "
               f"Sh {g['sharpe']:>5}  | net@20bps {net['total_return_pct']:>8}%  Sh {net['sharpe']:>5}", flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "rows": rows, "n_trades": len(trades),
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "rows": rows, "n_trades": len(trades),
                "note": ("C dip-buy (steep_4x + QQQ hedge, FULL universe, no liquidity floor) with all option "
                         "signals: iv_skew amplify/filter (fear-priced dips), pc_vol veto (drop panic put-flow), "
                         "atm_iv elevated filter. Same option-covered entry set (2022-09+) for fair comparison. "
                         "gross + net@20bps round-trip (full-universe cost). Current-membership; PIT.")}
     Path("/app/.data/studies").mkdir(parents=True, exist_ok=True)
-    Path("/app/.data/studies/h4_c_optstrat.json").write_text(json.dumps(payload, indent=2, default=str))
+    _dst = Path("/app/.data/studies/h4_c_optstrat.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

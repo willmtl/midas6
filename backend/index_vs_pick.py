@@ -50,6 +50,9 @@ def main():
     etf_tk = list(etfs.values())
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    last = max(d.index.max() for d in etf_daily.values())
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():
+        etf_m = etf_m.iloc[:-1]                           # current month is partial: never book it as a full month
     midx = etf_m.index
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
@@ -70,7 +73,7 @@ def main():
     ret_factor = usd_factor_m.fillna(1.0)
     px_usd = px * ret_factor; as_traded_usd = as_traded * ret_factor
     mktcap_usd = mktcap * usd_factor_m
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol = {}
     for t in common:
@@ -121,7 +124,7 @@ def main():
                 if not g:
                     continue
                 p = min(g, key=lambda h: pb.loc[date, h]); held.add(p)
-                r = _ret_delist(px_usd[p], date, ndate)
+                r = _ret_delist(px_usd[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 etf_r = etf_m[etf].iloc[i + 1] / etf_m[etf].iloc[i] - 1     # the sector/country INDEX return
@@ -159,7 +162,9 @@ def main():
                                               for nm, d, n in worst if d < 0]
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(out, indent=2, default=str))
+    os.replace(_tmp, OUT)
     print(f"\nSaved {OUT}", flush=True)
     print("DONE_INDEX_VS_PICK", flush=True)
 

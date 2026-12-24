@@ -45,6 +45,8 @@ spy = data.bars('SPY', '2015-01-01')
 sdv = spy.close * spy.volume
 sill = (spy.adj_close.pct_change().abs() / (sdv / sdv.rolling(252).mean())).resample('ME').mean()
 px = pd.DataFrame({tk: data.bars(tk, '2015-01-01').adj_close for tk in ('SPY', 'QQQ')}).resample('ME').last()
+if spy.index[-1] < spy.index[-1] + pd.offsets.BMonthEnd(0):   # data ends mid-month: no partial last month as a full one
+    px = px.iloc[:-1]
 print(f"market ILLIQ months {ill.index[0]:%Y-%m}..{ill.index[-1]:%Y-%m}")
 for lab, m in (('market ILLIQ', ill), ('SPY Amihud', sill['2016':])):
     lm = np.log(m)
@@ -53,7 +55,7 @@ for lab, m in (('market ILLIQ', ill), ('SPY Amihud', sill['2016':])):
     for tk in ('SPY', 'QQQ'):
         for h in (1, 3):
             d = pd.DataFrame({'x': shock, 'y': px[tk].shift(-h) / px[tk] - 1}).dropna()
-            ts = ' | '.join(f"{tstat(s.x, s.y):+.1f}" for s in (d, d[:'2021'], d['2022':]))
+            ts = ' | '.join(f"{tstat(s.x, s.y) / h ** .5:+.1f}" for s in (d, d[:'2021'], d['2022':]))   # overlapping h-month windows: t / sqrt(h) (rough)
             print(f"  {tk} next {h}m slope t {ts} (n {len(d)})")
         d = pd.DataFrame({'x': shock, 'y': px[tk].pct_change().shift(-1)}).dropna()
         for bl, s in (('buy-and-hold', d.y), ('long after shock > 0', d.y.where(d.x > 0, 0)), ('long after shock <= 0', d.y.where(d.x <= 0, 0))):

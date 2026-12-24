@@ -31,12 +31,12 @@ for y in range(2017, 2027):
             b = prices(tk, y - 1)
         except Exception:
             continue
-        b = b[b.index < f'{y + 1}-01-01']
+        b = b[b.index < f'{y + 1}-02-01']   # through next January: a December formation needs next month's return even if the name leaves the list
         if len(b) < 260 or b.index[-1] < pd.Timestamp(f'{y}-01-31'):
             continue
         for k, s in (('c', b.adj_close),):
             cols.setdefault(k, {}).setdefault(tk, []).append(s)
-        cols.setdefault('live', {}).setdefault(tk, []).append(pd.Series(True, b[f'{y}':].index))
+        cols.setdefault('live', {}).setdefault(tk, []).append(pd.Series(True, b[f'{y}':f'{y}'].index))
 P = {k: pd.DataFrame({tk: pd.concat(v).groupby(level=0).last() for tk, v in d.items()}).sort_index() for k, d in cols.items()}
 c = P['c']['2016':]
 live = P['live'].reindex(c.index).fillna(False).astype(bool)
@@ -60,8 +60,10 @@ def salience(g):
     return ((w - 1) * g.sub(g.mean())).mean().where(g.notna().sum() >= 15)
 
 
-nxt = (1 + r).groupby(mon).prod() - 1
-nxt = nxt.where(live.groupby(mon).last()).shift(-1)
+nxt = (1 + r).groupby(mon).prod(min_count=1) - 1   # no prices in a month = NaN, not a 0% return
+if c.index[-1] < c.index[-1] + pd.offsets.BMonthEnd(0):
+    nxt.iloc[-1] = np.nan                           # partial last month: not a full next-month return
+nxt = nxt.shift(-1).where(live.groupby(mon).last())   # alive at formation; a delisting month's return stays
 alive = live.groupby(mon).last()
 print("Q1 = low signal; mean next-month return %  [all | <=2021 | 2022+]")
 for lab, f in (('IVOL', ivol), ('salience ST', salience)):

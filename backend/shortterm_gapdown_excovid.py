@@ -75,10 +75,10 @@ def main():
         span = (nights.max() - nights.min()).days / 365.25
         net = gross - 5 / 1e4
         eq = float(np.prod(1 + net) - 1); cagr = ((1 + eq) ** (1 / span) - 1) * 100
-        ec = np.cumprod(1 + net); maxdd = float((ec / np.maximum.accumulate(ec) - 1).min() * 100)
+        ec = np.cumprod(1 + net); maxdd = float((ec / np.maximum.accumulate(np.maximum(ec, 1.0)) - 1).min() * 100)
         net10 = gross - 10 / 1e4
         eq10 = float(np.prod(1 + net10) - 1); cagr10 = ((1 + eq10) ** (1 / span) - 1) * 100
-        dd10 = float((np.cumprod(1 + net10) / np.maximum.accumulate(np.cumprod(1 + net10)) - 1).min() * 100)
+        dd10 = float((np.cumprod(1 + net10) / np.maximum.accumulate(np.maximum(np.cumprod(1 + net10), 1.0)) - 1).min() * 100)
         return {"nights": len(nights), "nm_nt": round(float(np.mean([len(bybn[d]) for d in nights])), 1),
                 "cagr5": round(cagr, 1), "dd5": round(maxdd, 1), "calmar5": round(cagr / abs(maxdd), 2) if maxdd else None,
                 "cagr10": round(cagr10, 1), "dd10": round(dd10, 1),
@@ -102,7 +102,7 @@ def main():
                   f"{str(r['calmar5']):>6} | {r['cagr10']:>8} {r['dd10']:>7} | {r['worst_bps']:>6}", flush=True)
         print("", flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "results": out,
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "results": out,
                "covid_window": [str(COVID[0].date()), str(COVID[1].date())],
                "tariff_window": [str(TARIFF[0].date()), str(TARIFF[1].date())],
                "caveat": "Excluding calendar windows is LOOK-AHEAD, NOT tradeable — diagnostic only for how much "

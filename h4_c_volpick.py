@@ -88,7 +88,7 @@ def collect(windows, frames, store, sectors):
             if i + 1 >= n or close[i] <= 0:
                 continue
             d = ts[i]
-            if not any(s <= d < e for s, e in spans):
+            if not any(s.date() < d.date() <= e.date() for s, e in spans):   # picks form at the s close: next session .. e close
                 continue
             up = upside_asof(store, tk, d.date(), float(close[i]))
             sched = [(ts[i + b], float(close[i + b] / close[i + b - 1] - 1))
@@ -126,13 +126,16 @@ def main():
         rows.append({"config": name, **m})
         print(f"  {name:28} total {m['total_return_pct']:>8}%  DD {m['max_dd_pct']:>7} @{m.get('dd_start')}->{m.get('dd_end')}  Sh {m['sharpe']:>5}  [data {m.get('data_start')}]", flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "rows": rows,
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "rows": rows,
                "n_sector_month_picks": n_picks, "n_names": len(windows), "n_trades": len(trades),
                "note": ("Highest-vol stock inside each C accelerating sector (vol-pick, not cheapest-P/B). "
                         "Sectors from rotation_history's monthly selection; pick = max trailing-vol holding "
                         "with 4h + $5M dvol. Cash-aware engine. Compares sizing schemes. Gross of fees.")}
     Path("/app/.data/studies").mkdir(parents=True, exist_ok=True)
-    Path("/app/.data/studies/h4_c_volpick.json").write_text(json.dumps(payload, indent=2, default=str))
+    _dst = Path("/app/.data/studies/h4_c_volpick.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -37,7 +37,7 @@ def robust(fn, tries=6):
 def main():
     candles = pickle.loads(CACHE.read_bytes())
     mkt = robust(lambda: load_candles(["SPY", "^VIX"])) or {}
-    spy = mkt["SPY"]["Close"]; vix = mkt["^VIX"]["Close"]
+    spy = mkt["SPY"]["Close"]; vix = mkt["^VIX"]["Close"].shift(1)   # VIX close prints ~16:15, after the MOC entry: use prior close
     spy200 = spy.rolling(200).mean(); spy_ret = spy.pct_change()
     print(f"{len(candles)} tickers; VIX {vix.index.min().date()}..{vix.index.max().date()}", flush=True)
 
@@ -90,7 +90,7 @@ def main():
                 net = exp * net
             eq = float(np.prod(1 + net) - 1)
             cagr = ((1 + eq) ** (1 / span) - 1) * 100 if span > 0 else None
-            ec = np.cumprod(1 + net); maxdd = float((ec / np.maximum.accumulate(ec) - 1).min() * 100)
+            ec = np.cumprod(1 + net); maxdd = float((ec / np.maximum.accumulate(np.maximum(ec, 1.0)) - 1).min() * 100)
             res[f"cagr_{cost}bps"] = round(cagr, 1) if cagr is not None else None
             res[f"maxdd_{cost}bps"] = round(maxdd, 1)
             if cost == 5:
@@ -130,9 +130,9 @@ def main():
         print(f"  target VIX {tgt:>3}: gross {r['gross_bps']} | CAGR@5 {r['cagr_5bps']}% DD@5 {r['maxdd_5bps']}% "
               f"| CAGR@10 {r['cagr_10bps']}% DD@10 {r['maxdd_10bps']}%", flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "total_entries": len(ev), "results": out,
-               "caveat": "Regime measured at entry-day CLOSE (VIX close / SPY vs 200sma / SPY day ret) — known "
-                         "when entering MOC, no look-ahead. Nightly equal-weight net, flat spread cost. VIX-scaled "
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "total_entries": len(ev), "results": out,
+               "caveat": "Regime measured at entry-day CLOSE (SPY vs 200sma / SPY day ret, MOC convention) and "
+                         "PRIOR-day VIX close (VIX settles ~16:15, after the MOC entry). Nightly equal-weight net, flat spread cost. VIX-scaled "
                          "sizes exposure = clip(target/VIX,0,1), idle capital=0. 1-night holds ~survivorship-insensitive."}
     try:
         from core.models import BacktestResult

@@ -21,7 +21,7 @@ lo, hi = round(spot * 0.92, 1), round(spot * 1.08, 1)
 contracts = _polygon_paginate(
     "/v3/reference/options/contracts", cap=2000,
     underlying_ticker=TK, as_of=str(TM1),
-    **{"expiration_date.gte": str(REPORT + dt.timedelta(days=0)),
+    **{"expiration_date.gte": str(REPORT + dt.timedelta(days=1)),   # AAPL reports after the close: a same-day expiry dies before the move
        "expiration_date.lte": str(REPORT + dt.timedelta(days=14)),
        "strike_price.gte": lo, "strike_price.lte": hi},
     expired="true", limit=1000)

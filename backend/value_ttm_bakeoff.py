@@ -22,6 +22,7 @@ import config, sector_holdings, price_basis
 from studies import _tstat_from_returns
 from seq_fundamental_study import load_candles, load_financial_reports
 from trend_stock_studies import _pit_monthly_panel, _available_at, _ret_delist, CRYPTO
+from pit_fundamentals import repaired_avail_dates
 from backtest_lowpb import _monthly_close, BENCH
 
 OUT = Path(__file__).resolve().parent / ".data" / "studies" / "value_ttm_bakeoff.json"
@@ -38,9 +39,12 @@ def _pit_ttm_panel(reports_map, field, midx):
         d = r[["period_end", "avail_date", field]].dropna(subset=[field]).copy()
         if len(d) < 4:
             continue
-        d = d.sort_values("period_end")
-        d["ttm"] = d[field].rolling(4).sum()
-        s = pd.Series(d["ttm"].values, index=pd.to_datetime(d["avail_date"])).dropna()
+        d["period_end"] = pd.to_datetime(d["period_end"])
+        d = d.sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
+        # 4 CONSECUTIVE quarters only: a missing quarter would otherwise sum a 15+ month span
+        d["ttm"] = d[field].rolling(4).sum().where(d["period_end"].diff(3) <= pd.Timedelta(days=300))
+        # raw avail dates can predate period_end (look-ahead) -> repair
+        s = pd.Series(d["ttm"].values, index=pd.DatetimeIndex(repaired_avail_dates(d["period_end"], d["avail_date"]))).dropna()
         if s.empty:
             continue
         s = s[~s.index.duplicated(keep="last")].sort_index()
@@ -55,7 +59,7 @@ def _stats(r, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return {"total_return": round(tot, 1), "vs_spy": round(tot - sp, 1), "sharpe": round(sh, 2),
             "max_drawdown": round(dd, 1), "t_stat": round(t, 2) if t is not None else None, "periods": n}
@@ -66,10 +70,10 @@ def build_metric_panels(reps, midx, px, shares, equity, debt, cash, flow_mode):
     Pf = (lambda f: _pit_monthly_panel(reps, f, midx)) if flow_mode == "q" else (lambda f: _pit_ttm_panel(reps, f, midx))
     ni, opinc, rev, fcf = Pf("net_income"), Pf("operating_income"), Pf("revenue"), Pf("free_cash_flow")
     ni, opinc, rev, fcf = (p.reindex(index=midx, columns=px.columns) for p in (ni, opinc, rev, fcf))
-    mktcap = px * shares
+    mktcap = price_basis.as_traded_close(px) * shares   # as-traded price x as-traded shares (no future-split leak)
     ev = mktcap + debt.fillna(0) - cash.fillna(0)
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     ev_ebit = ev / opinc.where(opinc > 0)
     fcf_yield = -(fcf / ev.where(ev > 0))
@@ -99,6 +103,9 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    last = max(d.index.max() for d in etf_daily.values())
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():
+        etf_m = etf_m.iloc[:-1]                           # current month is partial: never book it as a full month
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     etf_trail = etf_m.pct_change(LOOKBACK)
@@ -145,7 +152,7 @@ def build():
                 rets.append(float(np.mean(slot))); spies.append(float(sp))
         return _stats(rets, spies)
 
-    out = {"computed_at": pd.Timestamp.utcnow().isoformat(), "params": {"lookback": LOOKBACK, "top_n": TOP_N,
+    out = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "params": {"lookback": LOOKBACK, "top_n": TOP_N,
            "months": int(len(midx)), "stocks": int(len(common)), "limit": limit}, "modes": {}}
     print(f"months {len(midx)} | stocks {len(common)}\n", flush=True)
     for mode in ("q", "ttm"):
@@ -190,7 +197,9 @@ def build():
 def main():
     out = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(out, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -35,8 +35,8 @@ OUT = Path(__file__).resolve().parent / ".data" / "studies" / "earnings_endmonth
 
 
 def _fwd(px_col, midx, i, h):
-    j = min(i + h, len(midx) - 1)
-    if j <= i:
+    j = i + h                         # no clipping: a window past the data end is unavailable, not shorter
+    if j <= i or j >= len(midx):
         return None
     r = _ret_delist(px_col, midx[i], midx[j])
     return float(r) if r is not None and np.isfinite(r) else None
@@ -95,6 +95,9 @@ def build():
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
     midx = etf_m.index
+    _last = etf_daily[BENCH].index.max()
+    if _last < _last + pd.offsets.BMonthEnd(0):                  # partial last month (data ends mid-month) -> drop
+        midx = midx[midx < _last.to_period("M").to_timestamp()]
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
     stock_daily = load_candles(all_holds)
     stock_m = _monthly_close(stock_daily).reindex(midx)
@@ -105,7 +108,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol = {}
     for t in common:
@@ -182,7 +185,7 @@ def build():
     )
     print("\n" + verdict, flush=True)
     return {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "min_dvol": MIN_DVOL, "late_days": LATE_DAYS, "horizons": HORIZONS,
                    "benchmark": BENCH, "months": int(len(midx)), "pb_basis": "as-traded"},
         "n_picks": len(picks), "groups": out,
@@ -198,7 +201,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

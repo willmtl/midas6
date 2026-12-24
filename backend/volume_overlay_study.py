@@ -34,7 +34,7 @@ def _stats(r, spy):
         return dict(total=0, vs_spy=0, sharpe=0, dd=0, win=0)
     tot = float(np.prod(1 + r) - 1) * 100; sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1)) - 1).min() * 100)
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 win=round((r > 0).mean() * 100, 1))
 
@@ -55,6 +55,9 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    last = max(d.index.max() for d in etf_daily.values())
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():
+        etf_m = etf_m.iloc[:-1]                           # current month is partial: never book it as a full month
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
@@ -67,7 +70,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
 
     # ---- volume feature panels (monthly, from daily OHLCV) ----
@@ -114,7 +117,7 @@ def build():
                 continue
             g_sorted = sorted(g, key=lambda h: pb.loc[date, h])
             pick = g_sorted[0]
-            r = _ret_delist(px[pick], date, ndate)
+            r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
             if r is None or not np.isfinite(r):
                 continue
             r = float(r); f_slot.append(r); pt += 1
@@ -134,7 +137,7 @@ def build():
             surge_c = [h for h in g_sorted if pd.notna(rv.get(h)) and rv.get(h) > 1.15]
             for cand_list, slot in ((div_c, td_slot), (surge_c, ts_slot)):
                 tp = cand_list[0] if cand_list else pick     # cheapest-P/B among confirmed, else flagship
-                tr = _ret_delist(px[tp], date, ndate)
+                tr = _ret_delist(px[tp], date, ndate, daily=stock_daily[tp]["Close"] if tp in stock_daily else None)
                 slot.append(float(tr) if tr is not None and np.isfinite(tr) else r)
             # filter: only take pick if IT has divergence
             if adv and (adsl.get(pick) > 0) and (pr3.get(pick) < 0):
@@ -162,7 +165,7 @@ def build():
 
     div, ndiv = _w(cond["ad_divergence"]), _w(cond["no_divergence"])
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "benchmark": BENCH, "months": int(len(flag))},
         "conditional": {k: _w(v) for k, v in cond.items()},
         "flagship": fb, "ad_div_tilt": td, "vol_surge_tilt": ts, "ad_div_filter": fd,
@@ -184,7 +187,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/volume_overlay.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/volume_overlay.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -119,14 +119,17 @@ def main():
     # macro series -> daily-aligned regime booleans on the trading calendar
     mrows = robust(lambda: list(MacroSeries.objects.values("series", "date", "value"))) or []
     mdf = pd.DataFrame(mrows)
-    def series(name):
+    def series(name, lag_days=1):
+        # FRED prints post after the observation date: shift to the release day so the close-d
+        # read only sees what was published (was: same-day ffill = look-ahead).
         s = mdf[mdf["series"] == name].copy()
-        s["date"] = pd.to_datetime(s["date"])
+        s["date"] = pd.to_datetime(s["date"]) + pd.Timedelta(days=lag_days)
         return (s.set_index("date")["value"].sort_index()
                 .reindex(tidx, method="ffill").astype(float))
     walcl, rrp, tga = series("WALCL"), series("RRPONTSYD"), series("WTREGEN")
     net_liq = walcl - 1000.0 * (rrp + tga)        # WALCL millions; RRP/TGA billions -> millions
-    hy = series("BAMLH0A0HYM2"); m2 = series("M2SL")
+    hy = series("BAMLH0A0HYM2")
+    m2 = series("M2SL", lag_days=56)              # monthly, dated the 1st, released ~4th week of the next month
     reg_net_liq_rising = (net_liq > net_liq.shift(63))
     reg_hy_falling = (hy < hy.shift(21))
     reg_hy_elevated = (hy > hy.rolling(252, min_periods=60).median())
@@ -197,14 +200,15 @@ def main():
         fires = suppressed_then_cross(df["Close"], 14)     # compute ONCE per ticker (not per bar!)
 
         for i in episode_dedup([k for k in range(n) if fires[k]]):
-            j = i + HOLD
+            e = i + 1                       # signal confirmed at close i -> enter next close (was same-close look-ahead)
+            j = e + HOLD
             if j >= n:
                 continue
-            ep = close[i]
+            ep = close[e]
             if ep < PRICE_FLOOR or not np.isfinite(dvol[i]) or dvol[i] < DVOL_FLOOR:
                 continue
             d0, d1 = idx[i], idx[j]
-            s0 = spy_close.asof(d0); s1 = spy_close.asof(d1)
+            s0 = spy_close.asof(idx[e]); s1 = spy_close.asof(d1)
             if not (np.isfinite(s0) and np.isfinite(s1) and s0 > 0):
                 continue
             r = (close[j] - ep) / ep * 100; sr = (s1 / s0 - 1) * 100
@@ -258,7 +262,7 @@ def main():
         a, bu, be = results[k]["all"], results[k]["bull"], results[k]["bear"]
         print(f"{k:20} | {cell(a)} | {cell(bu)} | {cell(be, wide=False)}", flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(),
                "params": {"win": 14, "hold_days": HOLD, "top_n": TOP_N, "base_entries": n_entries},
                "results": results,
                "caveat": "Alt-data/macro overlays on rsi14 suppressed-cross, large-cap, 6m, excess over SPY, "
@@ -266,7 +270,9 @@ def main():
                          "CURRENT short_pct_float snapshot = LOOK-AHEAD (directional only). Still per-trade "
                          "excess on a survivorship-biased (current-mktcap) universe, NOT a portfolio book."}
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -9,7 +9,7 @@ candidate pool. For each (month, in-play growth sleeve) we pick ONE constituent 
 1 month. Target = forward return, measured as EXCESS vs SPY and vs the sleeve equal-weight (does the RULE beat just
 buying the whole sleeve / the index / skipping?).
 
-Criteria tested (PIT, known at month-end): mom3/mom6/mom12 (price momentum, hi & lo), rs3/rs6 (constituent minus
+Criteria tested (PIT, known at month-end): mom3/mom6/mom12 (price momentum, hi & lo), rs3 (constituent minus
 sleeve-ETF return = relative strength, hi & lo), rev1 (1mo reversal = prior-month loser), rsi14 (hi & lo), dvol
 (biggest/smallest name). PHASE 1 descriptive: full-sample mean excess per criterion. PHASE 2 walk-forward: pick the
 BEST criterion on H1 (2016-2020) ONLY, report its H2 (2021-2026) out-of-sample excess — survives only if H2 excess
@@ -47,6 +47,9 @@ def main():
     def mclose(d):
         return d["Close"].resample("ME").last()
     etf_m = pd.DataFrame({n: mclose(etf_daily[e]) for n, e in all_etfs.items() if e in etf_daily and etf_daily[e] is not None})
+    _last = etf_daily["SPY"].index.max()
+    if _last < _last + pd.offsets.BMonthEnd(0):                  # partial last month (data ends mid-month) -> drop
+        etf_m = etf_m[etf_m.index < _last.to_period("M").to_timestamp()]
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
     midx = etf_m.index[etf_m.index >= "2016-01-01"]
     spy_m = etf_daily["SPY"]["Close"].resample("ME").last().reindex(midx)
@@ -169,7 +172,9 @@ def main():
             h2k = h2e.get(k, {})
             print(f"    {k:>10}  H1 excSleeve {h1e[k]['exc_sew_pct']:+.3f}%  ->  H2 excSleeve {h2k.get('exc_sew_pct','NA')}  excSPY {h2k.get('exc_spy_pct','NA')}", flush=True)
 
-    open("/app/.data/studies/growth_sleeve_pick.json", "w").write(json.dumps(res, indent=2, default=float))
+    _tmp = str("/app/.data/studies/growth_sleeve_pick.json") + ".tmp"
+    open(_tmp, "w").write(json.dumps(res, indent=2, default=float))
+    os.replace(_tmp, "/app/.data/studies/growth_sleeve_pick.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

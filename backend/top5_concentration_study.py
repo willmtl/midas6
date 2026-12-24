@@ -35,7 +35,7 @@ def _perf(port_rets, spy_rets):
     n = len(r)
     ann = (float(np.prod(1 + r)) ** (12.0 / n) - 1) * 100 if n else 0.0
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(np.maximum(eqc, 1.0))) - 1).min() * 100)
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), annual=round(ann, 1),
                 sharpe=round(sh, 2), dd=round(dd, 1), months=n, spy_total=round(sp, 1))
 
@@ -51,6 +51,8 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    if len(etf_m) and etf_daily[BENCH].index[-1] < pd.offsets.BMonthEnd().rollback(etf_m.index[-1]):
+        etf_m = etf_m.iloc[:-1]   # trailing partial month (data ends mid-month): not a full hold month
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
@@ -63,7 +65,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     adl_m, dvol = {}, {}
     for t in common:
@@ -90,17 +92,17 @@ def build():
                 continue
             top = accel.loc[date].dropna().sort_values(ascending=False).head(top_n).index
             adsl, pr3 = ad_slope3.loc[date], px_ret3.loc[date]
-            picks = []
+            picks = []; held = set()                         # one slot per stock, as the flagship
             for etf in top:
                 _, holds = sector_map.get(etf, (etf, []))
-                c = [h for h in holds if h in px.columns and _available_at(px[h], date) and pd.notna(pb.loc[date, h])
+                c = [h for h in holds if h in px.columns and h not in held and _available_at(px[h], date) and pd.notna(pb.loc[date, h])
                      and pb.loc[date, h] > 0 and not bool(trap.loc[date, h])
                      and pd.notna(dvol.loc[date, h]) and dvol.loc[date, h] >= MIN_DVOL]
                 g = [x for x in c if bool(low.loc[date, x])] or c
                 if not g:
                     continue
-                pick = min(g, key=lambda h: pb.loc[date, h])
-                r = _ret_delist(px[pick], date, ndate)
+                pick = min(g, key=lambda h: pb.loc[date, h]); held.add(pick)
+                r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 is_div = bool(pd.notna(adsl.get(pick)) and pd.notna(pr3.get(pick))
@@ -194,7 +196,7 @@ def build():
         f"median ${out['top5']['liquidity']['median_dvol_m']}M/day. " + (
         "CONCENTRATION-DRIVEN: a couple of monster months carry top-5's extra return." if adv_drop2 < adv_full * 0.4 else
         "BROAD: top-5's edge is a higher AVERAGE pick, not 1-2 winners."))
-    return {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    return {"computed_at": pd.Timestamp.now("UTC").isoformat(),
             "params": {"benchmark": BENCH, "conviction_mult": CONVICTION_MULT, "min_dvol": MIN_DVOL,
                        "months": len(midx)},
             "results": out, "verdict": verdict,
@@ -204,7 +206,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/top5_concentration.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/top5_concentration.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

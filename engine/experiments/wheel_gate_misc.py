@@ -20,14 +20,15 @@ rng = np.random.default_rng(0)
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
 sess = pd.DatetimeIndex(bt.sessions)
 IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+OOSE = slice('2023-12-29', None)   # from the 2023 year-end close (equity levels; OOS stays for per-trade means)
 t = bt.t['QQQ']; S = t.close; a0 = t.ind.adj
 skip = pd.Series(earnings_block(bt.sessions), sess)
 base = dict(calls=rules(bt, 'QQQ')['down+intra'], roll=True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=208_627, puts=~skip)
 run = lambda **k: wheel(bt, 'QQQ', **(base | k))[0].reindex(sess).ffill()
 g = lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}"
-yrs = lambda e: " ".join(f"{y % 100:02d} {v * 100:+.0f}" for y, v in e.groupby(e.index.year).last().div(
-    e.groupby(e.index.year).first()).sub(1).items())
-line = lambda e: f"{g(stats(e))} | {g(stats(e[IS]))} | {g(stats(e[OOS]))} | yr {yrs(e)}"
+yrs = lambda e: " ".join(f"{y % 100:02d} {v * 100:+.0f}" for y, v in (lambda a: a.div(a.shift(1).fillna(e.iloc[0])).sub(1))(
+    e.groupby(e.index.year).last()).items())   # from the prior year-end close
+line = lambda e: f"{g(stats(e))} | {g(stats(e[IS]))} | {g(stats(e[OOSE]))} | yr {yrs(e)}"
 on = lambda x: x.reindex(sess).ffill().fillna(False).astype(bool)
 up200, up50 = on(a0 > a0.rolling(200).mean()), on(a0 > a0.rolling(50).mean())
 dd_ok = on(a0 / a0.rolling(252, min_periods=1).max() - 1 > -0.10)

@@ -12,6 +12,7 @@ import django; django.setup()
 import numpy as np, pandas as pd
 from collections import defaultdict
 from seq_fundamental_study import load_candles, load_filings, load_financial_reports, MIN_BARS, _chunk
+from pit_fundamentals import repaired_avail_dates
 from signal_discovery import _universe, DVOL_FLOOR, PRICE_FLOOR
 
 HORIZONS = {"1m": 21, "3m": 63, "6m": 126, "12m": 252}
@@ -29,10 +30,11 @@ def shares_ff(reps, tk, dates):
     r = reps.get(tk)
     if r is None or "shares_outstanding" not in r.columns:
         return None
-    d = r[["avail_date", "shares_outstanding"]].dropna().sort_values("avail_date")
+    d = r[["period_end", "avail_date", "shares_outstanding"]].dropna(subset=["period_end", "shares_outstanding"])
+    d = d.assign(period_end=pd.to_datetime(d["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
     if d.empty:
         return None
-    s = pd.Series(d["shares_outstanding"].values, index=pd.to_datetime(d["avail_date"]))
+    s = pd.Series(d["shares_outstanding"].values, index=pd.DatetimeIndex(repaired_avail_dates(d["period_end"], d["avail_date"])))   # raw avail can predate period_end (look-ahead)
     s = s[~s.index.duplicated(keep="last")].sort_index()
     return s.reindex(s.index.union(dates)).ffill().reindex(dates).values
 
@@ -63,9 +65,12 @@ def main():
             sub = fdf[fdf["form_group"] == "13G"]
             if not len(sub):
                 continue
-            ev = pd.Series(1.0, index=pd.to_datetime(sub["filed_date"]))
-            fired = ev.groupby(ev.index).sum().reindex(sdf.index).shift(1).fillna(0.0).values  # PIT shift
             dates = sdf.index
+            # PIT: enter at the first session strictly AFTER the filing date (reindex dropped filings dated on
+            # non-session days, e.g. Good Friday / weekends)
+            fd = pd.to_datetime(sub["filed_date"]).values
+            pos = dates.searchsorted(fd[fd >= dates.values[0]], side="right")
+            fired = np.bincount(pos[pos < n], minlength=n).astype(float)[:n]
             sh = shares_ff(reps, tk, dates)
             is_delisted = tk in DELISTED
             for i in np.where(fired > 0)[0]:

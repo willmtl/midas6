@@ -83,13 +83,15 @@ for k in names:
 out.append('\n## 4. Trade: hold top 3 by past-L momentum (equal weight), rebalance every H sessions, vs equal-weight top 10\n')
 out.append('Signal at close, trade next close, no costs. CAGR / Sharpe / max dd %; cagr by half.\n\n| rule | CAGR | Sharpe | max dd | 2020-22 | 2023+ |\n|---|---|---|---|---|---|')
 R = P.pct_change().reindex(M.index)
-def run(w, H):   # w: target weights frame (signal date); held from next close, refreshed every H sessions
-    w = w.iloc[::H].reindex(M.index).ffill().shift(1).fillna(0)
-    return (1 + (w * R.fillna(0)).sum(axis=1))['2020-03-02':].cumprod()
+def run(w, H):   # w: target weights frame (signal date); bought at the next close (shift 2: earns close t+1 -> t+2), refreshed every H sessions
+    w = w.iloc[::H].reindex(M.index).ffill().shift(2).fillna(0)
+    e = (1 + (w * R.fillna(0)).sum(axis=1)).cumprod()
+    return e[T0:] / e[T0]   # base 1.0 at the prior close: stats() measures CAGR / dd from equity[0], keep 2020-03-02's return
+T0 = M.index[M.index < '2020-03-02'][-1]
 def row(lbl, e):
     s = stats(e); out.append(f'| {lbl} | {s["cagr"]:.2%} | {s["sharpe"]:.2f} | {s["max_dd"]:.2%} | {s["cagr 2020-22"]:.2%} | {s["cagr 2023+"]:.2%} |')
 row('equal-weight top 10 (daily)', run(M.div(M.sum(axis=1), axis=0), 1))
-row('SPY', spy.reindex(M.index)['2020-03-02':] / spy.reindex(M.index)['2020-03-02'])
+row('SPY', spy.reindex(M.index)[T0:] / spy.reindex(M.index)[T0])
 for n in LS:
     r = past[n].where(M).rank(axis=1, ascending=False)
     for H in (5, 20, 60):
@@ -97,7 +99,7 @@ for n in LS:
         row(f'bottom 3 {n}, H={H}', run((r.gt(M.sum(axis=1).sub(3), axis=0) & r.notna()) / 3, H))
 # big-win check on the best rule (top 3 126d, H=5): P&L by name, and the rule with NVDA out of the universe
 out.append('\n### Top 3 126d, H=5: where the return comes from\n')
-w = past['126d'].where(M).rank(axis=1, ascending=False).le(3); w = w.div(w.sum(axis=1), axis=0).iloc[::5].reindex(M.index).ffill().shift(1).fillna(0)['2020-03-02':]
+w = past['126d'].where(M).rank(axis=1, ascending=False).le(3); w = w.div(w.sum(axis=1), axis=0).iloc[::5].reindex(M.index).ffill().shift(2).fillna(0)['2020-03-02':]
 c = (w * R.fillna(0)['2020-03-02':]).sum().sort_values(ascending=False)
 out.append('Sum of daily weighted returns by name (pts): ' + ', '.join(f'{k} {v * 100:.0f}' for k, v in c.items() if abs(v) > .005))
 Mx = M.drop(columns='NVDA'); ew = Mx.div(Mx.sum(axis=1), axis=0)

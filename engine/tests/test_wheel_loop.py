@@ -37,19 +37,22 @@ class FakeIB:
                   lastTradeDateOrContractMonth=exp)
 
     def quote(self, c):
-        return NS(contract=c, bid=4 - self.tick * 1e-4, ask=4.00001 - self.tick * 1e-4, modelGreeks=None)
+        return NS(time=W.now_ny(), marketDataType=1, contract=c, bid=4 - self.tick * 1e-4, ask=4.00001 - self.tick * 1e-4, modelGreeks=None)
 
     def reqMktData(self, c):
-        return NS(marketPrice=self.spot) if c.secType == "STK" else self.quote(c)
+        return NS(time=W.now_ny(), marketDataType=1, marketPrice=self.spot) if c.secType == "STK" else self.quote(c)
 
     def qualifyContracts(self, *cs):
         return list(cs)
 
+    def managedAccounts(self):
+        return ["paper"]
+
     def positions(self):
-        return [NS(contract=c, position=-n) for c, n in self.pos.values() if n]
+        return [NS(account="paper", contract=c, position=-n) for c, n in self.pos.values() if n]
 
     def accountValues(self):
-        return [NS(tag="CashBalance", currency="USD", value="200000")]
+        return [NS(account="paper", tag="CashBalance", currency="USD", value="200000")]
 
     def placeOrder(self, c, o):
         f = int(o.totalQuantity * self.fill)
@@ -59,7 +62,12 @@ class FakeIB:
         self.trades.append((self.day, o.action, c.conId, f))
         n = self.pos.get(c.conId, (c, 0))[1] + (f if o.action == "SELL" else -f)
         self.pos[c.conId] = (c, n)
-        return NS(orderStatus=NS(status="Filled" if f == o.totalQuantity else "Submitted", filled=f, avgFillPrice=o.lmtPrice))
+        self.last = NS(orderStatus=NS(status="Filled" if f == o.totalQuantity else "Submitted", filled=f, avgFillPrice=o.lmtPrice))
+
+        return self.last
+
+    def cancelOrder(self, o):
+        self.last.orderStatus.status = "Cancelled"
 
     def reqExecutions(self):
         at = dt.datetime.combine(self.day, dt.time(20, 45), dt.timezone.utc)
@@ -67,7 +75,7 @@ class FakeIB:
                 for d, a, _, f in self.trades if d == self.day and f]
 
     reqAllOpenOrders = portfolio = lambda self: []
-    sleep = cancelOrder = lambda self, *a: None
+    sleep = lambda self, *a: None
 
 
 class LoopTest(unittest.TestCase):
@@ -75,8 +83,9 @@ class LoopTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
         self.ib, self.out = FakeIB(), io.StringIO()
         idx = pd.bdate_range("2026-10-01", "2027-03-31")
-        bars = pd.DataFrame({"open": 600.0, "close": 600.0}, idx)
-        for k, v in dict(STATE=pathlib.Path(self.tmp.name) / "s.json", OVL=pathlib.Path(self.tmp.name) / "o.json", earnings_soon=lambda d: [],
+        bars = pd.DataFrame({"open": 600.0, "close": 600.0}, W.CAL.sessions_in_range(idx[0], idx[-1]))
+        for k, v in dict(now_ny=lambda: dt.datetime.combine(self.ib.day, dt.time(15, 45), W.NY),
+                         STOP=pathlib.Path(self.tmp.name) / "STOP", STATE=pathlib.Path(self.tmp.name) / "s.json", OVL=pathlib.Path(self.tmp.name) / "o.json", earnings_soon=lambda d: [],
                          bars=lambda *a, **k: bars, call_signal=lambda q, s: pd.Series(False, q.index),
                          Stock=lambda s, *a: NS(symbol=s, secType="STK", conId=s),
                          LimitOrder=lambda a, n, px, **k: NS(action=a, totalQuantity=n, lmtPrice=px),
@@ -89,7 +98,7 @@ class LoopTest(unittest.TestCase):
             W.run(self.ib, NS(**dict(dict(dry=False, live=True, max=0, reach=0, lev=1.0), **kw)), self.ib.day)
 
     def days(self, n):
-        for d in pd.bdate_range(MON, periods=n):
+        for d in W.CAL.sessions_in_range(MON, MON + dt.timedelta(days=n*3))[:n]:
             self.ib.day = d.date()
             yield self.ib.day
 
@@ -179,6 +188,86 @@ class LoopTest(unittest.TestCase):
     def test_dry_run_writes_and_sends_nothing(self):
         self.run_once(dry=True, live=False)
         self.assertFalse(self.ib.trades or W.STATE.exists())
+
+
+    def test_expiring_short_keeps_collateral(self):
+        for right in ("P", "C"):
+            c = self.ib.new_put()
+            c.right = right
+            c.lastTradeDateOrContractMonth = MON.strftime("%Y%m%d")
+            self.ib.pos = {c.conId: (c, 3)}
+            self.run_once(max=165000)
+            self.assertFalse(self.ib.sent)
+
+    def test_draft_buyback_does_not_open_replacement(self):
+        c = self.ib.new_put()
+        self.ib.pos[c.conId] = (c, 3)
+        roll = dict(id=str(c.conId), day="2026-11-27")
+        W.save({"roll": roll})
+        self.run_once(live=False)
+        self.assertEqual([o.action for o in self.ib.sent], ["BUY"])
+        self.assertEqual(W.load()["roll"], roll)
+
+    def test_multiple_accounts(self):
+        self.ib.managedAccounts = lambda: ["A", "B"]
+        with self.assertRaisesRegex(RuntimeError, "exactly one"):
+            self.run_once()
+        self.assertFalse(self.ib.sent)
+
+    def test_missing_spot_or_old_bars(self):
+        self.ib.spot = lambda: float("nan")
+        self.run_once()
+        self.ib.spot = lambda: 600
+        old = W.bars().loc[:"2026-11-12"]
+        W.bars = lambda *args: old
+        self.run_once()
+        self.assertFalse(self.ib.sent)
+
+    def test_bad_quotes(self):
+        t = self.ib.quote(self.ib.new_put())
+        t.ask = 3.5
+        self.assertFalse(W.quoted(t))
+        t.ask = 4.1
+        t.time -= dt.timedelta(seconds=31)
+        self.assertFalse(W.quoted(t))
+
+    def test_stop_during_order(self):
+        self.ib.fill = 0
+        self.ib.sleep = lambda seconds: W.STOP.touch() if seconds == 1 else None
+        self.run_once(reach=1)
+        self.assertEqual(self.ib.last.orderStatus.status, "Cancelled")
+        self.assertEqual(self.ib.sent[0].lmtPrice, 4.0)
+
+    def test_unconfirmed_cancel_blocks_restart(self):
+        self.ib.fill = 0
+        self.ib.cancelOrder = lambda o: None
+        with self.assertRaisesRegex(RuntimeError, "Cancellation"):
+            self.run_once()
+        self.ib.day += dt.timedelta(days=1)
+        with self.assertRaisesRegex(RuntimeError, "Unconfirmed"):
+            self.run_once()
+        self.assertEqual(len(self.ib.sent), 1)
+
+    def test_spot_at_sale_survives_unconfirmed_cancel(self):
+        """A partial fill whose cancel is unconfirmed raises: the put's spot at sale must already be saved (+roll check)."""
+        self.ib.fill = 0.67
+        self.ib.cancelOrder = lambda o: None
+        with self.assertRaisesRegex(RuntimeError, "Cancellation"):
+            self.run_once()
+        c = next(iter(self.ib.pos))
+        self.assertEqual(W.load()[str(c)][0], 600 - 0.01)
+
+    def test_short_stock_sells_no_put(self):
+        self.ib.positions = lambda: [NS(account="paper", contract=NS(symbol="QQQ", secType="STK", conId="QQQ"), position=-100)]
+        self.run_once()
+        self.assertFalse(self.ib.sent)
+
+    def test_holiday_early_close_and_cutoff(self):
+        for day in (26, 27, 30):
+            self.ib.day = MON.replace(day=day)
+            self.assertEqual(W.allowed(self.ib.day), day == 30)
+        W.now_ny = lambda: dt.datetime.combine(MON, dt.time(16), W.NY)
+        self.assertFalse(W.allowed(MON))
 
 
 if __name__ == "__main__":

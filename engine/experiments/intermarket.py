@@ -25,7 +25,7 @@ RULES = {'Dow: DIA & IYT > SMA200': up.DIA & up.IYT, 'Dow: 52w-high confirmation
 def show(s):
     def one(z):
         eq = (1 + z).cumprod()
-        return f"CAGR {(eq.iloc[-1] ** (252 / len(z)) - 1) * 100:+5.1f}% Shp {z.mean() / z.std() * 252 ** .5:.2f} DD {(eq / eq.cummax() - 1).min() * 100:+.0f}%"
+        return f"CAGR {(eq.iloc[-1] ** (252 / len(z)) - 1) * 100:+5.1f}% Shp {z.mean() / z.std() * 252 ** .5:.2f} DD {(eq / eq.cummax().clip(lower=1) - 1).min() * 100:+.0f}%"
     return ' | '.join(one(z) for z in (s, s[:'2021'], s['2022':]))
 
 

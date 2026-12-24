@@ -24,7 +24,7 @@ def _stats(r, spy):
         return dict(total=0, vs_spy=0, sharpe=0, dd=0, win=0)
     tot = float(np.prod(1 + r) - 1) * 100; sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.r_[1.0, np.cumprod(1 + r)]; dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)   # base 1: a first-month loss is a drawdown
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 win=round((r > 0).mean() * 100, 1))
 
@@ -51,17 +51,20 @@ def build():
 
     r = df["port"].values; spy = df["spy"].values
     pc = df["agg_pc"].values
-    # signal uses PRIOR month's agg P/C (known at rebalance): shift
-    pc_prev = np.concatenate([[np.nan], pc[:-1]])
+    # rotation_history months are formation-labelled (date = month-end M, return over M->M+1), so month M's agg
+    # P/C (median of snapshots up to the M close) is already known at the rebalance: no extra lag needed
+    pc_prev = pc.copy()
     valid = ~np.isnan(pc_prev)
-    lo, hi = np.nanquantile(pc_prev, 1 / 3), np.nanquantile(pc_prev, 2 / 3)
+    WARM = 6                                              # expanding terciles: cuts from P/C values known by month i
 
     def gate(scheme):
         exp = np.ones(len(r))
         for i in range(len(r)):
             p = pc_prev[i]
-            if np.isnan(p):
+            known = pc_prev[:i + 1][valid[:i + 1]]
+            if np.isnan(p) or len(known) < WARM:
                 exp[i] = 1.0; continue
+            lo, hi = np.quantile(known, 1 / 3), np.quantile(known, 2 / 3)
             if scheme == "contrarian_terc":     # high P/C fear -> full; low -> half
                 exp[i] = 1.0 if p >= hi else (0.5 if p <= lo else 0.75)
             elif scheme == "momentum_terc":     # reverse
@@ -83,7 +86,7 @@ def build():
     best = max(("contrarian_terc", "momentum_terc", "contrarian_off"), key=lambda k: res[k]["sharpe"])
     helps = res[best]["sharpe"] > base["sharpe"] + 0.05
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"benchmark": BENCH, "months": int(len(df)), "window": f"{df.index.min().date()}..{df.index.max().date()}"},
         "results": res, "best": best,
         "verdict": (f"Best agg put/call gate = {best} (Sh {res[best]['sharpe']} vs ungated {base['sharpe']}, total {res[best]['total']}% "
@@ -92,8 +95,8 @@ def build():
                     if helps else
                     "Aggregate put/call gate does NOT help — market-timing the flagship on universe-wide put/call doesn't beat "
                     "staying fully invested; the flagship's own momentum-accel rotation already handles regime. No edge.")),
-        "caveat": "Options era ~47mo (one+ regime), monthly agg P/C = universe median pc_vol, signal lagged 1mo. Small n for "
-                  "timing. In-sample, no fees.",
+        "caveat": "Options era ~47mo (one+ regime), monthly agg P/C = universe median pc_vol, read at the formation month-end, expanding terciles "
+                  "(6mo warmup at full exposure). Small n for timing. In-sample, no fees.",
     }
     return payload
 
@@ -101,7 +104,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/putcall_gate.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/putcall_gate.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from django.utils import timezone
         BacktestResult.objects.update_or_create(

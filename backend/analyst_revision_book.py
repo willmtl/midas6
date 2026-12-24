@@ -85,10 +85,17 @@ def live():
         return pd.Series(out, index=midx)
 
     ctar = pd.DataFrame({tk: consensus_target(tk) for tk in tickers})
+    import price_basis
+    ctar = ctar * close_m / price_basis.as_traded_close(close_m)       # nominal targets -> adjusted-close basis (future splits)
     rev = (ctar - ctar.shift(3)) / close_m.where(close_m > 0)          # tgt_rev_3m
     ups = ctar / close_m.where(close_m > 0) - 1                         # upside_level (display only)
     liquid = dvol >= MIN_DVOL
     fret = close_m.pct_change().shift(-1)                               # next-month fwd return per name
+    # midx[-1] stays (it is the live selection month), but if it is partial its fwd return booked at midx[-2]
+    # is not a full month -> blank it so the backtest stat below never scores a partial month.
+    _partial = len(midx) >= 2 and spy.index.max() + pd.offsets.BDay(1) <= midx[-1]
+    if _partial:
+        fret.loc[midx[-2]] = np.nan
 
     d = midx[-1]                                                        # latest month-end = this month's book
     s = rev.loc[d]; lq = liquid.loc[d]
@@ -111,10 +118,15 @@ def live():
     import price_basis
     from core.models import FinancialReport
     frs = defaultdict(list)
-    for tk, ad, sh in FinancialReport.objects.filter(
-            ticker__in=tickers, shares_outstanding__gt=0).values_list("ticker", "avail_date", "shares_outstanding"):
-        if ad and sh:
-            frs[tk].append((pd.Timestamp(ad).value, float(sh)))
+    _raw = defaultdict(list)
+    for tk, pe, ad, sh in FinancialReport.objects.filter(
+            ticker__in=tickers, shares_outstanding__gt=0).values_list("ticker", "period_end", "avail_date", "shares_outstanding"):
+        if pe and sh:
+            _raw[tk].append((pe, ad, float(sh)))
+    from pit_fundamentals import repaired_avail_dates   # raw avail_date can be <= period_end (look-ahead)
+    for tk, rows in _raw.items():
+        for ad, (_, _, sh) in zip(repaired_avail_dates([r[0] for r in rows], [r[1] for r in rows]), rows):
+            frs[tk].append((pd.Timestamp(ad).value, sh))
     shares_m = {}
     for tk in tickers:
         pts = sorted(frs.get(tk, []))
@@ -131,6 +143,8 @@ def live():
     mcap_pit = price_basis.as_traded_close(close_m) * shares_m           # PIT market cap panel
     large_pit = mcap_pit >= 2e9
     spy_ret = spy_m.reindex(midx).pct_change().shift(-1)
+    if _partial:
+        spy_ret.loc[midx[-2]] = np.nan
     spyv = spy_ret.reindex(midx[:-1])
 
     def _costed_pit(bps=20.0):
@@ -166,7 +180,13 @@ def live():
            "n_candidates": int(m.sum()), "n_picks": len(picks), "picks": picks, "validated_stats": stats,
            "note": ("2nd book — analyst target-revision momentum, large-cap, ~uncorrelated w/ flagship. "
                     "upside_level dropped (PIT look-ahead). Monthly EW top-quintile, hold to month-end.")}
-    Path(OUT.replace("analyst_revision_book", "analyst_revision_live")).write_text(json.dumps(out, indent=2, default=float))
+    if not picks:   # data gap (no tgt_rev at the latest month) -> keep last good JSON/DB row, surface as failure
+        print(f"LIVE analyst-revision: 0 picks for {d.date()} -- NOT overwriting saved book", flush=True)
+        sys.exit(1)
+    _dst = Path(OUT.replace("analyst_revision_book", "analyst_revision_live"))
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(out, indent=2, default=float))
+    os.replace(_tmp, _dst)
     print(f"LIVE analyst-revision picks for {d.date()}: {len(picks)} names (of {int(m.sum())} large-cap candidates)", flush=True)
     for p in picks[:15]:
         print(f"  {p['ticker']:6} rev {p['tgt_rev_3m']:+.1f}%  upside {p['upside_pct']}%  ${p['mktcap_usd']/1e9:.1f}B  ${p['last_close']}", flush=True)
@@ -233,6 +253,8 @@ def main():
     spy = load_candles(["SPY"]).get("SPY")
     spy_m = spy["Close"].resample("ME").last()
     midx = spy_m.index[(spy_m.index >= "2016-01-01")]
+    if len(midx) and spy.index.max() + pd.offsets.BDay(1) <= midx[-1]:
+        midx = midx[:-1]                                          # data ends mid-month: drop the partial last month
     spy_ret = spy_m.reindex(midx).pct_change().shift(-1)          # fwd 1-mo SPY return, aligned to selection month
     spy200 = spy["Close"].rolling(200).mean().resample("ME").last().reindex(midx)
     bull = (spy_m.reindex(midx) >= spy200)                        # PIT bull/bear at each month-end
@@ -279,6 +301,8 @@ def main():
         return pd.Series(out, index=midx)
 
     ctar = pd.DataFrame({tk: consensus_target(tk) for tk in tickers})
+    import price_basis
+    ctar = ctar * close_m / price_basis.as_traded_close(close_m)       # nominal targets -> adjusted-close basis (future splits)
     nupg = pd.DataFrame({tk: net_upg(tk) for tk in tickers})
     # signals
     sig = {}
@@ -310,7 +334,8 @@ def main():
         eq = (1 + r).prod(); yrs = len(r) / 12.0
         cagr = eq ** (1 / yrs) - 1 if eq > 0 else -1
         sh = r.mean() / r.std() * math.sqrt(12) if r.std() > 0 else 0
-        dd = float(((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min())
+        eqc = np.concatenate([[1.0], (1 + r).cumprod().values])      # base 1: a first-month loss is a drawdown
+        dd = float((eqc / np.maximum.accumulate(eqc) - 1).min())
         out = {"n": int(len(r)), "total_pct": float((eq - 1) * 100), "cagr_pct": float(cagr * 100),
                "sharpe": float(sh), "maxdd_pct": float(dd * 100)}
         if bench is not None:
@@ -390,11 +415,11 @@ def main():
         if df is None or df.empty:
             continue
         c = df["Close"]; r = _rsi(c); sm = r.rolling(14).mean(); ab = r > sm
-        cru = ab & (~ab.shift(1).fillna(False))
+        cru = ab & (~ab.shift(1, fill_value=False))
         st_d[tk] = ab.resample("ME").last().reindex(midx)
         cr_d[tk] = (cru.rolling(10).max() > 0).resample("ME").last().reindex(midx)
         cw = c.resample("W").last(); rw = _rsi(cw); smw = rw.rolling(14).mean(); abw = rw > smw
-        crw = abw & (~abw.shift(1).fillna(False))
+        crw = abw & (~abw.shift(1, fill_value=False))
         st_w[tk] = abw.resample("ME").last().reindex(midx)
         cr_w[tk] = (crw.rolling(4).max() > 0).resample("ME").last().reindex(midx)
     st_d = pd.DataFrame(st_d).reindex(columns=large); cr_d = pd.DataFrame(cr_d).reindex(columns=large)
@@ -485,7 +510,7 @@ def main():
         c = df["Close"]
         erm[tk] = _er(c).resample("ME").last().reindex(midx)
         r = _rsi(c); sm = r.rolling(14).mean(); ab = r > sm
-        cru = ab & (~ab.shift(1).fillna(False))
+        cru = ab & (~ab.shift(1, fill_value=False))
         cr5[tk] = (cru.rolling(5).max() > 0).resample("ME").last().reindex(midx)      # cross in last 5 trading days
     erm = pd.DataFrame(erm).reindex(columns=large); cr5 = pd.DataFrame(cr5).reindex(columns=large)
     er_trend = erm > 0.5; er_chop = erm < 0.3
@@ -616,7 +641,10 @@ def main():
         print(f"{lab:>14s} {st.get('total_pct',0):>7.0f}% {st.get('cagr_pct',0):>5.1f}% {st.get('sharpe',0):>5.2f} "
               f"{st.get('vs_spy_pp',0):>+6.0f} {st.get('pos_winrate',0):>6.1f}% {st.get('avg_pos_pct',0):>+6.2f}%", flush=True)
 
-    Path(OUT).write_text(json.dumps(res, indent=2, default=float))
+    _dst = Path(OUT)
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(res, indent=2, default=float))
+    os.replace(_tmp, _dst)
     print(f"\nwrote {OUT}", flush=True)
     try:
         from core.models import BacktestResult

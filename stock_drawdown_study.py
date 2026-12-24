@@ -73,6 +73,7 @@ def run_one_exit(exit_key, stock_data, ticker_to_sector):
     sectors_hit = set()
     per_sector = {}   # sector -> list[ret]
     per_stock = {}    # ticker -> list[ret]
+    data_end = max((d.index[-1] for d in stock_data.values() if len(d)), default=None)
 
     # Collect per-ticker valid trades first, then dedup overlapping fires into independent
     # episodes (>=EFFECTIVE_GAP bars apart) so the significance layer (eff_trades + t_stat)
@@ -84,6 +85,8 @@ def run_one_exit(exit_key, stock_data, ticker_to_sector):
         tk_trades = []  # (idx, ret, hold)
         for idx in _entries(sdf):
             exit_idx = exit_fn(sdf, idx)
+            if exit_idx is None and (data_end - sdf.index[-1]).days > 10 and idx < n - 1:
+                exit_idx = n - 1   # delisted before the exit: book the last trade, don't drop the loser
             if exit_idx is None or exit_idx <= idx or exit_idx >= n:
                 continue
             entry_p = float(close[idx])
@@ -93,7 +96,12 @@ def run_one_exit(exit_key, stock_data, ticker_to_sector):
             tk_trades.append((idx, ret, exit_idx - idx))
         if not tk_trades:
             continue
-        epi = _episode_starts([t[0] for t in tk_trades])   # idxs already ascending from _entries
+        # independent episode = fire >= EFFECTIVE_GAP bars after the last accepted one AND after that
+        # trade's EXIT (a 5-bar gap alone left 4w/12w holds overlapping -> inflated t)
+        epi, last_i, last_exit = set(), -10 ** 9, -10 ** 9
+        for idx, _r, hold in tk_trades:   # idxs already ascending from _entries
+            if idx - last_i >= 5 and idx >= last_exit:
+                epi.add(idx); last_i = idx; last_exit = idx + hold
         sec = ticker_to_sector.get(ticker, "?")
         for idx, ret, hold in tk_trades:
             pair = (ret, idx in epi)
@@ -151,7 +159,9 @@ def run_all(loader=None, limit=None):
             print(f"  [{i}/{len(EXITS)}]")
 
     out = STUDIES_DIR / "stock_drawdown.json"
-    out.write_text(json.dumps(results, indent=2))
+    _tmp = out.with_name(out.name + ".tmp")
+    _tmp.write_text(json.dumps(results, indent=2))
+    os.replace(_tmp, out)
     print(f"\nSaved {len(results)} exit-results to {out}")
 
     ranked = sorted(results, key=lambda r: r["avg_return"], reverse=True)

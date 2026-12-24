@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 L_ = open('engine/experiments/wheel_leads_combo.py').read().splitlines()
 HB = {}
-exec('\n'.join(L_[:23] + L_[91:123]), HB)
+exec('\n'.join(L_[:23] + L_[93:125]), HB)
 overlay_b = HB['overlay_b']
 exec(open('engine/experiments/wheel_dcal_fix.py').read().split('miss = sorted')[0])   # e, log, held, W, dc, B6, bt, sess, edge, fs, IS, OOS
 from engine import data
@@ -253,4 +253,7 @@ for tag, rows, rep in (('replace', usedR, True), ('overlap', usedO, False)):
     print(out[-1], flush=True)
 out.append("edge = CAGR pts vs the plain wheel at the constant leverage with the same max DD. notional = peak short-put strike notional / equity.")
 out.append("shortcut: L/cancelled puts cash-settled at intrinsic; only the first wheel put after a take cancelled; no margin interest.")
-open(f"engine/reports/wheel_stack_late{'_5m' if FM else ''}.txt", 'w').write('\n'.join(out) + '\n')
+_dst = f"engine/reports/wheel_stack_late{'_5m' if FM else ''}.txt"
+_tmp = str(_dst) + ".tmp"
+open(_tmp, 'w').write('\n'.join(out) + '\n')
+os.replace(_tmp, _dst)

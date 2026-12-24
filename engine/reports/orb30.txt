@@ -1,0 +1,82 @@
+30-minute opening-range breakout, hold to close (video 8wJQrfn_otM, Algo Vibes "I Tested Every Popular Day Trading
+
+QQQ
+ both sides
+  17-19 n  726 win  42% mean  -2.1 bp t -0.89 PF 0.91 top10%  nan%
+  IS    n  983 win  47% mean  -3.4 bp t -1.14 PF 0.91 top10%  nan%
+  OOS   n  729 win  48% mean  +0.7 bp t +0.24 PF 1.03 top10% 2198%
+ long only
+  17-19 n  401 win  47% mean  +0.1 bp t +0.06 PF 1.01 top10% 7121%
+  IS    n  523 win  50% mean  -2.3 bp t -0.56 PF 0.94 top10%  nan%
+  OOS   n  389 win  53% mean  +1.4 bp t +0.36 PF 1.06 top10%  908%
+ short only
+  17-19 n  325 win  37% mean  -4.8 bp t -1.17 PF 0.83 top10%  nan%
+  IS    n  460 win  43% mean  -4.7 bp t -1.06 PF 0.88 top10%  nan%
+  OOS   n  340 win  42% mean  -0.1 bp t -0.02 PF 1.00 top10%  nan%
+ long only, skip Monday (v2)
+  17-19 n  325 win  45% mean  +0.7 bp t +0.24 PF 1.04 top10% 1540%
+  IS    n  413 win  50% mean  -0.5 bp t -0.12 PF 0.98 top10%  nan%
+  OOS   n  307 win  54% mean  +2.2 bp t +0.49 PF 1.09 top10%  587%
+ Monday longs
+  17-19 n   76 win  55% mean  -2.3 bp t -0.45 PF 0.87 top10%  nan%
+  IS    n  110 win  52% mean  -8.9 bp t -0.91 PF 0.79 top10%  nan%
+  OOS   n   82 win  49% mean  -1.7 bp t -0.26 PF 0.92 top10%  nan%
+ long only, cost 3bp a side
+  17-19 n  401 win  43% mean  -3.9 bp t -1.49 PF 0.82 top10%  nan%
+  IS    n  523 win  48% mean  -6.3 bp t -1.54 PF 0.84 top10%  nan%
+  OOS   n  389 win  49% mean  -2.6 bp t -0.71 PF 0.90 top10%  nan%
+  by year long bp/trade: 2017 -0.5 2018 -3.8 2019 +5.1 2020 -18.4 2021 -2.2 2022 +6.7 2023 +7.8 2024 -0.5 2025 +2.8 2026 +1.9
+
+SPY
+ both sides
+  17-19 n  739 win  38% mean  -3.5 bp t -2.04 PF 0.81 top10%  nan%
+  IS    n  988 win  43% mean  -4.8 bp t -1.97 PF 0.84 top10%  nan%
+  OOS   n  736 win  42% mean  -0.8 bp t -0.41 PF 0.96 top10%  nan%
+ long only
+  17-19 n  396 win  43% mean  -4.2 bp t -2.18 PF 0.75 top10%  nan%
+  IS    n  536 win  45% mean  -5.2 bp t -1.62 PF 0.82 top10%  nan%
+  OOS   n  393 win  44% mean  -2.3 bp t -1.08 PF 0.87 top10%  nan%
+ short only
+  17-19 n  343 win  32% mean  -2.6 bp t -0.90 PF 0.87 top10%  nan%
+  IS    n  452 win  40% mean  -4.3 bp t -1.16 PF 0.86 top10%  nan%
+  OOS   n  343 win  41% mean  +1.0 bp t +0.30 PF 1.05 top10% 1347%
+ long only, skip Monday (v2)
+  17-19 n  324 win  42% mean  -3.9 bp t -1.78 PF 0.77 top10%  nan%
+  IS    n  427 win  45% mean  -4.1 bp t -1.16 PF 0.85 top10%  nan%
+  OOS   n  311 win  44% mean  -2.2 bp t -0.92 PF 0.88 top10%  nan%
+ Monday longs
+  17-19 n   72 win  46% mean  -5.7 bp t -1.38 PF 0.65 top10%  nan%
+  IS    n  109 win  46% mean  -9.3 bp t -1.26 PF 0.71 top10%  nan%
+  OOS   n   82 win  40% mean  -2.9 bp t -0.56 PF 0.84 top10%  nan%
+ long only, cost 3bp a side
+  17-19 n  396 win  39% mean  -8.2 bp t -4.23 PF 0.58 top10%  nan%
+  IS    n  536 win  43% mean  -9.2 bp t -2.86 PF 0.71 top10%  nan%
+  OOS   n  393 win  41% mean  -6.3 bp t -2.93 PF 0.69 top10%  nan%
+  by year long bp/trade: 2017 -2.6 2018 -7.3 2019 -2.9 2020 -17.4 2021 -4.1 2022 -0.3 2023 +3.6 2024 -4.2 2025 -3.9 2026 +1.3
+
+IWM
+ both sides
+  17-19 n  725 win  44% mean  -1.8 bp t -0.76 PF 0.93 top10%  nan%
+  IS    n  979 win  49% mean  -6.5 bp t -2.02 PF 0.84 top10%  nan%
+  OOS   n  726 win  47% mean  -1.2 bp t -0.42 PF 0.96 top10%  nan%
+ long only
+  17-19 n  366 win  48% mean  -2.6 bp t -0.90 PF 0.89 top10%  nan%
+  IS    n  495 win  50% mean  -7.0 bp t -1.59 PF 0.82 top10%  nan%
+  OOS   n  340 win  49% mean  +0.3 bp t +0.08 PF 1.01 top10% 4122%
+ short only
+  17-19 n  359 win  40% mean  -0.9 bp t -0.26 PF 0.96 top10%  nan%
+  IS    n  484 win  47% mean  -6.1 bp t -1.28 PF 0.86 top10%  nan%
+  OOS   n  386 win  45% mean  -2.5 bp t -0.62 PF 0.92 top10%  nan%
+ long only, skip Monday (v2)
+  17-19 n  298 win  51% mean  -0.8 bp t -0.25 PF 0.96 top10%  nan%
+  IS    n  397 win  48% mean  -7.4 bp t -1.57 PF 0.81 top10%  nan%
+  OOS   n  272 win  49% mean  +1.3 bp t +0.32 PF 1.05 top10%  998%
+ Monday longs
+  17-19 n   68 win  37% mean -10.3 bp t -1.56 PF 0.64 top10%  nan%
+  IS    n   98 win  57% mean  -5.2 bp t -0.46 PF 0.87 top10%  nan%
+  OOS   n   68 win  46% mean  -3.6 bp t -0.39 PF 0.88 top10%  nan%
+ long only, cost 3bp a side
+  17-19 n  366 win  45% mean  -6.6 bp t -2.29 PF 0.74 top10%  nan%
+  IS    n  495 win  48% mean -11.0 bp t -2.50 PF 0.73 top10%  nan%
+  OOS   n  340 win  46% mean  -3.7 bp t -0.98 PF 0.87 top10%  nan%
+  by year long bp/trade: 2017 -4.2 2018 -3.2 2019 -0.4 2020 -21.9 2021 -3.4 2022 -1.3 2023 +0.4 2024 -2.4 2025 +3.7 2026 -0.5

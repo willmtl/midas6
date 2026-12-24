@@ -43,12 +43,12 @@ for name, m, k, dl in (('no gate put 0.10 x2', HN, 2, 0.10), ('no gate put 0.15 
 print("4) 21-day block bootstrap, 2,000 paths (CAGR p5 / p50 / p95 | P(max DD < -20%) / P(< -30%)):")
 rng = np.random.default_rng(0)
 n, B = len(sess), 21
-starts = rng.integers(0, n - B, size=(2000, n // B + 1))
+starts = rng.integers(0, n - B + 1, size=(2000, n // B + 1))
 for name, g in (('plain wheel 1.0x', E0), ('plain wheel 1.3x', EQ[1.3]), ('plain wheel 1.5x', EQ[1.5]), *keep.items()):
     r = g.pct_change().fillna(0).values
     p = np.stack([np.concatenate([r[s:s + B] for s in row_])[:n] for row_ in starts])
     eq = np.cumprod(1 + p, axis=1)
     cg = eq[:, -1] ** (252 / n) - 1
-    dd = (eq / np.maximum.accumulate(eq, axis=1) - 1).min(axis=1)
+    dd = (eq / np.maximum(np.maximum.accumulate(eq, axis=1), 1) - 1).min(axis=1)   # DD from the start equity 1.0
     print(f"  {name:18s} {np.percentile(cg, 5) * 100:6.1f} / {np.median(cg) * 100:5.1f} / {np.percentile(cg, 95) * 100:5.1f} | "
           f"{(dd < -0.2).mean():.0%} / {(dd < -0.3).mean():.0%}", flush=True)

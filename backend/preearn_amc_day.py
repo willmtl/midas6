@@ -27,6 +27,8 @@ LIQ = 100e6
 COST_BPS = 5
 COST_HALF = (COST_BPS / 2) / 1e4
 
+SESS = None
+
 
 def perf(dret):
     dret = dret.dropna()
@@ -35,7 +37,7 @@ def perf(dret):
     eq = (1 + dret.values).cumprod(); yrs = len(dret) / 252.0
     cagr = (eq[-1] ** (1 / yrs) - 1) * 100 if eq[-1] > 0 else -100.0
     sh = dret.mean() / dret.std() * math.sqrt(252) if dret.std() > 0 else 0.0
-    dd = (eq / np.maximum.accumulate(eq) - 1).min() * 100
+    dd = (eq / np.maximum.accumulate(np.maximum(eq, 1.0)) - 1).min() * 100
     return dict(total=round((eq[-1] - 1) * 100, 1), cagr=round(cagr, 1), sharpe=round(sh, 2), maxdd=round(dd, 1))
 
 
@@ -44,7 +46,8 @@ def book_series(contrib):
     if len(days) < 60:
         return None
     b = pd.Series([np.mean(contrib[d]) for d in days], index=pd.DatetimeIndex(days)).sort_index()
-    full = pd.date_range(b.index[0], b.index[-1], freq="B")
+    full = (SESS[(SESS >= b.index[0]) & (SESS <= b.index[-1])] if SESS is not None
+            else pd.date_range(b.index[0], b.index[-1], freq="B"))
     return b.reindex(full).fillna(0.0)
 
 
@@ -75,6 +78,7 @@ def main():
     spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY").values_list("date", "close")), columns=["d", "c"])
     spy["d"] = pd.to_datetime(spy["d"]); spy_c = spy.set_index("d")["c"].astype(float).sort_index()
     spy_ret = spy_c.pct_change()
+    global SESS; SESS = spy_c.index   # book on real SPY sessions (freq="B" adds holidays as 0-return days)
 
     # day-t session return R_t split by timing
     rt = defaultdict(list); rt_ex = defaultdict(list)
@@ -162,11 +166,14 @@ def main():
         print(f"  {label:14} total {bp['total']:>8.1f}%  CAGR {bp['cagr']:>5.1f}%  Sh {bp['sharpe']:>4.2f}  "
               f"maxDD {bp['maxdd']:>6.1f}%  vsSPY {bp['cagr']-spf['cagr']:+.1f}pp", flush=True)
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), liq=LIQ, cost_bps=COST_BPS, k=K, results=out,
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), liq=LIQ, cost_bps=COST_BPS, k=K, results=out,
                    caveat="Day-t session return close[t-1]->close[t] split by before_after. AMC: day t is a PRE-"
                    "print session (candidate extra run-up capture); BMO: day t is the reaction. AMC-extended book "
                    "sells close[t] for AfterMarket names vs baseline close[t-1]. DAILY resolution (no intraday). ADV>=100M.")
-    Path("/app/.data/studies/preearn_amc_day.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/preearn_amc_day.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

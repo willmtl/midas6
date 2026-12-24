@@ -13,9 +13,16 @@ from engine import data
 from engine.metrics import stats
 from engine.experiments.auditor_scan import UA
 from engine.experiments.gap_news import panel
+from engine.experiments.income_etfs import total_return
 
 CLUSTER, MINVAL, K, COST = 3, 1e5, 10, 0.0025
 BASE = "https://www.sec.gov/files/structureddata/data/insider-transactions-data-sets"
+
+
+def _final(q, lag=0):
+    """Quarter q ('2026q4') ended more than `lag` days ago (NY date): only then is its EDGAR data safe to cache.
+    The Form 345 zip for a quarter is posted some days after it ends; a 404 before that must not cache an empty frame."""
+    return pd.Period(q.upper(), "Q").end_time.date() + pd.Timedelta(days=lag) < pd.Timestamp.now(tz="America/New_York").date()
 
 
 def quarter(q, code="P"):
@@ -38,7 +45,7 @@ def quarter(q, code="P"):
         d["ticker"] = d.ticker.str.upper().str.strip()
         d["plan"] = d.get("AFF10B5ONE", pd.Series(index=d.index, dtype=str)).map({"1": True, "true": True, "0": False, "false": False})
         return d[["acc", "filed", "ticker", "owner", "value", "officer", "shares", "owned"] + (["plan"] if code == "S" else [])]
-    return data._cached((f"edgar/f345s/{q}" if code == "P" else f"edgar/f345{code}p/{q}") + "_no4a", build)   # _no4a: caches before it counted 4/A twice
+    return data._cached((f"edgar/f345s/{q}" if code == "P" else f"edgar/f345{code}p/{q}") + "_no4a", build, final=_final(q, 45))   # _no4a: caches before it counted 4/A twice
 
 
 def events(b, c=CLUSTER):
@@ -71,6 +78,11 @@ def book(e, hold, sess, cl, op):
     return r
 
 
+def eq(r):
+    """equity with a 1.0 base at the prior session (stats() measures CAGR / DD from equity[0])."""
+    return pd.concat([pd.Series([1.0], [r.index[0] - pd.offsets.BDay()]), (1 + r).cumprod()])
+
+
 def main():
     qs = [f"{y}q{q}" for y in range(2016, 2027) for q in range(1, 5)][3:]
     b = pd.concat([quarter(q) for q in qs])
@@ -84,7 +96,7 @@ def main():
     px = p.set_index(["ticker", "date"])
     cl = p.pivot(index="date", columns="ticker", values="close").reindex(sess)
     op = p.pivot(index="date", columns="ticker", values="open").reindex(sess)
-    spy = cl["SPY"].pct_change().fillna(0)
+    spy = total_return("SPY", "2016-01-01")[0].reindex(sess).ffill().pct_change().fillna(0)   # panel close is price-only
     # grid chosen on 2017-2020 only: cluster size x officer among buyers x size (dollar volume) x hold
     rows, books = [], {}
     for c in (2, 3, 4):
@@ -100,7 +112,7 @@ def main():
                 x = e[(e.officer | (not off)) & e.dvol.between(lo, hi)]
                 for hold in (5, 21, 63):
                     r = book(x, hold, sess, cl, op)
-                    a_, b_ = stats((1 + r[:"2020-12-31"]).cumprod()), stats((1 + r["2021-01-01":]).cumprod())
+                    a_, b_ = stats(eq(r[:"2020-12-31"])), stats(eq(r["2021-01-01":]))
                     key = (c, off, size, hold)
                     books[key] = r
                     rows.append(dict(cluster=c, officer=off, size=size, hold=hold, n=len(x), is_cagr=a_["cagr"], is_sh=a_["sharpe"],
@@ -108,7 +120,7 @@ def main():
     t = pd.DataFrame(rows).sort_values("is_sh", ascending=False)
     pd.set_option("display.width", 200)
     print(t.to_string(index=False, float_format=lambda v: f"{v:+.2f}"))
-    m = stats((1 + spy["2021-01-01":]).cumprod())
+    m = stats(eq(spy["2021-01-01":]))
     print(f"SPY 2021+: CAGR {m['cagr']:+.1%} Sharpe {m['sharpe']:.2f}; IS-best cell OOS: {t.iloc[0][['oos_cagr', 'oos_sh', 'oos_dd']].to_dict()}")
 
 if __name__ == "__main__":

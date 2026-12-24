@@ -3,6 +3,7 @@
 Signal registry × bar-based exit ladder over the liquid top-250 universe; magnitude-bucketed
 (tail-not-average); daily-trend split; daily-candle benchmark; saved to BacktestResult[h4_study].
 Pure signal/agg code imports without Django; main() calls django.setup()."""
+import os
 import numpy as np
 import pandas as pd
 
@@ -349,12 +350,13 @@ def agg_rows(pool, exit_keys, min_trades=20):
 
 
 def _daily_trend_map(daily_df):
-    """{date -> 'up'|'dn'} from a daily OHLCV frame: 'up' when Close >= SMA(50), else 'dn'."""
+    """{date -> 'up'|'dn'} from a daily OHLCV frame: 'up' when Close >= SMA(50), else 'dn'.
+    Keyed to the NEXT session: a 4h bar on date d only knows the prior session's daily close."""
     if daily_df is None or len(daily_df) < 50:
         return {}
     sma = daily_df["Close"].rolling(50).mean()
-    state = np.where(daily_df["Close"] >= sma, "up", "dn")
-    return {d.date(): s for d, s in zip(daily_df.index, state)}
+    state = np.where(sma.isna(), None, np.where(daily_df["Close"] >= sma, "up", "dn"))
+    return {d.date(): s for d, s in zip(daily_df.index[1:], state[:-1])}
 
 
 def _merge_into(dst, src):
@@ -493,7 +495,7 @@ def main():
           f"fetch={'off' if args.no_fetch else 'on'}", flush=True)
 
     payload = run(tickers, args.years, allow_fetch=not args.no_fetch, jobs=args.jobs)
-    payload["computed_at"] = pd.Timestamp.utcnow().isoformat()
+    payload["computed_at"] = pd.Timestamp.now("UTC").isoformat()
     payload["note"] = ("EODHD 1h resampled to 4h; entry at signal-bar close; episode-deduped; NO fees. "
                        "Exits are in BARS (0-3 day focus). Every signal bucketed by magnitude (tail-not-"
                        "average) and split by the stock's DAILY trend. 'daily' column = same signal on DB "
@@ -502,7 +504,10 @@ def main():
 
     STUD = Path(__file__).resolve().parent / ".data" / "studies"
     STUD.mkdir(parents=True, exist_ok=True)
-    (STUD / "h4_study.json").write_text(json.dumps(payload, indent=2, default=str))
+    _dst = STUD / "h4_study.json"
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    (_tmp).write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

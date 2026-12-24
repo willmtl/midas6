@@ -33,7 +33,7 @@ YRS = sorted(set(sess.year))
 
 def line(name, e, extra=''):
     s = W.stats(e)
-    yr = ' '.join(f"{(e[str(y)].iloc[-1] / e[str(y)].iloc[0] - e0[str(y)].iloc[-1] / e0[str(y)].iloc[0]) * 100:+5.1f}" for y in sorted(set(e.index.year)))
+    yr = ' '.join(f"{(W.yret(e, y) - W.yret(e0, y)) * 100:+5.1f}" if y in set(e.index[1:].year) else "  n/a" for y in YRS)   # base-only years: n/a, columns stay aligned with YRS
     print(f"  {name:34s} {W.f(s)} | {W.f(W.stats(e[IS]))} | {W.f(W.stats(e[OOS]))} | edge {W.edge(s):+6.2f} | {yr} {extra}")
 
 
@@ -83,8 +83,8 @@ for otm, k in ((0.03, None), (0.03, 3), (0.02, None), (0.02, 3)):
             extra = f"placebo p {np.mean(np.array(sp) >= s0):.2f} (median {np.median(sp):.2f})"
         line(f"{tag}, {gname} ({len(ms)} mo)", e0 + h, extra)
     h, picks = wf(curves)
-    line(f"{tag}, walk-forward gate 2021+", (e0 + h)['2021':], ' '.join(f"{y}:{g}" for y, g in picks.items()))
-    line(f"{tag}, every month 2021+", (e0 + curves['none'])['2021':])
+    line(f"{tag}, walk-forward gate 2021+", (e0 + h)['2020-12-31':], ' '.join(f"{y}:{g}" for y, g in picks.items()))
+    line(f"{tag}, every month 2021+", (e0 + curves['none'])['2020-12-31':])
 
 # (b) reused 35-45d protective put
 def reused(gate):
@@ -114,5 +114,5 @@ for gname, g in GATES.items():
         extra = f"placebo p {np.mean(np.array(sp) >= s0):.2f} (median {np.median(sp):.2f})"
     line(f"reused put, {gname} ({n} buys)", e0 + h, extra)
 h, picks = wf(curves)
-line('reused put, walk-forward gate 2021+', (e0 + h)['2021':], ' '.join(f"{y}:{g}" for y, g in picks.items()))
-line('reused put, always 2021+', (e0 + curves['none'])['2021':])
+line('reused put, walk-forward gate 2021+', (e0 + h)['2020-12-31':], ' '.join(f"{y}:{g}" for y, g in picks.items()))
+line('reused put, always 2021+', (e0 + curves['none'])['2020-12-31':])

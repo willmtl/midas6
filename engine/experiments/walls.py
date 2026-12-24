@@ -25,7 +25,7 @@ def stats(x):
 def perf(r):
     r = r.dropna()
     return f"CAGR {((1 + r).prod() ** (252 / len(r)) - 1) * 100:5.1f}% Sh {r.mean() / r.std() * np.sqrt(252):4.2f} " \
-           f"DD {((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min() * 100:5.1f}%"
+           f"DD {((1 + r).cumprod() / (1 + r).cumprod().cummax().clip(lower=1) - 1).min() * 100:5.1f}%"
 
 
 def split(df, f):
@@ -76,7 +76,10 @@ for tk in TICKERS:
         print(f"  s={k:+d} open->close {split(df, lambda g: stats(g.oc[g.s == k]))}")
     for col in ('oc', 'oc5'):
         print(f"  {col:3s} s>0 minus s<0 {split(df, lambda g: f'{g[col][g.s > 0].mean() - g[col][g.s < 0].mean():+.3f}')}")
-    oo = df.open.shift(-1) / df.open - 1
+    dv = data.dividends(tk)   # raw opens: add the ex-dividend cash back (the holder over the ex-date open keeps it)
+    dvc = (pd.Series(dv.cash_amount.values, pd.to_datetime(dv.ex_dividend_date)).groupby(level=0).sum()
+           if len(dv) else pd.Series(dtype=float)).reindex(b.index).fillna(0).cumsum()   # df skips sessions: cash with ex-date in (d, next d]
+    oo = (df.open.shift(-1) + dvc.reindex(df.index).diff().shift(-1)) / df.open - 1
     for name, pos in (('buy-hold', pd.Series(1.0, df.index)), ('flat if s<0', (df.s >= 0).astype(float)),
                       ('long if s>0', (df.s > 0).astype(float))):
         r = pos * oo - pos.diff().abs().fillna(0) * 1e-4

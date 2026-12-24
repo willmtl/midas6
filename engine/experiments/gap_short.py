@@ -5,6 +5,7 @@ look-ahead). Book: at the open of t short up to K names (largest gap first) at 1
 intraday short pays no borrow fee but needs a locate. COST per side (wide opening spreads). Settings picked on
 2017-2021, 2022+ out of sample. A short pays -(close/open - 1).
   deck-stack exec backend -- python -m engine.experiments.gap_short"""
+import os
 import itertools
 import pandas as pd
 from engine import data
@@ -43,7 +44,7 @@ def main():
         s = p[(p.prev >= k["minpx"]) & (p.dvol >= k["mindv"]) & (p.gap <= -k["gap"])]
         r = book(s, k["K"], sess)
         eq = (1 + r).cumprod()
-        a, b = eq[:"2021-12-31"], eq["2022-01-01":]
+        a, b = eq[:"2021-12-31"], eq[eq.index[eq.index < "2022-01-01"][-1]:]   # OOS from the 2021 close
         rows.append(dict(**k, n_yr=len(s) / 10, trade=-s.oc.mean() - 2 * COST, med=-s.oc.median(), win=(s.oc < -2 * COST).mean(),
                          is_cagr=stats(a)["cagr"], is_sh=stats(a)["sharpe"], oos_cagr=stats(b / b.iloc[0])["cagr"],
                          oos_sh=stats(b / b.iloc[0])["sharpe"], oos_dd=stats(b / b.iloc[0])["max_dd"]))
@@ -59,7 +60,10 @@ def main():
     print("\nIS-best cell by year:", dict(best.round(3)))
     print((1 + r).groupby(r.index.year).prod().sub(1).to_string(float_format=lambda v: f"{v:+.1%}"))
     print("intraday high above the open (short's worst point): median", f"{s.hi.median():+.1%}", "90th pct", f"{s.hi.quantile(.9):+.1%}")
-    t.to_csv(data.ROOT / "gap_short_grid.csv", index=False)
+    _dst = data.ROOT / "gap_short_grid.csv"
+    _tmp = str(_dst) + ".tmp"
+    t.to_csv(_tmp, index=False)
+    os.replace(_tmp, _dst)
 
 
 if __name__ == "__main__":

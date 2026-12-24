@@ -1,0 +1,18 @@
+trades 2020-03+ 143, skipped by the 5-slot rule 78; events (>= 2 same-sector signals, >= 1 skipped) 17 on 6 entry days; priced 6 days
+Return per $1 of premium. opt = ETF call spread; etf_b = $1 in ETF shares; etf_d = entry net delta in ETF shares per $1 debit; stk = mean of the skipped stocks' own trades (+20% / 21d, reference); skip = 0
+
+== spread ATM/+5%  n 17 events on 6 days, debit avg 3.22% of spot, net delta 0.14
+  opt    sum   +1.87 | IS   +1.34 (n12) OOS   +0.53 (n5) | median +0.137 win 71% | top10% +0.91 ex-top10% +0.96 | worst -0.70
+  etf_b  sum   +2.01 | IS   +1.38 (n12) OOS   +0.63 (n5) | median +0.119 win 100% | top10% +0.18 ex-top10% +1.82 | worst +0.02
+  etf_d  sum   +9.33 | IS   +5.11 (n12) OOS   +4.21 (n5) | median +0.581 win 100% | top10% +1.06 ex-top10% +8.27 | worst +0.05
+  stk    sum   +2.74 | IS   +1.96 (n12) OOS   +0.78 (n5) | median +0.172 win 100% | top10% +0.21 ex-top10% +2.53 | worst +0.00
+  opt - etf_d sum -7.46 IS -3.77 OOS -3.68 median -0.473
+  opt by year: 2020 n11 +0.44, 2022 n1 +0.91, 2025 n5 +0.53
+
+== spread ATM/+10%  n 17 events on 6 days, debit avg 5.03% of spot, net delta 0.28
+  opt    sum   +9.88 | IS   +5.08 (n12) OOS   +4.80 (n5) | median +0.763 win 82% | top10% +1.38 ex-top10% +8.50 | worst -0.64
+  etf_b  sum   +2.01 | IS   +1.38 (n12) OOS   +0.63 (n5) | median +0.119 win 100% | top10% +0.18 ex-top10% +1.82 | worst +0.02
+  etf_d  sum  +12.36 | IS   +6.62 (n12) OOS   +5.74 (n5) | median +0.754 win 100% | top10% +1.41 ex-top10% +10.95 | worst +0.07
+  stk    sum   +2.74 | IS   +1.96 (n12) OOS   +0.78 (n5) | median +0.172 win 100% | top10% +0.21 ex-top10% +2.53 | worst +0.00
+  opt - etf_d sum -2.48 IS -1.54 OOS -0.94 median -0.156
+  opt by year: 2020 n11 +3.98, 2022 n1 +1.11, 2025 n5 +4.80

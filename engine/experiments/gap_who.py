@@ -14,7 +14,7 @@ from engine.experiments.wheel_earn_weight import BIG, weights
 def stats(r):   # as gap_week_qqq.stats (that module runs its study on import)
     r = r.dropna()
     eq = (1 + r).cumprod()
-    return eq.iloc[-1] ** (52 / len(r)) - 1, r.mean() / r.std() * np.sqrt(52), (eq / eq.cummax() - 1).min()
+    return eq.iloc[-1] ** (52 / len(r)) - 1, r.mean() / r.std() * np.sqrt(52), (eq / eq.cummax().clip(lower=1) - 1).min()   # base 1: a first-week loss is a drawdown
 
 
 def fmt(s):
@@ -24,7 +24,7 @@ TH = 0.0025
 gap = lambda b: b.adj_open / b.adj_close.shift() - 1
 q, spy = data.bars('QQQ', start='2020-06-01'), data.bars('SPY', start='2020-06-01')
 s = q.index
-w = weights(s, BIG, 'nport').shift()   # yesterday's weights
+w = weights(s, BIG, 'nport', pit=True).shift()   # yesterday's weights
 G = pd.DataFrame({k: gap(data.bars(k, start='2020-06-01')) for k in w.columns}).reindex(s).fillna(0)
 gq, gs = gap(q), gap(spy).reindex(s)
 mega = (w * G).sum(axis=1)
@@ -42,6 +42,7 @@ print(f'QQQ gap days 2021+: {(up | dn)["2021":].sum()}, share by source: '
 print(f'mean weight of the 21 names 2021+: {w["2021":].sum(axis=1).mean():.2f}')
 
 W = pd.DataFrame({f'net_{k}': ((up & v).astype(int) - (dn & v).astype(int)).resample('W-FRI').sum() for k, v in src.items()})
+W = W[W.index <= s[-1]]   # drop the running (partial) week, else the prior week's nxt is a partial week
 W['ret'] = q.adj_close.resample('W-FRI').last().pct_change()
 W['nxt'] = W.ret.shift(-1)
 W = W['2021':].dropna(subset=['nxt'])

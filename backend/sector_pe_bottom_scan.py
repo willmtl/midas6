@@ -16,7 +16,7 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 import django; django.setup()
 import numpy as np, pandas as pd
 from core.models import Candle, FinancialReport
-import config, sector_holdings
+import config, price_basis, sector_holdings
 
 # scan-only themes missing from config (adding there changes the live rotation universe); BJK has no candles yet -> no backtest
 EXTRA = {"Gambling": ("BJK", ["DKNG", "MGM", "LVS", "WYNN", "PENN", "LNW", "IGT", "EVRI", "GDEN"]),
@@ -125,7 +125,10 @@ for sec in members:
         members[sec] += [t for t in tks if t not in members[sec] and t not in ETF.values() and "." not in t]
 print(f"ETFs with N-PORT rosters: {sum(ETF[s] in pit for s in members)}", flush=True)
 tickers = sorted({t for v in members.values() for t in v})
-json.dump(members, open(f"{DATA}/sector_pe_bottom_members.json", "w"))  # sector rosters (incl. delisted) for earnings_drift_study
+_dst = f"{DATA}/sector_pe_bottom_members.json"
+_tmp = str(_dst) + ".tmp"
+json.dump(members, open(_tmp, "w"))  # sector rosters (incl. delisted) for earnings_drift_study
+os.replace(_tmp, _dst)
 snap_path = f"{DATA_IN}/fundamentals/all_fundamentals.json"
 snap = json.load(open(snap_path))["tickers"] if os.path.exists(snap_path) else {}
 
@@ -133,6 +136,9 @@ fr = pd.DataFrame(list(FinancialReport.objects.filter(ticker__in=tickers, avail_
     "ticker", "period_end", "avail_date", "shares_outstanding", "total_equity", "net_income", "revenue")))
 fr["period_end"], fr["avail_date"] = pd.to_datetime(fr.period_end), pd.to_datetime(fr.avail_date)
 fr = fr[fr.period_end >= START - pd.DateOffset(years=2)].sort_values(["ticker", "period_end"]).drop_duplicates(["ticker", "period_end"], keep="last")
+from pit_fundamentals import repaired_avail_dates   # raw avail_date can be <= period_end (look-ahead)
+fr["avail_date"] = pd.concat([repaired_avail_dates(g.period_end, g.avail_date) for _, g in fr.groupby("ticker")]) if len(fr) else fr.avail_date
+fr = fr[fr.avail_date <= pd.Timestamp(today)]
 
 px_p = f"{DATA_IN}/monthly_px.json"  # fetch_monthly_history.py: EODHD monthly from 2003; Candle only starts 2015-11
 hist = json.load(open(px_p)) if os.path.exists(px_p) and FREQ == "ME" and os.environ.get("HIST", "1") != "0" else {}
@@ -153,10 +159,11 @@ close_m = monthly_close(tickers)
 close_m = close_m[close_m.notna().sum(axis=1) >= 0.5 * close_m.notna().sum(axis=1).max()]
 midx = close_m.index
 mcap, earn, book, sales = {}, {}, {}, {}
+SPLITS = price_basis.load_splits()
 for tk, q in fr[fr.ticker.isin(close_m.columns)].groupby("ticker"):
     q = q.set_index("period_end")
-    # shares are split-adjusted like the candles; an M&A share jump is real for summed mcap and earnings, so no jump filter
-    sh = q.shares_outstanding.astype(float)
+    # shares are as-filed: put them on the candles' split-adjusted basis at filing; an M&A share jump is real for summed mcap and earnings, so no jump filter
+    sh = q.shares_outstanding.astype(float) * price_basis._future_split_factor(SPLITS.get(tk), pd.DatetimeIndex(q.avail_date)).values
     ttm = q.net_income.astype(float).rolling(4).sum()
     # 4 rows must span ~one year, else a missing quarter makes a fake TTM
     span = (q.index.to_series() - q.index.to_series().shift(3)).dt.days <= 300
@@ -243,7 +250,8 @@ df["bottom"] &= ~(df.px_sh >= 0.5)
 
 # forward relative return of the sector ETF vs the equal-weight sector basket
 etf_m = monthly_close(list(ETF.values()), col=1)
-ret = {h: etf_m.shift(-P(h)) / etf_m - 1 for h in (3, 6, 12)}
+etf_m = etf_m[etf_m.index <= pd.Timestamp(today)]  # the in-progress period is partial: no forward return may end on it
+ret ={h: etf_m.shift(-P(h)) / etf_m - 1 for h in (3, 6, 12)}
 for h, r in ret.items():
     rel = r.sub(r.mean(axis=1), axis=0)
     df[f"rel{h}"] = 100 * pd.Series(rel.stack(), dtype=float).reindex(pd.MultiIndex.from_arrays([df.month, df.etf])).values
@@ -266,7 +274,9 @@ now = df[df.month == midx[-1]].sort_values("comp_z")
 print(f"\n== today ({midx[-1].date()}): cheapest sector vs its own history first")
 print(now[["sector", "etf", "n", "pe", "fpe", "pb", "eps_g", "px12", "px_sh", "z_pe", "z_fpe", "z_pb", "n_z", "comp_z", "cheap", "bottom"]][now.n >= MIN_N].round(2).to_string(index=False))
 out = f"{DATA}/sector_pe_bottom_scan{"" if FREQ == "ME" else "_weekly"}.csv"
-df.to_csv(out, index=False)
+_tmp = str(out) + ".tmp"
+df.to_csv(_tmp, index=False)
+os.replace(_tmp, out)
 rec = df[df.bottom & (df.month > midx[-4])]
 print("\nbottoms, last 3 months:\n" + rec[["month", "sector", "etf", "n", "pe", "pb", "eps_g", "px12", "px_sh", "comp_z"]].round(2).to_string(index=False))
 print(f"\nall sector-months -> {out}")
@@ -296,7 +306,10 @@ document.querySelectorAll('#t th').forEach((h,i)=>h.onclick=()=>{{const b=docume
 v=x=>{{const s=x.cells[i].innerText,n=parseFloat(s);return isNaN(n)?s:n}};
 [...b.rows].sort((x,y)=>{{const p=v(x),q=v(y);return (typeof p==typeof q?(p>q)-(p<q):typeof p=='number'?-1:1)*d}}).forEach(r=>b.append(r))}});
 </script>"""
-open(f"{DATA}/sector_pe_bottom_scan{"" if FREQ == "ME" else "_weekly"}.html", "w").write(html)
+_aw_dst = f"{DATA}/sector_pe_bottom_scan{"" if FREQ == "ME" else "_weekly"}.html"
+_aw_tmp = str(_aw_dst) + ".tmp"
+open(_aw_tmp, "w").write(html)
+os.replace(_aw_tmp, _aw_dst)
 print(f"page -> {DATA}/sector_pe_bottom_scan{"" if FREQ == "ME" else "_weekly"}.html")
 
 # paper trade (forward test): each run appends the bottoms of the latest COMPLETED month if not yet logged; history stays untouched,

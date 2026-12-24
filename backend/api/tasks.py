@@ -8,6 +8,7 @@ import logging
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 import re
 from pathlib import Path
 
@@ -72,7 +73,7 @@ def import_candles_task():
     except Exception as e:
         logger.warning("build_universe failed in candle import: %s", e); universe = []
     tickers = list(dict.fromkeys(tickers + sorted(comm) + futures + existing + universe))
-    today = date.today()
+    today = datetime.now(ZoneInfo("America/New_York")).date()   # container clock is UTC: after ~20:00 ET date.today() is tomorrow
 
     # Find which tickers need updating. ONE aggregate query for the latest bar of every ticker
     # (was an N+1: one .first() per ticker → ~1150 round-trips every hour). Same pattern as the
@@ -702,7 +703,7 @@ def collect_options_snapshot(min_mcap=2e9, limit=None):
     us = [t for t in tks if "." not in t and (funds.get(t, {}).get("market_cap") or 0) >= min_mcap]
     if limit:
         us = us[:limit]
-    today = date.today()
+    today = datetime.now(ZoneInfo("America/New_York")).date()   # container clock is UTC: after ~20:00 ET date.today() is tomorrow
     saved = 0; errs = 0
     for tk in us:
         try:
@@ -777,8 +778,10 @@ def _polygon_get(path, **params):
         return None
 
 
-def _polygon_paginate(path, cap=8000, **params):
-    """Follow next_url pagination, returning the concatenated results[] (up to `cap`)."""
+def _polygon_paginate(path, cap=8000, strict=False, **params):
+    """Follow next_url pagination, returning the concatenated results[] (up to `cap`).
+    A failed follow-up page used to return the pages so far as if complete (a partial option chain /
+    trade tape aggregated as the whole day). strict=True returns [] instead, so callers skip the name."""
     import time as _t
     out = []
     d = _polygon_get(path, **params)
@@ -787,7 +790,14 @@ def _polygon_paginate(path, cap=8000, **params):
         if len(out) >= cap or not d.get("next_url"):
             break
         _t.sleep(0.05)
-        d = _polygon_get(d["next_url"])
+        nxt = d["next_url"]
+        d = _polygon_get(nxt)
+        if d is None:
+            d = _polygon_get(nxt)                      # one retry (transient 429/timeout)
+            if d is None:
+                logger.warning("polygon paginate %s: page fetch failed after %d rows%s", path[:60], len(out),
+                               " - discarding partial" if strict else " - returning partial")
+                return [] if strict else out
     return out
 
 
@@ -807,10 +817,11 @@ def collect_options_polygon(min_mcap=2e9, limit=None):
     us = [t for t in tks if "." not in t and (funds.get(t, {}).get("market_cap") or 0) >= min_mcap]
     if limit:
         us = us[:limit]
-    today = date.today(); saved = 0; errs = 0
+    today = datetime.now(ZoneInfo("America/New_York")).date(); saved = 0; errs = 0   # NY date (container clock is UTC)
     for tk in us:
         try:
-            rows = _polygon_paginate(f"/v3/snapshot/options/{tk}", limit=250)
+            # default cap=8000 truncated the biggest chains (TSLA/NVDA/AMZN...) mid-expiry -> biased P/C OI + GEX
+            rows = _polygon_paginate(f"/v3/snapshot/options/{tk}", cap=60000, strict=True, limit=250)
             if not rows:
                 continue
             spot = next((float(r["underlying_asset"]["price"]) for r in rows
@@ -917,8 +928,16 @@ def backfill_options_polygon(start, end, tickers=None, r=0.043, dmin=10, dmax=55
     uni = set(tickers) if tickers else set(t for t in build_universe() if "." not in t)
     d0 = datetime.strptime(start, "%Y-%m-%d").date(); d1 = datetime.strptime(end, "%Y-%m-%d").date()
     # underlying closes for the whole window, one query → {(ticker,date): close}
-    cl = {(c["ticker"], c["date"]): c["close"] for c in
-          Candle.objects.filter(ticker__in=uni, interval="1d", date__range=(d0 - timedelta(days=5), d1))
+    # Candle closes are split-adjusted to today but strikes are as traded: undo later splits.
+    # shortcut: the (smaller) dividend adjustment is left in, so S runs a little low on old dates.
+    from core.models import CorporateAction
+    spl = {}
+    # NB: loop vars must not be named `r` — that would clobber the risk-free-rate param used by _bs_iv below
+    for t, e, ratio in (CorporateAction.objects.filter(action_type="split", ticker__in=uni, split_ratio__gt=0, ex_date__gt=d0)
+                        .values_list("ticker", "ex_date", "split_ratio")):
+        spl.setdefault(t, []).append((e, ratio))
+    cl = {(c["ticker"], c["date"]): c["close"] * float(np.prod([r for e, r in spl.get(c["ticker"], ()) if e > c["date"]]))
+          for c in Candle.objects.filter(ticker__in=uni, interval="1d", date__range=(d0 - timedelta(days=5), d1))
           .values("ticker", "date", "close")}
     s3 = _s3_massive(); days = 0; saved = 0
     dd = d0
@@ -962,7 +981,12 @@ def backfill_options_polygon(start, end, tickers=None, r=0.043, dmin=10, dmax=55
                 iv = _bs_iv(close, S, strike, T / 365.0, r, typ)
                 if iv and 0.03 < iv < 3.0:
                     (a["civ"] if typ == "call" else a["piv"]).append(iv)
+        # never clobber a forward snapshot (real OI/GEX/Greeks) with the flat-file row's pc_oi=None/gex=None
+        live = set(OptionSnapshot.objects.filter(date=dd, ticker__in=list(acc)).exclude(source="polygon_hist")
+                   .values_list("ticker", flat=True))
         for und, a in acc.items():
+            if und in live:
+                continue
             atm = a["civ"] + a["piv"]
             OptionSnapshot.objects.update_or_create(
                 ticker=und, date=dd, defaults=dict(
@@ -991,13 +1015,19 @@ def collect_darkpool_polygon(tickers, day=None, block_min=5000):
     from core.models import DarkPoolDay
     if not os.environ.get("POLYGON_API_KEY"):
         return {"error": "POLYGON_API_KEY not set"}
-    day = day or _date.today().isoformat()
+    day = day or datetime.now(ZoneInfo("America/New_York")).date().isoformat()   # NY date (container clock is UTC)
     saved = 0; errs = 0
     for tk in tickers:
         try:
-            rows = _polygon_paginate(f"/v3/trades/{tk}", cap=200000,
+            rows = _polygon_paginate(f"/v3/trades/{tk}", cap=200000, strict=True,
                                      timestamp=day, limit=50000, order="asc")
             if not rows:
+                continue
+            if len(rows) >= 200000:
+                # paginate stopped at the cap: rows are only the first part of the session (asc), so
+                # off_pct would be a morning-only sample. Skip; use backfill_darkpool_flatfiles for these.
+                errs += 1
+                logger.warning("polygon darkpool %s %s: >=200k prints (truncated) - skipped", tk, day)
                 continue
             tot = off = boff = 0
             for tr in rows:
@@ -1096,8 +1126,9 @@ def backfill_darkpool_flatfiles(dates, tickers=None, block_min=5000, chunk_rows=
             block_off_vol=int(boff.get(t, 0)), block_min=block_min, source="polygon_flatfile")
             for t in tot]
         # Clean-replace the day (drops any partial REST rows) so coverage is uniform & full.
-        DarkPoolDay.objects.filter(date=day).delete()
-        DarkPoolDay.objects.bulk_create(rows, batch_size=1000, ignore_conflicts=True)
+        with transaction.atomic():   # only the tickers re-written: a subset run keeps the others' rows
+            DarkPoolDay.objects.filter(date=day, ticker__in=list(tot)).delete()
+            DarkPoolDay.objects.bulk_create(rows, batch_size=1000, ignore_conflicts=True)
         saved += len(rows); days_done += 1
         logger.info("darkpool flatfile %s: %d tickers | %d days done, %d skipped, %d missing",
                     day, len(rows), days_done, skipped, missing)
@@ -1236,8 +1267,9 @@ def import_finra_ats(tickers=None, only_missing=False, workers=10):
                     tier=str(r.get("tierDescription") or "")[:16],
                     published_date=(datetime.strptime(pub, "%Y-%m-%d").date() if len(pub) == 10 else None),
                     source="finra_ats"))
-            DarkPoolWeek.objects.filter(ticker=tk, source="finra_ats").delete()
-            DarkPoolWeek.objects.bulk_create(objs, batch_size=1000, ignore_conflicts=True)
+            with transaction.atomic():   # a failed insert must not leave the ticker's history deleted
+                DarkPoolWeek.objects.filter(ticker=tk, source="finra_ats").delete()
+                DarkPoolWeek.objects.bulk_create(objs, batch_size=1000, ignore_conflicts=True)
             saved += len(objs); done += 1
             if done % 100 == 0:
                 logger.info("finra ATS: %d tickers, %d weekly rows", done, saved)
@@ -1444,15 +1476,22 @@ def import_candles_eodhd_task(jobs=3):
     # skip futures/indices (=F, ^VIX) — EODHD EOD mapping differs and _eodhd_sym returns None for =F anyway
     tickers = [t for t in dict.fromkeys(tickers + sorted(comm) + existing + universe)
                if "=F" not in t and not t.startswith("^")]
-    today = date.today()
+    today = datetime.now(ZoneInfo("America/New_York")).date()   # container clock is UTC: after ~20:00 ET date.today() is tomorrow
     trunc_cut = today - timedelta(days=365)               # last bar older than ~1y => treat as truncated/corrupt
 
     last_by_ticker = {r["ticker"]: r["last"] for r in
                       Candle.objects.filter(ticker__in=tickers, interval="1d")
                       .values("ticker").annotate(last=Max("date"))}
 
+    # Stored closes are adjusted as of their fetch: a split after the last stored bar puts the appended bars on a
+    # new basis (fake -50% on a 2:1), so those tickers get a full rebuild. shortcut: a split ex-date bar stored
+    # before run_corp_actions saw the split is missed; dividend drift (small) is not handled.
+    from core.models import CorporateAction
+    resplit = {tk for tk, d in CorporateAction.objects.filter(action_type="split", ticker__in=tickers, ex_date__lte=today)
+               .values_list("ticker", "ex_date") if last_by_ticker.get(tk) and d > last_by_ticker[tk]}
+
     BULK_WINDOW = 20                                       # days back the bulk path will refresh (covers short gaps)
-    us_bulk = [t for t in tickers if "." not in t
+    us_bulk = [t for t in tickers if "." not in t and t not in resplit
                and last_by_ticker.get(t) is not None
                and last_by_ticker[t] >= today - timedelta(days=BULK_WINDOW)]
     us_bulk_set = set(us_bulk)
@@ -1490,7 +1529,7 @@ def import_candles_eodhd_task(jobs=3):
     # ── INDIVIDUAL path: full rebuilds + non-US + far-behind US ──
     def _plan(tk):
         last = last_by_ticker.get(tk)
-        if last is None or last < trunc_cut:
+        if last is None or last < trunc_cut or tk in resplit:
             return tk, "full", (today - timedelta(days=int(YEARS * 365.25))).isoformat(), None
         start = last - timedelta(days=3)                   # small trailing window; final replaces partials
         return tk, "inc", start.isoformat(), start
@@ -1509,8 +1548,8 @@ def import_candles_eodhd_task(jobs=3):
             tk, mode, since = futs[f]
             try:
                 objs = f.result()
-            except Exception:
-                objs = []
+            except Exception as e:
+                logger.warning("candle fetch %s failed: %s", tk, e); objs = []
             if not objs:                                   # empty/failed/429 -> leave existing rows untouched
                 skipped += 1; continue
             with transaction.atomic():
@@ -1547,8 +1586,9 @@ def import_eodhd_news(tickers=None, days=400, per=1000, max_pages=1000, sleep=0.
     if not os.environ.get("EODHD_API_KEY"):
         return {"error": "EODHD_API_KEY not set"}
     tickers = tickers or build_universe()
-    frm = (date.today() - timedelta(days=days)).isoformat()
-    to = date.today().isoformat()
+    _today = datetime.now(ZoneInfo("America/New_York")).date()   # NY date (container clock is UTC)
+    frm = (_today - timedelta(days=days)).isoformat()
+    to = _today.isoformat()
     before = NewsItem.objects.count()
     seen_uids = set()
     for ti, tk in enumerate(tickers):
@@ -1631,7 +1671,7 @@ def import_eodhd_estimates(tickers=None):
     if not os.environ.get("EODHD_API_KEY"):
         return {"error": "EODHD_API_KEY not set"}
     tickers = tickers or build_universe()
-    today = date.today(); saved = 0
+    today = datetime.now(ZoneInfo("America/New_York")).date(); saved = 0   # NY date (container clock is UTC): asof key
     for tk in tickers:
         d = _eodhd_get(f"fundamentals/{_eodhd_sym(tk)}", filter="Earnings::Trend")
         if not isinstance(d, dict):
@@ -1661,7 +1701,7 @@ def import_etf_valuations(etfs=None):
     if not os.environ.get("EODHD_API_KEY"):
         return {"error": "EODHD_API_KEY not set"}
     etfs = etfs or list(config.SECTOR_ETFS.values())
-    today = date.today()
+    today = datetime.now(ZoneInfo("America/New_York")).date()   # container clock is UTC: after ~20:00 ET date.today() is tomorrow
     saved = 0
 
     def _f(x):
@@ -1721,16 +1761,18 @@ def import_eodhd_analyst_ratings(tickers=None):
                 return float(x)
             except (TypeError, ValueError):
                 return None
-        row.analyst_strong_buy = _i(d.get("StrongBuy"))
-        row.analyst_buy = _i(d.get("Buy"))
-        row.analyst_hold = _i(d.get("Hold"))
-        row.analyst_sell = _i(d.get("Sell"))
-        row.analyst_strong_sell = _i(d.get("StrongSell"))
-        row.analyst_rating_mean = _f(d.get("Rating"))
+        # Only write fields EODHD actually returned: a partial block must not null out good values.
+        new = {"analyst_strong_buy": _i(d.get("StrongBuy")), "analyst_buy": _i(d.get("Buy")),
+               "analyst_hold": _i(d.get("Hold")), "analyst_sell": _i(d.get("Sell")),
+               "analyst_strong_sell": _i(d.get("StrongSell")), "analyst_rating_mean": _f(d.get("Rating"))}
         if row.analyst_target is None:
-            row.analyst_target = _f(d.get("TargetPrice"))
-        row.save(update_fields=["analyst_strong_buy", "analyst_buy", "analyst_hold", "analyst_sell",
-                                "analyst_strong_sell", "analyst_rating_mean", "analyst_target"])
+            new["analyst_target"] = _f(d.get("TargetPrice"))
+        new = {k: v for k, v in new.items() if v is not None}
+        if not new:
+            continue
+        for k, v in new.items():
+            setattr(row, k, v)
+        row.save(update_fields=list(new))
         saved += 1
     logger.info("import_eodhd_analyst_ratings: %d rows", saved)
     return {"saved": saved}
@@ -1802,6 +1844,8 @@ def import_eodhd_fundamentals(tickers=None, only_missing=True, yf_fallback=True)
                 # no filing date: 90d (10-K deadline; Q4 isn't flagged here) so a year-end report isn't used early
                 avail = date.fromisoformat(filed[:10]) if filed and filed != "0000-00-00" else pe_d + timedelta(days=90)
             except Exception:
+                avail = pe_d + timedelta(days=90)
+            if avail < pe_d + timedelta(days=10):   # EODHD often gives filing_date <= period end (look-ahead)
                 avail = pe_d + timedelta(days=90)
             tot_debt = _num(b.get("shortLongTermDebtTotal"))
             if tot_debt is None:
@@ -1892,7 +1936,7 @@ def import_yf_fundamentals(tickers=None, only_missing=True):
         except (TypeError, ValueError):
             return None
 
-    today = date.today()
+    today = datetime.now(ZoneInfo("America/New_York")).date()   # container clock is UTC: after ~20:00 ET date.today() is tomorrow
     saved = 0; errors = 0; no_data = 0; done = 0
     for tk in tickers:
         done += 1
@@ -1901,8 +1945,15 @@ def import_yf_fundamentals(tickers=None, only_missing=True):
             if info.get("marketCap") is None and info.get("trailingEps") is None and info.get("totalRevenue") is None:
                 no_data += 1
                 continue
+            # yfinance >=0.2.54 (installed 1.x) reports `dividendYield` in PERCENT (0.41 = 0.41%), while every
+            # other ratio here (margins, growth, insider_pct) is a FRACTION. Store a fraction: rate/price first,
+            # else dividendYield/100.
+            _rate = _g(info, "dividendRate"); _px = _g(info, "currentPrice") or _g(info, "regularMarketPrice")
+            _dy = _g(info, "dividendYield")
+            div_yield = (_rate / _px if _rate is not None and _px else
+                         (_dy / 100.0 if _dy is not None else None))
             fields = {
-                "dividend_yield": _g(info, "dividendYield"),
+                "dividend_yield": div_yield,
                 "pe_ratio": _g(info, "trailingPE"),
                 "forward_pe": _g(info, "forwardPE"),
                 "pb_ratio": _g(info, "priceToBook"),
@@ -2237,7 +2288,7 @@ def compute_strategy_forward(horizon=90, save=True):
     from seq_fundamental_study import build_universe, load_candles
     from studies import SIGNALS
     from all_on_all_study import _prepare_indicators
-    from pit_fundamentals import _ad_state
+    from pit_fundamentals import _ad_state, repaired_avail_dates
     from core.models import Fundamental
 
     tks = build_universe()
@@ -2269,7 +2320,8 @@ def compute_strategy_forward(horizon=90, save=True):
         rep = reports.get(tk)
         if rep is None or not len(rep):
             continue
-        r2 = rep.dropna(subset=["avail_date", "shares_outstanding"]).sort_values("avail_date")
+        r2 = rep.dropna(subset=["period_end", "shares_outstanding"]).assign(period_end=lambda x: pd.to_datetime(x["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
+        r2 = r2.assign(avail_date=repaired_avail_dates(r2["period_end"], r2["avail_date"])).sort_values("avail_date", kind="stable")   # raw avail can predate period_end (look-ahead)
         if not len(r2):
             continue
         pit_dates = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy())
@@ -2355,7 +2407,7 @@ def compute_research(save=True):
     from seq_fundamental_study import build_universe, load_candles, load_financial_reports
     from studies import SIGNALS, EXITS, _exit_sort_above
     from all_on_all_study import _prepare_indicators
-    from pit_fundamentals import _ad_state
+    from pit_fundamentals import _ad_state, repaired_avail_dates
     from core.models import Fundamental
 
     COST, CAP0, MAXPOS = 0.003, 100_000.0, 8
@@ -2390,18 +2442,23 @@ def compute_research(save=True):
 
     daily, weekly, mix, trig_recs = [], [], [], []
     cd = load_candles([t for t in tks if t in t2etf])
+    import price_basis as _pb
+    _splits = _pb.load_splits()
     for tk, df in cd.items():
         if len(df) < 260:
             continue
         rep = reports.get(tk)
         if rep is None or not len(rep):
             continue
-        r2 = rep.dropna(subset=["avail_date", "shares_outstanding"]).sort_values("avail_date")
+        r2 = rep.dropna(subset=["period_end", "shares_outstanding"]).assign(period_end=lambda x: pd.to_datetime(x["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
+        r2 = r2.assign(avail_date=repaired_avail_dates(r2["period_end"], r2["avail_date"])).sort_values("avail_date", kind="stable")   # raw avail can predate period_end (look-ahead)
         if not len(r2):
             continue
         pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()); shv = r2["shares_outstanding"].to_numpy(dtype=float)
         _prepare_indicators(df)
         close = df["Close"].values; n = len(close); idx = df.index
+        # as-traded close for market cap (PIT as-reported shares x split back-adjusted close mixed bases)
+        close_at = close * _pb._future_split_factor(_splits.get(tk, {}), idx).to_numpy(dtype=float)
         st = _ad_state(df).values
         e = mkt[t2etf[tk]]["Close"]; e63 = e.pct_change(63)
         hi = pd.Series(close).rolling(252).max().values; lo = pd.Series(close).rolling(252).min().values
@@ -2430,9 +2487,9 @@ def compute_research(save=True):
             if not (pd.notna(e63.asof(d)) and pd.notna(spy63.asof(d)) and e63.asof(d) > spy63.asof(d)):
                 return None
             j = int(pdd.searchsorted(d, "right")) - 1
-            if j < 0 or np.isnan(shv[j]) or shv[j] * close[p] < 300e6 or close[p] < 5:
+            if j < 0 or np.isnan(shv[j]) or shv[j] * close_at[p] < 300e6 or close[p] < 5:
                 return None
-            return shv[j] * close[p]
+            return shv[j] * close_at[p]
 
         lastd = lastw = lastm = -99
         for p in range(252, n - 2):
@@ -2441,8 +2498,9 @@ def compute_research(save=True):
             # light record for the trigger x accumulation grid (superset, sort_gt1 return only)
             if s52r[p] or o20v[p] or o25v[p] or xc[p] or new14[p] or b:
                 mc2 = gq(p)
-                if mc2:
-                    xi2 = _exit_sort_above(df, p, 1); xi2 = min(max(xi2, p + 1), n - 1)
+                # None = still open at the data end (studies._timeout_exit): no finished trade to record
+                if mc2 and (xi2 := _exit_sort_above(df, p, 1)) is not None:
+                    xi2 = min(max(xi2, p + 1), n - 1)
                     trig_recs.append({"tk": tk, "p": p, "s52": bool(s52r[p]), "o20": bool(o20v[p]),
                                       "o25": bool(o25v[p]), "cross20": bool(xc[p]), "new14": bool(new14[p]),
                                       "accum": bool(st[p] == 2), "b": b,
@@ -2745,7 +2803,7 @@ def compute_playbook(recent=10, save=True):
         best = None
         for fr in fires:
             e2 = edges.get(fr["key"])
-            if e2 and (best is None or (e2["hist_avg_return"] or -1e9) > (best["hist_avg_return"] or -1e9)):
+            if e2 and (best is None or _nz(e2["hist_avg_return"]) > _nz(best["hist_avg_return"])):
                 best = e2
         B_EDGE = {"hist_avg_return": 11.4, "hist_win_rate": 64, "hist_trades": 898}  # >200dMA+RSI<30, ~6mo hold
         if is_a:
@@ -2792,7 +2850,7 @@ def compute_playbook(recent=10, save=True):
         })
 
     firing_tks = [c["ticker"] for c in cands]
-    today = date.today()
+    today = datetime.now(ZoneInfo("America/New_York")).date()   # container clock is UTC: after ~20:00 ET date.today() is tomorrow
     ins = dict(InsiderBuy.objects.filter(ticker__in=firing_tks, filed_date__gte=today - timedelta(days=180))
                .values_list("ticker").annotate(s=Sum("buy_value")))
     sc = {}
@@ -2975,12 +3033,12 @@ def update_paper_trades(max_new=25):
             # flips to DISTRIBUTION (smart money leaves; 30% trail + 189d backstops); Mode B
             # rides the uptrend ~6 months (126 trading days).
             if (p.mode or "A") == "B":
-                xi = min(ei + 126, len(df) - 1)
+                xi = ei + 126
             else:
                 xi = _exit_mode_a(_ad_state(df).values, close, ei, len(df))
             p.peak_price = round(float(close[ei:xi + 1].max()), 2)   # not past the exit
             p.last_price = round(float(close[-1]), 2)
-            if xi < len(df) - 1:  # exit condition triggered on a past bar -> closed
+            if xi < len(df):  # exit triggered, today's (post-close, final) bar included -> closed
                 p.status = "closed"; p.exit_date = df.index[xi].date()
                 p.exit_price = round(float(close[xi]), 2)
                 p.ret_pct = round((close[xi] - p.entry_price) / p.entry_price * 100, 1)
@@ -3027,7 +3085,7 @@ def _exit_mode_a(st, close, p, n, trail=0.30, maxhold=189):
             peak = close[t]
         if st[t] == -1 or close[t] <= peak * (1 - trail) or (t - p) >= maxhold:
             return t
-    return n - 1
+    return n   # no exit yet (not n-1: an exit ON the last bar must stay distinguishable); callers clamp
 
 
 def compute_equity_curve(save=True):
@@ -3042,7 +3100,7 @@ def compute_equity_curve(save=True):
     from seq_fundamental_study import build_universe, load_candles, load_financial_reports
     from studies import SIGNALS, _exit_sort_above
     from all_on_all_study import _prepare_indicators
-    from pit_fundamentals import _ad_state
+    from pit_fundamentals import _ad_state, repaired_avail_dates
     from core.models import Fundamental
 
     COST, CAP0, MAXPOS = 0.003, 100_000.0, 8
@@ -3081,13 +3139,16 @@ def compute_equity_curve(save=True):
     # precompute per-ticker arrays once (indicators are the expensive part); gate applied per mode
     PT = []
     cd = load_candles([t for t in tks if t in t2etf])
+    import price_basis as _pb
+    _splits = _pb.load_splits()
     for tk, df in cd.items():
         if len(df) < 260:
             continue
         rep = reports.get(tk)
         if rep is None or not len(rep):
             continue
-        r2 = rep.dropna(subset=["avail_date", "shares_outstanding"]).sort_values("avail_date")
+        r2 = rep.dropna(subset=["period_end", "shares_outstanding"]).assign(period_end=lambda x: pd.to_datetime(x["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
+        r2 = r2.assign(avail_date=repaired_avail_dates(r2["period_end"], r2["avail_date"])).sort_values("avail_date", kind="stable")   # raw avail can predate period_end (look-ahead)
         if not len(r2):
             continue
         pdd = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy()); sh = r2["shares_outstanding"].to_numpy(dtype=float)
@@ -3098,7 +3159,10 @@ def compute_equity_curve(save=True):
         A = capsig(df) & (st == 2)
         # Mode B = dip in an uptrend (>200dMA + RSI(10)<30); merged old near-high B + commodity C.
         B = (df["_rsi"].values < 30) & (close > sma200)
-        PT.append(dict(etf=t2etf[tk], close=close, n=n, idx=idx, st=st, A=A, B=B, pdd=pdd, sh=sh))
+        # market cap = as-reported (PIT) shares x AS-TRADED close; the candle close is split back-adjusted,
+        # so undo future splits (price_basis) or future splitters look ~1/N as small at past dates.
+        close_at = close * _pb._future_split_factor(_splits.get(tk, {}), idx).to_numpy(dtype=float)
+        PT.append(dict(etf=t2etf[tk], close=close, close_at=close_at, n=n, idx=idx, st=st, A=A, B=B, pdd=pdd, sh=sh))
 
     HOLD_B = 126  # per-mode exit: A exits when accumulation flips to DISTRIBUTION; B rides ~6mo
 
@@ -3107,6 +3171,7 @@ def compute_equity_curve(save=True):
         for P in PT:
             g = egate[P["etf"]][gate_mode]
             A, B, close, n, idx, st, pdd, sh = P["A"], P["B"], P["close"], P["n"], P["idx"], P["st"], P["pdd"], P["sh"]
+            close_at = P["close_at"]
             le = -1
             for p in range(252, n - 2):
                 if p <= le or not (A[p] or B[p]) or close[p] < 5:
@@ -3115,7 +3180,7 @@ def compute_equity_curve(save=True):
                 if not (pd.notna(gv) and bool(gv)):
                     continue
                 j = int(pdd.searchsorted(d, "right")) - 1
-                if j < 0 or np.isnan(sh[j]) or sh[j] * close[p] < 300e6:
+                if j < 0 or np.isnan(sh[j]) or sh[j] * close_at[p] < 300e6:
                     continue
                 conv = "A" if A[p] else "B"
                 xi = _exit_mode_a(st, close, p, n) if conv == "A" else min(p + HOLD_B, n - 1)
@@ -3218,6 +3283,11 @@ def compute_equity_curve(save=True):
     return out
 
 
+def _nz(v):
+    """None -> -inf for 'best' comparisons (a 0.0 return is a real value, not missing)."""
+    return v if v is not None else -1e9
+
+
 def _ad_best_edges(signal_keys, min_trades=100):
     """Best (highest avg_return) StockStudy exit per capitulation signal — the historical
     edge to attach to a live firing hit."""
@@ -3294,7 +3364,7 @@ def compute_ad_divergence(recent_window=10, save_db=True):
         f = funds.get(tk, {})
         return {dim: bfn(f.get(field)) for (dim, field, bfn, _o, pit) in DIMENSIONS if not pit}
 
-    today = date.today()
+    today = datetime.now(ZoneInfo("America/New_York")).date()   # container clock is UTC: after ~20:00 ET date.today() is tomorrow
     ins = dict(InsiderBuy.objects.filter(ticker__in=firing_tks, filed_date__gte=today - timedelta(days=90))
                .values_list("ticker").annotate(s=Sum("buy_value")))
     sec = {}
@@ -3308,7 +3378,7 @@ def compute_ad_divergence(recent_window=10, save_db=True):
         best_fr = None; best_e = None
         for fr in firing:  # headline edge = firing signal with best historical avg_return
             e = edges.get(fr["signal_key"])
-            if e and (best_e is None or (e["hist_avg_return"] or -1e9) > (best_e["hist_avg_return"] or -1e9)):
+            if e and (best_e is None or _nz(e["hist_avg_return"]) > _nz(best_e["hist_avg_return"])):
                 best_e = e; best_fr = fr
         rows.append({
             "ticker": tk, "last_close": h["last_close"], "primed": bool(firing),
@@ -3572,12 +3642,14 @@ def run_studies_task(rebuild_trades=True):
 
             # Save (Trade/StudySectorResult rebuild skipped on a MAE-only backfill — unchanged rows)
             if rebuild_trades:
-                if trades:
+                # delete unconditionally: a recompute with zero trades must not keep the old rows
+                with transaction.atomic():
                     Trade.objects.filter(study=study).delete()
-                    Trade.objects.bulk_create(trades, batch_size=5000)
-                if sector_results:
+                    if trades:
+                        Trade.objects.bulk_create(trades, batch_size=5000)
                     StudySectorResult.objects.filter(study=study).delete()
-                    StudySectorResult.objects.bulk_create(sector_results)
+                    if sector_results:
+                        StudySectorResult.objects.bulk_create(sector_results)
 
             study.total_trades = total_trades
             study.eff_trades = len(eff)
@@ -3643,7 +3715,7 @@ def _current_fresh_map(interval="1d"):
 
     spy_df = dfs.get(config.BENCHMARK)
     if spy_df is None or len(spy_df) < 30:
-        return {}
+        return None   # no benchmark data: unknown, not "nothing fresh" (caller must not overwrite state)
 
     current = {}
     for sector in sectors:
@@ -3687,6 +3759,10 @@ def compute_fresh_and_alert(interval="1d"):
         return
 
     current = _current_fresh_map(interval)
+    if current is None:
+        # Writing {} here would wipe the state and re-alert every fresh sector as "newly" next run.
+        logger.error("compute_fresh_and_alert: no %s benchmark candles; state left unchanged", config.BENCHMARK)
+        return None
 
     prev = {}
     if FRESH_STATE_PATH.exists():
@@ -3712,7 +3788,7 @@ def compute_fresh_and_alert(interval="1d"):
                 f"• {d['sector']} ({e}) — fresh since {d['fresh_since']} "
                 f"({d['fresh_days']}d){star}; Sortino {d['sortino']}, Omega {d['omega']}"
             )
-        text = f"*[Sector Rotation] {len(newly)} newly FRESH ({date.today().isoformat()})*\n" + "\n".join(lines)
+        text = f"*[Sector Rotation] {len(newly)} newly FRESH ({datetime.now(ZoneInfo('America/New_York')).date().isoformat()})*\n" + "\n".join(lines)
         if dropped:
             text += "\nNo longer fresh: " + ", ".join(
                 prev["fresh"][e]["sector"] for e in dropped if e in prev.get("fresh", {})
@@ -3730,7 +3806,7 @@ def compute_fresh_and_alert(interval="1d"):
 
     FRESH_STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
     _write_json(FRESH_STATE_PATH, json.dumps(
-        {"as_of": date.today().isoformat(),
-         "run_at": datetime.now().isoformat(timespec="seconds"),
+        {"as_of": datetime.now(ZoneInfo("America/New_York")).date().isoformat(),
+         "run_at": timezone.now().isoformat(timespec="seconds"),
          "fresh": current}, indent=2))
     return {"newly": newly, "dropped": dropped, "fresh_count": len(cur_fresh)}

@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 from engine import data
 from engine.backtest import Backtest, Ticker, pick
+from engine.experiments.income_etfs import total_return
 
 DTE, LO, HI = 7, 0.60, 0.80
 NNEW = int(os.environ.get("NEW", 200))
@@ -47,7 +48,9 @@ def ref(kind, tks=()):                                   # Polygon reference dat
             out[tk] = j.get("results", {}).get("sic_description") or "?"
         except Exception:
             out[tk] = "?"
-    fp.write_text(json.dumps(out))
+    _tmp = fp.with_name(fp.name + ".tmp")
+    _tmp.write_text(json.dumps(out))
+    os.replace(_tmp, fp)
     return out
 
 
@@ -70,9 +73,11 @@ if not SCREEN.exists():
         x = x[(x.index >= "2020-01-01") & x.rv.between(LO, HI) & (x.S >= 5) & (x.dv >= 20e6)]
         if len(x):
             out.append(x.assign(tk=tk))
-    pd.concat(out).rename_axis("d").reset_index().to_parquet(SCREEN)
+    _tmp = str(SCREEN) + ".tmp"
+    pd.concat(out).rename_axis("d").reset_index().to_parquet(_tmp)
+    os.replace(_tmp, SCREEN)
 scr = pd.read_parquet(SCREEN)
-cnt = scr[~scr.tk.isin(OLD)].groupby("tk").size().sort_values(ascending=False)
+cnt = scr[~scr.tk.isin(OLD) & (scr.d <= "2023-12-31")].groupby("tk").size().sort_values(ascending=False)   # pick new names on IS weeks only
 NEWS = list(cnt.index[:NNEW])
 months = scr.assign(m=scr.d.dt.to_period("M")).groupby("tk").m.apply(set).to_dict()
 print(f"screen: {scr.tk.nunique()} names, {len(scr)} name-weeks; new picked {len(NEWS)} "
@@ -83,8 +88,10 @@ if os.environ.get("SCREEN_ONLY"):
 
 
 def month_chain(tk, m):
+    today = pd.Timestamp.now(tz="America/New_York").date()   # NY date, not host/UTC
+
     def build():
-        s, e = m.start_time.date(), min(m.end_time.date(), dt.date.today() - dt.timedelta(days=1))
+        s, e = m.start_time.date(), min(m.end_time.date(), today - dt.timedelta(days=1))
         out = []
         for sym, a, b in data._segments(tk, s, e):
             df = data._theta_call(lambda c: data._chain_frame(c.option_history_eod(
@@ -94,7 +101,7 @@ def month_chain(tk, m):
                 df["date"] = pd.to_datetime(df["created" if "created" in df else "timestamp"]).dt.tz_localize(None).dt.normalize()
                 out.append(df[["date", "expiration", "strike", "right", "bid", "ask", "close", "volume"]])
         return pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=["date", "expiration", "strike", "right", "bid", "ask", "close", "volume"])
-    return data._cached(f"chain_eod_m/{tk}/{m}_dte12", build)
+    return data._cached(f"chain_eod_m/{tk}/{m}_dte12", build, final=m.end_time.date() < today)   # partial month: no cache
 
 
 def chain_eod(tk, year, max_dte=60):                      # cached full year if any, else only the screened months
@@ -150,7 +157,9 @@ for tk in sorted((OLD - ETFS) & set(scr.tk)) + NEWS:
                          put=(r.bid - fee - max(r.strike - t.close.iloc[ix], 0)) / S,
                          ret20=a[d] / a.iloc[max(i - 20, 0)] - 1,
                          earn=bool(t.events and t.events.spans(i, t.sidx.get(e)))))
-    pd.DataFrame(mine, columns=["tk", "d", "S", "rv", "dv", "piv", "K", "put", "ret20", "earn"]).to_csv(fp, index=False)
+    _tmp = str(fp) + ".tmp"
+    pd.DataFrame(mine, columns=["tk", "d", "S", "rv", "dv", "piv", "K", "put", "ret20", "earn"]).to_csv(_tmp, index=False)
+    os.replace(_tmp, fp)
     rows += mine
     print(tk, len(mine), flush=True)
 
@@ -160,7 +169,10 @@ df["rule"] = df.piv.between(0.8, 1.0) | (df.ret20 <= -0.15)
 df["oos"] = df.d > "2023-12-31"
 sic = ref("sic", df.tk.unique())
 df["sector"] = df.tk.map(sic)
-df.to_csv(C / "hivol_putwrite.csv", index=False)
+_dst = C / "hivol_putwrite.csv"
+_tmp = str(_dst) + ".tmp"
+df.to_csv(_tmp, index=False)
+os.replace(_tmp, _dst)
 
 
 def tab(x):
@@ -184,7 +196,7 @@ weeks = pd.DatetimeIndex(weeks.values)[:-1]
 
 def stats(p):
     eq = (1 + p).cumprod()
-    return (eq.iloc[-1] ** (52 / len(p)) - 1) * 100, p.mean() / p.std() * np.sqrt(52), (eq / eq.cummax() - 1).min() * 100
+    return (eq.iloc[-1] ** (52 / len(p)) - 1) * 100, p.mean() / p.std() * np.sqrt(52), (eq / eq.cummax().clip(lower=1) - 1).min() * 100
 
 
 def book(g, N):
@@ -192,7 +204,7 @@ def book(g, N):
     return g.groupby("d").put.sum().div(N).reindex(weeks, fill_value=0.0), g
 
 
-q = data.bars("QQQ").close.reindex(weeks)
+q = total_return("QQQ", "2019-01-01")[0].reindex(weeks)   # total return: bars close is price-only (CBOE PUT/WPUT are TR)
 bench = {"QQQ B&H": q.pct_change().shift(-1).fillna(0)}
 for k in ("WPUT", "PUT"):
     s = pd.read_csv(C / "cboe" / f"{k}.csv", index_col=0, parse_dates=True).iloc[:, 0]

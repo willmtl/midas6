@@ -4,6 +4,7 @@ django.setup()
 
 import numpy as np, pandas as pd
 from seq_fundamental_study import build_universe, load_candles, load_financial_reports
+from pit_fundamentals import repaired_avail_dates
 from studies import SIGNALS
 from all_on_all_study import _prepare_indicators
 from pit_fundamentals import _ad_state
@@ -20,7 +21,7 @@ def trail_exit(close, p, n):
             peak = close[k]
         if close[k] <= peak * (1 - TRAIL / 100):
             return k
-    return min(p + MAXH, n - 1)
+    return p + MAXH if p + MAXH < n else None    # still open at the data end -> dropped, not booked at the last bar
 
 
 tks = build_universe()
@@ -55,7 +56,8 @@ for tk, df in cd.items():
     rep = reports.get(tk)
     pit_dates = pit_sh = None
     if rep is not None and len(rep):
-        r2 = rep.dropna(subset=["avail_date", "shares_outstanding"]).sort_values("avail_date")
+        r2 = rep.dropna(subset=["period_end", "shares_outstanding"]).assign(period_end=lambda x: pd.to_datetime(x["period_end"])).sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
+        r2 = r2.assign(avail_date=repaired_avail_dates(r2["period_end"], r2["avail_date"])).sort_values("avail_date", kind="stable")   # raw avail can predate period_end (look-ahead)
         if len(r2):
             pit_dates = pd.DatetimeIndex(pd.to_datetime(r2["avail_date"]).to_numpy())
             pit_sh = r2["shares_outstanding"].to_numpy(dtype=float)
@@ -86,6 +88,8 @@ for tk, df in cd.items():
             'lead:RS-up OR accum': (pd.notna(rsup) and rsup > 0) or (ac == 2),
         }
         xi = trail_exit(close, p, n)
+        if xi is None:
+            continue
         ret = (close[xi] - close[p]) / close[p] * 100
         recs.append((gates, ret))
 

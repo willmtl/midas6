@@ -1,0 +1,7 @@
+BTC-USD daily 2017-01-01..2026-12-23
+weekend Fri->Mon   trend on 2017-19   n  85 med +1.02% p5  -6.36% <=-5%  7.1% <=-10%  2.4% worst -14.70% | 95/90 put spread avg payoff 0.233% of notional, sum 19.8
+weekend Fri->Mon   trend on IS 20-23  n 113 med +0.24% p5  -7.26% <=-5% 11.5% <=-10%  2.7% worst -12.82% | 95/90 put spread avg payoff 0.304% of notional, sum 34.3
+weekend Fri->Mon   trend on OOS 24+   n  74 med +0.23% p5  -4.74% <=-5%  5.4% <=-10%  1.4% worst -12.09% | 95/90 put spread avg payoff 0.099% of notional, sum 7.3
+weekday Tue->Fri   trend on 2017-19   n  84 med +0.34% p5  -9.56% <=-5% 22.6% <=-10%  4.8% worst -22.19% | 95/90 put spread avg payoff 0.644% of notional, sum 54.1
+weekday Tue->Fri   trend on IS 20-23  n 115 med +1.13% p5 -10.32% <=-5% 15.7% <=-10%  7.0% worst -12.59% | 95/90 put spread avg payoff 0.465% of notional, sum 53.5
+weekday Tue->Fri   trend on OOS 24+   n  78 med -0.65% p5  -4.93% <=-5%  5.1% <=-10%  0.0% worst  -7.90% | 95/90 put spread avg payoff 0.116% of notional, sum 9.0

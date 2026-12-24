@@ -21,6 +21,7 @@ for t in STOCKS:
     if len(d) < 400:
         continue
     o, c, m = d.Open.values, d.Close.values, spy.reindex(d.index).values
+    mo = px["SPY"].Open.reindex(d.index).values
     rs, rm = d.Close.pct_change(), pd.Series(m, d.index).pct_change()
     beta = (rs.rolling(252).cov(rm) / rm.rolling(252).var()).values
     hi = d.Close.rolling(252, min_periods=1).max()
@@ -37,7 +38,7 @@ for t in STOCKS:
             h = s - (min(s, 251) - int(hidx[s]))  # index of the 252d high
             mkt = beta[s] * (m[s] / m[h] - 1)  # part of the drop explained by the market
             ret = c[s + HOLD] / o[s + 1] - 1
-            mret = m[s + HOLD] / m[s] - 1
+            mret = m[s + HOLD] / mo[s + 1] - 1  # SPY over the same next-open -> close hold as the stock
             rows.append((X, t, d.index[s].year, beta[s], dd[s], mkt, m[s] / spy[:d.index[s]].tail(252).max() - 1,
                          ret, ret - beta[s] * mret))
 

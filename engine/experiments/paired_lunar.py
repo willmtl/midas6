@@ -9,9 +9,10 @@ CAGR / Sharpe [all | <=2021 | 2022+].
 import numpy as np
 import pandas as pd
 from engine import data
+from engine.experiments.income_etfs import total_return
 
 COST = 5e-4
-px = pd.DataFrame({t: data.bars(t, '2016-01-01').adj_close for t in ('SPY', 'QQQ', 'TLT', 'IEF')})
+px = pd.DataFrame({t: total_return(t, "2016-01-01")[0] for t in ('SPY', 'QQQ', 'TLT', 'IEF')})
 nxt = px.pct_change().shift(-1)['2017':].iloc[:-1]
 
 

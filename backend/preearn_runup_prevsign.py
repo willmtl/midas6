@@ -28,6 +28,8 @@ COST_BPS = 5
 COST_HALF = (COST_BPS / 2) / 1e4
 PREV_WIN = 1          # reaction window: close[t_prev-PREV_WIN] -> close[t_prev+PREV_WIN]
 
+SESS = None
+
 
 def perf(dret):
     dret = dret.dropna()
@@ -36,7 +38,7 @@ def perf(dret):
     eq = (1 + dret.values).cumprod(); yrs = len(dret) / 252.0
     cagr = (eq[-1] ** (1 / yrs) - 1) * 100 if eq[-1] > 0 else -100.0
     sh = dret.mean() / dret.std() * math.sqrt(252) if dret.std() > 0 else 0.0
-    dd = (eq / np.maximum.accumulate(eq) - 1).min() * 100
+    dd = (eq / np.maximum.accumulate(np.maximum(eq, 1.0)) - 1).min() * 100
     return dict(total=round((eq[-1] - 1) * 100, 1), cagr=round(cagr, 1), sharpe=round(sh, 2),
                 maxdd=round(dd, 1), inv=round((dret != 0).mean() * 100, 1))
 
@@ -46,7 +48,8 @@ def book_series(contrib):
     if len(days) < 60:
         return None
     b = pd.Series([np.mean(contrib[d]) for d in days], index=pd.DatetimeIndex(days)).sort_index()
-    full = pd.date_range(b.index[0], b.index[-1], freq="B")
+    full = (SESS[(SESS >= b.index[0]) & (SESS <= b.index[-1])] if SESS is not None
+            else pd.date_range(b.index[0], b.index[-1], freq="B"))
     return b.reindex(full).fillna(0.0)
 
 
@@ -77,6 +80,7 @@ def main():
     spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY").values_list("date", "close")), columns=["d", "c"])
     spy["d"] = pd.to_datetime(spy["d"]); spy_c = spy.set_index("d")["c"].astype(float).sort_index()
     spy_ret = spy_c.pct_change()
+    global SESS; SESS = spy_c.index   # book on real SPY sessions (freq="B" adds holidays as 0-return days)
 
     BUCKETS = ["PREV_UP", "PREV_DOWN", "ALL"]
     # per-trade
@@ -128,7 +132,8 @@ def main():
                     tr = (pb - pa) / pa - 2 * COST_HALF
                     sa, sb = spy_al[a], spy_al[b]
                     sr = (sb - sa) / sa if (np.isfinite(sa) and np.isfinite(sb) and sa > 0) else 0.0
-                    targets = ["ALL"] + ([bucket] if bucket else [])
+                    known = bucket and tprev + PREV_WIN <= a     # prior reaction must be closed by the entry close
+                    targets = ["ALL"] + ([bucket] if known else [])
                     for bk in targets:
                         tret[(K, bk)].append(tr); texc[(K, bk)].append(tr - sr)
                         for d in range(a + 1, b + 1):
@@ -170,12 +175,15 @@ def main():
             print(f"  {K:>3} {bk:10}{bp['total']:>10.1f}{bp['cagr']:>8.1f}{bp['sharpe']:>6.2f}"
                   f"{bp['maxdd']:>8.1f}{bp['inv']:>6.1f}{bp['cagr']-sp['cagr']:>8.1f}", flush=True)
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), liq=LIQ, cost_bps=COST_BPS, ks=KS,
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), liq=LIQ, cost_bps=COST_BPS, ks=KS,
                    prev_win=PREV_WIN, results=out, n_events=n_events, n_noprior=n_noprior,
                    caveat="Pre-earnings run-up (buy close t-K, sell close t-1) split by SIGN of prior earnings "
                    "reaction (close[t_prev-1]->close[t_prev+1]). PREV_UP/PREV_DOWN vs ALL. Per-trade + EW "
                    "continuously-invested book, net 5bps, ADV>=100M. First-in-sample prints have no prior -> ALL only.")
-    Path("/app/.data/studies/preearn_runup_prevsign.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/preearn_runup_prevsign.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

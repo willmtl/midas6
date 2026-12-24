@@ -7,11 +7,13 @@ survivorship flatters every rule and buy-hold alike). Trend rules also long/shor
 Signal at the close, held from the next session, 1 bp a side, cash earns 0, no borrow cost. Polygon daily from 2016-12:
 in-sample 2017-2021, out-of-sample 2022+. Overfitting check: the top in-sample picks vs random picks, out of sample.
   deck-stack exec backend -- env PYTHONPATH=/app python engine/experiments/reddit_mass.py"""
+import os
 import itertools
 import warnings
 import numpy as np
 import pandas as pd
 from engine import data
+from engine.experiments.income_etfs import total_return
 
 COST, IS, OOS = 1e-4, slice('2017-01-01', '2021-12-31'), slice('2022-01-01', None)
 ETFS = ('SPY QQQ IWM DIA MDY TLT IEF SHY TIP GLD SLV USO UNG DBA DBC CPER UUP FXE FXY FXB FXA HYG LQD EMB EEM EFA EWJ '
@@ -67,36 +69,36 @@ def stoch(b, n):
 
 
 def rules():
-    """(family, params, trend?, fn(b) -> 0/1 long position)."""
+    """(family, params, trend?, fn(b) -> 0/1 long position, warm-up sessions: long/short is flat until the rule is defined)."""
     R = []
-    add = lambda fam, p, trend, f: R.append((fam, p, trend, f))
+    add = lambda fam, p, trend, f, L=0: R.append((fam, p, trend, f, L))
     for n in (10, 20, 50, 100, 150, 200):
-        add('close>SMA', n, 1, lambda b, n=n: (b.close > b.close.rolling(n).mean()).astype(float))
+        add('close>SMA', n, 1, lambda b, n=n: (b.close > b.close.rolling(n).mean()).astype(float), n)
     for f, s in ((5, 20), (10, 50), (20, 50), (50, 200), (20, 100)):
-        add('SMA cross', f'{f}/{s}', 1, lambda b, f=f, s=s: (b.close.rolling(f).mean() > b.close.rolling(s).mean()).astype(float))
+        add('SMA cross', f'{f}/{s}', 1, lambda b, f=f, s=s: (b.close.rolling(f).mean() > b.close.rolling(s).mean()).astype(float), s)
     for f, s in ((9, 21), (8, 21), (12, 26), (21, 55)):
-        add('EMA cross', f'{f}/{s}', 1, lambda b, f=f, s=s: (b.close.ewm(span=f).mean() > b.close.ewm(span=s).mean()).astype(float))
+        add('EMA cross', f'{f}/{s}', 1, lambda b, f=f, s=s: (b.close.ewm(span=f).mean() > b.close.ewm(span=s).mean()).astype(float), s)
     for f, s, g in ((12, 26, 9), (5, 35, 5)):
         def macd(b, f=f, s=s, g=g):
             m = b.close.ewm(span=f).mean() - b.close.ewm(span=s).mean()
             return (m > m.ewm(span=g).mean()).astype(float)
-        add('MACD', f'{f}/{s}/{g}', 1, macd)
+        add('MACD', f'{f}/{s}/{g}', 1, macd, s + g)
     for n, m in ((20, 10), (55, 20), (20, 20), (100, 50)):
         add('Donchian', f'{n}/{m}', 1, lambda b, n=n, m=m: state(b.close > b.high.shift().rolling(n).max(),
-                                                                  b.close < b.low.shift().rolling(m).min()))
+                                                                  b.close < b.low.shift().rolling(m).min()), n + 1)
     for n in (21, 63, 126, 252):
-        add('TSMOM', n, 1, lambda b, n=n: (b.close.pct_change(n) > 0).astype(float))
+        add('TSMOM', n, 1, lambda b, n=n: (b.close.pct_change(n) > 0).astype(float), n)
     for n, k in ((10, 2), (10, 3), (20, 3)):
-        add('Supertrend', f'{n}/{k}', 1, lambda b, n=n, k=k: supertrend(b, n, k))
+        add('Supertrend', f'{n}/{k}', 1, lambda b, n=n, k=k: supertrend(b, n, k), n)
     for t in (20, 25):
-        add('ADX+DI', t, 1, lambda b, t=t: (lambda a, p, m: ((a > t) & (p > m)).astype(float))(*adx(b, 14)))
+        add('ADX+DI', t, 1, lambda b, t=t: (lambda a, p, m: ((a > t) & (p > m)).astype(float))(*adx(b, 14)), 28)
     for k in (1, 2):
         add('Keltner break', k, 1, lambda b, k=k: state(b.close > b.close.ewm(span=20).mean() + k * atr(b, 20),
-                                                       b.close < b.close.ewm(span=20).mean()))
+                                                       b.close < b.close.ewm(span=20).mean()), 20)
     add('BB break', '20/2', 1, lambda b: state(b.close > b.close.rolling(20).mean() + 2 * b.close.rolling(20).std(),
-                                              b.close < b.close.rolling(20).mean()))
+                                              b.close < b.close.rolling(20).mean()), 20)
     for x in (.98, .95):
-        add('near 52w high', x, 1, lambda b, x=x: (b.close >= x * b.close.rolling(252).max()).astype(float))
+        add('near 52w high', x, 1, lambda b, x=x: (b.close >= x * b.close.rolling(252).max()).astype(float), 252)
     for n, lo, hi in [(2, l, h) for l in (5, 10, 20) for h in (50, 70, 90)] + [(3, l, h) for l in (10, 20) for h in (50, 80)] + \
                      [(14, l, h) for l in (30, 40) for h in (50, 70)]:
         add('RSI dip', f'{n}<{lo}>{hi}', 0, lambda b, n=n, lo=lo, hi=hi: state(rsi(b.close, n) < lo, rsi(b.close, n) > hi))
@@ -152,15 +154,15 @@ for tk in ETFS + STOCKS:
     except Exception as e:
         print(tk, 'skip', e); continue
     k = raw.adj_close / raw.close
-    b = pd.DataFrame({c: raw[c] * k for c in ('open', 'high', 'low', 'close')}).assign(volume=raw.volume)
-    r = b.close.pct_change().fillna(0)
+    b = pd.DataFrame({c: raw[c] * k for c in ('open', 'high', 'low', 'close')}).assign(volume=raw.volume / k)   # raw volume -> split-adjusted
+    r = total_return(tk, "2016-12-01")[0].reindex(b.index).pct_change().fillna(0)   # with dividends (bond / dividend ETFs)
     grp = 'ETF' if tk in ETFS else 'stock'
     rows.append(dict(tk=tk, grp=grp, fam='buy-hold', p='', side='long', is_shp=sharpe(r[IS]), oos_shp=sharpe(r[OOS]),
                      is_cagr=cagr(r[IS]), oos_cagr=cagr(r[OOS]), expo=1.0))
     port.setdefault((grp, 'buy-hold', '', 'long'), []).append(r)
-    for fam, p, trend, f in RULES:
+    for fam, p, trend, f, L in RULES:
         long = f(b).fillna(0)
-        for side, pos in [('long', long)] + ([('long/short', 2 * long - 1)] if trend else []):
+        for side, pos in [('long', long)] + ([('long/short', (2 * long - 1).where(np.arange(len(b)) >= L, 0))] if trend else []):
             pos = pos.where(b.close.notna(), 0)
             x = pos.shift().fillna(0) * r - pos.diff().abs().fillna(0) * COST
             rows.append(dict(tk=tk, grp=grp, fam=fam, p=str(p), side=side, is_shp=sharpe(x[IS]), oos_shp=sharpe(x[OOS]),
@@ -172,7 +174,9 @@ bh = df[df.fam == 'buy-hold'].set_index('tk')
 df = df[df.fam != 'buy-hold'].copy()
 df['is_ex'] = df.is_shp - df.tk.map(bh.is_shp)
 df['oos_ex'] = df.oos_shp - df.tk.map(bh.oos_shp)
-df.to_parquet('/app/engine/.cache/mass.parquet')
+_tmp = str('/app/engine/.cache/mass.parquet') + ".tmp"
+df.to_parquet(_tmp)
+os.replace(_tmp, '/app/engine/.cache/mass.parquet')
 print(f"{len(RULES)} rule configs, {len(df)} rule x ticker x side strategies on {df.tk.nunique()} tickers")
 print(f"rank corr in-sample vs out-of-sample Sharpe excess over buy-hold: {df.is_ex.rank().corr(df.oos_ex.rank()):+.2f}")
 print(f"share beating buy-hold Sharpe: IS {(df.is_ex > 0).mean() * 100:.0f}%  OOS {(df.oos_ex > 0).mean() * 100:.0f}%")
@@ -195,7 +199,7 @@ P = []
 for (grp, fam, p, side), xs in port.items():
     x = pd.concat(xs, axis=1).mean(axis=1)
     P.append(dict(grp=grp, fam=fam, p=p, side=side, is_shp=sharpe(x[IS]), oos_shp=sharpe(x[OOS]), oos_cagr=cagr(x[OOS]),
-                  oos_dd=((1 + x[OOS]).cumprod() / (1 + x[OOS]).cumprod().cummax() - 1).min()))
+                  oos_dd=((1 + x[OOS]).cumprod() / (1 + x[OOS]).cumprod().cummax().clip(lower=1) - 1).min()))
 P = pd.DataFrame(P)
 for grp, g in P.groupby('grp'):
     ref = g[g.fam == 'buy-hold'].iloc[0]

@@ -33,7 +33,7 @@ def _stats(r, spy, turn=None):
         return dict(total=0, vs_spy=0, sharpe=0, dd=0, win=0, turn=0, net=0)
     tot = float(np.prod(1 + r) - 1) * 100; sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(np.maximum(eq, 1))) - 1).min() * 100)
     tn = float(np.mean(turn)) * 100 if turn is not None and len(turn) else 0.0
     # net: subtract per-month turnover * cost from each month's return
     if turn is not None and len(turn) == n:
@@ -67,7 +67,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol = pd.DataFrame({t: (stock_daily[t]["Close"] * stock_daily[t]["Volume"]).rolling(20).mean()
                          .resample("ME").last().reindex(midx) for t in common
@@ -129,7 +129,7 @@ def build():
                 if not g:
                     continue
                 pick = min(g, key=lambda h: pb.loc[date, h])
-                r = _ret_delist(px[pick], date, ndate)
+                r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 picks.append(float(r)); cur.add(pick)
@@ -165,7 +165,7 @@ def build():
     beats = bool(best_fast and faster[best_fast]["sharpe"] > base.get("sharpe", 0) + 0.03
                  and faster[best_fast]["net"] > base.get("net", 0))
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "benchmark": BENCH, "cost_roundtrip": COST, "months": int(len(ref_spies or []))},
         "results": res, "baseline": "accel_3mo(=6mo)", "best_faster": best_fast,
         "verdict": (
@@ -185,7 +185,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path(f"/app/.data/studies/{KIND}.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path(f"/app/.data/studies/{KIND}.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

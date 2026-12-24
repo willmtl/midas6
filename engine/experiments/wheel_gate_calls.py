@@ -4,6 +4,7 @@ idea 16); (b) 14d 0.30/0.15 bull put spread while a covered call is open; (c) 7d
 lizard). Gate for (a),(b): QQQ > SMA50 and > SMA200 and 50 <= RSI14 <= 70; for (c): RSI14 > 70 or QQQ > 3% above SMA20.
 Placebo: same number of random entry days from the ungated mask, 300 draws, p = share of draws with edge >= the gate's.
 IS <= 2023, OOS 2024+."""
+import os
 import numpy as np
 from engine import indicators as ind
 from engine.backtest import pick
@@ -16,11 +17,12 @@ rsi = ind.rsi(c)
 bull = (c > sma(50)) & (c > sma(200)) & rsi.between(50, 70)
 hot = {'RSI>70': rsi > 70, '>3% over SMA20': c > 1.03 * sma(20)}
 hot['either'] = hot['RSI>70'] | hot['>3% over SMA20']
-ERAS = {'2020-21': slice(None, '2021-12-31'), '2022': slice('2022', '2022'), '2023-24': slice('2023', '2024'),
-        '2025-26': slice('2025', None)}
+ERAS = {'2020-21': slice(None, '2021-12-31'), '2022': slice('2021-12-31', '2022'), '2023-24': slice('2022-12-30', '2024'),
+        '2025-26': slice('2024-12-31', None)}   # each era from the prior year-end close (stats CAGR base)
 
 grid = {L: stats(lev(L)[0].reindex(sess).ffill()) for L in np.round(np.arange(1.0, 2.01, 0.1), 2)}
 dds, cg = np.array([-grid[L]['max_dd'] for L in grid]), np.array([grid[L]['cagr'] for L in grid])
+o = np.argsort(dds); dds, cg = dds[o], cg[o]   # np.interp needs ascending x
 base = overlay([], 1)
 fs = lambda v: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats(v))
 edge = lambda g: (lambda s: s['cagr'] - np.interp(-s['max_dd'], dds, cg))(stats(g))
@@ -107,4 +109,6 @@ for sd, ld in ((0.10, 0.05), (0.15, 0.05), (0.20, 0.10), (0.30, 0.15)):
     for gname, gm in hot.items():
         report(f'(c) {sd:.2f}/{ld:.2f} {gname}', C, cd, [d for d in cd if gm[d]])
 
-open('engine/reports/wheel_gate_calls.txt', 'w').write('\n'.join(lines) + '\n')
+_tmp = str('engine/reports/wheel_gate_calls.txt') + ".tmp"
+open(_tmp, 'w').write('\n'.join(lines) + '\n')
+os.replace(_tmp, 'engine/reports/wheel_gate_calls.txt')

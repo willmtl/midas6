@@ -24,7 +24,8 @@ KEEP = ("settlement_date", "short_interest", "avg_daily_volume", "days_to_cover"
 def analyst_universe():
     from core.models import Fundamental, Sector
     etfs = set(Sector.objects.values_list("etf", flat=True)) | {"SPY", "QQQ"}
-    return sorted(set(Fundamental.objects.values_list("ticker", flat=True)) - etfs)
+    # FINRA short interest is US-only: a foreign X.TO/X.L stripped to X would book another company's SI
+    return sorted(t for t in set(Fundamental.objects.values_list("ticker", flat=True)) - etfs if "." not in t)
 
 
 def done_tickers():
@@ -50,7 +51,8 @@ def main(workers=8, refresh=False):
 
     def work(tk):
         sym = tk.split(".")[0].upper()
-        res = _polygon_paginate("/stocks/v1/short-interest", cap=4000, ticker=sym, limit=1000)
+        # strict: a failed follow-up page would dump a partial history that done_tickers() never refetches
+        res = _polygon_paginate("/stocks/v1/short-interest", cap=4000, strict=True, ticker=sym, limit=1000)
         rows = []
         for r in res or []:
             if not isinstance(r, dict) or not r.get("settlement_date"):

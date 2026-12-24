@@ -39,7 +39,7 @@ def _stats(r, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(np.maximum(eq, 1))) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return dict(total_return=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2),
                 max_drawdown=round(dd, 1), t_stat=round(t, 2) if t is not None else None, periods=n)
@@ -73,7 +73,7 @@ def build():
     px = stock_m[common]
     shares, equity, ni, debt = map(Rf, (shares, equity, ni, debt))
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     s_mom6 = px.pct_change(6)
     print(f"months {len(midx)} | stocks {len(common)}", flush=True)
@@ -108,7 +108,7 @@ def build():
                     ld = [c for c in cands if bool(low_debt.loc[date, c])]
                     use = ld or cands
                     picks = [pb.loc[date, use].idxmin()] if use else []
-                rr = [_ret_delist(px[p], date, ndate) for p in picks]
+                rr = [_ret_delist(px[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None) for p in picks]
                 rr = [float(x) for x in rr if x is not None and np.isfinite(x)]
                 if rr:
                     slot.append(float(np.mean(rr)))     # equal-weight within sector
@@ -125,7 +125,7 @@ def build():
 
     ev = results["value_pick"]["vs_spy"]; eo = results["etf_only"]["vs_spy"]; ea = results["all_stocks"]["vs_spy"]
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"lookback_months": LOOKBACK, "top_n": TOP_N, "benchmark": BENCH, "months": int(len(midx))},
         "results": results,
         "verdict": (f"Accel sectors: etf_only +{eo}%, all_stocks +{ea}%, value_pick +{ev}%. "
@@ -141,7 +141,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

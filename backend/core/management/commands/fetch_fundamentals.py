@@ -3,8 +3,10 @@ Fetch fundamental data for all sector ETFs and their holdings from yfinance.
 Usage: python manage.py fetch_fundamentals
 """
 
+import math
 import time
-from datetime import date
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from django.core.management.base import BaseCommand
 from core.models import Fundamental, QuarterlyEarnings
 import config
@@ -37,7 +39,7 @@ class Command(BaseCommand):
         tickers = sorted(tickers)
         self.stdout.write(f"Fetching fundamentals for {len(tickers)} tickers...")
 
-        today = date.today()
+        today = datetime.now(ZoneInfo("America/New_York")).date()   # container clock is UTC: after 19/20:00 ET date.today() is tomorrow -> a look-ahead stamp
         saved = 0
         errors = 0
 
@@ -49,7 +51,7 @@ class Command(BaseCommand):
                     continue
 
                 fields = {
-                    "dividend_yield": _g(info, "dividendYield"),
+                    "dividend_yield": _g(info, "dividendYield") / 100 if _g(info, "dividendYield") is not None else None,   # yfinance 1.x: percent
                     "pe_ratio": _g(info, "trailingPE"),
                     "forward_pe": _g(info, "forwardPE"),
                     "pb_ratio": _g(info, "priceToBook"),
@@ -88,10 +90,13 @@ class Command(BaseCommand):
                     "industry": info.get("industry"),
                 }
 
+                # same-day re-run: a partial/throttled yfinance .info must not null out the values the
+                # first run stored -> only non-None fields update an existing row
                 Fundamental.objects.update_or_create(
                     ticker=ticker,
                     date=today,
-                    defaults=fields,
+                    defaults={k: v for k, v in fields.items() if v is not None},
+                    create_defaults=fields,
                 )
                 saved += 1
                 cap = f"${info.get('marketCap', 0)/1e9:.1f}B" if info.get('marketCap') else '-'
@@ -109,7 +114,7 @@ class Command(BaseCommand):
 
         # Fetch quarterly earnings history
         self.stdout.write("\nFetching quarterly earnings history...")
-        q_saved = 0
+        q_saved = q_errors = 0
         for i, ticker in enumerate(tickers):
             try:
                 t = yf.Ticker(ticker)
@@ -121,13 +126,12 @@ class Command(BaseCommand):
                 if qe is not None and hasattr(qe, 'iterrows') and len(qe) > 0:
                     for qdate, row in qe.iterrows():
                         q_date = qdate.date() if hasattr(qdate, 'date') else qdate
+                        vals = {"revenue": _gi_val(row.get("Revenue")),
+                                "earnings": _gi_val(row.get("Earnings"))}
                         QuarterlyEarnings.objects.update_or_create(
                             ticker=ticker,
                             date=q_date,
-                            defaults={
-                                "revenue": _gi_val(row.get("Revenue")),
-                                "earnings": _gi_val(row.get("Earnings")),
-                            }
+                            defaults={k: v for k, v in vals.items() if v is not None},   # never null out stored values
                         )
                         q_saved += 1
 
@@ -147,14 +151,15 @@ class Command(BaseCommand):
                                 date=q_date,
                                 defaults={"eps": eps_val}
                             )
-            except Exception:
-                pass
+            except Exception as e:
+                q_errors += 1
+                self.stdout.write(f"  [{i+1}/{len(tickers)}] {ticker}: quarterly ERROR {e}")
 
             if (i + 1) % 20 == 0:
                 time.sleep(2)
                 self.stdout.write(f"  [{i+1}/{len(tickers)}] quarterly earnings...")
 
-        self.stdout.write(f"Quarterly earnings: {q_saved} records, {QuarterlyEarnings.objects.count()} total")
+        self.stdout.write(f"Quarterly earnings: {q_saved} records, {q_errors} errors, {QuarterlyEarnings.objects.count()} total")
 
 
 def _g(info, key):
@@ -164,7 +169,7 @@ def _g(info, key):
         return None
     try:
         f = float(v)
-        return f if f == f else None  # NaN check
+        return f if math.isfinite(f) else None  # NaN and yfinance "Infinity" (e.g. trailingPE at EPS 0) -> None
     except (TypeError, ValueError):
         return None
 
@@ -176,7 +181,7 @@ def _gi(info, key):
         return None
     try:
         return int(v)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):   # int(inf) raises OverflowError: it used to drop the whole ticker
         return None
 
 
@@ -186,7 +191,7 @@ def _g_val(v):
         return None
     try:
         f = float(v)
-        return f if f == f else None
+        return f if math.isfinite(f) else None
     except (TypeError, ValueError):
         return None
 
@@ -198,5 +203,5 @@ def _gi_val(v):
     try:
         i = int(float(v))
         return i if float(v) == float(v) else None
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None

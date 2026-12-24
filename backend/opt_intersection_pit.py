@@ -29,8 +29,12 @@ def _pd(df):
 def third_friday(y, m):
     d = dt.date(y, m, 1)
     # first Friday, then +2 weeks
-    fri = d + dt.timedelta((4 - d.weekday()) % 7)
-    return fri + dt.timedelta(14)
+    fri = d + dt.timedelta((4 - d.weekday()) % 7) + dt.timedelta(14)
+    # exchange holiday on the 3rd Friday (Good Friday, Juneteenth) -> monthlies expire Thursday
+    from dateutil.easter import easter
+    if fri == easter(y) - dt.timedelta(2) or (y >= 2022 and fri.month == 6 and (fri.day == 19 or (fri.day == 18 and dt.date(y, 6, 19).weekday() == 5))):   # Juneteenth, Sat -> observed Fri 18th
+        fri -= dt.timedelta(1)
+    return fri
 
 
 def exp_3mo(D):
@@ -71,10 +75,21 @@ def iv_before(t, D):
     return prior[-1] if prior else None
 
 
+import price_basis
+_splits = price_basis.load_splits()
+
+
 def spot_at(t, D):
     cd = (Candle.objects.filter(ticker=t, interval="1d", date__lte=D).order_by("-date")
           .values_list("close", flat=True).first())
-    return float(cd) if cd else None
+    if not cd:
+        return None
+    # Candle.close is split-adjusted; option strikes are as-traded -> undo splits STRICTLY AFTER D
+    f = 1.0
+    for ds, r in (_splits.get(t) or {}).items():
+        if dt.date.fromisoformat(ds[:10]) > D:
+            f *= float(r)
+    return float(cd) * f
 
 
 def deep_itm_oi(t, D, spot):

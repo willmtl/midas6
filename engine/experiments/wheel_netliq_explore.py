@@ -22,7 +22,7 @@ cons = {}
 for hi, lo in ((1.5, 1.0), (2.0, 1.0), (2.0, 1.5), (2.5, 1.5), (2.5, 1.0), (1.5, 0.5)):
     e, _ = run(lev=pd.Series(np.where(liq_up, hi, lo), sess))
     avg = round(float(np.where(liq_up, hi, lo).mean()), 2)
-    c = cons.get(avg) or cons.setdefault(avg, run(lev=avg)[0])
+    c = cons[avg] if avg in cons else cons.setdefault(avg, run(lev=avg)[0])   # a Series has no truth value
     s = stats(e)
     print(f"  {hi}/{lo} (avg {avg}) {fs(s)} | {edge(s):+5.2f} | {fs(stats(e[IS]))} | {fs(stats(e[OOS]))}   const {avg}: {fs(stats(c))}", flush=True)
     print("    year switch:", dict(yr(e)), "\n    year const: ", dict(yr(c)), flush=True)

@@ -33,7 +33,7 @@ def _stats(r, spy):
         return dict(total=0, vs_spy=0, sharpe=0, dd=0, win=0)
     tot = float(np.prod(1 + r) - 1) * 100; sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100)
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 win=round((r > 0).mean() * 100, 1))
 
@@ -82,7 +82,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol = pd.DataFrame({t: (stock_daily[t]["Close"] * stock_daily[t]["Volume"]).rolling(20).mean()
                          .resample("ME").last().reindex(midx) for t in common
@@ -113,7 +113,7 @@ def build():
             if not g:
                 continue
             pick = pb.loc[date, g].idxmin()                # flagship pick
-            r = _ret_delist(px[pick], date, ndate)
+            r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
             if r is None or not np.isfinite(r):
                 continue
             r = float(r); f_slot.append(r)
@@ -130,7 +130,7 @@ def build():
             # TILT: among candidates, cheapest-P/B that is ACCUMULATING (fallback flagship)
             acc_g = [x for x in g if pd.notna(rise_row.get(x)) and rise_row.get(x) > 0]
             tpick = pb.loc[date, acc_g].idxmin() if acc_g else pick
-            tr = _ret_delist(px[tpick], date, ndate)
+            tr = _ret_delist(px[tpick], date, ndate, daily=stock_daily[tpick]["Close"] if tpick in stock_daily else None)
             if tr is not None and np.isfinite(tr):
                 t_slot.append(float(tr))
             # FILTER: only take the pick if IT is accumulating
@@ -157,7 +157,7 @@ def build():
 
     acc, nacc = _w(cond["accum"]), _w(cond["no_accum"])
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "lookback": LOOKBACK, "benchmark": BENCH, "months": int(len(flag)),
                    "coverage_pct": round(picks_with_dp / max(picks_total, 1) * 100, 1)},
         "conditional": {k: _w(v) for k, v in cond.items()},
@@ -181,7 +181,9 @@ def main():
     from pathlib import Path
     OUT = Path(__file__).resolve().parent / ".data" / "studies" / "darkpool_overlay.json"
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

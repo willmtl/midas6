@@ -2,8 +2,9 @@
 """Rebuild .data/splits_cache.json from the AUTHORITATIVE EODHD splits feed for the full flagship stock universe.
 The existing cache is yfinance-built and never refreshed (_load_splits skips already-cached tickers), so it is
 stale/incomplete (misses recent + some historical splits — e.g. PIPR 2026 4:1, LTHM 2024 conversion). This
-fetches EODHD splits for every stock ticker we have candles for and writes a merged cache (EODHD authoritative,
-yfinance kept only where EODHD returns nothing). Backs up the old cache first.
+fetches EODHD splits only for universe names NOT yet in the cache (cache keys + flagship picks + analyst names) and
+writes a merged cache; names already cached (yfinance or an earlier EODHD pass) are NOT re-fetched, so their new
+splits are not picked up. Backs up the old cache first.
 Run DETACHED in the egress container:
   MSYS_NO_PATHCONV=1 docker exec rotation-celery-worker-1 sh -c 'cd /app && setsid nohup python -u refresh_splits_eodhd.py > /app/.data/_splitrefresh.log 2>&1 &'"""
 import os, json, time, shutil, urllib.request, urllib.parse
@@ -86,6 +87,8 @@ for i, tk in enumerate(tickers):
         time.sleep(0.1)
 
 shutil.copy(CACHE, CACHE + ".bak-refresh") if os.path.exists(CACHE) else None
-json.dump(new, open(CACHE, "w"), indent=0)
+_tmp = str(CACHE) + ".tmp"
+json.dump(new, open(_tmp, "w"), indent=0)
+os.replace(_tmp, CACHE)
 print(f"\nDONE: refreshed {fetched}/{len(tickers)} tickers; {added} new split-dates added vs old cache; "
       f"cache now {len(new)} tickers. Backup at splits_cache.json.bak-refresh", flush=True)

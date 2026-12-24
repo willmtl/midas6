@@ -27,7 +27,7 @@ def _stats(r, spy):
         return dict(total=0, vs_spy=0, sharpe=0, dd=0, win=0)
     tot = float(np.prod(1 + r) - 1) * 100; sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1.0)) - 1).min() * 100)
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 win=round((r > 0).mean() * 100, 1))
 
@@ -71,7 +71,7 @@ def build():
         print(f"  {k:16} {st['total']:>7}% {st['sharpe']:>5} {st['dd']:>7}% {st['win']:>5}% {st['avg_exposure']:>7}", flush=True)
 
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"lookback_months": LOOKBACK, "financing_annual": FIN_ANNUAL, "caps": CAPS,
                    "targets_annual": TARGETS_ANN, "months": int(n), "source": "top10 div_2x (rotation_history)"},
         "results": res, "best": best,
@@ -92,7 +92,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/vol_target.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/vol_target.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from django.utils import timezone
         BacktestResult.objects.update_or_create(

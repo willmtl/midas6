@@ -46,7 +46,10 @@ for d in entries:
     rows.append(dict(d=d, ivr=ivr[d], ivp=ivp[d], put=p, call=c))
 df = pd.DataFrame(rows).set_index("d")
 df["strangle"] = df.put + df.call
-df.to_csv(data.ROOT / f"qqq_ivr_strangle_{DTE}.csv")
+_dst = data.ROOT / f"qqq_ivr_strangle_{DTE}.csv"
+_tmp = str(_dst) + ".tmp"
+df.to_csv(_tmp)
+os.replace(_tmp, _dst)
 per = 52 if DTE <= 10 else 12
 
 
@@ -54,7 +57,7 @@ def stats(r):
     """r = per-period return with 0 on skipped periods."""
     eq = (1 + r).cumprod()
     return (f"CAGR {(eq.iloc[-1] ** (per / len(r)) - 1) * 100:6.1f}%  Sharpe {r.mean() / r.std() * np.sqrt(per):5.2f}  "
-            f"DD {(eq / eq.cummax() - 1).min() * 100:6.1f}%")
+            f"DD {(eq / eq.cummax().clip(lower=1) - 1).min() * 100:6.1f}%")
 
 
 def trades(g, col="strangle"):

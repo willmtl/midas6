@@ -1,12 +1,12 @@
 """Flagship with a short index hedge: book = official month return - h x exposure x index month return (IWM or SPY,
-close to close over date..ndate), h in 0..1, 0.5%/yr short cost on the hedge. Monthly frame, 2016-12+ (bars)."""
+close to close over date..ndate, total return: a short pays the dividends), h in 0..1, 0.5%/yr short cost on the hedge. Monthly frame, 2016-12+ (bars)."""
 import json
 
 import numpy as np
 import pandas as pd
 
 from engine import data
-from engine.experiments.auditor_scan import prices
+from engine.experiments.income_etfs import total_return
 from engine.metrics import stats
 
 M = [m for m in json.load(open(data.ROOT / "studies/flagship_history.json"))["months"] if m.get("basket_ret") is not None]
@@ -17,20 +17,18 @@ print(f"check official base (exposure-scaled basket) months {len(base)}", flush=
 
 
 def show(nm, r):
-    e = (1 + r).cumprod()
-    e.index = pd.to_datetime(e.index)
+    r = r.set_axis(pd.to_datetime(r.index))
     out = []
     for sl in (slice(None), slice(None, "2020-12-31"), slice("2021-01-01", None)):
-        x = e[sl]
-        rr = r[e.index.isin(x.index)]
-        st = stats(x)
+        rr = r[sl]   # base 1.0 a month before the first return: stats() measures from the first level, keep month one
+        st = stats(pd.concat([pd.Series(1.0, [rr.index[0] - pd.DateOffset(months=1)]), (1 + rr).cumprod()]))
         out.append(f"{st['cagr'] * 100:6.1f} / {rr.mean() / rr.std() * np.sqrt(12):.2f} / {st['max_dd'] * 100:6.1f}")
     print(f"  {nm:18s} {' | '.join(out)}", flush=True)
 
 
 show("no hedge", base)
 for ix in ("IWM", "SPY"):
-    c = prices(ix, 2014).adj_close
+    c = total_return(ix, "2014-01-01")[0]   # total return: the short hedge pays the index dividends
     ir = pd.Series({m["date"]: c.asof(pd.Timestamp(m["ndate"])) / c.asof(pd.Timestamp(m["date"])) - 1 for m in M}).loc["2016-12-01":]
     print(f"{ix} first bar {c.index[0].date()}, nan months {list(ir[ir.isna()].index)}", flush=True)
     b = np.cov(base, ir)[0, 1] / ir.var()

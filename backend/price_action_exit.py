@@ -12,7 +12,7 @@ def trade(t, e, j, rule):
         return None
     E = o[s] if j < 0 else c[s + j]; a = s if j < 0 else s + j + 1   # first day held overnight-to-close
     best = E
-    for n in range(a, s + max(j, 0) + 21):
+    for n in range(a, a + 21):                                      # 21 held days for both entry timings
         if h[n] >= E * 1.2 and n > (s + j if j >= 0 else s - 1):
             return n, max(.2, o[n] / E - 1) if o[n] >= E * 1.2 else .2, E
         best = max(best, c[n])
@@ -35,7 +35,7 @@ if __name__ == "__main__":
             for e, x, rk, t, r, _ in play:
                 q = trade(t, e, j, rule)
                 if q:
-                    b = BARS[t]; n, r2, E = q; a = b.index.get_loc(e) + max(j, 0)
+                    b = BARS[t]; n, r2, E = q; a = b.index.get_loc(e) + (j + 1 if j >= 0 else 0)   # close entry: first held day is the next session (park sold at the entry close)
                     tr.append((b.index[a], b.index[n], rk, t, r2, pd.Series(b.Close.values[a:n + 1] / E, b.index[a:n + 1])))
             tr.sort(key=lambda q: q[0])
             rr = pd.DataFrame({"r": [q[4] for q in tr], "y": [q[0].year for q in tr]})

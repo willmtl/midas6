@@ -72,7 +72,7 @@ def perf(rets):
     tot = float(np.prod(1 + r) - 1) * 100
     ann = (float(np.prod(1 + r)) ** (12.0 / n) - 1) * 100 if n else 0.0
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1.0)) - 1).min() * 100)
     return dict(total=round(tot, 1), annual=round(ann, 1), sharpe=round(sh, 2), dd=round(dd, 1), months=n)
 
 
@@ -115,11 +115,11 @@ def main():
         entry, _ = px_on(df, d0)
         annp, annd = px_on(df, e["dt"], forward=True)
         exitp, _ = px_on(df, d1)
-        if not entry or entry <= 0 or not annp:
+        if not entry or entry <= 0 or not annp or annd > d1:   # first close after an after-close month-end print is next month
             continue
         base = (exitp / entry - 1) if (exitp and exitp > 0) else p["ret"]   # daily-basis month-end (fallback trace)
-        # only sell into the pop if the announcement price is at/above entry-ish (a real pop, not a crashed
-        # 'withdrawn' print) AND the announcement is before month-end anyway
+        # sell at the first close on/after the announcement (any price; the announcement is before month-end).
+        # dt carries a time, so a pre-market/intraday announcement exits the NEXT close (conservative)
         ma = annp / entry - 1
         repl[(mi, pi)] = {"ma": ma, "base": base, "status": e["status"]}
         detail.append({"date": m["date"], "ticker": p["ticker"], "company": p.get("company"),
@@ -157,7 +157,9 @@ def main():
            "results": {"baseline_trace": base_trace, "baseline_daily": base_daily,
                        "announced_exit": ann_exit, "announced_plus_rumored_exit": pop_exit},
            "detail": detail}
-    OUT.write_text(json.dumps(out, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(out, indent=2, default=str))
+    os.replace(_tmp, OUT)
 
     print("\n=== M&A ANNOUNCEMENT-EXIT A/B (same daily price basis; only the exit DATE differs) ===", flush=True)
     print(f"  {'variant':<28}{'total':>9}{'annual':>8}{'Sharpe':>8}{'DD':>8}", flush=True)

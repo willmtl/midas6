@@ -1,6 +1,7 @@
 """Do index ETFs reverse after an extreme run-up? Several "overbought" definitions, forward 5/20/60d excess vs all days
 of the same era, by 200d trend, and a standalone rule: hold the ETF, step aside (cash) H days after the signal.
-Events are de-clustered (first signal per 5 sessions); t = excess mean / (sd / sqrt n).
+Events are de-clustered (first signal per 5 sessions; for t, also non-overlapping per horizon: next event >= h sessions
+later); t = excess mean / (sd / sqrt n).
   cp to backend/ then: deck-stack exec backend -- python -W ignore _ob.py"""
 import numpy as np
 import pandas as pd
@@ -41,7 +42,7 @@ def declust(idx, gap=5):
 
 
 def stats(v, idx, base_mask, h):
-    idx = idx[idx + h < len(v)]
+    idx = declust(idx[idx + h < len(v)], h - 1)   # non-overlapping h-day windows, else t is inflated
     fwd = v[idx + h] / v[idx] - 1
     allf = v[h:] / v[:-h] - 1
     b = allf[base_mask[:-h]].mean()
@@ -54,7 +55,7 @@ def perf(ret):
     ret = ret.dropna()
     cagr = (1 + ret).prod() ** (252 / len(ret)) - 1
     eq = (1 + ret).cumprod()
-    return cagr, ret.mean() / ret.std() * np.sqrt(252), (eq / eq.cummax() - 1).min()
+    return cagr, ret.mean() / ret.std() * np.sqrt(252), (eq / eq.cummax().clip(lower=1) - 1).min()
 
 
 for tk in TICKERS:

@@ -57,7 +57,7 @@ def main():
                 d = tdays[e[1], s]
                 if d is None:
                     continue
-                seg = slice(idx.get_loc(d) + 1, idx.get_loc(e[4]) + 1)
+                seg = slice(idx.get_loc(d) + 1, min(idx.get_loc(e[4]) + 2, len(idx)))   # through the new-high session, as topn_dip_pick
                 if rule == "qqq":
                     x = qr.iloc[seg]
                 else:

@@ -31,6 +31,9 @@ for name, etf in etfs.items():
 all_holds = sorted(all_holds)
 etf_daily = load_candles(sorted(set(etfs.values()) | {BENCH}))
 etf_monthly = _monthly_close({t: d for t, d in etf_daily.items() if t in etfs.values()})
+_last = max(d.index[-1] for t, d in etf_daily.items() if t in etfs.values())
+if pd.offsets.BMonthEnd().rollforward(_last).normalize() > _last.normalize():   # partial last month -> never a full fwd month
+    etf_monthly = etf_monthly[etf_monthly.index < _last.to_period("M").to_timestamp()]
 midx = etf_monthly.index
 stock_daily = load_candles(all_holds)
 stock_monthly = _monthly_close(stock_daily).reindex(midx)
@@ -81,7 +84,7 @@ for i in range(LOOKBACK, len(midx) - 2):
             continue
         fwd1 = (p1 / p0 - 1) * 100 if p1 and p1 > 0 else np.nan
         fwd2 = (p2 / p0 - 1) * 100 if p2 and p2 > 0 else np.nan
-        rows.append((fwd1, fwd2, guide_asof(pick, date.date())))
+        rows.append((fwd1, fwd2, guide_asof(pick, date.date()), i))
 
 arr = rows
 print(f"C-value picks: {len(arr)} pick-months\n", flush=True)
@@ -96,7 +99,8 @@ def _t(a):
 
 def show(label, sub):
     for j, h in ((0, "1mo"), (1, "2mo")):
-        a = np.array([r[j] for r in sub], float); a = a[np.isfinite(a)]
+        # 2mo windows from monthly picks overlap: use every 2nd pick month for the 2mo row (non-overlapping t)
+        a = np.array([r[j] for r in sub if j == 0 or r[3] % 2 == 0], float); a = a[np.isfinite(a)]
         if len(a):
             print(f"  {label:22} {h}  n={len(a):>5}  avg {a.mean():+.2f}%  med {np.median(a):+.2f}%  win {(a>0).mean()*100:.0f}%  t={_t(a)}", flush=True)
 

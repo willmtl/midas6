@@ -27,13 +27,14 @@ from engine.experiments.event_straddles import EVENTS
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
 sess, t = pd.DatetimeIndex(bt.sessions), bt.t['QQQ']
 S, sl = t.close.reindex(sess), list(bt.sessions)
-IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+IS, OOS = slice(None, '2023-12-31'), slice('2023-12-29', None)   # from the 2023 year-end close
 calls0 = rules(bt, 'QQQ')['down+intra']
 run = lambda L=1.0, calls=calls0, **kw: wheel(bt, 'QQQ', calls, True, 0.20, dte=7, exp_same=True, cd=0.5, cap=208_627,
                                              puts=~pd.Series(earnings_block(bt.sessions), sess), lev=L, **kw)
 fs = lambda v: (lambda s: f"{s['cagr'] * 100:6.2f} / {s['sharpe']:.2f} / {s['max_dd'] * 100:6.2f}")(stats(v))
 grid = {L: stats(run(L)[0].reindex(sess).ffill()) for L in np.round(np.arange(0.6, 1.61, 0.1), 2)}
 dds, cg = np.array([-grid[L]['max_dd'] for L in grid]), np.array([grid[L]['cagr'] for L in grid])
+o = np.argsort(dds); dds, cg = dds[o], cg[o]   # np.interp needs ascending x
 e0, log0 = run()
 e0 = e0.reindex(sess).ffill()
 
@@ -237,7 +238,7 @@ if __name__ == "__main__":
                 f, n = l[0], nn[l[0]]
                 s = t.surface(f, "P", bt.rate[f])
                 s = s[s.expiration == l[4]] if s is not None else []
-                if not len(s):
+                if not len(s) or pd.Timestamp(l[4]) > sess[-1]:   # expiry past the data end: no settlement close
                     continue
                 a = s.iloc[(s.delta.abs() - ld).abs().argmin()]; b = s.iloc[(s.delta.abs() - sd_).abs().argmin()]
                 c = a.ask - b.bid

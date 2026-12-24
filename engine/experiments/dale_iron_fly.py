@@ -24,7 +24,8 @@ FOMC = set(pd.to_datetime(re.search(r'FOMC = """(.*?)"""', (Path(__file__).paren
                                     .read_text(), re.S).group(1).split()))
 spy = data.bars('SPY')['close']
 idx = spy.index[spy.index >= '2021-01-01']
-month_end = set(pd.Series(idx, index=idx).groupby([idx.year, idx.month]).max())
+month_end = set(pd.Series(idx, index=idx).groupby([idx.year, idx.month]).max()) - (
+    {idx[-1]} if idx[-1] < idx[-1] + pd.offsets.BMonthEnd(0) else set())   # data end mid-month is not a month end
 CFG = os.environ.get('CFG', '0/0/1 .4/0/1 0/1/1 .4/1/1 .4/1/.5 .4/1/.75 .4/1/1.5 .4/1/2').split()  # wc/roll/k
 days = [d for d in idx if (d >= pd.Timestamp('2022-05-16') or d.weekday() in (0, 2, 4))
         and d not in FOMC and d not in month_end and not (d.weekday() == 2 and 15 <= d.day <= 21)]
@@ -45,12 +46,17 @@ def day(g, C, fill, wc=0, roll=0, k=1.0):
     for i, t in enumerate(ts[1:], 1):
         for f in flies:  # stops
             if f['open'] and abs(S[t] - f['K']) >= k * f['c']:
-                tf = ts[min(i + 1, len(ts) - 1)] if fill == 'next' else t
-                q, K, W = x[tf], f['K'], f['W']
-                try:
-                    cost = q.loc[K, 'Ca'] + q.loc[K, 'Pa'] - q.loc[K + W, 'Cb'] - q.loc[K - W, 'Pb']
-                except KeyError:
-                    cost = max(abs(S[tf] - K), 0)  # missing leg: intrinsic of the fly
+                j = min(i + 1, len(ts) - 1) if fill == 'next' else i
+                K, W, cost = f['K'], f['W'], None
+                for tf in ts[j::-1]:   # missing leg: the latest minute (back from the fill minute) quoting all four legs
+                    q = x[tf]
+                    try:
+                        cost = q.loc[K, 'Ca'] + q.loc[K, 'Pa'] - q.loc[K + W, 'Cb'] - q.loc[K - W, 'Pb']
+                        break
+                    except KeyError:
+                        continue
+                if cost is None:
+                    cost = min(abs(S[ts[j]] - K), W)  # never quoted: intrinsic of the fly
                 f['open'], f['pnl'] = False, f['c'] - cost - 8 * FEE
                 rolled = roll
         if t > LAST or len(flies) >= MAXF:
@@ -86,7 +92,7 @@ def day(g, C, fill, wc=0, roll=0, k=1.0):
     return out
 
 
-rows = []
+rows, seen = [], []   # seen: days with 1m data (book days; days without data are not zero-return days)
 for d in days:
     try:
         g, b5 = frame('SPXW', d, d, '1m'), data.bars_5m('SPY', f'{d:%Y-%m-%d}')
@@ -94,6 +100,7 @@ for d in days:
         continue
     if g is None or b5 is None or not len(b5) or not (g.t == '15:55').any():
         continue
+    seen.append(d)
     if os.environ.get('MID'):  # IBKR-style mid fills on every leg; MID=entry: opening orders only
         for r in 'CP':
             g[r + 'm'] = (g[r + 'b'] + g[r + 'a']) / 2
@@ -103,7 +110,10 @@ for d in days:
     for cfg in CFG:
         rows += [dict(d=d, fill=cfg, n=i, **o) for i, o in enumerate(day(g, C, FILL, *map(float, cfg.split('/'))))]
 df = pd.DataFrame(rows)
-df.to_parquet(f'engine/.cache/dale_fly_disc_{EM}_{MAXF}' + ('_' + FILL if FILL != 'next' else '') + ('_mid' + os.environ['MID'] if os.environ.get('MID') else '') + '.parquet')
+_dst = f'engine/.cache/dale_fly_disc_{EM}_{MAXF}' + ('_' + FILL if FILL != 'next' else '') + ('_mid' + os.environ['MID'] if os.environ.get('MID') else '') + '.parquet'
+_tmp = str(_dst) + ".tmp"
+df.to_parquet(_tmp)
+os.replace(_tmp, _dst)
 
 sh = lambda r: r.mean() / r.std() * np.sqrt(252)
 print(f"Dale SPXW 0DTE iron flies, EM {EM}, max {MAXF} flies, last entry {LAST}, {df.d.nunique()} days traded")
@@ -112,12 +122,12 @@ for fill, x in df.groupby('fill'):
           f"P&L {x.pnl.mean():+.3f} pts/fly (t {x.pnl.mean() / x.pnl.std() * np.sqrt(len(x)):+.1f}), "
           f"stopped {x.stopped.mean():.0%}, stopped-fly loss {x[x.stopped].pnl.mean():+.2f}")
     print("  by fly #: " + " ".join(f"{n}:{y.pnl.mean():+.2f}(n{len(y)})" for n, y in x.groupby('n')))
-    r = x.groupby('d').pnl.sum().reindex(pd.DatetimeIndex(days), fill_value=0.0) / 1000
+    r = x.groupby('d').pnl.sum().reindex(pd.DatetimeIndex(seen), fill_value=0.0) / 1000
     print(f"  worst day {1000 * r.min():.1f} pts (${100000 * r.min():,.0f}/lot), best {1000 * r.max():.1f}")
     for name, m in (('all', r.index.year > 0), ('IS', r.index.year <= 2023), ('OOS', r.index.year >= 2024)):
         y = r[m]
         eq = (1 + y).cumprod()
         yrs = (y.index[-1] - y.index[0]).days / 365.25
         print(f"  book {name}: CAGR {100 * (eq.iloc[-1] ** (1 / yrs) - 1):+.1f}% Sharpe {sh(y):.2f} "
-              f"DD {100 * (eq / eq.cummax() - 1).min():.1f}%")
+              f"DD {100 * (eq / eq.cummax().clip(lower=1) - 1).min():.1f}%")
     print("  by year %: " + " ".join(f"{k}:{100 * ((1 + y).prod() - 1):+.1f}" for k, y in r.groupby(r.index.year)))

@@ -15,6 +15,7 @@ CAP = 208_627
 bt = Backtest(dataclasses.replace(Config(), universe=('SPY', 'QQQ')), '2020-03-02')
 sess = pd.DatetimeIndex(bt.sessions)
 IS, OOS = slice(None, '2023-12-31'), slice('2024-01-01', None)
+OOSE = slice('2023-12-29', None)   # from the 2023 year-end close (equity levels; OOS stays for per-day series)
 base = dict(calls=rules(bt, 'QQQ')['down+intra'], roll=True, pd_=0.20, dte=7, exp_same=True, cd=0.5, cap=CAP, puts=~earnings_block(bt.sessions))
 from engine import data
 from engine.experiments.auditor_scan import prices
@@ -55,8 +56,9 @@ q = data.bars('QQQ', '2016-01-01').adj_close
 me = rho.groupby(rho.index.to_period('M')).tail(1)
 y = (q.shift(-21) / q - 1).reindex(me.index)
 for a, b in (('2017', '2030'), ('2017', '2021'), ('2022', '2030')):
-    x, z = me[a:b], y[a:b].fillna(0)
-    print(f"dispersion -> next-month QQQ {a}-{b}: n {len(x)} corr {np.corrcoef(x, z)[0, 1]:+.2f} t {np.corrcoef(x, z)[0, 1] * (len(x) - 2) ** .5:+.1f}")
+    z = y[a:b].dropna(); x = me.reindex(z.index)   # month-ends without a full next month (data end) left out, not counted as 0
+    cr = np.corrcoef(x, z)[0, 1]
+    print(f"dispersion -> next-month QQQ {a}-{b}: n {len(x)} corr {cr:+.2f} t {cr * ((len(x) - 2) / (1 - cr ** 2)) ** .5:+.1f}")
 C = {'dispersion < expanding median': rho < rho.expanding(250).median(), 'dispersion < 1y median': rho < rho.rolling(250).median(),
      'dispersion > expanding median (control)': rho > rho.expanding(250).median()}
 f = lambda x: f"{x['cagr'] * 100:6.2f} / {x['sharpe']:.2f} / {x['max_dd'] * 100:6.2f}"
@@ -65,12 +67,12 @@ print('[all | IS <=2023 | OOS 2024+] cagr / sharpe / max dd;  frontier = constan
 K = {}
 for L in (1.0, 1.1, 1.2, 1.3, 1.4, 1.5):
     e = run(lev=L); K[L] = stats(e)
-    print(f"{f'constant {L:.1f}x':38s} avg {L:.2f}x {f(stats(e))} | {f(stats(e[IS]))} | {f(stats(e[OOS]))}")
+    print(f"{f'constant {L:.1f}x':38s} avg {L:.2f}x {f(stats(e))} | {f(stats(e[IS]))} | {f(stats(e[OOSE]))}")
 Ls = sorted(K)
 fr = lambda a, k: np.interp(a, Ls, [K[x][k] for x in Ls])
 for n, c in C.items():
     c = c.reindex(sess, method='ffill').fillna(False).astype(bool)
     a = 1 + 0.5 * c.mean()
     e = run(lev=pd.Series(1.0, sess).where(~c, 1.5)); s = stats(e)
-    print(f"{f'1.5x when {n}':38s} avg {a:.2f}x (IS {c[IS].mean():.0%} OOS {c[OOS].mean():.0%} on) {f(s)} | {f(stats(e[IS]))} | {f(stats(e[OOS]))}"
+    print(f"{f'1.5x when {n}':38s} avg {a:.2f}x (IS {c[IS].mean():.0%} OOS {c[OOS].mean():.0%} on) {f(s)} | {f(stats(e[IS]))} | {f(stats(e[OOSE]))}"
           f"  | frontier {fr(a, 'cagr') * 100:6.2f} / {fr(a, 'sharpe'):.2f} / {fr(a, 'max_dd') * 100:6.2f}  edge {(s['cagr'] - fr(a, 'cagr')) * 100:+.2f} pt")

@@ -33,7 +33,7 @@ def _perf(r, spy):
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     ann = (float(np.prod(1 + r)) ** (12.0 / n) - 1) * 100 if n else 0.0
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1.0)) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return dict(total=round(tot, 1), annual=round(ann, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2),
                 dd=round(dd, 1), t_stat=round(t, 2) if t is not None else None, months=n)
@@ -49,6 +49,9 @@ def build():
     etf_tk = list(etfs.values())
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    last = max(d.index.max() for d in etf_daily.values())
+    if pd.offsets.BMonthEnd().rollforward(last).normalize() > last.normalize():
+        etf_m = etf_m.iloc[:-1]                           # current month is partial: never book it as a full month
     midx = etf_m.index
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
@@ -67,12 +70,12 @@ def build():
     as_traded = price_basis.as_traded_close(px)
     mktcap = as_traded * P["shares_outstanding"]
     pb = mktcap / P["total_equity"].where(P["total_equity"] != 0)
-    ev = mktcap + P["total_debt"].fillna(0) - P["cash_and_equivalents"].fillna(0)
+    ev = mktcap + P["total_debt"] - P["cash_and_equivalents"]   # missing debt/cash -> EV NaN (falls back to P/B), not a fake 0
     ev_ebit = ev / P["operating_income"].where(P["operating_income"] > 0)
     fcf_yield = P["free_cash_flow"] / mktcap.where(mktcap > 0)
     earnings_y = P["net_income"] / mktcap.where(mktcap > 0)
     mom6 = px.pct_change(6)
-    trap = (P["net_income"] < 0) & (~(P["total_equity"] >= P["total_equity"].shift(12))) & (~(P["net_income"] > P["net_income"].shift(4)))
+    trap = (P["net_income"] < 0) & (P["total_equity"] < P["total_equity"].shift(12)) & (P["net_income"] <= P["net_income"].shift(4))
     low = (P["total_debt"] / P["total_equity"].where(P["total_equity"] != 0)) < 1.0
     adl_m, dvol = {}, {}
     for t in common:
@@ -136,7 +139,7 @@ def build():
                 if not p:
                     continue
                 held.add(p)
-                r = _ret_delist(px[p], date, ndate)
+                r = _ret_delist(px[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 w = CONV if accumulating(p, date) else 1.0
@@ -161,7 +164,7 @@ def build():
                + ("An alternative value metric beats P/B for return." if b["total"] > base["total"] + 10 and best != "pb"
                   else "P/B is as good or better than the alternatives — keep it."))
     print("\n" + verdict, flush=True)
-    return {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    return {"computed_at": pd.Timestamp.now("UTC").isoformat(),
             "params": {"top_n": TOP_N, "conv": CONV, "months": int(base["months"]), "objective": "MAX TOTAL RETURN"},
             "results": results, "best": best, "verdict": verdict,
             "caveat": "Only the within-sector PICK metric changes; accel top-10, guard, low-debt, div_2x, $5M vol "
@@ -172,7 +175,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

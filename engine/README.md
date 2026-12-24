@@ -1,7 +1,23 @@
-# Adaptive equity + options engine (research stage)
+# Adaptive equity + options engine
 
-Research-first implementation of the spec (§25 first deliverables). No live trading, IBKR execution,
-dashboard or tax export yet: those come after the research questions have answers.
+Research-first implementation of the spec (§25 first deliverables). The engine has three layers with different
+guarantees; know which one you are in before you trust a number.
+
+## Research, replay and live
+
+| layer | where | what it does | inputs | what it does NOT do |
+|---|---|---|---|---|
+| **Research** | `backtest.py`, `run.py`, `experiments/`, `../backend/ttt_*.py` | historical backtests and event studies; reports in `reports/`, findings in `RESEARCH_LOG.md` | cached Polygon/EODHD bars, ThetaData **16:15 EOD** chains, FRED, DB candles | no orders; fills are modelled (closing bid/ask), not observed |
+| **Replay** | `live/replay.py`, `live/tiebreak.py`, `live/morning*.py`, `live/gapdown.py` | runs the *live* code (`wheel_live.run()`) over history with a fake IB, to check that the live code reproduces the backtest | QQQ/SPY daily bars + ThetaData chains standing in for IBKR | not a forward test: same data as research, so it can only find code/backtest mismatches |
+| **Live** | `live/wheel_live.py`, `live/overlays_live.py`, `live/docker-compose.yml` (IB Gateway) | once a day near the close it drafts the day's QQQ wheel orders on IB Gateway; you transmit them | live IBKR quotes and account | no auto-transmit; no stored order/fill log in this repo, so live results cannot be audited from here |
+| read-only live tools | `live/iv_rank.py`, `live/quote_puts.py` | TWS quotes (IV rank, puts near a delta) | IBKR | place no orders |
+
+Rules that cross layers: live and replay quotes are taken at 15:50 ET, but the cached research chains are 16:15 EOD,
+so a research result on EOD chains is an approximation of what the live rule would see. Only one ThetaData session
+per key: run one chain job at a time. Forward (out-of-sample) scoring of the flagship book is in
+`../backend/forward_score.py` (exact closes only) and `../backend/forward_marks.py` (why a mark is missing: stale vs
+confirmed delisting, plus recovery sensitivity). Study bookkeeping: `../backend/ttt_registry.py` (store
+`registry/studies.jsonl`, variant counts per hypothesis, BH, holdout from 2026-12-01).
 
 ## Architecture
 
@@ -43,6 +59,8 @@ IV and delta are computed in-house from quote midpoints (European Black-Scholes 
 see RESEARCH_LOG). Upgrading ThetaData to Standard would add pre-2020 history and vendor greeks.
 
 ## Data schema (parquet cache)
+
+Cache layout and sharing it between worktrees (`engine/cache_share.sh`): [../DATA.md](../DATA.md).
 
 | File | Columns |
 |---|---|

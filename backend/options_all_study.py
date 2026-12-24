@@ -62,7 +62,7 @@ def _pstats(rets, spies):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spies)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100)   # peak floored at the 1.0 start
     return dict(total_return=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2),
                 max_drawdown=round(dd, 1), periods=n)
 
@@ -88,6 +88,7 @@ def build():
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
+    data_end = etf_daily[BENCH].index[-1]
     etf_trail = etf_m.pct_change(LOOKBACK)
     stock_daily = load_candles(all_holds)
     stock_m = _monthly_close(stock_daily).reindex(midx)
@@ -102,7 +103,7 @@ def build():
     px = stock_m[common]
     shares, equity, ni, debt = map(Rf, (shares, equity, ni, debt))
     pb = (price_basis.as_traded_close(px) * shares) / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
     vlow_debt = (debt / equity.where(equity != 0)) < 0.5
     rsi = pd.DataFrame({t: _rsi(stock_daily[t]["Close"]).resample("ME").last().reindex(midx)
@@ -133,19 +134,21 @@ def build():
         date, ndate = midx[i], midx[i + 1]
         if not np.isfinite(spy_m.iloc[i + 1] / spy_m.iloc[i] - 1):
             continue
+        if date + pd.Timedelta(days=45) > data_end:    # 35/45d expiries (and the partial last month) past the data end
+            continue
         hold_days = (ndate - date).days
         ranks = list(etf_trail.loc[date].dropna().sort_values(ascending=False).head(TOP_N).index)
         top5 = set(ranks[:5]); picks = []
         for etf in ranks:
             _, holds = sector_map.get(etf, (etf, []))
-            cands = [h for h in holds if h in px.columns and _available_at(px[h], date)
+            cands = [h for h in holds if h in px.columns and all(h != q[1] for q in picks) and _available_at(px[h], date)
                      and pd.notna(pb.loc[date, h]) and pb.loc[date, h] > 0 and not bool(trap.loc[date, h])]
             ld = [c for c in cands if bool(low_debt.loc[date, c])]
             use = ld or cands
             if not use:
                 continue
             pick = pb.loc[date, use].idxmin()
-            r = _ret_delist(px[pick], date, ndate)
+            r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
             if r is not None and np.isfinite(r):
                 picks.append((etf, pick, float(r)))
         if not picks:
@@ -164,14 +167,18 @@ def build():
                 continue
             iv1 = iv_at(pick, ndate) or iv0
             ST = S0 * (1 + ret)
+            dc = stock_daily[pick]["Close"] if pick in stock_daily else None
+            e35 = date + pd.Timedelta(days=35)                             # 35d options expire at e35, not at ndate
+            ST35 = (S0 * float(dc.asof(e35) / dc.asof(date)) if dc is not None and len(dc) and dc.index[-1] >= e35
+                    and np.isfinite(dc.asof(e35) / dc.asof(date)) else ST)
             stock_m_ret.setdefault(date, []).append(ret)
             out = {}
             # naked call 35d, expiry intrinsic
             c = bs(S0, S0, 35 / 365.0, iv0)
-            out["naked_call_35"] = (max(ST - S0, 0) - c) / c if c > 1e-6 else None
+            out["naked_call_35"] = (max(ST35 - S0, 0) - c) / c if c > 1e-6 else None
             # vertical 35d expiry
             d35 = vspread(S0, S0, S0 * 1.10, 35 / 365.0, iv0)
-            out["vert_exp_35"] = (max(min(ST, S0 * 1.10) - S0, 0) - d35) / d35 if d35 > 1e-6 else None
+            out["vert_exp_35"] = (max(min(ST35, S0 * 1.10) - S0, 0) - d35) / d35 if d35 > 1e-6 else None
             # vertical 45d managed TP50/SL50
             d45 = vspread(S0, S0, S0 * 1.10, 45 / 365.0, iv0)
             if d45 > 1e-6:
@@ -183,10 +190,8 @@ def build():
                     for d in hd:
                         Sd = float(seg.loc[d]); ivd_ = ivd.get(d); ivd_ = float(ivd_) if pd.notna(ivd_) else iv0
                         Td = max((exp45 - d).days, 0) / 365.0; val = vspread(Sd, S0, S0 * 1.10, Td, ivd_); last = val
-                        if val >= 1.5 * d45:
-                            res = 0.5; break
-                        if val <= 0.5 * d45:
-                            res = -0.5; break
+                        if val >= 1.5 * d45 or val <= 0.5 * d45:
+                            res = (val - d45) / d45; break            # fill at the marked value (gaps go past +-50%)
                     if res is None:
                         res = (last - d45) / d45
                 out["vert_managed_45"] = res
@@ -232,7 +237,7 @@ def build():
     ranked = sorted(STRUCTS, key=lambda s: port[s]["total_return"], reverse=True)
     best = ranked[0]
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"deploy_fraction": F_DEPLOY, "rf_monthly": RF_M, "benchmark": BENCH, "months": int(len(midx)),
                    "note": "perfect plays only; F=25% of capital in premium, rest T-bills; stock=100% invested"},
         "per_trade": tstat, "portfolio": port, "ranked": ranked, "best_portfolio": best,
@@ -250,7 +255,9 @@ def build():
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

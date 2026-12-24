@@ -1,9 +1,10 @@
-"""8-K items filed by the flagship's picks (flagship_history.json in data.ROOT/studies) in the 30 days up to the
+"""8-K items filed by the flagship's picks (flagship_history.json in data.ROOT/studies) in the 30 days before the
 formation date, from EDGAR submissions (ticker -> CIK from today's company_tickers.json: delisted / foreign picks
 have none). Per item: pick excess over the month basket when present vs absent. Pre-set veto: a pick with a
 distress item (1.03 bankruptcy, 2.06 impairment, 3.01 delisting notice, 3.02 unregistered equity sale,
 4.01 auditor change, 4.02 non-reliance) holds SPY in its slot, the rest of the month as is.
   deck-stack exec backend -- python -m engine.experiments.flagship_8k"""
+import os
 import concurrent.futures as cf, json, time, urllib.request
 import numpy as np
 import pandas as pd
@@ -12,6 +13,12 @@ from engine.metrics import stats
 from engine.experiments.auditor_scan import UA
 
 BAD = {"1.03", "2.06", "3.01", "3.02", "4.01", "4.02"}
+
+
+def eq_m(r):   # formation-labelled months: month i is realised at label i+1; base 1 at the first label (stats needs the base)
+    r = r.set_axis(pd.to_datetime(r.index))
+    eq = (1 + r).cumprod().set_axis(pd.DatetimeIndex(list(r.index[1:]) + [r.index[-1] + pd.DateOffset(months=1)]))
+    return pd.concat([pd.Series([1.0], [r.index[0]]), eq])
 
 
 def get(url):
@@ -57,11 +64,11 @@ def main():
         if x is None:
             return None
         lo = str((pd.Timestamp(r.date) - pd.Timedelta(days=30)).date())
-        x = x[(x.filingDate > lo) & (x.filingDate <= r.date)]
+        x = x[(x.filingDate > lo) & (x.filingDate < r.date)]
         return set(",".join(x["items"]).split(",")) - {""}
     p["items"] = [items(r) for r in p.itertuples()]
     p["n8k"] = [None if f.get(r.ticker) is None else int(((f[r.ticker].filingDate > str((pd.Timestamp(r.date) - pd.Timedelta(days=30)).date()))
-                & (f[r.ticker].filingDate <= r.date)).sum()) for r in p.itertuples()]
+                & (f[r.ticker].filingDate < r.date)).sum()) for r in p.itertuples()]
     p["ex"] = p.ret - p.groupby("date").ret.transform("mean")
     c = p[p["items"].notna()]
     print(f"{len(p)} picks, {len(c)} with a CIK ({len(tks)} tickers); with any 8-K in 30d: {(c['items'].str.len() > 0).mean():.0%}")
@@ -74,15 +81,18 @@ def main():
     p["bad"] = p["items"].apply(lambda s: bool(s and s & BAD))
     print("vetoed picks:", p.bad.sum(), "mean excess", f"{p.ex[p.bad].mean():+.2%}")
     spy = {m["date"]: m["spy_ret"] for m in M}
-    base = pd.Series({m["date"]: m["basket_ret"] for m in M})
+    base = pd.Series({m["date"]: m["basket_ret"] * m["exposure"] for m in M})   # same exposure as the scaled pick weights
     veto = base + p[p.bad].assign(d=lambda x: x.w * (x.date.map(spy) - x.ret)).groupby("date").d.sum().reindex(base.index).fillna(0)
     for name, r in (("baseline", base), ("veto", veto)):
-        s = stats((1 + r).set_axis(pd.to_datetime(r.index)).cumprod())
+        s = stats(eq_m(r))
         print(f"{name:8} CAGR {s['cagr']:+.1%} Sharpe {r.mean() / r.std() * 12 ** .5:.2f} (monthly) DD {s['max_dd']:+.1%}")
     # out-of-sample check of flagship_news_tilt's news-timed leverage, 8-K count as the news-flow measure:
     # 2x when the picks' mean 8-K count is below its trailing 12-month median; borrow 6%/yr; 2016-08..2021-06 is new data
     a = p.dropna(subset=["n8k"]).groupby("date").n8k.mean().reindex(base.index)
-    a.rename("n8k").to_csv(data.ROOT / "studies/flagship_8k_count.csv")      # for insider_agg_lev combo()
+    _dst = data.ROOT / "studies/flagship_8k_count.csv"
+    _tmp = str(_dst) + ".tmp"
+    a.rename("n8k").to_csv(_tmp)      # for insider_agg_lev combo()
+    os.replace(_tmp, _dst)
     low = (a < a.rolling(12, min_periods=6).median().shift()).astype(float)
     rng = np.random.default_rng(0)
     for name, sl in (("2016-08..2021-06 (OOS)", slice(None, "2021-06-30")), ("2021-07+", slice("2021-07-01", None))):
@@ -94,7 +104,7 @@ def main():
         L = 1 + l
         for nm, lv in (("timed 2x", L), ("constant", pd.Series(L.mean(), index=L.index)), ("1x", L * 0 + 1)):
             r = lv * b - (lv - 1) * .06 / 12
-            s = stats((1 + r).set_axis(pd.to_datetime(r.index)).cumprod())
+            s = stats(eq_m(r))
             print(f"   {nm:9} lev {lv.mean():.2f} CAGR {s['cagr']:+.1%} Sharpe {r.mean() / r.std() * 12 ** .5:.2f} DD {s['max_dd']:+.1%}")
     # item veto learned on 2016-2020 picks (items with 10+ hits and excess t < -1.5), checked 2021+
     ci = c[c.date < "2021"]
@@ -115,7 +125,7 @@ def main():
         for nm, r0 in (("baseline", base[sl]), ("tilt", tilt[sl])):
             for lv in (1, 1.5):
                 r = lv * r0 - (lv - 1) * .06 / 12
-                s = stats((1 + r).set_axis(pd.to_datetime(r.index)).cumprod())
+                s = stats(eq_m(r))
                 print(f"{name} {nm:8} {lv}x CAGR {s['cagr']:+.1%} Sharpe {r.mean() / r.std() * 12 ** .5:.2f} DD {s['max_dd']:+.1%}")
     bad = p["items"].apply(lambda s_: bool(s_ and s_ & veto))
     if not bad.any():
@@ -126,7 +136,7 @@ def main():
         for nm, r0 in (("baseline", base[sl]), ("veto", v[sl])):
             for lv in (1, 1.5):
                 r = lv * r0 - (lv - 1) * .06 / 12
-                s = stats((1 + r).set_axis(pd.to_datetime(r.index)).cumprod())
+                s = stats(eq_m(r))
                 print(f"{name} {nm:8} {lv}x CAGR {s['cagr']:+.1%} Sharpe {r.mean() / r.std() * 12 ** .5:.2f} DD {s['max_dd']:+.1%}")
 
 

@@ -20,5 +20,5 @@ for crit in (sh, cagr):
         print(f"{Y}  pick {best}  OOS {(1+te).prod()-1:+.1%}  median cfg {(1+Rs[yrs==Y]).prod().median()-1:+.1%}  SPY {(1+spy[spy.index.year==Y]).prod()-1:+.1%}")
     o = pd.concat(oos); e = (1 + o).cumprod(); s = spy[spy.index >= "2018"]; es = (1 + s).cumprod()
     m = Rs[Rs.index >= "2018"].median(axis=1)
-    print(f"WF 2018-2026: cagr {cagr(o):.1%} sh {sh(o):.2f} mdd {(e/e.cummax()-1).min():.1%} | median-config cagr {cagr(m):.1%} | SPY cagr {cagr(s):.1%} sh {sh(s):.2f} mdd {(es/es.cummax()-1).min():.1%}")
+    print(f"WF 2018-2026: cagr {cagr(o):.1%} sh {sh(o):.2f} mdd {(e/e.cummax().clip(lower=1)-1).min():.1%} | median-config cagr {cagr(m):.1%} | SPY cagr {cagr(s):.1%} sh {sh(s):.2f} mdd {(es/es.cummax().clip(lower=1)-1).min():.1%}")
 print("\nconfigs:", Rs.shape[1], " in-sample best 2016-2026 cagr:", f"{Rs.apply(cagr).max():.1%}", " median:", f"{Rs.apply(cagr).median():.1%}")

@@ -1,5 +1,6 @@
-"""Hedged 80/20 mix (short IWM h x exposure on the flagship sleeve, yearly December rebalance) levered L x (daily, 5%/yr on
-the borrowed L-1; 7% and 9% for h 1.0 x1.3) to match the unhedged 80/20 drawdown: CAGR at equal DD; frames as wheel_flag_hedge."""
+"""Flagship self-momentum gate: the flagship sleeve is held only when its own monthly record (trailing 3/6/12-month return > 0,
+equity above its 10-month SMA, last month > 0; known at month start) says so, else cash. Flagship alone and 80/20 with the wheel
+(yearly December rebalance), unhedged; frames as wheel_flag_hedge."""
 import json
 import pandas as pd
 from engine import data
@@ -98,10 +99,10 @@ for name, d, a in (("no add", 0, 0),):
         v = 0.8 * a + 0.2 * b
         books["80/20 yearly"] = v / v.groupby(rw.index.to_period("Y-DEC")).shift(1).fillna(1) - 1
         for bn, r in books.items():
-            e = (1 + r).cumprod()
+            e = pd.concat([pd.Series(1.0, [we.index[0]]), (1 + r).cumprod()])   # base 1.0 at the wheel start close
             o = []
             for sl in (slice(None), slice(None, "2022-12-31"), slice("2023-01-01", None)):
-                st = stats(e[sl])
+                st = stats(e[sl] if sl.start is None else e["2022-12-30":])
                 o.append(f"{st['cagr'] * 100:6.1f} / {r[sl].mean() / r[sl].std() * np.sqrt(252):.2f} / {st['max_dd'] * 100:6.1f}")
             print(f"  {nm:18s} {bn:13s} {' | '.join(o)}  on {on.mean():.2f}", flush=True)
     print(f"  monthly history from {base.index[0].date()}, months {len(base)}")

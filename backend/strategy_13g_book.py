@@ -25,6 +25,9 @@ def shares_ff(reps, tk, dates):
     r = reps.get(tk)
     if r is None or "shares_outstanding" not in r.columns:
         return None
+    if "period_end" in r.columns:                     # raw avail_date can be <= period_end (look-ahead)
+        from pit_fundamentals import repaired_avail_dates
+        r = r.assign(avail_date=repaired_avail_dates(r["period_end"], r["avail_date"]).values)
     d = r[["avail_date", "shares_outstanding"]].dropna().sort_values("avail_date")
     if d.empty:
         return None
@@ -41,7 +44,7 @@ def perf(dret):
     yrs = len(dret) / 252.0
     cagr = (eq[-1] ** (1 / yrs) - 1) * 100 if eq[-1] > 0 else -100.0
     sh = dret.mean() / dret.std() * math.sqrt(252) if dret.std() > 0 else 0.0
-    dd = (eq / np.maximum.accumulate(eq) - 1).min() * 100
+    dd = (eq / np.maximum.accumulate(np.maximum(eq, 1.0)) - 1).min() * 100   # peak incl. the 1.0 base
     return dict(days=len(dret), start=str(dret.index[0].date()), end=str(dret.index[-1].date()),
                 total=round((eq[-1] - 1) * 100, 1), cagr=round(cagr, 1), sharpe=round(sh, 2), maxdd=round(dd, 1))
 
@@ -69,9 +72,12 @@ def main():
             sub = fdf[fdf["form_group"] == "13G"]
             if not len(sub):
                 continue
-            ev = pd.Series(1.0, index=pd.to_datetime(sub["filed_date"]))
-            fired = ev.groupby(ev.index).sum().reindex(sdf.index).shift(1).fillna(0.0).values
             dates = sdf.index
+            # PIT: enter at the first session strictly AFTER the filing date (reindex dropped filings dated on
+            # non-session days, e.g. Good Friday / weekends)
+            fd = pd.to_datetime(sub["filed_date"]).values
+            pos = dates.searchsorted(fd[fd >= dates.values[0]], side="right")
+            fired = np.bincount(pos[pos < n], minlength=n).astype(float)[:n]
             dret = pd.Series(close, index=dates).pct_change().values
             sh = shares_ff(reps, tk, dates)
             is_delisted = tk in delisted
@@ -113,7 +119,9 @@ def main():
     for variant in ("all", "small"):
         days = sorted(contrib[variant])
         book = pd.Series([np.mean(contrib[variant][d]) for d in days], index=pd.DatetimeIndex(days)).sort_index()
-        full = pd.date_range(book.index[0], book.index[-1], freq="B")
+        # SESSION calendar (SPY trading days), not freq="B": weekday holidays added zero-return days that
+        # inflated the year count (CAGR) and diluted Sharpe
+        full = spy_c.index[(spy_c.index >= book.index[0]) & (spy_c.index <= book.index[-1])].union(book.index)
         book = book.reindex(full).fillna(0.0)             # in cash when no position marks
         bperf = perf(book)
         spy_al = spy_ret.reindex(book.index).fillna(0.0)
@@ -134,11 +142,14 @@ def main():
             yr_rows[int(y)] = dict(book=round(b, 1), spy=round(s, 1), excess=round(b - s, 1))
         out[variant]["by_year"] = yr_rows
 
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), hold_days=H, cost_bps=COST_BPS,
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), hold_days=H, cost_bps=COST_BPS,
                    small_max=SMALL_MAX, results=out,
                    caveat="Daily EW book of 13G-stake positions, PIT .shift(1) entry, overlapping positions EW, "
                    "round-trip cost on entry+exit, survivorship-aware (delisted exit at last bar). In cash when no marks.")
-    Path("/app/.data/studies/strategy_13g_book.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/strategy_13g_book.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

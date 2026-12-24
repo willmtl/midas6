@@ -3,6 +3,7 @@ Monthly closes of ^GSPC (price, 1928+) and SPY (total return, 1993+) from yfinan
 neutral otherwise (T = 1% unless swept). Every table reports P(down), P(<-5%) tail, mean and quantiles of next month,
 split in-sample 1950-1989 / out-of-sample 1990+ (rules picked IS must hold OOS), plus SPY 1993+ as a check.
   deck-stack exec backend -- env PYTHONPATH=/app python -u engine/experiments/month_seasonality.py"""
+import os
 import math
 import numpy as np
 import pandas as pd
@@ -159,10 +160,11 @@ if __name__ == "__main__":
         yr = (df.index + pd.offsets.MonthEnd(1)).year
         jan = df.r[df.index.month == 1]
         jan.index = jan.index.year
-        janup = pd.Series(yr, index=df.index).map(jan) > 0
+        jr = pd.Series(yr, index=df.index).map(jan)
+        janup, jandn = jr > 0, jr <= 0             # a year with no January return (SPY 1993) is neither, not "Jan down"
         rest = df.nmonth >= 2
         say(fmt(f"{k} Jan up -> Feb-Dec", stats(df.nxt[rest & janup], base[k])))
-        say(fmt(f"{k} Jan dn -> Feb-Dec", stats(df.nxt[rest & ~janup], base[k])))
+        say(fmt(f"{k} Jan dn -> Feb-Dec", stats(df.nxt[rest & jandn], base[k])))
 
     section("9. Rule search: every (calendar month x streak class x N) rule, picked IS (n>=10, Pdown>=60%), checked OOS")
     isd, oos = split(G, "IS 1950-89"), split(G, "OOS 1990+")
@@ -189,7 +191,7 @@ if __name__ == "__main__":
     def perf(r):
         eq = (1 + r).cumprod()
         yrs = len(r) / 12
-        return f"CAGR={eq.iloc[-1] ** (1 / yrs) - 1:+.2%} maxDD={(eq / eq.cummax() - 1).min():.1%} inMkt={(r != 0).mean():.0%}"
+        return f"CAGR={eq.iloc[-1] ** (1 / yrs) - 1:+.2%} maxDD={(eq / eq.cummax().clip(lower=1) - 1).min():.1%} inMkt={(r != 0).mean():.0%}"
     rules = {"buy&hold": lambda df: pd.Series(False, index=df.index),
              "skip Sep": lambda df: df.nmonth == 9,
              "skip May-Oct": lambda df: df.nmonth.between(5, 10),
@@ -202,5 +204,7 @@ if __name__ == "__main__":
             flag = f(df).fillna(False)
             say(f"{nm:<24} {perf(df.nxt.where(~flag, 0.0))}")
 
-    open(OUT, "w").write("```text\n" + "\n".join(lines) + "\n```\n")
+    _tmp = str(OUT) + ".tmp"
+    open(_tmp, "w").write("```text\n" + "\n".join(lines) + "\n```\n")
+    os.replace(_tmp, OUT)
     print("wrote", OUT)

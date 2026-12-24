@@ -6,6 +6,7 @@ When sector ETF triggers, buy ALL stocks in top 10 that crossed RSI.
 Adds stop loss as exit criteria. Tests with and without fundamentals filters.
 """
 
+import os
 import warnings
 warnings.filterwarnings("ignore")
 
@@ -20,7 +21,7 @@ import config
 import data_fetcher
 import sector_holdings
 import indicators
-from studies import SIGNALS, EXITS, _rolling_sortino, _rolling_omega
+from studies import SIGNALS, EXITS, _rolling_sortino, _rolling_omega, _rsi_of_sortino
 from fundamentals import load_fundamentals
 
 RESULTS_DIR = Path(__file__).parent / ".data" / "studies"
@@ -64,6 +65,8 @@ def run_all_stocks_study(signal_key, exit_key, stop_loss_pct=None, fundamental_f
         etf_df["_omega"] = _rolling_omega(etf_df)
         etf_df["_rsi"] = ta.momentum.rsi(etf_df["Close"], window=10)
         etf_df["_rsi_sma"] = etf_df["_rsi"].rolling(10).mean()
+        etf_df["_rsi_sort"] = _rsi_of_sortino(etf_df)   # column exits (rs_50_x_dn) silently time out without it
+        etf_df["_rsi_sort_sma"] = etf_df["_rsi_sort"].rolling(10).mean()
 
         try:
             signals = sig_fn(etf_df).fillna(False)
@@ -173,9 +176,9 @@ def run_all_stocks_study(signal_key, exit_key, stop_loss_pct=None, fundamental_f
                             break
                         price = float(sdf["Close"].iloc[di])
                         pct = (price - s_entry) / s_entry * 100
-                        if pct <= -stop_loss_pct:
-                            s_exit = s_entry * (1 - stop_loss_pct / 100)
-                            s_ret = -stop_loss_pct
+                        if pct <= -stop_loss_pct:   # stop checked on closes: fill at that close, not the stop level
+                            s_exit = price
+                            s_ret = pct
                             stopped = True
                             break
                     if not stopped:
@@ -221,7 +224,7 @@ def run_all_stocks_study(signal_key, exit_key, stop_loss_pct=None, fundamental_f
         "max_loss": round(min(stk_rets), 3),
         "max_win": round(max(stk_rets), 3),
         "wl_ratio": round(abs(np.mean(wins) / np.mean(losses)), 2) if losses and np.mean(losses) != 0 else 0,
-        "edge": round(np.mean(stk_rets) - etf_avg, 3),
+        "edge": round(np.mean(stk_rets) - np.mean([t["etf_return"] for t in all_trades]), 3),   # vs the ETF on the same entries
         "stocks_per_signal": round(len(all_trades) / len(etf_trades), 1) if etf_trades else 0,
     }
 
@@ -268,8 +271,11 @@ if __name__ == "__main__":
 
     # Save
     output = {"generated_at": str(time.time()), "count": len(results), "studies": results}
-    with open(RESULTS_DIR / "stock_studies.json", "w") as f:
+    _dst = RESULTS_DIR / "stock_studies.json"
+    _tmp = str(_dst) + ".tmp"
+    with open(_tmp, "w") as f:
         json.dump(output, f)
+    os.replace(_tmp, _dst)
 
     print(f"\n{len(results)} studies saved")
     top5 = sorted(results, key=lambda x: x["stock_avg"], reverse=True)[:5]

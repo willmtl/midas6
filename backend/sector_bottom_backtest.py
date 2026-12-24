@@ -35,6 +35,7 @@ hp = os.environ.get("PX_JSON", "/app/.data/monthly_px.json")  # fetch_monthly_hi
 if os.path.exists(hp) and FREQ == "ME":
     h = json.load(open(hp))
     px = pd.DataFrame({t: pd.Series({pd.Timestamp(d): v[1] for d, v in h[t].items()}) for t in etfs if h.get(t)}).combine_first(px)
+px = px[px.index <= c.d.max()]                  # drop the partial last period (label past the last candle)
 nxt = px.shift(-1) / px - 1                       # return earned in the month after the signal month
 bench = nxt[sorted(set(df.etf))].mean(axis=1)      # equal-weight all sector ETFs, same as the scan's rel columns
 cz = df.pivot_table(index="month", columns="sector", values="comp_z")
@@ -44,7 +45,7 @@ etf_of = df.drop_duplicates("sector").set_index("sector").etf
 
 def signal(cheap=-1.0, turn=0.25, win=6, pxcut=0.5):
     s = (cz <= cheap) & (cz - cz.rolling(P(win), min_periods=1).min() >= turn)
-    return s & ~(ps >= pxcut) if pxcut is not None else s
+    return s & (ps < pxcut) if pxcut is not None else s   # NaN price score fails the cut
 
 
 def run(sig, hold=6):
@@ -63,7 +64,7 @@ def stats(p, lab):
     ex = p.port - p.bench
     eq = (1 + ex).cumprod()
     return dict(opt=lab, months=len(p), avg_k=p.k.mean(), ex_mo=100 * ex.mean(), ex_ann=100 * ex.mean() * PY,
-                t=ex.mean() / ex.std() * np.sqrt(len(ex)), hit=100 * (ex > 0).mean(), ex_dd=100 * (eq / eq.cummax() - 1).min(),
+                t=ex.mean() / ex.std() * np.sqrt(len(ex)), hit=100 * (ex > 0).mean(), ex_dd=100 * (eq / eq.cummax().clip(lower=1) - 1).min(),
                 vs_spy_ann=100 * (p.port - p.spy).mean() * PY,
                 h1=100 * PY * ex[ex.index < "2023-01-01"].mean(), h2=100 * PY * ex[ex.index >= "2023-01-01"].mean())
 
@@ -73,7 +74,7 @@ print(f"months {cz.index.min().date()}..{cz.index.max().date()}  sectors with ET
       f"(excess = next-month return minus equal-weight sector ETFs; h1 = 2019-22, h2 = 2023-26, annualized %)")
 print("\n== ablation, deployed thresholds, hold 6m")
 abl = {"cheap only": (cz <= -1),
-       "turn only (any z)": (cz - cz.rolling(6, min_periods=1).min() >= 0.25),
+       "turn only (any z)": (cz - cz.rolling(P(6), min_periods=1).min() >= 0.25),
        "cheap + turn (old bottom)": signal(pxcut=None),
        "cheap + turn - selloff (DEPLOYED)": signal(),
        "selloff bottoms only": signal(pxcut=None) & (ps >= 0.5)}
@@ -132,6 +133,6 @@ if os.environ.get("VALIDATE") == "1":
         print(f"after {bp}bp costs: {100 * PY * e.mean():+.1f}%/yr t {e.mean() / e.std() * np.sqrt(len(e)):.2f} (turnover {100 * turn.mean():.0f}%/mo)")
     # 5) block bootstrap, 6-month blocks (holdings overlap, so months are not independent)
     ex = (p0.port - p0.bench).values
-    bs = [np.concatenate([ex[i:i + 6] for i in rng.integers(0, len(ex) - 6, len(ex) // 6 + 1)])[:len(ex)].mean() for _ in range(5000)]
+    bs = [np.concatenate([ex[i:i + 6] for i in rng.integers(0, len(ex) - 5, len(ex) // 6 + 1)])[:len(ex)].mean() for _ in range(5000)]
     print(f"block bootstrap 95% range: {100 * PY * np.percentile(bs, 2.5):+.1f}..{100 * PY * np.percentile(bs, 97.5):+.1f}%/yr, "
           f"P(excess <= 0) {np.mean(np.array(bs) <= 0):.2f}")

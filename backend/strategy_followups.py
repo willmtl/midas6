@@ -14,7 +14,7 @@ import numpy as np, pandas as pd
 from pathlib import Path
 from collections import defaultdict
 from core.models import Candle, Sector, DelistedCompany
-from seq_fundamental_study import load_financial_reports
+from seq_fundamental_study import load_financial_reports, load_dividends
 
 DVOL_FLOOR = 5e6; PRICE_FLOOR = 5.0; BORROW_BPS_YR = 300  # 3%/yr short borrow
 
@@ -35,7 +35,10 @@ print(f"universe {len(universe)} ({len(delisted)} delisted)", flush=True)
 spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY", date__gte="2014-06-01").values_list("date", "close")),
                    columns=["date", "close"]); spy["date"] = pd.to_datetime(spy["date"])
 spy_c = spy.set_index("date")["close"].astype(float).sort_index()
-spy_m = spy_c.resample("ME").last(); midx = spy_m.index
+spy_m = spy_c.resample("ME").last()
+if spy_c.index[-1] < pd.offsets.BMonthEnd().rollback(spy_m.index[-1]):
+    spy_m = spy_m.iloc[:-1]            # drop the PARTIAL last month (data ends mid-month) -- not a full forward period
+midx = spy_m.index
 spy_bull = (spy_c > spy_c.rolling(200).mean()).resample("ME").last().reindex(midx).fillna(False)
 spy_fwd1 = spy_m.shift(-1) / spy_m - 1.0
 
@@ -46,6 +49,8 @@ def _ttm_ni_monthly(tk):
     r = reps.get(tk)
     if r is None or "net_income" not in r.columns:
         return None
+    from pit_fundamentals import repaired_avail_dates   # raw avail_date can be <= period_end (look-ahead)
+    r = r.assign(avail_date=repaired_avail_dates(r["period_end"], r["avail_date"]).values)
     d = r[["period_end", "avail_date", "net_income"]].dropna().sort_values("period_end")
     if len(d) < 4:
         return None
@@ -58,7 +63,7 @@ def _ttm_ni_monthly(tk):
 
 
 # monthly panels accumulated per name (memory-light: we only keep monthly booleans/returns)
-FWD, LOW52, OSOLD, DD50X, PROF, TREND, ADRISE, FWD6 = ({} for _ in range(8))
+FWD, LOW52, OSOLD, DD50X, PROF, TREND, ADRISE, FWD6, FWDTR = ({} for _ in range(9))
 BATCH = 300
 for i in range(0, len(universe), BATCH):
     batch = universe[i:i + BATCH]
@@ -70,6 +75,7 @@ for i in range(0, len(universe), BATCH):
         df[cc] = df[cc].astype(float)
     df["date"] = pd.to_datetime(df["date"])
     ttm = None
+    divs = load_dividends(batch)   # shorts PAY dividends (close is split-adjusted only)
     for tk, g in df.groupby("ticker", sort=False):
         s = g.sort_values("date").set_index("date")
         c = s["close"]
@@ -93,19 +99,22 @@ for i in range(0, len(universe), BATCH):
         adrise = adl > adl.shift(20)
         firem = lambda b: b.resample("ME").max().reindex(midx).fillna(False).astype(bool)
         liqm = (dvolm >= DVOL_FLOOR).reindex(midx).fillna(False) & (cm > PRICE_FLOOR).reindex(midx).fillna(False)
-        fwd1 = (cff.resample("ME").last().shift(-1) / cm - 1.0).reindex(midx)
-        fwd6 = (cff.resample("ME").last().shift(-6) / cm - 1.0).reindex(midx)
+        cffm = cff.resample("ME").last().reindex(midx); cmm = cm.reindex(midx)   # reindex BEFORE shift: no partial last month
+        fwd1 = cffm.shift(-1) / cmm - 1.0
+        fwd6 = cffm.shift(-6) / cmm - 1.0
         LOW52[tk] = firem(low52) & liqm
         OSOLD[tk] = firem(os30) & liqm
         DD50X[tk] = firem(dd50x) & liqm
         TREND[tk] = (cm > sma200.resample("ME").last()).reindex(midx).fillna(False)
         ADRISE[tk] = firem(adrise)
         FWD[tk] = fwd1; FWD6[tk] = fwd6
+        dv = divs.get(tk)
+        FWDTR[tk] = fwd1 + (dv.resample("ME").sum().reindex(midx).fillna(0.0).shift(-1) / cmm if dv is not None else 0.0)
         t = _ttm_ni_monthly(tk)
         PROF[tk] = (t > 0).reindex(midx).fillna(False) if t is not None else pd.Series(False, index=midx)
     print(f"  loaded {min(i+BATCH,len(universe))}/{len(universe)}", flush=True)
 
-FWD = pd.DataFrame(FWD); FWD6 = pd.DataFrame(FWD6)
+FWD = pd.DataFrame(FWD); FWD6 = pd.DataFrame(FWD6); FWDTR = pd.DataFrame(FWDTR).reindex(columns=FWD.columns)
 LOW52 = pd.DataFrame(LOW52).reindex(columns=FWD.columns).fillna(False)
 OSOLD = pd.DataFrame(OSOLD).reindex(columns=FWD.columns).fillna(False)
 DD50X = pd.DataFrame(DD50X).reindex(columns=FWD.columns).fillna(False)
@@ -120,7 +129,7 @@ def perf(pr, label, ann=12):
         print(f"  {label:42} (too few months)"); return
     eq = np.cumprod(1 + pr.values); tot = (eq[-1] - 1) * 100; cagr = (eq[-1] ** (ann / len(pr)) - 1) * 100
     sh = pr.mean() / pr.std() * np.sqrt(ann) if pr.std() > 0 else 0
-    dd = (eq / np.maximum.accumulate(eq) - 1).min() * 100; hit = (pr.values > 0).mean() * 100
+    dd = (eq / np.maximum.accumulate(np.maximum(eq, 1.0)) - 1).min() * 100; hit = (pr.values > 0).mean() * 100
     print(f"  {label:42} TOT {tot:+9.1f}%  CAGR {cagr:+6.1f}%  Sh {sh:4.2f}  DD {dd:6.1f}%  hit {hit:4.1f}%  n {len(pr)}", flush=True)
 
 
@@ -142,9 +151,11 @@ def book(fire_df, direction="long", bear_only=False, hold_fwd=FWD, borrow=False)
 
 
 print("\n=== #2 SHORT BOOK (monthly EW short, survivorship-aware, 3%/yr borrow) ===", flush=True)
-perf(book(LOW52, "short", borrow=True), "short new_52low firers")
-perf(book(DD50X, "short", borrow=True), "short deep-DD + RSI-turn firers")
-perf(-spy_fwd1, "(ref) short SPY buy&hold")
+perf(book(LOW52, "short", hold_fwd=FWDTR, borrow=True), "short new_52low firers")
+perf(book(DD50X, "short", hold_fwd=FWDTR, borrow=True), "short deep-DD + RSI-turn firers")
+_sd = load_dividends(["SPY"]).get("SPY")   # a short pays the dividends (close is split-adjusted only)
+_spy_div_fwd = (_sd.resample("ME").sum().reindex(midx).fillna(0.0).shift(-1) / spy_m) if _sd is not None else 0.0
+perf(-(spy_fwd1 + _spy_div_fwd), "(ref) short SPY buy&hold")
 
 print("\n=== #3 BEAR-REGIME oversold-bounce (long rsi<30 firers, active only SPY<200dMA) ===", flush=True)
 perf(book(OSOLD, "long", bear_only=True), "bear-only oversold-bounce book")
@@ -168,7 +179,8 @@ def gate_alpha(entry, gate, label):
     if n < 100:
         print(f"  {label:46} (n={n}, too few)"); return
     mm = [np.mean(v) for v in mo.values() if v]
-    t = np.mean(mm) / (np.std(mm, ddof=1) / np.sqrt(len(mm))) if len(mm) > 5 else float("nan")
+    # monthly cohorts of 6-month forward returns overlap 5/6: t / sqrt(6) (rough), not the iid t
+    t = np.mean(mm) / (np.std(mm, ddof=1) / np.sqrt(len(mm))) / np.sqrt(6) if len(mm) > 5 else float("nan")
     print(f"  {label:46} n {n:>6}  demeaned6m {np.mean(dem)*100:+6.2f}%  win {wins/n*100:4.1f}%  t {t:+5.2f}", flush=True)
 
 gate_alpha(OSOLD, None, "rsi<30 (ungated)")

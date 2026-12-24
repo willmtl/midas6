@@ -25,7 +25,7 @@ def stats(r):
     eq = (1 + r).prod(); yrs = len(r) / 12.0
     return {"n": int(len(r)), "total_pct": round(float((eq - 1) * 100)), "cagr_pct": round(float((eq ** (1 / yrs) - 1) * 100), 1),
             "sharpe": round(float(r.mean() / r.std() * math.sqrt(12)) if r.std() > 0 else 0.0, 2),
-            "maxdd_pct": round(float(((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min() * 100), 1)}
+            "maxdd_pct": round(float(((1 + r).cumprod() / (1 + r).cumprod().cummax().clip(lower=1.0) - 1).min() * 100), 1)}
 
 
 def main():
@@ -57,7 +57,8 @@ def main():
     print(f"\n{'arm':>22} {'%inRegime':>9} {'total':>12} {'CAGR':>6} {'Sh':>5} {'DD':>7}  {'vs base CAGR':>12}", flush=True)
 
     def peryear(r):
-        return {int(y): round(((1 + r[r.index.year == y].dropna()).prod() - 1) * 100, 1) for y in sorted(set(r.index.year))}
+        hy = (r.index + pd.offsets.MonthEnd(1)).year       # formation label M -> return earned in M+1 (holding year)
+        return {int(y): round(((1 + r[hy == y].dropna()).prod() - 1) * 100, 1) for y in sorted(set(hy))}
 
     for rname, reg in regimes.items():
         reg = reg.reindex(idx).fillna(False)
@@ -80,7 +81,9 @@ def main():
     for y in sorted(by_base):
         print(f"  {y:>6} {by_base[y]:>+9.1f}% {by_best.get(y,0):>+15.1f}% {qpy.get(y,0):>+7.1f}%", flush=True)
 
-    open("/app/.data/studies/growth_regime_overlay.json", "w").write(json.dumps(res, indent=2, default=float))
+    _tmp = str("/app/.data/studies/growth_regime_overlay.json") + ".tmp"
+    open(_tmp, "w").write(json.dumps(res, indent=2, default=float))
+    os.replace(_tmp, "/app/.data/studies/growth_regime_overlay.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -131,7 +131,7 @@ def _replay(trades, wmap, stop):
         total = round((eq[-1] - 1) * 100, 1)
         sd = rets.std(ddof=1) if len(rets) > 1 else 0
         sharpe = round(float(rets.mean() / sd * np.sqrt(BARS_PER_YEAR)), 2) if sd > 0 else 0.0
-        peak = np.maximum.accumulate(eq)
+        peak = np.maximum(np.maximum.accumulate(eq), 1.0)     # start capital 1.0 is the first peak
         dd_series = (eq - peak) / peak
         trough_i = int(dd_series.argmin())
         peak_i = int(np.argmax(eq[:trough_i + 1])) if trough_i > 0 else 0
@@ -193,7 +193,7 @@ def main():
         "combined": variant(args.years, args.fetch, COMBINED, "Combined oversold cluster (rsi_os + newlow60 + ndown)"),
     }
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "variants": variants, "hold_bars": HOLD_BARS, "scheme_defs": SCHEMES,
         "stop_levels_pct": [round(s * 100, 1) if s else None for s in STOP_LEVELS], "win_scheme": WIN_SCHEME,
         "note": ("Conviction-weighted position sizing (+ stop-loss sweep) on the H4-on-C dip-buy: each oversold "
@@ -205,7 +205,10 @@ def main():
     }
     STUD = Path(__file__).resolve().parent / ".data" / "studies"
     STUD.mkdir(parents=True, exist_ok=True)
-    (STUD / "h4_c_conviction.json").write_text(json.dumps(payload, indent=2, default=str))
+    _dst = STUD / "h4_c_conviction.json"
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    (_tmp).write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

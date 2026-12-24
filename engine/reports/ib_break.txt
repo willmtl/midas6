@@ -1,0 +1,67 @@
+Initial balance breakout (RIP Backtest, ripbacktest.com/posts/initial-balance-breakout-strategy-nq/, frozen 21 Oct 2026:
+
+QQQ X1
+  all     n 1587 win  52% PF 0.99 mean   -0.3 bp t -0.15 grossR +0.031 Sh -0.06 top5%   nan%
+  dev20-23 n  926 win  54% PF 0.99 mean   -0.4 bp t -0.14 grossR +0.034 Sh -0.07 top5%   nan%
+  val24-Q1 n  282 win  49% PF 0.98 mean   -0.5 bp t -0.16 grossR +0.031 Sh -0.15 top5%   nan%
+  hold25+  n  379 win  49% PF 1.01 mean   +0.2 bp t +0.07 grossR +0.024 Sh +0.05 top5%  3117%
+  cost 2bp n 1587 win  51% PF 0.93 mean   -2.3 bp t -1.21 grossR +0.031 Sh -0.48 top5%   nan%
+  cost 3bp n 1587 win  50% PF 0.86 mean   -4.3 bp t -2.27 grossR +0.031 Sh -0.91 top5%   nan%
+  long  n  846 win  56% PF 1.05 mean   +1.4 bp t +0.59 grossR +0.050 Sh +0.32 top5%   497%
+  short n  741 win  48% PF 0.93 mean   -2.2 bp t -0.76 grossR +0.009 Sh -0.44 top5%   nan%
+  by year bp/trade: 2020 -8.2 2021 -1.4 2022 +6.7 2023 +1.7 2024 -1.5 2025 +1.0 2026 +0.2
+
+QQQ CLOSE
+  all     n 1587 win  49% PF 1.00 mean   -0.0 bp t -0.01 grossR +0.025 Sh -0.00 top5%   nan%
+  dev20-23 n  926 win  51% PF 0.98 mean   -0.7 bp t -0.23 grossR +0.020 Sh -0.12 top5%   nan%
+  val24-Q1 n  282 win  46% PF 0.99 mean   -0.3 bp t -0.08 grossR +0.046 Sh -0.08 top5%   nan%
+  hold25+  n  379 win  47% PF 1.07 mean   +1.8 bp t +0.42 grossR +0.021 Sh +0.34 top5%   621%
+  cost 2bp n 1587 win  48% PF 0.94 mean   -2.0 bp t -0.95 grossR +0.025 Sh -0.38 top5%   nan%
+  cost 3bp n 1587 win  47% PF 0.88 mean   -4.0 bp t -1.88 grossR +0.025 Sh -0.75 top5%   nan%
+  long  n  846 win  54% PF 1.08 mean   +2.2 bp t +0.80 grossR +0.049 Sh +0.44 top5%   425%
+  short n  741 win  43% PF 0.93 mean   -2.6 bp t -0.79 grossR -0.002 Sh -0.46 top5%   nan%
+  by year bp/trade: 2020 -12.7 2021 -2.3 2022 +9.7 2023 +3.0 2024 -0.1 2025 +3.4 2026 -0.8
+
+SPY X1
+  all     n 1618 win  49% PF 0.91 mean   -2.1 bp t -1.51 grossR -0.004 Sh -0.60 top5%   nan%
+  dev20-23 n  931 win  49% PF 0.89 mean   -3.0 bp t -1.43 grossR -0.013 Sh -0.74 top5%   nan%
+  val24-Q1 n  293 win  50% PF 0.91 mean   -1.7 bp t -0.70 grossR +0.028 Sh -0.65 top5%   nan%
+  hold25+  n  394 win  48% PF 0.98 mean   -0.3 bp t -0.14 grossR -0.005 Sh -0.11 top5%   nan%
+  cost 2bp n 1618 win  48% PF 0.83 mean   -4.1 bp t -2.92 grossR -0.004 Sh -1.15 top5%   nan%
+  cost 3bp n 1618 win  47% PF 0.76 mean   -6.1 bp t -4.33 grossR -0.004 Sh -1.71 top5%   nan%
+  long  n  872 win  49% PF 0.92 mean   -1.8 bp t -0.97 grossR -0.003 Sh -0.52 top5%   nan%
+  short n  746 win  48% PF 0.90 mean   -2.6 bp t -1.16 grossR -0.005 Sh -0.67 top5%   nan%
+  by year bp/trade: 2020 -4.6 2021 -6.8 2022 +3.2 2023 -4.0 2024 -2.5 2025 -0.9 2026 +0.7
+
+SPY CLOSE
+  all     n 1618 win  45% PF 0.92 mean   -2.1 bp t -1.28 grossR +0.004 Sh -0.50 top5%   nan%
+  dev20-23 n  931 win  45% PF 0.90 mean   -2.7 bp t -1.15 grossR -0.003 Sh -0.60 top5%   nan%
+  val24-Q1 n  293 win  45% PF 0.91 mean   -1.8 bp t -0.66 grossR +0.045 Sh -0.61 top5%   nan%
+  hold25+  n  394 win  45% PF 0.97 mean   -0.6 bp t -0.22 grossR -0.012 Sh -0.18 top5%   nan%
+  cost 2bp n 1618 win  43% PF 0.84 mean   -4.1 bp t -2.52 grossR +0.004 Sh -1.00 top5%   nan%
+  cost 3bp n 1618 win  42% PF 0.78 mean   -6.1 bp t -3.77 grossR +0.004 Sh -1.49 top5%   nan%
+  long  n  872 win  46% PF 0.89 mean   -2.5 bp t -1.24 grossR -0.005 Sh -0.67 top5%   nan%
+  short n  746 win  43% PF 0.94 mean   -1.5 bp t -0.60 grossR +0.014 Sh -0.35 top5%   nan%
+  by year bp/trade: 2020 -7.0 2021 -7.6 2022 +5.7 2023 -2.2 2024 -2.4 2025 -0.9 2026 +0.1
+
+IWM X1
+  all     n 1510 win  52% PF 1.00 mean   -0.2 bp t -0.08 grossR +0.029 Sh -0.03 top5%   nan%
+  dev20-23 n  873 win  52% PF 0.99 mean   -0.5 bp t -0.16 grossR +0.033 Sh -0.09 top5%   nan%
+  val24-Q1 n  269 win  50% PF 0.97 mean   -0.7 bp t -0.18 grossR +0.007 Sh -0.18 top5%   nan%
+  hold25+  n  368 win  51% PF 1.04 mean   +1.0 bp t +0.28 grossR +0.035 Sh +0.23 top5%   670%
+  cost 2bp n 1510 win  50% PF 0.93 mean   -2.2 bp t -1.04 grossR +0.029 Sh -0.43 top5%   nan%
+  cost 3bp n 1510 win  49% PF 0.88 mean   -4.2 bp t -2.01 grossR +0.029 Sh -0.82 top5%   nan%
+  long  n  742 win  54% PF 1.02 mean   +0.7 bp t +0.25 grossR +0.040 Sh +0.14 top5%  1072%
+  short n  768 win  49% PF 0.97 mean   -1.0 bp t -0.32 grossR +0.018 Sh -0.18 top5%   nan%
+  by year bp/trade: 2020 -2.9 2021 +1.4 2022 +0.8 2023 -1.4 2024 +0.6 2025 +3.2 2026 -3.4
+
+IWM CLOSE
+  all     n 1510 win  50% PF 0.93 mean   -2.4 bp t -1.11 grossR +0.010 Sh -0.45 top5%   nan%
+  dev20-23 n  873 win  50% PF 0.92 mean   -2.8 bp t -0.91 grossR +0.017 Sh -0.49 top5%   nan%
+  val24-Q1 n  269 win  48% PF 0.84 mean   -4.2 bp t -1.10 grossR -0.033 Sh -1.07 top5%   nan%
+  hold25+  n  368 win  49% PF 1.00 mean   -0.0 bp t -0.01 grossR +0.025 Sh -0.01 top5%   nan%
+  cost 2bp n 1510 win  48% PF 0.87 mean   -4.4 bp t -2.03 grossR +0.010 Sh -0.83 top5%   nan%
+  cost 3bp n 1510 win  46% PF 0.82 mean   -6.4 bp t -2.96 grossR +0.010 Sh -1.21 top5%   nan%
+  long  n  742 win  53% PF 0.97 mean   -0.9 bp t -0.31 grossR +0.018 Sh -0.18 top5%   nan%
+  short n  768 win  46% PF 0.89 mean   -3.9 bp t -1.20 grossR +0.002 Sh -0.69 top5%   nan%
+  by year bp/trade: 2020 -10.6 2021 -2.4 2022 +1.8 2023 -0.2 2024 -1.7 2025 +1.1 2026 -5.2

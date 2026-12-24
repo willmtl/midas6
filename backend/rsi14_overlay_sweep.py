@@ -18,6 +18,8 @@ import django
 django.setup()
 from pathlib import Path
 from seq_fundamental_study import load_candles, load_financial_reports
+from pit_fundamentals import repaired_avail_dates
+import price_basis
 
 OUT = Path(__file__).resolve().parent / ".data" / "studies" / "rsi14_overlay_sweep.json"
 CACHE = Path("/tmp/beat_candles.pkl")
@@ -138,7 +140,10 @@ def main():
 
     # PIT report arrays per ticker
     def prep_reports(rep):
-        r = rep.dropna(subset=["avail_date"]).sort_values("avail_date").reset_index(drop=True)
+        r = rep.dropna(subset=["period_end"]).assign(period_end=lambda x: pd.to_datetime(x["period_end"]))
+        r = r.sort_values("period_end", kind="stable").drop_duplicates("period_end", keep="last")
+        r = r.assign(avail_date=repaired_avail_dates(r["period_end"], r["avail_date"]))   # raw avail can predate period_end (look-ahead)
+        r = r.sort_values("avail_date", kind="stable").reset_index(drop=True)
         if not len(r):
             return None
         ad = pd.DatetimeIndex(pd.to_datetime(r["avail_date"]))
@@ -153,6 +158,7 @@ def main():
                     ca=ca, cl=cl, debt=debt, fcf=fcf, sh=sh)
 
     prepped = {t: prep_reports(reps[t]) for t in largecap if reps.get(t) is not None}
+    splits = price_basis.load_splits()
 
     # accumulate excess per overlay x regime
     acc = {k: {b: {"exc": [], "beat": []} for b in ("all", "bull", "bear")} for k in OVERLAYS}
@@ -213,7 +219,8 @@ def main():
                     c["ni_ttm"] = pr["ni_ttm"][q]
                     c["roe"] = pr["ni_ttm"][q] / eq if np.isfinite(eq) and eq != 0 else np.nan
                     c["de"] = pr["debt"][q] / eq if np.isfinite(eq) and eq != 0 else np.nan
-                    c["pb"] = (ep * sh) / eq if np.isfinite(eq) and eq > 0 and np.isfinite(sh) else np.nan
+                    ep_at = ep * float(np.prod([r for d, r in splits.get(t, {}).items() if pd.Timestamp(d) > d0]))   # as-traded price for PIT shares
+                    c["pb"] = (ep_at * sh) / eq if np.isfinite(eq) and eq > 0 and np.isfinite(sh) else np.nan
                     c["fcf"] = pr["fcf"][q]
                     c["cr"] = pr["ca"][q] / pr["cl"][q] if np.isfinite(pr["cl"][q]) and pr["cl"][q] != 0 else np.nan
                     c["gm"] = pr["gp_ttm"][q] / pr["rev_ttm"][q] if np.isfinite(pr["rev_ttm"][q]) and pr["rev_ttm"][q] != 0 else np.nan
@@ -255,14 +262,16 @@ def main():
               f"{bu['n']:>6} {f(bu,'excess_pp')} {bu['beat_pct']:>6.1f} {str(bu['excess_t']):>5} | "
               f"{be['n']:>6} {f(be,'excess_pp')} {be['beat_pct']:>6.1f}", flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(),
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(),
                "params": {"win": 14, "hold_days": HOLD, "top_n": TOP_N, "base_entries": n_entries},
                "results": results,
                "caveat": "PIT overlays on rsi14 suppressed-cross, large-cap, 6m fwd, excess over SPY, "
                          "in-sample, no fees. Overlaps cluster in selloffs (bear t overstated). Per-trade "
                          "excess, NOT a portfolio book. Overlays with small n (<80) are unreliable."}
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -6,6 +6,7 @@
   4 roll up on a rise: buy back a put once QQQ is x above its level at the sale (>= 2 days left), next session's ask, re-sell
   5 real fills: not backtestable (EOD chains); fill = 0 here already pays the whole spread on both legs
   deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/_run_cached.py engine/experiments/wheel_roll_untested.py"""
+import os
 import dataclasses
 import pandas as pd
 from engine.backtest import Backtest, pick
@@ -44,12 +45,14 @@ V = {'final wheel (any drop)': None} \
        for x in (0.01, 0.02, 0.03)}
 out, IS = [], lambda e: e[e.index <= '2023-12-31']
 for k, r in V.items():
-    e, log = (e0, log0) if r is None else W(**r); s = stats(e); s1, s2 = stats(IS(e)), stats(e[e.index >= '2024-01-01'])
+    e, log = (e0, log0) if r is None else W(**r); s = stats(e); s1, s2 = stats(IS(e)), stats(e[e.index >= e.index[e.index <= '2023-12-31'][-1]])  # OOS from the prior year-end close
     out.append(f"{k:38s} {s['cagr'] * 100:6.2f} {s['sharpe']:5.2f} {s['max_dd'] * 100:7.2f}   IS {s1['cagr'] * 100:6.2f}/{s1['sharpe']:4.2f}"
                f"  OOS {s2['cagr'] * 100:6.2f}/{s2['sharpe']:4.2f}  rolls {sum(x[1] == 'rolled' for x in log):3d}")
 buys = sorted(x[0] for x in log0 if x[1] in ('rolled', 'rolled C'))
 bite = [d for d in buys if sum(d - pd.Timedelta(days=7) <= x < d for x in buys) >= 3]
 out.append(f"3 breaker: {len(buys)} buybacks (put + call rolls), {len(bite)} would be refused live: {[str(d.date()) for d in bite]}")
 out.insert(0, f"{'variant':38s}   CAGR Sharpe    DD    IS 2020-23 CAGR/Shp   OOS 2024+")
-open('engine/reports/wheel_roll_untested.txt', 'w').write('\n'.join(out) + '\n')
+_tmp = str('engine/reports/wheel_roll_untested.txt') + ".tmp"
+open(_tmp, 'w').write('\n'.join(out) + '\n')
+os.replace(_tmp, 'engine/reports/wheel_roll_untested.txt')
 print('\n'.join(out))

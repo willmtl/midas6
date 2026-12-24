@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 
 from seq_fundamental_study import load_candles, load_financial_reports
-from trend_stock_studies import _pit_monthly_panel
+from trend_stock_studies import _pit_monthly_panel, _ret_delist
 from backtest_lowpb import _monthly_close, _tstat_from_returns, BENCH
 import price_basis
 import finviz_config
@@ -48,9 +48,11 @@ def _pit_ttm_sum(reps, field, midx):
         d = r[["period_end", "avail_date", field]].dropna(subset=[field]).copy()
         if len(d) < 4:
             continue
-        d = d.sort_values("period_end")
+        from pit_fundamentals import repaired_avail_dates   # raw avail dates can predate period_end (look-ahead)
+        d = d.assign(period_end=pd.to_datetime(d["period_end"])).sort_values("period_end", kind="stable")
+        d = d.drop_duplicates("period_end", keep="last")
         d["ttm"] = d[field].rolling(4).sum()
-        s = pd.Series(d["ttm"].values, index=pd.to_datetime(d["avail_date"])).dropna()
+        s = pd.Series(d["ttm"].values, index=pd.DatetimeIndex(repaired_avail_dates(d["period_end"], d["avail_date"]))).dropna()
         if s.empty:
             continue
         s = s[~s.index.duplicated(keep="last")].sort_index()
@@ -101,7 +103,7 @@ def _max_drawdown(rets):
     if not rets:
         return 0.0
     eq = np.cumprod([1 + r for r in rets])
-    peak = np.maximum.accumulate(eq)
+    peak = np.maximum(np.maximum.accumulate(eq), 1.0)   # base 1.0: a first-month loss is a drawdown
     return float((eq / peak - 1).min() * 100)
 
 
@@ -341,10 +343,9 @@ def build():
                 else:
                     t = min(cands, key=lambda x: x[1])[0]                       # cheapest P/B
                 held.add(t)
-                p0 = as_traded.loc[d, t]
-                p1 = as_traded.iloc[i + 1][t] if t in as_traded.columns else np.nan
-                if pd.notna(p0) and pd.notna(p1) and p0 > 0:
-                    _r = p1 / p0 - 1.0
+                # adjusted close (as_traded books splits as returns); a mid-month delisting exits on its last daily bar
+                _r = _ret_delist(px[t], d, ndate, daily=daily[t]["Close"] if t in daily else None) if t in px.columns else None
+                if _r is not None and np.isfinite(_r):
                     _w = 1.0
                     if parity and ad_slope3 is not None and t in ad_slope3.columns:   # div4x A/D-divergence conviction
                         if pd.notna(ad_slope3.loc[d, t]) and ad_slope3.loc[d, t] > 0 and pd.notna(px_ret3.loc[d, t]) and px_ret3.loc[d, t] < 0:
@@ -399,7 +400,7 @@ def build():
             def _bm(w):
                 r = np.array([(1 - w) * etfm[d] + w * fvm[d] for d in cd])
                 tot = (np.prod(1 + r) - 1) * 100; sh = r.mean() / r.std(ddof=1) * np.sqrt(12) if r.std(ddof=1) > 1e-9 else 0
-                eq = np.cumprod(1 + r); dd = ((eq / np.maximum.accumulate(eq)) - 1).min() * 100; return tot, sh, dd
+                eq = np.cumprod(1 + r); dd = ((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100; return tot, sh, dd
             e = np.array([etfm[d] for d in cd]); et = (np.prod(1 + e) - 1) * 100; esh = e.mean() / e.std(ddof=1) * np.sqrt(12)
             fv = np.array([fvm[d] for d in cd]); corr = float(np.corrcoef(e, fv)[0, 1])
             print(f"\n  BLEND with ETF flagship (common {len(cd)}mo {cd[0]}..{cd[-1]}; monthly-return corr {corr:+.2f}):", flush=True)

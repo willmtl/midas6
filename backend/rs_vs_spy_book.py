@@ -34,7 +34,7 @@ def stats(pr, bench=None):
     o = {"n": int(len(pr)), "total_pct": float((eq[-1] - 1) * 100),
          "cagr_pct": float((eq[-1] ** (1 / yrs) - 1) * 100) if eq[-1] > 0 else -100.0,
          "sharpe": float(pr.mean() / pr.std() * math.sqrt(12)) if pr.std() > 0 else 0.0,
-         "maxdd_pct": float((eq / np.maximum.accumulate(eq) - 1).min() * 100),
+         "maxdd_pct": float((eq / np.maximum(np.maximum.accumulate(eq), 1.0) - 1).min() * 100),
          "hit_pct": float((pr.values > 0).mean() * 100)}
     if bench is not None:
         b = bench.reindex(pr.index).fillna(0.0)
@@ -72,6 +72,8 @@ def main():
     spy = pd.DataFrame(list(Candle.objects.filter(ticker="SPY", date__gte="2014-06-01").values_list("date", "close")), columns=["date", "close"])
     spy["date"] = pd.to_datetime(spy["date"]); spy_m = spy.set_index("date")["close"].astype(float).resample("ME").last()
     midx = spy_m.index[spy_m.index >= "2015-06-01"]
+    if spy["date"].max() + pd.offsets.BDay(1) <= midx[-1]:   # data ends mid-month: drop partial last month
+        midx = midx[:-1]
     midx_ts = np.array([d.value for d in midx], dtype="int64")
 
     close_m, dvol_m = {}, {}
@@ -91,10 +93,15 @@ def main():
     print(f"names with monthly closes {len(cols)}", flush=True)
 
     # PIT mktcap for cap-bucketing
+    from pit_fundamentals import repaired_avail_dates
+    fr = pd.DataFrame(list(FinancialReport.objects.filter(ticker__in=cols, shares_outstanding__gt=0)
+                           .values_list("ticker", "period_end", "avail_date", "shares_outstanding")), columns=["tk", "pe", "ad", "sh"])
     frs = defaultdict(list)
-    for tk, ad, sh in FinancialReport.objects.filter(ticker__in=cols, shares_outstanding__gt=0).values_list("ticker", "avail_date", "shares_outstanding"):
-        if ad and sh:
-            frs[tk].append((pd.Timestamp(ad).value, float(sh)))
+    for tk, g in fr.groupby("tk", sort=False):   # raw avail_date can be <= period_end (look-ahead): repair per ticker
+        g = g.dropna(subset=["pe"])
+        for ad, sh in zip(repaired_avail_dates(g["pe"], g["ad"]), g["sh"]):
+            if pd.notna(ad) and sh:
+                frs[tk].append((pd.Timestamp(ad).value, float(sh)))
     shares_m = {}
     for tk in cols:
         pts = sorted(frs.get(tk, []))
@@ -113,6 +120,7 @@ def main():
 
     # forward return (adjusted close = total-return proxy) and RS line
     fret = close_m.shift(-1) / close_m - 1.0
+    fret = fret.where(fret.notna() | close_m.isna(), 0.0)   # delisted next month = cash at last close (was: dropped via fret.notna() = look-ahead)
     spy_fwd = spy_m.reindex(midx).shift(-1) / spy_m.reindex(midx) - 1.0
     rs = close_m.div(spy_m.reindex(midx), axis=0)     # relative strength line
 
@@ -183,7 +191,9 @@ def main():
                   f"{hv.get('H1',{}).get('sharpe',0):>5.2f} {hv.get('H2',{}).get('sharpe',0):>5.2f}", flush=True)
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    open(OUT, "w").write(json.dumps(res, indent=2, default=float))
+    _tmp = str(OUT) + ".tmp"
+    open(_tmp, "w").write(json.dumps(res, indent=2, default=float))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

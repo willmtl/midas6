@@ -63,7 +63,11 @@ def main():
         tset = set(TICK.findall(title or ""))
         if tset and tk not in tset:
             continue
-        events.append((tk, pd.Timestamp(dt).tz_localize(None), tgt, d))
+        ts = pd.Timestamp(dt)
+        ts = (ts.tz_convert("America/New_York") if ts.tzinfo else ts.tz_localize("UTC").tz_convert("America/New_York")).tz_localize(None)
+        if ts.hour >= 16:                       # after the close: first close that knows the headline is the next session's
+            ts = ts.normalize() + pd.Timedelta(days=1)
+        events.append((tk, ts, tgt, d))
     print(f"extracted target events: {len(events):,} ({100*len(events)/max(len(rows),1):.1f}% yield)  "
           f"distinct tickers: {len({e[0] for e in events})}", flush=True)
 
@@ -75,6 +79,7 @@ def main():
         if len(q) > 60:
             s = pd.Series({pd.Timestamp(d): float(c) for d, c in q}).sort_index()
             cand[tk] = s
+    data_end = max((s.index[-1] for s in cand.values()), default=None)
     recs = []
     for tk, dt, tgt, d in events:
         s = cand.get(tk)
@@ -83,10 +88,17 @@ def main():
         past = s[s.index <= dt]
         if len(past) < 2:
             continue
-        px0 = past.iloc[-1]
+        on = s[s.index >= dt.normalize()]       # first session close that knows the headline (weekend/holiday -> next)
+        if not len(on):
+            continue
+        px0 = on.iloc[0]
         if px0 <= 0:
             continue
-        fut = s[s.index > dt]
+        fut = s[s.index > on.index[0]]
+        if s.index[-1] < data_end:              # delisted: hold at the last close instead of dropping the event
+            if not len(fut):                    # headline after the last print: no tradeable entry
+                continue
+            fut = pd.concat([fut, pd.Series(s.iloc[-1], index=range(63))]).iloc[:63]
         f21 = (fut.iloc[20] / px0 - 1) if len(fut) > 20 else np.nan
         f63 = (fut.iloc[62] / px0 - 1) if len(fut) > 62 else np.nan
         recs.append(dict(ticker=tk, date=str(dt.date()), target=tgt, dir=d,
@@ -119,7 +131,9 @@ def main():
     else:
         print("Too few events with returns to test a signal.", flush=True)
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

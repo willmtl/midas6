@@ -1,0 +1,35 @@
+skip FISV_old 2020-03-19 Only valid with DatetimeIndex, TimedeltaIndex or PeriodIndex, but got an instance of 'RangeIndex'
+skip RTN 2020-04-02 loop of ufunc does not support argument 0 of type float which has no callable log method
+skip XYZ 2021-12-29 Only valid with DatetimeIndex, TimedeltaIndex or PeriodIndex, but got an instance of 'RangeIndex'
+skip XYZ 2023-10-16 Only valid with DatetimeIndex, TimedeltaIndex or PeriodIndex, but got an instance of 'RangeIndex'
+rule (0.20 delta, 0.8%)                IS sum  +34.9 helped  29 (+ 37.5) hurt  3 (  -2.6) worst  -2.4 | OOS sum   +2.1 helped   5 (+  2.8) hurt  1 (  -0.7) worst  -0.7 | ex-2020  +11.8 | top-3 +14.0
++5% OTM, bid >= 0.5%                   IS sum  +27.1 helped  48 (+ 71.1) hurt 13 ( -44.0) worst -13.5 | OOS sum   -0.1 helped   9 (+  4.7) hurt  4 (  -4.8) worst  -1.7 | ex-2020   +8.2 | top-3 +17.9
++5% OTM, bid >= 0.8%                   IS sum  +44.0 helped  42 (+ 73.6) hurt  8 ( -29.6) worst -13.5 | OOS sum   +1.3 helped   6 (+  3.1) hurt  3 (  -1.9) worst  -1.3 | ex-2020  +10.2 | top-3 +19.8
++5% OTM, bid >= 0.8%, skip up >= 10%   IS sum  +31.6 helped  31 (+ 58.8) hurt  7 ( -27.2) worst -13.5 | OOS sum   +1.2 helped   5 (+  3.1) hurt  3 (  -1.9) worst  -1.3 | ex-2020   +2.1 | top-3 +19.8
++6% OTM, bid >= 0.5%                   IS sum  +33.3 helped  47 (+ 61.2) hurt  7 ( -27.9) worst -13.5 | OOS sum   +2.9 helped   8 (+  3.4) hurt  2 (  -0.5) worst  -0.3 | ex-2020  +12.2 | top-3 +14.5
++6% OTM, bid >= 0.8%                   IS sum  +44.3 helped  41 (+ 61.5) hurt  3 ( -17.2) worst -13.5 | OOS sum   +2.4 helped   7 (+  2.7) hurt  1 (  -0.3) worst  -0.3 | ex-2020  +13.1 | top-3 +17.2
++6% OTM, bid >= 0.8%, skip up >= 10%   IS sum  +37.8 helped  31 (+ 51.2) hurt  1 ( -13.5) worst -13.5 | OOS sum   +2.4 helped   6 (+  2.7) hurt  1 (  -0.3) worst  -0.3 | ex-2020   +7.4 | top-3 +17.2
++7% OTM, bid >= 0.5%                   IS sum  +19.6 helped  42 (+ 48.8) hurt  7 ( -29.2) worst -13.9 | OOS sum   +5.0 helped  10 (+  5.0) hurt  0 (  +0.0) worst  +0.0 | ex-2020  +16.4 | top-3 +13.3
++7% OTM, bid >= 0.8%                   IS sum  +28.5 helped  32 (+ 44.0) hurt  2 ( -15.6) worst -13.9 | OOS sum   +2.6 helped   6 (+  2.6) hurt  0 (  +0.0) worst  +0.0 | ex-2020  +12.9 | top-3 +16.0
++7% OTM, bid >= 0.8%, skip up >= 10%   IS sum  +23.2 helped  24 (+ 37.1) hurt  1 ( -13.9) worst -13.9 | OOS sum   +2.6 helped   5 (+  2.6) hurt  0 (  +0.0) worst  +0.0 | ex-2020   +8.4 | top-3 +14.7
++8% OTM, bid >= 0.5%                   IS sum  +15.1 helped  38 (+ 39.6) hurt  5 ( -24.6) worst -11.7 | OOS sum   +3.3 helped   8 (+  3.3) hurt  0 (  +0.0) worst  +0.0 | ex-2020  +13.3 | top-3 +12.8
++8% OTM, bid >= 0.8%                   IS sum  +26.9 helped  31 (+ 38.6) hurt  1 ( -11.7) worst -11.7 | OOS sum   +2.4 helped   6 (+  2.4) hurt  0 (  +0.0) worst  +0.0 | ex-2020  +11.7 | top-3 +15.5
++8% OTM, bid >= 0.8%, skip up >= 10%   IS sum  +19.3 helped  21 (+ 31.0) hurt  1 ( -11.7) worst -11.7 | OOS sum   +2.3 helped   5 (+  2.3) hurt  0 (  +0.0) worst  +0.0 | ex-2020   +7.3 | top-3 +14.7
+
+per year (sum, pt):
+d_in                                  2020  2021  2022  2023  2024  2025  2026
+rule (0.20 delta, 0.8%)               25.2   2.0   6.6   1.2   0.0   1.2   0.9
++5% OTM, bid >= 0.5%                  18.8  -3.7  11.2   0.8   0.5  -0.2  -0.4
++5% OTM, bid >= 0.8%                  35.1  -2.7  10.8   0.8   0.0   0.4   0.8
++5% OTM, bid >= 0.8%, skip up >= 10%  30.7  -3.2   4.0   0.1   0.0   0.4   0.8
++6% OTM, bid >= 0.5%                  23.9  -1.3  10.0   0.6   0.6   1.8   0.4
++6% OTM, bid >= 0.8%                  33.6   1.6   8.5   0.6   0.0   1.8   0.6
++6% OTM, bid >= 0.8%, skip up >= 10%  32.7   1.1   3.8   0.1   0.0   1.8   0.6
++7% OTM, bid >= 0.5%                   8.1   1.4   9.5   0.6   0.5   3.5   1.0
++7% OTM, bid >= 0.8%                  18.2   1.6   8.1   0.6   0.0   2.2   0.4
++7% OTM, bid >= 0.8%, skip up >= 10%  17.3   1.1   4.6   0.1   0.0   2.2   0.4
++8% OTM, bid >= 0.5%                   5.1   1.4   8.1   0.5   0.0   3.1   0.3
++8% OTM, bid >= 0.8%                  17.5   1.6   7.2   0.5   0.0   2.1   0.3
++8% OTM, bid >= 0.8%, skip up >= 10%  14.3   1.1   3.7   0.1   0.0   2.1   0.3
+ Container deck-rotation-5df245-backend-run-c214b210dd69 Creating 
+ Container deck-rotation-5df245-backend-run-c214b210dd69 Created

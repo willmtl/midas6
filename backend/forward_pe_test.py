@@ -21,9 +21,10 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 import django
 django.setup()
 
-import config, sector_holdings
+import config, sector_holdings, price_basis
 from studies import _tstat_from_returns
 from seq_fundamental_study import load_candles, load_financial_reports
+from pit_fundamentals import repaired_avail_dates
 from trend_stock_studies import _pit_monthly_panel, _available_at, _ret_delist, CRYPTO
 from backtest_lowpb import _monthly_close, BENCH
 
@@ -37,7 +38,7 @@ def _stats(r, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1)) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return dict(total_return=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2),
                 max_drawdown=round(dd, 1), t_stat=round(t, 2) if t is not None else None, periods=n)
@@ -58,7 +59,7 @@ def _ntm_panel(reps, midx, common, forward, days=365, respect_avail=True):
         d = df.dropna(subset=["period_end"]).copy()
         pe = pd.to_datetime(d["period_end"]).values
         ni = pd.to_numeric(d["net_income"], errors="coerce").values.astype(float)
-        av = (pd.to_datetime(d["avail_date"]).values if "avail_date" in d else pe)
+        av = (repaired_avail_dates(d["period_end"], d["avail_date"]).values if "avail_date" in d else pe)   # raw avail can predate period_end (look-ahead)
         col = np.full(len(md), np.nan)
         for j in range(len(md)):
             if forward:
@@ -67,7 +68,7 @@ def _ntm_panel(reps, midx, common, forward, days=365, respect_avail=True):
                 m = (pe > los[j]) & (pe <= d0[j])
                 if respect_avail:
                     m = m & (av <= d0[j])
-            if m.any() and np.isfinite(ni[m]).any():
+            if np.isfinite(ni[m]).sum() >= 4:          # a full 4 quarters: a partial sum (unfiled / past the data end) is a fake 12mo
                 col[j] = np.nansum(ni[m])
         out[tk] = pd.Series(col, index=midx)
     return pd.DataFrame(out).reindex(index=midx, columns=common)
@@ -100,9 +101,9 @@ def build():
         return p.reindex(index=midx, columns=common)
     px = stock_m[common]
     shares, equity, ni, debt = map(R, (shares, equity, ni, debt))
-    mktcap = px * shares
+    mktcap = price_basis.as_traded_close(px) * shares          # as-traded: adj close back-adjusts future splits (look-ahead)
     pb = mktcap / equity.where(equity != 0)
-    trap = (ni < 0) & (~(equity >= equity.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (equity < equity.shift(12)) & (ni <= ni.shift(4))
     low_debt = (debt / equity.where(equity != 0)) < 1.0
 
     print("building forward/trailing 12mo earnings panels...", flush=True)
@@ -136,7 +137,7 @@ def build():
                 pick = mp.loc[date, use].idxmin() if use else None
                 if pick is None:
                     continue
-                r = _ret_delist(px[pick], date, ndate)
+                r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
                 if r is not None and np.isfinite(r):
                     slot.append(float(r))
             if slot:

@@ -29,7 +29,7 @@ for nm, kw in (("book_current", {}), ("book_new", dict(calls=cr, rank={k: I[k].i
         e, log, inv = book(bt, U, 10, adapt=rule, hold_under=True, roll=r, **kw)
         a = e.attrs; tot = e.iloc[-1] - e.iloc[0]
         res[f"{nm} {'assignment' if not r else f'roll x{r}'}"] = {m: round(v * (1 if m == 'sharpe' else 100), 2) for m, v in stats(e).items()} | {
-            f"cagr {h}": round(stats(e[a_:b_])["cagr"] * 100, 2) for h, (a_, b_) in HALVES.items()} | {
+            f"cagr {h}": round(stats(pd.concat([e[e.index < a_].iloc[-1:], e[a_:b_]]))["cagr"] * 100, 2) for h, (a_, b_) in HALVES.items()} | {
             ev: sum(1 for l in log if l[2] == ev) for ev in ("put", "rolled", "assigned", "call", "called away", "sold")} | {
             "shares %": round(a["shares"] / e.iloc[0] * 100), "interest %": round(a["interest"] / e.iloc[0] * 100),
             "options %": round((tot - a["interest"] - a["shares"]) / e.iloc[0] * 100), "invested": round(inv, 2)}

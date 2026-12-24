@@ -1,0 +1,41 @@
+Fridays with both chains and a 7-day expiry: 322 (2020-01-03..2026-12-04); 1 put ~3% OTM each, bid at 16:15, held to expiry
+  SPY: half-spread median 0.13bp of strike (p90 0.44), bid/mid median 0.989, moneyness median -3.01%
+  XSP: half-spread median 1.31bp of strike (p90 23.20), bid/mid median 0.894, moneyness median -2.98%
+
+pre-tax P&L, % of strike notional, summed (1 contract/week)
+tk     SPY   XSP
+d               
+2020 -3.44 -8.35
+2021  7.68 -2.52
+2022  5.40  0.41
+2023  4.52  1.33
+2024  2.45  1.88
+2025  2.57  2.24
+2026  2.42  1.60
+  total SPY +21.61 XSP -3.39; IS 2020-23 diff -23.28 OOS 2024+ -1.72; median weekly diff -1.24bp, top5% |diff| weeks carry -14.65, rest -10.34; worst week SPY -9.47 XSP -11.18
+
+after-tax total (% of notional) by bracket: t_st / t_lt incl. 3.8% NIIT where it applies
+  22.0%/15.0%: 1256 blended 17.8% (saving 4.2%); SPY +16.85 XSP -2.79 -> XSP -19.64; XSP wins if its rate <= nan% (needs saving >= +nan%); IS diff -18.54 OOS -1.10
+  24.0%/15.0%: 1256 blended 18.6% (saving 5.4%); SPY +16.42 XSP -2.76 -> XSP -19.18; XSP wins if its rate <= nan% (needs saving >= +nan%); IS diff -18.18 OOS -1.00
+  32.0%/15.0%: 1256 blended 21.8% (saving 10.2%); SPY +14.69 XSP -2.65 -> XSP -17.34; XSP wins if its rate <= nan% (needs saving >= +nan%); IS diff -16.76 OOS -0.58
+  35.0%/20.0%: 1256 blended 26.0% (saving 9.0%); SPY +14.04 XSP -2.51 -> XSP -16.55; XSP wins if its rate <= nan% (needs saving >= +nan%); IS diff -15.95 OOS -0.60
+  37.0%/20.0%: 1256 blended 26.8% (saving 10.2%); SPY +13.61 XSP -2.48 -> XSP -16.09; XSP wins if its rate <= nan% (needs saving >= +nan%); IS diff -15.60 OOS -0.50
+  40.8%/23.8%: 1256 blended 30.6% (saving 10.2%); SPY +12.79 XSP -2.35 -> XSP -15.14; XSP wins if its rate <= nan% (needs saving >= +nan%); IS diff -14.71 OOS -0.43
+
+bid fills OOS 2024+: pre-tax SPY +7.44 XSP +5.73
+  24.0%/15.0%: XSP after-tax +4.66 vs SPY +5.66; break-even XSP rate 1.2% (1256 blended 18.6%)
+  32.0%/15.0%: XSP after-tax +4.48 vs SPY +5.06; break-even XSP rate 11.6% (1256 blended 21.8%)
+  37.0%/20.0%: XSP after-tax +4.19 vs SPY +4.69; break-even XSP rate 18.1% (1256 blended 26.8%)
+  40.8%/23.8%: XSP after-tax +3.97 vs SPY +4.41; break-even XSP rate 23.1% (1256 blended 30.6%)
+
+mid fills full: pre-tax SPY +22.61 XSP +30.01
+  24.0%/15.0%: XSP after-tax +24.43 vs SPY +17.18; break-even XSP rate 42.7% (1256 blended 18.6%)
+  32.0%/15.0%: XSP after-tax +23.47 vs SPY +15.37; break-even XSP rate 48.8% (1256 blended 21.8%)
+  37.0%/20.0%: XSP after-tax +21.97 vs SPY +14.24; break-even XSP rate 52.5% (1256 blended 26.8%)
+  40.8%/23.8%: XSP after-tax +20.83 vs SPY +13.38; break-even XSP rate 55.4% (1256 blended 30.6%)
+
+mid fills OOS 2024+: pre-tax SPY +7.67 XSP +8.27
+  24.0%/15.0%: XSP after-tax +6.73 vs SPY +5.83; break-even XSP rate 29.5% (1256 blended 18.6%)
+  32.0%/15.0%: XSP after-tax +6.47 vs SPY +5.22; break-even XSP rate 37.0% (1256 blended 21.8%)
+  37.0%/20.0%: XSP after-tax +6.05 vs SPY +4.83; break-even XSP rate 41.6% (1256 blended 26.8%)
+  40.8%/23.8%: XSP after-tax +5.74 vs SPY +4.54; break-even XSP rate 45.1% (1256 blended 30.6%)

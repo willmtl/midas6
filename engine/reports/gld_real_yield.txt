@@ -1,0 +1,52 @@
+
+== hold 5 sessions (log returns, %); 'xd' = dollar-hedged GLD (minus beta x dollar over the hold)
+decomp        pre raw n    2 med -1.42 win   0% sum    -2.8 top10%   -0.3 ex-top    -2.5 | xd med  +nan sum   +0.0 | $ fell before: med -1.42 (n2), rose: med  +nan
+decomp        IS  raw n   16 med +0.53 win  69% sum   +11.9 top10%   +4.4 ex-top    +7.5 | xd med +0.83 sum  +16.6 | $ fell before: med +0.53 (n11), rose: med +0.52
+decomp        OOS raw n    3 med -1.28 win  33% sum    +0.9 top10%   +4.4 ex-top    -3.5 | xd med -0.74 sum   +1.0 | $ fell before: med -1.28 (n3), rose: med  +nan
+nominal       pre raw n   13 med +0.29 win  54% sum    +1.0 top10%   +3.9 ex-top    -2.9 | xd med  +nan sum   +0.0 | $ fell before: med +0.29 (n1), rose: med -0.02
+nominal       IS  raw n   57 med +0.23 win  51% sum    +8.1 top10%  +22.5 ex-top   -14.4 | xd med +0.26 sum   +9.9 | $ fell before: med +0.51 (n38), rose: med -0.10
+nominal       OOS raw n   39 med +0.52 win  54% sum    -4.3 top10%  +12.1 ex-top   -16.4 | xd med -0.12 sum   -0.7 | $ fell before: med +0.81 (n21), rose: med +0.14
+decomp_only   pre raw n    2 med -1.42 win   0% sum    -2.8 top10%   -0.3 ex-top    -2.5 | xd med  +nan sum   +0.0 | $ fell before: med -1.42 (n2), rose: med  +nan
+decomp_only   IS  raw n   16 med +0.53 win  69% sum   +11.9 top10%   +4.4 ex-top    +7.5 | xd med +0.83 sum  +16.6 | $ fell before: med +0.53 (n11), rose: med +0.52
+decomp_only   OOS raw n    3 med -1.28 win  33% sum    +0.9 top10%   +4.4 ex-top    -3.5 | xd med -0.74 sum   +1.0 | $ fell before: med -1.28 (n3), rose: med  +nan
+nominal_only  pre raw n   13 med +0.29 win  54% sum    +1.0 top10%   +3.9 ex-top    -2.9 | xd med  +nan sum   +0.0 | $ fell before: med +0.29 (n1), rose: med -0.02
+nominal_only  IS  raw n   57 med +0.23 win  51% sum    +8.1 top10%  +22.5 ex-top   -14.4 | xd med +0.26 sum   +9.9 | $ fell before: med +0.51 (n38), rose: med -0.10
+nominal_only  OOS raw n   39 med +0.52 win  54% sum    -4.3 top10%  +12.1 ex-top   -16.4 | xd med -0.12 sum   -0.7 | $ fell before: med +0.81 (n21), rose: med +0.14
+all days      IS  raw n  201 med +0.14 win  54% sum   +25.4 top10%  +87.5 ex-top   -62.1 | xd med +0.03 sum  +33.5 | $ fell before: med +0.26 (n100), rose: med +0.06
+
+== hold 10 sessions (log returns, %); 'xd' = dollar-hedged GLD (minus beta x dollar over the hold)
+decomp        pre raw n    2 med +0.05 win  50% sum    +0.1 top10%   +1.8 ex-top    -1.6 | xd med  +nan sum   +0.0 | $ fell before: med +0.05 (n2), rose: med  +nan
+decomp        IS  raw n   16 med +0.82 win  50% sum   +10.4 top10%   +9.0 ex-top    +1.4 | xd med +1.51 sum  +23.9 | $ fell before: med -1.51 (n11), rose: med +2.17
+decomp        OOS raw n    3 med +0.69 win  67% sum    +7.0 top10%   +6.8 ex-top    +0.2 | xd med +0.32 sum   +6.5 | $ fell before: med +0.69 (n3), rose: med  +nan
+nominal       pre raw n   11 med +0.17 win  55% sum    +5.0 top10%   +4.9 ex-top    +0.1 | xd med  +nan sum   +0.0 | $ fell before: med -0.64 (n1), rose: med +0.42
+nominal       IS  raw n   41 med +0.24 win  61% sum   +12.1 top10%  +23.2 ex-top   -11.1 | xd med +0.11 sum   +3.9 | $ fell before: med +0.12 (n26), rose: med +0.75
+nominal       OOS raw n   30 med +1.18 win  60% sum    +4.5 top10%  +16.1 ex-top   -11.6 | xd med +0.97 sum   +6.6 | $ fell before: med +1.26 (n17), rose: med +0.50
+decomp_only   pre raw n    2 med +0.05 win  50% sum    +0.1 top10%   +1.8 ex-top    -1.6 | xd med  +nan sum   +0.0 | $ fell before: med +0.05 (n2), rose: med  +nan
+decomp_only   IS  raw n   16 med +0.82 win  50% sum   +10.4 top10%   +9.0 ex-top    +1.4 | xd med +1.51 sum  +23.9 | $ fell before: med -1.51 (n11), rose: med +2.17
+decomp_only   OOS raw n    3 med +0.69 win  67% sum    +7.0 top10%   +6.8 ex-top    +0.2 | xd med +0.32 sum   +6.5 | $ fell before: med +0.69 (n3), rose: med  +nan
+nominal_only  pre raw n   11 med +0.17 win  55% sum    +5.0 top10%   +4.9 ex-top    +0.1 | xd med  +nan sum   +0.0 | $ fell before: med -0.64 (n1), rose: med +0.42
+nominal_only  IS  raw n   41 med +0.24 win  61% sum   +12.1 top10%  +23.2 ex-top   -11.1 | xd med +0.11 sum   +3.9 | $ fell before: med +0.12 (n26), rose: med +0.75
+nominal_only  OOS raw n   30 med +1.18 win  60% sum    +4.5 top10%  +16.1 ex-top   -11.6 | xd med +0.97 sum   +6.6 | $ fell before: med +1.26 (n17), rose: med +0.50
+all days      pre raw n   26 med +0.30 win  58% sum   +18.0 top10%  +11.6 ex-top    +6.4 | xd med  +nan sum   +0.0 | $ fell before: med +0.48 (n12), rose: med +0.37
+all days      IS  raw n  100 med +0.17 win  56% sum   +25.6 top10%  +56.5 ex-top   -30.9 | xd med +0.19 sum  +33.1 | $ fell before: med +0.43 (n51), rose: med +0.00
+all days      OOS raw n   74 med +0.82 win  61% sum   +58.3 top10%  +49.5 ex-top    +8.8 | xd med +1.00 sum  +73.4 | $ fell before: med +0.03 (n32), rose: med +0.96
+
+== hold 21 sessions (log returns, %); 'xd' = dollar-hedged GLD (minus beta x dollar over the hold)
+decomp        pre raw n    2 med -0.97 win  50% sum    -1.9 top10%   +0.3 ex-top    -2.3 | xd med  +nan sum   +0.0 | $ fell before: med -0.97 (n2), rose: med  +nan
+decomp        IS  raw n   12 med +0.68 win  58% sum   +14.8 top10%   +9.1 ex-top    +5.7 | xd med +2.50 sum  +27.9 | $ fell before: med +1.82 (n8), rose: med -0.17
+decomp        OOS raw n    3 med +5.66 win  67% sum   +15.9 top10%  +10.3 ex-top    +5.6 | xd med +5.01 sum  +13.7 | $ fell before: med +5.66 (n3), rose: med  +nan
+nominal       pre raw n    6 med +1.63 win  83% sum   +11.6 top10%   +7.0 ex-top    +4.6 | xd med  +nan sum   +0.0 | $ fell before: med  +nan (n0), rose: med +1.63
+nominal       IS  raw n   28 med -0.67 win  46% sum    +2.5 top10%  +12.2 ex-top    -9.7 | xd med -0.10 sum  +10.7 | $ fell before: med -1.37 (n17), rose: med -0.48
+nominal       OOS raw n   22 med +2.23 win  68% sum   +34.5 top10%  +19.0 ex-top   +15.5 | xd med +1.52 sum  +34.0 | $ fell before: med +2.64 (n12), rose: med +0.76
+decomp_only   pre raw n    2 med -0.97 win  50% sum    -1.9 top10%   +0.3 ex-top    -2.3 | xd med  +nan sum   +0.0 | $ fell before: med -0.97 (n2), rose: med  +nan
+decomp_only   IS  raw n   12 med +0.68 win  58% sum   +14.8 top10%   +9.1 ex-top    +5.7 | xd med +2.50 sum  +27.9 | $ fell before: med +1.82 (n8), rose: med -0.17
+decomp_only   OOS raw n    3 med +5.66 win  67% sum   +15.9 top10%  +10.3 ex-top    +5.6 | xd med +5.01 sum  +13.7 | $ fell before: med +5.66 (n3), rose: med  +nan
+nominal_only  pre raw n    6 med +1.63 win  83% sum   +11.6 top10%   +7.0 ex-top    +4.6 | xd med  +nan sum   +0.0 | $ fell before: med  +nan (n0), rose: med +1.63
+nominal_only  IS  raw n   28 med -0.67 win  46% sum    +2.5 top10%  +12.2 ex-top    -9.7 | xd med -0.10 sum  +10.7 | $ fell before: med -1.37 (n17), rose: med -0.48
+nominal_only  OOS raw n   22 med +2.23 win  68% sum   +34.5 top10%  +19.0 ex-top   +15.5 | xd med +1.52 sum  +34.0 | $ fell before: med +2.64 (n12), rose: med +0.76
+all days      IS  raw n   48 med +0.23 win  52% sum   +26.1 top10%  +41.2 ex-top   -15.1 | xd med +0.13 sum  +33.0 | $ fell before: med -0.20 (n25), rose: med +0.84
+
+OLS 10-session forward GLD (%) on 5-session dReal, dBreakeven (pp), dDollar (log): coef per period (overlapping days, no t-stats)
+  pre n 247 const +0.813 dreal +3.796 dbe -7.833 dusd -34.07
+  IS  n 1006 const +0.248 dreal -0.344 dbe +0.331 dusd +18.71
+  OOS n 736 const +0.818 dreal -2.656 dbe +1.679 dusd -8.14

@@ -4,7 +4,7 @@
 move — i.e. does an RS-line signal time rotation INTO that sleeve? Daily AND weekly bars (user 2026-09-21).
 
 Indicators on the ratio:
-  • rsi10_oscross / rsi14_oscross — Wilder RSI crosses UP through 35 (RS turning up from a relative-low)
+  • rsi{10,14}_os{20,30}          — Wilder RSI crosses UP through 20 / 30 (OS_LEVELS; RS turning up from a relative-low)
   • ha_flip_up                    — Heikin-Ashi candle flips red->green on the ratio (RS trend change up)
 Forward measures per signal: ETF absolute return, and ratio (relative) return, over several horizons. Compared to the
 UNCONDITIONAL baseline (all bars) so we see if the signal adds. Pooled across all sleeves; t-stats + win-rates + n.
@@ -60,7 +60,8 @@ def load(tk):
 
 
 def weekly(df):
-    return df.resample("W-FRI").agg(o=("o", "first"), h=("h", "max"), l=("l", "min"), c=("c", "last")).dropna()
+    w = df.resample("W-FRI").agg(o=("o", "first"), h=("h", "max"), l=("l", "min"), c=("c", "last")).dropna()
+    return w[w.index <= df.index[-1]]          # drop the trailing partial week (data ends mid-week)
 
 
 def ratio_ohlc(etf, bench):
@@ -82,7 +83,7 @@ def signals(r):
             out[f"rsi{n}_os{int(lvl)}"] = (rsi.shift(1) < lvl) & (rsi >= lvl)   # cross UP through deep-oversold on RS line
     ha_o, ha_c = heikin_ashi_open(r["o"], r["h"], r["l"], r["c"])
     green = ha_c > ha_o
-    out["ha_flip_up"] = green & (~green.shift(1).fillna(False))
+    out["ha_flip_up"] = green & (~green.shift(1, fill_value=False))
     return out
 
 
@@ -117,7 +118,13 @@ def main():
                     rfwd = r["c"].shift(-H) / r["c"] - 1.0    # ratio (relative) forward return
                     base[(bench, tf, H)].extend(efwd.dropna().tolist())
                     for ind, s in sig.items():
-                        m = s.fillna(False) & efwd.notna()
+                        m = (s.fillna(False) & efwd.notna()).to_numpy(dtype=bool)
+                        last = -10 ** 9                       # keep fires >= H bars apart: non-overlapping windows for t
+                        for i in np.flatnonzero(m):
+                            if i - last < H:
+                                m[i] = False
+                            else:
+                                last = i
                         acc[(bench, tf, ind, H)]["etf"].extend(efwd[m].tolist())
                         acc[(bench, tf, ind, H)]["ratio"].extend(rfwd[m].tolist())
 
@@ -145,7 +152,9 @@ def main():
         print(f"  {k:34} n={s['n']:>5}  ETFfwd={s['etf_mean_pct']:+.2f}% (base {s['etf_mean_pct']-s['etf_edge_vs_base_pct']:+.2f}, "
               f"edge {s['etf_edge_vs_base_pct']:+.2f}, t{s['etf_t']}, win{s['etf_win_pct']}%)  RATIOfwd={s['ratio_mean_pct']:+.2f}% (t{s['ratio_t']})", flush=True)
 
-    json.dump(res, open(OUT, "w"), indent=1)
+    _tmp = str(OUT) + ".tmp"
+    json.dump(res, open(_tmp, "w"), indent=1)
+    os.replace(_tmp, OUT)
     try:
         from django.utils import timezone
         BacktestResult.objects.update_or_create(kind="synthetic_ratio", defaults=dict(payload=res, computed_at=timezone.now()))

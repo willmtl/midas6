@@ -7,6 +7,7 @@ drawdown hits -15% (21d), 21d Sortino crosses above 63d with 63d < -2 (21d). Con
 the 252d high or not, above or below the 200d average. Same 68 large caps, 1999+. No costs.
 Run: deck-stack exec backend -- python per_stock_patterns.py
 """
+import os
 import numpy as np
 import pandas as pd
 import yfinance as yf
@@ -69,7 +70,10 @@ for t in ST:
                 rows.append((t, pat, ix[i], (cv[i + H] / cv[i] - s[i + H] / s[i]) * 100, dd[i] <= -.1, up[i],
                              beat8[i], mom12[i], vol63[i], epsg[i], epgap[i]))
 e = pd.DataFrame(rows, columns=["t", "pat", "date", "ex", "indd", "up", "beat8", "mom12", "vol63", "epsg", "epgap"])
-e.to_pickle(f"{CACHE}/pattern_events.pkl")  # read by pattern_regimes.py
+_dst = f"{CACHE}/pattern_events.pkl"
+_tmp = str(_dst) + ".tmp"
+e.to_pickle(_tmp)  # read by pattern_regimes.py
+os.replace(_tmp, _dst)
 e["late"] = e.date > e.groupby(["t", "pat"]).date.transform("median")
 
 ctx = {"all": e.indd | True, "in drawdown >=10%": e.indd, "not in drawdown": ~e.indd, "above 200d": e.up, "below 200d": ~e.up}

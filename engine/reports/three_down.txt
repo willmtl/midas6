@@ -1,0 +1,58 @@
+3 consecutive down closes -> buy at the close, exit at the close 5 trading days later (Quantified Strategies, audited in video
+
+SPY (buy & hold Sh +0.40; any 5-day hold mean +0.15%)
+ plain
+  all   n 350 win  58% PF  1.6 mean +0.44% CAGR  +5.4 Sh +0.51 DD -23.8 exp 26%
+  00-19 n 258 win  56% PF  1.5 mean +0.39% CAGR  +4.7 Sh +0.48 DD -18.3 exp 26%
+  IS    n  55 win  60% PF  1.7 mean +0.62% CAGR  +8.1 Sh +0.63 DD -16.9 exp 27%
+  OOS   n  37 win  68% PF  1.9 mean +0.49% CAGR  +5.9 Sh +0.56 DD -13.4 exp 25%
+  trade % q05/50/95 -3.43 +0.43 +4.38, worst -12.56; top 5% trades +101.8% vs rest +50.6%
+ SMA200 filter
+  all   n 217 win  61% PF  2.0 mean +0.46% CAGR  +3.6 Sh +0.61 DD  -9.8 exp 16%
+  00-19 n 154 win  58% PF  1.7 mean +0.34% CAGR  +2.6 Sh +0.47 DD  -9.8 exp 15%
+  IS    n  30 win  67% PF  2.8 mean +0.95% CAGR  +7.2 Sh +1.08 DD  -8.1 exp 15%
+  OOS   n  33 win  70% PF  3.0 mean +0.55% CAGR  +6.3 Sh +0.85 DD  -8.5 exp 22%
+  trade % q05/50/95 -2.19 +0.43 +3.45, worst -4.58; top 5% trades +42.5% vs rest +57.1%
+
+QQQ (buy & hold Sh +0.41; any 5-day hold mean +0.21%)
+ plain
+  all   n 347 win  57% PF  1.6 mean +0.68% CAGR  +7.9 Sh +0.53 DD -29.5 exp 26%
+  00-19 n 260 win  57% PF  1.7 mean +0.75% CAGR  +9.0 Sh +0.58 DD -29.5 exp 26%
+  IS    n  52 win  56% PF  1.2 mean +0.31% CAGR  +3.0 Sh +0.26 DD -17.1 exp 26%
+  OOS   n  35 win  60% PF  1.7 mean +0.68% CAGR  +7.6 Sh +0.63 DD -13.9 exp 23%
+  trade % q05/50/95 -5.15 +0.59 +7.13, worst -14.26; top 5% trades +184.5% vs rest +51.0%
+ SMA200 filter
+  all   n 209 win  58% PF  1.7 mean +0.62% CAGR  +4.6 Sh +0.51 DD -20.7 exp 15%
+  00-19 n 150 win  57% PF  1.7 mean +0.58% CAGR  +4.1 Sh +0.46 DD -18.6 exp 15%
+  IS    n  29 win  62% PF  1.7 mean +0.67% CAGR  +4.6 Sh +0.56 DD -10.6 exp 14%
+  OOS   n  30 win  63% PF  2.3 mean +0.80% CAGR  +8.1 Sh +0.84 DD  -8.2 exp 20%
+  trade % q05/50/95 -4.22 +0.59 +4.80, worst -8.42; top 5% trades +71.6% vs rest +58.2%
+
+IWM (buy & hold Sh +0.40; any 5-day hold mean +0.18%)
+ plain
+  all   n 349 win  58% PF  1.5 mean +0.54% CAGR  +6.4 Sh +0.51 DD -34.6 exp 26%
+  00-19 n 257 win  58% PF  1.5 mean +0.55% CAGR  +6.6 Sh +0.54 DD -31.6 exp 26%
+  IS    n  54 win  52% PF  1.2 mean +0.22% CAGR  +1.5 Sh +0.18 DD -26.4 exp 27%
+  OOS   n  38 win  68% PF  2.5 mean +0.91% CAGR +11.7 Sh +1.00 DD -11.3 exp 25%
+  trade % q05/50/95 -5.14 +0.55 +5.80, worst -20.53; top 5% trades +138.7% vs rest +49.9%
+ SMA200 filter
+  all   n 197 win  58% PF  1.8 mean +0.60% CAGR  +4.3 Sh +0.60 DD -18.4 exp 15%
+  00-19 n 146 win  56% PF  1.5 mean +0.44% CAGR  +3.1 Sh +0.45 DD -18.4 exp 15%
+  IS    n  22 win  55% PF  2.1 mean +0.88% CAGR  +4.7 Sh +0.62 DD -11.8 exp 11%
+  OOS   n  29 win  72% PF  5.4 mean +1.21% CAGR +12.2 Sh +1.48 DD  -4.9 exp 19%
+  trade % q05/50/95 -3.61 +0.43 +5.00, worst -5.92; top 5% trades +59.6% vs rest +59.1%
+
+3 down days, hold 5 (three_down.py) as an outside stream on the full mix (stack_gex_all.py's mix(): .7 core + .3 shells + ...),
+full mix: all  60.0/3.02/ -9.7  IS  72.6/3.30/ -9.7  OOS  45.1/2.61/ -8.9   (CAGR/Sharpe/DD)
+SPY 3-down SMA200: in trade 18% of mix days, corr with mix +0.15 (in-trade days +0.40), with core +0.11; mix top 1% days hit 11%, bottom 1% 11%
+  + 0.1: all  60.6/3.02/ -9.8  IS  73.7/3.33/ -9.8  OOS  45.2/2.58/ -9.1
+  + 0.2: all  61.2/3.02/ -9.9  IS  74.7/3.34/ -9.9  OOS  45.2/2.55/ -9.3
+  + 0.3: all  61.8/3.01/-10.1  IS  75.8/3.35/-10.1  OOS  45.2/2.52/ -9.5
+QQQ 3-down SMA200: in trade 17% of mix days, corr with mix +0.17 (in-trade days +0.46), with core +0.17; mix top 1% days hit 17%, bottom 1% 6%
+  + 0.1: all  60.5/3.00/ -9.8  IS  73.2/3.31/ -9.8  OOS  45.4/2.57/ -9.0
+  + 0.2: all  60.9/2.98/ -9.9  IS  73.8/3.30/ -9.9  OOS  45.7/2.52/ -9.0
+  + 0.3: all  61.4/2.95/-10.0  IS  74.3/3.29/-10.0  OOS  46.0/2.47/ -9.0
+IWM 3-down SMA200: in trade 15% of mix days, corr with mix +0.11 (in-trade days +0.39), with core +0.07; mix top 1% days hit 6%, bottom 1% 0%
+  + 0.1: all  60.6/3.02/ -9.8  IS  73.0/3.31/ -9.8  OOS  46.0/2.61/ -9.0
+  + 0.2: all  61.2/3.02/ -9.9  IS  73.3/3.30/ -9.9  OOS  46.8/2.62/ -9.2
+  + 0.3: all  61.8/3.01/-10.0  IS  73.7/3.29/-10.0  OOS  47.6/2.61/ -9.3

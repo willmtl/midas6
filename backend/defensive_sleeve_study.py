@@ -37,7 +37,7 @@ def _perf(r, spy):
     tot = float(np.prod(1 + r) - 1) * 100
     sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1.0)) - 1).min() * 100)
     t = _tstat_from_returns(list(r))
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 t_stat=round(t, 2) if t is not None else None, months=n)
@@ -65,7 +65,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol, adl_m = {}, {}
     for t in common:
@@ -113,7 +113,7 @@ def build():
                 p = pick(etf, date, held)
                 if p is not None:
                     held.add(p)
-                    r = _ret_delist(px[p], date, ndate)
+                    r = _ret_delist(px[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)
                     if r is None or not np.isfinite(r):
                         continue
                     w = wt(p, date); wsum += w; rr += w * float(r)
@@ -156,20 +156,22 @@ def build():
     )
     print("\n" + verdict, flush=True)
     return {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "min_dvol": MIN_DVOL, "benchmark": BENCH, "months": int(len(midx)),
                    "bonds": sorted(BONDS), "nostock_sectors": sorted(nostock)},
         "results": results, "verdict": verdict,
         "caveat": "ETF held as its own position (weight 1.0, no div_2x) when a top-10 sector has no eligible stock. "
                   "Uses ONLY existing universe ETFs — adding SHY/IEF/GOVT/TLH/VGIT/VGLT needs a candle backfill. "
-                  "PIT, no fees, present-day-holdings survivorship. Bond ETFs are total-return via candle adj close.",
+                  "PIT, no fees, present-day-holdings survivorship. ETF legs are PRICE-only (candle close is split-adjusted only, distributions excluded: understates bond ETFs).",
     }
 
 
 def main():
     p = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

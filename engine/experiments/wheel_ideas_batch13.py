@@ -33,15 +33,15 @@ FLAGS = dict(CRD=None, CDT=None, BUF=None, RTH3=None, PSTOP=None, BPS=None)
 ST = WH.ST = {}
 SRC = inspect.getsource(WH.wheel)
 REP = [
-    ("S[d] < short[\"spot\"] * (1 - roll_th) and short[\"n\"] == int(short[\"n\"]):",
-     "S[d] < short[\"spot\"] * (1 - (RTH3 if RTH3 is not None and ST['nroll'] >= 2 else roll_th)) and short[\"n\"] == int(short[\"n\"]):"),
+    ("S[d] < short[\"spot\"] * (1 - roll_th) and short[\"n\"] == int(short[\"n\"]) and",
+     "S[d] < short[\"spot\"] * (1 - (RTH3 if RTH3 is not None and ST['nroll'] >= 2 else roll_th)) and short[\"n\"] == int(short[\"n\"]) and"),
     ('short = None; log.append((d, "rolled")); xp = xp or roll_same',
      'short = None; log.append((d, "rolled")); xp = xp or roll_same; ST["nroll"] += 1'),
-    ("            short = None\n        if (roll.get(d", "            short = None; ST['nroll'] = 0\n        if (roll.get(d"),
+    ("            short = None\n        opt = 0.0", "            short = None; ST['nroll'] = 0\n        opt = 0.0"),
     ("        if exit is not None and sh and short is None",
      "        cash, short, cool = extra(t, bt, sess, i, d, S, calls, cash, short, cool, log)\n"
      "        if exit is not None and sh and short is None"),
-    ("croll_to[1] if rt else dte,", "croll_to[1] if rt else (cdte(d, calls) if right == 'C' else dte),"),
+    ('croll_to[1] if rt else cdte if cdte and right == "C" else', "croll_to[1] if rt else cdte_(d, calls) if right == 'C' else"),
     ("int((lev.get(d, 1.0) if isinstance(lev, pd.Series) else lev) * cash // (row.strike * 100))",
      "nput((lev.get(d, 1.0) if isinstance(lev, pd.Series) else lev) * cash, row.strike)"),
     ('* 100 * long["n"] if long else 0)\n', '* 100 * long["n"] if long else 0) + bpv(S[d])\n'),
@@ -127,7 +127,7 @@ def extra(t, bt, sess, i, d, S, calls, cash, short, cool, log):
         if g is not None:
             a, c = g.iloc[(g.delta.abs() - 0.40).abs().argmin()], g.iloc[(g.delta.abs() - 0.20).abs().argmin()]
             deb = mid(a) - mid(c) + 2 * FEE / 100
-            if c.strike < a.strike and deb > 0:
+            if c.strike < a.strike and deb > 0 and pd.Timestamp(a.expiration) <= sess[-1]:   # no spread settled at intrinsic past the data end
                 n = max(1, int(WH.BPS * cash / (deb * 100)))
                 k = np.searchsorted(sess, a.expiration, side="right") - 1
                 ST["bps"] = dict(k1=a.strike, k2=c.strike, n=n, deb=deb * 100 * n, exp_s=sess[min(max(k, i + 2), len(sess) - 1)], s0=S[nxt])
@@ -183,7 +183,7 @@ def wide_test(bt):
     for i in range(0, len(sess) - 1, 21):
         d = sess[i]
         g = legs(t, bt, d, "P", 30, 7)
-        if g is None:
+        if g is None or pd.Timestamp(g.expiration.iloc[0]) > S.index[-1]:   # expiry past the data end: no settlement close
             continue
         g = g.set_index("strike"); nr = lambda k: g.iloc[np.abs(g.index - k).argmin()]
         k1, kw, kn = nr(0.97 * S[d]), nr(0.89 * S[d]), nr(0.93 * S[d])
@@ -220,6 +220,9 @@ def widen_test(bt, e0):
         out, h, ev = {}, None, []
         for i, d in enumerate(sess):
             pnl = 0.0
+            if h is not None and d < h["exp"] and t.surface(d, "P", bt.rate[d]) is None:   # quote gap (e.g. 2023-12-27/28): carry the last mark
+                out[d] = 0.0
+                continue
             if h is not None:
                 v1, _ = val(d, h["k1"], h["exp"]); v2, q2 = val(d, h["k2"], h["exp"])
                 v = v1 - v2; pnl = (v - h["v"]) * h["u"]; h["v"] = v
@@ -262,7 +265,7 @@ def main():
     BLK = WH.earnings_block(pd.DatetimeIndex(bt.sessions))
     CALLS = WH.rules(bt, "QQQ")["down+intra"]
     c = CALLS.astype(int); STREAK = c.groupby((c == 0).cumsum()).cumsum()
-    WH.__dict__.update(extra=extra, bpv=bpv, nput=nput, cdte=cdte, ST=ST, **FLAGS)
+    WH.__dict__.update(extra=extra, bpv=bpv, nput=nput, cdte_=cdte, ST=ST, **FLAGS)
     S = bt.t["QQQ"].close
     print(f"{'run':44s} {'CAGR':>6s} {'Shp':>5s} {'DD':>7s} {'20-22':>6s} {'23+':>6s} {'2022':>6s} {'2024':>6s}")
     e0, log = run(bt, "base")

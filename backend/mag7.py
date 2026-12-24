@@ -26,7 +26,7 @@ def mom(P, L=126, K=2, reb=None, sw=None, live=None, lag=0):
 
 def stats(r):
     e = (1 + r).cumprod()
-    return f"{100 * (e.iloc[-1] ** (252 / len(r)) - 1):5.1f}% {100 * (e / e.cummax() - 1).min():4.0f}% sh {r.mean() / r.std() * 252 ** .5:4.2f}"
+    return f"{100 * (e.iloc[-1] ** (252 / len(r)) - 1):5.1f}% {100 * (e / e.cummax().clip(lower=1) - 1).min():4.0f}% sh {r.mean() / r.std() * 252 ** .5:4.2f}"
 
 
 if __name__ == "__main__":
@@ -83,15 +83,9 @@ if __name__ == "__main__":
     print(f"{'+ only names up over 6 months':36} {stats(r)} | {stats(r[:'2019'])} | {stats(r['2020':])}")
 
     print("\n== no hindsight: each year's top N by prior-year dollar volume ($5B+ revenue, DB, 2018+), top 2 by 126d, QQQ switch")
-    from swing_scanner import pit_top
+    from swing_scanner import pit_top, pit_universe
     for N in (10, 20, 50):
-        top = pit_top(N)
-        U = sorted({t.replace(".", "-") for s in top.values() for t in s})
-        X = yf.download(U, start="2016-01-01", progress=False, auto_adjust=True).Close
-        live = pd.DataFrame(False, X.index, X.columns)
-        for y, s in top.items():
-            live.loc[str(y), [t.replace(".", "-") for t in s if t.replace(".", "-") in X]] = True
-        live &= X.notna()
+        X, live = pit_universe(pit_top(N))
         RX = X.pct_change(fill_method=None)
         sQ = sw.reindex(X.index).fillna(False)
         ewx = live.div(live.sum(axis=1), axis=0)

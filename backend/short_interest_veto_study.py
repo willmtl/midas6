@@ -30,7 +30,7 @@ def _stats(r, spy):
         return dict(total=0, vs_spy=0, sharpe=0, dd=0, win=0)
     tot = float(np.prod(1 + r) - 1) * 100; sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum.accumulate(eqc)) - 1).min() * 100)
+    eqc = np.cumprod(1 + r); dd = float(((eqc / np.maximum(np.maximum.accumulate(eqc), 1.0)) - 1).min() * 100)
     return dict(total=round(tot, 1), vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1),
                 win=round((r > 0).mean() * 100, 1))
 
@@ -50,6 +50,9 @@ def build():
     print(f"Loading {len(etf_tk)} ETFs + {len(all_holds)} stocks + {BENCH}...", flush=True)
     etf_daily = load_candles(etf_tk + [BENCH])
     etf_m = _monthly_close({t: d for t, d in etf_daily.items() if t in etf_tk})
+    # drop a trailing PARTIAL month (data ends before that month's last business day)
+    if len(etf_m) and etf_daily[BENCH].index[-1] < pd.offsets.BMonthEnd().rollback(etf_m.index[-1]):
+        etf_m = etf_m.iloc[:-1]
     midx = etf_m.index
     spy_m = etf_daily[BENCH]["Close"].resample("ME").last().reindex(midx)
     accel = etf_m.pct_change(3) - etf_m.pct_change(3).shift(3)
@@ -62,7 +65,7 @@ def build():
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt = R(sh), R(eq), R(ni), R(dt)
     pb = (price_basis.as_traded_close(px) * sh) / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     adl_m, dvol = {}, {}
     for t in common:
@@ -122,7 +125,7 @@ def build():
                     pick = clean[0] if clean else base
                     if pick != base:
                         n_vetoed[v] += 1
-                r = _ret_delist(px[pick], date, ndate)
+                r = _ret_delist(px[pick], date, ndate, daily=stock_daily[pick]["Close"] if pick in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 is_div = bool(pd.notna(adsl.get(pick)) and pd.notna(pr3.get(pick)) and adsl.get(pick) > 0 and pr3.get(pick) < 0)
@@ -146,7 +149,8 @@ def build():
 
     base = res["baseline"]
     veto_keys = [labels[v] for v in VETOS if v is not None]
-    best = max(veto_keys, key=lambda k: res[k]["sharpe"])
+    hh = len(spies) // 2   # veto chosen on the 1st half only, so the 2nd-half advantage is out-of-sample
+    best = max(veto_keys, key=lambda k: _stats(port[[v for v in VETOS if labels[v] == k][0]][:hh], spies[:hh])["sharpe"])
     helps = res[best]["sharpe"] > base["sharpe"] + 0.03 and res[best]["vs_spy"] >= base["vs_spy"] - 5
     # walk-forward the best veto vs baseline
     df = pd.DataFrame({"date": pd.to_datetime(dts), "base": port[None], "best": port[[v for v in VETOS if labels[v] == best][0]], "spy": spies})
@@ -162,7 +166,7 @@ def build():
     robust = helps and h1adv > -1 and h2adv > -1 and yr_pos >= len(wf["per_year"]) - 1
 
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "vetos": [v for v in VETOS], "benchmark": BENCH, "months": int(len(spies))},
         "results": res, "best_veto": best, "walk_forward": {**wf, "h1_adv_pp": round(h1adv, 1), "h2_adv_pp": round(h2adv, 1),
         "years_beat": f"{yr_pos}/{len(wf['per_year'])}"}, "robust": bool(robust),
@@ -183,7 +187,10 @@ def build():
 def main():
     p = build()
     from pathlib import Path
-    Path("/app/.data/studies/short_interest_veto.json").write_text(json.dumps(p, indent=2, default=str))
+    _dst = Path("/app/.data/studies/short_interest_veto.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

@@ -85,7 +85,7 @@ def main():
 
     def px_before(s, ref, back):
         p = pos(s, ref)
-        if p is None or p - back < 0:
+        if p is None or p - back < 0 or (ref - s.index[p]).days > 7:   # stale: candles end before the action date
             return None, None
         return float(s.iloc[p - back]), s.index[p - back]
 
@@ -112,7 +112,7 @@ def main():
         rec = {"date": d, "r": r, "excess": r - xr, "kind": e["kind"]}
         full.append(rec)
         kd = known_date(e)
-        if kd is not None and din is not None and kd <= din:      # announced on/before the entry day
+        if kd is not None and din is not None and kd < din:       # announced BEFORE the entry day (a same-day release may be after the entry close)
             pit.append(rec)
 
     def summ(rows, key="r"):
@@ -168,7 +168,9 @@ def main():
     res["verdict"] = verdict
     print(f"\nVERDICT: run-up on the PIT-clean subset -> {verdict}", flush=True)
 
-    json.dump(res, open("/app/.data/studies/fda_pit_check.json", "w"), indent=2, default=str)
+    _tmp = str("/app/.data/studies/fda_pit_check.json") + ".tmp"
+    json.dump(res, open(_tmp, "w"), indent=2, default=str)
+    os.replace(_tmp, "/app/.data/studies/fda_pit_check.json")
     try:
         from core.models import BacktestResult
         from django.utils import timezone

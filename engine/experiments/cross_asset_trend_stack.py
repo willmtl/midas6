@@ -7,7 +7,8 @@ import itertools, pandas as pd
 from engine import data
 
 ETF = ('TLT', 'IEF', 'GLD', 'SLV', 'DBC', 'USO', 'UUP', 'FXE', 'FXY', 'EEM', 'EFA', 'VNQ', 'DBA', 'SPY', 'QQQ')
-P = pd.DataFrame({k: data.bars(k, start='2017-01-01').adj_close for k in ETF})
+from engine.experiments.income_etfs import total_return
+P = pd.DataFrame({k: total_return(k, '2017-01-01')[0] for k in ETF})   # total return: TLT/IEF/EEM/EFA/VNQ pay 2-4%/yr that a long earns and a short pays
 R = P.pct_change()
 vol = R.rolling(60).std() * 252 ** .5
 def trend(names):
@@ -28,4 +29,4 @@ for n, t in books.items():
     print(f'{n}: alone {sh(t[IS]):.2f} / {sh(t[OOS]):.2f}, corr with stack {t.corr(stack):.2f}, 2020-03 {t["2020-02-20":"2020-04-01"].sum():+.1%} vs stack {stack["2020-02-20":"2020-04-01"].sum():+.1%}, 2022 {t["2022"].sum():+.1%} vs {stack["2022"].sum():+.1%}')
     grid = {(a, c): stack + a * t + c * b20 for a, c in itertools.product((0, .25, .5, 1, 2, 3), (0, .05, .1, .2))}
     for (a, c), x in sorted(grid.items(), key=lambda kv: -sh(kv[1][IS]))[:5]:
-        print(f'   a={a} b={c}: IS {sh(x[IS]):.2f} OOS {sh(x[OOS]):.2f} all {sh(x):.2f} dd {((1 + x).cumprod() / (1 + x).cumprod().cummax() - 1).min():.1%}')
+        print(f'   a={a} b={c}: IS {sh(x[IS]):.2f} OOS {sh(x[OOS]):.2f} all {sh(x):.2f} dd {((1 + x).cumprod() / (1 + x).cumprod().cummax().clip(lower=1) - 1).min():.1%}')

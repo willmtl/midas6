@@ -51,7 +51,9 @@ with ThreadPoolExecutor(int(os.environ.get('THREADS', 4))) as ex:
         rows.append(r)
         if i % 200 == 0 or i == len(todo):
             done = pd.concat([done, pd.DataFrame(rows)], ignore_index=True) if len(done) else pd.DataFrame(rows)
-            done.to_parquet(OUT)
+            _tmp = str(OUT) + ".tmp"
+            done.to_parquet(_tmp)
+            os.replace(_tmp, OUT)
             rows = []
             print(f"  {i}/{len(todo)}", flush=True)
 
@@ -80,5 +82,5 @@ for L in ('1m',) + LAT:
     yrs = (ret.index[-1] - ret.index[0]).days / 365.25
     parts = " ".join(f"{n} {sh(ret[m]):.2f}" for n, m in (('IS', ret.index.year <= 2023), ('OOS', ret.index.year >= 2024)))
     print(f"[{L} stop fills] P&L {p.mean():+.3f} pts/condor, CAGR {100 * (eq.iloc[-1] ** (1 / yrs) - 1):+.1f}% "
-          f"Sharpe {sh(ret):.2f} ({parts}) DD {100 * (eq / eq.cummax() - 1).min():.1f}%")
+          f"Sharpe {sh(ret):.2f} ({parts}) DD {100 * (eq / eq.cummax().clip(lower=1) - 1).min():.1f}%")
     print("   by year %: " + " ".join(f"{y}:{100 * ((1 + r).prod() - 1):+.1f}" for y, r in ret.groupby(ret.index.year)))

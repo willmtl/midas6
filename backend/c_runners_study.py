@@ -50,6 +50,7 @@ print(f"episodes={len(episodes)} across {len(tickers)} tickers; months {mdates[0
 
 daily = load_candles(tickers)
 close = {t: d["Close"].sort_index() for t, d in daily.items() if d is not None and len(d)}
+LAST = max(s.index[-1] for s in close.values())             # data end: a name still trading then has no full window yet
 
 def px_at(tk, dstr):
     s = close.get(tk)
@@ -65,6 +66,8 @@ def fwd(tk, pos, nd):
     s = close.get(tk)
     if s is None or pos is None or pos + 1 >= len(s):
         return None
+    if pos + nd >= len(s) and s.index[-1] >= LAST - pd.Timedelta(days=7):
+        return None                                        # still listed at data end: window not complete yet
     j = min(pos + nd, len(s) - 1)                          # cap at last available (delisted -> last price)
     p0 = float(s.iloc[pos]); p1 = float(s.iloc[j])
     return (p1 / p0 - 1) if p0 > 0 else None
@@ -73,6 +76,8 @@ def runup(tk, pos, nd):
     s = close.get(tk)
     if s is None or pos is None or pos + 1 >= len(s):
         return None
+    if pos + nd >= len(s) and s.index[-1] >= LAST - pd.Timedelta(days=7):
+        return None
     win = s.iloc[pos + 1: min(pos + 1 + nd, len(s))]
     p0 = float(s.iloc[pos])
     return (float(win.max()) / p0 - 1) if len(win) and p0 > 0 else None
@@ -80,9 +85,9 @@ def runup(tk, pos, nd):
 rows = []
 for tk, run in episodes:
     exit_i, exit_p = run[-1]
-    exit_date = mdates[exit_i]
     if exit_i >= len(mdates) - 2:                          # too close to data end for forward measurement
         continue
+    exit_date = months[exit_i].get("ndate") or mdates[exit_i + 1]   # formation-labelled: last held month ends at ndate
     p_exit, pos = px_at(tk, exit_date)
     if pos is None:
         continue
@@ -148,5 +153,8 @@ for lab, mask in (("in-hold UP (>0)", df.inhold > 0), ("in-hold DOWN (<=0)", df.
     sub = df[mask].dropna(subset=["f12"])
     print(f"     {lab:18} n={len(sub):>4}  post-exit f12 median {sub['f12'].median()*100:+6.1f}%  runner-rate {sub['runner'].mean()*100:4.0f}%", flush=True)
 
-Path("/app/.data/studies/c_runners.json").write_text(df.to_json(orient="records"))
+_dst = Path("/app/.data/studies/c_runners.json")
+_tmp = _dst.with_name(_dst.name + ".tmp")
+_tmp.write_text(df.to_json(orient="records"))
+os.replace(_tmp, _dst)
 print("\nwrote /app/.data/studies/c_runners.json", flush=True)

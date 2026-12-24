@@ -42,16 +42,17 @@ def run(limit=None):
             continue
         c = s["Close"]; arr = c.values; n = len(arr)
         rv = (c.pct_change().rolling(63, min_periods=30).std() * np.sqrt(252))
-        if rv.median() < VOL_FLOOR:          # keep only HIGH-VOL names
-            continue
-        hi_vol_names += 1
+        # HIGH-VOL gate point-in-time: median of trailing 63d vol over history UP TO the entry bar (no full-sample look-ahead)
+        rvmed = rv.expanding(min_periods=63).median().values
         rsiv = rsi(c, 10).values; rvv = rv.values
+        _hit = False
         ob = np.where((rsiv > RSI_OB))[0]
         # de-cluster: only the FIRST bar of each overbought run (RSI crosses above 70)
         ob = [i for i in ob if i > 0 and rsiv[i - 1] <= RSI_OB]
         for i in ob:
-            if not np.isfinite(rvv[i]) or arr[i] <= 0:
+            if not np.isfinite(rvv[i]) or arr[i] <= 0 or not (rvmed[i] >= VOL_FLOOR):
                 continue
+            _hit = True
             spot = arr[i]; vol = rvv[i]
             for H in HS:
                 je = i + H
@@ -65,6 +66,7 @@ def run(limit=None):
                     put_ror = (prem - max(0.0, K - underK)) / K        # cash-secured, held to expiry
                     rows.append(dict(tk=tk, H=H, M=M, stock=stock_ret, put=put_ror,
                                      assigned=underK < K, vol=vol))
+        hi_vol_names += int(_hit)
     df = pd.DataFrame(rows)
     if df.empty:
         print("no data"); return
@@ -86,12 +88,15 @@ def run(limit=None):
             out[f"H{H}_M{int(M*100)}"] = b
             print(f"  H{H}_M{int(M*100):<4}{'':>3}{b['n']:>7}{b['stock_fwd']:>10.2f}{b['put_ror']:>9.2f}"
                   f"{b['put_win']:>9.1f}{b['put_minus_cash']:>9.2f}{b['put_minus_stock']:>10.2f}{b['assign']:>8.1f}", flush=True)
-    payload = dict(computed_at=pd.Timestamp.utcnow().isoformat(), n_trades=int(len(df)),
+    payload = dict(computed_at=pd.Timestamp.now("UTC").isoformat(), n_trades=int(len(df)),
                    n_names=int(hi_vol_names), vol_floor=VOL_FLOOR, rsi_ob=RSI_OB, by_cell=out,
                    note="Sell OTM put when RSI10>70 on high-vol (realized>=50%) names. Synthetic BS put "
                         "off realized vol. put ROR on collateral; stockFwd=forward return; put-stock = "
                         "put ROR minus buying the stock. Overbought de-clustered (first cross >70).")
-    Path("/app/.data/studies/overbought_put.json").write_text(json.dumps(payload, default=str))
+    _dst = Path("/app/.data/studies/overbought_put.json")
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, default=str))
+    os.replace(_tmp, _dst)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

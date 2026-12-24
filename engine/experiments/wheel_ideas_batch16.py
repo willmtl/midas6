@@ -153,6 +153,8 @@ def ccancel_test(bt, sess, run, base, log, calls):
         if g is None:
             continue
         r = bydelta(g, 0.5); x = r.expiration
+        if x > sess[-1]:   # expiry past the data: not settled
+            continue
         end = val(q, sess, x, "C", r.name, x)
         out.append(dict(d=d, prem=mid(r) / q.close[f], up=end / q.close[f]))
     df = pd.DataFrame(out).set_index("d")
@@ -196,6 +198,8 @@ def hyg_test(bt, sess):
         if g is None or pd.isna(z.get(d)):
             return None
         r = bydelta(g, 0.20); x = r.expiration
+        if x > sess[-1]:   # expiry past the data: not settled
+            return None
         return dict(pnl=(mid(r) - val(q, sess, x, "P", r.name, x) - FEE) / r.name, z=z[d], vix=vix[d], hr=hr[d])
     df = weekly(bt, sess, fn).dropna()
     print(f"\n== 3 HYG 30d 0.25d-put minus ATM-put IV (z vs 252d) vs 7d 0.20d QQQ put P&L per $ strike ({len(df)} Fridays, skew days {len(sk)})")
@@ -210,15 +214,18 @@ def uncap_test(bt, sess, log):
     """4: deep covered call (>= 0.75 delta): hold vs buy back and keep 100 x (1 - delta) shares, to the call's expiry."""
     q = bt.t["QQQ"]; out = []
     for f, _, K, _, x in calls_sold(log):
+        if x > sess[-1]:   # expiry past the data: not settled
+            continue
         for d in sess[(sess > f) & (sess < x)]:
             g = q.surface(d, "C", bt.rate[d])
             r = g[(g.strike == K) & (g.expiration == x)] if g is not None else []
             if not len(r) or r.delta.iloc[0] < 0.75:
                 continue
             r = r.iloc[0]; S, Sx = q.close[d], val(q, sess, x, "C", 0, x)   # strike 0 call = the expiry close
+            dv = sum(c for xd, c in q.divs.items() if d < xd <= x)       # distributions owed on shares held to expiry
             dl = round(r.delta, 2)
-            hold = (Sx - S) - (max(Sx - K, 0) - mid(r))                 # 1 share + short call, marked at mid on d
-            unc = (1 - dl) * (Sx - S) - (r.ask - mid(r)) - FEE - dl * 0.005 + dl * S * bt.rate[d] * (x - d).days / 365
+            hold = (Sx + dv - S) - (max(Sx - K, 0) - mid(r))            # 1 share + short call, marked at mid on d
+            unc = (1 - dl) * (Sx + dv - S) - (r.ask - mid(r)) - FEE - dl * 0.005 + dl * S * bt.rate[d] * (x - d).days / 365
             out.append(dict(d=d, diff=(unc - hold) / S, qret=Sx / S - 1, dl=dl, n=(x - d).days)); break
     df = pd.DataFrame(out).set_index("d")
     print(f"\n== 4 covered call reaching 0.75 delta: buy back + keep (1 - delta) shares vs hold, per $ position to expiry "
@@ -233,7 +240,7 @@ def limit_test(bt, sess, log):
     q = bt.t["QQQ"]; b = q.bars; out = []
     for f, _, K, _, x in calls_sold(log):
         v = val(q, sess, f, "C", K, x)
-        if v is None:
+        if v is None or x > sess[-1]:   # expiry past the data: not settled
             continue
         S, xs = q.close[f], sess[sess.searchsorted(x, "right") - 1]
         cc = min(q.close[xs], K) + v - FEE
@@ -312,7 +319,7 @@ def sqqq_test(bt, sess, log):
         if p is None or c is None or p[0].expiration != c[0].expiration:
             continue
         x = p[0].expiration
-        if any(d < k <= x for k in s.splits):
+        if x > sess[-1] or any(d < k <= x for k in s.splits):
             continue
         o = {}
         for key, T, (a, w), r, shock in (("qqq", qq, p, "P", 0.90), ("sqqq", s, c, "C", 1.30)):
@@ -362,14 +369,18 @@ def cspread_test(bt, sess):
     sig = {"rebound": (a.pct_change(5).shift(1) <= -0.03) & (a > a.shift(1)), "breakout": a > a.shift(1).rolling(20).max()}
     fwd = a.shift(-5) / a - 1
     for name, s in sig.items():
-        ev = fwd[s].dropna(); out = []
+        ev = fwd[s].dropna(); out = []; nxt = sess[0]
         for d in sess[s.reindex(sess).fillna(False).values]:
+            if d < nxt:   # one spread open at a time: back-to-back signal days would overlap and inflate the t-stats
+                continue
             past = ev[ev.index < sess[max(sess.searchsorted(d) - 5, 0)]] if d in sess else ev
             past = ev[ev.index <= a.index[a.index.searchsorted(d) - 6]]
             g = chain(q, bt, d, "C", 7)
             if g is None or len(past) < 30:
                 continue
             S = q.close[d]; lo = near(g, S); x = lo.expiration; row = dict(d=d)
+            if x > sess[-1]:   # expiry past the data: not settled
+                continue
             for key, up in (("med", past.median()), ("p75", past.quantile(0.75)), ("fix", 0.02)):
                 hi = near(g, S * (1 + max(up, 0)))
                 if hi.name <= lo.name:
@@ -382,7 +393,7 @@ def cspread_test(bt, sess):
                     break
                 row[key], row[key + "_w"] = (end - deb - 4 * FEE) / (deb + 2 * FEE), hi.name / S - 1
             else:
-                out.append(row)
+                out.append(row); nxt = x
         df = pd.DataFrame(out).set_index("d")
         print(f"\n== 9 {name} ATM call spread, 7d, per $ debit ({len(df)} signals; upper strike med {df.med_w.mean() * 100:+.1f}% "
               f"p75 {df.p75_w.mean() * 100:+.1f}% fixed {df.fix_w.mean() * 100:+.1f}%)")

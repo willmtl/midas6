@@ -57,7 +57,7 @@ def build():
     as_traded = price_basis.as_traded_close(px)
     mktcap = as_traded * sh
     pb = mktcap / eq.where(eq != 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     low = (dt / eq.where(eq != 0)) < 1.0
     dvol = {}
     for t in common:
@@ -89,10 +89,11 @@ def build():
             held.add(p)
             if p not in delisted_sector:
                 continue
-            r1 = _ret_delist(px[p], date, ndate)                      # realized 1-month (rotation) return
+            r1 = _ret_delist(px[p], date, ndate, daily=stock_daily[p]["Close"] if p in stock_daily else None)                      # realized 1-month (rotation) return
             ser = px[p].dropna()
             entry = float(px.loc[date, p]) if pd.notna(px.loc[date, p]) else (float(ser.loc[:date].iloc[-1]) if len(ser.loc[:date]) else np.nan)
-            after = ser.loc[date:]
+            dser = stock_daily[p]["Close"] if p in stock_daily else ser   # daily: the actual last print, not the last month-end
+            after = dser.loc[date:].dropna(); after = after[after > 0]
             last_px = float(after.iloc[-1]) if len(after) else np.nan
             last_dt = after.index[-1] if len(after) else None
             damage = (last_px / entry - 1) if (entry and np.isfinite(entry) and np.isfinite(last_px)) else np.nan
@@ -124,7 +125,9 @@ def main():
     print(f"\n  {len(picks)} delisted picks | median total damage {np.median(dmg):.0f}% | "
           f"{len(wipeouts)} went to <=-80% (near-total wipeout to delisting)", flush=True)
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"n": len(picks), "picks": picks_sorted}, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps({"n": len(picks), "picks": picks_sorted}, indent=2, default=str))
+    os.replace(_tmp, OUT)
     print(f"\nSaved -> {OUT}", flush=True)
 
 

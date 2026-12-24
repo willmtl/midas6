@@ -52,7 +52,7 @@ def main():
             net = gross - cost / 1e4
             up = net[net > 0]; dn = net[net <= 0]
             eq = np.cumprod(1 + net)
-            dd = (eq / np.maximum.accumulate(eq) - 1)
+            dd = (eq / np.maximum(np.maximum.accumulate(eq), 1.0) - 1)
             maxdd = float(dd.min() * 100)
             # longest losing streak (consecutive down nights)
             streak = mx = 0
@@ -76,7 +76,7 @@ def main():
             print(f"  equity-curve MAX DRAWDOWN {maxdd:.1f}%   longest losing streak {mx} nights", flush=True)
             print(f"  worst 8 nights: " + ", ".join(f"{d} {r}%" for d, r in worst), flush=True)
 
-    payload = {"computed_at": pd.Timestamp.utcnow().isoformat(), "dist": out, "liq_min": LIQ,
+    payload = {"computed_at": pd.Timestamp.now("UTC").isoformat(), "dist": out, "liq_min": LIQ,
                "caveat": "Nightly equal-weight net returns, flat quoted-spread cost. Overnight tail = gap-down "
                          "names that gap down AGAIN on continued bad news (neg skew). No news/halt filter applied."}
     try:

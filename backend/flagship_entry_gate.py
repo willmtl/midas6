@@ -5,6 +5,7 @@ Gated picks are DROPPED and the rest re-weighted (cash, or SPY, if nothing is le
 by the next-cheapest name (that needs the engine).
 Stdlib only: python3 -I flagship_entry_gate.py <studies_dir> <closes.csv: ticker,date,close daily>
 """
+import os
 import json, sys, csv, math, bisect, statistics as st
 from collections import defaultdict
 from pathlib import Path
@@ -85,7 +86,10 @@ def main():
     mux = at("MUX", "2026-09-30")
     payload = dict(window=f"{M[0]['date']}..{M[-1]['ndate']}", months=len(M), results=res, pick_diag=d,
                    mux_2026_09_30=dict(rsi14=round(mux[0], 1), px_ma50=round(mux[1], 3), px_ma200=round(mux[2], 3)))
-    (STUDIES / "flagship_entry_gate.json").write_text(json.dumps(payload, indent=2))
+    _dst = STUDIES / "flagship_entry_gate.json"
+    _tmp = _dst.with_name(_dst.name + ".tmp")
+    (_tmp).write_text(json.dumps(payload, indent=2))
+    os.replace(_tmp, _dst)
     print(json.dumps(payload, indent=1))
 
 

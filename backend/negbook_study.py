@@ -18,6 +18,7 @@ import django
 django.setup()
 
 import config, sector_holdings
+import price_basis
 from studies import _tstat_from_returns
 from seq_fundamental_study import load_candles, load_financial_reports
 from trend_stock_studies import _pit_monthly_panel, _available_at, _ret_delist, CRYPTO
@@ -37,7 +38,7 @@ def _st(r, spy):
         return dict(vs_spy=0, sharpe=0, dd=0)
     tot = float(np.prod(1 + r) - 1) * 100; sp = float(np.prod(1 + np.asarray(spy)) - 1) * 100
     sh = float(r.mean() / r.std() * np.sqrt(12)) if r.std() > 1e-9 else 0.0
-    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum.accumulate(eq)) - 1).min() * 100)
+    eq = np.cumprod(1 + r); dd = float(((eq / np.maximum(np.maximum.accumulate(eq), 1.0)) - 1).min() * 100)   # peak floored at the 1.0 start
     return dict(vs_spy=round(tot - sp, 1), sharpe=round(sh, 2), dd=round(dd, 1))
 
 
@@ -63,10 +64,10 @@ def build():
     common = stock_m.columns.intersection(sh.columns).intersection(eq.columns)
     R = lambda p: p.reindex(index=midx, columns=common)
     px = stock_m[common]; sh, eq, ni, dt, rev = R(sh), R(eq), R(ni), R(dt), R(rev)
-    mktcap = px * sh
+    mktcap = price_basis.as_traded_close(px) * sh       # as-traded price x as-reported shares (px is split-adjusted)
     pb = mktcap / eq.where(eq != 0)
     ps = mktcap / rev.where(rev > 0)
-    trap = (ni < 0) & (~(eq >= eq.shift(12))) & (~(ni > ni.shift(4)))
+    trap = (ni < 0) & (eq < eq.shift(12)) & (ni <= ni.shift(4))
     dvol = pd.DataFrame({t: (stock_daily[t]["Close"] * stock_daily[t]["Volume"]).rolling(20).mean()
                          .resample("ME").last().reindex(midx) for t in common
                          if t in stock_daily and "Volume" in stock_daily[t]}).reindex(index=midx, columns=common)
@@ -91,7 +92,7 @@ def build():
                 e_, n_ = eq.loc[date, h], ni.loc[date, h]
                 if pd.isna(e_):
                     continue
-                r = _ret_delist(px[h], date, ndate)
+                r = _ret_delist(px[h], date, ndate, daily=stock_daily[h]["Close"] if h in stock_daily else None)
                 if r is None or not np.isfinite(r):
                     continue
                 if e_ > 0:
@@ -137,7 +138,7 @@ def build():
 
     npr = _wr(cls["neg_book_profitable"]); pos = _wr(cls["pos_book"])
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"top_n": TOP_N, "benchmark": BENCH, "months": int(len(midx))},
         "by_class": {k: _wr(v) for k, v in cls.items()},
         "baseline_pb": b, "ps_pos": pp, "ps_ext": pe, "ps_ext_lift_pp": round(pe["vs_spy"] - pp["vs_spy"], 1),
@@ -157,7 +158,9 @@ def main():
     from pathlib import Path
     OUT = Path(__file__).resolve().parent / ".data" / "studies" / "negbook.json"
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(p, indent=2, default=str))
+    _tmp = OUT.with_name(OUT.name + ".tmp")
+    _tmp.write_text(json.dumps(p, indent=2, default=str))
+    os.replace(_tmp, OUT)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

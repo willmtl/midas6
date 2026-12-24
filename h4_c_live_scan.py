@@ -48,8 +48,14 @@ def _refresh_4h(ticker, years=1):
             if raw is not None and not raw.empty:
                 df = ID.resample_ohlc(raw, 4, from_1h=True)
                 if len(df) >= ID.MIN_BARS:
+                    p = ID.DATA / "4h" / f"{ticker}.parquet"
                     try:
-                        df.to_parquet(ID.DATA / "4h" / f"{ticker}.parquet")
+                        if p.exists():   # keep the older (5y) history the studies share; only the fetched window is replaced
+                            old = pd.read_parquet(p)
+                            df = pd.concat([old[old.index < df.index[0]], df])
+                        _tmp = str(p) + ".tmp"
+                        df.to_parquet(_tmp)
+                        os.replace(_tmp, p)
                     except Exception:
                         pass
                     return df
@@ -118,11 +124,40 @@ def _spy_stress():
         return None, None
 
 
-def build(refresh=True):
+def _published_basket():
+    """The LOCKED, published C basket = BacktestResult[rotation_picks] (pinned to the last completed month-end
+    and freshness-gated by rotation_pick_scan.main). Falls back to re-running the engine only if nothing has
+    been published yet. (Calling rotation_pick_scan.build() directly re-ran the flagship UNPINNED -> a partial-
+    month preview basket that can differ from the one actually held, with no freshness gate, and it also
+    overwrote live_flagship_picks.json.)"""
+    try:
+        from core.models import BacktestResult
+        cur = BacktestResult.objects.filter(kind="rotation_picks").values_list("payload", flat=True).first()
+        if cur and cur.get("picks"):
+            return cur
+    except Exception as e:
+        print("h4_c_live: could not read published rotation_picks (falling back to engine run):", e, flush=True)
     import rotation_pick_scan
-    rp = rotation_pick_scan.build()             # current live C basket (div_2x picks)
-    picks = [p for p in rp.get("picks", []) if p.get("pick") and not p.get("is_etf_proxy")]
-    store = load_targets()
+    return rotation_pick_scan.build()
+
+
+def _last_market_date():
+    """Latest SPY daily bar date (reference session) or None."""
+    try:
+        from seq_fundamental_study import load_candles
+        spy = load_candles(["SPY"]).get("SPY")
+        return spy.index[-1].date() if spy is not None and len(spy) else None
+    except Exception:
+        return None
+
+
+def build(refresh=True):
+    rp = _published_basket()                    # current live C basket (published, month-end-pinned picks)
+    # stock picks only: skip ETF proxies and the bond-parking sleeve (ticker == its own ETF, e.g. TLT)
+    picks = [p for p in rp.get("picks", []) if p.get("pick") and not p.get("is_etf_proxy")
+             and p.get("pick") != p.get("etf")]
+    mkt_date = _last_market_date()
+    store = load_targets(pit=False)              # live: the latest published target, incl. today's
     exp = _expected_lookup()
     all_sigs = OVERSOLD_SIGS + [COMBO_SIG]
     spy_ret, spy_ret3d = _spy_stress()           # stress -> hedge (short QQQ), NOT skip
@@ -143,6 +178,13 @@ def build(refresh=True):
         close = df["Close"]
         last_close = float(close.iloc[-1])
         bar_time = df.index[-1]
+        bar_ny_date = (bar_time.tz_convert("America/New_York") if bar_time.tzinfo else bar_time).date()
+        if mkt_date is not None and bar_ny_date < mkt_date:
+            # cached/failed-refresh 4h frame behind the market: a "dip in the last 2 bars" would be a stale one
+            row.update({"has_4h": False, "state": f"stale 4h data (last bar {bar_ny_date}, market {mkt_date})",
+                        "bar_time": bar_time.isoformat()})
+            rows.append(row)
+            continue
         rsi4h = ta.momentum.rsi(close, window=14).iloc[-1]
         rsi4h = round(float(rsi4h), 1) if pd.notna(rsi4h) else None
         upside = upside_asof(store, t, bar_time.date(), last_close)
@@ -198,7 +240,7 @@ def build(refresh=True):
               reverse=True)
 
     return {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "n_basket": len(rows), "n_firing": firing,
         "spy_ret_1d": spy_ret, "spy_ret_3d": spy_ret3d, "market_stress": market_stress,
         "hedge_index": "QQQ", "hedge_pct": HEDGE_PCT,
@@ -226,7 +268,9 @@ def main():
     payload = build(refresh=not args.no_refresh)
     out = Path(__file__).resolve().parent / ".data" / "studies" / "h4_c_live.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = out.with_name(out.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, out)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

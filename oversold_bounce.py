@@ -25,15 +25,34 @@ DEPTH_BUCKETS = [(0, 15), (15, 20), (20, 25), (25, 30)]   # min RSI in prior 5 b
 FIRING_LOOKBACK = 2      # a cross within the last N bars = "firing now"
 
 
-def _stats(a):
-    a = np.asarray(a, float); a = a[~np.isnan(a)]
-    if not len(a):
+def _stats(a, h=1):
+    """mean/hit over events. `a` = list of date-indexed Series (or plain values). The t-stat is
+    computed on the PER-DATE mean series (same-day events are one correlated observation) with
+    effective n capped at the non-overlapping h-day windows in the span (forward windows overlap)."""
+    span = None
+    if isinstance(a, list) and a and isinstance(a[0], pd.Series):
+        s = pd.concat([x for x in a if len(x)] or [pd.Series(dtype=float)]).dropna()
+        vals = s.values.astype(float)
+        pd_s = s.groupby(level=0).mean().sort_index()
+        per_date = pd_s.values.astype(float)
+    elif isinstance(a, pd.Series):
+        pd_s = a.dropna().sort_index()
+        vals = per_date = pd_s.values.astype(float)
+    else:
+        pd_s = None
+        vals = np.asarray(a, float); vals = vals[~np.isnan(vals)]
+        per_date = vals
+    if not len(vals):
         return {"mean_pct": None, "pos_pct": None, "t": None, "n": 0}
+    if pd_s is not None and len(pd_s):
+        span = np.busday_count(pd_s.index[0].date(), pd_s.index[-1].date()) + 1
     t = None
-    if len(a) >= 3 and a.std(ddof=1) > 0:
-        t = round(float(a.mean() / (a.std(ddof=1) / np.sqrt(len(a)))), 1)
-    return {"mean_pct": round(float(a.mean()) * 100, 2), "pos_pct": round(float((a > 0).mean()) * 100, 1),
-            "t": t, "n": int(len(a))}
+    # effective n: dates, capped at the number of non-overlapping h-day windows in the sample span
+    n_eff = float(len(per_date)) if (h <= 1 or span is None) else min(float(len(per_date)), span / h)
+    if len(per_date) >= 3 and n_eff >= 2 and per_date.std(ddof=1) > 0:
+        t = round(float(per_date.mean() / (per_date.std(ddof=1) / np.sqrt(n_eff))), 1)
+    return {"mean_pct": round(float(vals.mean()) * 100, 2), "pos_pct": round(float((vals > 0).mean()) * 100, 1),
+            "t": t, "n": int(len(vals))}
 
 
 def build():
@@ -43,9 +62,6 @@ def build():
     fund = set(Fundamental.objects.values_list("ticker", flat=True).distinct())
     universe = sorted((cand & fund) - etfs)
     data = load_candles(universe)
-    caps = {r["ticker"]: r["market_cap"] for r in
-            Fundamental.objects.filter(ticker__in=universe).order_by("ticker", "-date")
-            .values("ticker", "market_cap")}   # first (latest) per ticker via ordering
     # keep the LATEST market cap per ticker
     caps = {}
     for r in (Fundamental.objects.filter(ticker__in=universe).order_by("ticker", "-date")
@@ -73,11 +89,11 @@ def build():
         for ev, thr in THRESHOLDS:
             m = ((rsi > thr) & (rsi.shift(1) <= thr)).fillna(False)
             for h in HORIZONS:
-                fwd[ev][h] += list(fret[h][m].dropna().values)
+                fwd[ev][h].append(fret[h][m].dropna())
                 fxs[ev][h].append((fret[h] - spy_f[h].reindex(c.index))[m].dropna())
         # depth buckets on the x30 cross
         m30 = ((rsi > 30) & (rsi.shift(1) <= 30)).fillna(False)
-        prior_min = rsi.rolling(5).min()
+        prior_min = rsi.shift(1).rolling(5).min()   # the 5 bars BEFORE the cross bar
         for idx in np.where(m30.values)[0]:
             pm = prior_min.iloc[idx]
             if not np.isfinite(pm):
@@ -87,10 +103,11 @@ def build():
                     for h in (5, 10):
                         v = fret[h].iloc[idx]
                         if np.isfinite(v):
-                            depth[(lo, hi)][h].append(v)
+                            depth[(lo, hi)][h].append(pd.Series([v], index=[c.index[idx]]))
                     break
         # live firing: crossed up through 30 (preferred) or 35 within the last FIRING_LOOKBACK bars
-        for thr in (30, 35):
+        # (only names still trading at the latest session; a delisted stock's last bars are not "now")
+        for thr in ((30, 35) if c.index[-1] >= spy.index[-1] else ()):
             m = ((rsi > thr) & (rsi.shift(1) <= thr)).fillna(False)
             recent = m.iloc[-FIRING_LOOKBACK:]
             if recent.any():
@@ -107,17 +124,17 @@ def build():
 
     firing.sort(key=lambda x: x["min_rsi_7d"])   # most oversold first = the tail
     payload = {
-        "computed_at": pd.Timestamp.utcnow().isoformat(),
+        "computed_at": pd.Timestamp.now("UTC").isoformat(),
         "params": {"universe_n": n, "horizons_days": HORIZONS, "rsi_window": 10,
                    "firing_lookback_bars": FIRING_LOOKBACK,
                    "rule": "RSI(10) crosses UP out of oversold on absolute price; deeper = bigger bounce"},
-        # vs SPY: per-date mean excess, so t counts independent dates, not correlated same-day events
-        "by_threshold": [{"event": ev, "fwd": {f"{h}d": _stats(fwd[ev][h]) for h in HORIZONS},
+        # t-stats: per-date means (same-day events are one observation), effective n = dates / horizon (overlap)
+        "by_threshold": [{"event": ev, "fwd": {f"{h}d": _stats(fwd[ev][h], h) for h in HORIZONS},
                           "fwd_vs_spy": {f"{h}d": _stats(pd.concat(fxs[ev][h]).groupby(level=0).mean()
-                                                         if fxs[ev][h] else []) for h in HORIZONS}}
+                                                         if fxs[ev][h] else [], h) for h in HORIZONS}}
                          for ev, _ in THRESHOLDS],
-        "by_depth": [{"bucket": f"{lo}-{hi}", "fwd5": _stats(depth[(lo, hi)][5]),
-                      "fwd10": _stats(depth[(lo, hi)][10])} for lo, hi in DEPTH_BUCKETS],
+        "by_depth": [{"bucket": f"{lo}-{hi}", "fwd5": _stats(depth[(lo, hi)][5], 5),
+                      "fwd10": _stats(depth[(lo, hi)][10], 10)} for lo, hi in DEPTH_BUCKETS],
         "firing": firing,
         "note": ("Absolute single-stock oversold-reversal entry — positive short-term forward return, deeper "
                  "oversold pays more. The MIRROR of the RS bar (where oversold is a falling knife). Directional, "
@@ -131,7 +148,9 @@ def main():
     payload = build()
     out = Path(__file__).resolve().parent / ".data" / "studies" / "oversold_bounce.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(payload, indent=2, default=str))
+    _tmp = out.with_name(out.name + ".tmp")
+    _tmp.write_text(json.dumps(payload, indent=2, default=str))
+    os.replace(_tmp, out)
     try:
         from core.models import BacktestResult
         from django.utils import timezone

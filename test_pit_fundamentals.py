@@ -72,6 +72,83 @@ def test_dividend_yield_ttm_over_price():
     assert abs(row["dividend_yield"] - (1.0 / 50.0)) < 1e-6   # 1.0 TTM / 50 price
 
 
+def test_future_split_restores_as_traded_market_cap():
+    price = _price()
+    splits = pd.Series([4.0], index=[pd.Timestamp("2022-09-01")])   # 4:1 split, Close is back-adjusted
+    m = P.prepare_pit_metrics(price, _reports(), pd.Series(dtype=float), None, splits=splits)
+    close = float(price["Close"].asof(pd.Timestamp("2022-06-01")))
+    assert abs(P.pit_row(m, "2022-06-01")["market_cap"] - close * 4 * 1_000) < 1e-6   # before the split
+    after = float(price["Close"].asof(pd.Timestamp("2022-10-03")))
+    # last filing (Q2, 2022-08-14) predates the split: its 1,000 shares are 4,000 as traded after it
+    assert abs(P.pit_row(m, "2022-10-03")["market_cap"] - after * 4 * 1_000) < 1e-6
+
+
+def test_split_after_filing_is_not_a_buyback():
+    price = _price(n=600)
+    reps = _reports()
+    reps = pd.concat([reps, reps.iloc[[-1]].assign(period_end=date(2023, 6, 30))], ignore_index=True)
+    reps["avail_date"] = reps["period_end"].map(P.avail_date)
+    splits = pd.Series([4.0], index=[pd.Timestamp("2023-06-01")])   # after Q1-23 filing (2023-05-15)
+    m = P.prepare_pit_metrics(price, reps, pd.Series(dtype=float), None, splits=splits)
+    assert abs(P.pit_row(m, "2023-06-15")["buyback_yield"]) < 1e-12   # 1,000 vs 1,000 a year earlier
+
+
+def test_late_older_quarter_does_not_supersede_newer():
+    reps = _reports()
+    reps.loc[1, "avail_date"] = date(2022, 12, 1)     # Q2 amended/backfilled after Q3 (avail 2022-11-14)
+    reps.loc[1, "current_assets"] = 999
+    m = P.prepare_pit_metrics(_price(), reps, pd.Series(dtype=float), None)
+    assert abs(P.pit_row(m, "2022-11-20")["current_ratio"] - 150 / 75) < 1e-9   # Q3 waits for Q2
+    assert abs(P.pit_row(m, "2022-12-05")["current_ratio"] - 170 / 82) < 1e-9   # never reverts to Q2
+
+
+def test_impossible_avail_date_is_repaired():
+    reps = _reports()
+    reps["avail_date"] = reps["period_end"]             # 'public' the day the quarter ended
+    m = P.prepare_pit_metrics(_price(), reps, pd.Series(dtype=float), None)
+    assert m.loc[m.index < pd.Timestamp("2022-05-15"), "current_ratio"].isna().all()
+
+
+def test_monthly_panel_newest_period_wins():
+    import trend_stock_studies as T
+    rep = pd.DataFrame({"period_end": [date(2022, 3, 31), date(2022, 6, 30), date(2022, 9, 30)],
+                        "avail_date": [date(2022, 12, 1), date(2022, 8, 10), date(2022, 9, 30)],
+                        "total_equity": [1.0, 2.0, 3.0]})   # Q1 backfilled late; Q3 'public' at period end
+    midx = pd.DatetimeIndex(["2022-08-31", "2022-09-30", "2022-11-30", "2022-12-31"])
+    eq = T._pit_monthly_panel({"X": rep}, "total_equity", midx)["X"]
+    # Q2 from Aug; Q3 repaired to 11-14; Q1's late avail never reverts the panel to the oldest quarter
+    assert list(eq) == [2.0, 2.0, 3.0, 3.0]
+
+
+
+
+def test_shares_panel_follows_split_after_filing():
+    import price_basis
+    import trend_stock_studies as T
+    orig = price_basis.load_splits
+    price_basis.load_splits = lambda: {"X": {"2022-09-01": 4.0}}   # 4:1 split after the only filing
+    try:
+        rep = pd.DataFrame({"avail_date": [date(2022, 5, 15)], "shares_outstanding": [1_000.0]})
+        midx = pd.DatetimeIndex(["2022-06-30", "2022-10-31"])
+        sh = T._pit_monthly_panel({"X": rep}, "shares_outstanding", midx)["X"]
+    finally:
+        price_basis.load_splits = orig
+    assert sh.iloc[0] == 1_000 and sh.iloc[1] == 4_000   # as traded: pre-split count, then post-split count
+
+
+def test_delisting_uses_loaded_daily_without_daily_arg():
+    import seq_fundamental_study as S
+    import trend_stock_studies as T
+    d = pd.Series([10.0, 9.0, 1.0], index=pd.to_datetime(["2022-01-31", "2022-02-10", "2022-02-20"]))
+    S.DAILY_CLOSE["DEAD"] = d
+    try:
+        m = pd.Series([10.0, np.nan], index=pd.to_datetime(["2022-01-31", "2022-02-28"]), name="DEAD")
+        r = T._ret_delist(m, pd.Timestamp("2022-01-31"), pd.Timestamp("2022-02-28"))
+    finally:
+        del S.DAILY_CLOSE["DEAD"]
+    assert abs(r - (-0.9)) < 1e-9   # the crash to 1.0, not 0% at the stale month-end
+
+
 def test_bucket_boundaries():
     assert P.bucket_pb(0.9) == "cheap (<1)"
     assert P.bucket_pb(6.5) == "expensive (>=6)"
@@ -98,7 +175,7 @@ def test_dimensions_are_all_pointintime():
     assert all(len(t) == 5 for t in S.DIMENSIONS), "DIMENSIONS must be 5-tuples with pit flag"
     snap = [t for t in S.DIMENSIONS if not t[4]]
     assert len(snap) == 0, f"no snapshot/lookahead dims allowed, found {[t[0] for t in snap]}"
-    assert len(S.DIMENSIONS) == 29
+    assert len(S.DIMENSIONS) == 31
 
 
 def _run_all():
