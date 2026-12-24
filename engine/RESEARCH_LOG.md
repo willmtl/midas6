@@ -17700,4 +17700,4 @@ live 20.01 vs hold 10.44. Confirmed: timed covered calls beat holding shares on 
 - Entries (log 196 grid): 0 of 558 configs positive in both halves; IS-best all-three early +15%: IS +5.0% (n36), OOS -14.5% (n42). Report: engine/reports/squeeze_classic.md.
 
 ## (203) BTC year-end range contracts vs option-implied odds: small edge, unconfirmed (2026-12-24)
-- 45k–55k pair: Deribit 1JAN27 smile gives 73.0% vs market 68%; 55k–60k rich (7.1% vs 10%). Edge ~5 points before spread, within model error; ~27% chance of losing the full $0.68. Report: engine/reports/btc_range_vs_options_iv.md.
+- 45k–55k pair: Deribit 1JAN27 smile gives 73.0% vs market 68%; 55k–60k rich (7.1% vs 10%). Edge ~5 points before spread, within model error; ~27% chance of losing the full $0.68. Report: engine/reports/btc_range_vs_options_iv.md. Kalshi book: pair fills at 0.667 (~+3¢ after fee); only 50k–55k YES at 0.27 keeps an edge (~+4.3¢); no buy-all arbitrage (asks sum 1.006).
