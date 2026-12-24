@@ -17006,3 +17006,14 @@ Swept RESEARCH_LOG, things_to_try and 1,149 reports for untried ideas (keyword h
 - RSI(2) dip-buy size, 72 variants with close/open fills at 5/10 bp: 1x stays best. 2x at close 5 bp: mix 48.45 / 2.44 / -10.49 (OOS 2.22) vs 1x 47.67 / 2.52 / -9.97 (OOS 2.30); 2x-minus-1x monthly OOS sum -2.3, without the top 5 months -7.9. The old "2x OOS 2.44" was a mid-fill artifact. Refuted; keep 1x. Report: reports/rsi2_size_perfect.md.
 - Treasury month-end, 126 variants picked on pre-2020 + 2020-23: IEI last 4 sessions. Mix + 1x: 48.94 / 2.55 / -10.13 vs 47.66 / 2.52 / -9.97, OOS Sharpe 2.30 both. Alone at 5 bp: IS 0.23, OOS -0.18. Refuted as a sleeve (no OOS gain, cost-fragile). Report: reports/tsy_month_end_perfect.md.
 - Momentum sleeve (beta-hedged point-in-time top 30 S&P stocks, not ETFs), 108 variants: 46% OOS > 0, IS vs OOS Sharpe correlation 0.46. Plateau pick (252d, top 3, 21d, long): OOS 0.32; mix + 0.1x OOS 2.24 vs 2.30, 0.25x drawdown -15.1. OOS monthly sum without the top 5 months: -65.7. Refuted. Report: reports/momentum_sleeve_perfect.md.
+## 2026-12-24 Perfecting two leads: buyback / share-count shrinker book, and p4 + 0.5 earnings yield
+- Buyback cash top-5 + low vol + large cap book (`backend/buyback_book_perfect.py`, report `engine/reports/buyback_book_perfect.md`):
+  panel rebuilt back to 2009 (69 quarters). 90 variants, picked on 2010-23. Best = shares shrink < -2% + low vol half + large third,
+  equal weight (~51 names): in-sample 15.1% / 1.06 / -24.0, OOS 2024+ 16.0% / 1.28 / -8.5 (SPY 15.3 / 1.24 / -7.8, -3.5%/yr).
+  Without top 10% name-quarters OOS Sharpe 0.29; placebo vs random low-vol large names p 0.002 in-sample / 0.008 OOS.
+  Old buyback cash rule lost to SPY in never-fitted 2010-20 (13.1% vs 13.7%). 20% of the live stack: Sharpe 2.42 -> 2.60,
+  maxDD -6.1 -> -5.1, CAGR 41.7 -> 37.6. Keep as lead. Not checked: SPY / low-vol ETF sleeve at the same weight; dead-name returns.
+- p4 + 0.5 earnings yield (`backend/sharpe3_ey_perfect.py`, report `engine/reports/earnings_yield_perfect.md`): rerun after the
+  avail-date fix: OOS 2.64 vs p4 2.55, minus 10 best days 2.23 vs 2.12, weekly 2.85, placebo p 0.02. 36 variants: all 18 monthly
+  long/short cells help (OOS 2.61-2.82, plateau); long minus SPY and quarterly weaker. Factor alone OOS Sharpe 0.26, 2024 -0.72;
+  the gain is its -0.15 correlation. Stack + 0.5: OOS 2.20 -> 2.29. Keep as lead. Blocked: short borrow cost (no data).
