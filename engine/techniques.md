@@ -32,7 +32,9 @@ CAGR % / Sharpe / maxDD %, IS 2020-23, OOS 2024+, from the log as written. When 
 ## Tested, small or OOS-only (not adopted)
 - Put hedge QQQ day<-2%, 3% OTM, 7d, hold 5, 0.25%: 46.91 / 2.46 / -10.98 vs 47.83 / 2.45 (IS -0.05, OOS +0.08). `reports/stack_put_hedge.md`
 - 9-stream blend 2.43 ex (OOS 2.23): +0.01 over the stack + RSI(2) for 8 more books. `reports/best_sharpe_summary.md`
-- Treasury month-end, IEF last 3 days: 0.87 ex alone, +0.06 to the stack. `reports/tsy_month_end.md`
+- Treasury month-end, IEF last 3 days: 0.87 ex alone, +0.06 to the stack. `reports/tsy_month_end.md`. Perfected 2026-12-24 (IEI last 4): no out-of-sample gain on the mix, negative alone at 5 bp: refuted, `reports/tsy_month_end_perfect.md`
+- RSI(2) dip-buy at 2x size: refuted with real fills (mix Sharpe 2.44 vs 1x 2.52, out-of-sample 2.22 vs 2.30); keep 1x. `reports/rsi2_size_perfect.md`
+- Momentum sleeve (beta-hedged top 3 by 252-day momentum): refuted when perfected (out-of-sample 0.32 alone, lowers the mix). `reports/momentum_sleeve_perfect.md`
 
 ## Open contradictions in the log (check before relying)
 - RSI(2): `rsi2_carveout.md` says not worth 15 ETF positions; it was added to live anyway at the user's choice.
@@ -40,6 +42,7 @@ CAGR % / Sharpe / maxDD %, IS 2020-23, OOS 2024+, from the log as written. When 
 - Live stack figure: 46.3 / -9.2 / 2.37 (c3 VIX>13, stack_after_expiry_rule.md) vs 44.90 / 2.36 / -10.98 (A+3D take 4x, wait, 2026-12-23).
 - stack_gate.md, stack_leg_grid.md predate the bug fixes; stack_vix13_check.md "not adopted" is overridden later.
 - Leads with selection bias: p4 + 0.5 earnings yield (OOS 2.62, rerun before citing), momentum_sharpe3 (1 of 108 variants).
+- Refuted when perfected (2026-12-24): fertilizer momentum after the producer price index (fert_ppi_perfect.md; paper-only at 5%), short on a confirmed loss of a major customer (customer_loss_perfect.md).
 
 ## Liquidation risk of every technique (reports/liquidation_risk.md, .html)
 This uses a Reg-T-style shortcut model with a -20% overnight QQQ gap. Per-stream and per-combo numbers are in the report.
@@ -460,6 +463,7 @@ The log calls these "in use" or adopted, but no engine/live file implements them
 | rep2 | Stress put hedge (QQQ day<-2%) | Buy 7d 3% OTM puts after QQQ day<-2%, budget 0.25% | 46.91/2.46/-10.98, IS 48.79/2.54/-6.34, OOS 44.51/2.35/-8.44 vs 47.83/2.45/-10.98 | Not adopted (gain OOS-only) | stack_put_hedge.md L14, L24-26 |
 | rep2 | Sleeve on margin | Fund sleeve on margin instead of from stack | +2.5-3 CAGR, -0.1 Sharpe (c0+sleeve margin 45.1/2.15/-10.5) | Not better risk | stack_cal_fill.md L44-51 |
 | rep2 | Top 3 126d momentum H=5 | Hold top 3 by 126d momentum, 5-day hold | 31.93% / 1.00 / -38.86% vs EW top10 20.30% / 0.85 / -38.25%; halves 26.11% / 36.66% | Unclear (report says no consistent signal) | top10_momentum.md |
+| log5 | QQQ noise-band intraday momentum (Zarattini-Aziz-Barbon), perfected 2026-12-24 | Paper rules unchanged (14-day sigma, band 1x, checks every 30 min 10:00-15:30, exit through max(band, VWAP), both sides), fill at the next minute's open, 2% vol target max 4x, 0.3 on the live stack | alone 1x OOS 7.1% / 0.81 / -10.1%; stack + 0.3 vol-targeted 52.5 / 2.70 / -8.4 IS, 47.4 / 2.28 / -8.1 OOS (stack 42.5 / 2.17 / -9.2); at 2 bp a side OOS 2.13 (hurts). 432-variant tuning overfit (pick IS 1.40, OOS 0.76) | Lead: paper-trade, adopt only if achieved cost <= 1 bp a side | noise_band_perfect.md |
 
 ## Refuted, not listed
 

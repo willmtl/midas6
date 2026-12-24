@@ -1,0 +1,65 @@
+Customer-loss short: 216 events (151 tickers), IS 148 OOS 68; borrow fee at entry median 0.28%/yr, > 10%/yr 0%
+Short P&L per event (positive = the short made money), net of costs:
+  s1_21  IS n 148 med -1.19% mean -1.71% ex-top10% -4.70% ex-top5 -3.19% win 45% p10 -17.8% || OOS n  67 med -0.80% mean -3.28% ex-top10% -6.87% ex-top5 -6.31% win 48% p10 -26.9%
+  s1_42  IS n 148 med -1.26% mean -2.45% ex-top10% -6.19% ex-top5 -4.07% win 46% p10 -23.2% || OOS n  64 med +0.35% mean -2.05% ex-top10% -6.20% ex-top5 -5.64% win 52% p10 -22.9%
+  s1_63  IS n 148 med -3.23% mean -2.58% ex-top10% -7.61% ex-top5 -4.78% win 43% p10 -32.8% || OOS n  61 med +1.23% mean -4.67% ex-top10% -9.78% ex-top5 -9.09% win 52% p10 -42.5%
+  s1_126 IS n 148 med +1.36% mean -5.74% ex-top10% -12.02% ex-top5 -8.24% win 51% p10 -41.2% || OOS n  54 med -3.48% mean -18.65% ex-top10% -24.65% ex-top5 -24.65% win 48% p10 -67.8%
+  h1_21  IS n 148 med -0.14% mean -0.32% ex-top10% -3.13% ex-top5 -1.59% win 48% p10 -16.0% || OOS n  67 med -0.99% mean -2.49% ex-top10% -6.03% ex-top5 -5.49% win 46% p10 -24.9%
+  h1_42  IS n 148 med +1.55% mean +0.13% ex-top10% -3.15% ex-top5 -1.20% win 57% p10 -18.7% || OOS n  64 med +2.19% mean -0.36% ex-top10% -4.03% ex-top5 -3.50% win 53% p10 -23.5%
+  h1_63  IS n 148 med +1.84% mean +0.99% ex-top10% -3.41% ex-top5 -0.71% win 51% p10 -23.8% || OOS n  61 med +5.93% mean -1.32% ex-top10% -5.86% ex-top5 -5.20% win 57% p10 -34.0%
+  h1_126 IS n 148 med +6.80% mean -0.10% ex-top10% -6.03% ex-top5 -2.46% win 61% p10 -30.1% || OOS n  54 med +6.92% mean -10.49% ex-top10% -16.88% ex-top5 -16.88% win 63% p10 -57.6%
+One filter at a time, short 63d hedged (h1_63), IS | OOS:
+  all                      IS n 148 med +1.84% mean +0.99% ex-top10% -3.41% ex-top5 -0.71% win 51% p10 -23.8% || OOS n  61 med +5.93% mean -1.32% ex-top10% -5.86% ex-top5 -5.20% win 57% p10 -34.0%
+  day < 0                  IS n  74 med +6.53% mean +5.42% ex-top10% +1.55% ex-top5 +2.62% win 68% p10 -21.8% || OOS n  26 med +12.60% mean +2.99% ex-top10% +0.24% ex-top5 -3.91% win 65% p10 -29.1%
+  day >= 0                 IS n  74 med -4.52% mean -3.43% ex-top10% -8.16% ex-top5 -7.09% win 35% p10 -28.1% || OOS n  35 med +1.02% mean -4.51% ex-top10% -8.99% ex-top5 -10.65% win 51% p10 -34.2%
+  2-day < -3%              IS n  45 med +2.82% mean +1.53% ex-top10% -2.72% ex-top5 -3.74% win 60% p10 -32.8% || OOS n  22 med +7.29% mean -1.60% ex-top10% -7.04% ex-top5 -12.62% win 64% p10 -36.3%
+  2-day > -3%              IS n 103 med -0.19% mean +0.76% ex-top10% -3.43% ex-top5 -1.62% win 48% p10 -18.1% || OOS n  39 med +5.45% mean -1.16% ex-top10% -4.06% ex-top5 -5.70% win 54% p10 -27.4%
+  pre21 < 0                IS n  74 med +2.56% mean +0.29% ex-top10% -4.06% ex-top5 -2.87% win 54% p10 -32.5% || OOS n  21 med -1.41% mean -4.55% ex-top10% -7.10% ex-top5 -11.54% win 43% p10 -31.2%
+  pre21 >= 0               IS n  74 med -0.11% mean +1.70% ex-top10% -2.52% ex-top5 -1.61% win 49% p10 -23.0% || OOS n  40 med +7.29% mean +0.38% ex-top10% -4.50% ex-top5 -5.58% win 65% p10 -34.5%
+  $vol >= 20M              IS n  98 med +2.44% mean +3.04% ex-top10% -0.74% ex-top5 +0.83% win 52% p10 -17.7% || OOS n  52 med +6.50% mean +0.04% ex-top10% -4.09% ex-top5 -4.09% win 62% p10 -30.7%
+  $vol < 20M               IS n  50 med +0.47% mean -3.01% ex-top10% -8.56% ex-top5 -8.56% win 50% p10 -31.0% || OOS n   9 med -18.93% mean -9.17% ex-top10% -16.22% ex-top5 -32.20% win 33% p10 -34.5%
+  fee < 3%                 IS n 145 med +2.25% mean +3.00% ex-top10% -1.29% ex-top5 +1.33% win 52% p10 -22.3% || OOS n  59 med +6.06% mean +0.35% ex-top10% -3.52% ex-top5 -3.52% win 59% p10 -30.0%
+  q largest notified       IS n  18 med +10.66% mean +4.26% ex-top10% +1.38% ex-top5 -7.26% win 67% p10 -12.0% || OOS n   6 med +19.70% mean +19.79% ex-top10% +17.08% ex-top5 -1.80% win 83% p10 +7.4%
+  q loss of largest        IS n 103 med +2.82% mean +3.76% ex-top10% -0.59% ex-top5 +1.44% win 55% p10 -24.3% || OOS n  39 med +6.94% mean -3.45% ex-top10% -6.99% ex-top5 -9.03% win 59% p10 -38.4%
+  q significant terminate  IS n  41 med -5.08% mean -4.43% ex-top10% -8.12% ex-top5 -8.85% win 39% p10 -23.3% || OOS n  22 med +5.69% mean +2.47% ex-top10% -1.96% ex-top5 -5.47% win 55% p10 -25.5%
+  q major notified us      IS n 0 || OOS n 0
+Grid: 192 cells with IS n >= 30 (one filter x entry lag 1/5 x hold x raw/hedged). OOS ex-top10% > 0 in 7% of cells, in 7% of the IS top 15. IS top 15:
+  day < 0                  lag 5 h 126 hedged IS n  74 ex-top10% +4.19% med +10.97% | OOS n  22 ex-top10% -39.54% med +5.93%
+  day < 0                  lag 1 h 126 hedged IS n  74 ex-top10% +3.21% med +8.47% | OOS n  22 ex-top10% -36.33% med +8.51%
+  day < 0                  lag 5 h  63 hedged IS n  74 ex-top10% +1.68% med +5.26% | OOS n  25 ex-top10% -0.26% med +7.11%
+  day < 0                  lag 1 h  63 hedged IS n  74 ex-top10% +1.55% med +6.53% | OOS n  26 ex-top10% +0.24% med +12.60%
+  $vol >= 20M              lag 5 h  42 hedged IS n  98 ex-top10% +0.81% med +2.13% | OOS n  53 ex-top10% -4.69% med +5.23%
+  $vol >= 20M              lag 1 h  42 hedged IS n  98 ex-top10% +0.73% med +3.03% | OOS n  55 ex-top10% -2.64% med +2.55%
+  pre21 < 0                lag 5 h 126 hedged IS n  74 ex-top10% +0.22% med +10.92% | OOS n  19 ex-top10% -12.44% med +6.43%
+  q loss of largest        lag 5 h  42 hedged IS n 103 ex-top10% -0.11% med +2.36% | OOS n  39 ex-top10% -8.19% med +2.98%
+  q loss of largest        lag 1 h  42 hedged IS n 103 ex-top10% -0.43% med +2.61% | OOS n  39 ex-top10% -7.59% med +2.55%
+  $vol >= 20M              lag 5 h  21 hedged IS n  98 ex-top10% -0.47% med +1.09% | OOS n  56 ex-top10% -7.57% med +1.40%
+  day < 0                  lag 5 h  42 hedged IS n  74 ex-top10% -0.49% med +3.77% | OOS n  26 ex-top10% -3.63% med +7.45%
+  q loss of largest        lag 1 h  63 hedged IS n 103 ex-top10% -0.59% med +2.82% | OOS n  39 ex-top10% -6.99% med +6.94%
+  $vol >= 20M              lag 5 h  63 hedged IS n  98 ex-top10% -0.62% med +2.71% | OOS n  50 ex-top10% -4.24% med +7.38%
+  $vol >= 20M              lag 1 h  63 hedged IS n  98 ex-top10% -0.74% med +2.44% | OOS n  52 ex-top10% -4.09% med +6.50%
+  fee < 3%                 lag 5 h  42 hedged IS n 145 ex-top10% -0.76% med +1.62% | OOS n  60 ex-top10% -2.90% med +3.45%
+  median by lag: 1: IS -4.73% OOS -6.87%  5: IS -4.34% OOS -9.26%
+  median by h: 21: IS -3.61% OOS -6.95%  42: IS -4.28% OOS -5.61%  63: IS -5.69% OOS -8.60%  126: IS -8.46% OOS -22.00%
+  median by hd: h: IS -2.88% OOS -6.66%  s: IS -6.87% OOS -9.13%
+== book all events, 63d hedged: 2%/event, max open 12, mean open 5.4
+   book alone 2017+: all +0.0 / 0.03 / -12.9  IS -0.3 / -0.08 / -8.7  OOS -1.2 / -0.29 / -10.1
+   stack + 0x book: all +44.9 / 2.36 / -11.0  IS +46.8 / 2.53 / -7.3  OOS +42.5 / 2.17 / -9.2
+   stack + 1x book: all +43.5 / 2.29 / -11.2  IS +45.4 / 2.45 / -7.6  OOS +40.9 / 2.09 / -10.6
+   stack + 2x book: all +41.9 / 2.12 / -12.7  IS +43.9 / 2.28 / -12.6  OOS +39.2 / 1.93 / -12.7
+== book all events, 63d raw: 2%/event, max open 12, mean open 5.4
+   book alone 2017+: all -1.5 / -0.35 / -23.8  IS -2.1 / -0.48 / -13.9  OOS -2.5 / -0.47 / -13.6
+   stack + 0x book: all +44.9 / 2.36 / -11.0  IS +46.8 / 2.53 / -7.3  OOS +42.5 / 2.17 / -9.2
+   stack + 1x book: all +41.4 / 2.26 / -11.4  IS +42.9 / 2.39 / -9.3  OOS +39.4 / 2.11 / -11.4
+   stack + 2x book: all +37.6 / 2.00 / -16.0  IS +39.0 / 2.10 / -16.0  OOS +35.9 / 1.87 / -14.4
+== book IS pick: day < 0, 126d hedged (lag 1 book): 2%/event, max open 11, mean open 5.1
+   book alone 2017+: all +0.3 / 0.12 / -10.4  IS +1.0 / 0.28 / -10.4  OOS -1.4 / -0.48 / -9.4
+   stack + 0x book: all +44.9 / 2.36 / -11.0  IS +46.8 / 2.53 / -7.3  OOS +42.5 / 2.17 / -9.2
+   stack + 1x book: all +44.5 / 2.32 / -10.7  IS +47.6 / 2.53 / -6.8  OOS +40.5 / 2.08 / -9.5
+   stack + 2x book: all +43.9 / 2.20 / -10.9  IS +48.2 / 2.41 / -7.6  OOS +38.5 / 1.93 / -10.9
+== book IS pick: day < 0, 63d hedged (lag 1 book): 2%/event, max open 8, mean open 3.0
+   book alone 2017+: all +1.1 / 0.54 / -4.6  IS +1.6 / 0.67 / -4.6  OOS +0.5 / 0.24 / -3.5
+   stack + 0x book: all +44.9 / 2.36 / -11.0  IS +46.8 / 2.53 / -7.3  OOS +42.5 / 2.17 / -9.2
+   stack + 1x book: all +46.0 / 2.39 / -11.0  IS +48.1 / 2.58 / -7.9  OOS +43.2 / 2.18 / -10.3
+   stack + 2x book: all +47.0 / 2.38 / -12.5  IS +49.4 / 2.57 / -8.6  OOS +43.8 / 2.15 / -12.5
+Options: 13 of 216 events in the 210-name chain_eod store (IS 10, OOS 3): AVGO 2018-07-12, AVGO 2019-08-09, AVGO 2020-05-05, AVGO 2022-03-31, CVS 2018-03-06, CVS 2019-08-08, CVS 2023-05-25, GE 2023-04-25, LITE 2024-01-18, NVDA 2026-02-25, PFE 2020-08-06, PSNL 2021-02-25, WDC 2025-02-03

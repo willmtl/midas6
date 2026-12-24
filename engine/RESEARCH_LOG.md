@@ -16959,6 +16959,16 @@ Sharpe up to 0.64 but doubles the stack's own QQQ dip exposure. Drop-size idea: 
   (63d +0.99% / +0.73%). Blocked.
 - Backlog cancellations (`backlog_cancel`): 590 events, 63d +0.16% IS / +1.14% OOS; record-backlog set -4.12% IS / +0.89% OOS. Refuted.
 
+## 2026-12-24 QQQ noise-band intraday momentum, perfecting pass: KEEP AS LEAD, paper rules kept (`engine/reports/noise_band_perfect.md`)
+- Scripts: `noise_band_perfect.py`, `noise_band_perfect_cost.py`. Fills now at the next minute's open: costs only 0.02 Sharpe (OOS 0.83 -> 0.81).
+- Grid of 432 variants (lookback, band width, check interval, exit, side), picked on IS by plateau. 97% have IS Sharpe > 0, 83% OOS > 0. The pick
+  (10d, 1.5 sigma, 30 min, VWAP exit) scores IS 1.40 but OOS 0.76, below the paper rules' 0.81: tuning overfits, so the paper rules stay.
+  Long-only variants score IS 1.01 / OOS 0.15. Wide bands and hourly checks do better OOS (snooped, hypothesis only).
+- Tails: OOS without the top 5 days, Sharpe 0.05; without the top 10% negative everywhere; 2017-19 pre-sample is carried by 2018.
+- Live stack + paper rules at a 2% vol target (max 4x), weight 0.3, 1 bp a side: OOS 47.4 / 2.28 / -8.1 vs 42.5 / 2.17 / -9.2
+  (IS 52.5 / 2.70 vs 46.8 / 2.53). At 2 bp: OOS 2.13 (hurts).
+- Verdict: lead. Paper-trade and adopt at 0.3 only if the median achieved cost is <= 1 bp a side over 40+ trades. Blocked: NQ/MNQ execution (no futures data).
+
 ## 2026-12-24 3 down days by drop size on DIA: refuted (`engine/reports/dia_3down_depth.md`)
 DIA 2000+, SMA200 filter: every cell lowers the stack (best 2.16, OOS 1.57-1.76; no filter 1.75). Stream Sharpe 0.15-0.33,
 ~0 without the best 10 days. Drop-size idea: IWM/IWC lead; XBI, SPY, QQQ, DIA refuted.
@@ -17006,3 +17016,21 @@ OOS 2024+ 1.57); wheel alone 18.37% / 0.91 / -35.70% (IS 0.43). Best 5 days 23% 
 daily +0.15 / weekly +0.19. Blend 90/10: 42.75% / 2.43 / -9.90%; 80/20: 40.61% / 2.46 / -10.36% vs stack 44.84% / 2.36 / -10.98%;
 the Sharpe gain is OOS only (IS 2.52 -> 2.54-2.57) and costs CAGR. Driven by XBI's direction, spreads 2x QQQ. Not adopted.
 IWM wheel already refuted (reports/etf_wheels_1550.md). Report: reports/smallcap_xbi_stack.md.
+## 2026-12-24 Fertilizer momentum after the producer price index release, perfected: refuted (`engine/reports/fert_ppi_perfect.md`)
+- 288 variants, picked on IS 2020-23. 49% are OOS-positive. Of the IS top 20, 30% are positive in 2008-19. The short side
+  is the weakest (median OOS Sharpe -0.25).
+- Original rule (k3 tercile, month hold, NTR): OOS 6.6% / 0.37 / -28.1%; OOS trades +34.8 pt, -10.1 without the top 5.
+  IS winners fail OOS without their top 5 trades.
+- On the stack at 5-20%: OOS Sharpe 2.16-2.19 vs 2.17. Only the original rule stays on paper watch, at 5% at most.
+
+## 2026-12-24 Short on a confirmed loss of a major customer, perfected: refuted (`engine/reports/customer_loss_perfect.md`)
+- 216 events (IS 148, OOS 68). 192 grid cells; 7% are OOS-positive without the top 10%.
+- All events, 63d hedged: OOS median +5.9%, but -5.9% without the top 10%.
+- Best rule (event day closed down, 63d hedged): OOS +0.24% without the top 10%, -3.91% without the top 5. On the stack
+  at 1x: OOS 2.18 vs 2.17, maxDD -10.3 vs -9.2.
+- Put spread blocked: 13 of 216 events are in the option store.
+
+## 2026-12-24 Perfected stack sleeves: RSI(2) at 2x, Treasury month-end, momentum sleeve (`engine/experiments/swing_wheel/sleeves_perfect.py`)
+- RSI(2) dip-buy size, 72 variants with close/open fills at 5/10 bp: 1x stays best. 2x at close 5 bp: mix 48.45 / 2.44 / -10.49 (OOS 2.22) vs 1x 47.67 / 2.52 / -9.97 (OOS 2.30); 2x-minus-1x monthly OOS sum -2.3, without the top 5 months -7.9. The old "2x OOS 2.44" was a mid-fill artifact. Refuted; keep 1x. Report: reports/rsi2_size_perfect.md.
+- Treasury month-end, 126 variants picked on pre-2020 + 2020-23: IEI last 4 sessions. Mix + 1x: 48.94 / 2.55 / -10.13 vs 47.66 / 2.52 / -9.97, OOS Sharpe 2.30 both. Alone at 5 bp: IS 0.23, OOS -0.18. Refuted as a sleeve (no OOS gain, cost-fragile). Report: reports/tsy_month_end_perfect.md.
+- Momentum sleeve (beta-hedged point-in-time top 30 S&P stocks, not ETFs), 108 variants: 46% OOS > 0, IS vs OOS Sharpe correlation 0.46. Plateau pick (252d, top 3, 21d, long): OOS 0.32; mix + 0.1x OOS 2.24 vs 2.30, 0.25x drawdown -15.1. OOS monthly sum without the top 5 months: -65.7. Refuted. Report: reports/momentum_sleeve_perfect.md.
