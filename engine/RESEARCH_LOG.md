@@ -16462,6 +16462,13 @@ Streams available here: real QQQ wheel (lev x cash), RSI(2) 15-ETF carve-out (rs
 - Front expiration before the rebalance (n 6) prices about 0 extra event move; the realized move beat implied every time. Too few events.
 - Refuted at ask/bid. Do not short options into adds. Retest only with a larger liquid sample (Russell / Nasdaq-100 changes).
 
+## (186) Put spreads on the bearish leads (Reg SHO, down volatility pause, IPO day 150): refuted (2026-12-24)
+- `put_spread_leads`: ATM / 0.90×spot put spread, ask/bid at 15:50; control is the same name 21 sessions earlier.
+- Reg SHO threshold (n 48): put spread median -80.5 IS / -83.2 OOS (OOS 0% win). Debit 9.2% of spot on a 10.4% width, with 6.4% bid-ask spread. The stock effect holds (short stock median +12.1%, OOS +16.4%, no borrow cost), but options cannot capture it. Only the short-stock version is left, and it needs borrow data (blocked).
+- Down volatility pause (n 14 with quotes): debit 10.6% of spot on an 11.1% width, median -58.9%. Too few events and untradeable.
+- IPO day 150 (n 223): median -60 IS / -84.5 OOS, no better than the control (-63.6 / -70.2); paired IS +10.4, OOS -7.8.
+- Every pasted idea (Lists 1–11 and batches) is now tested or logged as blocked.
+
 ## 2026-12-23 — User decision: keep the BTC OI-reset sleeve next to the BTC 20d trend
 The user takes the OI-reset rule despite the log verdict (+0.01 Sharpe): "id take it still better". In the setup: BTC 20d trend 0.05 + OI reset 0.05 (OOS 43.8 / 2.06 / -8.9 vs trend 0.10 alone 43.4 / 2.04 / -8.8, trend 0.05 42.5 / 2.05 / -8.5). Rule (btc_liq_oi.md, cell X10% L30 S7 H20): Bybit BTCUSDT perp OI <= its level 30 days ago and >= 10% under its 30-day max; then wait up to 30 days until the last 7 days of OI sit within a 5% range; buy BTC at that close, hold 20 days, cash otherwise. 35 trades 2020-26, in market 30%, OOS alone 23.9 / 0.95 / -22.7. Caveats kept: snooped cell, entry 2 days late = trend, 10 bp a side costs ~0.05 Sharpe. Not live code yet.
 
@@ -16567,3 +16574,11 @@ History 2025-06-05..2026-12-22 only; IS = 2025, OOS = 2026. Report: engine/repor
 - BTC momentum (1/5/20d) as a CRCL on/off switch: refuted, worse than hold in IS and OOS.
 - USDC supply growth (DefiLlama): 7d > 0 is +100% vs -44% hold but -8% with one more day of lag (fragile). 28d > 0 is +109% (lag 1) / +97% (lag 2), wins both halves (IS +9% vs -5%, OOS +93% vs -41%), circular-shift placebo p 0.06, keeps 9 of the 10 best days. Same rule on COIN 2021+ fails (2023 -370 pt vs hold: USDC shrank while crypto rallied); works only in bear years. Lead only: a bear filter fitted on ~1 regime switch; paper-trade, no live change.
 - Pair CRCL vs COIN residual (40d beta ~0.99, corr 0.66), 18-cell grid: refuted. IS-best OOS Sharpe -0.58, grid median OOS -0.35.
+
+## 2026-12-24 mega_shock_followup, point-in-time universe (mega_shock_pit.py)
+Monthly top 30/50 stocks by 63-session dollar volume from Polygon's grouped days, 2017-2026, delisted names included.
+Large caps that rise >= 8% on earnings: excess over QQQ after 10 days falls from +2.73 (t 3.0, today's 21 names) to
++1.38 (t 1.5 for the top 30, t 2.0 for the top 50). The top 30 has t 0.6 in 2023+; without TSLA, t is 0.8. Book long
+minus QQQ: top 30 17.9% CAGR, Sharpe 0.74, Omega 1.29, 8.5% without the best 3 months (2023+: -1.8%). Placebo moves of
++4-8%: x10 -1.74 (t -3.2). Weakened by survivorship, not adopted. x20 +2.3-2.6 (t 2.0-2.4) is what remains.
+Report: reports/mega_shock_pit.md.
