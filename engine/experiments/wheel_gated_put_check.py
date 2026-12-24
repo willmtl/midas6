@@ -3,6 +3,7 @@ k per 100 shares of equity, only when ATM put IV > ATM call IV (wheel_overlay_mt
 assigned: an ITM put is bought back at its ask at the expiry close (intrinsic when not quoted); a loss is financed on
 margin at T-bill + 1.5% until the held stretch ends. Margin per IBKR Reg T: shares 25% maintenance / 50% initial, short put
 premium + max(20% of spot - OTM amount, 10% of strike). Then threshold/size robustness and 100 random-day placebos."""
+import os
 import time
 import numpy as np
 import pandas as pd
@@ -20,6 +21,19 @@ def quote(d, r, k, x, f):
         return f(q.iloc[0])
     raw = t.quote(d, r, k, x)   # the surface drops expiry-day (T=0) rows: use the raw chain
     return f(pd.Series({"bid": raw[0], "ask": raw[1]})) if raw else np.nan
+
+
+TIE = float(os.environ.get('STACK_TIE', 0))   # >0: short legs take the lowest strike within TIE |delta| of the nearest (off = live)
+
+
+def pick_low(surf, de, dte, rng, costs, tie):
+    """pick(), but among the same expiry's strikes whose |delta| is within `tie` of the best distance to target, the lowest."""
+    row = pick(surf, de, dte, rng, costs)
+    if row is None or not tie:
+        return row
+    g = surf[(surf.expiration == row.expiration) & (surf.bid > 0) & (surf.ask >= surf.bid) & np.isfinite(surf.ask)]
+    g = g[(g.ask - g.bid <= costs.max_spread_pct * (g.bid + g.ask) / 2 + 0.05) & g.delta.abs().between(*rng)]
+    return g[(g.delta.abs() - de).abs() <= abs(abs(row.delta) - de) + tie].sort_values('strike').iloc[0]
 
 
 LOG = []   # (entry, exit, short put strike, long put strike or None, shares) of the last path() run
@@ -40,7 +54,8 @@ def path(mask, k=2, delta=0.20, real=True, legs=(('P', None, -1),), dte=7, roll=
             continue
         dl = delta(d) if callable(delta) else delta
         ls = [(r, de or dl, n) for r, de, n in legs]
-        o = [pick(t.surface(d, r, bt.rate.get(d, 0)), de, dte, (max(de - 0.05, 0.01), de + 0.05), bt.cfg.costs) for r, de, n in ls]
+        o = [pick_low(t.surface(d, r, bt.rate.get(d, 0)), de, dte, (max(de - 0.05, 0.01), de + 0.05), bt.cfg.costs,
+                      TIE if n < 0 else 0) for r, de, n in ls]
         if any(x is None for x in o) or len({x.expiration for x in o}) > 1 or pd.Timestamp(o[0].expiration) > sess[-1]:
             continue
         xs = busy = sess[sess.searchsorted(pd.Timestamp(o[0].expiration))]

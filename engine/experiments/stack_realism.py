@@ -18,13 +18,15 @@ exec(src[src.index('import os'):src.index('def gap20')])          # e, V, WP, lo
 O = t.bars.open.reindex(sess)
 nxt_open = pd.Series(O.shift(-1).values, sess).fillna(S)
 rate = bt.rate.reindex(sess).ffill().fillna(0) / 252
+LW = int(os.environ.get('STACK_LW', 0))   # >0: an A spread assigned before a gap of >= LW calendar days is closed at that close (off = live)
+gap = pd.Series(np.r_[np.diff(sess.values).astype('timedelta64[D]').astype(int), 1], sess)
 
 
 def assign_adj(withL, replace):
     """$ P&L change at each expiry from holding assigned shares to the next open instead of closing at the close."""
     a = pd.Series(0.0, sess)
     for _, b, sk, lk, n in logA:
-        if S[b] < sk and (lk is None or S[b] >= lk):
+        if S[b] < sk and (lk is None or S[b] >= lk) and not (LW and gap[b] >= LW):
             a[b] += n * (nxt_open[b] - S[b]) - 0.005 * n
     if withL:
         for d, j in (usedR if replace else usedO):

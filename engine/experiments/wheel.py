@@ -47,7 +47,7 @@ def fquote(t, bt, d, sh):
     return pd.Series({"bid": r[0], "ask": r[1]}) if r else q
 
 
-def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, sig_same=False, exit=None, lev=1.0, borrow=0.01, cash_spread=0.0, cash_free=0, fill=0.0, switch=None, roll_exp=None, roll_dte=None, roll_pd=None, roll_th=0.0, roll_cap=1.0, roll_if=None, cdte=None, stop=None, take=None, take_rights="PC", croll=None, croll_to=None, cap=1e6, wing=None, ncap=None, part=None, sess_dte=None, cexit=False, boundary=0.0, pstop=None, choose=None, odd=None, ccancel=None, pcancel=None):
+def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False, hold_under=False, dte=30, exp_same=False, roll_same=False, puts=None, roll_sig=None, sig_same=False, exit=None, lev=1.0, borrow=0.01, cash_spread=0.0, cash_free=0, fill=0.0, switch=None, roll_exp=None, roll_dte=None, roll_pd=None, roll_th=0.0, roll_cap=1.0, roll_if=None, cdte=None, stop=None, take=None, take_rights="PC", croll=None, croll_to=None, cap=1e6, wing=None, ncap=None, part=None, sess_dte=None, cexit=False, boundary=0.0, pstop=None, choose=None, odd=None, ccancel=None, pcancel=None, cfloor=None):
     """hold_under: after assignment no calls while the close is under the cost basis (strike - put premium); a bool
     Series applies it only on its True days.
     roll, cd: bool / delta, or a Series per day.
@@ -78,6 +78,8 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
     pstop: (mult, wait): a put closing below its strike with its close ask >= mult x the premium is bought back at the next
         session's ask; wait=True: no new put until the old expiry session (cooldown), False: replaced as usual; an optional
         third item cond(d, short, spot) -> bool replaces the below-strike test (short["iv"] = the IV at the sale).
+    cfloor: bool Series: on its True days a call's strike is at least the cost basis (lowest listed strike at or above
+        it, same expiry as the delta pick; kept when the pick is already above).
     choose: callable (f, right, surface, sh, cash) -> (row, n) or None: picks the contract and count instead of pick().
     odd: shares left below a whole lot (split, partial call-away) with no open short: "sell" sells them at the next close,
         "top" buys up to the next whole lot there.
@@ -193,6 +195,9 @@ def wheel(bt, tk, calls, roll=False, pd_=0.25, cd=0.20, marks=False, same=False,
                 ch = choose(f, right, t.surface(f, right, bt.rate[f]), sh, cash) if choose else None
                 if ch is not None:
                     row = ch[0]
+                if right == "C" and cfloor is not None and cfloor.get(d, False) and row is not None and row.strike < basis:
+                    g = t.surface(f, right, bt.rate[f]); g = g[(g.expiration == row.expiration) & (g.strike >= basis) & (g.bid > 0)]
+                    row = g.loc[g.strike.idxmin()] if len(g) else None
                 if row is not None:
                     n = ch[1] if ch is not None else sh // 100 if right == "C" else int((lev.get(d, 1.0) if isinstance(lev, pd.Series) else lev) * cash // (row.strike * 100))
                     if n and boundary and right == "P":

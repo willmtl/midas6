@@ -16623,7 +16623,15 @@ Large caps that rise >= 8% on earnings: excess over QQQ after 10 days falls from
 minus QQQ: top 30 17.9% CAGR, Sharpe 0.74, Omega 1.29, 8.5% without the best 3 months (2023+: -1.8%). Placebo moves of
 +4-8%: x10 -1.74 (t -3.2). Weakened by survivorship, not adopted. x20 +2.3-2.6 (t 2.0-2.4) is what remains.
 Report: reports/mega_shock_pit.md.
+2026-12-24 mega_shock 20-day check without overlap (non-overlapping 20-session blocks): top 30 +2.75 (t 1.6, median
++1.17), top 50 +2.34 (t 2.0); 2023+ t 0.6-1.1. 20-day book minus QQQ, without the best 3 months: 2023+ -1.3% (top 30),
+-2022 0.0% (top 50). Lead closed, refuted. reports/mega_shock_pit.md.
 
+## 2026-12-24 3 down days hold 5 on IWM by size of the 3-day drop (`engine/reports/iwm_3down_depth.md`)
+IWM 2000+, close > SMA200, 2 bp a side. A minimum drop of 2% (138 trades) or 3% (85) adds the most to the stack: 2.19 -> 2.36
+(IS 2.59/2.70, OOS 2.09/1.96), against 2.22 with any drop. Drops under 1.5% lose since 2020; 4%+ has too few trades.
+Without the SMA200 filter every variant lowers the stack (1.58-1.75). Before 2020 the stream is weak (Sharpe 0.31-0.45),
+and the threshold was picked after the fact: lead, paper-trade first. Base rule +0.03 here vs +0.16 in smallcap_signals, not reconciled.
 ## 2026-12-24: Stack stock signals on small caps (`engine/experiments/smallcap_signals.py`)
 RSI(2) dip-buy, 3 down days hold 5, 5-bar z-score and deep pullback on point-in-time single names under $2B (delisted
 kept), biotech vs non-bio, 25 bp a side: none beats costs or raises the stack (best: biotech deep pullback 0.54, zero
@@ -16716,6 +16724,15 @@ All in `engine/experiments/rates_credit_l12.py`. FRED times out from the stack: 
 - -10% / -20% overnight gap, equity loss: c0 a1.5 m2 -25.4% / -35.9%; c0 a2.0 m2 -30.5% / -41.2%; live c3 -23.3% / -33.6%; c6 -31.4% / -41.9%.
 - After -20% at 1.25x, equity left vs maintenance: c0 a1.5 m2 55.1% / 29.0%, a2.0 m2 48.5% / 30.3%, c3 58.0% / 27.6%: no call.
 - Correction: earlier notes labelled the -10% column "-20% gap"; fixed in stack_after_expiry_rule.md and the 2026-12-22 log entry.
+
+## 2026-12-24 Pullback swing sleeve: 3%-day trades and the top-500 universe (`engine/reports/stack_sleeve500.md`, `stack_sleeve3.py`, `stack_sleeve500.py`)
+
+- Live stack alone: IS 48.53/2.48/-8.24, OOS 43.32/2.18/-10.91. With the current 4%-day top-100 sleeve: IS 52.73/2.57/-8.24, OOS 44.90/2.28/-11.06. That sleeve stays the best.
+- Adding 3%-day trades (top 100) adds nothing: OOS 44.18 to 45.04 / Sharpe 2.28 to 2.30.
+- Every top-500 sleeve is worse in IS: Sharpe 1.97 to 2.24, maxDD down to -14.92. OOS Sharpe is 2.10 to 2.26, still below the top-100 sleeve's 2.28.
+- Per trade, only 6%+ days work in ranks 101-500: IS +9.83% (n 306), OOS +13.37% (n 86); filtered IS +11.73%, OOS +15.78%. 3-5% days in ranks 101-500 lose or stay flat in IS.
+- Backlog: a separate slot budget for 6%+ filtered ranks 101-500 on top of the 4% top-100 sleeve. Delisted coverage of the top 500 is not checked.
+
 ## Sharpe-3: tests waiting on ThetaData Pro (2026-12-24) — blocked
 
 After round 30 and the IV full-history check, every lead the current data can test has failed out of sample. The best honest result is still p4 + .5 EY, OOS 2.62. The user chose to upgrade to ThetaData Pro (+$80/mo).
@@ -16728,7 +16745,7 @@ Planned once Pro is active:
 Unblocks with: a Pro subscription on the same key. Then rerun the probe in this report and write the fetch with 8 concurrent requests.
 
 ### Update 2026-12-24: Pro active, but flat files have no history
-After the upgrade, `option_flat_file_eod` works for recent days: 2026-12-22 has 1.95M rows (EOD OHLC plus closing quote per contract, 6,359 roots), fetched in ~21 s. Dates before 2026-12-17 return PERMISSION_DENIED "Your first access date is: 20261217 for flat files": flat-file access starts at the subscription date. So test 1 (full chains for every name) cannot use flat files for 2020-2026. Pro still allows 8 concurrent requests on the per-name endpoints (Standard: 4) and history back to 2012, so a broader per-name sample runs about 2× faster, nothing more. Test 2 (trade-signed flow) would still need per-name trade_quote (~60 s per name-day) for history. Flat files can feed it forward only (paper collection from 2026-12-17).
+After the upgrade, `option_flat_file_eod` works for recent days: 2026-12-22 has 1.95M rows (EOD OHLC plus closing quote per contract, 6,359 roots), fetched in ~21 s. Dates before 2026-12-17 return PERMISSION_DENIED "Your first access date is: 20261217 for flat files". Correction (ThetaData docs, thetadata.net/docs/Flat-Files/Getting-Started.html): flat files are a rolling 7-calendar-day window for Pro (2026-12-24 minus 7 = 2026-12-17), not "from subscription start"; older days only via ThetaData sales. A market-wide daily archive must be fetched at least weekly or days are lost. So test 1 (full chains for every name) cannot use flat files for 2020-2026. Pro still allows 8 concurrent requests on the per-name endpoints (Standard: 4) and history back to 2012, so a broader per-name sample runs about 2× faster, nothing more. Test 2 (trade-signed flow) would still need per-name trade_quote (~60 s per name-day) for history. Flat files can feed it forward only (paper collection from 2026-12-17).
 
 ## (List 12, ideas 21-30) Market structure and settlement: 5 run, 5 blocked (2026-12-24)
 - 21 Rule 201 puts (`rule201_puts.py`): 769 triggered vs 2657 near-miss declines (same -5..-10% close), 116 names. ATM put price jump +10%/+5% (IS/OOS) vs +8%; put spread at ask/bid sum per $ -30% / -23% vs -13% / -22%, median -100% everywhere, p90 +107-129%. Without the top 5 triggered wins: -28%. Refuted, no mispricing to trade. [report](reports/rule201_puts.md)
@@ -16749,6 +16766,10 @@ After the upgrade, `option_flat_file_eod` works for recent days: 2026-12-22 has 
 - #98 hedge payoff timing (`hedge_timing.py`, `hedge_payoff_timing.md`): live stack drawdowns > 5% (5 IS, 5 OOS). Monthly QQQ 95% put at 0.3% budget pays +6% / +11% of the loss by the trough, gives back -17% / -9% after, -136k total. 95/85 spread +9% / +10%, then -16% / -8%. TLT ~0. GLD 10% unfunded -0.4% / -1.5% by trough, +68k total, +13% in the 8 worst months. Puts pay only when monetized at the trough; monthly accounting hides that.
 - #99 sleeve concentration (`sleeve_concentration.py`, `sleeve_concentration.md`): simplified BTC main sleeve 15% lifts OOS stack Sharpe 1.69 to 1.87; without top OOS episode 1.75, top 3 1.61. OI reset 5%: 1.73, without top 3 1.68 vs stack x0.95 1.69. All-period top 3 main episodes are IS (2020-10, 2020-12, 2023-10). Both sleeves are right-tail bets; keep sizes small.
 - #100 two paths (`two_paths.py`, `two_paths_qqq.md`): partial, stack equity only (assignments, hedge exits and swing cash need the backend simulator's trade log). 30-session windows, QQQ -2% to -10%: V paths ended higher for the stack (+4.6% IS / +5.2% OOS vs slow +3.1% / +1.6%) but with deeper in-window drawdowns (-3.5% / -6.3% vs -2.3% / -2.0%) and the worst window (2020-09 -10.3%). n 9/3 V, 11/9 slow.
+- #91 IBIT spreads (`ibit_spreads.py`, `btc_sleeves_ibit_spreads.md`): partly confirmed. OI-reset sleeve, 10%-premium ~45 DTE 100/110 call spread sleeve +57.2% vs IBIT shares +47.6% (14 episodes 2025-01 to 2026-10), worst -9.7% vs -19.9%, without best +38.7% vs +26.4%. Exit floored at spread intrinsic (the 15:50 bid of deep in-the-money spreads is far below it). Main sleeve lost in every form (-22% spreads, -24% shares, 16 spells); bills win.
+- #92 ETHA spreads (`eth_spreads.py`, `eth_etf_spreads.md`): refuted. ETHA call spread sleeve -33.5% (ETH leads BTC, 25 episodes) / -41.0% (ETH trend, 30), 2025-04 to 2026-10, both years negative; IBIT spread same dates -6.6% / +25.2%; ETHA shares +68% / +102% but +17% / +34% without the 2025-07 best episode. yfinance ETHA is reverse-split adjusted, so ETHA option spot comes from put-call parity; ETHA option bid/ask eats short spells.
+- #95 Deribit vs IBIT vol (`vol_lead.py`, `deribit_ibit_vol_lead.md`): refuted. Same session beta 1.10, corr 0.87; next-day lead corr -0.05.
+- #97 downside correlation hedges (`downside_corr.py`, `btc_qqq_downside_hedges.md`): refuted as a regime signal. 168 both-fall days (54 rising regime): IBIT 90% put covers 9% / 6%, QQQ 95% put 7% / 6%, smaller BTC 8% / 9%; all days +2.25 / -5.69 / +2.29 per $100.
 
 ## (List 12, ideas 61-70) Industry activity: 3 refuted, 7 blocked (2026-12-24)
 Script `engine/experiments/list12/industry.py`, output `engine/reports/list12_industry.txt`; share proxies (basket minus benchmark), options not priced since no signal survived OOS. Current FRED vintages with conservative release lags.
@@ -16768,6 +16789,12 @@ Is the crcl_three lead (hold CRCL while USDC 28d supply growth > 0) real? Refute
 - CRCL own trend (10/20/50d MA, 20/28d mom) -53 to -19%; weekly lead-lag USDC -> CRCL 0.19 at 2 weeks (81 weeks, ~1.7 SE).
 - Same rule since CRCL IPO beats hold on COIN/HOOD/MSTR/BTC (+40..+64 pt) but loses 2023 (COIN -370, MSTR -323, HOOD -63 pt): a 2025-26 crypto-bear filter. No paper trade.
 
+## (188) Short-squeeze two-stage entry (score watchlist, then buy shares on a confirmed start): refuted (2026-12-24)
+- Watchlist = `squeeze_score` top-k (fit IS); trigger = big up day + relative volume + close near high within N sessions; exits stop / trailing / target / time; small-cap costs; 52,650 configs fit on IS 2020-23.
+- Best IS config (top-5 watchlist, +5% day, 5x volume, close in top 25% of range, -8% stop, 25% trail, +30% target, 10 sessions): IS median -7.9%, win 47%, ex-top-5% mean +5.2% (n 51); OOS median -8.5%, win 16%, ex-top-5% mean -3.7% (n 31). Typical trade = stop-out.
+- Same trigger without watchlist: high-SI names IS/OOS median -8.5/-6.8%, all names -8.5/-8.5%. Watchlist helps a little, never enough; 2% of top-200 IS configs positive OOS median; ex-2021 same.
+- Caught GME 2021-01-21 (+29%), BBBY 2022-08-05 (+33%); IS edge = a few >+30% winners. 4%-day swing sleeve for scale: median +15.4% IS / +14.5% OOS.
+- `squeeze_entries(date)` kept for monitoring only. Limits: daily bars (stop checked first), trigger close as 15:50 proxy, no borrow fee, no float. Report: [squeeze_entry](reports/squeeze_entry.md).
 ## 2026-12-24 Multi-timeframe sweep-and-reclaim, Tom Vorwald video (`experiments/mtf_sweep_reclaim.py`)
 QQQ / SPY 5-minute, prior-day low/high as the daily level, out at the close, 1 bp a side. Reclaim of the prior low
 (spike below, close back above, long): QQQ +1.4bp t+0.2 <2021 / -10.2bp t-2.0 2021+; SPY +1.1 / -7.4bp t-2.2.
@@ -16803,3 +16830,32 @@ All US gappers 2017-2026 (open 10%+ up, $2-20), 1-minute first-pullback breakout
 volume gate known at entry: 4,371 trades. 2R exit gross -0.27% t-1.8 <2021 / -0.34% t-3.9 2021+; stop-or-close
 -1.11% / -0.66%; all five pillars (shares < 20M + news, 2021+) -0.68% t-2.0. Every year since 2018 negative; top 1% of
 trades +43 pt vs rest -77 pt. Refuted. Report: reports/warrior_pullback.md.
+Knife-edge (same report): 3% is a local peak (3.5% has no edge before 2020, 2.5% weaker tails); hold 7 > 5 > 3 at every
+threshold. "drop >= 3%, hold 7": stack 2.43 (IS 2.76, OOS 2.05). Picked after the fact; paper-trade.
+
+## 2026-12-24 3 down days by drop size on XBI: refuted (`engine/reports/xbi_3down_depth.md`)
+Same study as iwm_3down_depth on XBI 2006+. Every one of 30 cells (min drop 0-7% x hold 3/5/7, SMA200 filter) lowers the
+stack: best 2.15 vs 2.19; without the filter 1.38-1.45. Without the best 10 days nearly all cells <= 0. The IWM lead does
+not carry to biotech.
+
+## 2026-12-24 3 down days by drop size on IWC: same lead as IWM (`engine/reports/iwc_3down_depth.md`)
+IWC 2005+, SMA200 filter. Drop >= 3%, hold 5 (70 trades): stack 2.19 -> 2.36 (IS 2.65, OOS 2.04), without best 10 days
+0.50; 2.5-3.5% x hold 5-7 all 2.30-2.43. Hold 3 and no-filter variants lower the stack. Confirms the IWM rule (signal days
+IWM 82 / IWC 103 / 58 shared), not a separate stream.
+
+## 2026-12-24 Six bond-trading ideas on ETF total returns (engine/experiments/bond_ideas.py, engine/reports/bond_ideas.md)
+Daily total returns (bars plus ex-date dividends). In-sample period to 2019-12, out-of-sample 2020 onward. Corporate ETFs only from 2016-12.
+- Fallen angels: ANGL minus HYG returns +0.6%/yr (Sharpe 0.22 in-sample / 0.14 out-of-sample, beta 0.99). Without the top 5% of months: -0.002% / -0.096%. The edge is all 2020 (+8.5%). Refuted.
+- NAV discount: still blocked (hyg_nav_discount.md). Credit leads stocks: refuted earlier (hyg_credit_putspread.md, flagship credit gate).
+- Month-end extension, last 3 sessions: VCIT t +2.6/+2.7, AGG +2.9/+2.3, LQD +2.3/+1.6, IEF +3.7/+2.8 (18/20 years). Duration-hedged LQD-IEF: -0.08%/trade out-of-sample, 3-4 of 11 years positive. It is the Treasury effect, not credit (tsy_month_end.md: weak, +0.06 to the stack).
+- TLT 3/6/12-month trend vs T-bills: Sharpe 0.20-0.35 in-sample / 0.03-0.26 out-of-sample; without the top 5% of months the mean is about -0.3%. Refuted.
+- HYG minus IEF carry: Sharpe 0.26 / 0.33, worst month -13.8%, correlation with SPY 0.6; without the top 5% of months ~0. The 200-day moving-average filter makes it worse. Refuted (short-tail equity beta).
+
+## 2026-12-24 List 12 #101: NTR on the nitrogen fertilizer PPI alone (engine/experiments/ntr_ppi.py)
+- Long/short NTR 21 sessions on past-only terciles of the 3-month PPI change: IS +118.8 pt (+48.4 ex-top 10%), OOS +46.2 (+46.3),
+  2018-19 positive too; SPY-hedged OOS +39.0; entry on the 28th or a month later still works.
+- Not NTR-specific: hedged with MOS IS -71.2, with CF IS -34.2. Fertilizer-sector momentum after the PPI rises. Lead, not adopted.
+- Next: fertilizer basket minus SPY, then option pricing. Report: engine/reports/ntr_ppi.md.
+- Follow-up, fertilizer basket minus SPY: NTR+MOS+CF 2020+ IS +127.3 pt, OOS +39.7 (+11.0 ex-top 10%). MOS+CF minus SPY over
+  2005-2019 (141 trades, never looked at): mean -10 bp, median +7 bp; one month later -54 / -58. Refuted as a lasting edge:
+  it is the 2020+ fertilizer cycle, mostly the short side after the PPI falls.

@@ -1,5 +1,5 @@
 import datetime as dt, pandas as pd, numpy as np, os
-from thetadata import ThetaClient
+from engine.theta_rest import ThetaClient  # through the shared Theta Terminal: a direct login kicks its session
 fp = 'engine/.cache/qqq_dcal_spreads.parquet'
 if not os.path.exists(fp):
     c = ThetaClient(api_key=os.environ['K'])
