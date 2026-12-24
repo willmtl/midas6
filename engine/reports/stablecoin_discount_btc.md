@@ -16,7 +16,7 @@ drawdown within 20 days). The baseline is every day since 2017.
 | USDT < 0.995 | 10 (2017-2020) | +0.14 | -0.033 | 20% |
 | USDT < 0.99 | 8 | +0.027 | -0.038 | 38% |
 | USDC < 0.995 | 2 (2020-03-12, 2023-03-11) | +0.25 | -0.049 | 0% |
-| all days 2017+ | - | +0.012 | -0.051 (p10 -0.209) | - |
+| all days 2017+ | - | +0.012 | -0.051 (p10 -0.209) | 0.30 |
 
 - There have been no discount days since 2023-03-11 (USDC at 0.971, the SVB weekend). After that date BTC returned +28% over
   20 days. IBIT options began trading in 2024-11, so there are zero events in the IBIT era.

@@ -18,6 +18,6 @@ E = pd.DataFrame(rows); pd.set_option('display.width', 200)
 print(E.round(3).to_string(index=False))
 r = btc.pct_change()
 base20 = (btc.shift(-20) / btc - 1).dropna(); w20 = (btc[::-1].rolling(21).min()[::-1] / btc - 1).dropna()
-print(f"\nall days 2017+: r20 median {base20['2017':].median():.3f}, p10 {base20['2017':].quantile(.1):.3f}; worst20 median {w20['2017':].median():.3f}, p10 {w20['2017':].quantile(.1):.3f}")
+print(f"\nall days 2017+: r20 median {base20['2017':].median():.3f}, p10 {base20['2017':].quantile(.1):.3f}; worst20 median {w20['2017':].median():.3f}, p10 {w20['2017':].quantile(.1):.3f}, share < -10% {(w20['2017':] < -.1).mean():.2f}")
 for (c, th), g in E.groupby(['coin', 'th']):
     print(c, th, 'episodes', len(g), 'r20 median', round(g.r20.median(), 3), 'worst20 median', round(g.worst20.median(), 3), 'share worst20 < -10%', round((g.worst20 < -.1).mean(), 2))
