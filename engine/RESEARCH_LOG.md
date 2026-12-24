@@ -16954,3 +16954,11 @@ Report: reports/low_float_runners.md.
 - Permanent CEO after interim (`ceo_permanent`): internal 13 events (too few, 63d flips), external 52 events flat
   (63d +0.99% / +0.73%). Blocked.
 - Backlog cancellations (`backlog_cancel`): 590 events, 63d +0.16% IS / +1.14% OOS; record-backlog set -4.12% IS / +0.89% OOS. Refuted.
+
+## 2026-12-24: GLD 30-day breakout call spread, widened to 26 ETFs (`engine/experiments/breakout_call_spread.py`)
+- Refuted. Lead #19 (GLD breakout call spread, 2% sleeve) tested on 26 option-liquid ETFs (metals, energy, rates, international, US equity), 2020-2026, real bid/ask fills (16:15 end-of-day chains), with a matched placebo (same spread entered on any free day).
+- 360 breakout variants + 72 placebos (breakout length 20/30/55/100/250, expiry 35/50 days, long strike ATM or +2%, width 3/5/8%, hold 10/20, cost filter 15%/30%/none). Not one variant has a positive median at every cost level; with the 15% cost filter 11% of variants have a positive in-sample median, 7% out-of-sample.
+- Breakout beats placebo by ~5 points of median return on debit (in-sample and out-of-sample alike), but the bid/ask spread on both legs eats more than that.
+- In-sample plateau pick (100-day high, 50-day expiry, long +2%, short +5%, hold 20, cost <= 15%): in-sample median +17% / ex top 10% -9%; out-of-sample median +2% / ex top 10% -13%. On the live stack at 1% per spread: out-of-sample 42.5% / 2.17 / -9.2% becomes 43.0% / 1.90 / -12.6%. Worse.
+- Original GLD-only rule: in-sample median -40% (placebo -46%), out-of-sample +85%. Placebo always-on GLD call spread gives the same stack CAGR (47.9% vs 48.0%), so it is gold beta from 2024+, not the breakout.
+- Report: engine/reports/breakout_call_spread.md.
