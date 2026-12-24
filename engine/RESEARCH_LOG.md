@@ -16637,6 +16637,18 @@ Underlying first; options only if the underlying shows an edge in both halves (n
 - EWY around Korea short-sale ban lifts (`korea_short_ban`): inconclusive, 2 events. EWY 21d +3.5 (2021) / +4.8 (2025), ahead of EWT/EWJ in 2021; 30-DTE put skew unchanged (3.35 → 3.78 vs EWJ 4.84 → 5.14); 2025 swamped by the tariff crash.
 - Blocked (`blocked_intl_76_78_79_80`): #76 India monsoon (IMD regional revisions in PDFs only), #78 South Africa power (no Eskom load-shedding / EAF history), #79 Australia iron ore (no Port Hedland history), #80 WCS–WTI (Alberta API 403, no WCS on EODHD).
 Reports: reports/eu_us_pmi_gap.md, ecb_fed_divergence.md, yen_intervention.md, brazil_fx_ops.md, mexico_shipments.md, korea_short_ban.md, blocked_intl_76_78_79_80.md.
+## 2026-12-24 — List 12 execution and contract selection, ideas 1-10 (engine/experiments/list12_exec/)
+QQQ chain_1550 and chain5m (5-minute NBBO snapshots) 2020-2026, settled on the raw close; IS 2020-23, OOS 2024+.
+- Synchronized quotes (`list12_stale_quotes`): wheel pick stale at 15:50 on 0.5% of 2194 days; fresh-only IS median 0.309 vs all 0.309 per $100 strike. Refuted, no effect.
+- Opening chain fill (`list12_open_chain_fill`): chain ready at 09:35 on 93% of 2210 days; wait minus fixed median 0; OOS not-ready days median -0.005. Refuted.
+- Statement-level fees (`list12_fees_by_order_type`): blocked, no broker statements. Partial: fees 0.4-1.7% of |net| per package; 1% of mean P&L wheel put, 10% credit spread, 15% double calendar; no wheel put below $30 credit, so a minimum-credit rule never binds.
+- One adverse tick on the widest leg (`list12_adverse_tick`): ticks absorbable (median P&L at mid / $1) wheel put 116 / 168, credit spread 62 / 90, double calendar 29 / 7.5 (its half-spread across legs $43 > OOS median edge). Ranking confirmed; calendar is fragile.
+- Leg order (`list12_leg_order`): hedge-first minus simultaneous median 0 (q10 -1.2, q90 +1.2 per $100 width); short-first +0.57 IS / +0.39 OOS but second leg not firm on 26-44% of 2020-23 days. Keep simultaneous.
+- Failed roll (`list12_failed_roll`): 424 events; retry next session minus wait median +$41 IS / +$68 OOS per contract, mean -$6 / +$32; down legs q50 -$171 / -$224. Mixed, weak lead.
+- Wider spreads, fewer contracts (`list12_spread_width`): $2,000 debit, long 2% OTM, short 5/8/11/15%; fees $8 -> $4, closing cost $25 -> $9; IS down months median payoff 4,642 / 5,643 / 5,103 / 3,721. Current 8% best; refuted.
+- Two feeds (`list12_two_feeds`): blocked, only ThetaData option quotes; chain_1550 vs chain5m identical on 100% of 65,244 quotes (same vendor).
+- Zero-bid long wings (`list12_zero_bid_wings`): 80,581 zero-bid OTM put quotes, paid at expiry on 0.01%, mean payoff $0.02 vs $0.65 fee to close. Keep the wing for the fee.
+- Delta range pick (`list12_delta_range`): differs from mid-delta pick on 1.4% of 1747 days; median range width 0.004. Refuted, no effect.
 
 ## 2026-12-24 — List 12 ideas 11-20: options on the 4% day swing trades, all refuted (swing_options_l12)
 - `engine/experiments/swing_wheel/swing_options_l12.py`: 102 pullback10 4% day trades (2020-03+, IS 77 / OOS 25), EOD chains, buying at the ask and selling at the bid. Output `engine/reports/swing_options_l12.txt`.
