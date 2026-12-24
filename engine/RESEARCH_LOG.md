@@ -17218,3 +17218,4 @@ Verdict: refuted both ways. Gating cuts p4's best days; sizing up adds volatilit
 - 4% pullback swing (101 trades): shares +1017% summed vs 1 call +345, 2 calls +691; OOS +291 vs +142 / +283, worst-5 -25 vs -22 / -43.
 - RSI(2) ETFs (565 trades, 5-day holds): shares +336 vs 1 call -546 (mid +40); the spread and decay eat the move.
 - IBIT OI-reset (14 episodes): shares +47.6 vs 1 call +24.5, 2 calls +49.0; same profile, scaled. Keep shares everywhere.
+- Follow-up, whole mix with the freed capital kept in the stack (`swing_wheel/atm_call_mix.py`): swing sleeve as 2 calls per 100 shares, 44 trades as calls, 29 shares (no chain). Mix 47.64 / 2.39 / -9.97 vs shares 46.86 / 2.49 / -9.97; Sharpe IS 2.47 vs 2.64, OOS 2.27 vs 2.30. Monthly gain is the top 5 months only (without them IS -4.6%, OOS -0.8%). Not adopted.

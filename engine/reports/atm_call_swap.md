@@ -38,3 +38,24 @@ by choice and stay as they are.
 calls never improve the tail at equal delta. The only thing the calls do is cap the loss per trade at the premium, which you
 get just as well by buying fewer shares. Caveats: 101/162 swing trades had chains (EOD quotes for 83 of them, wider than 15:50);
 RSI(2) entry uses the 15:50 quote on the signal day, whose close sets the signal.
+
+## Follow-up: whole mix with the freed capital left in the stack
+
+Script `engine/experiments/swing_wheel/atm_call_mix.py`. Mix = stack + 30% 4% pullback swing sleeve (5 slots) + RSI(2), as
+`sleeves_perfect.py`. Swing share buys become 2 at-the-money ~45 DTE calls per 100 shares (ask in, bid out, mid marks);
+only the premium is taken from the stack, the rest of the slot keeps earning the stack. Trades with no cached chain keep
+their shares: 44 trades as calls, 29 as shares. The calls tied up 20% of the sleeve on invested days vs 42% for shares.
+
+| CAGR / Sharpe / max DD | full 2020-03 on | IS 2020-23 | OOS 2024+ |
+|---|---|---|---|
+| stack alone | 44.90 / 2.36 / -10.98 | 46.77 / 2.53 / -7.27 | 42.52 / 2.17 / -9.19 |
+| mix, swing sleeve in shares | 46.86 / 2.49 / -9.97 | 51.09 / 2.64 / -6.57 | 41.54 / 2.30 / -8.85 |
+| mix, swing sleeve in calls | 47.64 / 2.39 / -9.97 | 51.95 / 2.47 / -7.56 | 42.24 / 2.27 / -9.14 |
+
+Calls minus shares, summed monthly: IS +3.0% (without the top 5 months -4.6%), OOS +1.7% (without the top 5 months -0.8%).
+
+**Verdict: not adopted.** The freed capital adds about +0.8%/yr CAGR, but Sharpe falls in both halves (IS 2.64 to 2.47,
+OOS 2.30 to 2.27) and drawdown gets slightly worse. The whole gain comes from the 5 best months; without them the calls
+lose in both halves. Caveats: only 44 swing trades had chains (most priced from EOD quotes, wider than 15:50); the shares
+mix here (46.86 / 2.49) is a little below `sleeves_perfect.py`'s 47.67 / 2.52 (stack session calendar instead of a
+rerun wheel), the same for both rows.
