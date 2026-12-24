@@ -9,7 +9,7 @@ django.setup()
 import numpy as np, pandas as pd
 from concurrent.futures import ThreadPoolExecutor
 from django.db import connection
-from engine.theta_rest import ThetaClient  # through the shared Theta Terminal: a direct login kicks its session
+from engine.theta_rest import ThetaClient
 
 OUT = pathlib.Path("_flow"); OUT.mkdir(exist_ok=True)
 px = pd.read_sql("select ticker, date, close, volume from core_candle where date >= '2019-10-01'", connection)
