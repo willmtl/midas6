@@ -16986,12 +16986,15 @@ Sharpe up to 0.64 but doubles the stack's own QQQ dip exposure. Drop-size idea: 
   (63d +0.99% / +0.73%). Blocked.
 - Backlog cancellations (`backlog_cancel`): 590 events, 63d +0.16% IS / +1.14% OOS; record-backlog set -4.12% IS / +0.89% OOS. Refuted.
 
-## 2026-12-24 Trade-signed option flow before earnings (ThetaData Pro): day-before signal refuted, 5-day pending
+## 2026-12-24 Trade-signed option flow before earnings (ThetaData Pro): refuted (all 4 variants)
 - `backend/earn_flow_fetch.py` + `earn_flow_test.py`: every option trade signed against the NBBO (trade_quote), 30 large names, 800 events 2020-2026.
   Net call-minus-put signed premium on the day before the reaction (up to 15:45), long/short top/bottom IS tercile, excess vs SPY, 20 bp cost.
 - 1d: rank IC -0.048 IS / +0.059 OOS; trade median -0.99% IS / +0.39% OOS; OOS mean +0.48% falls to -0.04% without the top 5. Long side loses in both.
   1d30 (expiries <= 30 d): IC -0.069 / -0.005. Refuted; matches round 30's close-vs-mid proxy. Best result unchanged: p4 + .5 EY, OOS 2.62.
 - 5-day window (E-4..E) still fetching (~4 s per name-day, direct login per call because another client kicks the shared terminal). [report](reports/earn_option_flow.md)
+- 5-day window (days E-4..E-1 plus day E to 15:45): 5d OOS IC -0.020, median -0.23%, win 48%, mean w/o top 5 -0.90%; 5d30 OOS IC -0.048, median -0.71%, mean w/o top 5 -0.77%.
+- Long leg (heavy call buying) loses in all 8 cells, but only at the base rate: median excess reaction over all events is -0.63% IS / -0.83% OOS. Shorting it alone: mean w/o top 5 positive in 1 of 6 cells.
+- Verdict: refuted; trade-level signing adds nothing over round 30's proxy. Report: engine/reports/earn_option_flow.md.
 
 ## 2026-12-24 QQQ noise-band intraday momentum, perfecting pass: KEEP AS LEAD, paper rules kept (`engine/reports/noise_band_perfect.md`)
 - Scripts: `noise_band_perfect.py`, `noise_band_perfect_cost.py`. Fills now at the next minute's open: costs only 0.02 Sharpe (OOS 0.83 -> 0.81).
