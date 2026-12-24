@@ -586,10 +586,10 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [x] 16. Turbulence index gate. LEAD (round 33): halving p4 the day after turbulence > trailing 90th percentile: IS 3.09, OOS 2.78 (p4 2.95 / 2.53); gated p4 + .5 EY OOS 2.88 (was 2.62); tradable QQQ-hedge version OOS 2.78. Next: paper-trade. Universe variants (round 35): OOS 2.79-2.88, IS pick 2.79: honest estimate ~2.8. [report](../engine/reports/sharpe3_round35_turbulence_universe.md) [report](../engine/reports/sharpe3_round33_turbulence_gate.md)
 - [x] 17. Absorption ratio. Refuted as a gate (round 34): p4 earns more on high-AR days (IS 4.42 / OOS 3.76). Reversed sizing (1.5x on high AR + round 33 turbulence half-gate) + .5 EY OOS 2.94: weak, direction picked after the fact, not adopted. [report](../engine/reports/sharpe3_round34_absorption_ratio.md)
 - [ ] 18. Weekend theta: Friday vs Monday entry.
-- [ ] 19. Quarterly witching weeks.
+- [x] 19. Quarterly witching weeks. Refuted on p4 (round 36): flat in witching weeks OOS 2.53 = p4; low inside-Sharpe comes from 2021-22 and 2026 only. [report](../engine/reports/sharpe3_round36_calendar_gates.md)
 - [ ] 20. Nasdaq-100 annual reconstitution and special rebalances.
 - [ ] 21. Leveraged-ETF rebalancing flow at the close.
-- [ ] 22. Mega-cap earnings-cluster weeks.
+- [ ] 22. Mega-cap earnings-cluster weeks. *Blocked: core_earningsevent has no rows for the 7 mega-caps; needs an earnings-date history (EODHD calendar).* [report](../engine/reports/sharpe3_round36_calendar_gates.md)
 - [ ] 23. Buyback-blackout share of QQQ cap.
 - [ ] 24. Meta-labeling the wheel entries.
 - [ ] 25. Conformal prediction band for the weekly strike.
