@@ -185,3 +185,12 @@ Per share trade: mean +12.3%, median +16.7%, 84% win, OOS +12.7%. **The spread a
 - Placebo (random sessions, same names and hold): per trade mean -14%, median -69%, 46% win vs +19% / +42% / 70% real, so the entry signal is real. The placebo blend is 2.54 only because it has fewer trades in the sleeve.
 - Bug found and fixed after the run: the take-profit trigger was 50/75% of the width, not of the max profit, so with a debit near half the width it fired almost at once (tp rows -1% to -38% per trade). Rerun with `ONLY=tp` is pending; it cannot reach base, because daily marks put every variant below 2.4.
 - **Verdict: bull call on swing entries does not reach Sharpe 3 when marked honestly; shares on the same entries do (3.04, OOS 2.75).**
+
+### Does the swing signal only work on the top 100? (`swing_dump.py TOP=300`, `swing_universe.py`; shares, f 10%, marked daily, w10%)
+Universe = pit_top: top N by the prior year's dollar volume, $5B+ revenue, no ETFs (not market cap).
+| group | trades | names | mean | median | win | IS mean | OOS mean | blend | IS | OOS |
+|---|---|---|---|---|---|---|---|---|---|---|
+| top 100 | 153 | 79 | +12.0% | +16.0% | 84% | +11.7% | +13.1% | 3.08 | 3.30 | 2.77 |
+| ranks 101-300 only | 276 | 155 | +9.4% | +13.1% | 77% | +9.8% | +8.3% | 2.87 | 2.97 | 2.77 |
+| top 300 | 429 | 234 | +10.4% | +14.2% | 80% | +10.5% | +10.0% | 2.71 | 2.73 | 2.81 |
+The signal works outside the top 100 too (ranks 101-300: +9.4% per trade, 77% win, OOS +8.3%), but a bit weaker. With a fixed 10% per trade, more trades overlap and the sleeve gets more volatile, so the blend falls IS; size per trade would need to shrink with the trade count (not tested). Top 100 stays the best version. The **top-100 shares sleeve on all 153 trades: 3.08 / 3.30 / 2.77**, above base 2.90 / 3.08 / 2.65.
