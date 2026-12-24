@@ -99,6 +99,11 @@ app.conf.beat_schedule = {
         "task": "api.celery_tasks.shell_paper_daily",
         "schedule": crontab(hour=22, minute=50, day_of_week="1-5"),
     },
+    # Short-squeeze fade paper shorts (RESEARCH_LOG 193): new triggers + IBKR fee/locate. 23:10 UTC, weekdays.
+    "squeeze-fade-paper-daily": {
+        "task": "api.celery_tasks.squeeze_fade_paper_daily",
+        "schedule": crontab(hour=23, minute=10, day_of_week="1-5"),
+    },
     "sortino-watchlist-nightly": {
         "task": "api.celery_tasks.run_sortino_watchlist",
         "schedule": crontab(hour=22, minute=5),

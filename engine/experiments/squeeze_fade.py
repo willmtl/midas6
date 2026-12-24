@@ -9,7 +9,7 @@ Costs: IBorrowDesk fee (annual %, last snapshot before the entry day) x calendar
 or zero available shares = cannot short, skipped. Close >= $1, 20-session dollar volume >= $1M; trades with a split in the window
 dropped. Grid fit on IS 2020-23 by median (n >= 30), judged on OOS 2024+. Unadjusted Polygon grouped daily bars, no intraday.
   deck-stack exec backend -- timeout 2h env THREADS=1 python -u -W ignore -m engine.experiments.squeeze_fade"""
-import itertools, os, numpy as np, pandas as pd
+import itertools, json, os, sys, numpy as np, pandas as pd
 import engine.data as D
 import engine.experiments.short_squeeze_warn as W
 import engine.experiments.squeeze_entry as E
@@ -101,6 +101,29 @@ def line(lab, s):
             f'mean ex-worst5% {s["exw"]:+6.1%} worst {s["worst"]:+7.1%} 1% {s["q1"]:+7.1%} best {s["best"]:+6.1%} | median ex-GME/AMC/BBBY '
             f'{s["exmeme"]:+6.1%} ex-2021 {s["ex21"]:+6.1%} | fee median {s["fee"]:.1f}%')
 
+PAPER = D.ROOT / 'paper' / 'squeeze_fade.jsonl'
+WATCH = {('q0.5%', 10, .4, 'off25'), ('hiSI', 5, 1.0, 'off15'), ('q2%', 5, 1.0, 'down')}   # log 193: OOS-best, no-detector, IS-picked
+
+def paper():
+    """Forward test, weekdays (Celery squeeze-fade-paper-daily): append each new trigger of the WATCH configs in the last 5
+    sessions, with today's IBKR fee and shares available, to an append-only ledger. The trade (short at the next open, stop +50%,
+    target -30%, 20 sessions) is scored later by this backtest once the bars exist; the ledger adds the real locate and fee."""
+    from engine.experiments.auditor_scan import ibkr_borrow
+    rows = [json.loads(l) for l in PAPER.read_text().splitlines()] if PAPER.exists() else []
+    seen = {(r['date'], r['ticker'], r['alarm'], r['L'], r['g'], r['trig']) for r in rows}
+    Q = E.panels(); Q['DV20'] = E.dv20(Q); idx, last = Q['idx'], len(Q['idx']) - 1
+    T = events(Q); T = T[(T.i >= last - 4) & [k in WATCH for k in zip(T.alarm, T.L, T.g, T.trig)]]
+    ib, num = ibkr_borrow().set_index('ticker'), lambda x: None if pd.isna(x) else float(x)
+    new = [dict(date=str(idx[x.i].date()), recorded=str(pd.Timestamp.now('UTC')), ticker=t, alarm=x.alarm, L=int(x.L), g=float(x.g),
+                trig=x.trig, close=float(Q['C'].iat[x.i, x.j]), fee=num(ib.fee.get(t)), available=num(ib.available.get(t)))
+           for x in T.itertuples() for t in [Q['cols'][x.j]]]
+    new = [r for r in new if (r['date'], r['ticker'], r['alarm'], r['L'], r['g'], r['trig']) not in seen]
+    PAPER.parent.mkdir(parents=True, exist_ok=True)
+    with PAPER.open('a') as f: f.writelines(json.dumps(r) + '\n' for r in new)
+    print(f'last session {idx[last].date()}: {len(new)} new fade signals, ledger {len(rows) + len(new)}')
+    for r in new: print(r)
+
+if __name__ == '__main__' and sys.argv[1:] == ['paper']: paper(); sys.exit()
 if __name__ == '__main__':
     Q = E.panels(); Q['DV20'] = E.dv20(Q); say('panels', Q['C'].shape)
     FE, AV = borrow(Q['idx'], Q['cols']); SPL = E.splits(Q['C'])
