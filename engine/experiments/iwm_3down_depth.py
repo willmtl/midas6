@@ -23,13 +23,13 @@ f = yf.download('BIL', start='2015-01-01', progress=False, auto_adjust=True)['Cl
 sh = lambda x: x.mean() / x.std() * 252 ** .5 if x.std() > 0 else 0.0
 
 
-def stream(sig):
+def stream(sig, h=5):
     """Daily returns of the 1x book: in IWM for the 5 sessions after each signal (no overlap)."""
     pos, i, s = pd.Series(0.0, c.index), 0, sig.values
     while i < len(s) - 1:
         if s[i]:
-            pos.iloc[i + 1:i + 6] = 1.0
-            i += 5
+            pos.iloc[i + 1:i + 1 + h] = 1.0
+            i += h
         else:
             i += 1
     return pos * r - COST * pos.diff().abs().fillna(0)
@@ -56,5 +56,14 @@ for flt, ok in (('SMA200 filter', up200), ('no filter', pd.Series(True, c.index)
                    f"2000-19 {sh(p[:'2019']):.2f} 2020+ {sh(p['2020':]):.2f} | ex best10 {sh(p.drop(top)):.2f} | "
                    f"DD {(eq / eq.cummax() - 1).min() * 100:.0f}% | stack {sh(base):.2f}->{sh(mix):.2f} "
                    f"IS {sh(base[:'2023']):.2f}->{sh(mix[:'2023']):.2f} OOS {sh(base['2024':]):.2f}->{sh(mix['2024':]):.2f}")
+out.append('\n== knife-edge, SMA200 filter: min drop x hold (stack all / IS / OOS, ex best10)')
+for x in (2.5, 3, 3.5):
+    for h in (3, 5, 7):
+        p = stream(down3 & up200 & (drop >= x), h)
+        m = pd.concat([stk, p - f.reindex(p.index).fillna(0)], axis=1, join='inner').dropna()
+        base = m.iloc[:, 0] - f.reindex(m.index).fillna(0)
+        mix = base + m.iloc[:, 1]
+        out.append(f"  >={x}% hold {h}: {sh(mix):.2f} / {sh(mix[:'2023']):.2f} / {sh(mix['2024':]):.2f} | "
+                   f"2000-19 {sh(p[:'2019']):.2f} | ex best10 {sh(p.drop(p.nlargest(10).index)):.2f}")
 print('\n'.join(out))
 open('engine/reports/iwm_3down_depth.txt', 'w').write('\n'.join(out) + '\n')

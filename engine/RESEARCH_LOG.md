@@ -16794,3 +16794,5 @@ cell; 50-day context split rescues nothing. Refuted. Report: reports/mtf_sweep_r
 - 82 XOP lag vs XLE on an oil rise (USO for WTI, FRED timed out): 4-5 IS trades, 0% wins, no OOS. Refuted.
 - 85 DJIA splits, DIA-SPY straddle gap: moves inside normal noise, 2 events. No effect.
 - engine/data.fred now falls back to fred/<series>.csv when FRED times out and no parquet copy exists.
+Knife-edge (same report): 3% is a local peak (3.5% has no edge before 2020, 2.5% weaker tails); hold 7 > 5 > 3 at every
+threshold. "drop >= 3%, hold 7": stack 2.43 (IS 2.76, OOS 2.05). Picked after the fact; paper-trade.

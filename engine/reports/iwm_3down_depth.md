@@ -24,3 +24,15 @@ are a bit better (0.42-0.54 without the best 10 days), but the threshold was cho
 2020 the stream is weak (Sharpe 0.31-0.45). Paper-trade "drop >= 2%" beside the stack before any money.
 Note: the base rule here adds +0.03 to the stack, against +0.16 in smallcap_signals.md (different hold loop and window);
 not reconciled.
+
+## Knife-edge check around "drop >= 3%" (stack all / IS / OOS; stream Sharpe 2000-19; without best 10 days)
+
+| min drop | hold 3 | hold 5 | hold 7 |
+|---|---|---|---|
+| 2.5% | 2.12 / 2.43 / 1.77; 0.35; 0.25 | 2.27 / 2.57 / 1.90; 0.36; 0.39 | 2.29 / 2.55 / 1.99; 0.39; 0.43 |
+| 3% | 2.18 / 2.46 / 1.84; 0.40; 0.33 | 2.36 / 2.70 / 1.96; 0.45; 0.54 | 2.43 / 2.76 / 2.05; 0.41; 0.54 |
+| 3.5% | 2.13 / 2.46 / 1.73; 0.01; -0.07 | 2.31 / 2.72 / 1.81; 0.03; 0.17 | 2.42 / 2.85 / 1.89; 0.08; 0.27 |
+
+3% is a local peak: 2.5% has weaker tails and 3.5% has no edge before 2020 (Sharpe 0.01-0.08). Longer holds help at
+every threshold; hold 3 lowers the stack OOS. Best cell "drop >= 3%, hold 7": 2.43 / 2.76 / 2.05, also picked after the
+fact. Still a lead: paper-trade "drop >= 3%, hold 5-7" beside the stack.
