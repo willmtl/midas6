@@ -43,3 +43,7 @@ End-of-day spreads are wide (see rsi2_atm_call.md), so these mostly measure fric
 
 ## Not done
 - 15:50 quotes for the other 11 ETFs: ThetaData terminal returned "UNAUTHENTICATED: Invalid session ID" all session.
+
+## Addendum: stock replacement only when calls are cheap (entry implied vol / realized vol < 0.9 / 1.0 / 1.1), 15:50
+Every row below holding (best: delta 0.8 30d at ivrv < 0.9, used on 3% of trades: 139.8 vs 141.9; in-sample 90.8 vs 92.7,
+out-of-sample 48.9 vs 49.2). Cheap-looking implied vol at a dip still falls further as the dip rebounds. Refuted.

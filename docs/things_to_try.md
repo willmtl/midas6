@@ -640,9 +640,13 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [ ] Swing entries on the top 300 with per-trade size scaled by trade count (ranks 101-300 work: +9.4% per trade, 77% win; at fixed 10% the sleeve gets too volatile).
 - [ ] IV rank on swing entries needs more full-chain names (only 13 trades on 8 names); calls when IV/RV is cheap win per trade (median +82%) but not at equal risk.
 - [ ] Polymarket crypto up/down market making (thread 2026-12-24). *Blocked: no Polymarket book data, needs sub-100 ms infra; unblock with a trade archive + queue-aware backtester (engine/reports/polymarket_mm_thread.md).*
+- [ ] Bull call on the stack's own entry days. *Blocked: the swing sleeve's 163 trades span about 100 names, only 20 have 15:50 chains; about 300 h of fetch to unblock (engine/reports/bull_call_all.md).*
+- [ ] Polymarket crypto up/down market making (thread 2026-12-24). Built polymm/ (log 204): recorder + queue-aware backtester + paper runner. Next: `deck-stack up polymm-recorder` for 2-4 weeks, then backtest (engine/reports/polymm_build.md).
 - [ ] Calendar paper trade: log fill vs mid plus markout at +5/30/60 s and time resting per leg (engine/reports/polymarket_mm_thread.md).
 - [ ] Option leg capacity: our size vs quoted bid/ask size at 15:50 (engine/reports/polymarket_mm_thread.md).
 - [x] Short-squeeze with a different squeeze definition (shorts covered / run held), alarm refit. **Refuted** (log 200): no better detection, 0 configs positive in both halves.
 - [ ] Reg SHO threshold-list joiners >= $10, optionable, shortable at IB: plain 20-session short median +4.4% (ex-top5% +3.8%, OOS +10.0%, n 53, worst -60%). Post-hoc subset: confirm on more years / small size. [report](../engine/reports/regsho_short_borrow.md)
+- [x] Reg SHO options gated by implied volatility / IV rank (52-week percentile) and IV/RV. **Result:** refuted; low IV rank is the worst bucket (30-day ATM put -53%), high IV rank puts IS +33% / OOS -28% on n 7/8; IV is below realized vol in 62%, so the loss is spread plus the small stock move, not overpriced IV. `engine/reports/regsho_iv_rank.md`
+- [ ] Lead from the IV rank split: Reg SHO joiners with IV rank >= 0.5 had plain short median +16.7% (n 13, IS +5.7 / OOS +16.7) vs +1.1% below 0.5. Post-hoc, tiny n; recheck as a stock-short filter when more events exist
 - [x] Short-squeeze covering label from IBorrowDesk daily availability. **Refuted** (log 201).
 - [x] Short-squeeze stock selection by stacked classic conditions (SI/float, fee, availability, alarm). **Refuted** (log 202). Untested: float size, retail attention.
