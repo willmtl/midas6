@@ -3,7 +3,7 @@ for every SPY daily expiration since 2022-11-14 (Mon-Fri expirations). One parqu
 import os, sys, time, pathlib, datetime as dt, pandas as pd
 from engine.theta_rest import ThetaClient  # through the shared Theta Terminal: a direct login kicks its session
 
-OUT = pathlib.Path("_0dte"); OUT.mkdir(exist_ok=True)
+OUT = pathlib.Path("engine/.cache/backend/0dte"); OUT.mkdir(parents=True, exist_ok=True)
 c = ThetaClient(api_key=os.environ["THETADATA_API_KEY"])
 for d in pd.bdate_range("2022-11-14", "2026-12-18")[::-1]:  # newest first
     f = OUT / f"{d:%Y%m%d}.parquet"

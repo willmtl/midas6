@@ -1,7 +1,7 @@
 """Sharpe-3 round 30 data: daily option volume / signed flow per stock from ThetaData (STANDARD: option_history_eod, whole chain, one day per call, 0.4 s).
 Universe per day = top 50 by 60d median dollar volume with price > $5 at the previous month-end (DB candles, incl. delisted).
 Per (stock, day): call / put volume, and signed volume = volume x sign(last trade price - mid of the closing quote), a daily quote-rule proxy for
-buyer- vs seller-initiated flow (tick trade_quote takes ~60 s per name-day, too slow). One parquet per day under backend/_flow/; days run in passes
+buyer- vs seller-initiated flow (tick trade_quote takes ~60 s per name-day, too slow). One parquet per day under engine/.cache/backend/flow/; days run in passes
 (every 20th trading day first, then every 5th, then the gaps), so a partial run already covers 2020-2026. A day is saved only if >= 80% of names returned."""
 import os, time, threading, datetime as dt, pathlib, django
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from django.db import connection
 from engine.theta_rest import ThetaClient  # through the shared Theta Terminal: a direct login kicks its session
 
-OUT = pathlib.Path("_flow"); OUT.mkdir(exist_ok=True)
+OUT = pathlib.Path("engine/.cache/backend/flow"); OUT.mkdir(parents=True, exist_ok=True)
 px = pd.read_sql("select ticker, date, close, volume from core_candle where date >= '2019-10-01'", connection)
 px["date"] = pd.to_datetime(px["date"])
 C = px.pivot(index="date", columns="ticker", values="close")
