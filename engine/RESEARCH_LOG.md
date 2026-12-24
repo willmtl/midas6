@@ -17212,3 +17212,9 @@ p4 earns more inside clusters, not less: IS 5.54 / OOS 3.27 inside vs 2.64 / 2.4
 | 2x + turbulence + .5 EY | 3.26 | 2.64 | 2.15 |
 | turbulence + .5 EY (round 33 reference) | 3.22 | 2.88 | 2.47 |
 Verdict: refuted both ways. Gating cuts p4's best days; sizing up adds volatility faster than return, and every OOS figure is below the turbulence gate alone. Backlog 22 closed.
+
+## 2026-12-24 Stock buys replaced by at-the-money 45-day calls: REFUTED (`engine/reports/atm_call_swap.md`)
+- Same trades as the share legs, call nearest 45 DTE / at the money, ask in, bid out (`swing_wheel/atm_call_swap.py`).
+- 4% pullback swing (101 trades): shares +1017% summed vs 1 call +345, 2 calls +691; OOS +291 vs +142 / +283, worst-5 -25 vs -22 / -43.
+- RSI(2) ETFs (565 trades, 5-day holds): shares +336 vs 1 call -546 (mid +40); the spread and decay eat the move.
+- IBIT OI-reset (14 episodes): shares +47.6 vs 1 call +24.5, 2 calls +49.0; same profile, scaled. Keep shares everywhere.
