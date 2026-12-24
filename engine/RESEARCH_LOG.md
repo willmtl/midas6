@@ -16615,6 +16615,15 @@ Large caps that rise >= 8% on earnings: excess over QQQ after 10 days falls from
 minus QQQ: top 30 17.9% CAGR, Sharpe 0.74, Omega 1.29, 8.5% without the best 3 months (2023+: -1.8%). Placebo moves of
 +4-8%: x10 -1.74 (t -3.2). Weakened by survivorship, not adopted. x20 +2.3-2.6 (t 2.0-2.4) is what remains.
 Report: reports/mega_shock_pit.md.
+
+## (List 12, ideas 81-90) Funds, relative pricing, hedge instruments: 6 blocked, 4 scripted not run (2026-12-24)
+- 81 implied dividends vs CME dividend futures: blocked, no dividend futures history. Report: reports/dividend_futures_implied.md.
+- 83 structured-note payoff vs listed options: blocked, no note terms (424B2) or issuer CDS. Report: reports/structured_note_pricing.md.
+- 84 fund option positions from N-PORT: blocked, no derivatives-section parser (.data/nport_rosters.json holds equity rosters only). Report: reports/nport_option_holdings.md.
+- 86 ADR vs home listing gap: blocked, no synchronized home-market intraday prices. Report: reports/adr_home_gap.md.
+- 87 options on VIX futures vs VIX index options: blocked, no VIX-futures option data; VIX index call spreads already refuted as a hedge (idea 9 of the 2026-12-17 batch, line ~8814). Report: reports/vix_futures_options.md.
+- 89 TBF call vs TLT put spreads: blocked, no TBF chain on disk. Report: reports/tbf_vs_tlt.md.
+- 82 XOP lag vs XLE on an oil rise, 85 DJIA split DIA vs SPY straddles (2 events), 88 stocks and bonds both down GLD/UUP/QQQ, 90 KRE vs XLF put spreads after SPY 5d <= -3%: `engine/experiments/hedge_instruments.py` written (16:15 EOD chains, ask in / bid out, 10-session hold, IS 2020-22 / OOS 2023+, equal-premium return per debit) but not run: the fork worktree had no pandas and `deck-stack exec` mounts only the session worktree. Run: `deck-stack exec backend -- python -m engine.experiments.hedge_instruments`.
 ## 2026-12-24 Gap rows for the no-calendar stack (`engine/reports/stack_nocal_grid.md`, `stack_nocal_gap.py`)
 - -10% / -20% overnight gap, equity loss: c0 a1.5 m2 -25.4% / -35.9%; c0 a2.0 m2 -30.5% / -41.2%; live c3 -23.3% / -33.6%; c6 -31.4% / -41.9%.
 - After -20% at 1.25x, equity left vs maintenance: c0 a1.5 m2 55.1% / 29.0%, a2.0 m2 48.5% / 30.3%, c3 58.0% / 27.6%: no call.
