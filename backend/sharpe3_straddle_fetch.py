@@ -10,9 +10,9 @@ django.setup()
 import pandas as pd
 from concurrent.futures import ThreadPoolExecutor
 from django.db import connection
-from engine.theta_rest import ThetaClient  # through the shared Theta Terminal: a direct login kicks its session
+from engine.theta_rest import ThetaClient
 
-OUT = pathlib.Path("_straddle"); OUT.mkdir(exist_ok=True)
+OUT = pathlib.Path("engine/.cache/backend/straddle"); OUT.mkdir(parents=True, exist_ok=True)
 px = pd.read_sql("select ticker, date, close, volume from core_candle where date >= '2019-10-01'", connection)
 px["date"] = pd.to_datetime(px["date"])
 C = px.pivot(index="date", columns="ticker", values="close")
@@ -65,7 +65,7 @@ fri = lambda x: x + pd.Timedelta(days=(4 - x.weekday()) % 7)  # first Friday on 
 third_fri = lambda a: min((fri(pd.Timestamp(a.year + (a.month + k - 1) // 12, (a.month + k - 1) % 12 + 1, 15)) for k in (1, 2)), key=lambda x: abs((x - a).days - 30))
 ev = []
 if "earn" in sys.argv:
-    e = pd.read_parquet("_alt/earnings.parquet").dropna(subset=["report_date"])
+    e = pd.read_parquet("engine/.cache/backend/alt/earnings.parquet").dropna(subset=["report_date"])
     e["t"] = e.code.str[:-3]
     top = DV.reindex(e.t.unique()).nlargest(100).index
     for t, rd, bam in e[e.t.isin(top)][["t", "report_date", "before_after_market"]].itertuples(index=False):
@@ -74,7 +74,7 @@ if "earn" in sys.argv:
         if 10 <= i < len(S) and rd <= S[-1] and S[i - 10] >= pd.Timestamp("2020-03-03"):
             ev.append(("earn", t, S[i - 10], S[i], fri(S[min(i + 1, len(S) - 1)])))
 if "disp" in sys.argv:
-    top = DV.reindex(pd.read_parquet("_alt/earnings.parquet").code.str[:-3].unique()).nlargest(20).index  # largest single stocks
+    top = DV.reindex(pd.read_parquet("engine/.cache/backend/alt/earnings.parquet").code.str[:-3].unique()).nlargest(20).index  # largest single stocks
     ends = [S[S <= d][-1] for d in C.loc["2020-02-28":].resample("ME").last().index]
     for a in ends:
         i = S.get_loc(a)

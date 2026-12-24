@@ -1,5 +1,5 @@
 import datetime as dt, os, time
-from engine.theta_rest import ThetaClient  # through the shared Theta Terminal: a direct login kicks its session
+from engine.theta_rest import ThetaClient
 c = ThetaClient(api_key=os.environ["THETADATA_API_KEY"])
 t = time.time()
 try:

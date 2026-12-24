@@ -12,7 +12,7 @@ django.setup()
 import numpy as np, pandas as pd
 from django.db import connection
 
-F = pd.concat([pd.read_parquet(f).assign(date=pd.Timestamp(os.path.basename(f)[:8])) for f in sorted(glob.glob("_flow/*.parquet")) if os.path.getsize(f) > 4])
+F = pd.concat([pd.read_parquet(f).assign(date=pd.Timestamp(os.path.basename(f)[:8])) for f in sorted(glob.glob("engine/.cache/backend/flow/*.parquet")) if os.path.getsize(f) > 4])
 px = pd.read_sql("select ticker, date, close, volume from core_candle where date >= '2019-10-01'", connection)
 px["date"] = pd.to_datetime(px["date"])
 C = px.pivot(index="date", columns="ticker", values="close")
@@ -41,7 +41,7 @@ def ls(col, high_long):
     return out
 
 out = {"O/S low minus high": ls("os", False), "signed flow high minus low": ls("flow", True), "signed flow low minus high": ls("flow", False)}  # contrarian: added after high-low came out negative in 6 of 7 years
-e = pd.read_parquet("_alt/earnings.parquet")
+e = pd.read_parquet("engine/.cache/backend/alt/earnings.parquet")
 e["tk"], e["rd"] = e.code.str[:-3], pd.to_datetime(e.report_date)
 ret, cnt = pd.Series(0., days), pd.Series(0, days)
 for tk, rd, ba in zip(e.tk, e.rd, e.before_after_market):

@@ -7,7 +7,7 @@ from all_on_all_study import _prepare_indicators
 from pit_fundamentals import _ad_state, _split_factor, load_splits
 from core.models import Fundamental, OptionSnapshot
 from api.tasks import GICS2ETF
-from engine.theta_rest import ThetaClient  # through the shared Theta Terminal: a direct login kicks its session
+from engine.theta_rest import ThetaClient
 TC=ThetaClient(api_key=os.environ['THETADATA_API_KEY'])
 # existing polygon_hist (pc_vol, iv) by (ticker,date)
 poly={}
