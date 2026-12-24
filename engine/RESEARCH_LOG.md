@@ -16582,3 +16582,16 @@ Large caps that rise >= 8% on earnings: excess over QQQ after 10 days falls from
 minus QQQ: top 30 17.9% CAGR, Sharpe 0.74, Omega 1.29, 8.5% without the best 3 months (2023+: -1.8%). Placebo moves of
 +4-8%: x10 -1.74 (t -3.2). Weakened by survivorship, not adopted. x20 +2.3-2.6 (t 2.0-2.4) is what remains.
 Report: reports/mega_shock_pit.md.
+
+## (184) List 12 rates and credit batch: breakevens, CLO vs loans, hedged UST, munis, belly, dealer inventory refuted; LQD vs Treasuries weak lead; issuer curve, Fed distribution, issuance blocked (2026-12-24)
+All in `engine/experiments/rates_credit_l12.py`. FRED times out from the stack: curves come from home.treasury.gov par yields (nominal and real), SOFR/EFFR and primary-dealer positions from markets.newyorkfed.org, and the few FRED-only series are fetched locally and passed in. Non-overlapping events ≥ 10 sessions apart, past-only 2-year quantiles.
+- Near-term breakeven jump with flat 5y5y forward (`breakeven_shape`, #41): 71 events. TLT−IEF 10d median −0.11 IS / −0.10 OOS, same as the rate-rise control and all sessions. Refuted. Report: reports/breakeven_shape.md.
+- JAAA (AAA CLO) drop while BKLN holds (`clo_loans`, #42): 34 events since 2020-10. BKLN 10d +0.18 / +0.31, 21d −0.14 / −0.14; when both fell, 21d −0.09 / +0.53. No delayed loan drop. Refuted. Report: reports/clo_loans.md.
+- Foreign investors' FX-hedged UST yield, monthly covered-interest-parity proxy (`hedged_ust`, #43): signs flip. JPY "hedged yield down" IEF next month −0.98 OOS but +0.05 IS; EUR "up" −0.49 IS, +0.17 OOS. Refuted; daily FX-forward history still missing. Report: reports/hedged_ust.md.
+- Issuer short vs long bonds before refinancing (#44): blocked, needs TRACE or CDS by maturity. Report: reports/issuer_curve_puts.md.
+- MUB relative-yield shock vs duration-hedged Treasuries (`muni_shock`, #45): 108 events since 2008. Hedged 21d median −0.12 IS / −0.06 OOS, below all sessions (+0.18 / +0.02). No convergence. Refuted. Report: reports/muni_shock.md.
+- Intermediate-curve (7y vs 2y/30y) move for IEF (`belly_move`, #46): belly up IEF 10d +0.21 IS (−2.2 without the top 10%) / −0.00 OOS. No better than the plain 10y signal. Refuted. Report: reports/belly_move.md.
+- Fed meeting outcome distribution (#47): blocked, needs fed-funds or SOFR futures and options history. Report: reports/fed_meeting_distribution.md.
+- Primary-dealer inventory build plus SOFR−EFFR financing (`dealer_inventory`, #48): 46 signal weeks since 2013. TLT 20d +0.96 IS / −1.57 OOS vs all weeks +0.16 / −1.29; adding the TLT downtrend turns OOS positive (+1.36, n 9). No edge over base drift. Refuted. Report: reports/dealer_inventory.md.
+- LQD paired with duration-matched Treasuries after credit tightens (`lqd_credit`, #49): 85 events. LQD rates-hedged 21d +0.26 IS / +0.27 OOS (win 57% / 64%, positive without the top 10%) vs LQD alone +0.03 / +0.20. Weak lead, about +0.2 pt a month: too small for four option legs. Not adopted. Report: reports/lqd_credit.md.
+- Treasury follow-through after heavy corporate issuance (#50): blocked, needs a daily IG issuance calendar (SIFMA is monthly only). Report: reports/corporate_issuance_treasury.md.
