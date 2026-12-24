@@ -1,2 +1,2 @@
-events with prices {'atm': 954, 'shell': 362, 'auditor': 276}
-events per sleeve {'de-SPAC short raw': 194, 'de-SPAC short SPY-hedged': 194, 'de-SPAC short, cover when fee doubles raw': 194, 'de-SPAC short, cover when fee doubles SPY-hedged': 194, 'ATM short fee >= 10% raw': 817, 'ATM short fee >= 10% SPY-hedged': 817}
+events with prices {'atm': 954, 'shell': 362, 'auditor': 304}
+events per sleeve {'de-SPAC short raw': 194, 'de-SPAC short SPY-hedged': 194, 'de-SPAC short, cover when fee doubles raw': 194, 'de-SPAC short, cover when fee doubles SPY-hedged': 194, 'auditor-resignation short raw': 266, 'auditor-resignation short SPY-hedged': 266, 'ATM short fee >= 10% raw': 817, 'ATM short fee >= 10% SPY-hedged': 817}
