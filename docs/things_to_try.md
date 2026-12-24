@@ -606,7 +606,7 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [x] 2. Broken-wing put butterfly in place of the monthly 2/8% put spread. Refuted, round 43 (engine/reports/sharpe3_round43_rebuilt_legs.md).
 - [x] 3. Deep-ITM call as stock replacement for assigned shares. Refuted, round 43 (engine/reports/sharpe3_round43_rebuilt_legs.md).
 - [x] 4. In-the-money covered call (0.65-0.75 delta) to exit assigned shares fast. Refuted, round 42 (engine/reports/sharpe3_round42_wheel_strike_timing.md).
-- [ ] 5. Variance-swap-replicated variance risk premium as a size gate. Proxy VXN - realized tested (round 39): sign flips IS/OOS, not adopted; true replication needs option strip (ThetaData). [report](../engine/reports/sharpe3_round39_garch_vxn.md)
+- [x] 5. Variance-swap-replicated variance risk premium as a size gate. Proxy VXN - realized tested (round 39): sign flips IS/OOS, not adopted; true replication needs option strip (ThetaData). [report](../engine/reports/sharpe3_round39_garch_vxn.md) **Result (Sharpe-3 round 46):** replicated from the cached QQQ 15:50 chains (corr with VXN 0.987); refuted, IS pick OOS 2.91 / no-10-best 2.50 vs 2.88 / 2.47. [report](../engine/reports/sharpe3_round46_variance_swap_gate.md)
 - [x] 6. GARCH(1,1) / EGARCH forecast vs implied. Round 39: VXN - GARCH sign consistent IS/OOS (top decile p4 3.55/5.82, bottom 1.43/1.61) but no sizing beats turbulence + .5 EY on IS; OOS max 2.99. Not adopted. [report](../engine/reports/sharpe3_round39_garch_vxn.md)
 - [x] 7. Hidden Markov regime model. Refuted (round 37): best IS pick (turbulence + HMM p>.8) OOS 2.78 < turbulence alone 2.88. [report](../engine/reports/sharpe3_round37_regime_gates.md)
 - [x] 8. Change-point detection on QQQ volatility. Refuted (round 37): CUSUM best OOS 2.95 rests on 7% of OOS days; IS-ranked below turbulence alone. [report](../engine/reports/sharpe3_round37_regime_gates.md)
@@ -636,4 +636,8 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [ ] Paper-test the short-squeeze dip entry (log 199): ledger paper/squeeze_dip.jsonl; score at >= 30 signals (~mid 2027).
 - [x] Bull call spread to reach Sharpe 3 (grid, sleeves, overlay on the stack + shells; QQQ/SPY, AAPL/MSFT/NVDA, top-5, top-10, sector ETFs + IWM; 16:15 and 15:50). **Refuted** (engine/reports/bull_call_all.md): no out-of-sample result beats the base (best 2.62 vs 2.65).
 - [ ] Bull call on the stack's own entry days. *Blocked: the swing sleeve's 163 trades span about 100 names, only 20 have 15:50 chains; about 300 h of fetch to unblock (engine/reports/bull_call_all.md).*
+- [ ] Polymarket crypto up/down market making (thread 2026-12-24). *Blocked: no Polymarket book data, needs sub-100 ms infra; unblock with a trade archive + queue-aware backtester (engine/reports/polymarket_mm_thread.md).*
+- [ ] Calendar paper trade: log fill vs mid plus markout at +5/30/60 s and time resting per leg (engine/reports/polymarket_mm_thread.md).
+- [ ] Option leg capacity: our size vs quoted bid/ask size at 15:50 (engine/reports/polymarket_mm_thread.md).
+- [x] Short-squeeze with a different squeeze definition (shorts covered / run held), alarm refit. **Refuted** (log 200): no better detection, 0 configs positive in both halves.
 - [ ] Reg SHO threshold-list joiners >= $10, optionable, shortable at IB: plain 20-session short median +4.4% (ex-top5% +3.8%, OOS +10.0%, n 53, worst -60%). Post-hoc subset: confirm on more years / small size. [report](../engine/reports/regsho_short_borrow.md)

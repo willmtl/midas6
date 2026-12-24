@@ -1,0 +1,172 @@
+MR K3 all (exp 0.58)               | 2000-2012  17.1%  -24% S1.01 | 2013-now   9.8%  -25% S0.79 | 2020-now  16.9%  -22% S1.10 | 2020-2022  17.5%  -22% S0.95 | 2023-now  16.5%  -11% S1.35
+MR K3 above200 (exp 0.45)          | 2000-2012  10.6%  -16% S1.05 | 2013-now   6.4%  -16% S0.68 | 2020-now   9.9%  -10% S0.93 | 2020-2022  10.3%   -9% S0.93 | 2023-now   9.6%  -10% S0.93
+MR K5 all (exp 0.47)               | 2000-2012  13.5%  -25% S0.90 | 2013-now   7.7%  -26% S0.69 | 2020-now  13.5%  -22% S0.99 | 2020-2022  14.9%  -22% S0.87 | 2023-now  12.6%   -8% S1.23
+MR K5 above200 (exp 0.35)          | 2000-2012   8.0%  -16% S0.95 | 2013-now   5.5%  -14% S0.70 | 2020-now   8.8%   -8% S1.04 | 2020-2022  10.2%   -5% S1.15 | 2023-now   7.9%   -8% S0.96
+MR K10 all (exp 0.31)              | 2000-2012   9.2%  -21% S0.77 | 2013-now   5.4%  -27% S0.57 | 2020-now   9.9%  -22% S0.85 | 2020-2022  11.8%  -22% S0.77 | 2023-now   8.6%   -7% S1.10
+MR K10 above200 (exp 0.21)         | 2000-2012   5.1%  -15% S0.83 | 2013-now   4.3%  -11% S0.78 | 2020-now   6.5%   -6% S1.18 | 2020-2022   7.8%   -4% S1.34 | 2023-now   5.5%   -6% S1.05
+TSMOM 8 ETF                        | 2000-2012   6.3%  -27% S0.53 | 2013-now   3.9%  -38% S0.32 | 2020-now   4.6%  -25% S0.35 | 2020-2022  -1.8%  -24% S-0.01 | 2023-now   9.4%  -17% S0.65
+TLT+GLD when SPY<200d              | 2000-2012   1.8%  -17% S0.25 | 2013-now   0.8%  -24% S0.16 | 2020-now  -0.6%  -24% S-0.04 | 2020-2022  -4.9%  -24% S-0.41 | 2023-now   2.5%   -5% S0.55
+
+== wheel + MR sleeve, 2020-03+ (weights picked on 2020-22, judged 2023+) ==
+wheel                              | 2000-2012   nan%  nan% S nan | 2013-now  31.3%  -10% S1.83 | 2020-now  31.3%  -10% S1.83 | 2020-2022  35.3%   -9% S1.81 | 2023-now  28.6%  -10% S1.88
+  corr wheel/MR K5 above200: 2020-22 0.26  2023+ 0.39
+  0.80 wheel + 0.20 MR K5 above200 | 2000-2012   nan%  nan% S nan | 2013-now  26.7%   -8% S1.88 | 2020-now  26.7%   -8% S1.88 | 2020-2022  30.1%   -8% S1.87 | 2023-now  24.3%   -8% S1.89
+  0.70 wheel + 0.30 MR K5 above200 | 2000-2012   nan%  nan% S nan | 2013-now  24.4%   -7% S1.89 | 2020-now  24.4%   -7% S1.89 | 2020-2022  27.6%   -7% S1.91 | 2023-now  22.2%   -7% S1.89
+  0.50 wheel + 0.50 MR K5 above200 *IS pick | 2000-2012   nan%  nan% S nan | 2013-now  19.9%   -7% S1.87 | 2020-now  19.9%   -7% S1.87 | 2020-2022  22.5%   -6% S1.94 | 2023-now  18.0%   -7% S1.82
+  corr wheel/TSMOM 8 ETF: 2020-22 0.08  2023+ 0.51
+  1.00 wheel + 0.00 TSMOM 8 ETF *IS pick | 2000-2012   nan%  nan% S nan | 2013-now  31.3%  -10% S1.83 | 2020-now  31.3%  -10% S1.83 | 2020-2022  35.3%   -9% S1.81 | 2023-now  28.6%  -10% S1.88
+  0.80 wheel + 0.20 TSMOM 8 ETF    | 2000-2012   nan%  nan% S nan | 2013-now  25.9%  -10% S1.74 | 2020-now  25.9%  -10% S1.74 | 2020-2022  27.5%   -8% S1.71 | 2023-now  24.8%  -10% S1.76
+  0.70 wheel + 0.30 TSMOM 8 ETF    | 2000-2012   nan%  nan% S nan | 2013-now  23.2%  -10% S1.64 | 2020-now  23.2%  -10% S1.64 | 2020-2022  23.6%   -8% S1.60 | 2023-now  22.9%  -10% S1.67
+  0.50 wheel + 0.50 TSMOM 8 ETF    | 2000-2012   nan%  nan% S nan | 2013-now  17.8%  -11% S1.32 | 2020-now  17.8%  -11% S1.32 | 2020-2022  16.1%   -9% S1.20 | 2023-now  19.1%  -11% S1.42
+  corr wheel/TLT+GLD when SPY<200d: 2020-22 -0.03  2023+ 0.08
+  1.00 wheel + 0.00 TLT+GLD when SPY<200d *IS pick | 2000-2012   nan%  nan% S nan | 2013-now  31.3%  -10% S1.83 | 2020-now  31.3%  -10% S1.83 | 2020-2022  35.3%   -9% S1.81 | 2023-now  28.6%  -10% S1.88
+  0.80 wheel + 0.20 TLT+GLD when SPY<200d | 2000-2012   nan%  nan% S nan | 2013-now  24.5%   -9% S1.81 | 2020-now  24.5%   -9% S1.81 | 2020-2022  26.5%   -9% S1.73 | 2023-now  23.1%   -8% S1.91
+  0.70 wheel + 0.30 TLT+GLD when SPY<200d | 2000-2012   nan%  nan% S nan | 2013-now  21.2%   -9% S1.78 | 2020-now  21.2%   -9% S1.78 | 2020-2022  22.3%   -9% S1.65 | 2023-now  20.4%   -7% S1.92
+  0.50 wheel + 0.50 TLT+GLD when SPY<200d | 2000-2012   nan%  nan% S nan | 2013-now  14.7%  -10% S1.62 | 2020-now  14.7%  -10% S1.62 | 2020-2022  14.1%  -10% S1.34 | 2023-now  15.2%   -6% S1.92
+
+== stack + MR sleeve, 2020-03+ (weights picked on 2020-22, judged 2023+) ==
+stack                              | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+  corr stack/MR K5 above200: 2020-22 0.11  2023+ 0.26
+  0.80 stack + 0.20 MR K5 above200 | 2000-2012   nan%  nan% S nan | 2013-now  37.2%   -9% S2.42 | 2020-now  37.2%   -9% S2.42 | 2020-2022  44.1%   -6% S2.66 | 2023-now  32.3%   -9% S2.23
+  0.70 stack + 0.30 MR K5 above200 | 2000-2012   nan%  nan% S nan | 2013-now  33.4%   -8% S2.44 | 2020-now  33.4%   -8% S2.44 | 2020-2022  39.5%   -5% S2.70 | 2023-now  29.1%   -8% S2.24
+  0.60 stack + 0.40 MR K5 above200 *IS pick | 2000-2012   nan%  nan% S nan | 2013-now  29.7%   -7% S2.43 | 2020-now  29.7%   -7% S2.43 | 2020-2022  35.0%   -5% S2.71 | 2023-now  25.9%   -7% S2.22
+  0.50 stack + 0.50 MR K5 above200 | 2000-2012   nan%  nan% S nan | 2013-now  26.0%   -6% S2.40 | 2020-now  26.0%   -6% S2.40 | 2020-2022  30.7%   -5% S2.70 | 2023-now  22.8%   -6% S2.17
+  corr stack/TSMOM 8 ETF: 2020-22 0.04  2023+ 0.35
+  1.00 stack + 0.00 TSMOM 8 ETF *IS pick | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+  0.80 stack + 0.20 TSMOM 8 ETF    | 2000-2012   nan%  nan% S nan | 2013-now  36.3%   -9% S2.27 | 2020-now  36.3%   -9% S2.27 | 2020-2022  41.2%   -6% S2.46 | 2023-now  32.9%   -9% S2.12
+  0.70 stack + 0.30 TSMOM 8 ETF    | 2000-2012   nan%  nan% S nan | 2013-now  32.1%   -9% S2.15 | 2020-now  32.1%   -9% S2.15 | 2020-2022  35.2%   -6% S2.30 | 2023-now  29.9%   -9% S2.04
+  0.50 stack + 0.50 TSMOM 8 ETF    | 2000-2012   nan%  nan% S nan | 2013-now  23.9%  -11% S1.73 | 2020-now  23.9%  -11% S1.73 | 2020-2022  23.7%   -9% S1.72 | 2023-now  24.0%  -11% S1.73
+  corr stack/TLT+GLD when SPY<200d: 2020-22 -0.02  2023+ 0.08
+  1.00 stack + 0.00 TLT+GLD when SPY<200d *IS pick | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+  0.80 stack + 0.20 TLT+GLD when SPY<200d | 2000-2012   nan%  nan% S nan | 2013-now  34.8%   -9% S2.34 | 2020-now  34.8%   -9% S2.34 | 2020-2022  40.1%   -6% S2.48 | 2023-now  31.1%   -9% S2.22
+  0.70 stack + 0.30 TLT+GLD when SPY<200d | 2000-2012   nan%  nan% S nan | 2013-now  29.9%   -8% S2.30 | 2020-now  29.9%   -8% S2.30 | 2020-2022  33.7%   -5% S2.39 | 2023-now  27.2%   -8% S2.23
+  0.50 stack + 0.50 TLT+GLD when SPY<200d | 2000-2012   nan%  nan% S nan | 2013-now  20.5%   -6% S2.10 | 2020-now  20.5%   -6% S2.10 | 2020-2022  21.5%   -5% S1.98 | 2023-now  19.8%   -6% S2.23
+
+== stack + sleeves overlay (stack weight 1, sleeves added on margin) ==
+BTC 20d trend                      | 2000-2012   nan%  nan% S nan | 2013-now  44.4%  -51% S1.10 | 2020-now  44.4%  -51% S1.10 | 2020-2022  55.6%  -51% S1.13 | 2023-now  36.9%  -33% S1.11
+corr with stack 2020-22 / 2023+: {'MR K5 above200': 0.11, 'BTC 20d trend': 0.05, 'TSMOM 8 ETF': 0.04} {'MR K5 above200': 0.26, 'BTC 20d trend': 0.02, 'TSMOM 8 ETF': 0.35}
+IS pick MR 0.6 BTC 0.15 TS 0.0     | 2000-2012   nan%  nan% S nan | 2013-now  62.6%  -12% S2.61 | 2020-now  62.6%  -12% S2.61 | 2020-2022  76.5%   -9% S2.88 | 2023-now  53.2%  -12% S2.41
+MR 0.4 BTC 0.1 TS 0                | 2000-2012   nan%  nan% S nan | 2013-now  56.6%  -12% S2.59 | 2020-now  56.6%  -12% S2.59 | 2020-2022  68.7%   -8% S2.85 | 2023-now  48.4%  -12% S2.39
+MR 0.3 BTC 0.1 TS 0.2              | 2000-2012   nan%  nan% S nan | 2013-now  56.8%  -11% S2.49 | 2020-now  56.8%  -11% S2.49 | 2020-2022  66.8%   -8% S2.73 | 2023-now  50.1%  -11% S2.31
+MR 0.5 BTC 0.1 TS 0.3              | 2000-2012   nan%  nan% S nan | 2013-now  60.1%  -13% S2.42 | 2020-now  60.1%  -13% S2.42 | 2020-2022  69.7%   -9% S2.66 | 2023-now  53.6%  -13% S2.24
+stack Sharpe by year {2020: 3.13, 2021: 1.09, 2022: 3.25, 2023: 2.67, 2024: 0.4, 2025: 2.69, 2026: 3.09} | without 10 best days 2.05
+IS pick Sharpe by year {2020: 3.96, 2021: 2.05, 2022: 2.51, 2023: 3.55, 2024: 0.95, 2025: 2.61, 2026: 3.01} | without 10 best days 2.33
+MR K3 all hedged                   | 2000-2012   6.3%  -13% S0.72 | 2013-now  -1.6%  -27% S-0.21 | 2020-now   0.4%  -14% S0.09 | 2020-2022   0.7%   -9% S0.12 | 2023-now   0.1%  -11% S0.06
+MR K3 above200 hedged              | 2000-2012   2.1%  -19% S0.32 | 2013-now  -2.2%  -33% S-0.33 | 2020-now  -2.7%  -27% S-0.33 | 2020-2022  -3.5%  -14% S-0.41 | 2023-now  -2.1%  -18% S-0.26
+MR K5 all hedged                   | 2000-2012   3.7%  -10% S0.60 | 2013-now  -1.9%  -28% S-0.35 | 2020-now  -1.0%  -16% S-0.14 | 2020-2022  -0.7%   -7% S-0.09 | 2023-now  -1.3%  -13% S-0.19
+MR K5 above200 hedged              | 2000-2012   1.0%  -13% S0.23 | 2013-now  -1.8%  -28% S-0.41 | 2020-now  -2.4%  -22% S-0.42 | 2020-2022  -2.4%  -10% S-0.44 | 2023-now  -2.3%  -16% S-0.41
+resid rev L5 z1.5 (gross 0.99)     | 2000-2012   5.6%  -13% S0.69 | 2013-now  -2.1%  -33% S-0.21 | 2020-now  -2.4%  -33% S-0.18 | 2020-2022  -3.2%  -25% S-0.20 | 2023-now  -1.8%  -20% S-0.16
+resid rev L5 z2 (gross 0.47)       | 2000-2012   3.8%  -10% S0.71 | 2013-now  -0.4%  -22% S-0.04 | 2020-now  -0.2%  -20% S0.01 | 2020-2022  -0.8%  -17% S-0.04 | 2023-now   0.2%  -11% S0.07
+resid rev L10 z1.5 (gross 1.07)    | 2000-2012   4.5%  -20% S0.55 | 2013-now  -1.2%  -36% S-0.11 | 2020-now   0.1%  -23% S0.06 | 2020-2022  -3.4%  -23% S-0.22 | 2023-now   2.7%  -20% S0.34
+resid rev L3 z1.5 (gross 0.91)     | 2000-2012   5.9%  -15% S0.76 | 2013-now  -3.3%  -39% S-0.36 | 2020-now  -2.7%  -26% S-0.21 | 2020-2022  -1.7%  -18% S-0.07 | 2023-now  -3.5%  -17% S-0.37
+
+== round 2 vs stack (corr 2020-22/2023+; IS-picked overlay weight) ==
+stack + 0.3 MR K3 all hedged c-0.11/-0.14 | 2000-2012   nan%  nan% S nan | 2013-now  45.3%  -11% S2.39 | 2020-now  45.3%  -11% S2.39 | 2020-2022  54.1%   -6% S2.60 | 2023-now  39.2%  -11% S2.23
+stack + 0.0 MR K3 above200 hedged c-0.14/-0.10 | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+stack + 0.2 MR K5 all hedged c-0.12/-0.14 | 2000-2012   nan%  nan% S nan | 2013-now  44.7%  -11% S2.37 | 2020-now  44.7%  -11% S2.37 | 2020-2022  53.5%   -6% S2.58 | 2023-now  38.7%  -11% S2.20
+stack + 0.0 MR K5 above200 hedged c-0.14/-0.07 | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+stack + 0.0 resid rev L5 z1.5 c0.05/-0.01 | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+stack + 0.0 resid rev L5 z2 c0.07/0.04 | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+stack + 0.0 resid rev L10 z1.5 c-0.02/-0.03 | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+stack + 0.0 resid rev L3 z1.5 c0.08/0.02 | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+stack vol-timed 10d tgt 15% (avg 1.37) | 2000-2012   nan%  nan% S nan | 2013-now  44.7%  -12% S2.29 | 2020-now  44.7%  -12% S2.29 | 2020-2022  48.8%  -12% S2.42 | 2023-now  41.7%  -12% S2.19
+stack vol-timed 10d tgt 25% (avg 1.71) | 2000-2012   nan%  nan% S nan | 2013-now  68.4%  -15% S2.37 | 2020-now  68.4%  -15% S2.37 | 2020-2022  75.8%  -14% S2.53 | 2023-now  63.3%  -15% S2.25
+stack vol-timed 20d tgt 15% (avg 1.32) | 2000-2012   nan%  nan% S nan | 2013-now  46.5%  -13% S2.32 | 2020-now  46.5%  -13% S2.32 | 2020-2022  52.4%  -13% S2.42 | 2023-now  42.4%  -11% S2.25
+stack vol-timed 20d tgt 25% (avg 1.70) | 2000-2012   nan%  nan% S nan | 2013-now  67.4%  -16% S2.31 | 2020-now  67.4%  -16% S2.31 | 2020-2022  76.8%  -14% S2.51 | 2023-now  60.9%  -16% S2.16
+stack vol-timed 60d tgt 15% (avg 1.22) | 2000-2012   nan%  nan% S nan | 2013-now  46.2%  -12% S2.24 | 2020-now  46.2%  -12% S2.24 | 2020-2022  50.2%  -11% S2.28 | 2023-now  43.4%  -12% S2.21
+stack vol-timed 60d tgt 25% (avg 1.67) | 2000-2012   nan%  nan% S nan | 2013-now  72.0%  -17% S2.30 | 2020-now  72.0%  -17% S2.30 | 2020-2022  76.9%  -14% S2.41 | 2023-now  68.6%  -17% S2.22
+stack | ac1 daily -0.14 | W-FRI S2.51 (IS 2.96 OOS 2.20, neg 38%) | ME S2.42 (IS 2.79 OOS 2.17, neg 26%) | QE S1.97 (IS 2.09 OOS 1.83, neg 7%)
+overlay IS pick | ac1 daily -0.13 | W-FRI S2.88 (IS 3.37 OOS 2.53, neg 32%) | ME S2.88 (IS 3.40 OOS 2.55, neg 17%) | QE S2.36 (IS 2.77 OOS 2.06, neg 4%)
+
+== round 3: non-QQQ wheels vs stack ==
+GLD down c0.05/0.13                | 2000-2012   nan%  nan% S nan | 2013-now   4.7%  -21% S0.45 | 2020-now   4.7%  -21% S0.45 | 2020-2022   3.4%  -13% S0.34 | 2023-now   5.7%  -21% S0.54
+GLD down+intra c0.02/0.14          | 2000-2012   nan%  nan% S nan | 2013-now   4.5%  -24% S0.41 | 2020-now   4.5%  -24% S0.41 | 2020-2022   3.0%  -19% S0.29 | 2023-now   5.6%  -24% S0.51
+TLT down c0.04/0.08                | 2000-2012   nan%  nan% S nan | 2013-now  -1.1%  -36% S-0.02 | 2020-now  -1.1%  -36% S-0.02 | 2020-2022 -10.2%  -36% S-0.68 | 2023-now   6.0%  -15% S0.57
+TLT down+intra c0.04/0.08          | 2000-2012   nan%  nan% S nan | 2013-now  -1.1%  -36% S-0.03 | 2020-now  -1.1%  -36% S-0.03 | 2020-2022 -10.4%  -36% S-0.70 | 2023-now   6.1%  -15% S0.57
+XLE down c0.08/0.12                | 2000-2012   nan%  nan% S nan | 2013-now  18.8%  -15% S1.05 | 2020-now  18.8%  -15% S1.05 | 2020-2022  20.6%  -15% S1.06 | 2023-now  17.5%  -14% S1.04
+XLE down+intra c0.07/0.12          | 2000-2012   nan%  nan% S nan | 2013-now  16.8%  -17% S0.94 | 2020-now  16.8%  -17% S0.94 | 2020-2022  18.2%  -17% S0.93 | 2023-now  15.8%  -14% S0.95
+IWM down c0.30/0.28                | 2000-2012   nan%  nan% S nan | 2013-now  13.0%  -29% S0.67 | 2020-now  13.0%  -29% S0.67 | 2020-2022  12.8%  -29% S0.58 | 2023-now  13.1%  -25% S0.81
+IWM down+intra c0.31/0.27          | 2000-2012   nan%  nan% S nan | 2013-now  12.8%  -29% S0.66 | 2020-now  12.8%  -29% S0.66 | 2020-2022  12.7%  -29% S0.57 | 2023-now  12.8%  -25% S0.80
+corr among the down wheels 2020+: [[1.0, 0.2, -0.02, 0.18], [0.2, 1.0, -0.11, 0.1], [-0.02, -0.11, 1.0, 0.25], [0.18, 0.1, 0.25, 1.0]]
+stack + (0, 0, 0.25, 0) GLD/TLT/XLE/IWM | 2000-2012   nan%  nan% S nan | 2013-now  51.6%  -11% S2.49 | 2020-now  51.6%  -11% S2.49 | 2020-2022  61.5%   -7% S2.71 | 2023-now  44.9%  -11% S2.33
+stack + 0.25 each                  | 2000-2012   nan%  nan% S nan | 2013-now  58.2%  -12% S2.30 | 2020-now  58.2%  -12% S2.30 | 2020-2022  64.2%  -10% S2.30 | 2023-now  54.0%  -12% S2.31
+stack + 0.5 each                   | 2000-2012   nan%  nan% S nan | 2013-now  71.1%  -17% S2.05 | 2020-now  71.1%  -17% S2.05 | 2020-2022  73.4%  -15% S1.93 | 2023-now  69.5%  -17% S2.18
+stack + MR .6 + BTC .15 + wheels IS pick | 2000-2012   nan%  nan% S nan | 2013-now  70.0%  -12% S2.69 | 2020-now  70.0%  -12% S2.69 | 2020-2022  85.3%  -10% S2.93 | 2023-now  59.7%  -12% S2.50
+
+== round 4: non-tech wheel basket ==
+  CVX down       S 0.54 cagr   8.1% dd  -22% corr stack 0.08
+  KO down        S 1.07 cagr  12.4% dd  -15% corr stack -0.05
+  MCD down       S 0.60 cagr   8.4% dd  -24% corr stack 0.08
+  JNJ down       S 0.57 cagr   7.3% dd  -17% corr stack -0.01
+  MRK down       S 0.63 cagr  11.1% dd  -32% corr stack 0.11
+  ABBV down      S 0.74 cagr  12.2% dd  -23% corr stack 0.03
+  LLY down       S 1.25 cagr  33.4% dd  -23% corr stack 0.07
+  LIN down       S 0.60 cagr   8.6% dd  -18% corr stack 0.09
+  JPM down       S 0.71 cagr  11.5% dd  -30% corr stack 0.09
+  PG down        S 0.94 cagr  13.0% dd  -18% corr stack -0.02
+  PEP down       S 0.28 cagr   3.1% dd  -28% corr stack -0.00
+  WMT down       S 1.01 cagr  16.6% dd  -24% corr stack 0.06
+  UNH down       S 0.14 cagr   0.6% dd  -54% corr stack 0.03
+  XOM down       S 0.53 cagr  10.3% dd  -36% corr stack 0.14
+  HD down        S 0.54 cagr   8.1% dd  -28% corr stack 0.08
+  COST down      S 0.83 cagr  13.5% dd  -29% corr stack 0.03
+  V down         S 0.77 cagr  13.6% dd  -23% corr stack 0.15
+  MA down        S 0.85 cagr  17.7% dd  -20% corr stack 0.13
+  BRK.B down     S 1.03 cagr  13.3% dd  -24% corr stack 0.11
+  GS down        S 0.76 cagr  15.5% dd  -30% corr stack 0.20
+  ABT down       S-0.01 cagr  -1.6% dd  -42% corr stack 0.02
+  DIS down       S 0.13 cagr  -0.1% dd  -51% corr stack 0.26
+  IBM down       S 0.66 cagr   6.1% dd  -17% corr stack 0.00
+avg pairwise corr 0.2
+basket all (23) c0.19/0.17         | 2000-2012   nan%  nan% S nan | 2013-now  11.8%  -10% S1.33 | 2020-now  11.8%  -10% S1.33 | 2020-2022  13.2%  -10% S1.39 | 2023-now  10.8%   -9% S1.29
+stack + 0.7 basket all             | 2000-2012   nan%  nan% S nan | 2013-now  56.5%  -12% S2.53 | 2020-now  56.5%  -12% S2.53 | 2020-2022  67.4%   -9% S2.73 | 2023-now  49.1%  -12% S2.38
+stack + MR/BTC/XLE/basket (0.4, 0.15, 0.25, np.float64(0.25)) | 2000-2012   nan%  nan% S nan | 2013-now  71.8%  -13% S2.73 | 2020-now  71.8%  -13% S2.73 | 2020-2022  87.4%  -10% S2.95 | 2023-now  61.5%  -13% S2.56
+    monthly S3.01 (OOS 2.79) | by year {2020: 4.04, 2021: 2.16, 2022: 2.58, 2023: 3.83, 2024: 1.14, 2025: 2.38, 2026: 3.61} | ex 10 best days 2.47 | gross extra 1.05
+basket ex LLY (22) c0.19/0.16      | 2000-2012   nan%  nan% S nan | 2013-now  10.8%  -10% S1.23 | 2020-now  10.8%  -10% S1.23 | 2020-2022  12.2%  -10% S1.28 | 2023-now   9.7%   -8% S1.19
+stack + 0.6 basket ex LLY          | 2000-2012   nan%  nan% S nan | 2013-now  54.0%  -11% S2.50 | 2020-now  54.0%  -11% S2.50 | 2020-2022  64.5%   -9% S2.69 | 2023-now  46.8%  -11% S2.35
+stack + MR/BTC/XLE/basket (0.4, 0.15, 0.25, np.float64(0.25)) | 2000-2012   nan%  nan% S nan | 2013-now  71.4%  -13% S2.72 | 2020-now  71.4%  -13% S2.72 | 2020-2022  87.0%  -10% S2.94 | 2023-now  61.1%  -13% S2.55
+    monthly S2.99 (OOS 2.77) | by year {2020: 4.04, 2021: 2.13, 2022: 2.56, 2023: 3.78, 2024: 1.13, 2025: 2.38, 2026: 3.61} | ex 10 best days 2.46 | gross extra 1.05
+p4 alone: track IS 2.94 OOS 2.55 ex10 2.12 | alt IS 3.01 OOS 2.37 ex10 1.77
+stack alone: track OOS 2.20 alt OOS 2.17
+
+== 4. stability of p4 + .5 FCF yield (L/S, 10 bp, GC .5% + HTB 5% illiquid third)
+rolling 12m Sharpe gain vs p4: share > 0 0.59, median 0.08, 10th pct -0.16, worst -0.39 at 2021-03-17
+  2021-03..2022: share > 0 0.61 median 0.47
+  2023: share > 0 0.72 median 0.11
+  2024: share > 0 0.97 median 0.25
+  2025: share > 0 0.06 median -0.09
+  2026: share > 0 0.54 median 0.06
+by year Sharpe p4 -> p4 + .5: {2020: (4.04, 3.71), 2021: (2.13, 2.41), 2022: (2.56, 3.08), 2023: (3.78, 3.73), 2024: (1.13, 1.2), 2025: (2.38, 2.28), 2026: (3.61, 4.03)}
+monthly gain (pp) all: n 82 sum 10.7 median 0.05 pos 0.56 without top 5 -4.9 without top 10% -10.8 worst 5 -9.1
+monthly gain (pp) track IS: n 34 sum 9.2 median 0.14 pos 0.59 without top 5 -2.5 without top 10% 0.6 worst 5 -7.6
+monthly gain (pp) track OOS: n 48 sum 1.5 median 0.02 pos 0.54 without top 5 -11.4 without top 10% -9.8 worst 5 -8.4
+monthly gain (pp) alt IS: n 46 sum 10.7 median 0.17 pos 0.59 without top 5 -1.7 without top 10% -0.1 worst 5 -8.0
+monthly gain (pp) alt OOS: n 36 sum -0.0 median 0.01 pos 0.53 without top 5 -11.8 without top 10% -9.1 worst 5 -8.4
+track OOS: p4 61.1 / 2.55 / -13.0 ex10 2.12 ex top5 months 1.87 | p4 + .5 61.9 / 2.64 / -13.7 ex10 2.24 ex top5 months 1.98
+alt OOS: p4 61.9 / 2.37 / -13.0 ex10 1.77 ex top5 months 1.57 | p4 + .5 62.2 / 2.46 / -13.7 ex10 1.89 ex top5 months 1.62
+stack track OOS: 38.9 / 2.20 / -11.0 -> + .5 EY 39.6 / 2.28 / -10.4, ex10 1.71 -> 1.81
+stack alt OOS: 42.5 / 2.17 / -9.2 -> + .5 EY 42.7 / 2.24 / -10.0, ex10 1.53 -> 1.63
+factor alone by year: {2020: -1.51, 2021: 0.98, 2022: 1.88, 2023: 0.42, 2024: 0.05, 2025: -0.92, 2026: 0.57}
+
+== 4. stability of p4 + .5 earnings yield (L/S, 10 bp, GC .5% + HTB 5% illiquid third)
+rolling 12m Sharpe gain vs p4: share > 0 0.49, median -0.01, 10th pct -0.21, worst -0.46 at 2021-03-15
+  2021-03..2022: share > 0 0.59 median 0.35
+  2023: share > 0 0.41 median -0.04
+  2024: share > 0 0.67 median 0.09
+  2025: share > 0 0.01 median -0.09
+  2026: share > 0 0.65 median 0.12
+by year Sharpe p4 -> p4 + .5: {2020: (4.04, 3.67), 2021: (2.13, 2.32), 2022: (2.56, 2.97), 2023: (3.78, 3.5), 2024: (1.13, 1.14), 2025: (2.38, 2.33), 2026: (3.61, 3.91)}
+monthly gain (pp) all: n 82 sum -1.4 median -0.03 pos 0.49 without top 5 -13.6 without top 10% -18.8 worst 5 -11.1
+monthly gain (pp) track IS: n 34 sum 4.0 median 0.10 pos 0.53 without top 5 -6.9 without top 10% -3.3 worst 5 -9.3
+monthly gain (pp) track OOS: n 48 sum -5.3 median -0.19 pos 0.46 without top 5 -14.8 without top 10% -13.4 worst 5 -9.2
+monthly gain (pp) alt IS: n 46 sum 1.6 median -0.01 pos 0.50 without top 5 -9.2 without top 10% -7.4 worst 5 -10.0
+monthly gain (pp) alt OOS: n 36 sum -3.0 median -0.13 pos 0.47 without top 5 -11.9 without top 10% -9.6 worst 5 -8.3
+track OOS: p4 61.1 / 2.55 / -13.0 ex10 2.12 ex top5 months 1.87 | p4 + .5 59.1 / 2.58 / -13.3 ex10 2.16 ex top5 months 1.92
+alt OOS: p4 61.9 / 2.37 / -13.0 ex10 1.77 ex top5 months 1.57 | p4 + .5 60.6 / 2.43 / -13.3 ex10 1.85 ex top5 months 1.62
+stack track OOS: 38.9 / 2.20 / -11.0 -> + .5 EY 37.2 / 2.20 / -10.7, ex10 1.71 -> 1.72
+stack alt OOS: 42.5 / 2.17 / -9.2 -> + .5 EY 41.3 / 2.21 / -10.7, ex10 1.53 -> 1.59
+factor alone by year: {2020: -1.65, 2021: 0.58, 2022: 1.35, 2023: -0.65, 2024: -0.25, 2025: -0.88, 2026: 0.2}
+placebo FCF yield p4 + .5 OOS 2023+: real 2.67, shuffled median 2.28 95th 2.46 p 0.00
+placebo FCF yield p4 + .5 OOS 2024+: real 2.48, shuffled median 2.10 95th 2.32 p 0.00
+ Container deck-rotation-5df245-backend-run-82a8a0533c8e Creating 
+ Container deck-rotation-5df245-backend-run-82a8a0533c8e Created
