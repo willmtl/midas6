@@ -445,16 +445,16 @@ Options on the 4%-day swing sleeve
 - [x] Spread for half the max holding period, renewed only if setup still qualifies, vs one full-period spread; cost and late-recovery capture. Refuted; half-period + renewal costs 8.9% vs 6.9% of position IS, median P&L +2.8 vs +1.7 IS but +6.6 vs +7.7 OOS, worse q05 (-9.1 vs -7.0). [report](../engine/reports/swing_half_period_spread.md)
 - [x] Stock debit spreads when the company supplies most of the 4% move, sector spreads when shared; each vs shares. Refuted; stock-specific 4% days (n 30): stock spread median +55 IS / +2.7 OOS; sector-shared (n 72): ETF spread -62.7 IS / +51.0 OOS; no split holds. [report](../engine/reports/swing_stock_vs_sector.md)
 Market structure and settlement
-- [ ] Put pricing after SEC Rule 201 trigger vs declines just short of it; are put spreads unusually expensive/cheap.
-- [ ] Dual-class conversions: listed options converge after ratio adjustment; vs stock pair, deliverable changes.
-- [ ] First month of options on newly eligible stocks: first-week skew vs stock vol for predicting risk; established-chain controls.
-- [ ] Real Nasdaq closing-auction imbalance for the QQQ spread decision beyond the afternoon move (prior proxy test, RESEARCH_LOG ~line 9167).
-- [ ] New weekly expiration added to an ETF: volume/spread migration, does the wheel's expiry preference hold.
-- [ ] Futures-roll basis dislocation predicting next-session index option repricing (after rates, dividends).
-- [ ] T+2 vs T+1 stock settlement replay after assignments in a cash account; how often entry is possible a day earlier.
-- [ ] Bond-market holidays (equities open, Treasuries closed): short-dated index spread pricing vs matched days.
-- [ ] Liquidating ETF holdings: rank constituents by position vs normal volume; options on most exposed names around the window.
-- [ ] Cash merger closes: last executable exit of adjusted options vs holding for settlement; capital tie-up.
+- [x] Put pricing after SEC Rule 201 trigger vs declines just short of it; are put spreads unusually expensive/cheap. Refuted: triggered put spreads lose like near misses (sum per $ -30% IS / -23% OOS vs -13% / -22%; median -100%). [report](../engine/reports/rule201_puts.md)
+- [ ] Dual-class conversions: listed options converge after ratio adjustment; vs stock pair, deliverable changes. *Blocked: second classes rarely have listed options; 1-3 cases ever.* [report](../engine/reports/dual_class_conversion.md)
+- [ ] First month of options on newly eligible stocks: first-week skew vs stock vol for predicting risk; established-chain controls. *Blocked: needs a new-listing list plus first-week chains (heavy ThetaData fetch).* [report](../engine/reports/new_option_listings.md)
+- [ ] Real Nasdaq closing-auction imbalance for the QQQ spread decision beyond the afternoon move (prior proxy test, RESEARCH_LOG ~line 9167). *Blocked: Nasdaq NOII history is paid.* [report](../engine/reports/nasdaq_imbalance_real.md)
+- [x] New weekly expiration added to an ETF: volume/spread migration, does the wheel's expiry preference hold. No change: new expiries take 10-16% of volume, incumbent spreads don't widen; Friday stays tightest (QQQ OOS 3.3% vs 3.9-4.0%). [report](../engine/reports/new_weekly_expiry.md)
+- [ ] Futures-roll basis dislocation predicting next-session index option repricing (after rates, dividends). *Blocked: no ES futures data.* [report](../engine/reports/futures_roll_basis.md)
+- [x] T+2 vs T+1 stock settlement replay after assignments in a cash account; how often entry is possible a day earlier. Irrelevant: 1.6 entries/yr a session earlier, worth median +0.03% of strike (sum driven by 3 days). [report](../engine/reports/t1_settlement.md)
+- [x] Bond-market holidays (equities open, Treasuries closed): short-dated index spread pricing vs matched days. Note only: holiday implied move slightly lower, realized/implied 0.39 vs 0.68 IS, 0.34 vs 0.69 OOS (QQQ); n 14. [report](../engine/reports/bond_holiday_options.md)
+- [ ] Liquidating ETF holdings: rank constituents by position vs normal volume; options on most exposed names around the window. *Blocked: needs 497 filings + N-PORT holdings; liquidating funds tiny vs ADV.* [report](../engine/reports/liquidating_etf.md)
+- [x] Cash merger closes: last executable exit of adjusted options vs holding for settlement; capital tie-up. Hold for settlement: last-day bid is 3-14% (median ~$200/contract) below intrinsic in 6 deals; mid is about intrinsic. [report](../engine/reports/cash_merger_exit.md)
 Company events
 - [ ] Convertible called for redemption: skew change or follow-through, controlling for prior rally.
 - [ ] Actual tender-offer proration disclosed: continuation or reversal; options vs ordinary buybacks of similar size.
@@ -511,16 +511,16 @@ International markets
 - [ ] Australian iron-ore shipments vs Chinese demand diverging: EWA spreads vs shares.
 - [ ] WCS–WTI discount: Canadian-heavy producer spreads vs crude-only rule and less-exposed producers.
 Funds, relative pricing, and hedge instruments
-- [ ] Dividends implied by index option forwards vs CME dividend futures, synchronized prices and financing.
-- [ ] Oil curve shape change with XOP lagging XLE: paired options vs ETF pair.
-- [ ] Structured-note payoff priced with listed options and bills (early redemption, issuer credit) vs actual offer price.
-- [ ] Fund option holdings from N-PORT on filing date vs contemporaneous OI and price (SEC).
-- [ ] Price-weighted index split: DIA vs SPY option repricing around effective date.
-- [ ] ADR vs home listing gap (synchronized, ratio, FX): US spreads only if gap closes through the ADR.
-- [ ] VIX futures options vs VIX index options at matched budget and horizon during basket losses.
-- [ ] Stocks and bonds both fall: equal-premium GLD vs UUP vs QQQ spreads; inflation vs liquidity shocks.
-- [ ] TBF call spread vs TLT put spread at matched rate exposure; multi-day payoff after costs.
-- [ ] KRE vs XLF put spreads by actual bank constituent exposure on the same stress signal.
+- [ ] Dividends implied by index option forwards vs CME dividend futures, synchronized prices and financing. *Blocked: no CME dividend futures history; the implied-vs-realized half is buildable from chain_1550/SPY but not run.* [report](../engine/reports/dividend_futures_implied.md)
+- [ ] Oil curve shape change with XOP lagging XLE: paired options vs ETF pair. *Curve part blocked (no oil futures curve); WTI-spot version scripted in engine/experiments/hedge_instruments.py, not run yet.*
+- [ ] Structured-note payoff priced with listed options and bills (early redemption, issuer credit) vs actual offer price. *Blocked: needs note terms (424B2 parser or SRP) and issuer CDS.* [report](../engine/reports/structured_note_pricing.md)
+- [ ] Fund option holdings from N-PORT on filing date vs contemporaneous OI and price (SEC). *Blocked: needs an N-PORT derivatives-section parser with filing dates.* [report](../engine/reports/nport_option_holdings.md)
+- [ ] Price-weighted index split: DIA vs SPY option repricing around effective date. *Two events since 2020 (AAPL 2020-08-31, WMT 2024-02-26); scripted in engine/experiments/hedge_instruments.py, not run yet.*
+- [ ] ADR vs home listing gap (synchronized, ratio, FX): US spreads only if gap closes through the ADR. *Blocked: no synchronized home-market intraday prices.* [report](../engine/reports/adr_home_gap.md)
+- [ ] VIX futures options vs VIX index options at matched budget and horizon during basket losses. *Blocked: no options-on-VIX-futures data; VIX index call spreads already refuted as a hedge (RESEARCH_LOG ~line 8814).* [report](../engine/reports/vix_futures_options.md)
+- [ ] Stocks and bonds both fall: equal-premium GLD vs UUP vs QQQ spreads; inflation vs liquidity shocks. *UUP has no cached chain (shares only); scripted in engine/experiments/hedge_instruments.py, not run yet.*
+- [ ] TBF call spread vs TLT put spread at matched rate exposure; multi-day payoff after costs. *Blocked: no TBF chain on disk (needs a ThetaData fetch; options thin).* [report](../engine/reports/tbf_vs_tlt.md)
+- [ ] KRE vs XLF put spreads by actual bank constituent exposure on the same stress signal. *Constituent part blocked (no point-in-time holdings); same-signal KRE vs XLF scripted in engine/experiments/hedge_instruments.py, not run yet.*
 BTC sleeves and portfolio validation
 - [ ] Recorded BTC signals (trend+NUPL, OI reset) via IBIT call spreads vs IBIT shares vs bills (RESEARCH_LOG ~line 16490).
 - [ ] ETH ETF call spread only when ETH leads BTC vs simple ETH trend vs IBIT spread on same dates.
@@ -532,3 +532,8 @@ BTC sleeves and portfolio validation
 - [ ] Score hedges by timing of payoff vs basket drawdown trough (before, at, after).
 - [ ] Event sleeves without their biggest issuer or event family: still add value to funded basket?
 - [ ] Two paths to the same QQQ price (sudden drop/rebound vs slow decline): assignments, hedge exits, re-entry, swing cash.
+- [ ] Short-squeeze early warning: label past squeezes (high short interest, +50% in 10 sessions), test which signals flagged them before the move (short interest/float, days to cover, FINRA short volume, SEC fails-to-deliver, Reg SHO list, call skew/volume, volume breakouts); pick thresholds on IS 2020-23, check hit rate and false alarms OOS 2024+. Uses: call-spread entry at ask/bid, and a risk filter for the Reg SHO short lead and swing-sleeve shorts. Borrow fee missing (iborrowdesk key). Prior: [52wh](../engine/reports/short_squeeze_52wh.md). *Running.*
+- [x] Option flow from ThetaData EOD chains: O/S ratio (Johnson-So), daily quote-rule signed flow (both directions), pre-earnings flow sign. Refuted: OOS −0.01 / −0.69 / −0.12 / 0.30, none lifts p4. [report](../engine/reports/sharpe3_round30_option_flow.md)
+- [x] IV call-put spread on the full OOS history (round 22 lead, IS 1.53 on 66 days). Refuted: OOS −0.01, negative in 3 of 4 OOS years. [report](../engine/reports/sharpe3_iv_full_history.md)
+- [ ] Cross-sectional option strategies on full daily chains for every name (variance premium, skew, term-structure, calendar spreads at scale). *Blocked: Pro bought 2026-12-24, but flat files start at the subscription date (20261217), so no 2020-26 history; only a broader per-name sample (8 concurrent) or forward collection is possible.*
+- [ ] Trade-signed option flow (Lee-Ready on every option trade, not the daily close-vs-mid proxy), long-short and pre-earnings. *Blocked: needs ThetaData Pro (flat files / every-trade stream); trade_quote on Standard takes ~60 s per name-day.*

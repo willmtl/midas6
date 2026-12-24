@@ -1,0 +1,6 @@
+wheel 2020-03..2026-12: called away 18 times (2.6/yr), next put sold the next session 11 (1.6/yr) = entries T+1 makes possible a session earlier; others waited for a signal anyway
+IS <2024: n 6 | one session earlier: premium 0.478% vs 1.414% of strike | P&L gain median -0.955% win 17% p10 -1.766% p90 +0.135% sum -5.17% of strike
+OOS 2024+: n 5 | one session earlier: premium 0.347% vs 0.212% of strike | P&L gain median +0.154% win 60% p10 -0.966% p90 +0.246% sum -1.02% of strike
+ALL: n 11 | one session earlier: premium 0.384% vs 0.768% of strike | P&L gain median -0.253% win 36% p10 -1.584% p90 +0.290% sum -6.19% of strike
+largest gaps: 2023-01-12 -1.95%, 2020-09-25 -1.58%, 2025-11-25 -1.54%, 2021-12-23 -1.02%, 2022-01-12 -0.89%
+without the 3 largest |gaps|: sum -1.12% of strike, median +0.025%
