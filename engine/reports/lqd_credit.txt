@@ -1,0 +1,11 @@
+events 85
+| group / measure | half | n | median % | win | sum % | sum without top 10% |
+|---|---|---|---|---|---|---|
+| tightening starts LQD 21d | IS | 43 | +0.03 | 51% | +20.8 | +6.7 |
+| tightening starts LQD 21d | OOS | 42 | +0.20 | 55% | +2.6 | -20.9 |
+| tightening starts LQD-hedged 21d | IS | 40 | +0.26 | 57% | +16.8 | +5.4 |
+| tightening starts LQD-hedged 21d | OOS | 42 | +0.27 | 64% | +15.3 | +1.6 |
+| all sessions LQD 21d | IS | 328 | +0.14 | 53% | +6.7 | -89.7 |
+| all sessions LQD 21d | OOS | 248 | +0.06 | 51% | -13.5 | -132.0 |
+| all sessions LQD-hedged 21d | IS | 302 | +0.01 | 51% | -18.2 | -100.4 |
+| all sessions LQD-hedged 21d | OOS | 248 | +0.10 | 55% | +19.4 | -58.4 |
