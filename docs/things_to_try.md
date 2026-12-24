@@ -478,16 +478,16 @@ Rates and credit
 - [ ] LQD call spread paired with duration-matched Treasury put spread when credit spreads tighten vs LQD alone.
 - [ ] Treasury follow-through after heavy corporate issuance days vs matched days; options only if move left.
 Commodities and energy
-- [ ] VLO/MPC spreads when crack spreads widen vs crude; vs oil-price or XLE signal.
-- [ ] OIH call spreads when land rig count rises faster than oil predicts; vs OIH shares and oil alone.
-- [ ] Salt-cavern gas withdrawals vs headline storage for UNG after total change and weather (EIA).
-- [ ] COMEX vs LME copper gap (units, FX, month): closes through a move FCX or copper options capture?
-- [ ] Silver underreacts to gold and industrial metals moving together: SLV spreads.
-- [ ] Lithium price turning up with shipment volume: calls vs price-only; check options liquidity.
-- [ ] Nitrogen fertilizer prices vs natural gas: producer spreads; regional cost exposure.
-- [ ] Weekly grain export inspections vs seasonal and supply forecast: grain options beyond monthly WASDE (USDA).
-- [ ] Front-month gold backwardation after carry: GLD spreads vs plain gold breakout.
-- [ ] Cattle on Feed placements/weights as forward supply: nearby vs deferred cattle options (USDA).
+- [x] VLO/MPC spreads when crack spreads widen vs crude; vs oil-price or XLE signal. Refuted; hedged vs XLE IS -21.8 / OOS -22.1 pt, pre-2020 negative. [report](../engine/reports/refiner_crack.md)
+- [x] OIH call spreads when land rig count rises faster than oil predicts; vs OIH shares and oil alone. Refuted; excess-rig rule without top 10% IS -4.7 / OOS -12.6 pt (monthly EIA counts). [report](../engine/reports/oih_rigs.md)
+- [x] Salt-cavern gas withdrawals vs headline storage for UNG after total change and weather (EIA). Refuted; salt residual IS +134.7 pt, OOS -70.1 pt (median -0.44%). [report](../engine/reports/ung_salt.md)
+- [x] COMEX vs LME copper gap (units, FX, month): closes through a move FCX or copper options capture? Refuted; gap closes but both legs move; CPER OOS -64.8 pt, FCX OOS -112.4 pt (monthly IMF LME only). [report](../engine/reports/copper_comex_lme.md)
+- [x] Silver underreacts to gold and industrial metals moving together: SLV spreads. Refuted; 5d IS median -0.18%, 10d IS -1.54% on n31; controls as good OOS. [report](../engine/reports/slv_underreact.md)
+- [ ] Lithium price turning up with shipment volume: calls vs price-only; check options liquidity. *Blocked: no free lithium price or shipment history; no ALB/SQM/LIT chains.* [report](../engine/reports/lithium_turn.md)
+- [x] Nitrogen fertilizer prices vs natural gas: producer spreads; regional cost exposure. Refuted; CF margin rule OOS -54.5 pt (median -2.99%), US-gas producers worst; NTR PPI-only +43 pt OOS noted. [report](../engine/reports/nitrogen_gas.md)
+- [x] Weekly grain export inspections vs seasonal and supply forecast: grain options beyond monthly WASDE (USDA). Weak lead, not adopted; ETF 5d drift positive all grains IS, OOS small (SOYB 4-week +23.1 pt, without top 10% +17.9, n72; CORN/WEAT ~0 without top 10%). No grain options on disk. [report](../engine/reports/grain_inspections.md)
+- [ ] Front-month gold backwardation after carry: GLD spreads vs plain gold breakout. *Blocked: no COMEX curve by contract month (CME paid/unreachable).* [report](../engine/reports/gold_backwardation.md)
+- [ ] Cattle on Feed placements/weights as forward supply: nearby vs deferred cattle options (USDA). *Blocked: no per-contract cattle futures/options history.* [report](../engine/reports/cattle_on_feed.md)
 Industry activity
 - [ ] Homebuilder cancellation rates rising vs orders merely slowing; match mortgage rates and initial move.
 - [ ] Airline traffic vs ticket yields diverging: airline spreads vs passenger-count signal alone.

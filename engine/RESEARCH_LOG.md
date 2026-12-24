@@ -16582,3 +16582,14 @@ Large caps that rise >= 8% on earnings: excess over QQQ after 10 days falls from
 minus QQQ: top 30 17.9% CAGR, Sharpe 0.74, Omega 1.29, 8.5% without the best 3 months (2023+: -1.8%). Placebo moves of
 +4-8%: x10 -1.74 (t -3.2). Weakened by survivorship, not adopted. x20 +2.3-2.6 (t 2.0-2.4) is what remains.
 Report: reports/mega_shock_pit.md.
+
+## (187) List 12 commodities and energy (ideas 51-60): 6 refuted, grain inspections weak lead, 3 blocked (2026-12-24)
+- Refiner crack (`refiner_crack`): NYH 3-2-1 crack 20-day change, VLO+MPC 21 sessions. Outright IS +51.8 / OOS +18.3 pt, but hedged vs XLE IS -21.8 / OOS -22.1 pt and pre-2020 negative. Refuted.
+- OIH on rigs vs oil (`oih_rigs`): monthly EIA oil rig count (weekly Baker Hughes 403), excess over oil-predicted change. Without top 10%: IS -4.7, OOS -12.6 pt. Refuted.
+- UNG salt-cavern storage (`ung_salt`): salt residual after total change, 5-session drift after release. IS +134.7 pt, OOS -70.1 pt (median -0.44%); partial rank corr OOS -0.02. Refuted.
+- COMEX vs LME copper (`copper_comex_lme`): monthly gap (IMF LME average, no daily LME). Gap mean-reverts (corr -0.5) but both legs move together; short CPER when rich OOS -64.8 pt, FCX OOS -112.4 pt. Refuted.
+- Silver underreaction (`slv_underreact`): SLV short of its GLD+DBB fit. 5d IS median -0.18% on n31, 10d IS -1.54%; plain same-direction controls as good OOS. Refuted.
+- Nitrogen vs gas (`nitrogen_gas`): PPI nitrogen minus 0.35 log Henry Hub. CF OOS -54.5 pt (median -2.99%), CF+LXU OOS -56.1; NTR PPI-only +43.2 pt OOS without top 10% +43.3 (n24) noted, not adopted. Refuted.
+- Grain export inspections (`grain_inspections`): FGIS certificates vs same-week 3-year norm, ETF 5-session drift after the Monday report. Positive IS for all 3 grains; OOS small: SOYB 4-week +23.1 pt (without top 10% +17.9, n72, win 62%), CORN/WEAT ~0 without top 10%; soybean pre-2020 negative. Weak lead; no grain options on disk.
+- Blocked (reports written): lithium turn (`lithium_turn`, no free price/shipment history), gold front-month backwardation (`gold_backwardation`, no COMEX curve by month), cattle on feed (`cattle_on_feed`, no per-contract cattle futures/options).
+- External data (EIA xls, FGIS csv, Yahoo HG=F, FRED csv) saved under `engine/.cache/ext/` in the run worktree; shared helpers in `engine/experiments/l12c/common.py`.
