@@ -445,16 +445,16 @@ Options on the 4%-day swing sleeve
 - [ ] Spread for half the max holding period, renewed only if setup still qualifies, vs one full-period spread; cost and late-recovery capture.
 - [ ] Stock debit spreads when the company supplies most of the 4% move, sector spreads when shared; each vs shares.
 Market structure and settlement
-- [ ] Put pricing after SEC Rule 201 trigger vs declines just short of it; are put spreads unusually expensive/cheap.
-- [ ] Dual-class conversions: listed options converge after ratio adjustment; vs stock pair, deliverable changes.
-- [ ] First month of options on newly eligible stocks: first-week skew vs stock vol for predicting risk; established-chain controls.
-- [ ] Real Nasdaq closing-auction imbalance for the QQQ spread decision beyond the afternoon move (prior proxy test, RESEARCH_LOG ~line 9167).
-- [ ] New weekly expiration added to an ETF: volume/spread migration, does the wheel's expiry preference hold.
-- [ ] Futures-roll basis dislocation predicting next-session index option repricing (after rates, dividends).
-- [ ] T+2 vs T+1 stock settlement replay after assignments in a cash account; how often entry is possible a day earlier.
-- [ ] Bond-market holidays (equities open, Treasuries closed): short-dated index spread pricing vs matched days.
-- [ ] Liquidating ETF holdings: rank constituents by position vs normal volume; options on most exposed names around the window.
-- [ ] Cash merger closes: last executable exit of adjusted options vs holding for settlement; capital tie-up.
+- [x] Put pricing after SEC Rule 201 trigger vs declines just short of it; are put spreads unusually expensive/cheap. Refuted: triggered put spreads lose like near misses (sum per $ -30% IS / -23% OOS vs -13% / -22%; median -100%). [report](../engine/reports/rule201_puts.md)
+- [ ] Dual-class conversions: listed options converge after ratio adjustment; vs stock pair, deliverable changes. *Blocked: second classes rarely have listed options; 1-3 cases ever.* [report](../engine/reports/dual_class_conversion.md)
+- [ ] First month of options on newly eligible stocks: first-week skew vs stock vol for predicting risk; established-chain controls. *Blocked: needs a new-listing list plus first-week chains (heavy ThetaData fetch).* [report](../engine/reports/new_option_listings.md)
+- [ ] Real Nasdaq closing-auction imbalance for the QQQ spread decision beyond the afternoon move (prior proxy test, RESEARCH_LOG ~line 9167). *Blocked: Nasdaq NOII history is paid.* [report](../engine/reports/nasdaq_imbalance_real.md)
+- [x] New weekly expiration added to an ETF: volume/spread migration, does the wheel's expiry preference hold. No change: new expiries take 10-16% of volume, incumbent spreads don't widen; Friday stays tightest (QQQ OOS 3.3% vs 3.9-4.0%). [report](../engine/reports/new_weekly_expiry.md)
+- [ ] Futures-roll basis dislocation predicting next-session index option repricing (after rates, dividends). *Blocked: no ES futures data.* [report](../engine/reports/futures_roll_basis.md)
+- [x] T+2 vs T+1 stock settlement replay after assignments in a cash account; how often entry is possible a day earlier. Irrelevant: 1.6 entries/yr a session earlier, worth median +0.03% of strike (sum driven by 3 days). [report](../engine/reports/t1_settlement.md)
+- [x] Bond-market holidays (equities open, Treasuries closed): short-dated index spread pricing vs matched days. Note only: holiday implied move slightly lower, realized/implied 0.39 vs 0.68 IS, 0.34 vs 0.69 OOS (QQQ); n 14. [report](../engine/reports/bond_holiday_options.md)
+- [ ] Liquidating ETF holdings: rank constituents by position vs normal volume; options on most exposed names around the window. *Blocked: needs 497 filings + N-PORT holdings; liquidating funds tiny vs ADV.* [report](../engine/reports/liquidating_etf.md)
+- [x] Cash merger closes: last executable exit of adjusted options vs holding for settlement; capital tie-up. Hold for settlement: last-day bid is 3-14% (median ~$200/contract) below intrinsic in 6 deals; mid is about intrinsic. [report](../engine/reports/cash_merger_exit.md)
 Company events
 - [ ] Convertible called for redemption: skew change or follow-through, controlling for prior rally.
 - [ ] Actual tender-offer proration disclosed: continuation or reversal; options vs ordinary buybacks of similar size.
