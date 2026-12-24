@@ -2,16 +2,21 @@
 Universe per month-end = top 200 by 60d median dollar volume with price > $5 (DB candles, incl. delisted). Per (stock, day): the expiration with DTE
 nearest 30 inside [14, 50]; ATM strike = nearest the underlying. Features: atm_iv (call/put mean), cp_spread (call IV - put IV at the ATM strike),
 skew (IV of the put with delta nearest -0.25 minus atm_iv), atm_iv_far (ATM IV at DTE nearest 90 in [60, 100]).
-Env: IV_OUT (dir), IV_STEP (every n-th trading day instead of month-ends), IV_THREADS. One parquet per month-end under backend/_iv_month/, so a stopped run resumes."""
+Env: IV_OUT (dir), IV_STEP (every n-th trading day instead of month-ends), IV_THREADS. One parquet per month-end under engine/.cache/backend/iv_month/, so a stopped run resumes."""
 import os, time, threading, datetime as dt, pathlib, django
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 django.setup()
 import pandas as pd
 from concurrent.futures import ThreadPoolExecutor
 from django.db import connection
-from engine.theta_rest import ThetaClient  # through the shared Theta Terminal: a direct login kicks its session
+from engine.theta_rest import ThetaClient
 
-OUT = pathlib.Path(os.environ.get("IV_OUT", "_iv_month")); OUT.mkdir(parents=True, exist_ok=True)
+OUT = pathlib.Path(os.environ.get("IV_OUT", "engine/.cache/backend/iv_month")); OUT.mkdir(parents=True, exist_ok=True)
+import fcntl; _lk = open(OUT / ".lock", "w")
+try:  # one fetcher per OUT: two logins on one key kick each other (orphaned deck-stack exec loops)
+    fcntl.flock(_lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
+except OSError:
+    print("another fetcher holds the lock, exiting", flush=True); raise SystemExit(0)
 px = pd.read_sql("select ticker, date, close, volume from core_candle where date >= '2019-10-01'", connection)
 px["date"] = pd.to_datetime(px["date"])
 C = px.pivot(index="date", columns="ticker", values="close")
@@ -20,6 +25,8 @@ DV = (C * px.pivot(index="date", columns="ticker", values="volume").reindex(C.in
 ends = [C.index[C.index <= d][-1] for d in C.loc["2020-01-31":].resample("ME").last().index]
 if os.environ.get("IV_STEP"):  # round 31: every n-th trading day instead of month-ends
     ends = list(C.loc["2020-01-02":].index[::int(os.environ["IV_STEP"])])
+    if OUT.name == "_iv_wk":  # shortcut: ~2 days/hour under session contention, so dates older than 2025-10 go biweekly; drop to refetch weekly
+        ends = [d for i, d in enumerate(ends) if d >= pd.Timestamp("2025-10-01") or i % 2 == 0]
 cl, lock = {}, threading.Lock()
 beat = [time.time()]
 

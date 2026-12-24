@@ -124,3 +124,94 @@ BRK.B/JPM/V/JNJ/WMT 2020-25 fetched at 15:50 here (about 19 h of ThetaData time,
 
 - The pattern is the same as top-5: IS selection gives Sharpe 3.0-3.04 for the full period, but every OOS number is below the base's 2.64. The best OOS is equal weight w10% at 2.60. The 1,470-sleeve tangency fit failed (IS 1.52, below the base alone), so for the ungated set use the equal-weight rows. Their median sleeve Sharpe is -0.09.
 - Verdict holds at 15:50 on the full ex-ante top-10: bull call does not beat the stack out of sample, and Sharpe 3 is reached only with sleeves selected on 2020-23 data.
+
+## Sector ETFs + IWM at 15:50 (`QUOTE=15:50 TK=XLK,XLF,XLE,XLV,IWM END=2025-12-31`)
+XLK/XLF/XLE/XLV 2020-25 fetched at 15:50 here (about 10 h, THREADS=1), IWM from the shared store. All 30 year files checked: no dates outside their year. The chains are published to the shared store and listed in DATA.md.
+- Grid: 517 of 20,808 variants with n >= 20 pass (2.5%), the lowest pass share of any universe tested. Only 25% of variants have a positive mean.
+- Sleeves on the base (this run: 2.90, IS 3.08, OOS 2.65):
+
+| sleeve set | IS-fit mix IS / OOS | equal weight w10% full / IS / OOS | w20% OOS | w30% OOS | hindsight fit |
+|---|---|---|---|---|---|
+| top 150 by IS mean | 3.64 / **2.11** (base wt 55%) | 2.97 / 3.22 / **2.62** | 2.54 | 2.39 | 3.19 |
+| all 735 ungated rows | 3.14 / 2.56 (base wt 93%) | 2.49 / 2.62 / 2.31 | 1.87 | 1.37 | 2.94 |
+
+- Same result as the top-5 and top-10: IS selection lifts the full period to about 2.97, but every OOS number is below the base's 2.65. The best OOS is equal weight w10% at 2.62. The median ungated sleeve Sharpe is -0.39.
+- Verdict: bull call on sector ETFs does not beat the stack out of sample. Across every universe tested (QQQ/SPY, AAPL/MSFT/NVDA, top-5, top-10, sector ETFs + IWM) and both quote times, Sharpe 3 out of sample is not reached.
+
+## Bull call on the stack's own entry days (top-20 swing names, 15:50)
+Idea: open the spread only when the stack enters, as leverage on its picks. The wheel (A+3D) holds QQQ nearly every day, so its entry days are close to the ungated QQQ bull call, already refuted above. So the test uses the pullback10 swing sleeve (4% rule): one spread per swing trade, opened at the 15:50 quote on its entry day. Long ~ATM, short +5% or +10%, expiry nearest 14 or 30 calendar days. Exit at the swing's own exit (long bid - short ask) or held to expiry (intrinsic). Only entry/exit/expiry days were fetched (`data.chain_day`, ~1 h instead of whole years). Names: the 8 already cached + the 20 most-traded uncached swing names: 88 of the 163 trades since 2020, on 28 tickers: SBUX 7, GOOGL 7, META 6, MS/BAC/WFC/INTU/CRM/TSLA 4, INTC/SCHW/GS/TGT/JPM/LRCX/GE/BA/ADBE/GM 3, MMM/CSCO/CVS/PFE/AMZN 2, NFLX/SHOP/AVGO/AAPL 1. OOS (2024-25, 16 trades): GOOGL/TGT/TSLA 2, MS/GS/BAC/CRM/BA/ADBE/AMZN/SHOP/AVGO/AAPL 1. Sleeve f 10% booked on the exit day (no daily marks), blended with the base (Guarded Stack + Shells). Script: `engine/experiments/bull_call/bull_call_swing.py`.
+
+| variant | n | mean | median | win | mean w/o top 5 | IS mean | OOS mean (n) | blend w10% full / IS / OOS |
+|---|---|---|---|---|---|---|---|---|
+| 14d +5% swing exit | 68 | +9% | +13% | 57% | -1% | +3% | +30% (16) | 2.70 / 2.79 / 2.58 |
+| 14d +5% expiry | 67 | +18% | +36% | 63% | +8% | +14% | +32% (16) | 2.71 / 2.79 / 2.61 |
+| 14d +10% swing exit | 74 | +22% | +15% | 54% | +5% | +23% | +18% (16) | 2.59 / 2.63 / 2.63 |
+| 14d +10% expiry | 73 | +26% | +12% | 53% | +9% | +28% | +16% (16) | 2.49 / 2.48 / 2.64 |
+| 30d +5% swing exit | 77 | -9% | 0% | 49% | -16% | -9% | -7% (14) | below base |
+| 30d +5% expiry | 67 | +24% | +56% | 72% | +17% | +27% | +13% (14) | **2.98 / 3.19 / 2.68** |
+| 30d +10% swing exit | 82 | +20% | +22% | 59% | +10% | +21% | +15% (15) | 2.96 / 3.17 / 2.67 |
+| 30d +10% expiry | 71 | +38% | +63% | 68% | +27% | +43% | +17% (15) | 2.96 / 3.17 / 2.68 |
+
+Base 2.90 / IS 3.08 / OOS 2.65. At w20% every variant's OOS is at or below base (best 2.64).
+
+Verdict: the first bull call result that does not lower the stack out of sample, but it does not reach Sharpe 3 either. Best: 30d expiry at w10%, full 2.98, OOS 2.68 vs 2.65 (+0.03).
+- Tails: the 30d edge survives dropping the 5 biggest wins (+17% to +27% per trade). The 14d swing-exit edge does not.
+- OOS is only 14-16 trades per variant. +0.03 Sharpe on 15 trades is noise-sized. IS and OOS means fall from +27-43% to +13-17%.
+- The 4 30d variants were picked after seeing the table; no single rule was fixed in advance.
+- Shortcut: P&L is booked on the exit day, without daily marks. Mark it daily before any live use.
+- Unblock a fuller test: chains for the other ~75 swing names (75 trades, ~20 min of day-only fetching). Then paper-trade 30d +10% at w10%.
+
+- Would unblock: 15:50 chains 2020-25 for the roughly 100 swing names (at about 2.5-3 h per name with THREADS=1, around 300 h of ThetaData time). Not worth it given that every universe tested so far fails OOS.
+
+### All swing names (`NAMES=all`, 153 trades on 77 names, stock return per trade +12.0%)
+Day-only 15:50 chains were fetched for every swing name, not only the top 20. Best row: 30d +10%, swing exit, w10%: blend **3.07 / IS 3.34 / OOS 2.69** (base 2.90 / 3.08 / 2.65). 30d +10% held to expiry, w10%: 2.95 / 3.20 / 2.58. At w20% the OOS falls to 2.33, below base. Again only +0.04 OOS, and the sleeve is still booked on the exit day.
+
+### Spread vs just buying the shares (same 88 top-20 trades, booked on the exit day)
+| sleeve | blend | IS | OOS |
+|---|---|---|---|
+| shares f10% w10% | 3.00 | 3.24 | 2.67 |
+| shares f10% w20% | 3.08 | 3.38 | 2.67 |
+| shares f30% w10% | 3.11 | 3.43 | 2.66 |
+| best spread (30d +5% expiry, w10%) | 2.98 | 3.19 | 2.68 |
+
+Per share trade: mean +12.3%, median +16.7%, 84% win, OOS +12.7%. **The spread adds nothing over the shares**: the entry signal does the work, and the spread caps the upside. Round 2 (daily marks, gates, placebo, IS-only pick) is in `bull_call_swing2.py`.
+
+### Round 2: daily marks, IS-only pick, gates, placebo (`bull_call_swing2.py`, 158 trades on 78 names incl. 5 from the 3% rule)
+48 variants: expiry 30/45/60d, long leg ATM or 5% ITM, short +5/+10%, exit at expiry / swing exit / take profit. The sleeve is now **marked every session** (Black-Scholes at the entry IVs between real quotes), not booked on the exit day.
+- **With daily marks every spread variant hurts the stack**: the best (picked on IS) is 45d ATM +5% held to expiry: blend 2.30 / IS 2.30 / OOS 2.32 vs base 2.90 / 3.08 / 2.65. All 48 variants are between 1.9 and 2.3. Round 1's 2.98-3.07 came from booking on the exit day, which hid the daily swings of a leveraged position.
+- Per-trade returns are positive (picked rule: mean +19%, median +42%, 70% win, OOS +46%), so the signal works. The problem is sleeve volatility.
+- **Shares on the same 97 trades, also marked daily: 3.04 / 3.25 / 2.75**: above base OOS.
+- Gates on the picked rule: no earnings before expiry 2.65 / 2.76 / 2.51 (38 trades); IV/RV <= IS median 0.85 2.50 / 2.54 / 2.46; QQQ vol <= 35% 2.75 / 2.94 / 2.49 (35 trades); all three 2.84 / 3.02 / 2.59 on only 7 trades. None reaches base.
+- Placebo (random sessions, same names and hold): per trade mean -14%, median -69%, 46% win vs +19% / +42% / 70% real, so the entry signal is real. The placebo blend is 2.54 only because it has fewer trades in the sleeve.
+- Bug found and fixed after the run: the take-profit trigger was 50/75% of the width, not of the max profit, so with a debit near half the width it fired almost at once (tp rows -1% to -38% per trade). Rerun with `ONLY=tp` is pending; it cannot reach base, because daily marks put every variant below 2.4.
+- **Verdict: bull call on swing entries does not reach Sharpe 3 when marked honestly; shares on the same entries do (3.04, OOS 2.75).**
+
+### Does the swing signal only work on the top 100? (`swing_dump.py TOP=300`, `swing_universe.py`; shares, f 10%, marked daily, w10%)
+Universe = pit_top: top N by the prior year's dollar volume, $5B+ revenue, no ETFs (not market cap).
+| group | trades | names | mean | median | win | IS mean | OOS mean | blend | IS | OOS |
+|---|---|---|---|---|---|---|---|---|---|---|
+| top 100 | 153 | 79 | +12.0% | +16.0% | 84% | +11.7% | +13.1% | 3.08 | 3.30 | 2.77 |
+| ranks 101-300 only | 276 | 155 | +9.4% | +13.1% | 77% | +9.8% | +8.3% | 2.87 | 2.97 | 2.77 |
+| top 300 | 429 | 234 | +10.4% | +14.2% | 80% | +10.5% | +10.0% | 2.71 | 2.73 | 2.81 |
+The signal works outside the top 100 too (ranks 101-300: +9.4% per trade, 77% win, OOS +8.3%), but a bit weaker. With a fixed 10% per trade, more trades overlap and the sleeve gets more volatile, so the blend falls IS; size per trade would need to shrink with the trade count (not tested). Top 100 stays the best version. The **top-100 shares sleeve on all 153 trades: 3.08 / 3.30 / 2.77**, above base 2.90 / 3.08 / 2.65.
+
+### Does implied vol at entry decide the instrument? (`bull_call_ivr.py`, log `engine/.cache/bull_call_ivr.log`; f 10%, daily marks, w10%)
+**1. Buckets by ATM IV / 20d realized vol at entry** (IS terciles 0.81 / 0.97):
+| bucket | shares mean / med / win | 45d ATM call mean / med / win | spread (45d ATM +5% expiry) mean / med | blend shares / call / spread |
+|---|---|---|---|---|
+| low (cheap options) | +14% / +18% / 91% | **+69% / +82% / 74%** (OOS +102%) | +25% / +56% | 3.00 / 2.48 / 2.64 |
+| mid | +11% / +14% / 84% | +44% / +40% / 73% | +26% / +39% | 2.98 / 2.54 / 2.74 |
+| high (rich options) | +8% / +10% / 74% | +33% / **+0.7%** / 50% | +4% / +24% | 2.97 / 2.46 / 2.72 |
+The user's hunch holds per trade: calls work far better when IV is cheap vs realized vol (median +82% vs +0.7%), and the signal itself is stronger then (shares +14% vs +8%). But at the same 10% stake, every option sleeve has a lower blend than shares, because it is several times more leveraged.
+
+**2. True IV rank** (8 names with all six years of chains: META JPM GOOGL TSLA MSFT AMZN AAPL AVGO): only **13 trades**, too few to read.
+
+**3. Hybrid (shares when IV/RV is in the top IS tercile, a call otherwise), f 10%**: 2.18 / 2.18 / 2.27 vs all shares 3.08 / 3.31 / 2.76. Worse, because of the call leverage.
+
+**4. IV cooling** (low IV rank; IV down 20% from its 5/10/20/60d max; IV rank > 2/3 within 5-60d and now < 1/2; IV drop + sideways 10/20d range < 10%):
+- On the stock's own IV: 13 trades, nothing to read.
+- On QQQ's IV (96 trades from mid-2020): no hybrid beats all-shares IS (best "QQQ IV rank > 2/3 within 5d, now < 1/2": 3.01 / IS 3.17 / OOS 2.81 vs all shares 3.01 / IS 3.18 / OOS 2.77; only 3 trades switch). Calls after "QQQ IV down 20% from its 5-20d max" make +64-78% per trade at 72-80% win, but 22 of 25 are OOS (mostly 2025) and the IS mean is -11% for the 5d version: one episode, not a rule.
+
+**5. Same risk** (each call trade scaled by k = 0.19 = IS daily vol of the shares sleeve / calls sleeve): low-IV calls +13% / trade vs shares +14%; all calls 2.76 / 2.87 / 2.61; hybrid (shares when IV high, scaled call otherwise) 2.90 / 3.07 / 2.66; all shares **3.08 / 3.31 / 2.76**. At equal risk, calls never beat shares, in any bucket.
+
+**Verdict:** bull call (and single calls) do not reach Sharpe 3 on swing entries once marked daily. The swing entries in **shares** do: 3.08 / IS 3.30 / OOS 2.77. Next: paper-trade the shares sleeve; size per trade by trade count before widening to the top 300.

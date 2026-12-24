@@ -4182,3 +4182,194 @@ In sample every sizing variant scores below the reference (3.12 down to 2.77), s
 
 Verdict: not adopted. VXN - GARCH is a real conditioning signal (same sign in both halves, survives dropping best days), but it does not raise Sharpe as a size overlay. The honest best stays about 2.8 OOS.
 Possible next use: as an entry filter for the short-premium legs (backlog 9, vol-of-vol gate for the weekly double calendar), which needs option quotes.
+
+## Sharpe-3 round 40: per-leg sizing of the live stack inside p4 (2026-12-24) — refuted
+Script: `backend/sharpe3_round40.py`. Legs: `engine/experiments/ttt_stack_legs.py` (cached QQQ chains, run through `_run_cached.py`) writes
+`engine/.cache/studies/ttt_stack_legs.parquet`: wheel, A (held-shares put spread), D (3x weekly double calendar), H (monthly put spread), adj, mgn (costs, kept at 1).
+p4 = stack (weight 1) + sleeves, so the test swaps the stack for a reweighted sum of legs: p4' = p4 - stack + legs. Weights are fit on IS, then scaled so the new stack has the IS vol of the live one. Then the round-33 turbulence gate and + .5 earnings yield (EY).
+
+Fixes needed to build the legs (both committed):
+- `wheel_ideas_batch6.dcal_weeks`: skip a week whose expiry session has no QQQ close (chain cache ends 2026-12-23, closes a day earlier; it raised KeyError).
+- `ttt_stack_legs.py`: it sends the stack's writes to /dev/null, but the stack now writes atomically, so `os.replace` of the missing `.tmp` failed; `os.replace` is a no-op during the build.
+
+The sum of legs tracks `_stack_equity.csv` at corr .95 (IS 2.44 vs 2.57, OOS 2.27 vs 2.20), so the reference here is the live legs at weight 1, not round 33's 3.22 / 2.88.
+
+| leg | IS | OOS | IS vol |
+|---|---|---|---|
+| wheel | 1.73 | 1.83 | .19 |
+| A held-shares put spread | 1.78 | 1.71 | .03 |
+| D double calendar | 0.95 | 1.41 | .04 |
+| H monthly put spread | 0.37 | -0.43 | .07 |
+
+H is a hedge (corr -.54 with the wheel); its standalone OOS Sharpe is negative.
+
+| leg weights (+ turbulence + .5 EY) | stack IS | stack OOS | IS | OOS | OOS no-10-best |
+|---|---|---|---|---|---|
+| live, all legs 1 (reference) | 2.44 | 2.27 | 2.98 | 2.91 | 2.50 |
+| half-Kelly, diagonal | 2.33 | 2.13 | 2.86 | 2.74 | 2.30 |
+| half-Kelly, 50% shrunk to live | 2.44 | 2.23 | 2.95 | 2.85 | 2.43 |
+| mean-variance, full covariance (best IS) | 2.76 | 2.26 | 3.36 | 2.89 | 2.46 |
+| mean-variance, 50% shrunk | 2.68 | 2.31 | 3.23 | 2.95 | 2.53 |
+| inverse vol | 2.67 | 2.28 | 3.30 | 2.89 | 2.46 |
+| inverse vol, 50% shrunk | 2.65 | 2.33 | 3.21 | 2.97 | 2.55 |
+
+Equal risk contribution did not converge (the hedge leg's negative covariance makes risk contributions negative); inverse vol is its diagonal version.
+Kelly on the whole portfolio is leverage only and leaves Sharpe unchanged; per leg, the diagonal half-Kelly overweights the small, high-Sharpe put-spread leg and loses OOS.
+
+Verdict: refuted. The IS pick (mean-variance, IS 3.36) scores OOS 2.89, below live weights (2.91). The 50% shrunk variants gain at most .06 OOS, which is within noise, and IS ranks them below the unshrunk ones. Backlog 13 and 14 closed.
+
+## Sharpe-3 round 41: wheel entry day and fixed-premium strike (2026-12-24) — refuted
+
+Scripts: `engine/experiments/sharpe3_wheel_items.py` (runs the live QQQ wheel and its variants on the cached 15:50 chains, lev 1),
+`backend/sharpe3_round41.py` (swaps the wheel leg inside the four-signal portfolio: p4' = p4 - stack + variant wheel + other stack legs,
+then the round-33 turbulence gate and + .5 earnings yield). Backlog 1 and 18.
+
+Variants: puts sold only on Friday signals, only on Monday signals (weekend theta); the 7-day put whose mid / spot is nearest a fixed
+premium (0.2%, 0.3%, 0.4%, 0.6%) instead of the 0.20 delta. The live rerun matches the cached wheel leg (corr 1.000).
+
+| wheel | wheel IS | wheel OOS | p4' IS | p4' OOS | + turbulence + .5 EY IS | OOS | OOS no-10-best |
+|---|---|---|---|---|---|---|---|
+| live (0.20 delta, every signal) | 1.73 | 1.83 | 2.83 | 2.57 | 2.98 | 2.91 | 2.50 |
+| puts Friday only | 1.28 | 1.15 | 2.45 | 2.16 | 2.59 | 2.50 | 2.05 |
+| puts Monday only | 1.10 | 1.71 | 2.49 | 2.54 | 2.82 | 2.83 | 2.41 |
+| premium 0.20% | 0.76 | 1.16 | 2.58 | 2.13 | 2.61 | 2.44 | 2.00 |
+| premium 0.30% | 1.49 | 1.35 | 2.96 | 2.24 | 3.00 | 2.53 | 2.09 |
+| premium 0.40% | 1.21 | 1.14 | 2.72 | 2.09 | 2.73 | 2.40 | 1.95 |
+| premium 0.60% | 1.38 | 1.49 | 2.68 | 2.32 | 2.73 | 2.62 | 2.20 |
+
+Verdict: refuted. Restricting entry days cuts trades and Sharpe in both halves; Friday-only is worst, so there is no weekend-theta edge.
+The fixed-premium strike drifts with volatility (closer to the money when vol is low, further when high); the only IS winner (0.3%, 3.00 vs 2.98)
+loses .38 OOS and the no-10-best falls in every variant. The 0.20 delta stays. Backlog 1 and 18 closed.
+
+## Sharpe-3 round 42: ITM covered call, semivariance delta, skew timing, conformal strike, meta-labeling (2026-12-24) — refuted
+
+Scripts: `engine/experiments/sharpe3_wheel_items2.py` (live QQQ wheel variants, lev 1, cached 15:50 chains; writes `_wheel_r42.csv`),
+`backend/sharpe3_round41.py _wheel_r42.csv` (swaps the wheel leg inside the four-signal portfolio, then the round-33 turbulence gate and + .5 earnings yield).
+Backlog 4, 11, 12, 24, 25.
+
+- 4 ITM covered call: call delta .65 / .75 instead of .50 on assigned shares.
+- 12 semivariance delta: trailing 21d downside / upside semivariance (shifted) above its IS median: 0.15-delta put, else 0.25.
+- 11 skew steepening: 7d put IV at 0.20 delta minus 0.50 delta; sell only on days it rose (or only on days it fell) vs the prior session.
+- 25 conformal strike: strike = spot × (1 + 10% quantile of trailing 252 vol-normalized 5-session returns × current 21d vol).
+- 24 meta-labeling: logistic on 5d return, 21d vol, VXN; label = next 5 sessions > -2.5%; fit on IS (weights .22 / -.27 / .14, weak); sell only where p > IS 30th percentile.
+
+| wheel | wheel IS | wheel OOS | p4' IS | p4' OOS | + turbulence + .5 EY IS | OOS | OOS no-10-best |
+|---|---|---|---|---|---|---|---|
+| live | 1.73 | 1.83 | 2.83 | 2.57 | 2.98 | 2.91 | 2.50 |
+| call delta .65 | 1.59 | 1.80 | 2.79 | 2.55 | 2.94 | 2.88 | 2.47 |
+| call delta .75 | 1.58 | 1.75 | 2.81 | 2.52 | 2.98 | 2.83 | 2.43 |
+| semivariance delta | 1.71 | 1.39 | 2.82 | 2.29 | 3.04 | 2.59 | 2.15 |
+| skew steepening only | 1.03 | 1.56 | 2.21 | 2.38 | 2.57 | 2.75 | 2.34 |
+| skew flattening only | 1.14 | 1.46 | 2.28 | 2.37 | 2.61 | 2.64 | 2.20 |
+| conformal strike | 1.42 | 1.61 | 2.59 | 2.44 | 2.77 | 2.80 | 2.38 |
+| meta-label | 1.39 | 1.65 | 2.61 | 2.49 | 2.80 | 2.81 | 2.39 |
+
+Bug caught: the first conformal run scaled the 5-session quantile by √5 twice (strikes ~2× too far OTM): wheel OOS Sharpe 4.02 on 1.6% vol
+and ~6%/yr return vs the live 14% vol, 12-36%/yr. Year split exposed it; fixed and rerun (row above).
+
+Verdict: refuted. No variant beats live OOS; the only IS winner (semivariance delta, 3.04) loses .32 OOS. Skew-change timing cuts trades
+in both directions with no edge either way. Backlog 4, 11, 12, 24, 25 closed.
+
+## Sharpe-3 round 43: rebuilt legs: calendar vol-of-vol gate, broken-wing butterfly, deep-ITM call, sticky strike (2026-12-24) — refuted
+
+Scripts (cached chains, no fetch): `engine/experiments/sharpe3_legs_r43.py` (ttt_stack_legs prelude; calendar and hedge rebuilt),
+`engine/experiments/sharpe3_itm_call.py` (deep-ITM call overlay on share-held days), `engine/experiments/sharpe3_wheel_items2.py`
+(sticky strike variant). Each variant is a wheel-equivalent column (live wheel leg + new leg - live leg) swapped into the four-signal
+portfolio by `backend/sharpe3_round41.py <csv>`, then the round-33 turbulence gate and + .5 earnings yield. Backlog 2, 3, 9, 10.
+
+- 9 vol-of-vol gate: no new weekly double calendar when the 21d std of daily log VXN changes (shifted) is above its IS q quantile.
+- 2 broken-wing put butterfly in place of the monthly 2/8% put spread (take 4x): long lo, 2x short mid, long far, monthly + 3% re-strike days, no take profit;
+  the plain put spread without take profit as control.
+- 3 deep-ITM call: on share-held days hold equal-delta ~0.80 delta ~60 DTE calls instead (rolled under 21 DTE), half-spread + $0.65 a contract
+  each way, freed cash at the T-bill. shortcut: share count = wheel equity / spot at entry. Overlay annual return IS -1.2%, OOS -1.9% (823 held days).
+- 10 sticky strike: after a down close, sell the strike the 0.20 delta pointed at the session before (closer to the money).
+
+| variant | p4' IS | p4' OOS | + turbulence + .5 EY IS | OOS | OOS no-10-best |
+|---|---|---|---|---|---|
+| live | 2.83 | 2.57 | 2.98 | 2.91 | 2.50 |
+| calendar vol-of-vol gate q.7 | 2.85 | 2.41 | 3.04 | 2.77 | 2.35 |
+| calendar vol-of-vol gate q.8 | 2.81 | 2.41 | 2.99 | 2.76 | 2.35 |
+| calendar vol-of-vol gate q.9 | 2.78 | 2.55 | 2.96 | 2.87 | 2.47 |
+| butterfly 2%/5%/10% | 2.21 | 2.35 | 2.40 | 2.73 | 2.30 |
+| butterfly 2%/6%/12% | 2.34 | 2.42 | 2.53 | 2.81 | 2.39 |
+| butterfly 3%/6%/12% | 2.26 | 2.37 | 2.46 | 2.75 | 2.33 |
+| put spread, no take profit (control) | 2.89 | 2.50 | 3.05 | 2.82 | 2.41 |
+| deep-ITM call for shares | 2.70 | 2.43 | 2.87 | 2.75 | 2.34 |
+| sticky strike after down days | 2.02 | 2.59 | 2.28 | 2.92 | 2.52 |
+
+Verdict: refuted. IS winners (vol-of-vol gate q.7 3.04, no-take-profit spread 3.05) lose OOS; the butterfly caps the crash payoff the hedge
+exists for; the deep-ITM call pays more extrinsic than the freed cash earns; sticky strike ties OOS but is far worse IS, so it would never be picked.
+Backlog 2, 3, 9, 10 closed. Every backlog item testable on disk is now tested; only 5 (variance-swap replication) waits on ThetaData.
+
+## Sharpe-3 round 44: short sleeves (de-SPAC shells, ATM-offering shorts at fee >= 10%) (2026-12-24) — ATM short: lead, tail-driven; de-SPAC: refuted
+
+Scripts: `engine/experiments/sharpe3_short_sleeve.py` (daily sleeves from `short_leads_real_borrow.py` events, real IBKR borrow fee each held day,
+25 bp a side, equal entry notional, raw and hedged with a long SPY of the same marked notional), `backend/sharpe3_round44.py` (sleeve scaled to
+10% IS vol, weight picked on IS from 0.1-1.0), `backend/sharpe3_round44b.py` (robustness). Base = turbulence-gated four-signal portfolio + .5 earnings
+yield: IS 3.22 / OOS 2.88 / no-10-best 2.47. SEC full-text search returns HTTP 500 for the live quarter (2026Q4); that quarter is treated as empty.
+Report: [sharpe3_round44_short_sleeves](../engine/reports/sharpe3_round44_short_sleeves.md).
+
+| sleeve | alone IS | alone OOS | corr | w (IS) | mix IS | mix OOS | no-10-best |
+|---|---|---|---|---|---|---|---|
+| de-SPAC short raw (194 events) | 0.53 | -0.01 | -0.04 | 0.4 | 3.29 | 2.87 | 2.46 |
+| de-SPAC short SPY-hedged | 0.71 | 0.25 | 0.08 | 0.2 | 3.24 | 2.88 | 2.47 |
+| de-SPAC short, cover when fee doubles, raw | 0.16 | 0.32 | -0.04 | 0.2 | 3.23 | 2.91 | 2.50 |
+| de-SPAC short, cover when fee doubles, SPY-hedged | 0.27 | 0.50 | 0.05 | 0.1 | 3.21 | 2.90 | 2.49 |
+| ATM short fee >= 10% raw (817 events) | 0.61 | 0.67 | -0.20 | 0.7 | 3.46 | 3.16 | 2.78 |
+| ATM short fee >= 10% SPY-hedged | 0.96 | 1.09 | -0.01 | 0.5 | 3.33 | 3.12 | 2.73 |
+
+ATM short robustness (mix OOS / no-10-best; raw | SPY-hedged): fixed w .3 3.00/2.60 | 2.97/2.56; w 1.0 3.10/2.70 | 3.04/2.64;
++25 bp a side 3.11/2.71 | 3.06/2.66; +75 bp 3.01/2.61 | 2.95/2.55; enter one session later 3.06/2.66 | 3.00/2.60;
+drop 10 best events 3.03/2.63 | 3.00/2.60; **drop best 5% of events: sleeve alone OOS -0.13 | 0.02, mix 2.90/2.49 | 2.85/2.43**;
+drop 10 worst events 3.28/2.91 | 3.27/2.89. Event return (hedged): median +2.9%, win 61%, worst 5% -35%, best 5% +34.5%; ~6 positions open per day.
+Mix by year (hedged, w .5 vs base): 2020 4.31/4.35, 2021 2.61/2.51, 2022 2.92/2.78, 2023 3.90/3.64, 2024 1.21/1.17, 2025 3.32/3.22, 2026 3.96/3.84.
+
+Verdict: de-SPAC shorts refuted (no OOS lift). The ATM-offering short is the first sleeve to take the mix past 3 OOS (3.12-3.16), and it helps in 6 of
+7 years and survives +25 bp a side and a one-day-late entry (3.0-3.1). It is not Sharpe 3: the edge sits in the best 5% of events (without them the
+sleeve is flat OOS), no-10-best stays 2.6-2.8, and +75 bp a side or a later entry drops it to ~3.0. Names trade $1-10M a day and are hard to borrow
+(fee >= 10%), so capacity is small and borrow recalls are not modelled. Next: paper-trade it (fill price, borrow actually located, recalls) before any sizing.
+
+Addendum (same day): auditor-resignation shorts (8-K Item 4.01 resignations, no SPAC/name-change deal, entry >= $5, hold 126 sessions, 266 events)
+as a sleeve on the same base. Refuted. Raw: event median -3.4%, alone IS 0.50 / OOS -0.81, IS-picked w .8 drops the mix OOS to 1.34. SPY-hedged:
+event median +7.1% but alone OOS 0.02; IS-picked w .2 gives mix OOS 2.77 (below the 2.88 base); without the best 5% events alone OOS -0.38.
+ATM + auditor events pooled in one equal-notional sleeve (SPY-hedged): mix OOS 2.83-2.94 across weights, so pooling dilutes the ATM lead
+instead of spreading its tail risk. Script `backend/sharpe3_round44b.py` (event sets atm, aud, atm+aud).
+
+## Sharpe-3 round 45: credible buyback (share-count shrinker book) as a sleeve (2026-12-24) — refuted
+
+Script `backend/sharpe3_round45.py` (execs `backend/buyback_book_perfect.py`, inputs in `backend/_bb/` copied from the project folder).
+Backlog 33 (credible buyback = companies that actually retire shares): best cell of the shrinker book (shares shrink < -2%, low-vol half,
+large third, inverse-vol weight), monthly, scaled to 10% IS vol, added to the turbulence-gated four-signal portfolio + .5 earnings yield.
+Sharpe on monthly returns x sqrt(12) (reference on this measure: IS 3.36 / OOS 3.07 / without 3 best months 3.21; daily OOS is 2.88).
+
+| sleeve | alone IS | alone OOS | corr | w | mix IS | mix OOS | without 3 best months |
+|---|---|---|---|---|---|---|---|
+| shrinker book (IS pick) | 0.94 | 1.11 | 0.43 | 0.1 | 3.34 | 3.06 | 3.18 |
+| shrinker book | | | | 0.5 | 3.18 | 2.98 | 3.03 |
+| shrinker book minus SPY | 0.96 | -0.67 | -0.20 | 0.3 | 3.68 | 2.91 | 2.90 |
+| shrinker book minus SPY (IS pick) | | | | 1.0 | 4.06 | 1.99 | 1.74 |
+
+Verdict: refuted. The raw book is mostly beta (corr 0.43) and lowers the mix at every weight; minus SPY it wins IS (4.06) and loses OOS
+(alone -0.67), the classic IS-fit trap. Item 33's 8-K join adds nothing the share-count rule does not already capture.
+
+## Sharpe-3 round 46: variance-swap-replicated variance risk premium as a size gate (2026-12-24) — refuted
+
+Script `backend/sharpe3_round46.py` (backlog 5). No ThetaData fetch needed: model-free 30d QQQ implied variance (CBOE VIX method, r = 0) from the
+cached 15:50 chains `engine/.cache/chain_1550/QQQ/days` (1,753 days 2020-2026; every day has expirations out to 42-53 DTE). Replicated vol median
+24.1%, correlation with VXN 0.987, median gap +0.27 vol points, so the "true replication" adds almost nothing over round 39's VXN proxy.
+Gate as round 39: halve (or x1.5) the turbulence-gated four-signal portfolio when the prior day's premium is in its trailing 252d (min 126) decile; + .5 EY.
+
+| premium decile | days IS / OOS | p4 inside IS / OOS | mix IS | mix OOS | no-10-best |
+|---|---|---|---|---|---|
+| reference (no gate) | | | 3.22 | 2.88 | 2.47 |
+| swap - realized bottom x.5 | 70 / 137 | 2.41 / 3.04 | 3.19 | 2.80 | 2.37 |
+| swap - realized bottom x1.5 | | | 3.23 | 2.86 | 2.45 |
+| swap - realized top x.5 | 60 / 130 | 4.26 / 2.19 | 3.17 | 3.00 | 2.59 |
+| swap - realized top x1.5 | | | 3.19 | 2.67 | 2.24 |
+| swap - GARCH bottom x.5 | 92 / 139 | 2.91 / 3.06 | 3.14 | 2.79 | 2.36 |
+| swap - GARCH bottom x1.5 (best IS) | | | 3.26 | 2.91 | 2.50 |
+| swap - GARCH top x.5 | 85 / 100 | 4.41 / 5.52 | 3.11 | 2.64 | 2.23 |
+| swap - GARCH top x1.5 | | | 3.20 | 3.00 | 2.59 |
+
+Verdict: refuted. The IS pick (GARCH bottom x1.5) reads OOS 2.91 / no-10-best 2.50, a tie with the reference; the swap - realized decile flips
+sign between IS and OOS, as the VXN proxy did. Backlog 5 closed.

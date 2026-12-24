@@ -6,7 +6,7 @@ Run: deck-stack exec backend -- python -u buyback_combo_check.py   (needs _bb/bu
 import os
 import numpy as np, pandas as pd
 
-D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_bb")
+D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "engine/.cache/backend/bb")
 COST = 0.002
 d = pd.read_csv(os.path.join(D, "buyback_combo_panel.csv"), parse_dates=["fd"])
 spy = d.groupby("fd").spy3.first() if "spy3" in d else None

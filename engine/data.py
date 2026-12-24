@@ -220,7 +220,7 @@ def borrow():
 # ---- options (ThetaData) ----
 
 def _theta():
-    from engine.theta_rest import ThetaClient  # through the shared Theta Terminal: a direct login kicks its session
+    from thetadata import ThetaClient
     return ThetaClient(api_key=os.environ["THETADATA_API_KEY"])
 
 
@@ -295,6 +295,24 @@ def chain_eod(tk, year, max_dte=60):
         symbol=sym, expiration="*", max_dte=max_dte, start_date=a, end_date=b), "chain_eod",
         ["date", "expiration", "strike", "right", "bid", "ask", "close", "volume"])
     df = _cached(_year_key("chain_eod", tk, year) + (f"_dte{max_dte}" if max_dte != 60 else ""), build)
+    return df.astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]", "strike": float,
+                      "bid": float, "ask": float})              # empty years are stored with object columns
+
+
+def chain_win(tk, start, end, max_dte=130):
+    """chain_eod for one window (ISO dates, past only), longer expiries: one call per trade instead of a ticker-year."""
+    cols = ["date", "expiration", "strike", "right", "bid", "ask", "close", "volume"]
+    def build():
+        out = []
+        for sym, a, b in _segments(tk, start, end):
+            df = _theta_call(lambda c: _chain_frame(c.option_history_eod(
+                symbol=sym.replace(".", ""), expiration="*", max_dte=max_dte,
+                start_date=dt.date.fromisoformat(a), end_date=dt.date.fromisoformat(b))), f"chain_win {sym} {a}")
+            if df is not None:
+                df["date"] = pd.to_datetime(df["created" if "created" in df else "timestamp"]).dt.tz_localize(None).dt.normalize()
+                out.append(df[cols])
+        return pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=cols)
+    df = _cached(f"chain_win/{tk}/{start.replace('-', '')}_{end.replace('-', '')}_dte{max_dte}", build)
     return df.astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]", "strike": float,
                       "bid": float, "ask": float})              # empty years are stored with object columns
 
