@@ -16797,3 +16797,9 @@ is positive in both halves without its top 5 trades. The only lead is the next d
 - 82 XOP lag vs XLE on an oil rise (USO for WTI, FRED timed out): 4-5 IS trades, 0% wins, no OOS. Refuted.
 - 85 DJIA splits, DIA-SPY straddle gap: moves inside normal noise, 2 events. No effect.
 - engine/data.fred now falls back to fred/<series>.csv when FRED times out and no parquet copy exists.
+
+## 2026-12-24 Ross Cameron small-cap first pullback (`experiments/warrior_pullback.py`)
+All US gappers 2017-2026 (open 10%+ up, $2-20), 1-minute first-pullback breakout, stop under pullback low, relative
+volume gate known at entry: 4,371 trades. 2R exit gross -0.27% t-1.8 <2021 / -0.34% t-3.9 2021+; stop-or-close
+-1.11% / -0.66%; all five pillars (shares < 20M + news, 2021+) -0.68% t-2.0. Every year since 2018 negative; top 1% of
+trades +43 pt vs rest -77 pt. Refuted. Report: reports/warrior_pullback.md.
