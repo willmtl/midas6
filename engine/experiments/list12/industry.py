@@ -55,7 +55,7 @@ covid = (x.index >= '2020-01-01') & (x.index < '2022-01-01')
 z = z[~covid & (x.index >= '2005-01-01')].dropna()
 ev = pd.DataFrame({'vol_up_fare_dn': (z.dv > .5) & (z.dp < -.5), 'vol_dn_fare_up': (z.dv < -.5) & (z.dp > .5),
                    'both_up': (z.dv > .5) & (z.dp > .5), 'vol_up_only': z.dv > .5, 'vol_dn_only': z.dv < -.5,
-                   'fare_up_only': z.dp > .5}, index=[entry(m, 4) for m in z.index])
+                   'fare_up_only': z.dp > .5}).set_axis([entry(m, 4) for m in z.index])
 air = report(out, '#62 airline traffic vs fares (basket minus SPY)', ev, ['DAL', 'UAL', 'LUV', 'ALK', 'AAL'], 'SPY',
              list(ev.columns), '2018-01-01')
 
@@ -65,7 +65,7 @@ gs, gr = np.log(sh).diff(12), np.log(ex / sh).diff(12)
 c = pd.concat([gs, gr], axis=1, keys=['gs', 'gr']).dropna()
 ev = pd.DataFrame({'ship_up_rate_dn': (c.gs > 0) & (c.gr < 0), 'ship_dn_rate_up': (c.gs < 0) & (c.gr > 0),
                    'both_up': (c.gs > 0) & (c.gr > 0), 'both_dn': (c.gs < 0) & (c.gr < 0),
-                   'ship_up_only': c.gs > 0, 'ship_dn_only': c.gs < 0}, index=[entry(m, 1, 20) for m in c.index])
+                   'ship_up_only': c.gs > 0, 'ship_dn_only': c.gs < 0}).set_axis([entry(m, 1, 20) for m in c.index])
 TRUCK = ['ODFL', 'SAIA', 'JBHT', 'KNX', 'XPO', 'CHRW', 'ARCB', 'WERN']
 tr = report(out, '#64 Cass shipments vs revenue per shipment (carriers minus XLI)', ev, TRUCK, 'XLI', list(ev.columns), '2022-01-01')
 # own-return control: carriers' trailing 21d return minus XLI at entry
