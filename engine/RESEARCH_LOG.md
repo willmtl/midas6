@@ -17733,3 +17733,7 @@ Up-beta minus down-beta vs SPY, trailing 252d, flagship small-cap panel, monthly
 8-K new-program announcements (1,309) split by prior share retirement and by the 63-session move before the filing. Proven
 buyers lag talkers in-sample; the after-a-fall subset is SPY-like 2021+ (Sharpe 0.78 vs 0.75) and matches the after-a-rise
 group in-sample. No edge. Report `engine/reports/buyback_followthrough.md`.
+
+## (205) polymm: Polymarket historical data check (2026-12-24)
+- No historical order book anywhere: CLOB `/book` and WebSocket are current-state only; no bulk download; third parties (Goldsky, Dune, Allium) carry on-chain trades, not books. A queue-aware maker backtest needs our own recording (polymm-recorder).
+- Available now: `data-api.polymarket.com/v2/trades?condition=<id>` (on-chain fills, 1 s block timestamps, cursor pages, 3-year window; `start`/`end` ignored without `user`); `v2/prices-history?token_id=&start=&end=&bucket_seconds=` (1-min kept >= 7 days, 5-min >= 60 days, ranges <= 15 days). v1 data-api and CLOB `prices-history` return "retired". polymm code uses neither. Report: engine/reports/polymm_build.md.

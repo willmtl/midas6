@@ -54,3 +54,10 @@ By time to expiry (s):
 | 30-120 | 38 | 554 | -0.0100 | -0.0085 | -3.59 |
 | < 30 | 0 | 0 | +nan | +nan | +0.00 |
 ```
+
+## Historical data (checked 2026-12-24)
+- **Order book history: none.** CLOB `GET /book?token_id=` and the market WebSocket give current state only. Polymarket has no bulk download; Goldsky / Dune / Allium have on-chain trades, not books. So the queue-aware backtest needs our own recording.
+- **Trades: yes.** `GET https://data-api.polymarket.com/v2/trades?condition=<conditionId>&limit=1000`, then `cursor=pagination.next_cursor` until null. On-chain fills, 1 s block timestamps, fixed 3-year window; `start`/`end` work only with `user`. `taker_only=false` adds maker rows. A BTC 5m window from 2026-12-17 returned 500+ trades.
+- **Prices: yes, coarse.** `GET /v2/prices-history?token_id=&start=&end=&bucket_seconds=60`. 1-minute bars kept at least 7 days, 5-minute at least 60 days; ranges at most 15 days.
+- Retired: `data-api.polymarket.com/trades` (v1) and `clob.polymarket.com/prices-history`.
+- A trade-only backtest (we fill when a trade prints through our price) is possible from history now, but it can't see queue position or cancels, so it overstates fills. Use it as a quick screen; the recording gives the verdict.
