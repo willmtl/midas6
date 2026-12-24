@@ -1,0 +1,2 @@
+[rtk-proxy: compressed — 27 lines written to /workspace/C--workspace-rotation/.claude/worktrees/agent-a3d0efea798270468/engine/reports/clo_loans.md; read that file for its current contents, and read it before editing it so any old_string you build matches byte-for-byte]
+[rtk-proxy: compressed 594 tokens — call rtk_retrieve("bde0fc3b3baae4b3") to get the full content]

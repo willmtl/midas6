@@ -419,7 +419,7 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 - [x] Strip borrow costs out of the single-name put screen (put-call parity, dividends, borrow fees) vs the plain IV-vs-RV screen. Refuted on mega caps (borrow moves IV ~0.12 pts, rho 0.999), both lose OOS. *Hard-to-borrow part blocked: needs borrow-fee history.* [report](../engine/reports/borrow_put_screen.md)
 - [ ] SPX option pricing around clustered autocall dates (live notes near redemption thresholds), matched for expiry and month-end effects. *Blocked: needs autocall note terms at scale (SRP/Bloomberg or a 424B2 parser).* [report](../engine/reports/spx_autocall.md)
 - [x] FXI after an unexpected yuan fixing (fixing vs a frozen forecast), after the U.S. open, net of the Hong Kong session. Refuted; no follow-through after the US open (|rho| < 0.08), OOS sign reversed. [report](../engine/reports/fxi_yuan_fix.md)
-- [x] CRCL (Circle): wheel / covered calls on its rich premiums, USDC supply and BTC as signals, pair vs COIN. Options income and pair refuted; BTC signal refuted; USDC 28d supply growth > 0 is a lead on CRCL (+109% vs -44% hold, placebo p 0.06) but fails on COIN 2021+, so paper-trade only. [report](../engine/reports/crcl_three.md)
+- [x] CRCL (Circle): wheel / covered calls on its rich premiums, USDC supply and BTC as signals, pair vs COIN. Options income and pair refuted; BTC signal refuted; USDC 28d supply growth > 0 is a lead on CRCL (+109% vs -44% hold, placebo p 0.06) but fails on COIN 2021+; follow-up refuted it (one IPO spell, fragile window, a 2025-26 crypto-bear filter on every crypto name). [report](../engine/reports/crcl_three.md), [follow-up](../engine/reports/crcl_usdc.md)
 
 ### List 12
 Execution and contract selection
@@ -467,16 +467,16 @@ Company events
 - [ ] Permanent CEO after interim, internal vs external: follow-through in first executable option prices; matched controls.
 - [ ] Industrial backlog cancellations/delays rising while headline backlog flat: put spreads vs backlog-growth rule.
 Rates and credit
-- [ ] Near-term inflation expectations jump, long-term flat: IEF vs TLT spread payoffs; general rate-rise control.
-- [ ] CLO spreads widen while loan prices hold: loan-fund options respond later? Screen coverage first.
-- [ ] FX-hedged Treasury yield for foreign investors vs domestic bonds: IEF options, controlling for outright yield. Needs FX-forward history.
-- [ ] Issuer short bonds underperform long bonds before refinancing: equity put spreads vs issuer equity skew alone.
-- [ ] MUB vs duration-matched Treasuries after a relative yield shock: call spread only if convergence survives.
-- [ ] Intermediate yields move vs both short and long: IEF spreads vs simple 10-year signal.
-- [ ] Fed meeting outcome distribution (two plausible vs one dominant): equity hedge pricing; vs date-only Fed tests. Needs meeting rates-option data.
-- [ ] Primary-dealer Treasury inventories plus financing conditions for TLT puts beyond yield trend (NY Fed data).
-- [ ] LQD call spread paired with duration-matched Treasury put spread when credit spreads tighten vs LQD alone.
-- [ ] Treasury follow-through after heavy corporate issuance days vs matched days; options only if move left.
+- [x] Near-term inflation expectations jump, long-term flat: IEF vs TLT spread payoffs; general rate-rise control. Refuted; TLT−IEF 10d median −0.11 IS / −0.10 OOS, same as the rate-rise control. [report](../engine/reports/breakeven_shape.md)
+- [x] CLO spreads widen while loan prices hold: loan-fund options respond later? Screen coverage first. Refuted; BKLN 21d after a JAAA drop −0.14 / −0.14, no worse than when both fell; no delayed loan drop. [report](../engine/reports/clo_loans.md)
+- [x] FX-hedged Treasury yield for foreign investors vs domestic bonds: IEF options, controlling for outright yield. Needs FX-forward history. Refuted on a monthly covered-interest-parity proxy; signs flip between halves (JPY down −0.98 OOS vs +0.05 IS). Daily FX forwards still missing. [report](../engine/reports/hedged_ust.md)
+- [ ] Issuer short bonds underperform long bonds before refinancing: equity put spreads vs issuer equity skew alone. *Blocked: needs TRACE or CDS by maturity.* [report](../engine/reports/issuer_curve_puts.md)
+- [x] MUB vs duration-matched Treasuries after a relative yield shock: call spread only if convergence survives. Refuted; hedged 21d median −0.12 IS / −0.06 OOS, below base; no convergence, so no call spread. [report](../engine/reports/muni_shock.md)
+- [x] Intermediate yields move vs both short and long: IEF spreads vs simple 10-year signal. Refuted; belly signal IEF 10d +0.21 IS / −0.00 OOS, no better than the plain 10y signal. [report](../engine/reports/belly_move.md)
+- [ ] Fed meeting outcome distribution (two plausible vs one dominant): equity hedge pricing; vs date-only Fed tests. Needs meeting rates-option data. *Blocked: needs fed-funds or SOFR futures and options history.* [report](../engine/reports/fed_meeting_distribution.md)
+- [x] Primary-dealer Treasury inventories plus financing conditions for TLT puts beyond yield trend (NY Fed data). Refuted; TLT 20d +0.96 IS / −1.57 OOS vs all weeks +0.16 / −1.29, no edge beyond the trend. [report](../engine/reports/dealer_inventory.md)
+- [x] LQD call spread paired with duration-matched Treasury put spread when credit spreads tighten vs LQD alone. Weak lead, not adopted; LQD rates-hedged 21d +0.26 IS / +0.27 OOS vs LQD alone +0.03 / +0.20, ~+0.2 pt a month, too small for four option legs. [report](../engine/reports/lqd_credit.md)
+- [ ] Treasury follow-through after heavy corporate issuance days vs matched days; options only if move left. *Blocked: needs a daily IG issuance calendar (SIFMA is monthly only).* [report](../engine/reports/corporate_issuance_treasury.md)
 Commodities and energy
 - [x] VLO/MPC spreads when crack spreads widen vs crude; vs oil-price or XLE signal. Refuted; hedged vs XLE IS -21.8 / OOS -22.1 pt, pre-2020 negative. [report](../engine/reports/refiner_crack.md)
 - [x] OIH call spreads when land rig count rises faster than oil predicts; vs OIH shares and oil alone. Refuted; excess-rig rule without top 10% IS -4.7 / OOS -12.6 pt (monthly EIA counts). [report](../engine/reports/oih_rigs.md)
@@ -524,14 +524,14 @@ Funds, relative pricing, and hedge instruments
 BTC sleeves and portfolio validation
 - [ ] Recorded BTC signals (trend+NUPL, OI reset) via IBIT call spreads vs IBIT shares vs bills (RESEARCH_LOG ~line 16490).
 - [ ] ETH ETF call spread only when ETH leads BTC vs simple ETH trend vs IBIT spread on same dates.
-- [ ] Stablecoin discount confirmed across venues: IBIT put spread vs reducing BTC; one event per dislocation.
-- [ ] CME basis vs perp funding conflict: does BTC move exceed what IBIT options charge.
+- [ ] Stablecoin discount confirmed across venues: IBIT put spread vs reducing BTC; one event per dislocation. *Blocked: no USDT/USDC discount day since 2023-03-11, so zero events in the IBIT options era (2024-11+). BTC-only partial: discounts did not precede worse paths (USDT < 0.995, 10 events: worst 20d drop median -3.3% vs -5.1% on all days). Unblocks on the next real depeg.* [report](../engine/reports/stablecoin_discount_btc.md)
+- [x] CME basis vs perp funding conflict: does BTC move exceed what IBIT options charge. Refuted (proxies: Binance quarterly basis, Deribit DVOL): on first day of each episode, basis hot / funding cold 30d move/implied 0.99 vs 0.37 other IS, then 0.52 vs 0.85 OOS; the reverse state flips the other way. [report](../engine/reports/basis_funding_conflict.md)
 - [ ] Deribit vs IBIT option vol at the same instant: does offshore vol lead listed pricing.
-- [ ] Miner hashprice vs power costs: miner spreads vs IBIT at matched BTC beta.
+- [x] Miner hashprice vs power costs: miner spreads vs IBIT at matched BTC beta. Refuted: low-margin days gave miners +7.5% 20d over beta-matched BTC IS (62% win), -3.5% OOS (46%); high-margin -4.1% / -7.8% holds sign but on 5 independent OOS windows. [report](../engine/reports/miner_hashprice.md)
 - [ ] BTC–QQQ downside correlation rising: equal budget IBIT puts vs QQQ puts vs smaller BTC; days both fall.
-- [ ] Score hedges by timing of payoff vs basket drawdown trough (before, at, after).
-- [ ] Event sleeves without their biggest issuer or event family: still add value to funded basket?
-- [ ] Two paths to the same QQQ price (sudden drop/rebound vs slow decline): assignments, hedge exits, re-entry, swing cash.
+- [x] Score hedges by timing of payoff vs basket drawdown trough (before, at, after). Done: QQQ monthly 95% put pays back +6% / +11% (IS/OOS median) of the stack drawdown loss by the trough, then loses -17% / -9% after it, -136k total; 95/85 spread similar. Puts only help if sold at the trough; GLD 10% is the only line that adds in the 8 worst months (+13%). [report](../engine/reports/hedge_payoff_timing.md)
+- [x] Event sleeves without their biggest issuer or event family: still add value to funded basket? Mixed: BTC main 15% lifts OOS stack Sharpe 1.69 to 1.87, without its top OOS episode 1.75, without top 3 1.61; OI reset 5% 1.73, without top 3 1.68 (= stack alone). Both OOS gains rest on 1-3 episodes. [report](../engine/reports/sleeve_concentration.md)
+- [x] Two paths to the same QQQ price (sudden drop/rebound vs slow decline): assignments, hedge exits, re-entry, swing cash. Partial (stack equity only; assignments, hedge exits and swing cash need the backend simulator's trade log): over 30-session windows with QQQ -2% to -10%, V paths ended higher for the stack (median +4.6% IS / +5.2% OOS vs slow +3.1% / +1.6%) but with deeper in-window drawdowns (-3.5% / -6.3% vs -2.3% / -2.0%; worst V -10.3% in 2020-09). n 9/3 V, 11/9 slow. [report](../engine/reports/two_paths_qqq.md)
 - [ ] Short-squeeze early warning: label past squeezes (high short interest, +50% in 10 sessions), test which signals flagged them before the move (short interest/float, days to cover, FINRA short volume, SEC fails-to-deliver, Reg SHO list, call skew/volume, volume breakouts); pick thresholds on IS 2020-23, check hit rate and false alarms OOS 2024+. Uses: call-spread entry at ask/bid, and a risk filter for the Reg SHO short lead and swing-sleeve shorts. Borrow fee missing (iborrowdesk key). Prior: [52wh](../engine/reports/short_squeeze_52wh.md). *Running.*
 - [x] Option flow from ThetaData EOD chains: O/S ratio (Johnson-So), daily quote-rule signed flow (both directions), pre-earnings flow sign. Refuted: OOS −0.01 / −0.69 / −0.12 / 0.30, none lifts p4. [report](../engine/reports/sharpe3_round30_option_flow.md)
 - [x] IV call-put spread on the full OOS history (round 22 lead, IS 1.53 on 66 days). Refuted: OOS −0.01, negative in 3 of 4 OOS years. [report](../engine/reports/sharpe3_iv_full_history.md)

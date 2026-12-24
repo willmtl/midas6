@@ -1,6 +1,6 @@
 """Short-squeeze early warning (things_to_try: short-squeeze early warning).
-Event: close >= 1.5 x the lowest close of the 10 sessions before it (first crossing of a run; crossings <= 20 sessions after the
-previous one are the same run). Event date t = the session after that lowest close (first day of the run); at t-1: close >= $3 and
+Event: close >= 1.5 x the lowest close of the 10 sessions before it (an event <= 20 sessions after the previous event of the
+name is the same run). Event date t = the session after that lowest close (first day of the run); at t-1: close >= $3 and
 high short interest (published SI >= 15% of shares outstanding or days to cover >= 5). Splits (Polygon list, or a one-day close
 ratio outside [0.25, 4]) inside the run void it.
 Population (non-events): name-days with close >= $3 and high short interest, no split in [d-25, d+11], 2020+; y = an event starts
@@ -162,12 +162,10 @@ def build():
     for j in range(C.shape[1]):
         last = -99
         for k in np.nonzero(cross[:, j])[0]:
-            if k - last <= 20: last = k; continue
-            last = k
             if k < 10 or np.isnan(Cv[k - 10:k, j]).all(): continue
             b = k - 10 + int(np.nanargmin(Cv[k - 10:k, j]))
-            if not Pv[b, j] or Sv[b:k + 2, j].any(): continue
-            EV[b + 1, j] = True; runs.append(dict(t=cols[j], d=idx[b + 1], cross=idx[k], base=Cv[b, j], peak=np.nanmax(Cv[b:k + 11, j]),
+            if b + 1 - last <= 20 or not Pv[b, j] or Sv[b:k + 2, j].any(): continue
+            EV[b + 1, j] = True; last = b + 1; runs.append(dict(t=cols[j], d=idx[b + 1], cross=idx[k], base=Cv[b, j], peak=np.nanmax(Cv[b:k + 11, j]),
                                                   sip=SIP.iat[b, j], dtc=DTC.iat[b, j]))
     EVd = pd.DataFrame(EV, index=idx, columns=cols)
     late = EVd.astype(float).rolling(11, 1).max().astype(bool)
@@ -186,7 +184,8 @@ FEATS = ['lsip', 'sich', 'ldtc', 'svs5', 'svsch', 'lftd', 'reg', 'brk', 'ret5', 
 def fit(X, mask, l2=10.0):
     A = X.loc[mask, FEATS]; tr = {}
     for k in FEATS:
-        lo, hi = A[k].quantile(.01), A[k].quantile(.99); c = A[k].clip(lo, hi); tr[k] = (lo, hi, c.mean(), c.std() or 1.0)
+        q = (0, 1) if k == 'reg' or k.endswith('_na') else (.01, .99)   # rare flags must not be winsorized away
+        lo, hi = A[k].quantile(q[0]), A[k].quantile(q[1]); c = A[k].clip(lo, hi); tr[k] = (lo, hi, c.mean(), c.std() or 1.0)
     Z = np.c_[np.ones(mask.sum()), np.column_stack([zf(A[k], tr[k]) for k in FEATS])]; y = X.loc[mask, 'y'].values
     w = np.zeros(Z.shape[1]); R = l2 * np.diag(np.r_[0, np.ones(len(FEATS))])
     for _ in range(25):

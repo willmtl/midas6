@@ -16649,6 +16649,18 @@ QQQ chain_1550 and chain5m (5-minute NBBO snapshots) 2020-2026, settled on the r
 - Two feeds (`list12_two_feeds`): blocked, only ThetaData option quotes; chain_1550 vs chain5m identical on 100% of 65,244 quotes (same vendor).
 - Zero-bid long wings (`list12_zero_bid_wings`): 80,581 zero-bid OTM put quotes, paid at expiry on 0.01%, mean payoff $0.02 vs $0.65 fee to close. Keep the wing for the fee.
 - Delta range pick (`list12_delta_range`): differs from mid-delta pick on 1.4% of 1747 days; median range width 0.004. Refuted, no effect.
+## (List 12, ideas 41-50) Rates and credit: breakevens, CLO vs loans, hedged UST, munis, belly, dealer inventory refuted; LQD vs Treasuries weak lead; issuer curve, Fed distribution, issuance blocked (2026-12-24)
+All in `engine/experiments/rates_credit_l12.py`. FRED times out from the stack: curves come from home.treasury.gov par yields (nominal and real), SOFR/EFFR and primary-dealer positions from markets.newyorkfed.org, and the few FRED-only series are fetched locally and passed in. Non-overlapping events ≥ 10 sessions apart, past-only 2-year quantiles.
+- Near-term breakeven jump with flat 5y5y forward (`breakeven_shape`, #41): 71 events. TLT−IEF 10d median −0.11 IS / −0.10 OOS, same as the rate-rise control and all sessions. Refuted. Report: reports/breakeven_shape.md.
+- JAAA (AAA CLO) drop while BKLN holds (`clo_loans`, #42): 34 events since 2020-10. BKLN 10d +0.18 / +0.31, 21d −0.14 / −0.14; when both fell, 21d −0.09 / +0.53. No delayed loan drop. Refuted. Report: reports/clo_loans.md.
+- Foreign investors' FX-hedged UST yield, monthly covered-interest-parity proxy (`hedged_ust`, #43): signs flip. JPY "hedged yield down" IEF next month −0.98 OOS but +0.05 IS; EUR "up" −0.49 IS, +0.17 OOS. Refuted; daily FX-forward history still missing. Report: reports/hedged_ust.md.
+- Issuer short vs long bonds before refinancing (#44): blocked, needs TRACE or CDS by maturity. Report: reports/issuer_curve_puts.md.
+- MUB relative-yield shock vs duration-hedged Treasuries (`muni_shock`, #45): 108 events since 2008. Hedged 21d median −0.12 IS / −0.06 OOS, below all sessions (+0.18 / +0.02). No convergence. Refuted. Report: reports/muni_shock.md.
+- Intermediate-curve (7y vs 2y/30y) move for IEF (`belly_move`, #46): belly up IEF 10d +0.21 IS (−2.2 without the top 10%) / −0.00 OOS. No better than the plain 10y signal. Refuted. Report: reports/belly_move.md.
+- Fed meeting outcome distribution (#47): blocked, needs fed-funds or SOFR futures and options history. Report: reports/fed_meeting_distribution.md.
+- Primary-dealer inventory build plus SOFR−EFFR financing (`dealer_inventory`, #48): 46 signal weeks since 2013. TLT 20d +0.96 IS / −1.57 OOS vs all weeks +0.16 / −1.29; adding the TLT downtrend turns OOS positive (+1.36, n 9). No edge over base drift. Refuted. Report: reports/dealer_inventory.md.
+- LQD paired with duration-matched Treasuries after credit tightens (`lqd_credit`, #49): 85 events. LQD rates-hedged 21d +0.26 IS / +0.27 OOS (win 57% / 64%, positive without the top 10%) vs LQD alone +0.03 / +0.20. Weak lead, about +0.2 pt a month: too small for four option legs. Not adopted. Report: reports/lqd_credit.md.
+- Treasury follow-through after heavy corporate issuance (#50): blocked, needs a daily IG issuance calendar (SIFMA is monthly only). Report: reports/corporate_issuance_treasury.md.
 
 ## 2026-12-24 — List 12 ideas 11-20: options on the 4% day swing trades, all refuted (swing_options_l12)
 - `engine/experiments/swing_wheel/swing_options_l12.py`: 102 pullback10 4% day trades (2020-03+, IS 77 / OOS 25), EOD chains, buying at the ask and selling at the bid. Output `engine/reports/swing_options_l12.txt`.
@@ -16700,9 +16712,28 @@ After the upgrade, `option_flat_file_eod` works for recent days: 2026-12-22 has 
 - 29 liquidating ETF holdings: blocked, needs 497 + N-PORT data; funds tiny vs ADV. [report](reports/liquidating_etf.md)
 - 30 cash merger closes (`cash_merger_exit.py`, 6 deals, 15:50 quotes last 3 sessions): ITM call bids sit 3-14% (median ~$175-240/contract) below the cash intrinsic on the final session; mid is about intrinsic. Hold for accelerated settlement or work a mid limit; never hit the bid. [report](reports/cash_merger_exit.md)
 
+## 2026-12-24 List 12 #93/#94/#96/#98/#99: BTC sleeves and portfolio validation (engine/experiments/list12_btc/)
+- #93 stablecoin discount (`stable_discount.py`, report `stablecoin_discount_btc.md`): blocked for IBIT, no USDT/USDC discount day after 2023-03-11. On BTC 2017-2023, USDT < 0.995 (10 events) worst 20d drop median -3.3% vs -5.1% on all days; USDT < 0.99 (8) 38% fell > 10% vs ~30% base. No hedge case.
+- #94 basis vs funding conflict (`basis_funding.py`, `basis_funding_conflict.md`): refuted. Proxies Binance coin-M quarterly basis and Deribit DVOL. Basis and funding correlate 0.66, so strict opposite z > 1 has 1 day each; gap rule used. Episode first days: basis hot / funding cold 30d move/implied 0.99 vs 0.37 IS, 0.52 vs 0.85 OOS; basis cold / funding hot 0.17 IS, 1.14 OOS. Signs flip.
+- #96 miner hashprice vs power (`miner_hashprice.py`, `miner_hashprice.md`): refuted. MARA/RIOT/CLSK 20d return minus 120d beta x BTC. Low margin +7.5% IS (62% win), -3.5% OOS (46%). High margin -4.1% IS / -7.8% OOS, n 15 / 5 independent windows.
+- #98 hedge payoff timing (`hedge_timing.py`, `hedge_payoff_timing.md`): live stack drawdowns > 5% (5 IS, 5 OOS). Monthly QQQ 95% put at 0.3% budget pays +6% / +11% of the loss by the trough, gives back -17% / -9% after, -136k total. 95/85 spread +9% / +10%, then -16% / -8%. TLT ~0. GLD 10% unfunded -0.4% / -1.5% by trough, +68k total, +13% in the 8 worst months. Puts pay only when monetized at the trough; monthly accounting hides that.
+- #99 sleeve concentration (`sleeve_concentration.py`, `sleeve_concentration.md`): simplified BTC main sleeve 15% lifts OOS stack Sharpe 1.69 to 1.87; without top OOS episode 1.75, top 3 1.61. OI reset 5%: 1.73, without top 3 1.68 vs stack x0.95 1.69. All-period top 3 main episodes are IS (2020-10, 2020-12, 2023-10). Both sleeves are right-tail bets; keep sizes small.
+- #100 two paths (`two_paths.py`, `two_paths_qqq.md`): partial, stack equity only (assignments, hedge exits and swing cash need the backend simulator's trade log). 30-session windows, QQQ -2% to -10%: V paths ended higher for the stack (+4.6% IS / +5.2% OOS vs slow +3.1% / +1.6%) but with deeper in-window drawdowns (-3.5% / -6.3% vs -2.3% / -2.0%) and the worst window (2020-09 -10.3%). n 9/3 V, 11/9 slow.
+
 ## (List 12, ideas 61-70) Industry activity: 3 refuted, 7 blocked (2026-12-24)
 Script `engine/experiments/list12/industry.py`, output `engine/reports/list12_industry.txt`; share proxies (basket minus benchmark), options not priced since no signal survived OOS. Current FRED vintages with conservative release lags.
 - Airline traffic vs fares (`airline_traffic_fares`, BTS RPM vs CPI airfares, 3m z, entry m+4): fares-up/traffic-down IS 63d median +9.2% (61%, n 18), OOS -11.7% (n 6); fares-up alone +6.9% IS / -7.8% OOS; traffic-only control flat both halves. Refuted.
 - Trucking (`trucking_cass`, Cass shipments vs expenditure per shipment YoY, carriers minus XLI): shipments-up/rate-down happened 1 month in 2016-2026; other quadrants flip sign IS to OOS; rank corr divergence vs 63d 0.04, own trailing 21d -0.06. Refuted.
 - Hyperscaler capex (`hyperscaler_capex`, SEC XBRL capex MSFT GOOGL AMZN META, event = last filing of the quarter): acceleration -> suppliers (NVDA AVGO ANET AMD MU MRVL) minus SMH 63d IS +4.2% (75%, n 12), OOS -3.8% (45%, n 11); decelerations OOS +8.1% median (AI-boom tail). Refuted; exposure weighting blocked (supply-chain data).
 - Blocked (reports written): homebuilder cancellations (`homebuilder_cancellations`, release text), hotel RevPAR split (`hotel_revpar`, STR), peak-load revisions (`peak_load_revisions`, no forecast vintages), AIA billings (`aia_billings`), device procedure volumes (`device_procedure_volumes`), DRAM spot vs contract (`dram_spot_contract`), cross-border payments (`crossborder_payments`, release text).
+
+## Global liquidity and the dollar, Fidelity chart (2026-12-24)
+
+Source: Reddit r/Beat_the_benchmark, "Liquidity is still the major threat...", posting Timmer's chart (global M2 +5.4% y/y, DXY 106.7). Report: `engine/reports/global_liquidity_dollar.md`. No new run: the dollar trend (1974+, below plain trend), M2 growth (wrong sign) and net liquidity (CAGR-only) are all already tested. Global M2 in USD is a mix of M2 and the inverse dollar, and the FMR series is proprietary. Refuted as a timing signal.
+## 2026-12-24 — CRCL x USDC supply follow-up (engine/experiments/crcl_usdc.py)
+Is the crcl_three lead (hold CRCL while USDC 28d supply growth > 0) real? Refuted as a CRCL signal. Report: engine/reports/crcl_usdc.md.
+- DefiLlama row d = ~00:00 UTC snapshot of d, so lag 1 is ~20 h stale (tradable); no look-ahead.
+- On-spells +112% but +149% is the 2025-06-11..23 IPO run; without it on = -15%, off = -80%. 11 spells each; median on +3.9%, off -7.4%.
+- Windows: USDC 7/14/28d win, 21d +16%, 42d -44%, 56d -35%, 90d -25%; 28d lag 5 -21%. USDT loses everywhere; USDC share no edge.
+- CRCL own trend (10/20/50d MA, 20/28d mom) -53 to -19%; weekly lead-lag USDC -> CRCL 0.19 at 2 weeks (81 weeks, ~1.7 SE).
+- Same rule since CRCL IPO beats hold on COIN/HOOD/MSTR/BTC (+40..+64 pt) but loses 2023 (COIN -370, MSTR -323, HOOD -63 pt): a 2025-26 crypto-bear filter. No paper trade.
