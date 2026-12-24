@@ -56,6 +56,7 @@ def stock_test(q, r, earn, member=None):
     print("  up earnings x10 by name: " + "  ".join(f"{k} {n} {m*100:+.1f}" for k, (n, m) in g.iterrows()))
     print("  leave-one-name-out x10 t: " + "  ".join(f"-{k} {tstat(ue[ue.tk != k].x10):+.1f}" for k in g.index[:6]))
     book(q, r, ue)
+    return ev
 
 
 def ex3(x):

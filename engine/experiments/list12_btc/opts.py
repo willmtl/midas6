@@ -45,3 +45,30 @@ def bs(S, K, T, v, right):
 def iv(px, S, K, T, right):
     try: return brentq(lambda v: bs(S, K, T, v, right) - px, 0.01, 5)
     except ValueError: return np.nan
+
+def on_or_after(days, d):
+    i = days.searchsorted(d); return days[i] if i < len(days) else None
+
+def spread_leg(C, S, days, d0, d1, PREM=.10, RF=.045):
+    """compound return of a sleeve holding PREM of capital in ~45 DTE 100/110 call spreads (rest in bills) from d0 to d1, rolling at 7 days left."""
+    cap, d, rolls = 1.0, d0, 0
+    while d < d1:
+        p = pick(C, d, 'C', S[d], 45, (1.0, 1.1))
+        if p is None: return np.nan, rolls
+        x, ks = p
+        if ks[0] >= ks[1]: return np.nan, rolls   # sparse strikes: no 10%-wide spread
+        cost = spread_value(C, d, 'C', x, ks, (1, -1), S[d], 'buy')
+        if not cost or cost <= 0: return np.nan, rolls
+        out = min(d1, days[days.searchsorted(x - pd.Timedelta(days=7)) - 1] if x - pd.Timedelta(days=7) > d else x)
+        out = on_or_after(days, out) or days[-1]
+        v = spread_value(C, out, 'C', x, ks, (1, -1), S[out], 'sell')
+        j = days.searchsorted(out)
+        while v is None and j > days.searchsorted(d) + 1:   # missing quote: step back a session
+            j -= 1; out = days[j]; v = spread_value(C, out, 'C', x, ks, (1, -1), S[out], 'sell')
+        if v is None: return np.nan, rolls
+        v = max(v, max(0, min(S[out] - ks[0], ks[1] - ks[0])) * 100)   # floor at intrinsic: exercise the long rather than sell a wide bid (illiquid ETHA)
+        bills = (1 - PREM) * (1 + RF * (out - d).days / 365)
+        cap *= bills + PREM * v / cost; rolls += 1
+        if out <= d: break
+        d = out
+    return cap - 1, rolls
