@@ -17668,3 +17668,4 @@ Report: engine/reports/core_candle_calendar_bug.md; raw old/new in engine/report
 - Market-neutral (minus the same-week cross-section): all +0.002 OOS, single names -0.008, monthly -0.040, 1 day to expiry -0.036; medians are about 0 and win rates 50%. Index ETFs with gap > 1% are +0.134 OOS (t 3.4) but +0.033 IS (t 1.0), with overlapping entries; this is an index-vs-megacap spread and was not pursued.
 - With pinning.py (no pin, butterflies lose), this closes max pain. Report: engine/reports/max_pain_drift.md.
 >>>>>>> main
+- Rerun on 98 popular dividend blue chips + dividend ETFs (TC Energy, SCHD, KO, ENB...): 10d OOS whole -0.31% vs other -0.19%, 20d -0.87% vs -0.48%; whole beats other in 7 of 23 years. TC Energy alone +1.71% vs +0.70% on only 28 events. Still refuted.
