@@ -1,0 +1,36 @@
+prices: 2508 sessions 2017-01-03..2026-12-23, 3606 tickers
+events with buyback $: 53931, companies 1790
+
+===== SPY =====  buy and hold IS CAGR  11.2% Sharpe 0.65 DD -34.1% | OOS CAGR  16.0% Sharpe 1.00 DD -19.0%
+  BL 15: open share IS median 0.94, corr with next day -0.027
+    IS next-day mean bp by open-share quintile (1 = most in blackout): q1 +6.7 (n 352) q2 +13.8 (n 352) q3 +10.2 (n 352) q4 -0.0 (n 352) q5 -5.9 (n 352)
+    OOS next-day mean bp by open-share quintile (1 = most in blackout): q1 +5.3 (n 151) q2 +6.4 (n 161) q3 +8.1 (n 201) q4 +12.9 (n 87) q5 +1.4 (n 147)
+    long when open share > IS median: IS CAGR  -2.3% Sharpe -0.09 DD -32.9% in 50% days, on-day mean -1.0bp vs off +10.9bp, placebo p 0.98 | OOS CAGR   5.4% Sharpe 0.65 DD -11.3% in 45% days, on-day mean +5.0bp vs off +7.6bp, placebo p 0.60 | 
+    long when open share > IS top tercile: IS CAGR  -2.4% Sharpe -0.20 DD -29.6% in 33% days, on-day mean -2.3bp vs off +8.6bp, placebo p 0.96 | OOS CAGR   3.2% Sharpe 0.46 DD  -9.4% in 28% days, on-day mean +4.8bp vs off +7.1bp, placebo p 0.61 | 
+  BL 25: open share IS median 0.86, corr with next day -0.026
+    IS next-day mean bp by open-share quintile (1 = most in blackout): q1 +15.2 (n 352) q2 +8.7 (n 352) q3 -8.7 (n 352) q4 +4.0 (n 352) q5 +5.6 (n 352)
+    OOS next-day mean bp by open-share quintile (1 = most in blackout): q1 +7.0 (n 142) q2 +7.5 (n 164) q3 +6.6 (n 154) q4 +8.3 (n 167) q5 +1.4 (n 120)
+    long when open share > IS median: IS CAGR   1.3% Sharpe 0.16 DD -29.4% in 50% days, on-day mean +1.8bp vs off +8.0bp, placebo p 0.87 | OOS CAGR  10.5% Sharpe 1.03 DD -10.7% in 50% days, on-day mean +8.4bp vs off +4.5bp, placebo p 0.30 | 
+    long when open share > IS top tercile: IS CAGR   3.8% Sharpe 0.43 DD -18.2% in 33% days, on-day mean +5.1bp vs off +4.9bp, placebo p 0.43 | OOS CAGR   6.4% Sharpe 0.85 DD  -8.6% in 32% days, on-day mean +8.0bp vs off +5.7bp, placebo p 0.39 | 
+  BL 35: open share IS median 0.73, corr with next day +0.001
+    IS next-day mean bp by open-share quintile (1 = most in blackout): q1 +8.2 (n 352) q2 +9.2 (n 352) q3 -3.1 (n 352) q4 +7.7 (n 352) q5 +2.7 (n 352)
+    OOS next-day mean bp by open-share quintile (1 = most in blackout): q1 +6.8 (n 119) q2 +5.3 (n 182) q3 +7.0 (n 130) q4 +5.2 (n 179) q5 +8.7 (n 137)
+    long when open share > IS median: IS CAGR   6.5% Sharpe 0.56 DD -18.9% in 50% days, on-day mean +5.6bp vs off +4.2bp, placebo p 0.42 | OOS CAGR   8.1% Sharpe 0.77 DD -10.2% in 51% days, on-day mean +6.5bp vs off +6.3bp, placebo p 0.50 | 
+    long when open share > IS top tercile: IS CAGR   5.9% Sharpe 0.66 DD -16.1% in 33% days, on-day mean +7.4bp vs off +3.7bp, placebo p 0.28 | OOS CAGR   9.7% Sharpe 1.10 DD  -9.4% in 36% days, on-day mean +10.7bp vs off +4.0bp, placebo p 0.21 | 
+
+===== QQQ =====  buy and hold IS CAGR  19.0% Sharpe 0.86 DD -35.6% | OOS CAGR  19.2% Sharpe 0.90 DD -22.9%
+  BL 15: open share IS median 0.94, corr with next day -0.010
+    IS next-day mean bp by open-share quintile (1 = most in blackout): q1 +8.6 (n 352) q2 +18.9 (n 352) q3 +9.2 (n 352) q4 +1.3 (n 352) q5 +1.9 (n 352)
+    OOS next-day mean bp by open-share quintile (1 = most in blackout): q1 -1.0 (n 151) q2 +8.7 (n 161) q3 +7.8 (n 201) q4 +16.6 (n 87) q5 +11.3 (n 147)
+    long when open share > IS median: IS CAGR   1.2% Sharpe 0.16 DD -27.4% in 50% days, on-day mean +2.1bp vs off +13.9bp, placebo p 0.96 | OOS CAGR   9.8% Sharpe 0.81 DD -14.5% in 45% days, on-day mean +9.0bp vs off +7.0bp, placebo p 0.45 | 
+    long when open share > IS top tercile: IS CAGR   2.5% Sharpe 0.27 DD -26.7% in 33% days, on-day mean +3.8bp vs off +10.1bp, placebo p 0.78 | OOS CAGR   9.1% Sharpe 0.89 DD  -7.8% in 28% days, on-day mean +13.1bp vs off +5.9bp, placebo p 0.26 | 
+  BL 25: open share IS median 0.86, corr with next day -0.013
+    IS next-day mean bp by open-share quintile (1 = most in blackout): q1 +18.4 (n 352) q2 +11.1 (n 352) q3 -0.9 (n 352) q4 +5.0 (n 352) q5 +6.5 (n 352)
+    OOS next-day mean bp by open-share quintile (1 = most in blackout): q1 +5.7 (n 142) q2 +3.7 (n 164) q3 +12.5 (n 154) q4 +10.5 (n 167) q5 +7.0 (n 120)
+    long when open share > IS median: IS CAGR   4.4% Sharpe 0.34 DD -30.4% in 50% days, on-day mean +4.7bp vs off +11.3bp, placebo p 0.82 | OOS CAGR  15.7% Sharpe 1.06 DD -13.7% in 50% days, on-day mean +12.5bp vs off +3.4bp, placebo p 0.17 | 
+    long when open share > IS top tercile: IS CAGR   4.7% Sharpe 0.42 DD -20.0% in 33% days, on-day mean +6.4bp vs off +8.8bp, placebo p 0.64 | OOS CAGR   9.4% Sharpe 0.86 DD -11.0% in 32% days, on-day mean +11.9bp vs off +6.1bp, placebo p 0.28 | 
+  BL 35: open share IS median 0.73, corr with next day -0.002
+    IS next-day mean bp by open-share quintile (1 = most in blackout): q1 +10.5 (n 352) q2 +15.2 (n 352) q3 +2.5 (n 352) q4 +10.9 (n 352) q5 +1.0 (n 352)
+    OOS next-day mean bp by open-share quintile (1 = most in blackout): q1 +5.1 (n 119) q2 +5.4 (n 182) q3 +9.4 (n 130) q4 +9.8 (n 179) q5 +9.9 (n 137)
+    long when open share > IS median: IS CAGR   9.2% Sharpe 0.62 DD -20.4% in 50% days, on-day mean +8.0bp vs off +8.0bp, placebo p 0.48 | OOS CAGR  11.2% Sharpe 0.76 DD -13.2% in 51% days, on-day mean +9.2bp vs off +6.6bp, placebo p 0.42 | 
+    long when open share > IS top tercile: IS CAGR   7.4% Sharpe 0.64 DD -18.3% in 33% days, on-day mean +9.4bp vs off +7.3bp, placebo p 0.39 | OOS CAGR  13.8% Sharpe 1.09 DD -11.9% in 36% days, on-day mean +15.2bp vs off +3.9bp, placebo p 0.15 | 

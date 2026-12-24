@@ -1,0 +1,47 @@
+p4 alone: track OOS 2.55 alt OOS 2.37; stack alone: track OOS 2.20 alt OOS 2.17
+                                                  case   k  f_IS  f_OOS  corr  track_IS  track_OOS  track_OOSex10  alt_IS  alt_OOS  alt_OOSex10
+     FCF yield: assumed GC .5% + HTB 5% illiquid third 0.5  0.65   0.09 -0.16      3.07       2.64           2.24    3.11     2.46         1.89
+                     FCF yield: real fee, missing 0.5% 0.5  0.66   0.13 -0.16      3.07       2.65           2.25    3.12     2.47         1.91
+                       FCF yield: real fee, missing 5% 0.5  0.62   0.12 -0.16      3.06       2.65           2.25    3.11     2.47         1.91
+                    FCF yield: real fee x2, missing 5% 0.5  0.53   0.04 -0.16      3.04       2.63           2.23    3.08     2.46         1.89
+earnings yield: assumed GC .5% + HTB 5% illiquid third 0.5  0.28  -0.34 -0.18      2.99       2.57           2.16    3.00     2.43         1.85
+                earnings yield: real fee, missing 0.5% 0.5  0.29  -0.30 -0.18      2.99       2.58           2.17    3.01     2.44         1.86
+                  earnings yield: real fee, missing 5% 0.5  0.25  -0.31 -0.18      2.98       2.58           2.16    3.00     2.44         1.86
+               earnings yield: real fee x2, missing 5% 0.5  0.18  -0.38 -0.18      2.96       2.57           2.15    2.98     2.43         1.85
+FCF yield: assumed GC .5% + HTB 5% illiquid third: stack track OOS 38.9 / 2.20 / -11.0 -> 39.6 / 2.28 / -10.4 | alt OOS 42.5 / 2.17 / -9.2 -> 42.7 / 2.24 / -10.0, ex10 1.63
+FCF yield: real fee, missing 0.5%: stack track OOS 38.9 / 2.20 / -11.0 -> 39.8 / 2.30 / -10.4 | alt OOS 42.5 / 2.17 / -9.2 -> 43.0 / 2.26 / -9.9, ex10 1.64
+  monthly gain (pp) all: n 82 sum 11.7 pos 0.56 without top 5 -3.9 without top 10% -9.9 worst 5 -9.0
+  monthly gain (pp) alt IS: n 46 sum 10.9 pos 0.59 without top 5 -1.5 without top 10% 0.2 worst 5 -7.9
+  monthly gain (pp) alt OOS: n 36 sum 0.8 pos 0.53 without top 5 -11.1 without top 10% -8.4 worst 5 -8.3
+FCF yield: real fee, missing 5%: stack track OOS 38.9 / 2.20 / -11.0 -> 39.8 / 2.29 / -10.4 | alt OOS 42.5 / 2.17 / -9.2 -> 43.0 / 2.26 / -9.9, ex10 1.64
+FCF yield: real fee x2, missing 5%: stack track OOS 38.9 / 2.20 / -11.0 -> 39.3 / 2.27 / -10.4 | alt OOS 42.5 / 2.17 / -9.2 -> 42.6 / 2.24 / -10.0, ex10 1.62
+earnings yield: assumed GC .5% + HTB 5% illiquid third: stack track OOS 38.9 / 2.20 / -11.0 -> 37.2 / 2.20 / -10.7 | alt OOS 42.5 / 2.17 / -9.2 -> 41.3 / 2.21 / -10.7, ex10 1.59
+earnings yield: real fee, missing 0.5%: stack track OOS 38.9 / 2.20 / -11.0 -> 37.4 / 2.21 / -10.6 | alt OOS 42.5 / 2.17 / -9.2 -> 41.6 / 2.23 / -10.6, ex10 1.61
+  monthly gain (pp) all: n 82 sum -0.5 pos 0.50 without top 5 -12.9 without top 10% -18.1 worst 5 -11.0
+  monthly gain (pp) alt IS: n 46 sum 1.8 pos 0.50 without top 5 -9.2 without top 10% -7.3 worst 5 -10.0
+  monthly gain (pp) alt OOS: n 36 sum -2.3 pos 0.50 without top 5 -11.3 without top 10% -8.9 worst 5 -8.2
+earnings yield: real fee, missing 5%: stack track OOS 38.9 / 2.20 / -11.0 -> 37.4 / 2.21 / -10.7 | alt OOS 42.5 / 2.17 / -9.2 -> 41.6 / 2.23 / -10.7, ex10 1.61
+earnings yield: real fee x2, missing 5%: stack track OOS 38.9 / 2.20 / -11.0 -> 37.0 / 2.19 / -10.7 | alt OOS 42.5 / 2.17 / -9.2 -> 41.3 / 2.21 / -10.7, ex10 1.59
+
+FCF yield borrow paid, %/yr of raw book, by year:
+      assumed GC .5% + HTB 5% illiquid third  real fee, missing 0.5%  real fee, missing 5%  real fee x2, missing 5%
+date                                                                                                               
+2020                                    2.02                    1.79                  2.42                     4.15
+2021                                    2.29                    1.36                  2.37                     3.62
+2022                                    2.59                    2.58                  3.39                     5.88
+2023                                    2.46                    2.54                  3.03                     5.52
+2024                                    2.34                    1.45                  1.68                     3.11
+2025                                    2.23                    1.18                  1.25                     2.43
+2026                                    2.19                    0.67                  0.73                     1.39
+
+earnings yield borrow paid, %/yr of raw book, by year:
+      assumed GC .5% + HTB 5% illiquid third  real fee, missing 0.5%  real fee, missing 5%  real fee x2, missing 5%
+date                                                                                                               
+2020                                    2.23                    2.20                  2.94                     5.06
+2021                                    2.27                    1.37                  2.50                     3.74
+2022                                    2.50                    2.59                  3.40                     5.91
+2023                                    2.46                    2.62                  3.08                     5.65
+2024                                    2.51                    1.42                  1.71                     3.09
+2025                                    2.43                    1.28                  1.44                     2.71
+2026                                    2.38                    0.67                  0.80                     1.46
+EXIT 0

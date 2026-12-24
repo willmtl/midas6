@@ -1,0 +1,58 @@
+import unittest
+
+from mm import Book, Params, SimExchange, Spot, fair_up, quotes
+
+
+class QueueTest(unittest.TestCase):
+    def test_fifo_queue(self):
+        x, b = SimExchange(lat_ms=100), Book()
+        b.snapshot([[0.50, 300]], [[0.53, 100]])
+        x.send("u", "BUY", 0.50, 50, t=0)
+        x.tick("u", b, 50)
+        self.assertEqual(x.on_trade("u", 0.50, 100, "SELL", 60), [])  # not live yet
+        x.tick("u", b, 100)
+        self.assertEqual(x.resting("u", "BUY").ahead, 300)
+        x.on_level("u", "BUY", 0.50, 250)                               # a cancel ahead of us... or behind
+        self.assertEqual(x.resting("u", "BUY").ahead, 250)
+        self.assertEqual(x.on_trade("u", 0.50, 200, "SELL", 200), [])   # 50 still ahead
+        (o, f), = x.on_trade("u", 0.50, 80, "SELL", 300)
+        self.assertEqual(f, 30)
+        (o, f), = x.on_trade("u", 0.49, 100, "SELL", 400)               # traded through us: rest fills
+        self.assertEqual(f, 20)
+
+    def test_cancel_latency(self):
+        x, b = SimExchange(lat_ms=100), Book()
+        x.send("u", "SELL", 0.60, 10, t=0)
+        x.tick("u", b, 100)
+        x.send("u", "SELL", None, 0, t=150)
+        self.assertEqual(len(x.on_trade("u", 0.60, 10, "BUY", 200)), 1)  # cancel not landed yet
+
+
+class FairTest(unittest.TestCase):
+    def spot(self):
+        s = Spot(300)
+        for sec in range(0, 200):
+            s.update(sec * 1000, 100.0 * (1.0001 if sec % 2 else 1.0))
+        return s
+
+    def test_at_the_money_near_half(self):
+        s = self.spot()
+        p = fair_up(s, start=100, end=400, now_s=199)
+        self.assertTrue(0.3 < p < 0.7, p)
+
+    def test_settled_side(self):
+        s = self.spot()
+        s.update(200_000, 101.0)
+        self.assertGreater(fair_up(s, start=100, end=400, now_s=200), 0.9)  # the jump itself also lifts the vol estimate
+
+    def test_quotes_skew_and_post_only(self):
+        b = Book()
+        b.snapshot([[0.48, 10]], [[0.50, 10]])
+        q = quotes(Params(), fv=0.50, inv=250, book=b, tick=0.01, cur={})
+        self.assertLess(q["BUY"][0], 0.48 + 1e-9)
+        self.assertGreater(q["SELL"][0], 0.48)                          # never crosses the bid
+        self.assertLess(q["BUY"][1], q["SELL"][1])                      # long: buy less, sell more
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -8,8 +8,17 @@ Goal "reach Sharpe 4" not met. "Raw" = plain Sharpe; "ex" = excess over bills (B
 | stack alone "A+3D take 4x, wait" | 2.36 raw (44.90 / -10.98); 2.18 ex | 2.41 ex | 1.91 ex | live baseline |
 | + shell shorts | 3.06 | - | - | no: shell shorts excluded |
 | hindsight tangency, all streams (`tangency_bound.md`) | 3.10 ex | 3.89 | 3.40 | no: upper bound only |
+| Guarded Stack + Shells + bull call on swing entries, 10% (`bull_call_swing.py`, 2026-12-24) | 2.98 raw (base 2.90) | 3.19 | 2.68 (base 2.65) | not yet: 14 OOS trades, paper-trade first |
 
 Pick for live: stack + RSI(2) carve-out (code exists). The 9-stream blend adds only +0.01 for 8 more books.
+
+## Bull call on swing entries (2026-12-24, `engine/reports/bull_call_all.md`)
+The only bull call variant, out of every universe tested, that does not lower the stack out of sample.
+- Signal: pullback10 swing entry (4% rule). Stock 20-40% below its 252d high; RSI(14) 2nd dip below 35 in the last 10 sessions (lower close, RSI not lower); RSI crosses back above 35 on a +4% day. Then enter on the first close >= 3% below the signal close within 10 sessions.
+- Spread at the 15:50 quote on the entry day: buy the ~ATM call, sell the +5% (or +10%) call, expiry nearest 30 calendar days, long at the ask / short at the bid. Hold to expiry.
+- Size: 10% of sleeve equity per trade; the sleeve is 10% of the account, the rest in Guarded Stack + Shells. At 20% the OOS result falls below base.
+- Result on 88 of 163 trades (28 names): blend 2.98 / IS 3.19 / OOS 2.68 vs base 2.90 / 3.08 / 2.65. Still +17-27% per trade without the 5 biggest wins.
+- Caveats: only 14-16 OOS trades; the variant was picked after seeing the table; P&L booked on the exit day (no daily marks). Next: all ~100 names, daily marks, then paper trade.
 
 ## RSI(2) carve-out
 - What: a 16th sleeve inside the same account, taking money out of the wheel's cash. Not extra leverage.

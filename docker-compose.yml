@@ -277,6 +277,14 @@ services:
       FREE_ONLY: ${PROTON_FREE_ONLY:-off}  # on for a free Proton plan
       HTTPPROXY: "on"
 
+  polymm-recorder:  # Polymarket crypto up/down books + Binance, to polymm/data (see polymm/README.md)
+    image: python:3.12-slim
+    working_dir: /repo/polymm
+    volumes:
+      - .:/repo
+    command: ["python", "-u", "record.py"]
+    restart: unless-stopped
+
 volumes:
   pgdata:
     # pin the original volume: Omnideck's stack uses another compose project name, which made a new empty pgdata.

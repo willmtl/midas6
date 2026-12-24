@@ -4,7 +4,8 @@ nearest-ATM strike): long ~ATM, short +5% or +10%; expiry nearest 14 or 30 calen
 (long bid - short ask) or held to expiry (intrinsic, spot from parity on the last session <= expiry). Only the entry, exit
 and expiry days are fetched (data.chain_day), not whole years. Sleeve: f 10% of sleeve equity per trade, booked on the
 exit day, blended with the Guarded Stack + Shells base (shells 30%, guard vol>35%) as in bull_call_tune.
-Usage: QUOTE=15:50 TK=QQQ python -m engine.experiments.bull_call.bull_call_swing"""
+Usage: [NAMES=all] QUOTE=15:50 TK=QQQ python -m engine.experiments.bull_call.bull_call_swing"""
+import os
 import numpy as np
 import pandas as pd
 from engine import data
@@ -22,7 +23,7 @@ TKS = set('AAPL AMZN AVGO GOOGL JPM META NFLX TSLA SBUX MS BAC WFC INTU CRM INTC
           'CSCO CVS PFE'.split())
 T = pd.read_csv('engine/.cache/swing_entry.csv', parse_dates=['d_in', 'd_out'])
 T = T[(T.entry == 'pullback10') & T.rule.str.contains('4%') & (T.d_in >= '2020-01-01') & (T.d_in <= '2025-11-30')]
-T['tk'] = T.t.replace(MAP); T = T[T.tk.isin(TKS)].sort_values('d_in')
+T['tk'] = T.t.replace(MAP); T = (T if os.environ.get('NAMES') == 'all' else T[T.tk.isin(TKS)]).sort_values('d_in')
 calls = lambda tk, d: (lambda g: g[g.right == 'C'])(data.chain_day(tk, d))
 
 
@@ -44,6 +45,8 @@ def trade(r, dte, otm, ex):
     if c.empty:
         return None
     S = spot(r.tk, r.d_in)
+    if not np.isfinite(S):
+        return None
     e = c.expiration.unique()[np.argmin(np.abs((c.expiration.unique() - r.d_in).days - dte))]
     g = c[c.expiration == e]
     lo, so = g.iloc[(g.strike - S).abs().argmin()], g.iloc[(g.strike - S * (1 + otm)).abs().argmin()]
@@ -60,23 +63,24 @@ def trade(r, dte, otm, ex):
     return xd, np.clip(spot(r.tk, xd) - lo.strike, 0, width) / debit - 1
 
 
-rows, SL = [], {}
-for dte in (14, 30):
-    for otm in (.05, .10):
-        for ex in ('swing', 'expiry'):
-            out = [(r.d_in, *x) for r in T.itertuples() if (x := trade(r, dte, otm, ex)) is not None and np.isfinite(x[1])]
-            k = f"{dte}d +{otm:.0%} {ex}"; d = pd.DataFrame(out, columns=['d_in', 'xd', 'r'])
-            oos = d.d_in >= '2024-01-01'
-            rows.append((k, len(d), d.r.mean(), d.r.median(), (d.r > 0).mean(), d.r.sort_values()[:-5].mean(),
-                         d.r[~oos].mean(), d.r[oos].mean(), oos.sum()))
-            # shortcut: trade P&L booked on the exit day, no daily marks; mark daily if a row looks live-worthy
-            SL[k] = (.1 * d.groupby('xd').r.sum()).reindex(sess).fillna(0)
-print(f"{len(T)} swing trades on {T.tk.nunique()} tickers with chains (stock r mean {T.r.mean():+.3f})")
-print(pd.DataFrame(rows, columns=['variant', 'n', 'mean', 'med', 'win', 'trim5', 'IS', 'OOS', 'n_oos']).round(3).to_string(index=False))
-SL = pd.DataFrame(SL)
-g = np.where((vol5 > .35).shift(1).fillna(False), .5, 1.); b = .7 * g * base + .3 * s
-print(f"base {sh(b):.2f} (IS {sh(b[IS]):.2f} OOS {sh(b[~IS]):.2f})")
-for k in SL:
-    for w in (.1, .2):
-        m = (1 - w) * b + w * SL[k]
-        print(f"  {k:22s} w{w:.0%}: {sh(m):.2f} (IS {sh(m[IS]):.2f} OOS {sh(m[~IS]):.2f})")
+if __name__ == "__main__":
+    rows, SL = [], {}
+    for dte in (14, 30):
+        for otm in (.05, .10):
+            for ex in ('swing', 'expiry'):
+                out = [(r.d_in, *x) for r in T.itertuples() if (x := trade(r, dte, otm, ex)) is not None and np.isfinite(x[1])]
+                k = f"{dte}d +{otm:.0%} {ex}"; d = pd.DataFrame(out, columns=['d_in', 'xd', 'r'])
+                oos = d.d_in >= '2024-01-01'
+                rows.append((k, len(d), d.r.mean(), d.r.median(), (d.r > 0).mean(), d.r.sort_values()[:-5].mean(),
+                             d.r[~oos].mean(), d.r[oos].mean(), oos.sum()))
+                # shortcut: trade P&L booked on the exit day, no daily marks; mark daily if a row looks live-worthy
+                SL[k] = (.1 * d.groupby('xd').r.sum()).reindex(sess).fillna(0)
+    print(f"{len(T)} swing trades on {T.tk.nunique()} tickers with chains (stock r mean {T.r.mean():+.3f})")
+    print(pd.DataFrame(rows, columns=['variant', 'n', 'mean', 'med', 'win', 'trim5', 'IS', 'OOS', 'n_oos']).round(3).to_string(index=False))
+    SL = pd.DataFrame(SL)
+    g = np.where((vol5 > .35).shift(1).fillna(False), .5, 1.); b = .7 * g * base + .3 * s
+    print(f"base {sh(b):.2f} (IS {sh(b[IS]):.2f} OOS {sh(b[~IS]):.2f})")
+    for k in SL:
+        for w in (.1, .2):
+            m = (1 - w) * b + w * SL[k]
+            print(f"  {k:22s} w{w:.0%}: {sh(m):.2f} (IS {sh(m[IS]):.2f} OOS {sh(m[~IS]):.2f})")

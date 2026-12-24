@@ -1,0 +1,59 @@
+1309 announcements with a panel row
+
+===== proven buyer ns < -2% =====
+None proven buyer ns < -2% index rows, 437 subject events with a ticker
+ size  hold   n  is_cagr  is_sh  oos_cagr  oos_sh  oos_dd
+  all    63 388    -0.02  -0.00     +0.08   +0.50   -0.26
+small    63  99    -0.02  -0.10     +0.04   +0.50   -0.13
+small    21  99    -0.01  -0.28     -0.00   -0.08   -0.12
+  all    21 388    -0.06  -0.56     -0.00   +0.03   -0.20
+small     5  99    -0.01  -0.72     -0.00   -0.06   -0.05
+  all     5 388    -0.03  -0.96     -0.00   -0.00   -0.12
+SPY after 2020-12-31: CAGR +12.0% Sharpe 0.75
+
+===== talker ns >= 0 =====
+None talker ns >= 0 index rows, 539 subject events with a ticker
+ size  hold   n  is_cagr  is_sh  oos_cagr  oos_sh  oos_dd
+small    21 162    +0.04  +0.53     +0.00   +0.07   -0.13
+small    63 162    +0.06  +0.48     +0.05   +0.46   -0.22
+  all    63 469    +0.08  +0.45     +0.07   +0.43   -0.26
+  all    21 469    +0.02  +0.22     +0.01   +0.11   -0.19
+small     5 162    -0.00  -0.03     -0.01   -0.19   -0.10
+  all     5 469    -0.01  -0.21     -0.02   -0.22   -0.17
+SPY after 2020-12-31: CAGR +12.0% Sharpe 0.75
+
+===== proven + heavy cash (pb >= 3%) =====
+None proven + heavy cash (pb >= 3%) index rows, 273 subject events with a ticker
+ size  hold   n  is_cagr  is_sh  oos_cagr  oos_sh  oos_dd
+small    63  46    +0.03  +0.96     +0.03   +0.51   -0.10
+small    21  46    +0.01  +0.54     -0.01   -0.17   -0.08
+  all    63 245    +0.02  +0.21     +0.09   +0.65   -0.24
+small     5  46    -0.00  -0.28     -0.00   -0.24   -0.04
+  all    21 245    -0.03  -0.33     +0.02   +0.31   -0.12
+  all     5 245    -0.02  -0.58     +0.01   +0.28   -0.06
+SPY after 2020-12-31: CAGR +12.0% Sharpe 0.75
+
+===== announced after a 63-session fall > 15% =====
+None announced after a 63-session fall > 15% index rows, 189 subject events with a ticker
+ size  hold   n  is_cagr  is_sh  oos_cagr  oos_sh  oos_dd
+small    63  57    +0.09  +0.74     +0.04   +0.68   -0.08
+  all    63 170    +0.11  +0.70     +0.11   +0.78   -0.14
+small    21  57    +0.00  +0.05     +0.01   +0.23   -0.07
+  all    21 170    -0.02  -0.08     +0.05   +0.52   -0.12
+small     5  57    -0.03  -0.79     +0.00   +0.23   -0.05
+  all     5 170    -0.04  -0.92     +0.03   +0.58   -0.07
+SPY after 2020-12-31: CAGR +12.0% Sharpe 0.75
+
+===== announced after a 63-session rise > 15% =====
+None announced after a 63-session rise > 15% index rows, 241 subject events with a ticker
+ size  hold   n  is_cagr  is_sh  oos_cagr  oos_sh  oos_dd
+small    21  65    +0.04  +1.06     -0.01   -0.13   -0.12
+  all    21 226    +0.05  +1.01     -0.03   -0.27   -0.24
+small    63  65    +0.04  +0.88     +0.04   +0.46   -0.13
+  all     5 226    +0.02  +0.84     -0.04   -0.83   -0.25
+  all    63 226    +0.06  +0.83     +0.02   +0.18   -0.24
+small     5  65    +0.01  +0.79     -0.01   -0.22   -0.11
+SPY after 2020-12-31: CAGR +12.0% Sharpe 0.75
+time="2026-12-24T11:16:39-05:00" level=warning msg="Found orphan containers (deck-rotation-5df245-thetaterminal-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container deck-rotation-5df245-backend-run-adf316ccc6cb Creating 
+ Container deck-rotation-5df245-backend-run-adf316ccc6cb Created
