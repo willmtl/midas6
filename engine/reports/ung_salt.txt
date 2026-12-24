@@ -1,0 +1,15 @@
+weeks 780 (2012-01..2026-12); UNG 5-session drift after the release close; salt share beta now 0.13
+partial rank corr(salt residual, drift | headline, release-day reaction); and rank corr(salt residual, release-day reaction):
+   pre20      n 415 partial +0.09 | same-day reaction corr +0.06
+   IS 2020-23 n 209 partial +0.12 | same-day reaction corr -0.05
+   OOS 2024+  n 154 partial -0.02 | same-day reaction corr +0.04
+pnl per trade in bp, long tight / short loose, 5-session hold
+salt_res                           n  519 mean  +34.6 med  +59.1 t +1.13 win  53% ex-top5%|abs|  +34.1 | pre20  +42.8/ +58.7 n269 IS  +96.9/+129.7 n139 OOS  -63.1/ -44.2 n111
+   IS 2020-23 n 139 sum  +134.7pt median +1.30% win 56% ex-top10%|x|  +107.1pt | long n 69 med +0.96% short n 70 med -1.45%
+   OOS 2024+  n 112 sum   -70.1pt median -0.44% win 49% ex-top10%|x|   -39.7pt | long n 56 med -2.06% short n 56 med -1.21%
+head                               n  469 mean  +22.6 med  +43.4 t +0.70 win  51% ex-top5%|abs|   +8.1 | pre20  +19.0/ +17.4 n243 IS  +90.3/ +80.9 n125 OOS  -52.7/ +57.5 n101
+   IS 2020-23 n 125 sum  +112.9pt median +0.81% win 52% ex-top10%|x|   +64.9pt | long n 66 med +0.24% short n 59 med -1.30%
+   OOS 2024+  n 102 sum   -53.2pt median +0.58% win 52% ex-top10%|x|   -32.3pt | long n 54 med -0.49% short n 48 med -0.89%
+salt_with_head                     n  273 mean  +71.5 med +137.1 t +1.60 win  54% ex-top5%|abs|  +57.7 | pre20  +74.6/+151.4 n138 IS +165.9/+129.7 n71 OOS  -40.0/+111.1 n64
+   IS 2020-23 n  71 sum  +117.8pt median +1.30% win 55% ex-top10%|x|   +84.3pt | long n 29 med +0.96% short n 42 med -1.76%
+   OOS 2024+  n  65 sum   -25.6pt median +1.11% win 54% ex-top10%|x|   -34.2pt | long n 31 med +0.58% short n 34 med -1.61%
