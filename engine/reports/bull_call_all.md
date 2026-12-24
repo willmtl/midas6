@@ -124,3 +124,16 @@ BRK.B/JPM/V/JNJ/WMT 2020-25 fetched at 15:50 here (about 19 h of ThetaData time,
 
 - The pattern is the same as top-5: IS selection gives Sharpe 3.0-3.04 for the full period, but every OOS number is below the base's 2.64. The best OOS is equal weight w10% at 2.60. The 1,470-sleeve tangency fit failed (IS 1.52, below the base alone), so for the ungated set use the equal-weight rows. Their median sleeve Sharpe is -0.09.
 - Verdict holds at 15:50 on the full ex-ante top-10: bull call does not beat the stack out of sample, and Sharpe 3 is reached only with sleeves selected on 2020-23 data.
+
+## Sector ETFs + IWM at 15:50 (`QUOTE=15:50 TK=XLK,XLF,XLE,XLV,IWM END=2025-12-31`)
+XLK/XLF/XLE/XLV 2020-25 fetched at 15:50 here (about 10 h, THREADS=1), IWM from the shared store. All 30 year files checked: no dates outside their year. The chains are published to the shared store and listed in DATA.md.
+- Grid: 517 of 20,808 variants with n >= 20 pass (2.5%), the lowest pass share of any universe tested. Only 25% of variants have a positive mean.
+- Sleeves on the base (this run: 2.90, IS 3.08, OOS 2.65):
+
+| sleeve set | IS-fit mix IS / OOS | equal weight w10% full / IS / OOS | w20% OOS | w30% OOS | hindsight fit |
+|---|---|---|---|---|---|
+| top 150 by IS mean | 3.64 / **2.11** (base wt 55%) | 2.97 / 3.22 / **2.62** | 2.54 | 2.39 | 3.19 |
+| all 735 ungated rows | 3.14 / 2.56 (base wt 93%) | 2.49 / 2.62 / 2.31 | 1.87 | 1.37 | 2.94 |
+
+- Same result as the top-5 and top-10: IS selection lifts the full period to about 2.97, but every OOS number is below the base's 2.65. The best OOS is equal weight w10% at 2.62. The median ungated sleeve Sharpe is -0.39.
+- Verdict: bull call on sector ETFs does not beat the stack out of sample. Across every universe tested (QQQ/SPY, AAPL/MSFT/NVDA, top-5, top-10, sector ETFs + IWM) and both quote times, Sharpe 3 out of sample is not reached.
