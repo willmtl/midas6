@@ -34,6 +34,7 @@ def ib1m(day, what):
         ib.sleep(1)                                                   # IBKR pacing
         b = ib.reqHistoricalData(qqq, f"{day:%Y%m%d} 16:00:00 US/Eastern", "1 D", "1 min", what, True, formatDate=2)
         df = util.df(b)
+        df = None if df is None else df.to_pandas()
         if df is None:
             return pd.DataFrame(columns=["open", "high", "low", "close", "volume", "average"])
         return df.set_index(pd.to_datetime(df.date, utc=True).dt.tz_convert("America/New_York"))[["open", "high", "low", "close", "volume", "average"]]
@@ -53,7 +54,9 @@ log = []
 r0 = run(F, freq=60, cost=0., log=log)
 r0 = r0[r0.index >= args.start]
 
-bid, ask = (Q.between_time("09:30", "15:59").pivot_table(index=Q.between_time("09:30", "15:59").index.date, columns=(lambda x: (x.hour * 60 + x.minute - 570))(Q.between_time("09:30", "15:59").index), values=c) for c in ("open", "close"))
+Qr = Q.between_time("09:30", "15:59")
+bid, ask = (Qr.pivot_table(index=Qr.index.date, columns=Qr.index.hour * 60 + Qr.index.minute - 570, values=c)
+            .reindex(index=F["C"].index, columns=range(F["nb"])) for c in ("open", "close"))
 rows = []
 for i, m, s in log:
     d = F["C"].index[i]
