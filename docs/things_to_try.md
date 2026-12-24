@@ -550,3 +550,4 @@ BTC sleeves and portfolio validation
 - [x] Month-end index extension on LQD/VCIT/AGG/HYG. **Real, but only the Treasury duration effect**: hedged LQD-IEF is about 0 (tsy_month_end.md).
 - [x] Interest-rate trend on TLT (3/6/12-month vs T-bills). **Refuted**.
 - [x] Credit carry (HYG minus IEF, with and without a 200-day moving-average filter). **Refuted**: short-tail equity beta.
+- [x] Ross Cameron small-cap first pullback, five pillars (YouTube xGIa8Vg0PWM). **Result (2026-12-24): refuted**, 4,371 trades lose before costs in both halves (-0.27% / -0.34% gross), more pillars lose more (reports/warrior_pullback.md).
