@@ -32,7 +32,9 @@ CAGR % / Sharpe / maxDD %, IS 2020-23, OOS 2024+, from the log as written. When 
 ## Tested, small or OOS-only (not adopted)
 - Put hedge QQQ day<-2%, 3% OTM, 7d, hold 5, 0.25%: 46.91 / 2.46 / -10.98 vs 47.83 / 2.45 (IS -0.05, OOS +0.08). `reports/stack_put_hedge.md`
 - 9-stream blend 2.43 ex (OOS 2.23): +0.01 over the stack + RSI(2) for 8 more books. `reports/best_sharpe_summary.md`
-- Treasury month-end, IEF last 3 days: 0.87 ex alone, +0.06 to the stack. `reports/tsy_month_end.md`
+- Treasury month-end, IEF last 3 days: 0.87 ex alone, +0.06 to the stack. `reports/tsy_month_end.md`. Perfected 2026-12-24 (IEI last 4): no out-of-sample gain on the mix, negative alone at 5 bp: refuted, `reports/tsy_month_end_perfect.md`
+- RSI(2) dip-buy at 2x size: refuted with real fills (mix Sharpe 2.44 vs 1x 2.52, out-of-sample 2.22 vs 2.30); keep 1x. `reports/rsi2_size_perfect.md`
+- Momentum sleeve (beta-hedged top 3 by 252-day momentum): refuted when perfected (out-of-sample 0.32 alone, lowers the mix). `reports/momentum_sleeve_perfect.md`
 
 ## Open contradictions in the log (check before relying)
 - RSI(2): `rsi2_carveout.md` says not worth 15 ETF positions; it was added to live anyway at the user's choice.

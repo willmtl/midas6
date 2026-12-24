@@ -9,7 +9,7 @@ import sys, itertools, math
 src = open('engine/experiments/swing_wheel/stack_rsi2_mix.py').read()
 exec(src[:src.index('W = H / 15')])          # sr (stack), R/N (sleeve), C (15 ETFs), ent/ex/rs, st, eq, sess
 import numpy as np
-from scipy.stats import norm
+from statistics import NormalDist; norm = NormalDist()  # no scipy in the backend image
 PART = sys.argv[1]
 IS, OOS = slice('2020-03-01', '2023-12-31'), slice('2024-01-01', None)
 sh = lambda r: r.mean() / r.std() * 252 ** .5 if r.std() > 0 else 0.0
@@ -149,7 +149,7 @@ if PART == 'mom':
     # deflated Sharpe of the IS best (Bailey & Lopez de Prado 2014), daily
     best = T.sort_values('IS', ascending=False).iloc[0]; rb = rets[tuple(best[['kind', 'L', 'k', 'H', 'side']])][IS]
     srs = T.IS / 252 ** .5; Nn = len(T); g = 0.5772
-    sr0 = srs.std() * ((1 - g) * norm.ppf(1 - 1 / Nn) + g * norm.ppf(1 - 1 / (Nn * math.e)))
+    sr0 = srs.std() * ((1 - g) * norm.inv_cdf(1 - 1 / Nn) + g * norm.inv_cdf(1 - 1 / (Nn * math.e)))
     srh, n, sk, ku = rb.mean() / rb.std(), len(rb), rb.skew(), rb.kurt() + 3
     dsr = norm.cdf((srh - sr0) * (n - 1) ** .5 / (1 - sk * srh + (ku - 1) / 4 * srh ** 2) ** .5)
     print(f"\nIS best {best[['kind', 'L', 'k', 'H', 'side']].tolist()} IS {best.IS:.2f}: deflated Sharpe prob {dsr:.2f} (expected max of {Nn} noise ann {sr0 * 252 ** .5:.2f})")

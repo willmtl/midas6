@@ -17001,3 +17001,8 @@ Swept RESEARCH_LOG, things_to_try and 1,149 reports for untried ideas (keyword h
 - Best rule (event day closed down, 63d hedged): OOS +0.24% without the top 10%, -3.91% without the top 5. On the stack
   at 1x: OOS 2.18 vs 2.17, maxDD -10.3 vs -9.2.
 - Put spread blocked: 13 of 216 events are in the option store.
+
+## 2026-12-24 Perfected stack sleeves: RSI(2) at 2x, Treasury month-end, momentum sleeve (`engine/experiments/swing_wheel/sleeves_perfect.py`)
+- RSI(2) dip-buy size, 72 variants with close/open fills at 5/10 bp: 1x stays best. 2x at close 5 bp: mix 48.45 / 2.44 / -10.49 (OOS 2.22) vs 1x 47.67 / 2.52 / -9.97 (OOS 2.30); 2x-minus-1x monthly OOS sum -2.3, without the top 5 months -7.9. The old "2x OOS 2.44" was a mid-fill artifact. Refuted; keep 1x. Report: reports/rsi2_size_perfect.md.
+- Treasury month-end, 126 variants picked on pre-2020 + 2020-23: IEI last 4 sessions. Mix + 1x: 48.94 / 2.55 / -10.13 vs 47.66 / 2.52 / -9.97, OOS Sharpe 2.30 both. Alone at 5 bp: IS 0.23, OOS -0.18. Refuted as a sleeve (no OOS gain, cost-fragile). Report: reports/tsy_month_end_perfect.md.
+- Momentum sleeve (beta-hedged point-in-time top 30 S&P stocks, not ETFs), 108 variants: 46% OOS > 0, IS vs OOS Sharpe correlation 0.46. Plateau pick (252d, top 3, 21d, long): OOS 0.32; mix + 0.1x OOS 2.24 vs 2.30, 0.25x drawdown -15.1. OOS monthly sum without the top 5 months: -65.7. Refuted. Report: reports/momentum_sleeve_perfect.md.
