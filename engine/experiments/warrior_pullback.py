@@ -10,7 +10,7 @@ Setup on 1-minute bars, 09:30-11:00 entries:
              low; risk capped at 10% of the price. One trade per ticker-day (the first trigger).
  RVOL gate - volume from 04:00 to the entry bar >= the 50-session average full-day volume (far above 5x for the time of
              day; known at entry). Fetch scope: day volume >= 1x average, implied by the gate, so no selection bias.
-Exits: (a) 2R target / stop / 12:00 close, (b) stop or the close (keeps the right tail). A bar touching both = stop; on the
+Exits: (a) 2R target / stop / 12:00 close, (b) stop or the close (keeps the right tail), (c) = (a) with the entry minute never stopped (upper bound). A bar touching both = stop; on the
 entry bar a low under the stop counts as stopped (the low may come before the entry: pessimistic).
 Net = 10 bp a side; small caps often cost more (30 bp a side shown too). Splits: halves, gap, price, shares
 outstanding (Polygon ticker details on that date; float itself not available) and news (Polygon news, prior 16:00 to entry).
@@ -55,10 +55,10 @@ def trade(tk, d, avgvol):
                 return None
             gate = cumv.loc[:g.index[j]].iloc[-1] >= avgvol
             tgt, out = e + 2 * (e - stop), {}
-            for name, use_tgt, tend in (('2R', True, '12:00'), ('close', False, '16:00')):
+            for name, use_tgt, tend, lax in (('2R', True, '12:00', False), ('close', False, '16:00', False), ('2R opt', True, '12:00', True)):
                 x = None
                 for k in range(j, len(g)):
-                    if lo[k] <= stop:
+                    if lo[k] <= stop and not (lax and k == j):   # opt: the entry minute never stops out (upper bound)
                         x = min(op[k], stop) if k > j else stop
                         break
                     if use_tgt and hi[k] >= tgt:
@@ -142,6 +142,10 @@ if __name__ == '__main__':
             r = gt[ex_] - 2 * cost
             for lab, m in splits:
                 print(f"  {lab:20s} | {line(r[a & m])} | {line(r[~a & m])}")
+    r = gt['2R opt']
+    print(f"\nexit 2R, entry minute never stopped (optimistic bound), gross | {line(r[a])} | {line(r[~a])}")
+    for lab, m in splits[:1] + splits[4:6] + splits[-2:-1]:
+        print(f"  {lab:20s} | {line(r[a & m])} | {line(r[~a & m])}")
     nog = df[~df.gate]
     print(f"\nno RVOL gate (failed it), exit 2R gross | {line(nog['2R'][pd.to_datetime(nog.date) < '2021'])} | {line(nog['2R'][pd.to_datetime(nog.date) >= '2021'])}")
     for ex_ in ('2R R', 'close R'):

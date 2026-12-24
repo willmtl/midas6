@@ -11,7 +11,7 @@ CACHE=$(cd "$(dirname "$0")" && pwd)/.cache
 # write-once dirs only (engine.data._cached writes tmp+replace, the others skip an existing file): top-level files,
 # studies/, paper/, tv/ ... are rewritten in place, and a hard link would leak one worktree's rewrite into all others
 DIRS="bars bars1m bars5m bars5m_q chain1m chain5m chain_1550 chain_eod chain_eod_m chain_evt diary_grouped dividends
- earnings finra fred gdelt grouped leaps m15 open_interest openbar q1s splits"
+ earnings finra fred gdelt grouped iborrowdesk leaps m15 open_interest openbar q1s splits"
 mkdir -p "$STORE" "$CACHE"
 link() { for d in $DIRS; do [ -d "$1/$d" ] && cp -al --update=none --no-preserve=mode "$1/$d" "$2/"; done; return 0; }
 case "$1" in

@@ -45,3 +45,13 @@ Basket = equal weight NTR+MOS+CF, rebalanced daily (2018-02+); MOS+CF also from 
   longs after a rise are about flat versus SPY. Without the top 10% of trades, 2024+ is small (+6 to +20 pt) except the
   entry-on-the-28th version (+48 pt), which is one choice out of several.
 - So the NTR result (#101) is the 2020+ fertilizer cycle, not a repeatable signal. No options test; not adopted.
+
+## Revised verdict (2026-12-24, after review): forward lead, regime since 2020
+- Failing before 2020 does not rule it out: the fertilizer market changed in 2020-22 (gas price shocks, the Russia/Belarus
+  export disruption, the PPI turning volatile), and a rule can be new to that regime. The test that counts is out of
+  sample 2024+, and there NTR alone holds: +46.2 pt, +46.3 without the top 10% of trades.
+- "Sector effect" is not a disqualifier: trade the sector (NTR or the NTR+MOS+CF basket), not NTR versus its peers.
+- Weak points: one cycle (2021-24) carries most of it; the basket minus SPY falls to +11 pt in 2024+ without its top 10%;
+  the edge sits mostly on the short side (after the PPI falls).
+- Next: paper-trade forward, one trade a month from the ~20th PPI release, short side first; stop it if 12 trades
+  sum negative. No options test yet.
