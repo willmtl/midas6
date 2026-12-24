@@ -532,3 +532,4 @@ BTC sleeves and portfolio validation
 - [ ] Score hedges by timing of payoff vs basket drawdown trough (before, at, after).
 - [ ] Event sleeves without their biggest issuer or event family: still add value to funded basket?
 - [ ] Two paths to the same QQQ price (sudden drop/rebound vs slow decline): assignments, hedge exits, re-entry, swing cash.
+- [ ] Short-squeeze early warning: label past squeezes (high short interest, +50% in 10 sessions), test which signals flagged them before the move (short interest/float, days to cover, FINRA short volume, SEC fails-to-deliver, Reg SHO list, call skew/volume, volume breakouts); pick thresholds on IS 2020-23, check hit rate and false alarms OOS 2024+. Uses: call-spread entry at ask/bid, and a risk filter for the Reg SHO short lead and swing-sleeve shorts. Borrow fee missing (iborrowdesk key). Prior: [52wh](../engine/reports/short_squeeze_52wh.md). *Running.*
