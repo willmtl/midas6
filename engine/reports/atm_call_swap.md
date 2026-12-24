@@ -59,3 +59,27 @@ OOS 2.30 to 2.27) and drawdown gets slightly worse. The whole gain comes from th
 lose in both halves. Caveats: only 44 swing trades had chains (most priced from EOD quotes, wider than 15:50); the shares
 mix here (46.86 / 2.49) is a little below `sleeves_perfect.py`'s 47.67 / 2.52 (stack session calendar instead of a
 rerun wheel), the same for both rows.
+
+## Follow-up 2: searching for a call setup that beats shares on both CAGR and Sharpe
+
+Script `engine/experiments/swing_wheel/atm_call_grid.py`: strike at the money / 5% / 10% in the money x expiration 45 / 60
+days x calls always or only when the entry bid/ask < 5% of mid (shares otherwise) x sleeve weight 30 / 45 / 60% (the freed
+capital lets the sleeve grow); delta-matched size; shares at the same weights as the fair comparison. Pick rule on IS
+2020-23 only: both CAGR and Sharpe above the 30% share mix (52.56% / 2.68).
+
+**No variant passes (0 of 36).** At every sleeve weight the calls have a lower Sharpe than shares at that weight, in IS and OOS:
+
+| sleeve weight | shares CAGR / Sharpe IS, OOS | best call variant (Sharpe) IS, OOS |
+|---|---|---|
+| 30% | 52.56 / 2.68, 41.54 / 2.30 | 10% ITM 45d liq: 52.74 / 2.65, 41.46 / 2.29 |
+| 45% | 54.48 / 2.63, 42.27 / 2.32 | 10% ITM 45d liq: 54.76 / 2.59, 42.16 / 2.31 |
+| 60% | 56.24 / 2.53, 43.00 / 2.32 | 10% ITM 45d liq: 56.61 / 2.49, 42.88 / 2.31 |
+
+- More CAGR comes only with less Sharpe: calls always at 60% reach 57.8% IS CAGR but Sharpe 2.33 and drawdown -11.3%. The
+  same CAGR is available with less risk by growing the share sleeve (60% shares: 56.24 / 2.53).
+- Deeper in the money and the liquidity filter both move the calls toward shares (fewer trades as calls, 16-24 of 73), never past.
+- Why: a 28-day hold pays the option spread plus a month of time decay, and the capital the calls free is small (the sleeve is
+  invested about 42% of the time at 30% weight, so about 6% of the account), at the stack's return.
+
+**Verdict: refuted.** No strike, expiry, liquidity filter or sleeve size makes calls beat shares in the swing sleeve on both
+CAGR and Sharpe. For more CAGR at a small Sharpe cost, grow the share sleeve instead (45%: 49.04 / 2.50 full period).
