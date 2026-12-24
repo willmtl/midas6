@@ -29,3 +29,11 @@ in both halves, win 45-51%. Same pattern as logs 196-198: IS medians up to +3% r
 
 ## Limits
 - Short interest is twice a month with a lag, so "cover" is measured coarsely; daily borrow utilisation would be sharper (not held).
+
+## Daily covering label from IBorrowDesk (log 201)
+- coverIB: IBorrowDesk shares available 10 sessions after the cross >= 2x the run's base day (shares returned to lenders, daily
+  instead of the twice-monthly SI). 317 of the 1,321 runs with availability on both days.
+- Detection: the coverIB top-0.5% alarm hits the coverIB label 1.7% IS / 1.1% OOS, against 1.5% / 0.9% for the old alarm; no gain.
+- Entries: 0 of 162 configs positive in both halves (1% IS, 1% OOS); IS-best top-2% early +25%: IS +1.6%, OOS -8.3%.
+- IBorrowDesk has fee and shares available only, no utilisation; fee and availability as alarm features were already refuted
+  (squeeze_borrow.md, log 190).

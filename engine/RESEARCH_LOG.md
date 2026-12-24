@@ -17593,3 +17593,6 @@ Verdict: refuted. The raw book is mostly beta (corr 0.43) and lowers the mix at 
 - Stricter labels on the 1,555 +50% runs: cover (SI falls >= 20% after the run; 311 of 1,283 with SI) and hold (still +30% over the base 10 sessions after the cross; 1,283). Alarm refit per label.
 - Detection: no gain. Top-0.5% precision for the cover label 1.4% IS / 1.0% OOS (old alarm 1.6% / 0.9%); for hold 6.1% / 5.2% (old 5.8% / 5.2%).
 - Entries (log 196 grid) on the new alarms: 0 of 162 configs positive in both halves for either; IS-best cover early +15%: IS +2.7%, OOS -4.9%. Report: engine/reports/squeeze_cover.md.
+
+## (201) Short-squeeze: daily covering label from IBorrowDesk availability: refuted (2026-12-24)
+- Squeeze = +50% run where IBorrowDesk shares available double within 10 sessions after the cross (317 of 1,321 runs). Alarm refit: top-0.5% precision for that label 1.7% IS / 1.1% OOS vs 1.5% / 0.9% for the old alarm. Entries: 0 of 162 configs positive in both halves. Report: engine/reports/squeeze_cover.md.
