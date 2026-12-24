@@ -17690,6 +17690,7 @@ never sell a call 20.92 / 0.94 / -34.68 | 23.11 / 0.98 / -34.68 | 18.14 / 0.88 /
 31.46 / 1.77 / -10.48 | 33.57 / 1.83 / -10.48 | 28.78 / 1.68 / -9.62; 0.50 every day 13.90 / 1.40 / -10.97. Without the best 10 days:
 live 20.01 vs hold 10.44. Confirmed: timed covered calls beat holding shares on the wheel. Report: engine/reports/wheel_calls_vs_hold.md.
 - Follow-up 2, call setup grid (`swing_wheel/atm_call_grid.py`, 36 variants: strike ATM / 5% / 10% ITM, 45 / 60 DTE, bid/ask < 5% filter, sleeve 30 / 45 / 60%): none beats the 30% share mix on IS CAGR and Sharpe; at every sleeve weight calls have lower Sharpe than shares, IS and OOS. Refuted; for more CAGR grow the share sleeve instead.
+- 2026-12-24, Follow-up 3, 60 / 90 day calls in the swing sleeve (`swing_wheel/atm_call_dte.py`, new `D.chain_win` window chains to 130 DTE): 0 of 18 variants beat the 30% share mix on IS CAGR and Sharpe; IS Sharpe 2.61-2.63 vs 2.68. 90 day ATM adds CAGR (OOS +1.2-2.5 pt at equal weight, beats shares on both only OOS); not adopted. Report: reports/atm_call_swap.md.
 
 ## (201) Short-squeeze: daily covering label from IBorrowDesk availability: refuted (2026-12-24)
 - Squeeze = +50% run where IBorrowDesk shares available double within 10 sessions after the cross (317 of 1,321 runs). Alarm refit: top-0.5% precision for that label 1.7% IS / 1.1% OOS vs 1.5% / 0.9% for the old alarm. Entries: 0 of 162 configs positive in both halves. Report: engine/reports/squeeze_cover.md.

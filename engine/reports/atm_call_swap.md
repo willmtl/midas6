@@ -83,3 +83,31 @@ capital lets the sleeve grow); delta-matched size; shares at the same weights as
 
 **Verdict: refuted.** No strike, expiry, liquidity filter or sleeve size makes calls beat shares in the swing sleeve on both
 CAGR and Sharpe. For more CAGR at a small Sharpe cost, grow the share sleeve instead (45%: 49.04 / 2.50 full period).
+
+## Follow-up 3: 60 and 90 day calls (holds are ~28 days, so less decay per day held)
+
+Script `engine/experiments/swing_wheel/atm_call_dte.py`: end-of-day chains up to 130 DTE fetched over each swing trade's hold
+(`D.chain_win`, `fetch_chain_win.py`, cache `chain_win/`), expiration nearest 45 / 60 / 90 days (30-130 window), strike at the
+money or 10% in the money, liquid entries only (bid/ask < 5% of mid, shares otherwise), sleeve weight 30 / 45 / 60%,
+delta-matched, ask in, bid out. Whole mix, CAGR % / Sharpe, IS 2020-23 then OOS 2024+:
+
+| sleeve | form | trades as calls | IS | OOS |
+|---|---|---|---|---|
+| 30% | shares | 0 | 52.55 / 2.68 | 41.58 / 2.30 |
+| 30% | ATM 45d | 21 | 52.55 / 2.66 | 41.74 / 2.28 |
+| 30% | ATM 60d | 39 | 52.33 / 2.63 | 42.39 / 2.29 |
+| 30% | ATM 90d | 48 | 52.91 / 2.62 | 42.80 / 2.31 |
+| 30% | 10% ITM 90d | 45 | 52.25 / 2.61 | 42.35 / 2.31 |
+| 45% | shares | 0 | 54.47 / 2.63 | 42.31 / 2.32 |
+| 45% | ATM 90d | 48 | 55.08 / 2.54 | 44.16 / 2.34 |
+| 60% | shares | 0 | 56.22 / 2.53 | 43.04 / 2.32 |
+| 60% | ATM 90d | 48 | 57.15 / 2.45 | 45.50 / 2.34 |
+
+- 0 of 18 call variants pass the IS rule. Longer expiries do not fix the IS Sharpe: at every sleeve weight and strike, 60 and
+  90 days have lower IS Sharpe than shares at the same weight (2.61-2.63 vs 2.68 at 30%), as 45 days did.
+- Longer expiries buy more CAGR: ATM 90d adds ~0.4-0.9 pt IS and ~1.2-2.5 pt OOS over shares at the same weight; more
+  trades pass the liquidity filter (48 of 101 vs 21 at 45 days), because further-out ATM spreads are narrower in % of mid.
+- OOS is the only place 90 day calls beat shares on both measures (e.g. 45%: 44.16 / 2.34 vs 42.31 / 2.32); picked on OOS
+  that would be fitting the test set, so not adopted. Candidate for a paper trade only if a future IS-clean reason appears.
+- Check: the 30% share mix here reproduces Follow-up 2 within 0.04 pt (52.55 vs 52.56 IS); Follow-up 2's table rerun matched.
+- Verdict: refuted on IS. Calls at 45, 60 or 90 days do not beat the share swing sleeve on both CAGR and Sharpe.
