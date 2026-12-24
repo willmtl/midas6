@@ -1,0 +1,23 @@
+gate share of sessions: all 100%, EMA50 up 70%, EMA50 down 30%, isortino<0 44%, down+intra 9%, up day 54%, down day 46%, RSI<30 1%, RSI>70 9%, RV high 51%, skew > median 46%, skew < median 51%, ATM put IV > call IV 53%, ATM call IV > put IV 47%, MACD hist > 0 50%, MACD hist < 0 50%, below lower Bollinger 4%, above upper Bollinger 5%, VXN > 1y median 42%, VXN < 1y median 54%, VIX backwardation 8%, VIX contango 92%, IV rank > 0.5 10%, IV rank < 0.5 86%, weekly HA green 64%, weekly HA red 36%, above daily pivot 56%, below daily pivot 44%, A/D accumulation 70%, A/D distribution 30%, beta high 57%, beta low 43%, asym beta high 48%, asym beta low 52%
+wing skew mean 5.67 vol pts, ATM put-call gap mean 0.27, put > call on 53%
+leverage frontier: 0.5 15.93/-5.00  0.6 19.34/-5.74  0.7 22.75/-7.03  0.8 25.36/-7.61  0.9 28.25/-8.64  1.0 31.31/-9.56  1.1 34.60/-11.00  1.2 37.27/-12.28  1.3 40.38/-13.71  1.4 43.33/-14.83  1.5 47.00/-16.05  1.6 49.95/-17.21  1.7 53.30/-18.60  1.8 56.26/-19.67  1.9 59.25/-20.77  2.0 62.46/-21.81  2.1 65.68/-23.01  2.2 68.84/-24.25  2.3 72.01/-25.38  2.4 75.75/-26.34  2.5 78.96/-27.52
+wheel puts 158, late-week candidates 146, with +0.5% trigger 78
+takes: modelled 0, daily replace 36, overlap 46
+Stack realism: compounding, margin, assignment, L booking (wheel_stack_late variants, daily marks, close fills).
+variant                                as before CAGR/Shp/DD    compounded               +assignment              all-in (+margin int)     edge all-in all/H1/H2   need peak  days>cap
+wheel alone                             31.45/1.77/-10.48        31.45/1.77/-10.48        31.45/1.77/-10.48        31.45/1.77/-10.48        -1.96  -3.57  -0.25    1.03x    0.0%
+A+3D base (mid)                         37.50/2.32/ -8.75        45.86/2.35/-10.41        45.33/2.32/-10.92        45.18/2.31/-10.94       +10.73 +19.12  +9.96    1.16x   25.2%
+A+3D take 3x, wait                      38.77/2.21/ -9.99        46.61/2.24/-11.43        46.08/2.22/-11.92        45.93/2.21/-11.95        +9.35 +15.35 +14.10    1.16x   25.2%
+A+3D take 4x, wait                      38.07/2.35/ -8.62        46.94/2.37/-10.42        46.41/2.35/-10.92        46.26/2.34/-10.94       +11.80 +19.83 +11.48    1.16x   25.2%
+A+3D take 5x, wait                      37.69/2.32/ -8.78        46.09/2.35/-10.41        45.56/2.32/-10.92        45.41/2.31/-10.94       +10.96 +18.82 +10.85    1.16x   25.2%
+A+3D take 6x, wait                      37.51/2.33/ -8.75        45.88/2.35/-10.41        45.35/2.32/-10.92        45.20/2.31/-10.94       +10.75 +19.04 +10.09    1.16x   25.2%
+A+3D take 4x held spread x0.5           36.35/2.34/ -7.65        42.48/2.36/ -8.19        42.22/2.35/ -8.45        42.08/2.34/ -8.47       +14.31 +16.49 +12.50    1.08x    1.8%
+A+3D take 4x held spread x1.5           39.68/2.34/ -9.94        51.48/2.37/-12.61        50.66/2.33/-13.35        50.50/2.32/-13.37       +10.85 +23.24 +11.03    1.23x   34.1%
+need = cash-secured need / equity (wheel puts or shares + A widths + L puts); cap = 1 + one put (100 x QQQ) / equity.
+A spreads and D calendars need a margin account (spread margin); a cash account would block them.
+calendar 0.7 done
+calendar 0.8 done
+calendar 0.9 done
+fly 0.02 0.05 0.1 done
+fly 0.02 0.06 0.12 done
+fly 0.03 0.06 0.12 done

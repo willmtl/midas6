@@ -269,7 +269,7 @@ def dcal_weeks(bt, D=0.25, tk="QQQ"):
         if s7 is None or s30 is None:
             i += 1; continue
         k = np.searchsorted(sess, s7[0].expiration.iloc[0], side="right") - 1
-        if k <= i or pd.Timestamp(s7[0].expiration.iloc[0]) > pd.Timestamp(sess[-1]):   # expiry past the data end
+        if k <= i or pd.Timestamp(s7[0].expiration.iloc[0]) > pd.Timestamp(sess[-1]) or sess[k] not in t.close.index:   # expiry past the data end
             i += 1; continue
         x = sess[k]; S1 = t.close[x]; r = dict(d=d, x=x, quiet=bool(quiet.get(d, False)))
         for side, j, sg in (("P", 0, -1), ("C", 1, 1)):
