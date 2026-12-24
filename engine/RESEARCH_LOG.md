@@ -17701,3 +17701,10 @@ live 20.01 vs hold 10.44. Confirmed: timed covered calls beat holding shares on 
 
 ## (203) BTC year-end range contracts vs option-implied odds: small edge, unconfirmed (2026-12-24)
 - 45k–55k pair: Deribit 1JAN27 smile gives 73.0% vs market 68%; 55k–60k rich (7.1% vs 10%). Edge ~5 points before spread, within model error; ~27% chance of losing the full $0.68. Report: engine/reports/btc_range_vs_options_iv.md.
+## 2026-12-24 Buybacks, search for a tradable form: long/short, post-earnings window, short puts, index blackout timing, all refuted
+- Long shrinkers / short diluters (`backend/buyback_ls.py`, 75 cells, 2%/yr borrow): median Sharpe 2010-20 0.05, 2024+ -0.20; in-sample best 2010-23 Sharpe 0.58, 2024+ -0.44.
+- Post-earnings window (`backend/buyback_window.py`, 60,392 events 2017+): heavy buyback cash vs SPY, 10 sessions: +0.01% in-sample, -0.41% (t -2.7) from 2024 on; top minus bottom t 0.2 from 2024 on.
+- 5% OTM ~30 DTE short puts on 118 names (`backend/buyback_puts.py`): 2020-23 shrinkers -0.28%/trade vs all -0.19%; heavy minus light t 0.3.
+- Index blackout timing on SPY/QQQ (`backend/buyback_blackout.py`): quintiles not monotonic, placebo p 0.28-0.98 in-sample.
+- No tradable buyback edge; the shrinker book's exposure = USMV. Panel `_bb/buyback_panel.csv` rebuilt with START=2009. Report: engine/reports/buyback_tradable_search.md.
+- 45k–55k pair: Deribit 1JAN27 smile gives 73.0% vs market 68%; 55k–60k rich (7.1% vs 10%). Edge ~5 points before spread, within model error; ~27% chance of losing the full $0.68. Report: engine/reports/btc_range_vs_options_iv.md. Kalshi book: pair fills at 0.667 (~+3¢ after fee); only 50k–55k YES at 0.27 keeps an edge (~+4.3¢); no buy-all arbitrage (asks sum 1.006).

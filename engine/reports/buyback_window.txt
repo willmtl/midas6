@@ -1,0 +1,146 @@
+prices: 2508 sessions 2017-01-03..2026-12-23, 3606 tickers
+events with a buyback row: 60392
+
+== pre (excess vs SPY) ==
+  IS 17-23 pb top quintile        n  5708 mean +0.40% med +0.12% t +3.4 hit 51% | no top5% -0.77%
+  IS 17-23 pb quintile 4          n  5546 mean +0.20% med -0.01% t +1.9 hit 50% | no top5% -0.79%
+  IS 17-23 pb bottom 2 quintiles  n 10287 mean +0.21% med -0.21% t +2.2 hit 49% | no top5% -1.10%
+  IS 17-23 shrink < -2%           n  8466 mean +0.44% med +0.22% t +4.9 hit 52% | no top5% -0.64%
+  IS 17-23 dilute > +2%           n  9075 mean -0.28% med -0.59% t -2.2 hit 47% | no top5% -1.94%
+  IS 17-23 all                    n 26867 mean +0.21% med -0.07% t +3.8 hit 50% | no top5% -0.95%
+  IS 17-23 top - bottom2: +0.19% (t +1.3)
+  OOS 24+  pb top quintile        n  2514 mean +0.23% med -0.29% t +1.2 hit 48% | no top5% -1.08%
+  OOS 24+  pb quintile 4          n  2547 mean -0.04% med -0.39% t -0.2 hit 48% | no top5% -1.19%
+  OOS 24+  pb bottom 2 quintiles  n  4734 mean -0.13% med -0.62% t -0.8 hit 46% | no top5% -1.54%
+  OOS 24+  shrink < -2%           n  4223 mean +0.04% med -0.31% t +0.2 hit 48% | no top5% -1.15%
+  OOS 24+  dilute > +2%           n  3441 mean -0.14% med -0.80% t -0.6 hit 47% | no top5% -2.08%
+  OOS 24+  all                    n 12302 mean +0.01% med -0.42% t +0.1 hit 48% | no top5% -1.28%
+  OOS 24+  top - bottom2: +0.35% (t +1.4)
+
+== x0_5 (excess vs SPY) ==
+  IS 17-23 pb top quintile        n  5712 mean +0.03% med -0.04% t +0.4 hit 50% | no top5% -0.70%
+  IS 17-23 pb quintile 4          n  5548 mean +0.04% med -0.12% t +0.7 hit 49% | no top5% -0.58%
+  IS 17-23 pb bottom 2 quintiles  n 10311 mean +0.02% med -0.11% t +0.3 hit 49% | no top5% -0.73%
+  IS 17-23 shrink < -2%           n  8469 mean +0.00% med -0.10% t +0.1 hit 49% | no top5% -0.66%
+  IS 17-23 dilute > +2%           n  9092 mean -0.20% med -0.44% t -2.7 hit 46% | no top5% -1.19%
+  IS 17-23 all                    n 26899 mean +0.03% med -0.08% t +0.8 hit 49% | no top5% -0.66%
+  IS 17-23 top - bottom2: +0.02% (t +0.2)
+  OOS 24+  pb top quintile        n  2514 mean -0.17% med -0.14% t -1.4 hit 48% | no top5% -0.91%
+  OOS 24+  pb quintile 4          n  2553 mean -0.19% med -0.37% t -1.6 hit 47% | no top5% -0.88%
+  OOS 24+  pb bottom 2 quintiles  n  4743 mean -0.23% med -0.30% t -2.6 hit 47% | no top5% -1.04%
+  OOS 24+  shrink < -2%           n  4223 mean -0.25% med -0.29% t -2.8 hit 47% | no top5% -0.93%
+  OOS 24+  dilute > +2%           n  3459 mean -0.26% med -0.49% t -1.9 hit 46% | no top5% -1.27%
+  OOS 24+  all                    n 12321 mean -0.22% med -0.31% t -4.1 hit 47% | no top5% -0.96%
+  OOS 24+  top - bottom2: +0.06% (t +0.4)
+
+== x0_10 (excess vs SPY) ==
+  IS 17-23 pb top quintile        n  5708 mean +0.01% med -0.24% t +0.1 hit 48% | no top5% -0.94%
+  IS 17-23 pb quintile 4          n  5547 mean -0.01% med -0.10% t -0.1 hit 49% | no top5% -0.79%
+  IS 17-23 pb bottom 2 quintiles  n 10306 mean -0.17% med -0.42% t -2.4 hit 47% | no top5% -1.12%
+  IS 17-23 shrink < -2%           n  8465 mean -0.09% med -0.25% t -1.3 hit 48% | no top5% -0.94%
+  IS 17-23 dilute > +2%           n  9071 mean -0.62% med -0.73% t -6.3 hit 45% | no top5% -1.87%
+  IS 17-23 all                    n 26888 mean -0.08% med -0.23% t -2.0 hit 48% | no top5% -0.96%
+  IS 17-23 top - bottom2: +0.18% (t +1.5)
+  OOS 24+  pb top quintile        n  2514 mean -0.41% med -0.36% t -2.7 hit 48% | no top5% -1.37%
+  OOS 24+  pb quintile 4          n  2553 mean -0.46% med -0.69% t -3.2 hit 46% | no top5% -1.39%
+  OOS 24+  pb bottom 2 quintiles  n  4741 mean -0.45% med -0.68% t -3.8 hit 46% | no top5% -1.51%
+  OOS 24+  shrink < -2%           n  4221 mean -0.41% med -0.56% t -3.7 hit 46% | no top5% -1.32%
+  OOS 24+  dilute > +2%           n  3458 mean -0.14% med -0.64% t -0.8 hit 47% | no top5% -1.59%
+  OOS 24+  all                    n 12317 mean -0.44% med -0.57% t -6.3 hit 46% | no top5% -1.41%
+  OOS 24+  top - bottom2: +0.03% (t +0.2)
+
+== x0_20 (excess vs SPY) ==
+  IS 17-23 pb top quintile        n  5701 mean +0.03% med -0.25% t +0.2 hit 48% | no top5% -1.25%
+  IS 17-23 pb quintile 4          n  5540 mean -0.07% med -0.35% t -0.6 hit 48% | no top5% -1.21%
+  IS 17-23 pb bottom 2 quintiles  n 10294 mean -0.32% med -0.54% t -3.2 hit 47% | no top5% -1.64%
+  IS 17-23 shrink < -2%           n  8457 mean -0.32% med -0.43% t -3.3 hit 47% | no top5% -1.46%
+  IS 17-23 dilute > +2%           n  9052 mean -0.48% med -0.96% t -3.5 hit 46% | no top5% -2.29%
+  IS 17-23 all                    n 26859 mean -0.17% med -0.39% t -3.0 hit 47% | no top5% -1.39%
+  IS 17-23 top - bottom2: +0.35% (t +2.2)
+  OOS 24+  pb top quintile        n  2511 mean -0.30% med -0.88% t -1.5 hit 45% | no top5% -1.54%
+  OOS 24+  pb quintile 4          n  2552 mean -0.33% med -0.68% t -1.8 hit 47% | no top5% -1.57%
+  OOS 24+  pb bottom 2 quintiles  n  4727 mean -0.16% med -0.97% t -1.0 hit 46% | no top5% -1.66%
+  OOS 24+  shrink < -2%           n  4217 mean -0.21% med -0.64% t -1.5 hit 47% | no top5% -1.38%
+  OOS 24+  dilute > +2%           n  3439 mean +0.13% med -1.12% t +0.6 hit 46% | no top5% -1.83%
+  OOS 24+  all                    n 12295 mean -0.29% med -0.80% t -3.2 hit 46% | no top5% -1.61%
+  OOS 24+  top - bottom2: -0.15% (t -0.6)
+
+== x0_40 (excess vs SPY) ==
+  IS 17-23 pb top quintile        n  5690 mean -0.02% med -0.58% t -0.1 hit 47% | no top5% -1.71%
+  IS 17-23 pb quintile 4          n  5525 mean -0.24% med -0.46% t -1.6 hit 48% | no top5% -1.70%
+  IS 17-23 pb bottom 2 quintiles  n 10263 mean -0.47% med -0.85% t -3.4 hit 46% | no top5% -2.30%
+  IS 17-23 shrink < -2%           n  8442 mean -0.50% med -0.84% t -3.8 hit 46% | no top5% -2.04%
+  IS 17-23 dilute > +2%           n  9003 mean -0.55% med -1.51% t -2.9 hit 45% | no top5% -3.14%
+  IS 17-23 all                    n 26790 mean -0.32% med -0.69% t -4.1 hit 47% | no top5% -1.97%
+  IS 17-23 top - bottom2: +0.44% (t +2.0)
+  OOS 24+  pb top quintile        n  2477 mean -1.20% med -1.76% t -4.4 hit 43% | no top5% -2.98%
+  OOS 24+  pb quintile 4          n  2514 mean -1.46% med -2.69% t -5.7 hit 41% | no top5% -3.22%
+  OOS 24+  pb bottom 2 quintiles  n  4656 mean -1.33% med -2.51% t -6.2 hit 40% | no top5% -3.42%
+  OOS 24+  shrink < -2%           n  4143 mean -1.05% med -1.79% t -5.3 hit 43% | no top5% -2.73%
+  OOS 24+  dilute > +2%           n  3394 mean -0.86% med -3.01% t -2.5 hit 41% | no top5% -3.83%
+  OOS 24+  all                    n 12115 mean -1.34% med -2.32% t -10.4 hit 41% | no top5% -3.23%
+  OOS 24+  top - bottom2: +0.13% (t +0.4)
+
+== x1_5 (excess vs SPY) ==
+  IS 17-23 pb top quintile        n  5712 mean +0.00% med -0.16% t +0.1 hit 48% | no top5% -0.66%
+  IS 17-23 pb quintile 4          n  5547 mean +0.06% med -0.12% t +1.0 hit 48% | no top5% -0.50%
+  IS 17-23 pb bottom 2 quintiles  n 10310 mean -0.06% med -0.12% t -1.2 hit 49% | no top5% -0.76%
+  IS 17-23 shrink < -2%           n  8469 mean -0.04% med -0.17% t -0.7 hit 48% | no top5% -0.65%
+  IS 17-23 dilute > +2%           n  9088 mean -0.38% med -0.42% t -5.3 hit 46% | no top5% -1.27%
+  IS 17-23 all                    n 26897 mean -0.02% med -0.12% t -0.6 hit 49% | no top5% -0.65%
+  IS 17-23 top - bottom2: +0.07% (t +0.8)
+  OOS 24+  pb top quintile        n  2515 mean -0.15% med -0.01% t -1.4 hit 50% | no top5% -0.79%
+  OOS 24+  pb quintile 4          n  2553 mean -0.16% med -0.29% t -1.6 hit 47% | no top5% -0.81%
+  OOS 24+  pb bottom 2 quintiles  n  4744 mean -0.26% med -0.33% t -3.0 hit 46% | no top5% -1.01%
+  OOS 24+  shrink < -2%           n  4224 mean -0.22% med -0.23% t -2.8 hit 48% | no top5% -0.83%
+  OOS 24+  dilute > +2%           n  3460 mean -0.20% med -0.43% t -1.6 hit 46% | no top5% -1.19%
+  OOS 24+  all                    n 12323 mean -0.20% med -0.25% t -4.1 hit 47% | no top5% -0.87%
+  OOS 24+  top - bottom2: +0.11% (t +0.8)
+
+== x1_10 (excess vs SPY) ==
+  IS 17-23 pb top quintile        n  5708 mean -0.07% med -0.20% t -0.7 hit 48% | no top5% -0.95%
+  IS 17-23 pb quintile 4          n  5546 mean -0.01% med -0.07% t -0.1 hit 49% | no top5% -0.73%
+  IS 17-23 pb bottom 2 quintiles  n 10307 mean -0.23% med -0.38% t -3.3 hit 47% | no top5% -1.14%
+  IS 17-23 shrink < -2%           n  8465 mean -0.14% med -0.23% t -2.0 hit 48% | no top5% -0.93%
+  IS 17-23 dilute > +2%           n  9068 mean -0.67% med -0.72% t -7.0 hit 45% | no top5% -1.86%
+  IS 17-23 all                    n 26888 mean -0.14% med -0.23% t -3.4 hit 48% | no top5% -0.97%
+  IS 17-23 top - bottom2: +0.16% (t +1.4)
+  OOS 24+  pb top quintile        n  2513 mean -0.28% med -0.15% t -2.0 hit 49% | no top5% -1.15%
+  OOS 24+  pb quintile 4          n  2553 mean -0.34% med -0.48% t -2.6 hit 46% | no top5% -1.20%
+  OOS 24+  pb bottom 2 quintiles  n  4739 mean -0.37% med -0.60% t -3.2 hit 46% | no top5% -1.40%
+  OOS 24+  shrink < -2%           n  4220 mean -0.30% med -0.38% t -2.9 hit 47% | no top5% -1.13%
+  OOS 24+  dilute > +2%           n  3458 mean +0.06% med -0.48% t +0.3 hit 47% | no top5% -1.36%
+  OOS 24+  all                    n 12313 mean -0.33% med -0.44% t -5.1 hit 47% | no top5% -1.25%
+  OOS 24+  top - bottom2: +0.09% (t +0.5)
+
+== x1_20 (excess vs SPY) ==
+  IS 17-23 pb top quintile        n  5701 mean +0.01% med -0.38% t +0.1 hit 48% | no top5% -1.24%
+  IS 17-23 pb quintile 4          n  5539 mean -0.11% med -0.38% t -0.9 hit 47% | no top5% -1.18%
+  IS 17-23 pb bottom 2 quintiles  n 10294 mean -0.36% med -0.61% t -3.7 hit 46% | no top5% -1.67%
+  IS 17-23 shrink < -2%           n  8456 mean -0.39% med -0.58% t -4.1 hit 46% | no top5% -1.49%
+  IS 17-23 dilute > +2%           n  9048 mean -0.49% med -1.06% t -3.6 hit 45% | no top5% -2.29%
+  IS 17-23 all                    n 26858 mean -0.21% med -0.47% t -3.8 hit 47% | no top5% -1.41%
+  IS 17-23 top - bottom2: +0.37% (t +2.3)
+  OOS 24+  pb top quintile        n  2512 mean -0.18% med -0.62% t -0.9 hit 47% | no top5% -1.37%
+  OOS 24+  pb quintile 4          n  2551 mean -0.29% med -0.70% t -1.6 hit 46% | no top5% -1.43%
+  OOS 24+  pb bottom 2 quintiles  n  4727 mean -0.15% med -0.89% t -1.0 hit 45% | no top5% -1.60%
+  OOS 24+  shrink < -2%           n  4217 mean -0.10% med -0.51% t -0.8 hit 47% | no top5% -1.19%
+  OOS 24+  dilute > +2%           n  3439 mean +0.14% med -1.00% t +0.6 hit 47% | no top5% -1.78%
+  OOS 24+  all                    n 12295 mean -0.22% med -0.72% t -2.5 hit 46% | no top5% -1.48%
+  OOS 24+  top - bottom2: -0.02% (t -0.1)
+
+== x1_40 (excess vs SPY) ==
+  IS 17-23 pb top quintile        n  5689 mean -0.03% med -0.59% t -0.2 hit 47% | no top5% -1.71%
+  IS 17-23 pb quintile 4          n  5523 mean -0.22% med -0.48% t -1.5 hit 48% | no top5% -1.64%
+  IS 17-23 pb bottom 2 quintiles  n 10260 mean -0.54% med -0.96% t -4.1 hit 46% | no top5% -2.32%
+  IS 17-23 shrink < -2%           n  8440 mean -0.50% med -0.78% t -3.8 hit 46% | no top5% -2.03%
+  IS 17-23 dilute > +2%           n  8996 mean -0.56% med -1.48% t -2.7 hit 45% | no top5% -3.19%
+  IS 17-23 all                    n 26784 mean -0.35% med -0.72% t -4.7 hit 47% | no top5% -1.97%
+  IS 17-23 top - bottom2: +0.51% (t +2.4)
+  OOS 24+  pb top quintile        n  2472 mean -1.21% med -1.95% t -4.5 hit 43% | no top5% -3.00%
+  OOS 24+  pb quintile 4          n  2505 mean -1.46% med -2.72% t -5.6 hit 41% | no top5% -3.20%
+  OOS 24+  pb bottom 2 quintiles  n  4632 mean -1.28% med -2.45% t -6.1 hit 40% | no top5% -3.34%
+  OOS 24+  shrink < -2%           n  4124 mean -1.04% med -1.85% t -5.3 hit 44% | no top5% -2.70%
+  OOS 24+  dilute > +2%           n  3380 mean -0.80% med -3.01% t -2.3 hit 42% | no top5% -3.75%
+  OOS 24+  all                    n 12064 mean -1.30% med -2.40% t -10.0 hit 41% | no top5% -3.19%
+  OOS 24+  top - bottom2: +0.08% (t +0.2)
