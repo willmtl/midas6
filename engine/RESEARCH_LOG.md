@@ -16865,3 +16865,10 @@ All US gappers 2017-2026 (open 10%+ up, $2-20), 1-minute first-pullback breakout
 volume gate known at entry: 4,371 trades. 2R exit gross -0.27% t-1.8 <2021 / -0.34% t-3.9 2021+; stop-or-close
 -1.11% / -0.66%; all five pillars (shares < 20M + news, 2021+) -0.68% t-2.0. Every year since 2018 negative; top 1% of
 trades +43 pt vs rest -77 pt. Refuted. Report: reports/warrior_pullback.md.
+
+## 2026-12-24 At-the-money covered call on the RSI(2) dip-buy sleeve, expiration sweep (engine/experiments/rsi2_atm_call.py)
+- Sell the ATM call on entry, expiration 1-45 days, buy back with the shares. 15:50 (SPY QQQ IWM XLK, 134 trades): no call
+  86.6% summed, best touch T5 76.1 / T3 74.6 / T2 74.0, best mid T5 86.3; OOS 2025-26 37.9 vs 28.4. Win rate 72 -> 87%,
+  worst-5 -24.7 -> -19.2, but up trades 142 -> 78-95 (the call sells the bounce). EOD 14 ETFs (447 trades): no call 183.2,
+  every touch variant negative, mid T3 189.7 (noise). Best expiration = 2-5 days (the sleeve's ~4-5 day hold). Refuted;
+  same as 2026-12-13 (no covered call beats holding). Report: reports/rsi2_atm_call.md.
