@@ -1,0 +1,466 @@
+runner days 5854, 2017-01-18..2026-12-23
+
+events 5854: IS 2017-2021 2117, OOS 2022+ 3737; shares known 98%
+shares out quantiles (M): [1.8, 5.3, 16.5, 45.0, 101.0]
+events per year: {2017: 248, 2018: 272, 2019: 259, 2020: 714, 2021: 624, 2022: 435, 2023: 584, 2024: 852, 2025: 964, 2026: 902}
+
+== close -> next open (AH/overnight, long) (gross, long sign; short = minus)
+  all IS                             n  2102 mean  +0.22% med  -4.62% t  +0.4 up 32%  trim1%  -1.07%  p5  -26.9% p95  +45.9%
+  all OOS                            n  3712 mean  -3.36% med  -4.89% t  -8.4 up 30%  trim1%  -4.23%  p5  -30.4% p95  +30.7%
+  shares < 5M IS                     n   206 mean  -0.44% med  -7.18% t  -0.2 up 33%  trim1%  -1.73%  p5  -30.1% p95  +45.9%
+  shares < 5M OOS                    n  1176 mean  -5.47% med  -8.05% t  -6.9 up 26%  trim1%  -6.43%  p5  -35.3% p95  +36.3%
+  shares 5-20M IS                    n   598 mean  -2.47% med  -7.52% t  -2.3 up 27%  trim1%  -3.29%  p5  -27.7% p95  +47.0%
+  shares 5-20M OOS                   n  1120 mean  -3.34% med  -6.29% t  -4.3 up 30%  trim1%  -4.35%  p5  -29.8% p95  +31.2%
+  shares >= 20M IS                   n  1237 mean  +0.99% med  -3.44% t  +1.3 up 33%  trim1%  -0.20%  p5  -25.2% p95  +43.6%
+  shares >= 20M OOS                  n  1386 mean  -1.68% med  -1.76% t  -3.1 up 34%  trim1%  -2.35%  p5  -24.9% p95  +25.1%
+  cap < $10M (prior close) IS        n   231 mean  +1.36% med  -6.83% t  +0.6 up 34%  trim1%  +0.14%  p5  -29.2% p95  +46.5%
+  cap < $10M (prior close) OOS       n  1310 mean  -5.88% med  -8.41% t  -8.0 up 25%  trim1%  -6.75%  p5  -36.1% p95  +36.3%
+  cap $10-50M IS                     n   660 mean  -2.89% med  -8.02% t  -2.8 up 27%  trim1%  -3.96%  p5  -29.6% p95  +38.1%
+  cap $10-50M OOS                    n  1183 mean  -2.68% med  -6.08% t  -3.5 up 29%  trim1%  -3.87%  p5  -28.4% p95  +32.4%
+  cap >= $50M IS                     n  1149 mean  +1.09% med  -2.86% t  +1.5 up 34%  trim1%  +0.04%  p5  -24.5% p95  +45.1%
+  cap >= $50M OOS                    n  1187 mean  -1.39% med  -1.00% t  -2.6 up 36%  trim1%  -1.87%  p5  -23.4% p95  +22.1%
+  price < $1 IS                      n   373 mean  +3.95% med  -5.04% t  +1.8 up 36%  trim1%  +2.19%  p5  -28.0% p95  +55.5%
+  price < $1 OOS                     n   868 mean  -3.82% med  -7.19% t  -4.1 up 28%  trim1%  -4.80%  p5  -33.6% p95  +36.9%
+  price $1-5 IS                      n  1183 mean  -1.24% med  -6.67% t  -1.7 up 29%  trim1%  -2.07%  p5  -28.3% p95  +45.7%
+  price $1-5 OOS                     n  2109 mean  -3.80% med  -5.71% t  -7.4 up 29%  trim1%  -4.65%  p5  -30.3% p95  +30.2%
+  price >= $5 IS                     n   549 mean  +0.73% med  -1.12% t  +0.8 up 35%  trim1%  -0.05%  p5  -22.2% p95  +35.5%
+  price >= $5 OOS                    n   736 mean  -1.57% med  -0.99% t  -1.9 up 36%  trim1%  -2.25%  p5  -28.1% p95  +28.0%
+  ran +50-100% IS                    n  1470 mean  -0.31% med  -4.29% t  -0.5 up 30%  trim1%  -1.39%  p5  -23.7% p95  +39.5%
+  ran +50-100% OOS                   n  2614 mean  -2.34% med  -3.72% t  -5.5 up 31%  trim1%  -3.25%  p5  -24.2% p95  +24.2%
+  ran +100%+ IS                      n   632 mean  +1.47% med  -6.58% t  +1.0 up 35%  trim1%  -0.05%  p5  -32.2% p95  +57.6%
+  ran +100%+ OOS                     n  1098 mean  -5.80% med  -9.56% t  -6.5 up 28%  trim1%  -6.61%  p5  -40.9% p95  +49.9%
+  intraday runner (gap < 10%) IS     n   687 mean  +0.23% med  -7.78% t  +0.2 up 31%  trim1%  -1.23%  p5  -29.9% p95  +53.0%
+  intraday runner (gap < 10%) OOS    n  1154 mean  -3.23% med  -6.03% t  -3.7 up 31%  trim1%  -4.59%  p5  -31.7% p95  +31.4%
+  gapper (gap >= 30%) IS             n  1091 mean  -0.39% med  -3.02% t  -0.5 up 32%  trim1%  -1.37%  p5  -25.2% p95  +38.7%
+  gapper (gap >= 30%) OOS            n  1920 mean  -4.65% med  -4.83% t  -9.8 up 27%  trim1%  -5.18%  p5  -30.8% p95  +27.8%
+  closed top 20% of range IS         n   632 mean  -1.01% med  -6.64% t  -0.9 up 29%  trim1%  -2.06%  p5  -28.6% p95  +45.3%
+  closed top 20% of range OOS        n   975 mean  -3.26% med  -3.60% t  -4.1 up 33%  trim1%  -4.00%  p5  -32.0% p95  +30.8%
+  closed bottom 50% IS               n   768 mean  -0.39% med  -4.32% t  -0.4 up 32%  trim1%  -1.56%  p5  -23.8% p95  +40.6%
+  closed bottom 50% OOS              n  1352 mean  -5.31% med  -6.44% t  -9.3 up 27%  trim1%  -5.95%  p5  -30.4% p95  +24.5%
+  rvol 10-30x IS                     n   348 mean  +0.95% med  -1.97% t  +0.8 up 37%  trim1%  +0.18%  p5  -24.1% p95  +39.8%
+  rvol 10-30x OOS                    n   442 mean  +0.96% med  -0.84% t  +0.7 up 41%  trim1%  -0.56%  p5  -22.0% p95  +28.0%
+  rvol 50x+ IS                       n  1515 mean  +0.18% med  -5.86% t  +0.2 up 31%  trim1%  -1.27%  p5  -27.3% p95  +48.5%
+  rvol 50x+ OOS                      n  2980 mean  -4.22% med  -6.39% t  -9.7 up 28%  trim1%  -4.96%  p5  -31.6% p95  +32.0%
+  no news (Polygon, 2021+ only) IS   n   447 mean  -1.40% med  -6.95% t  -1.0 up 30%  trim1%  -2.69%  p5  -28.0% p95  +48.5%
+  no news (Polygon, 2021+ only) OOS  n  2402 mean  -3.55% med  -5.79% t  -7.0 up 31%  trim1%  -4.40%  p5  -32.1% p95  +32.7%
+  news (2021+) IS                    n   171 mean  +3.58% med  -4.83% t  +1.2 up 33%  trim1%  +2.13%  p5  -27.2% p95  +71.8%
+  news (2021+) OOS                   n  1310 mean  -3.02% med  -3.71% t  -4.7 up 29%  trim1%  -3.94%  p5  -27.6% p95  +25.5%
+  reverse split prior 180d IS        n   153 mean  -0.90% med  -6.96% t  -0.4 up 28%  trim1%  -1.10%  p5  -31.6% p95  +51.8%
+  reverse split prior 180d OOS       n   923 mean  -4.55% med  -8.05% t  -4.7 up 28%  trim1%  -5.64%  p5  -36.3% p95  +37.9%
+  -80% off 52w high IS               n   349 mean  +0.89% med  -4.59% t  +0.5 up 33%  trim1%  -0.69%  p5  -26.3% p95  +45.3%
+  -80% off 52w high OOS              n  1200 mean  -2.72% med  -6.25% t  -3.4 up 30%  trim1%  -3.83%  p5  -30.9% p95  +36.4%
+  day 2 of a run (prior day +30%) IS n   219 mean  +1.66% med  -7.80% t  +0.8 up 37%  trim1%  +0.73%  p5  -28.4% p95  +53.7%
+  day 2 of a run (prior day +30%) OOS n   349 mean  -0.60% med  -7.48% t  -0.3 up 36%  trim1%  -1.80%  p5  -33.2% p95  +47.6%
+  first day IS                       n  1883 mean  +0.06% med  -4.41% t  +0.1 up 31%  trim1%  -1.24%  p5  -26.8% p95  +45.0%
+  first day OOS                      n  3363 mean  -3.65% med  -4.73% t  -9.2 up 30%  trim1%  -4.45%  p5  -30.1% p95  +27.7%
+  listed < 2y IS                     n   327 mean  +1.82% med  -5.37% t  +0.9 up 34%  trim1%  +0.06%  p5  -28.5% p95  +52.4%
+  listed < 2y OOS                    n  1274 mean  -3.46% med  -6.90% t  -4.3 up 29%  trim1%  -4.63%  p5  -31.8% p95  +34.5%
+  no US state (foreign) IS           n   428 mean  -2.70% med  -5.79% t  -2.7 up 28%  trim1%  -3.09%  p5  -28.5% p95  +35.4%
+  no US state (foreign) OOS          n  1229 mean  -5.25% med  -7.24% t  -6.7 up 27%  trim1%  -6.25%  p5  -35.4% p95  +31.9%
+  EHGO type: <5M sh, no news, rsplit or -80% IS n    53 mean  +3.26% med  -6.65% t  +0.6 up 32%  trim1%  +3.26%  p5  -33.3% p95  +59.0%
+  EHGO type: <5M sh, no news, rsplit or -80% OOS n   631 mean  -4.50% med  -8.10% t  -3.8 up 26%  trim1%  -5.62%  p5  -34.6% p95  +40.6%
+
+== next open -> next close (day 2, long) (gross, long sign; short = minus)
+  all IS                             n  2102 mean  -3.75% med  -4.54% t  -8.1 up 35%  trim1%  -4.42%  p5  -31.4% p95  +26.5%
+  all OOS                            n  3712 mean  -0.22% med  -1.19% t  -0.4 up 45%  trim1%  -1.17%  p5  -28.3% p95  +29.4%
+  shares < 5M IS                     n   206 mean  -5.35% med  -5.66% t  -3.6 up 34%  trim1%  -5.63%  p5  -35.8% p95  +33.6%
+  shares < 5M OOS                    n  1176 mean  +0.89% med  -1.75% t  +0.7 up 45%  trim1%  -0.84%  p5  -28.2% p95  +31.1%
+  shares 5-20M IS                    n   598 mean  -3.55% med  -5.39% t  -3.7 up 33%  trim1%  -4.45%  p5  -31.8% p95  +30.2%
+  shares 5-20M OOS                   n  1120 mean  -1.10% med  -2.18% t  -1.7 up 43%  trim1%  -1.54%  p5  -30.0% p95  +29.6%
+  shares >= 20M IS                   n  1237 mean  -3.47% med  -3.79% t  -6.0 up 36%  trim1%  -4.07%  p5  -30.0% p95  +24.2%
+  shares >= 20M OOS                  n  1386 mean  -0.40% med  -0.35% t  -0.6 up 46%  trim1%  -0.99%  p5  -27.2% p95  +28.1%
+  cap < $10M (prior close) IS        n   231 mean  -8.23% med  -9.23% t  -6.3 up 27%  trim1%  -8.51%  p5  -35.6% p95  +24.8%
+  cap < $10M (prior close) OOS       n  1310 mean  +0.92% med  -1.93% t  +0.8 up 45%  trim1%  -0.80%  p5  -27.9% p95  +29.8%
+  cap $10-50M IS                     n   660 mean  -3.36% med  -4.70% t  -4.7 up 36%  trim1%  -3.65%  p5  -29.8% p95  +27.9%
+  cap $10-50M OOS                    n  1183 mean  -0.16% med  -1.18% t  -0.2 up 45%  trim1%  -1.08%  p5  -30.0% p95  +31.4%
+  cap >= $50M IS                     n  1149 mean  -2.95% med  -3.79% t  -4.4 up 36%  trim1%  -3.88%  p5  -30.6% p95  +25.0%
+  cap >= $50M OOS                    n  1187 mean  -1.46% med  -0.52% t  -2.7 up 44%  trim1%  -1.47%  p5  -26.7% p95  +27.3%
+  price < $1 IS                      n   373 mean  -6.43% med  -7.06% t  -6.7 up 30%  trim1%  -6.64%  p5  -31.6% p95  +23.4%
+  price < $1 OOS                     n   868 mean  +0.11% med  -1.26% t  +0.1 up 46%  trim1%  -0.48%  p5  -31.1% p95  +31.6%
+  price $1-5 IS                      n  1183 mean  -3.48% med  -5.06% t  -5.7 up 34%  trim1%  -4.11%  p5  -30.6% p95  +28.0%
+  price $1-5 OOS                     n  2109 mean  +0.32% med  -1.69% t  +0.4 up 44%  trim1%  -1.10%  p5  -27.1% p95  +29.6%
+  price >= $5 IS                     n   549 mean  -2.41% med  -1.63% t  -2.4 up 40%  trim1%  -3.32%  p5  -32.3% p95  +25.5%
+  price >= $5 OOS                    n   736 mean  -2.21% med  -0.39% t  -3.0 up 44%  trim1%  -2.28%  p5  -30.5% p95  +24.7%
+  ran +50-100% IS                    n  1470 mean  -1.79% med  -2.76% t  -3.6 up 39%  trim1%  -2.36%  p5  -25.5% p95  +26.0%
+  ran +50-100% OOS                   n  2614 mean  +0.20% med  -0.47% t  +0.5 up 47%  trim1%  -0.30%  p5  -24.9% p95  +28.2%
+  ran +100%+ IS                      n   632 mean  -8.30% med  -9.70% t  -8.5 up 24%  trim1%  -9.21%  p5  -37.8% p95  +26.7%
+  ran +100%+ OOS                     n  1098 mean  -1.23% med  -3.39% t  -0.8 up 40%  trim1%  -3.44%  p5  -35.9% p95  +32.2%
+  intraday runner (gap < 10%) IS     n   687 mean  -4.14% med  -5.55% t  -4.7 up 32%  trim1%  -4.80%  p5  -33.5% p95  +28.0%
+  intraday runner (gap < 10%) OOS    n  1154 mean  -0.58% med  -3.33% t  -0.4 up 42%  trim1%  -2.02%  p5  -31.6% p95  +30.9%
+  gapper (gap >= 30%) IS             n  1091 mean  -3.92% med  -3.76% t  -7.2 up 36%  trim1%  -4.35%  p5  -30.5% p95  +22.8%
+  gapper (gap >= 30%) OOS            n  1920 mean  -0.17% med  -0.38% t  -0.3 up 45%  trim1%  -0.89%  p5  -26.0% p95  +25.9%
+  closed top 20% of range IS         n   632 mean  -5.89% med  -6.52% t  -7.3 up 29%  trim1%  -6.44%  p5  -33.4% p95  +26.2%
+  closed top 20% of range OOS        n   975 mean  +0.73% med  -0.93% t  +0.5 up 44%  trim1%  -1.14%  p5  -29.3% p95  +29.8%
+  closed bottom 50% IS               n   768 mean  -2.86% med  -3.74% t  -3.8 up 38%  trim1%  -3.43%  p5  -30.1% p95  +24.8%
+  closed bottom 50% OOS              n  1352 mean  -1.33% med  -1.46% t  -2.7 up 44%  trim1%  -1.69%  p5  -26.6% p95  +24.0%
+  rvol 10-30x IS                     n   348 mean  -3.30% med  -4.18% t  -3.3 up 36%  trim1%  -3.66%  p5  -28.3% p95  +26.4%
+  rvol 10-30x OOS                    n   442 mean  -2.73% med  -1.97% t  -3.3 up 40%  trim1%  -2.93%  p5  -27.6% p95  +23.5%
+  rvol 50x+ IS                       n  1515 mean  -4.15% med  -5.30% t  -7.2 up 33%  trim1%  -4.93%  p5  -32.4% p95  +27.9%
+  rvol 50x+ OOS                      n  2980 mean  +0.27% med  -1.24% t  +0.4 up 45%  trim1%  -0.87%  p5  -28.3% p95  +29.9%
+  no news (Polygon, 2021+ only) IS   n   447 mean  -3.71% med  -4.71% t  -3.8 up 33%  trim1%  -4.28%  p5  -30.5% p95  +24.6%
+  no news (Polygon, 2021+ only) OOS  n  2402 mean  -0.42% med  -2.32% t  -0.6 up 43%  trim1%  -1.43%  p5  -29.1% p95  +31.0%
+  news (2021+) IS                    n   171 mean  -5.31% med  -4.17% t  -4.3 up 34%  trim1%  -5.62%  p5  -30.8% p95  +17.1%
+  news (2021+) OOS                   n  1310 mean  +0.13% med  -0.12% t  +0.2 up 47%  trim1%  -0.69%  p5  -26.6% p95  +25.7%
+  reverse split prior 180d IS        n   153 mean  -4.88% med  -8.69% t  -2.4 up 24%  trim1%  -5.36%  p5  -33.5% p95  +35.4%
+  reverse split prior 180d OOS       n   923 mean  +0.03% med  -2.28% t  +0.0 up 44%  trim1%  -1.30%  p5  -31.2% p95  +33.3%
+  -80% off 52w high IS               n   349 mean  -4.64% med  -6.56% t  -4.6 up 32%  trim1%  -4.92%  p5  -31.1% p95  +25.7%
+  -80% off 52w high OOS              n  1200 mean  +0.47% med  -1.59% t  +0.5 up 46%  trim1%  -0.60%  p5  -28.6% p95  +33.3%
+  day 2 of a run (prior day +30%) IS n   219 mean -10.77% med -13.40% t  -5.7 up 25%  trim1% -11.96%  p5  -43.5% p95  +23.8%
+  day 2 of a run (prior day +30%) OOS n   349 mean  -4.15% med  -5.60% t  -3.2 up 40%  trim1%  -4.39%  p5  -40.7% p95  +32.8%
+  first day IS                       n  1883 mean  -2.93% med  -4.00% t  -6.3 up 36%  trim1%  -3.56%  p5  -28.5% p95  +26.6%
+  first day OOS                      n  3363 mean  +0.18% med  -0.83% t  +0.3 up 45%  trim1%  -0.85%  p5  -26.9% p95  +28.7%
+  listed < 2y IS                     n   327 mean  -5.20% med  -5.29% t  -5.4 up 33%  trim1%  -5.36%  p5  -30.5% p95  +21.6%
+  listed < 2y OOS                    n  1274 mean  -0.58% med  -2.11% t  -0.7 up 45%  trim1%  -1.43%  p5  -30.4% p95  +31.6%
+  no US state (foreign) IS           n   428 mean  -5.66% med  -5.25% t  -5.8 up 31%  trim1%  -6.18%  p5  -33.3% p95  +22.9%
+  no US state (foreign) OOS          n  1229 mean  +1.02% med  -1.85% t  +0.7 up 45%  trim1%  -1.09%  p5  -33.3% p95  +35.5%
+  EHGO type: <5M sh, no news, rsplit or -80% IS n    53 mean  -4.15% med  -5.55% t  -1.2 up 32%  trim1%  -4.15%  p5  -37.1% p95  +34.7%
+  EHGO type: <5M sh, no news, rsplit or -80% OOS n   631 mean  -0.31% med  -2.77% t  -0.3 up 43%  trim1%  -1.21%  p5  -29.5% p95  +31.6%
+
+== close -> next close (gross, long sign; short = minus)
+  all IS                             n  2108 mean  -4.08% med  -9.09% t  -5.4 up 31%  trim1%  -5.80%  p5  -37.9% p95  +48.4%
+  all OOS                            n  3728 mean  -3.71% med  -6.55% t  -5.4 up 34%  trim1%  -5.35%  p5  -40.5% p95  +40.8%
+  shares < 5M IS                     n   208 mean  -6.87% med -14.22% t  -2.9 up 27%  trim1%  -8.31%  p5  -42.0% p95  +50.8%
+  shares < 5M OOS                    n  1181 mean  -4.51% med  -9.45% t  -2.8 up 30%  trim1%  -7.01%  p5  -46.1% p95  +49.7%
+  shares 5-20M IS                    n   599 mean  -6.01% med -12.02% t  -3.7 up 26%  trim1%  -8.06%  p5  -39.6% p95  +45.9%
+  shares 5-20M OOS                   n  1126 mean  -4.85% med  -8.25% t  -5.4 up 33%  trim1%  -5.78%  p5  -40.5% p95  +42.2%
+  shares >= 20M IS                   n  1239 mean  -3.03% med  -7.39% t  -3.4 up 33%  trim1%  -4.50%  p5  -35.8% p95  +47.3%
+  shares >= 20M OOS                  n  1389 mean  -2.11% med  -2.84% t  -2.2 up 38%  trim1%  -3.47%  p5  -35.3% p95  +34.2%
+  cap < $10M (prior close) IS        n   233 mean  -8.27% med -15.00% t  -3.7 up 21%  trim1%  -9.58%  p5  -41.6% p95  +52.4%
+  cap < $10M (prior close) OOS       n  1312 mean  -4.88% med -10.15% t  -3.3 up 30%  trim1%  -7.21%  p5  -45.8% p95  +50.0%
+  cap $10-50M IS                     n   661 mean  -6.82% med -10.96% t  -6.0 up 27%  trim1%  -7.93%  p5  -39.6% p95  +48.5%
+  cap $10-50M OOS                    n  1187 mean  -3.20% med  -7.27% t  -2.7 up 34%  trim1%  -4.89%  p5  -40.1% p95  +44.1%
+  cap >= $50M IS                     n  1151 mean  -2.04% med  -7.06% t  -1.9 up 34%  trim1%  -4.02%  p5  -35.6% p95  +45.6%
+  cap >= $50M OOS                    n  1195 mean  -2.94% med  -2.27% t  -3.9 up 38%  trim1%  -3.50%  p5  -33.9% p95  +32.1%
+  price < $1 IS                      n   375 mean  -4.86% med -11.11% t  -2.8 up 27%  trim1%  -6.01%  p5  -39.7% p95  +56.3%
+  price < $1 OOS                     n   870 mean  -4.06% med  -7.93% t  -3.7 up 33%  trim1%  -5.07%  p5  -41.9% p95  +43.1%
+  price $1-5 IS                      n  1185 mean  -4.91% med -10.34% t  -5.0 up 28%  trim1%  -6.52%  p5  -37.3% p95  +48.9%
+  price $1-5 OOS                     n  2114 mean  -3.61% med  -7.50% t  -3.5 up 33%  trim1%  -5.66%  p5  -40.1% p95  +44.7%
+  price >= $5 IS                     n   551 mean  -1.79% med  -3.08% t  -1.1 up 39%  trim1%  -3.70%  p5  -36.9% p95  +41.3%
+  price >= $5 OOS                    n   745 mean  -3.61% med  -1.64% t  -3.2 up 38%  trim1%  -4.62%  p5  -37.9% p95  +29.7%
+  ran +50-100% IS                    n  1474 mean  -2.45% med  -7.29% t  -2.9 up 33%  trim1%  -4.09%  p5  -30.9% p95  +41.9%
+  ran +50-100% OOS                   n  2623 mean  -2.38% med  -4.92% t  -4.4 up 36%  trim1%  -3.48%  p5  -32.3% p95  +36.5%
+  ran +100%+ IS                      n   634 mean  -7.89% med -14.47% t  -5.0 up 25%  trim1%  -9.75%  p5  -48.2% p95  +57.8%
+  ran +100%+ OOS                     n  1105 mean  -6.86% med -12.32% t  -3.6 up 29%  trim1%  -9.95%  p5  -54.4% p95  +54.4%
+  intraday runner (gap < 10%) IS     n   688 mean  -4.82% med -12.85% t  -3.3 up 27%  trim1%  -6.58%  p5  -39.5% p95  +57.9%
+  intraday runner (gap < 10%) OOS    n  1162 mean  -3.97% med  -9.13% t  -2.4 up 31%  trim1%  -6.54%  p5  -43.7% p95  +44.8%
+  gapper (gap >= 30%) IS             n  1093 mean  -4.63% med  -6.25% t  -4.9 up 32%  trim1%  -6.20%  p5  -37.3% p95  +32.2%
+  gapper (gap >= 30%) OOS            n  1924 mean  -4.84% med  -5.46% t  -6.3 up 33%  trim1%  -6.01%  p5  -39.8% p95  +33.9%
+  closed top 20% of range IS         n   633 mean  -7.30% med -12.56% t  -5.4 up 26%  trim1%  -8.86%  p5  -40.0% p95  +44.9%
+  closed top 20% of range OOS        n   976 mean  -2.61% med  -5.69% t  -1.4 up 34%  trim1%  -4.94%  p5  -45.2% p95  +44.7%
+  closed bottom 50% IS               n   771 mean  -3.69% med  -7.39% t  -3.0 up 33%  trim1%  -5.53%  p5  -36.9% p95  +39.3%
+  closed bottom 50% OOS              n  1358 mean  -6.89% med  -7.70% t  -9.8 up 33%  trim1%  -7.64%  p5  -40.1% p95  +29.9%
+  rvol 10-30x IS                     n   349 mean  -2.70% med  -6.90% t  -1.7 up 36%  trim1%  -3.69%  p5  -33.0% p95  +47.4%
+  rvol 10-30x OOS                    n   447 mean  -1.99% med  -3.72% t  -1.3 up 36%  trim1%  -3.58%  p5  -34.5% p95  +30.2%
+  rvol 50x+ IS                       n  1520 mean  -4.63% med -10.19% t  -4.9 up 29%  trim1%  -6.60%  p5  -39.6% p95  +49.2%
+  rvol 50x+ OOS                      n  2991 mean  -4.16% med  -7.34% t  -5.2 up 33%  trim1%  -5.78%  p5  -41.6% p95  +43.2%
+  no news (Polygon, 2021+ only) IS   n   450 mean  -5.70% med -10.83% t  -3.4 up 29%  trim1%  -7.47%  p5  -38.2% p95  +32.6%
+  no news (Polygon, 2021+ only) OOS  n  2415 mean  -4.13% med  -7.74% t  -4.6 up 33%  trim1%  -5.78%  p5  -41.6% p95  +44.8%
+  news (2021+) IS                    n   171 mean  -3.72% med  -8.96% t  -1.5 up 29%  trim1%  -4.35%  p5  -33.2% p95  +49.9%
+  news (2021+) OOS                   n  1313 mean  -2.93% med  -3.90% t  -2.8 up 36%  trim1%  -4.55%  p5  -38.6% p95  +34.1%
+  reverse split prior 180d IS        n   154 mean  -5.01% med -14.38% t  -1.4 up 26%  trim1%  -6.43%  p5  -47.6% p95  +77.2%
+  reverse split prior 180d OOS       n   924 mean  -4.27% med -10.30% t  -2.6 up 31%  trim1%  -6.69%  p5  -47.3% p95  +56.5%
+  -80% off 52w high IS               n   349 mean  -4.79% med -10.14% t  -3.0 up 28%  trim1%  -5.84%  p5  -37.7% p95  +51.0%
+  -80% off 52w high OOS              n  1202 mean  -2.42% med  -7.87% t  -2.0 up 34%  trim1%  -4.19%  p5  -40.6% p95  +54.9%
+  day 2 of a run (prior day +30%) IS n   220 mean  -9.91% med -16.81% t  -3.2 up 22%  trim1% -12.42%  p5  -51.0% p95  +46.7%
+  day 2 of a run (prior day +30%) OOS n   350 mean  -5.39% med -12.07% t  -2.4 up 30%  trim1%  -6.98%  p5  -46.9% p95  +55.7%
+  first day IS                       n  1888 mean  -3.40% med  -8.09% t  -4.5 up 31%  trim1%  -4.98%  p5  -35.4% p95  +48.8%
+  first day OOS                      n  3378 mean  -3.53% med  -6.16% t  -4.9 up 34%  trim1%  -5.16%  p5  -39.6% p95  +39.1%
+  listed < 2y IS                     n   327 mean  -4.95% med -10.55% t  -3.0 up 29%  trim1%  -5.91%  p5  -39.2% p95  +48.0%
+  listed < 2y OOS                    n  1278 mean  -4.13% med  -8.26% t  -3.4 up 32%  trim1%  -5.98%  p5  -42.4% p95  +44.6%
+  no US state (foreign) IS           n   430 mean  -8.34% med -13.18% t  -5.5 up 26%  trim1%  -9.55%  p5  -40.8% p95  +38.1%
+  no US state (foreign) OOS          n  1231 mean  -4.27% med  -9.76% t  -2.5 up 32%  trim1%  -7.13%  p5  -48.0% p95  +45.6%
+  EHGO type: <5M sh, no news, rsplit or -80% IS n    54 mean  -1.56% med -12.17% t  -0.2 up 26%  trim1%  -1.56%  p5  -47.0% p95  +66.7%
+  EHGO type: <5M sh, no news, rsplit or -80% OOS n   632 mean  -4.71% med  -9.91% t  -2.9 up 29%  trim1%  -6.58%  p5  -46.3% p95  +58.1%
+
+== close -> close +5 (gross, long sign; short = minus)
+  all IS                             n  2106 mean  -8.19% med -15.40% t  -8.5 up 28%  trim1% -10.61%  p5  -49.1% p95  +47.5%
+  all OOS                            n  3698 mean  -7.51% med -14.23% t  -8.1 up 31%  trim1% -10.09%  p5  -57.8% p95  +58.3%
+  shares < 5M IS                     n   208 mean -10.27% med -22.45% t  -2.7 up 22%  trim1% -13.61%  p5  -54.9% p95  +57.2%
+  shares < 5M OOS                    n  1168 mean -10.47% med -21.19% t  -4.7 up 25%  trim1% -14.44%  p5  -63.6% p95  +60.7%
+  shares 5-20M IS                    n   600 mean -11.59% med -20.31% t  -5.7 up 21%  trim1% -14.72%  p5  -50.1% p95  +39.5%
+  shares 5-20M OOS                   n  1114 mean  -7.23% med -15.71% t  -5.2 up 31%  trim1%  -9.00%  p5  -55.9% p95  +67.8%
+  shares >= 20M IS                   n  1236 mean  -6.51% med -12.00% t  -5.8 up 32%  trim1%  -8.38%  p5  -47.4% p95  +47.6%
+  shares >= 20M OOS                  n  1385 mean  -5.15% med  -7.46% t  -4.4 up 36%  trim1%  -7.08%  p5  -52.6% p95  +54.5%
+  cap < $10M (prior close) IS        n   233 mean -15.60% med -24.53% t  -5.2 up 17%  trim1% -18.12%  p5  -54.7% p95  +38.7%
+  cap < $10M (prior close) OOS       n  1293 mean  -9.86% med -21.25% t  -4.7 up 24%  trim1% -13.61%  p5  -62.3% p95  +69.0%
+  cap $10-50M IS                     n   661 mean -11.55% med -19.81% t  -7.0 up 23%  trim1% -13.70%  p5  -49.8% p95  +45.9%
+  cap $10-50M OOS                    n  1183 mean  -7.43% med -15.69% t  -5.5 up 31%  trim1%  -9.48%  p5  -55.4% p95  +58.6%
+  cap >= $50M IS                     n  1149 mean  -5.10% med -11.36% t  -3.9 up 33%  trim1%  -7.52%  p5  -47.5% p95  +49.6%
+  cap >= $50M OOS                    n  1189 mean  -4.95% med  -5.54% t  -4.1 up 38%  trim1%  -6.55%  p5  -54.7% p95  +53.3%
+  price < $1 IS                      n   373 mean  -8.43% med -18.44% t  -3.4 up 23%  trim1% -10.64%  p5  -49.9% p95  +68.8%
+  price < $1 OOS                     n   858 mean  -7.71% med -16.30% t  -4.4 up 28%  trim1%  -9.95%  p5  -56.2% p95  +59.3%
+  price $1-5 IS                      n  1186 mean  -9.64% med -18.12% t  -7.6 up 26%  trim1% -11.89%  p5  -48.8% p95  +47.5%
+  price $1-5 OOS                     n  2101 mean  -7.63% med -16.25% t  -5.6 up 29%  trim1% -10.62%  p5  -56.4% p95  +58.7%
+  price >= $5 IS                     n   550 mean  -4.93% med  -6.92% t  -2.7 up 36%  trim1%  -7.32%  p5  -50.0% p95  +40.6%
+  price >= $5 OOS                    n   740 mean  -6.98% med  -5.11% t  -4.4 up 38%  trim1%  -8.59%  p5  -62.4% p95  +46.4%
+  ran +50-100% IS                    n  1473 mean  -5.83% med -13.14% t  -5.4 up 30%  trim1%  -7.97%  p5  -43.3% p95  +47.6%
+  ran +50-100% OOS                   n  2601 mean  -5.00% med -11.86% t  -5.4 up 32%  trim1%  -7.25%  p5  -48.7% p95  +58.3%
+  ran +100%+ IS                      n   633 mean -13.67% med -23.55% t  -6.9 up 24%  trim1% -16.57%  p5  -57.6% p95  +44.3%
+  ran +100%+ OOS                     n  1097 mean -13.48% med -22.91% t  -6.0 up 27%  trim1% -16.84%  p5  -70.6% p95  +57.8%
+  intraday runner (gap < 10%) IS     n   688 mean  -6.59% med -18.52% t  -3.1 up 26%  trim1%  -9.51%  p5  -50.3% p95  +63.9%
+  intraday runner (gap < 10%) OOS    n  1147 mean  -5.33% med -17.55% t  -2.3 up 29%  trim1%  -9.70%  p5  -61.3% p95  +70.8%
+  gapper (gap >= 30%) IS             n  1091 mean -10.02% med -12.50% t  -9.4 up 29%  trim1% -11.60%  p5  -49.1% p95  +35.8%
+  gapper (gap >= 30%) OOS            n  1914 mean  -9.50% med -12.88% t  -9.9 up 31%  trim1% -11.29%  p5  -56.5% p95  +50.3%
+  closed top 20% of range IS         n   633 mean  -7.60% med -16.67% t  -3.6 up 28%  trim1% -10.93%  p5  -50.7% p95  +53.0%
+  closed top 20% of range OOS        n   968 mean  -3.95% med -12.19% t  -1.6 up 34%  trim1%  -7.92%  p5  -62.4% p95  +64.7%
+  closed bottom 50% IS               n   770 mean -11.98% med -15.80% t -11.4 up 25%  trim1% -12.95%  p5  -46.3% p95  +31.9%
+  closed bottom 50% OOS              n  1349 mean -12.92% med -17.55% t -13.6 up 28%  trim1% -14.03%  p5  -54.3% p95  +45.1%
+  rvol 10-30x IS                     n   347 mean  -3.97% med -11.80% t  -1.6 up 33%  trim1%  -6.15%  p5  -46.6% p95  +51.4%
+  rvol 10-30x OOS                    n   443 mean  -3.21% med  -7.26% t  -1.2 up 36%  trim1%  -6.51%  p5  -55.9% p95  +53.9%
+  rvol 50x+ IS                       n  1520 mean -10.06% med -16.81% t  -9.2 up 26%  trim1% -12.30%  p5  -50.5% p95  +45.9%
+  rvol 50x+ OOS                      n  2966 mean  -8.29% med -16.24% t  -7.7 up 29%  trim1% -10.90%  p5  -58.2% p95  +59.1%
+  no news (Polygon, 2021+ only) IS   n   450 mean  -4.86% med -16.69% t  -1.7 up 28%  trim1%  -8.51%  p5  -47.8% p95  +48.5%
+  no news (Polygon, 2021+ only) OOS  n  2391 mean  -7.52% med -16.93% t  -5.8 up 29%  trim1% -10.43%  p5  -59.6% p95  +62.3%
+  news (2021+) IS                    n   171 mean  -6.02% med -13.63% t  -1.6 up 29%  trim1%  -7.74%  p5  -49.9% p95  +61.6%
+  news (2021+) OOS                   n  1307 mean  -7.50% med  -9.30% t  -6.4 up 33%  trim1%  -9.38%  p5  -54.9% p95  +50.3%
+  reverse split prior 180d IS        n   154 mean -13.43% med -24.27% t  -3.5 up 18%  trim1% -15.11%  p5  -61.6% p95  +80.3%
+  reverse split prior 180d OOS       n   911 mean -11.87% med -22.51% t  -6.2 up 25%  trim1% -14.77%  p5  -66.5% p95  +64.7%
+  -80% off 52w high IS               n   346 mean -13.28% med -18.53% t  -7.2 up 23%  trim1% -14.66%  p5  -53.4% p95  +39.5%
+  -80% off 52w high OOS              n  1186 mean  -7.15% med -17.21% t  -4.9 up 30%  trim1%  -9.39%  p5  -55.7% p95  +68.3%
+  day 2 of a run (prior day +30%) IS n   219 mean -17.36% med -27.28% t  -6.3 up 21%  trim1% -18.57%  p5  -61.5% p95  +50.8%
+  day 2 of a run (prior day +30%) OOS n   346 mean -11.61% med -25.38% t  -3.3 up 27%  trim1% -14.93%  p5  -68.1% p95  +68.1%
+  first day IS                       n  1887 mean  -7.12% med -14.46% t  -7.0 up 29%  trim1%  -9.62%  p5  -46.1% p95  +47.3%
+  first day OOS                      n  3352 mean  -7.09% med -13.17% t  -7.4 up 31%  trim1%  -9.60%  p5  -55.5% p95  +57.8%
+  listed < 2y IS                     n   327 mean  -9.45% med -18.50% t  -3.6 up 25%  trim1% -12.29%  p5  -50.8% p95  +48.9%
+  listed < 2y OOS                    n  1273 mean  -9.73% med -18.40% t  -6.6 up 27%  trim1% -12.16%  p5  -62.5% p95  +70.2%
+  no US state (foreign) IS           n   431 mean -14.05% med -20.61% t  -6.9 up 19%  trim1% -16.51%  p5  -51.2% p95  +33.8%
+  no US state (foreign) OOS          n  1218 mean  -9.78% med -21.42% t  -4.5 up 26%  trim1% -13.61%  p5  -68.2% p95  +70.5%
+  EHGO type: <5M sh, no news, rsplit or -80% IS n    54 mean -15.72% med -25.86% t  -2.8 up 20%  trim1% -15.72%  p5  -61.6% p95  +63.3%
+  EHGO type: <5M sh, no news, rsplit or -80% OOS n   623 mean -11.60% med -23.07% t  -5.1 up 25%  trim1% -14.29%  p5  -64.0% p95  +64.9%
+
+== close -> close +20 (gross, long sign; short = minus)
+  all IS                             n  2090 mean -11.39% med -21.27% t -10.4 up 29%  trim1% -13.57%  p5  -62.0% p95  +66.7%
+  all OOS                            n  3582 mean -14.82% med -26.61% t -11.5 up 26%  trim1% -18.78%  p5  -72.7% p95  +71.5%
+  shares < 5M IS                     n   207 mean -10.61% med -25.55% t  -2.8 up 28%  trim1% -12.85%  p5  -62.1% p95 +104.4%
+  shares < 5M OOS                    n  1103 mean -23.24% med -37.19% t -10.4 up 17%  trim1% -27.43%  p5  -76.5% p95  +65.0%
+  shares 5-20M IS                    n   589 mean -16.86% med -28.10% t  -9.1 up 23%  trim1% -18.56%  p5  -61.0% p95  +59.8%
+  shares 5-20M OOS                   n  1094 mean -14.16% med -30.12% t  -4.6 up 23%  trim1% -20.02%  p5  -73.1% p95  +80.0%
+  shares >= 20M IS                   n  1232 mean  -9.57% med -17.23% t  -6.9 up 32%  trim1% -11.65%  p5  -62.2% p95  +63.9%
+  shares >= 20M OOS                  n  1355 mean  -8.67% med -15.01% t  -6.1 up 36%  trim1% -10.83%  p5  -67.9% p95  +75.9%
+  cap < $10M (prior close) IS        n   229 mean -19.28% med -30.43% t  -6.5 up 19%  trim1% -20.90%  p5  -61.8% p95  +57.1%
+  cap < $10M (prior close) OOS       n  1224 mean -21.05% med -36.57% t  -7.3 up 17%  trim1% -26.80%  p5  -74.0% p95  +64.9%
+  cap $10-50M IS                     n   654 mean -12.38% med -25.11% t  -6.7 up 27%  trim1% -14.16%  p5  -61.7% p95  +71.4%
+  cap $10-50M OOS                    n  1160 mean -16.30% med -28.80% t  -9.7 up 24%  trim1% -19.08%  p5  -70.6% p95  +79.9%
+  cap >= $50M IS                     n  1144 mean  -9.99% med -17.00% t  -6.8 up 31%  trim1% -12.16%  p5  -62.0% p95  +62.7%
+  cap >= $50M OOS                    n  1166 mean  -7.01% med -10.38% t  -3.6 up 38%  trim1% -10.25%  p5  -73.2% p95  +65.8%
+  price < $1 IS                      n   367 mean  -5.65% med -21.51% t  -1.6 up 29%  trim1%  -9.19%  p5  -61.2% p95 +103.5%
+  price < $1 OOS                     n   815 mean -14.64% med -29.07% t  -6.7 up 24%  trim1% -17.87%  p5  -68.5% p95  +87.7%
+  price $1-5 IS                      n  1179 mean -13.54% med -24.22% t -10.2 up 26%  trim1% -15.26%  p5  -61.2% p95  +67.0%
+  price $1-5 OOS                     n  2048 mean -15.97% med -28.70% t  -8.6 up 24%  trim1% -20.14%  p5  -72.1% p95  +73.1%
+  price >= $5 IS                     n   547 mean -10.75% med -13.28% t  -5.7 up 35%  trim1% -12.65%  p5  -63.6% p95  +51.8%
+  price >= $5 OOS                    n   720 mean -11.73% med -12.03% t  -4.3 up 37%  trim1% -15.79%  p5  -81.2% p95  +59.5%
+  ran +50-100% IS                    n  1462 mean  -6.99% med -16.65% t  -5.2 up 32%  trim1%  -9.44%  p5  -55.9% p95  +68.8%
+  ran +50-100% OOS                   n  2526 mean -11.36% med -23.10% t  -9.2 up 29%  trim1% -14.52%  p5  -67.2% p95  +77.4%
+  ran +100%+ IS                      n   628 mean -21.64% med -33.27% t -12.1 up 22%  trim1% -23.23%  p5  -68.7% p95  +60.0%
+  ran +100%+ OOS                     n  1056 mean -23.09% med -38.24% t  -7.1 up 21%  trim1% -29.01%  p5  -80.7% p95  +59.1%
+  intraday runner (gap < 10%) IS     n   680 mean -11.38% med -26.65% t  -5.0 up 25%  trim1% -14.00%  p5  -64.5% p95  +89.0%
+  intraday runner (gap < 10%) OOS    n  1097 mean -11.75% med -28.57% t  -4.3 up 25%  trim1% -17.02%  p5  -76.5% p95  +91.2%
+  gapper (gap >= 30%) IS             n  1085 mean -12.87% med -18.94% t  -9.6 up 30%  trim1% -14.63%  p5  -62.0% p95  +57.6%
+  gapper (gap >= 30%) OOS            n  1869 mean -17.78% med -26.46% t -10.4 up 26%  trim1% -21.07%  p5  -71.8% p95  +52.0%
+  closed top 20% of range IS         n   627 mean -10.16% med -23.06% t  -4.8 up 28%  trim1% -12.33%  p5  -62.1% p95  +78.9%
+  closed top 20% of range OOS        n   929 mean -10.49% med -20.00% t  -3.8 up 32%  trim1% -14.84%  p5  -75.8% p95  +75.4%
+  closed bottom 50% IS               n   766 mean -14.30% med -23.27% t  -8.7 up 25%  trim1% -16.44%  p5  -59.5% p95  +52.9%
+  closed bottom 50% OOS              n  1318 mean -21.59% med -30.53% t -16.3 up 21%  trim1% -24.15%  p5  -69.5% p95  +47.0%
+  rvol 10-30x IS                     n   340 mean  -5.80% med -15.89% t  -2.1 up 33%  trim1%  -7.37%  p5  -58.9% p95  +85.9%
+  rvol 10-30x OOS                    n   427 mean  -8.86% med -17.07% t  -2.4 up 32%  trim1% -13.23%  p5  -73.4% p95  +63.8%
+  rvol 50x+ IS                       n  1511 mean -13.79% med -23.46% t -11.3 up 27%  trim1% -15.90%  p5  -62.2% p95  +63.0%
+  rvol 50x+ OOS                      n  2873 mean -16.64% med -29.57% t -11.3 up 24%  trim1% -20.67%  p5  -72.7% p95  +69.5%
+  no news (Polygon, 2021+ only) IS   n   450 mean -11.82% med -24.39% t  -4.8 up 27%  trim1% -14.04%  p5  -61.2% p95  +65.6%
+  no news (Polygon, 2021+ only) OOS  n  2291 mean -16.60% med -30.12% t -10.8 up 24%  trim1% -20.71%  p5  -74.2% p95  +74.6%
+  news (2021+) IS                    n   171 mean -16.14% med -21.56% t  -5.4 up 26%  trim1% -16.74%  p5  -64.5% p95  +59.6%
+  news (2021+) OOS                   n  1291 mean -11.66% med -20.04% t  -5.1 up 31%  trim1% -15.15%  p5  -69.4% p95  +65.7%
+  reverse split prior 180d IS        n   151 mean -23.33% med -33.89% t  -6.2 up 19%  trim1% -24.32%  p5  -68.9% p95  +69.3%
+  reverse split prior 180d OOS       n   848 mean -21.00% med -37.67% t  -5.9 up 17%  trim1% -26.84%  p5  -77.9% p95  +66.5%
+  -80% off 52w high IS               n   339 mean -16.89% med -25.87% t  -7.4 up 24%  trim1% -18.46%  p5  -64.2% p95  +47.3%
+  -80% off 52w high OOS              n  1126 mean -18.04% med -29.61% t -11.5 up 22%  trim1% -20.23%  p5  -70.3% p95  +79.2%
+  day 2 of a run (prior day +30%) IS n   216 mean -22.45% med -39.19% t  -5.6 up 21%  trim1% -24.98%  p5  -75.3% p95  +81.3%
+  day 2 of a run (prior day +30%) OOS n   332 mean -25.42% med -46.55% t  -6.6 up 18%  trim1% -28.76%  p5  -82.8% p95  +95.9%
+  first day IS                       n  1874 mean -10.12% med -19.28% t  -8.9 up 30%  trim1% -12.29%  p5  -58.7% p95  +65.4%
+  first day OOS                      n  3250 mean -13.74% med -25.27% t -10.1 up 27%  trim1% -17.71%  p5  -70.5% p95  +66.1%
+  listed < 2y IS                     n   327 mean -17.06% med -29.35% t  -5.7 up 24%  trim1% -19.62%  p5  -67.9% p95  +65.6%
+  listed < 2y OOS                    n  1238 mean -16.91% med -34.17% t  -6.1 up 21%  trim1% -22.36%  p5  -77.1% p95  +80.1%
+  no US state (foreign) IS           n   427 mean -19.59% med -27.21% t  -9.8 up 22%  trim1% -21.52%  p5  -66.0% p95  +39.2%
+  no US state (foreign) OOS          n  1144 mean -19.93% med -35.27% t  -7.7 up 19%  trim1% -25.38%  p5  -79.1% p95  +65.9%
+  EHGO type: <5M sh, no news, rsplit or -80% IS n    54 mean -18.29% med -28.72% t  -3.1 up 30%  trim1% -18.29%  p5  -67.8% p95  +69.2%
+  EHGO type: <5M sh, no news, rsplit or -80% OOS n   573 mean -26.39% med -37.89% t -11.2 up 15%  trim1% -29.26%  p5  -77.6% p95  +63.9%
+
+== next open -> close +5 (gross, long sign; short = minus)
+  all IS                             n  2098 mean  -6.81% med -11.87% t  -7.8 up 30%  trim1%  -8.82%  p5  -47.7% p95  +44.1%
+  all OOS                            n  3682 mean  -4.03% med -10.47% t  -4.7 up 35%  trim1%  -6.25%  p5  -50.7% p95  +62.4%
+  shares < 5M IS                     n   206 mean  -7.19% med -17.15% t  -1.9 up 26%  trim1% -10.59%  p5  -59.0% p95  +51.0%
+  shares < 5M OOS                    n  1163 mean  -5.72% med -15.27% t  -2.9 up 30%  trim1%  -8.86%  p5  -51.6% p95  +70.0%
+  shares 5-20M IS                    n   597 mean  -8.05% med -14.72% t  -4.3 up 26%  trim1% -10.48%  p5  -47.7% p95  +32.6%
+  shares 5-20M OOS                   n  1108 mean  -3.35% med -10.83% t  -2.5 up 34%  trim1%  -5.15%  p5  -49.9% p95  +68.9%
+  shares >= 20M IS                   n  1234 mean  -6.03% med  -9.72% t  -6.2 up 33%  trim1%  -7.47%  p5  -46.0% p95  +46.7%
+  shares >= 20M OOS                  n  1382 mean  -2.93% med  -4.75% t  -2.6 up 40%  trim1%  -4.67%  p5  -50.7% p95  +54.2%
+  cap < $10M (prior close) IS        n   231 mean -13.86% med -20.50% t  -4.6 up 19%  trim1% -16.70%  p5  -57.4% p95  +32.1%
+  cap < $10M (prior close) OOS       n  1291 mean  -4.89% med -15.30% t  -2.6 up 30%  trim1%  -7.93%  p5  -50.4% p95  +67.2%
+  cap $10-50M IS                     n   658 mean  -7.50% med -13.79% t  -5.1 up 28%  trim1%  -9.31%  p5  -43.9% p95  +42.9%
+  cap $10-50M OOS                    n  1179 mean  -3.93% med -10.96% t  -3.1 up 33%  trim1%  -5.56%  p5  -50.7% p95  +69.3%
+  cap >= $50M IS                     n  1147 mean  -4.88% med  -8.76% t  -4.1 up 34%  trim1%  -6.86%  p5  -47.5% p95  +46.5%
+  cap >= $50M OOS                    n  1181 mean  -2.94% med  -3.09% t  -2.4 up 41%  trim1%  -4.76%  p5  -51.4% p95  +51.0%
+  price < $1 IS                      n   371 mean  -8.29% med -16.17% t  -3.5 up 24%  trim1% -10.49%  p5  -50.2% p95  +52.4%
+  price < $1 OOS                     n   856 mean  -3.82% med -10.94% t  -2.5 up 32%  trim1%  -5.53%  p5  -50.9% p95  +63.4%
+  price $1-5 IS                      n  1182 mean  -7.40% med -13.78% t  -6.5 up 28%  trim1%  -9.33%  p5  -45.9% p95  +44.2%
+  price $1-5 OOS                     n  2096 mean  -3.89% med -12.25% t  -3.1 up 33%  trim1%  -6.34%  p5  -48.4% p95  +63.8%
+  price >= $5 IS                     n   548 mean  -4.47% med  -5.61% t  -2.8 up 39%  trim1%  -6.24%  p5  -48.2% p95  +37.4%
+  price >= $5 OOS                    n   731 mean  -4.68% med  -2.89% t  -2.8 up 41%  trim1%  -6.48%  p5  -57.4% p95  +50.7%
+  ran +50-100% IS                    n  1469 mean  -4.59% med  -8.89% t  -5.0 up 33%  trim1%  -6.22%  p5  -41.9% p95  +43.4%
+  ran +50-100% OOS                   n  2592 mean  -2.44% med  -8.70% t  -2.9 up 36%  trim1%  -4.37%  p5  -45.2% p95  +60.4%
+  ran +100%+ IS                      n   629 mean -11.97% med -19.31% t  -6.1 up 24%  trim1% -14.91%  p5  -57.7% p95  +44.1%
+  ran +100%+ OOS                     n  1090 mean  -7.81% med -15.63% t  -3.7 up 32%  trim1% -10.82%  p5  -62.4% p95  +62.7%
+  intraday runner (gap < 10%) IS     n   686 mean  -4.93% med -13.91% t  -2.7 up 29%  trim1%  -7.13%  p5  -48.2% p95  +55.4%
+  intraday runner (gap < 10%) OOS    n  1139 mean  -1.61% med -13.05% t  -0.7 up 34%  trim1%  -5.33%  p5  -52.5% p95  +75.7%
+  gapper (gap >= 30%) IS             n  1089 mean  -8.43% med -10.40% t  -8.5 up 31%  trim1%  -9.82%  p5  -46.0% p95  +29.6%
+  gapper (gap >= 30%) OOS            n  1910 mean  -5.08% med  -8.19% t  -5.7 up 36%  trim1%  -6.61%  p5  -47.7% p95  +50.7%
+  closed top 20% of range IS         n   632 mean  -5.08% med -13.34% t  -2.6 up 31%  trim1%  -7.87%  p5  -47.8% p95  +49.4%
+  closed top 20% of range OOS        n   967 mean  -0.98% med  -8.17% t  -0.4 up 37%  trim1%  -4.46%  p5  -50.1% p95  +70.7%
+  closed bottom 50% IS               n   766 mean  -9.86% med -13.10% t  -9.9 up 28%  trim1% -10.69%  p5  -44.5% p95  +33.1%
+  closed bottom 50% OOS              n  1343 mean  -7.74% med -11.79% t  -8.6 up 32%  trim1%  -8.83%  p5  -46.8% p95  +44.7%
+  rvol 10-30x IS                     n   346 mean  -4.24% med  -9.65% t  -2.1 up 34%  trim1%  -5.84%  p5  -45.6% p95  +48.7%
+  rvol 10-30x OOS                    n   438 mean  -4.02% med  -7.10% t  -1.8 up 35%  trim1%  -6.24%  p5  -55.2% p95  +53.2%
+  rvol 50x+ IS                       n  1513 mean  -8.18% med -14.02% t  -8.0 up 28%  trim1% -10.16%  p5  -48.5% p95  +44.1%
+  rvol 50x+ OOS                      n  2955 mean  -4.00% med -11.87% t  -4.0 up 34%  trim1%  -6.35%  p5  -50.3% p95  +63.8%
+  no news (Polygon, 2021+ only) IS   n   447 mean  -2.16% med -11.17% t  -0.8 up 32%  trim1%  -5.70%  p5  -44.3% p95  +50.1%
+  no news (Polygon, 2021+ only) OOS  n  2378 mean  -4.04% med -12.67% t  -3.4 up 33%  trim1%  -6.47%  p5  -51.6% p95  +69.6%
+  news (2021+) IS                    n   171 mean  -7.27% med -12.33% t  -2.7 up 32%  trim1%  -7.92%  p5  -47.8% p95  +43.2%
+  news (2021+) OOS                   n  1304 mean  -4.01% med  -6.17% t  -3.6 up 38%  trim1%  -5.81%  p5  -47.9% p95  +49.3%
+  reverse split prior 180d IS        n   153 mean -11.42% med -18.43% t  -3.2 up 22%  trim1% -13.07%  p5  -56.4% p95  +53.6%
+  reverse split prior 180d OOS       n   910 mean  -7.86% med -16.90% t  -5.1 up 29%  trim1%  -9.58%  p5  -54.9% p95  +76.9%
+  -80% off 52w high IS               n   346 mean -11.45% med -16.94% t  -6.3 up 25%  trim1% -12.76%  p5  -52.1% p95  +33.2%
+  -80% off 52w high OOS              n  1184 mean  -3.72% med -12.24% t  -2.8 up 33%  trim1%  -5.64%  p5  -51.5% p95  +69.2%
+  day 2 of a run (prior day +30%) IS n   218 mean -15.40% med -20.52% t  -5.5 up 26%  trim1% -16.96%  p5  -65.5% p95  +46.1%
+  day 2 of a run (prior day +30%) OOS n   345 mean -10.61% med -21.05% t  -3.8 up 29%  trim1% -12.43%  p5  -61.7% p95  +77.7%
+  first day IS                       n  1880 mean  -5.81% med -10.82% t  -6.3 up 31%  trim1%  -7.90%  p5  -44.2% p95  +43.7%
+  first day OOS                      n  3337 mean  -3.35% med  -9.49% t  -3.7 up 35%  trim1%  -5.62%  p5  -48.0% p95  +59.7%
+  listed < 2y IS                     n   327 mean  -8.50% med -15.51% t  -3.6 up 28%  trim1% -10.51%  p5  -48.2% p95  +42.3%
+  listed < 2y OOS                    n  1269 mean  -5.67% med -13.64% t  -4.1 up 30%  trim1%  -7.81%  p5  -56.1% p95  +69.6%
+  no US state (foreign) IS           n   428 mean -10.52% med -14.69% t  -5.7 up 23%  trim1% -12.27%  p5  -47.7% p95  +40.9%
+  no US state (foreign) OOS          n  1216 mean  -4.62% med -15.12% t  -2.2 up 31%  trim1%  -8.18%  p5  -61.7% p95  +74.0%
+  EHGO type: <5M sh, no news, rsplit or -80% IS n    53 mean -16.57% med -20.11% t  -3.6 up 23%  trim1% -16.57%  p5  -66.5% p95  +33.4%
+  EHGO type: <5M sh, no news, rsplit or -80% OOS n   622 mean  -7.67% med -16.86% t  -4.3 up 29%  trim1%  -9.08%  p5  -54.1% p95  +81.4%
+
+== next open -> close +20 (gross, long sign; short = minus)
+  all IS                             n  2082 mean  -9.60% med -17.77% t  -9.2 up 30%  trim1% -11.55%  p5  -61.2% p95  +71.3%
+  all OOS                            n  3566 mean -11.16% med -23.17% t  -8.4 up 28%  trim1% -15.40%  p5  -69.2% p95  +73.3%
+  shares < 5M IS                     n   205 mean  -7.57% med -17.56% t  -2.0 up 28%  trim1%  -9.83%  p5  -65.1% p95  +86.7%
+  shares < 5M OOS                    n  1098 mean -18.36% med -31.98% t  -8.1 up 20%  trim1% -22.50%  p5  -70.9% p95  +64.0%
+  shares 5-20M IS                    n   586 mean -12.75% med -22.89% t  -6.8 up 27%  trim1% -14.23%  p5  -59.1% p95  +68.7%
+  shares 5-20M OOS                   n  1088 mean -10.00% med -25.38% t  -3.1 up 25%  trim1% -16.27%  p5  -71.0% p95  +76.8%
+  shares >= 20M IS                   n  1230 mean  -8.60% med -14.89% t  -6.5 up 32%  trim1% -10.58%  p5  -61.1% p95  +64.6%
+  shares >= 20M OOS                  n  1352 mean  -6.29% med -13.19% t  -4.3 up 37%  trim1%  -8.66%  p5  -65.9% p95  +72.9%
+  cap < $10M (prior close) IS        n   227 mean -17.40% med -27.13% t  -5.8 up 19%  trim1% -18.87%  p5  -65.7% p95  +63.6%
+  cap < $10M (prior close) OOS       n  1222 mean -15.82% med -31.25% t  -5.5 up 18%  trim1% -21.99%  p5  -67.3% p95  +63.9%
+  cap $10-50M IS                     n   651 mean  -7.47% med -18.00% t  -3.8 up 31%  trim1%  -9.40%  p5  -59.6% p95  +76.4%
+  cap $10-50M OOS                    n  1156 mean -12.67% med -24.06% t  -7.5 up 26%  trim1% -15.31%  p5  -69.5% p95  +80.1%
+  cap >= $50M IS                     n  1142 mean  -9.47% med -15.24% t  -7.0 up 32%  trim1% -11.39%  p5  -61.0% p95  +61.8%
+  cap >= $50M OOS                    n  1158 mean  -4.77% med  -9.41% t  -2.3 up 39%  trim1%  -8.53%  p5  -71.8% p95  +72.2%
+  price < $1 IS                      n   365 mean  -5.22% med -19.53% t  -1.7 up 31%  trim1%  -7.41%  p5  -65.7% p95 +101.1%
+  price < $1 OOS                     n   813 mean -10.17% med -24.41% t  -4.3 up 25%  trim1% -14.21%  p5  -64.7% p95  +88.3%
+  price $1-5 IS                      n  1175 mean -10.69% med -20.00% t  -8.0 up 27%  trim1% -12.48%  p5  -59.4% p95  +73.5%
+  price $1-5 OOS                     n  2043 mean -12.22% med -25.14% t  -6.7 up 25%  trim1% -16.36%  p5  -67.4% p95  +73.4%
+  price >= $5 IS                     n   545 mean -10.25% med -10.33% t  -5.8 up 37%  trim1% -11.84%  p5  -64.8% p95  +51.4%
+  price >= $5 OOS                    n   711 mean  -9.22% med -11.55% t  -3.1 up 39%  trim1% -13.86%  p5  -78.0% p95  +59.3%
+  ran +50-100% IS                    n  1458 mean  -5.33% med -13.47% t  -4.2 up 34%  trim1%  -7.41%  p5  -55.9% p95  +73.1%
+  ran +50-100% OOS                   n  2517 mean  -8.52% med -20.00% t  -6.6 up 30%  trim1% -11.92%  p5  -64.7% p95  +75.8%
+  ran +100%+ IS                      n   624 mean -19.58% med -29.84% t -10.8 up 22%  trim1% -21.20%  p5  -67.8% p95  +64.1%
+  ran +100%+ OOS                     n  1049 mean -17.49% med -32.59% t  -5.4 up 24%  trim1% -23.79%  p5  -76.1% p95  +58.3%
+  intraday runner (gap < 10%) IS     n   678 mean  -9.13% med -20.48% t  -4.4 up 28%  trim1% -11.20%  p5  -63.0% p95  +76.4%
+  intraday runner (gap < 10%) OOS    n  1089 mean  -6.77% med -25.02% t  -2.3 up 27%  trim1% -12.69%  p5  -73.2% p95  +92.2%
+  gapper (gap >= 30%) IS             n  1083 mean -11.00% med -15.86% t  -8.7 up 31%  trim1% -12.58%  p5  -62.0% p95  +58.3%
+  gapper (gap >= 30%) OOS            n  1865 mean -13.84% med -22.15% t  -8.2 up 28%  trim1% -17.11%  p5  -66.6% p95  +52.8%
+  closed top 20% of range IS         n   626 mean  -6.89% med -19.46% t  -3.2 up 31%  trim1%  -9.01%  p5  -60.3% p95  +89.0%
+  closed top 20% of range OOS        n   928 mean  -7.50% med -16.50% t  -2.8 up 34%  trim1% -11.75%  p5  -70.6% p95  +74.8%
+  closed bottom 50% IS               n   762 mean -12.35% med -19.62% t  -8.4 up 28%  trim1% -14.01%  p5  -57.9% p95  +58.4%
+  closed bottom 50% OOS              n  1312 mean -16.92% med -25.26% t -12.2 up 23%  trim1% -19.74%  p5  -64.7% p95  +50.8%
+  rvol 10-30x IS                     n   339 mean  -5.15% med -15.25% t  -1.8 up 36%  trim1%  -7.16%  p5  -60.5% p95  +81.2%
+  rvol 10-30x OOS                    n   422 mean  -7.90% med -18.44% t  -1.9 up 32%  trim1% -12.91%  p5  -72.2% p95  +57.7%
+  rvol 50x+ IS                       n  1504 mean -11.57% med -20.00% t  -9.8 up 28%  trim1% -13.41%  p5  -60.6% p95  +69.0%
+  rvol 50x+ OOS                      n  2862 mean -12.37% med -25.15% t  -8.2 up 26%  trim1% -16.70%  p5  -68.5% p95  +73.4%
+  no news (Polygon, 2021+ only) IS   n   447 mean  -8.27% med -20.27% t  -3.4 up 29%  trim1% -10.14%  p5  -59.9% p95  +79.2%
+  no news (Polygon, 2021+ only) OOS  n  2278 mean -12.76% med -25.50% t  -7.9 up 25%  trim1% -17.16%  p5  -71.0% p95  +73.9%
+  news (2021+) IS                    n   171 mean -16.11% med -19.02% t  -6.0 up 30%  trim1% -16.70%  p5  -66.0% p95  +47.6%
+  news (2021+) OOS                   n  1288 mean  -8.33% med -17.09% t  -3.6 up 33%  trim1% -12.05%  p5  -64.9% p95  +68.0%
+  reverse split prior 180d IS        n   150 mean -21.41% med -29.79% t  -5.6 up 16%  trim1% -22.63%  p5  -70.0% p95  +67.4%
+  reverse split prior 180d OOS       n   847 mean -16.81% med -33.20% t  -4.8 up 20%  trim1% -22.40%  p5  -71.5% p95  +71.7%
+  -80% off 52w high IS               n   339 mean -14.71% med -22.38% t  -6.3 up 26%  trim1% -16.36%  p5  -63.9% p95  +59.3%
+  -80% off 52w high OOS              n  1124 mean -14.56% med -25.76% t  -9.2 up 24%  trim1% -16.88%  p5  -67.6% p95  +79.9%
+  day 2 of a run (prior day +30%) IS n   215 mean -20.26% med -34.57% t  -5.0 up 24%  trim1% -22.45%  p5  -76.0% p95  +79.0%
+  day 2 of a run (prior day +30%) OOS n   331 mean -23.40% med -43.32% t  -6.0 up 18%  trim1% -26.69%  p5  -81.1% p95  +98.5%
+  first day IS                       n  1867 mean  -8.37% med -16.52% t  -7.9 up 31%  trim1% -10.32%  p5  -57.6% p95  +69.6%
+  first day OOS                      n  3235 mean  -9.91% med -21.26% t  -7.1 up 29%  trim1% -14.22%  p5  -66.4% p95  +68.7%
+  listed < 2y IS                     n   327 mean -15.92% med -25.29% t  -5.9 up 23%  trim1% -17.95%  p5  -65.8% p95  +74.0%
+  listed < 2y OOS                    n  1234 mean -12.22% med -28.64% t  -4.2 up 22%  trim1% -18.35%  p5  -73.3% p95  +79.3%
+  no US state (foreign) IS           n   424 mean -16.25% med -23.50% t  -8.8 up 23%  trim1% -17.47%  p5  -59.6% p95  +51.2%
+  no US state (foreign) OOS          n  1142 mean -14.33% med -28.72% t  -5.2 up 21%  trim1% -20.45%  p5  -75.4% p95  +72.5%
+  EHGO type: <5M sh, no news, rsplit or -80% IS n    53 mean -18.73% med -25.73% t  -3.3 up 26%  trim1% -18.73%  p5  -71.4% p95  +78.3%
+  EHGO type: <5M sh, no news, rsplit or -80% OOS n   572 mean -22.87% med -33.27% t -10.1 up 17%  trim1% -25.22%  p5  -71.5% p95  +61.6%
+
+== dilution: shares out 40 days later vs event date
+  known 5445; >= +20% 16%, >= +50% 9%, median +0.0%
+  shares < 5M                        n 1254 >= +20% 37% median +0.2%
+  shares 5-20M                       n 1629 >= +20% 13% median +0.0%
+  shares >= 20M                      n 2565 >= +20% 7% median +0.0%
+  EHGO type: <5M sh, no news, rsplit or -80% n 598 >= +20% 41% median +2.4%
+  close -> close +20 by later dilution (look-ahead, descriptive only):
+  diluted >= 20%                     n   841 mean -23.39% med -39.32% t  -8.4 up 19%  trim1% -27.88%  p5  -78.4% p95  +63.0%
+  not diluted                        n  4533 mean -12.00% med -22.65% t -12.3 up 29%  trim1% -15.03%  p5  -64.9% p95  +67.2%
+
+== net trades (1% round trip; shorts also pay 100%/yr borrow), per event
+  long close->next open all IS       n  2102 mean  -0.78% med  -5.62% t  -1.3 up 29%  trim1%  -2.07%  p5  -27.9% p95  +44.9%
+  long close->next open all OOS      n  3712 mean  -4.36% med  -5.89% t -10.9 up 26%  trim1%  -5.23%  p5  -31.4% p95  +29.7%
+  long close->next open shares < 5 IS n   206 mean  -1.44% med  -8.18% t  -0.7 up 30%  trim1%  -2.73%  p5  -31.1% p95  +44.9%
+  long close->next open shares < 5 OOS n  1176 mean  -6.47% med  -9.05% t  -8.2 up 23%  trim1%  -7.43%  p5  -36.3% p95  +35.3%
+  long close->next open EHGO type: IS n    53 mean  +2.26% med  -7.65% t  +0.4 up 30%  trim1%  +2.26%  p5  -34.3% p95  +58.0%
+  long close->next open EHGO type: OOS n   631 mean  -5.50% med  -9.10% t  -4.6 up 24%  trim1%  -6.62%  p5  -35.6% p95  +39.6%
+  long close->next close all IS      n  2108 mean  -5.08% med -10.09% t  -6.7 up 27%  trim1%  -6.80%  p5  -38.9% p95  +47.4%
+  long close->next close all OOS     n  3728 mean  -4.71% med  -7.55% t  -6.9 up 31%  trim1%  -6.35%  p5  -41.5% p95  +39.8%
+  long close->next close shares < 5 IS n   208 mean  -7.87% med -15.22% t  -3.4 up 25%  trim1%  -9.31%  p5  -43.0% p95  +49.8%
+  long close->next close shares < 5 OOS n  1181 mean  -5.51% med -10.45% t  -3.4 up 29%  trim1%  -8.01%  p5  -47.1% p95  +48.7%
+  long close->next close EHGO type: IS n    54 mean  -2.56% med -13.17% t  -0.4 up 26%  trim1%  -2.56%  p5  -48.0% p95  +65.7%
+  long close->next close EHGO type: OOS n   632 mean  -5.71% med -10.91% t  -3.5 up 28%  trim1%  -7.58%  p5  -47.3% p95  +57.1%
+  short next open->close all IS      n  2102 mean  +2.75% med  +3.54% t  +5.9 up 60%  trim1%  +3.42%  p5  -27.5% p95  +30.4%
+  short next open->close all OOS     n  3712 mean  -0.78% med  +0.19% t  -1.4 up 51%  trim1%  +0.17%  p5  -30.4% p95  +27.3%
+  short next open->close shares < 5 IS n   206 mean  +4.35% med  +4.66% t  +2.9 up 64%  trim1%  +4.63%  p5  -34.6% p95  +34.8%
+  short next open->close shares < 5 OOS n  1176 mean  -1.89% med  +0.75% t  -1.4 up 52%  trim1%  -0.16%  p5  -32.1% p95  +27.2%
+  short next open->close EHGO type: IS n    53 mean  +3.15% med  +4.55% t  +0.9 up 66%  trim1%  +3.15%  p5  -35.7% p95  +36.1%
+  short next open->close EHGO type: OOS n   631 mean  -0.69% med  +1.77% t  -0.7 up 54%  trim1%  +0.21%  p5  -32.6% p95  +28.5%
+  short next open->close all IS      n  2098 mean  +3.89% med  +8.95% t  +4.4 up 64%  trim1%  +5.90%  p5  -47.0% p95  +44.7%
+  short next open->close all OOS     n  3682 mean  +1.11% med  +7.56% t  +1.3 up 60%  trim1%  +3.34%  p5  -65.3% p95  +47.8%
+  short next open->close shares < 5 IS n   206 mean  +4.27% med +14.23% t  +1.1 up 70%  trim1%  +7.67%  p5  -53.9% p95  +56.1%
+  short next open->close shares < 5 OOS n  1163 mean  +2.80% med +12.36% t  +1.4 up 67%  trim1%  +5.94%  p5  -72.9% p95  +48.7%
+  short next open->close EHGO type: IS n    53 mean +13.65% med +17.19% t  +3.0 up 77%  trim1% +13.65%  p5  -36.3% p95  +63.6%
+  short next open->close EHGO type: OOS n   622 mean  +4.75% med +13.95% t  +2.7 up 68%  trim1%  +6.16%  p5  -84.3% p95  +51.2%
+  short next open->close all IS      n  2082 mean  +0.93% med  +9.10% t  +0.9 up 60%  trim1%  +2.88%  p5  -80.0% p95  +52.5%
+  short next open->close all OOS     n  3566 mean  +2.49% med +14.50% t  +1.9 up 64%  trim1%  +6.73%  p5  -82.0% p95  +60.6%
+  short next open->close shares < 5 IS n   205 mean  -1.10% med  +8.89% t  -0.3 up 65%  trim1%  +1.16%  p5  -95.3% p95  +56.4%
+  short next open->close shares < 5 OOS n  1098 mean  +9.69% med +23.31% t  +4.3 up 74%  trim1% +13.83%  p5  -72.6% p95  +62.2%
+  short next open->close EHGO type: IS n    53 mean +10.06% med +17.06% t  +1.8 up 70%  trim1% +10.06%  p5  -86.9% p95  +62.7%
+  short next open->close EHGO type: OOS n   572 mean +14.20% med +24.60% t  +6.3 up 78%  trim1% +16.55%  p5  -70.3% p95  +62.8%
+
+== by year, short next open->close+5 net / long close->next open net (median)
+        n  short5_mean  short5_med  on_mean  on_med
+date                                               
+2017  248        0.051       0.100    0.002  -0.027
+2018  272        0.069       0.081   -0.017  -0.038
+2019  259        0.044       0.052   -0.025  -0.040
+2020  714        0.049       0.106    0.000  -0.069
+2021  624        0.007       0.085   -0.010  -0.075
+2022  435       -0.009       0.064   -0.041  -0.065
+2023  584        0.037       0.062   -0.058  -0.066
+2024  852       -0.019       0.060   -0.019  -0.045
+2025  964        0.030       0.088   -0.050  -0.061
+2026  902        0.012       0.096   -0.052  -0.066
+
+short-squeeze tail (biggest next open->close+5 rises):
+ticker         ds    prev  close         so       oo5      oo20
+  DRUG 2024-10-14  1.0799   2.49  4463837.0 17.328244 15.835878
+  TKAT 2021-03-15  4.0900   8.39 13957353.0  6.060519  2.430836
+   LPA 2024-05-28 14.1000  28.00 31709747.0  5.758419 -0.517204
+ ALFIW 2021-06-15  0.5690   2.01  2530000.0  4.728155  1.834951
+  FNGR 2022-09-28  1.0592   1.70 42807260.0  4.572327  2.968553
+  DWTX 2025-01-21  1.8700   3.15  1332178.0  4.456522  1.184783
+  MRIN 2021-06-24  1.7100   3.51 15492355.0  4.060403  1.630872
+  MGRT 2026-04-01  6.4600  12.26 13750000.0  3.748047 11.988281
+ Container deck-rotation-5df245-backend-run-b10d176cb376 Creating 
+ Container deck-rotation-5df245-backend-run-b10d176cb376 Created
