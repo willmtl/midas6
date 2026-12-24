@@ -16745,3 +16745,9 @@ Is the crcl_three lead (hold CRCL while USDC 28d supply growth > 0) real? Refute
 - Windows: USDC 7/14/28d win, 21d +16%, 42d -44%, 56d -35%, 90d -25%; 28d lag 5 -21%. USDT loses everywhere; USDC share no edge.
 - CRCL own trend (10/20/50d MA, 20/28d mom) -53 to -19%; weekly lead-lag USDC -> CRCL 0.19 at 2 weeks (81 weeks, ~1.7 SE).
 - Same rule since CRCL IPO beats hold on COIN/HOOD/MSTR/BTC (+40..+64 pt) but loses 2023 (COIN -370, MSTR -323, HOOD -63 pt): a 2025-26 crypto-bear filter. No paper trade.
+
+## 2026-12-24 Multi-timeframe sweep-and-reclaim, Tom Vorwald video (`experiments/mtf_sweep_reclaim.py`)
+QQQ / SPY 5-minute, prior-day low/high as the daily level, out at the close, 1 bp a side. Reclaim of the prior low
+(spike below, close back above, long): QQQ +1.4bp t+0.2 <2021 / -10.2bp t-2.0 2021+; SPY +1.1 / -7.4bp t-2.2.
+Acceptance (two closes beyond) and the prior-high mirrors: nothing positive in both halves; ex-top5 negative in every
+cell; 50-day context split rescues nothing. Refuted. Report: reports/mtf_sweep_reclaim.md.
