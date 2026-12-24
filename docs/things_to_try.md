@@ -105,7 +105,7 @@ Start with 46 to measure how quickly existing signals lose value. For each study
 
 ### 33. Buyback credibility
 
-- [ ] Join [8-K buyback announcements](../engine/experiments/buyback_8k.py) to the next four reported quarters of repurchase spending, issuance and split-adjusted shares. Separate companies that retire shares from those offsetting compensation. *Baseline refuted (RESEARCH_LOG 2026-12-16 8-K buyback); program-completion data missing.*
+- [x] Join [8-K buyback announcements](../engine/experiments/buyback_8k.py) to the next four reported quarters of repurchase spending, issuance and split-adjusted shares. Separate companies that retire shares from those offsetting compensation. *Baseline refuted (RESEARCH_LOG 2026-12-16 8-K buyback); program-completion data missing.* **Result (Sharpe-3 round 45):** share-count shrinker book as a sleeve on the Sharpe-3 mix refuted; raw lowers OOS 3.07 to 3.06 (monthly), minus SPY alone OOS -0.67. [report](../engine/reports/sharpe3_round45_shrinker_sleeve.md)
 - [ ] At each new announcement, score only previously completed programs. Compare 63-session returns with the announcement-only baseline and a trailing net-buyback-yield control. Require incremental performance beyond both.
 
 ### 34. Management forecast accuracy
@@ -560,8 +560,10 @@ BTC sleeves and portfolio validation
 - [x] Credit carry (HYG minus IEF, with and without a 200-day moving-average filter). **Refuted**: short-tail equity beta.
 - [x] Ross Cameron small-cap first pullback, five pillars (YouTube xGIa8Vg0PWM). **Result (2026-12-24): refuted**, 4,371 trades lose before costs in both halves (-0.27% / -0.34% gross), more pillars lose more (reports/warrior_pullback.md).
 
-- [ ] ATM-offering shorts filtered to IBKR fee >= 10% at entry: median +13% over SPY (n 125) in atm overlay rerun; test IS/OOS, ex-top, worst losses, call cap. [report](../engine/reports/short_leads_real_borrow.md)
-- [ ] De-SPAC shell shorts with a fee-spike exit (cover when fee doubles from entry): real borrow cut median over SPY +32 to +25, worst 5% -61 to -124. [report](../engine/reports/short_leads_real_borrow.md)
+- [x] ATM-offering shorts filtered to IBKR fee >= 10% at entry: median +13% over SPY (n 125) in atm overlay rerun; test IS/OOS, ex-top, worst losses, call cap. [report](../engine/reports/short_leads_real_borrow.md) **Result (Sharpe-3 round 44):** lead, tail-driven; SPY-hedged sleeve at w .5 lifts the mix OOS 2.88 to 3.12 (no-10-best 2.73), survives +25 bp and a one-day-late entry, but without the best 5% of events the sleeve is flat OOS. [report](../engine/reports/sharpe3_round44_short_sleeves.md)
+- [x] De-SPAC shell shorts with a fee-spike exit (cover when fee doubles from entry): real borrow cut median over SPY +32 to +25, worst 5% -61 to -124. [report](../engine/reports/short_leads_real_borrow.md) **Result (Sharpe-3 round 44):** refuted; cover-when-fee-doubles sleeve alone OOS 0.32-0.50, mix OOS 2.88 to 2.91 at most. [report](../engine/reports/sharpe3_round44_short_sleeves.md)
+- [x] Auditor-resignation shorts as a daily sleeve on the Sharpe-3 mix (real borrow, SPY-hedged and raw). **Result (Sharpe-3 round 44):** refuted; alone OOS -0.81 raw / 0.02 hedged, mix OOS at most 2.88 base; pooling with ATM shorts dilutes. [report](../engine/reports/sharpe3_round44_short_sleeves.md)
+- [ ] Paper-trade the ATM-offering short (fee >= 10%, SPY-hedged, ~22 sessions): measure fills vs open, whether borrow is actually located at the IBorrowDesk fee, recalls and capacity at $1-10M daily volume. Backtest lifts the mix OOS 2.88 to 3.12 but is tail-driven. [report](../engine/reports/sharpe3_round44_short_sleeves.md)
 - [ ] Rerun leveraged-ETF decay with the real SQQQ fee (1.2% vs 4% assumed; ~+0.13 Sharpe estimate, still refuted). Needs ThetaData caches. [report](../engine/reports/etf_borrow_check.md)
 - [ ] Load the other IBorrowDesk regions (Canada, Europe, Asia, Mexico zips in project .data) only if a non-US short idea needs them.
 - [x] Barchart highest-IV scanner. **Already covered (2026-12-24)**: single-stock IV signals and high-IV premium selling refuted earlier; open only as tie-break score for the top-100 swing sleeve (barchart_high_iv_scanner.md).

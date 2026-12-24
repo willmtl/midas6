@@ -19,8 +19,6 @@ exec(s[s.index("import contextlib"):s.index("rows = []")])
 spy = SPY.close if "close" in SPY else SPY.adj_close
 P = {}
 for lead, t, f, w in J:
-    if lead == "auditor":
-        continue
     d0 = w.index[0]
     b = B.get(t)
     pre = b[(b.index < d0) & (b.index >= d0 - pd.Timedelta(days=7))] if b is not None else None
@@ -36,7 +34,7 @@ for lead, t, f, w in J:
     sp = spy.reindex(w.index).ffill()
     h = r + (sp / sp.shift(1) - 1).fillna(0) * mark                      # long SPY hedge, same notional
     r.iloc[0] -= COST; h.iloc[0] -= COST; r.iloc[-1] -= COST; h.iloc[-1] -= COST
-    names = [("de-SPAC short", True)] if lead == "shell" else [("ATM short fee >= 10%", fee0 >= 10)]
+    names = {"shell": [("de-SPAC short", True)], "auditor": [("auditor-resignation short", True)]}.get(lead, [("ATM short fee >= 10%", fee0 >= 10)])
     if lead == "shell":
         hit = fee[fee >= 2 * max(fee0, 1)].index
         cut = hit[0] if len(hit) else w.index[-1]
@@ -59,3 +57,7 @@ for nm, L in P.items():
     n[nm] = len(L)
 print("events per sleeve", n, flush=True)
 pd.DataFrame(out).to_csv("_short_r44.csv")
+for k in ("raw", "SPY-hedged"):
+    pd.concat(P[f"auditor-resignation short {k}"], axis=1, keys=range(len(P[f"auditor-resignation short {k}"]))).to_parquet(f"_aud_events_{k}.parquet")
+for k in ("raw", "SPY-hedged"):   # per-event daily paths for the robustness check (sharpe3_round44b.py)
+    pd.concat(P[f"ATM short fee >= 10% {k}"], axis=1, keys=range(len(P[f"ATM short fee >= 10% {k}"]))).to_parquet(f"_atm_events_{k}.parquet")
