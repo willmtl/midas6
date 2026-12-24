@@ -16986,6 +16986,13 @@ Sharpe up to 0.64 but doubles the stack's own QQQ dip exposure. Drop-size idea: 
   (63d +0.99% / +0.73%). Blocked.
 - Backlog cancellations (`backlog_cancel`): 590 events, 63d +0.16% IS / +1.14% OOS; record-backlog set -4.12% IS / +0.89% OOS. Refuted.
 
+## 2026-12-24 Trade-signed option flow before earnings (ThetaData Pro): day-before signal refuted, 5-day pending
+- `backend/earn_flow_fetch.py` + `earn_flow_test.py`: every option trade signed against the NBBO (trade_quote), 30 large names, 800 events 2020-2026.
+  Net call-minus-put signed premium on the day before the reaction (up to 15:45), long/short top/bottom IS tercile, excess vs SPY, 20 bp cost.
+- 1d: rank IC -0.048 IS / +0.059 OOS; trade median -0.99% IS / +0.39% OOS; OOS mean +0.48% falls to -0.04% without the top 5. Long side loses in both.
+  1d30 (expiries <= 30 d): IC -0.069 / -0.005. Refuted; matches round 30's close-vs-mid proxy. Best result unchanged: p4 + .5 EY, OOS 2.62.
+- 5-day window (E-4..E) still fetching (~4 s per name-day, direct login per call because another client kicks the shared terminal). [report](reports/earn_option_flow.md)
+
 ## 2026-12-24 QQQ noise-band intraday momentum, perfecting pass: KEEP AS LEAD, paper rules kept (`engine/reports/noise_band_perfect.md`)
 - Scripts: `noise_band_perfect.py`, `noise_band_perfect_cost.py`. Fills now at the next minute's open: costs only 0.02 Sharpe (OOS 0.83 -> 0.81).
 - Grid of 432 variants (lookback, band width, check interval, exit, side), picked on IS by plateau. 97% have IS Sharpe > 0, 83% OOS > 0. The pick
@@ -17199,6 +17206,13 @@ Witching weeks: p4 Sharpe inside IS 0.46 / OOS 0.73, outside 3.25 / 2.64, but by
 Verdict: refuted. No OOS gain on its own; +0.03 on top of the turbulence gate is noise, and the IS effect comes from 2021-22 only.
 
 Mega-cap earnings clusters (backlog 22): blocked. core_earningsevent has no rows for AAPL MSFT NVDA AMZN GOOGL META TSLA. Unblocks with: a megacap earnings-date history (EODHD earnings calendar covers it).
+## 2026-12-24: GLD 30-day breakout call spread, widened to 26 ETFs (`engine/experiments/breakout_call_spread.py`)
+- Refuted. Lead #19 (GLD breakout call spread, 2% sleeve) tested on 26 option-liquid ETFs (metals, energy, rates, international, US equity), 2020-2026, real bid/ask fills (16:15 end-of-day chains), with a matched placebo (same spread entered on any free day).
+- 360 breakout variants + 72 placebos (breakout length 20/30/55/100/250, expiry 35/50 days, long strike ATM or +2%, width 3/5/8%, hold 10/20, cost filter 15%/30%/none). Not one variant has a positive median at every cost level; with the 15% cost filter 11% of variants have a positive in-sample median, 7% out-of-sample.
+- Breakout beats placebo by ~5 points of median return on debit (in-sample and out-of-sample alike), but the bid/ask spread on both legs eats more than that.
+- In-sample plateau pick (100-day high, 50-day expiry, long +2%, short +5%, hold 20, cost <= 15%): in-sample median +17% / ex top 10% -9%; out-of-sample median +2% / ex top 10% -13%. On the live stack at 1% per spread: out-of-sample 42.5% / 2.17 / -9.2% becomes 43.0% / 1.90 / -12.6%. Worse.
+- Original GLD-only rule: in-sample median -40% (placebo -46%), out-of-sample +85%. Placebo always-on GLD call spread gives the same stack CAGR (47.9% vs 48.0%), so it is gold beta from 2024+, not the breakout.
+- Report: engine/reports/breakout_call_spread.md.
 
 ### Update: mega-cap earnings clusters, unblocked with the EODHD earnings calendar
 Data: `backend/_megacap_earn.csv` (EODHD calendar, 224 report dates 2019-01..2026-11, 32 per name). Cluster day = >= 2 of the 7 mega-caps reported in the trailing 5 trading days (13% of days).
@@ -17213,6 +17227,25 @@ p4 earns more inside clusters, not less: IS 5.54 / OOS 3.27 inside vs 2.64 / 2.4
 | turbulence + .5 EY (round 33 reference) | 3.22 | 2.88 | 2.47 |
 Verdict: refuted both ways. Gating cuts p4's best days; sizing up adds volatility faster than return, and every OOS figure is below the turbulence gate alone. Backlog 22 closed.
 
+## 2026-12-24 Stock buys replaced by at-the-money 45-day calls: REFUTED (`engine/reports/atm_call_swap.md`)
+- Same trades as the share legs, call nearest 45 DTE / at the money, ask in, bid out (`swing_wheel/atm_call_swap.py`).
+- 4% pullback swing (101 trades): shares +1017% summed vs 1 call +345, 2 calls +691; OOS +291 vs +142 / +283, worst-5 -25 vs -22 / -43.
+- RSI(2) ETFs (565 trades, 5-day holds): shares +336 vs 1 call -546 (mid +40); the spread and decay eat the move.
+- IBIT OI-reset (14 episodes): shares +47.6 vs 1 call +24.5, 2 calls +49.0; same profile, scaled. Keep shares everywhere.
+## 2026-12-24 Short studies rerun with real IBKR borrow (IBorrowDesk export)
+- Reg SHO threshold-list shorts (regsho_short_borrow.md): gross median +16% lives in names IB could not lend (fee median 76%).
+  Shortable at IB, after borrow: median +2.3%, ex-top5% -3.9%, worst 5% -60%, worst -209%. Buy stops at +15/+25/+40% make it
+  worse (median -12.7/-3.8/-1.3%) and gaps still pass them (worst -136/-140%). Call hedge: only 1 event cached, not tested. Refuted.
+- 4%-day recoveries borrow split (swing_borrow_split.md): large caps fee median 0.25%, 2-5 flagged trades, none OOS. Refuted.
+- Hard-to-borrow put screen (borrow_put_screen_htb.md): implied borrow 0.3-0.7x IB fee; sold HTB puts OOS ex-top5% ~-2.2%. Refuted.
+- Volatility-pause and IPO day-150 shorts (pause_ipo_short_borrow.md): the edge sits in names IB cannot lend; shortable
+  pause shorts median -1.4%, IPO day 150 net median +1.0%, OOS ~0. Refuted.
+- Squeeze warning (squeeze_warn_borrow.md): borrow adds ~0.01 AUC, ~9 in 10 alarms still false.
+- ETF fees (etf_borrow_check.md): TQQQ 1% right; SQQQ 1.2% vs 4% assumed (leveraged-ETF decay ~+0.13 Sharpe, still refuted);
+  FX ETFs 2.5-4.5% vs 1% assumed (FX carry worse).
+- Short leads (short_leads_real_borrow.md): de-SPAC shells 54% shortable, median over SPY +32 -> +25, worst 5% -61 -> -124
+  (weaker, alive, needs a fee-spike exit); auditor resignations dead (median -3%); ATM overlay ~0 ex-top5%, but fee >= 10%
+  entries median +13% over SPY (n 125): new lead.
 ## Sharpe-3 round 37: hidden Markov regime, volatility change-point, inverse-vol risk budget (2026-12-24) — refuted
 Script: `backend/sharpe3_regime.py`. Base: four-signal portfolio (p4) with the round-33 turbulence gate, blended with .5 earnings yield (EY).
 IS = 2020-03-03..2022, OOS = 2023+. Gates halve p4 on flagged days (known after the close, applied next day).

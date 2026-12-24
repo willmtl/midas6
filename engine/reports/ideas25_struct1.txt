@@ -1,0 +1,41 @@
+base weekly 0.20-delta put         all   9.44/ 1.44/ -9.14 | IS  13.17/ 2.15/ -7.31 | OOS   4.65/ 0.67/ -9.14 | n 365 | worst5 -28.13% | best5  6.88% | Shp-top5  1.31
+
+== 1 fixed premium: IS median 0.20-delta credit/S = 38.0bp
+fixed premium 0.75x (29bp)         all   6.01/ 1.11/ -7.51 | IS   8.87/ 1.84/ -6.58 | OOS   2.30/ 0.40/ -7.51 | n 365 | worst5 -24.27% | best5  3.11% | Shp-top5  1.04 | delta med -0.166 p10 -0.231 p90 -0.109
+fixed premium 1.00x (38bp)         all   7.32/ 1.14/ -8.30 | IS  10.42/ 1.78/ -7.46 | OOS   3.30/ 0.48/ -8.30 | n 365 | worst5 -27.38% | best5  3.44% | Shp-top5  1.07 | delta med -0.213 p10 -0.294 p90 -0.142
+fixed premium 1.25x (48bp)         all   8.34/ 1.15/ -9.15 | IS  11.53/ 1.73/ -8.10 | OOS   4.22/ 0.55/ -9.15 | n 365 | worst5 -29.14% | best5  3.75% | Shp-top5  1.09 | delta med -0.255 p10 -0.351 p90 -0.170
+
+== 25 split-conformal strike (trailing 3y calibration, known 5 sessions after each calibration point)
+conformal alpha 0.03               all   4.22/ 1.25/ -6.58 | IS   4.63/ 1.29/ -6.58 | OOS   3.68/ 1.20/ -3.82 | n 365 | worst5 -15.41% | best5  5.09% | Shp-top5  1.08 | delta med -0.055 breach 2.2% (0.20d: 14.8%)
+conformal alpha 0.05               all   5.47/ 1.33/ -7.13 | IS   6.63/ 1.57/ -7.13 | OOS   3.94/ 0.99/ -4.62 | n 365 | worst5 -19.41% | best5  5.82% | Shp-top5  1.16 | delta med -0.081 breach 4.7% (0.20d: 14.8%)
+conformal alpha 0.075              all   6.97/ 1.39/ -7.65 | IS   9.26/ 1.83/ -7.65 | OOS   3.97/ 0.81/ -6.00 | n 365 | worst5 -23.14% | best5  6.81% | Shp-top5  1.23 | delta med -0.117 breach 6.0% (0.20d: 14.8%)
+conformal alpha 0.1                all   8.17/ 1.45/ -7.98 | IS  10.74/ 1.89/ -7.98 | OOS   4.82/ 0.87/ -6.79 | n 365 | worst5 -25.23% | best5  7.38% | Shp-top5  1.29 | delta med -0.147 breach 9.3% (0.20d: 14.8%)
+
+== 18 weekend theta
+Monday entry, 4 DTE to Friday      all   4.35/ 0.78/ -9.25 | IS   7.74/ 1.46/ -6.45 | OOS  -0.02/ 0.03/ -9.25 | n 365 | worst5 -20.93% | best5  6.51% | Shp-top5  0.63
+  per calendar day held: Fri 7d 2.54bp  Mon 4d 2.13bp; per week both: Fri 17.8 Mon 8.5
+  IS: short-put mark P&L per span: weekday spans mean +4.92bp med +3.55 n 779 | weekend spans mean +6.76bp med +13.07 n 209
+  OOS: short-put mark P&L per span: weekday spans mean +0.55bp med +2.45 n 584 | weekend spans mean +6.72bp med +10.90 n 155
+
+== 19 quarterly witching expiry weeks / 20 Nasdaq-100 reconstitution
+  witching weeks               n  27 mean  +29.6bp med +35.6 hit 89% worst -2.09% | IS mean +29.3 OOS mean +30.1
+  other weeks                  n 338 mean  +16.8bp med +34.1 hit 89% worst -7.31% | IS mean +23.7 OOS mean +7.7
+  Dec witching (recon. week)   n   7 mean  +27.6bp med +35.6 hit 86% worst -0.41% | IS mean +35.6 OOS mean +17.0
+  week after Dec recon.        n   7 mean  +31.2bp med +31.2 hit 100% worst +0.21% | IS mean +34.2 OOS mean +27.2
+  2023 special rebalance (effective 2023-07-24) weeks: 07-14 +28bp, 07-21 +34bp, 07-28 -78bp
+
+== 22 mega-cap earnings cluster weeks (reports of the top-8 between entry and expiry)
+  0 reports   IS  n 146 mean  +23.3bp med +36.8 worst -7.31% IV 0.276 RV 0.227 IV/RV med 1.27
+  0 reports   OOS n 107 mean  +11.5bp med +29.0 worst -6.41% IV 0.219 RV 0.184 IV/RV med 1.25
+  1-2 reports IS  n  46 mean  +24.6bp med +36.7 worst -2.06% IV 0.264 RV 0.220 IV/RV med 1.35
+  1-2 reports OOS n  37 mean   -5.6bp med +30.7 worst -6.72% IV 0.225 RV 0.206 IV/RV med 1.25
+  3+ reports  IS  n  17 mean  +30.4bp med +42.3 worst -1.57% IV 0.290 RV 0.282 IV/RV med 0.96
+  3+ reports  OOS n  12 mean  +34.5bp med +37.1 worst -0.12% IV 0.245 RV 0.215 IV/RV med 1.09
+
+== 23 buyback-blackout share of the top-8 (approx: 14d before quarter end to 2d after report); IS cuts 0.25/1.00
+  b0 IS  n  94 put mean  +18.5bp worst -7.31% | QQQ next 5d mean -0.18% med -0.10%
+  b0 OOS n  70 put mean  +10.4bp worst -6.72% | QQQ next 5d mean +0.40% med +0.51%
+  b1 IS  n 115 put mean  +28.8bp worst -4.26% | QQQ next 5d mean +0.84% med +0.70%
+  b1 OOS n  86 put mean   +8.3bp worst -6.41% | QQQ next 5d mean +0.36% med +0.37%
+  b2 IS  n   0 put mean   +nanbp worst +nan% | QQQ next 5d mean +nan% med +nan%
+  b2 OOS n   0 put mean   +nanbp worst +nan% | QQQ next 5d mean +nan% med +nan%
