@@ -15,3 +15,6 @@ exit 3 18:10
 another fetcher holds the lock, exiting
 exit 3 18:21
 2025-09-25 194 of 200
+watchdog: no day finished in 10 min, exiting
+exit 3 18:41
+2025-09-11 194 of 200
