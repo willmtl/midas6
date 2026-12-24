@@ -17834,3 +17834,5 @@ a lower delta. Code: engine/experiments/ideas25/stack_park.py.
 - Every vol × edge cell (0/2/5/10 points) loses in both IS (2024–25) and OOS (2026); bigger model edge = bigger loss (adverse selection). Buying YES hits 2–8%, −32% to −82% per dollar; buying NO hits 57–85% but still loses after spread and fee.
 - Only the far-bucket NO cells (2+ sd) were positive, and only IS (+3% per dollar); OOS −4% to −6%. Dead.
 - Implication for the year-end bet in (203): a vol model beats neither the book nor the fee on short horizons; the 50–55k YES edge there stays unconfirmed. Report `reports/kalshi_btc_range.md`.
+- Follow-up: at-the-money weekly calls instead of stock on the buyback authorization day: refuted. OOS ask-to-bid median
+  -37% (spread a median 50% of premium), mid-to-mid 0.0% (n 388).

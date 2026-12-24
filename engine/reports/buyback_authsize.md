@@ -122,3 +122,17 @@ Same events (pre + post filings with an extended-hours bar within 30 min of acce
 
 Verdict: **lead upgraded.** About 45 trades/yr at ~+1.1% net median vs ~85/yr at +0.4% from the open. Next step: paper log
 of live extended-hours quotes (bid/ask at acceptance + 5 min) to measure the real cost.
+
+## Iteration 5: at-the-money calls instead of stock (refuted)
+
+Script `engine/experiments/buyback_authsize_options.py`, raw `buyback_authsize_options.txt`. 539 of 678 events had a
+ThetaData 5-minute chain. Buy the at-the-money call (put-call parity strike) of the first Friday >= 4 days out at the
+09:35 ask, sell at the 15:50 bid.
+
+| | n | call ask-to-bid median | call mid-to-mid median | bid-ask spread / premium, median | stock open-to-close median |
+|---|---|---|---|---|---|
+| IS <=2020 | 151 | -21.4% | +11.1% | 35% | +0.56% |
+| OOS 2021+ | 388 | -37.2% | -0.0% | 50% | +0.49% |
+
+The spread on these mid-cap weeklies is far bigger than the ~0.5% move. Even at mid it's flat OOS (theta plus
+the 09:30-09:35 move we miss). Calls don't scale the trade; stock (extended-hours entry) stays the form.
