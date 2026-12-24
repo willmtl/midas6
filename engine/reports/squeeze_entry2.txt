@@ -1,0 +1,75 @@
+== (a) precision filters on the watchlist + round-1 trigger grid (45994 candidate triggers, 79% with shares outstanding; configs need >= 20 IS trades; pick = best IS ex-top-5% mean)
+
+none: 57186 configs; IS median > 0 in 0.7%; top-100 IS configs: OOS median > 0 in 2%, OOS ex-top-5% > 0 in 13%, best OOS median +0.3%
+  IS pick top5 n10 x15% v5 q0.75 gap0 close stop-8% trail25% target30% time20
+    IS 2020-23                         n   32 ( 0.7/mo) median  -8.5% win  41% ex-top5% mean +6.24% (sum  +1.94) sum  +3.16 worst -17.4% best +122.1% median ex-2021  -8.2%
+    OOS 2024+                          n   27 ( 0.9/mo) median  -8.5% win  15% ex-top5% mean -4.11% (sum  -1.07) sum  -0.77 worst  -9.8% best  +29.5% median ex-2021  -8.5%
+  round-1 best config + filter
+    IS 2020-23                         n   51 ( 1.0/mo) median  -7.9% win  47% ex-top5% mean +5.23% (sum  +2.56) sum  +3.71 worst -17.4% best  +61.8% median ex-2021  -8.5%
+    OOS 2024+                          n   31 ( 1.0/mo) median  -8.5% win  16% ex-top5% mean -3.68% (sum  -1.10) sum  -0.81 worst -12.9% best  +29.5% median ex-2021  -8.5%
+
+shares<10M: 8586 configs; IS median > 0 in 0.5%; top-100 IS configs: OOS median > 0 in 0%, OOS ex-top-5% > 0 in 35%, best OOS median -0.4%
+  IS pick top5 n10 x10% v2 q0.5 gap0 close stop-20% trail0% target50% time20
+    IS 2020-23                         n   22 ( 0.4/mo) median  -0.5% win  50% ex-top5% mean +6.09% (sum  +1.28) sum  +1.90 worst -26.5% best  +61.8% median ex-2021  +9.7%
+    OOS 2024+                          n   27 ( 1.0/mo) median -20.5% win  33% ex-top5% mean +0.38% (sum  +0.10) sum  +1.47 worst -21.6% best +136.9% median ex-2021 -20.5%
+  round-1 best config + filter
+    IS 2020-23                         n    7 ( 0.3/mo) median  -8.5% win  14% ex-top5% mean -9.23% (sum  -0.55) sum  +0.06 worst -10.9% best  +61.8% median ex-2021  -9.0%
+    OOS 2024+                          n   10 ( 0.4/mo) median  -9.0% win  30% ex-top5% mean +0.13% (sum  +0.01) sum  +0.31 worst  -9.8% best  +29.5% median ex-2021  -9.0%
+
+shares<25M: 30456 configs; IS median > 0 in 2.2%; top-100 IS configs: OOS median > 0 in 1%, OOS ex-top-5% > 0 in 18%, best OOS median +14.0%
+  IS pick top20 n5 x10% v3 q0.75 gap1 close stop-20% trail0% target50% time20
+    IS 2020-23                         n   23 ( 0.6/mo) median +16.5% win  65% ex-top5% mean +13.66% (sum  +3.01) sum  +3.62 worst -21.5% best  +61.8% median ex-2021 +10.4%
+    OOS 2024+                          n   24 ( 0.9/mo) median -11.3% win  33% ex-top5% mean -1.68% (sum  -0.39) sum  +0.14 worst -22.6% best  +52.5% median ex-2021 -11.3%
+  round-1 best config + filter
+    IS 2020-23                         n   11 ( 0.3/mo) median  -8.5% win  27% ex-top5% mean -1.54% (sum  -0.15) sum  +0.46 worst -10.9% best  +61.8% median ex-2021  -9.5%
+    OOS 2024+                          n   13 ( 0.5/mo) median  -8.5% win  31% ex-top5% mean +1.42% (sum  +0.17) sum  +0.47 worst  -9.8% best  +29.5% median ex-2021  -8.5%
+
+shares<50M: 52812 configs; IS median > 0 in 2.5%; top-100 IS configs: OOS median > 0 in 4%, OOS ex-top-5% > 0 in 5%, best OOS median +1.2%
+  IS pick top20 n5 x10% v5 q0.75 gap1 close stop-20% trail25% target0% time20
+    IS 2020-23                         n   32 ( 0.7/mo) median  +6.0% win  56% ex-top5% mean +18.01% (sum  +5.58) sum +10.40 worst -23.1% best +481.7% median ex-2021  +7.2%
+    OOS 2024+                          n   19 ( 0.7/mo) median  -2.8% win  42% ex-top5% mean -5.87% (sum  -1.06) sum  -0.86 worst -21.5% best  +19.8% median ex-2021  -2.8%
+  round-1 best config + filter
+    IS 2020-23                         n   28 ( 0.6/mo) median  -3.4% win  50% ex-top5% mean +6.67% (sum  +1.80) sum  +2.42 worst -10.9% best  +61.8% median ex-2021  -8.5%
+    OOS 2024+                          n   16 ( 0.6/mo) median  -8.5% win  25% ex-top5% mean -0.86% (sum  -0.13) sum  +0.17 worst -12.9% best  +29.5% median ex-2021  -8.5%
+
+SI rising: 53622 configs; IS median > 0 in 0.2%; top-100 IS configs: OOS median > 0 in 4%, OOS ex-top-5% > 0 in 4%, best OOS median +0.3%
+  IS pick top10 n10 x5% v5 q0.75 gap1 close stop-8% trail0% target0% time5
+    IS 2020-23                         n   33 ( 0.7/mo) median  -8.5% win  33% ex-top5% mean +6.21% (sum  +1.99) sum  +5.48 worst -22.5% best +349.4% median ex-2021  -8.5%
+    OOS 2024+                          n   23 ( 0.8/mo) median  -8.5% win  26% ex-top5% mean -2.17% (sum  -0.48) sum  -0.15 worst  -9.5% best  +32.6% median ex-2021  -8.5%
+  round-1 best config + filter
+    IS 2020-23                         n   22 ( 0.5/mo) median  -8.5% win  36% ex-top5% mean +1.22% (sum  +0.26) sum  +0.78 worst -17.4% best  +52.5% median ex-2021  -8.5%
+    OOS 2024+                          n   17 ( 0.6/mo) median  -8.5% win  12% ex-top5% mean -5.91% (sum  -0.95) sum  -0.65 worst  -9.5% best  +29.5% median ex-2021  -8.5%
+
+SI +25%: 8424 configs; IS median > 0 in 0.4%; top-100 IS configs: OOS median > 0 in 0%, OOS ex-top-5% > 0 in 9%, best OOS median -2.9%
+  IS pick top20 n10 x10% v3 q0.5 gap0 close stop-8% trail25% target50% time20
+    IS 2020-23                         n   25 ( 0.5/mo) median  -8.5% win  28% ex-top5% mean +2.26% (sum  +0.54) sum  +1.04 worst -47.6% best  +49.5% median ex-2021  -8.5%
+    OOS 2024+                          n   16 ( 0.6/mo) median  -9.0% win  19% ex-top5% mean -4.62% (sum  -0.69) sum  -0.18 worst -18.3% best  +51.5% median ex-2021  -9.0%
+  round-1 best config + filter
+    IS 2020-23                         n    5 ( 0.1/mo) median  -8.5% win  40% ex-top5% mean -5.96% (sum  -0.24) sum  +0.09 worst  -8.5% best  +33.3% median ex-2021  -3.4%
+    OOS 2024+                          n    4 ( 0.2/mo) median  -9.0% win   0% ex-top5% mean -9.17% (sum  -0.27) sum  -0.28 worst  -9.5% best   -0.5% median ex-2021  -9.0%
+
+Reg SHO: no config with >= 20 IS trades
+
+FTD rising: 52164 configs; IS median > 0 in 4.1%; top-100 IS configs: OOS median > 0 in 10%, OOS ex-top-5% > 0 in 10%, best OOS median +18.3%
+  IS pick q2% n10 x15% v5 q0.75 gap1 close stop-20% trail25% target50% time5
+    IS 2020-23                         n   23 ( 0.5/mo) median  +5.1% win  65% ex-top5% mean +11.75% (sum  +2.59) sum  +3.20 worst -20.5% best  +61.8% median ex-2021  +8.1%
+    OOS 2024+                          n   10 ( 0.4/mo) median  -1.1% win  50% ex-top5% mean -4.25% (sum  -0.38) sum  -0.06 worst -21.5% best  +32.6% median ex-2021  -1.1%
+  round-1 best config + filter
+    IS 2020-23                         n   27 ( 0.6/mo) median  -6.3% win  48% ex-top5% mean +5.46% (sum  +1.42) sum  +2.04 worst -10.9% best  +61.8% median ex-2021  -3.1%
+    OOS 2024+                          n    9 ( 0.3/mo) median  -8.5% win  22% ex-top5% mean -4.01% (sum  -0.32) sum  -0.03 worst  -9.5% best  +29.5% median ex-2021  -8.5%
+
+Reg SHO + FTD rising: no config with >= 20 IS trades
+
+== (b) intraday entry: 15658 watchlist name-days (top-10 in the 10 sessions before, high above prior-day high), 26427 rule triggers, 864 configs with >= 40 IS trades
+IS pick: watch top5 n5 rule ORB intraday rel. volume >= 3.0 stop -0.12 trail 25% target 30% time 5
+    IS 2020-23                         n  277 ( 5.4/mo) median  -4.2% win  41% ex-top5% mean -0.72% (sum  -1.90) sum  +2.39 worst -31.0% best  +46.7% median ex-2021  -4.6%
+    OOS 2024+                          n  168 ( 4.9/mo) median  -6.9% win  38% ex-top5% mean -2.86% (sum  -4.57) sum  -2.21 worst -50.1% best  +29.5% median ex-2021  -6.9%
+top-100 IS configs: OOS median > 0 in 0%, OOS ex-top-5% > 0 in 0%; best OOS median -1.8%; IS median > 0 in 0.0% of all configs
+  best IS PH: IS ex-top-5% -1.51% median -8.5% | OOS ex-top-5% -2.66% median -8.5% n 411
+  best IS ORB: IS ex-top-5% -0.72% median -4.2% | OOS ex-top-5% -2.86% median -6.9% n 168
+  GME 2021-01: 2021-01-13 +30%; 2021-02-05 -12%
+  AMC 2021-05: no trade
+  BBBY 2022-07: 2022-08-02 +30%; 2022-08-16 +30%
+
+== (c) options: NOT RUN. ThetaData terminal returned UNAUTHENTICATED 'Invalid session ID' (another terminal on the key) from before 04:09 UTC through 04:26 UTC; the step sat in _theta_call's retry loop with 0 chains fetched. Script patched (240s per-request cap, progress to engine/.cache/studies/squeeze_entry2/options.log); rerun: python -m engine.experiments.squeeze_entry2 options && ... report
+== (d) borrow snapshot: engine/.cache/borrow/20261223.parquet, 20280 rows, 20120 with fee
