@@ -16933,3 +16933,24 @@ Report: reports/low_float_runners.md.
   +6.0% vs +22.3%). 10/12% triggers rarely bind. Weekly differences without the top 10% are ~0 for every variant.
   The synthetic mechanism does not appear in the live wheel (2020 crash identical in every variant).
   Report: engine/reports/wheel_fast_drop_calls.md.
+
+## (190) List 12 company events (convertible call, tender proration, rights offering end, going concern removed, recall reserve, damages award, customer loss, asset sale proceeds, permanent CEO, backlog cancellations): customer loss is the only lead, rest refuted or blocked (2026-12-24)
+- Method: EDGAR full-text 8-K/10-K/10-Q events 2016-10..2026-12, entry next open, forward sessions minus SPY vs matched-move
+  controls on the same ticker; IS before 2024, OOS 2024+; medians and win rates, tails checked. Script
+  `engine/experiments/list12/company_events.py`, output `engine/reports/l12_company_events.txt`. No options priced.
+- Convertible called for redemption (`convert_call_redemption`): 612 events, 5d/21d within ±0.6%, 63d -2.65% IS / -2.67% OOS
+  (win 44-47%). Refuted as follow-through; lag too small for put spreads; skew not tested.
+- Tender-offer proration (`tender_proration`): 82 events, 63d +1.81% IS / -0.61% OOS; ordinary buybacks 63d -1.29% / -2.77%. Refuted.
+- End of rights offering (`rights_offering_end`): 10 liquid events, IS 21d raw -7.2% (win 25%). Blocked (too few), points down.
+- Going-concern warning removed (`going_concern_removed`): 59 events, 21d -5.64% IS / +3.79% OOS. Sign flips. Refuted.
+- Recall with quantified charge (`recall_reserve`): 74 events, 63d -1.98% IS / +0.86% OOS; headline-only recalls +1.17% IS /
+  -6.57% OOS. Refuted; reserve vs operating profit scaling blocked.
+- Jury verdict / damages award (`damages_award`): 170 events, 21d +0.98% IS / +1.39% OOS (win 57-58%), but mean without the
+  top 10% is -0.92% / -1.07%. Refuted; award vs reserve blocked.
+- Confirmed loss of a major customer (`customer_loss`): 213 events, 63d -3.46% IS / -6.04% OOS (win 43% / 40%); guidance cuts
+  ~0. Lead in the stock; put spreads not priced; revenue-share scaling blocked.
+- Asset sale proceeds to debt (`asset_sale_proceeds`): 324 events, 21d -1.56% IS / -2.91% OOS; buyback-use sales similar.
+  Refuted; leverage change filter blocked.
+- Permanent CEO after interim (`ceo_permanent`): internal 13 events (too few, 63d flips), external 52 events flat
+  (63d +0.99% / +0.73%). Blocked.
+- Backlog cancellations (`backlog_cancel`): 590 events, 63d +0.16% IS / +1.14% OOS; record-backlog set -4.12% IS / +0.89% OOS. Refuted.

@@ -457,16 +457,16 @@ Market structure and settlement
 - [ ] Liquidating ETF holdings: rank constituents by position vs normal volume; options on most exposed names around the window. *Blocked: needs 497 filings + N-PORT holdings; liquidating funds tiny vs ADV.* [report](../engine/reports/liquidating_etf.md)
 - [x] Cash merger closes: last executable exit of adjusted options vs holding for settlement; capital tie-up. Hold for settlement: last-day bid is 3-14% (median ~$200/contract) below intrinsic in 6 deals; mid is about intrinsic. [report](../engine/reports/cash_merger_exit.md)
 Company events
-- [ ] Convertible called for redemption: skew change or follow-through, controlling for prior rally.
-- [ ] Actual tender-offer proration disclosed: continuation or reversal; options vs ordinary buybacks of similar size.
-- [ ] End of rights offering: call spread vs shares if stock stabilizes above subscription price.
-- [ ] Going-concern warning removed (first qualifying auditor filing): call spreads on liquid names vs distressed recoveries.
-- [ ] Product recall sized by disclosed reserve vs operating profit: put spreads vs recall headlines without a material reserve.
-- [ ] Final damages award vs existing litigation reserve: further repricing after the award, controlling for gap and appeal.
-- [ ] Confirmed loss of a major customer scaled by disclosed revenue share: put spreads vs ordinary guidance cuts.
-- [ ] Asset sale closes, proceeds to debt vs cash: debit spreads when leverage changes materially vs sales leaving leverage intact.
-- [ ] Permanent CEO after interim, internal vs external: follow-through in first executable option prices; matched controls.
-- [ ] Industrial backlog cancellations/delays rising while headline backlog flat: put spreads vs backlog-growth rule.
+- [x] Convertible called for redemption: skew change or follow-through, controlling for prior rally. Refuted: 612 events, 21d within ±0.6% vs matched; 63d -2.65% IS / -2.67% OOS (win 44-47%), too small for puts; skew not tested. [report](../engine/reports/convert_call_redemption.md)
+- [x] Actual tender-offer proration disclosed: continuation or reversal; options vs ordinary buybacks of similar size. Refuted: 82 events, 63d vs matched +1.81% IS / -0.61% OOS; ordinary buybacks no better. [report](../engine/reports/tender_proration.md)
+- [x] End of rights offering: call spread vs shares if stock stabilizes above subscription price. *Blocked: only 10 liquid events; IS 21d raw -7.2% (win 25%) points down, not up.* [report](../engine/reports/rights_offering_end.md)
+- [x] Going-concern warning removed (first qualifying auditor filing): call spreads on liquid names vs distressed recoveries. Refuted: 59 events, 21d vs matched -5.64% IS / +3.79% OOS, sign flips; options not priced. [report](../engine/reports/going_concern_removed.md)
+- [x] Product recall sized by disclosed reserve vs operating profit: put spreads vs recall headlines without a material reserve. Refuted: 74 recalls with a quantified charge, 63d vs matched -1.98% IS / +0.86% OOS; headline-only recalls -6.57% OOS but +1.17% IS. *Blocked part: reserve vs operating profit scaling.* [report](../engine/reports/recall_reserve.md)
+- [x] Final damages award vs existing litigation reserve: further repricing after the award, controlling for gap and appeal. Refuted: 170 jury verdicts, 21d vs matched +0.98% IS / +1.39% OOS but mean without top 10% negative both periods; appeal split no edge. *Blocked part: award vs reserve.* [report](../engine/reports/damages_award.md)
+- [x] Confirmed loss of a major customer scaled by disclosed revenue share: put spreads vs ordinary guidance cuts. Lead (stock only): 213 events, 63d vs matched -3.46% IS / -6.04% OOS (win 43%/40%); guidance cuts ~0. Put spreads not priced; *Blocked part: revenue-share scaling.* [report](../engine/reports/customer_loss.md)
+- [x] Asset sale closes, proceeds to debt vs cash: debit spreads when leverage changes materially vs sales leaving leverage intact. Refuted: 324 debt-repay sales, 21d -1.56% IS / -2.91% OOS; buyback-use sales similar; *Blocked part: leverage change filter.* [report](../engine/reports/asset_sale_proceeds.md)
+- [x] Permanent CEO after interim, internal vs external: follow-through in first executable option prices; matched controls. *Blocked: only 13 internal promotions found (21d -7.89% IS n8, 63d flips OOS); external hires flat (63d +0.99% / +0.73%).* [report](../engine/reports/ceo_permanent.md)
+- [x] Industrial backlog cancellations/delays rising while headline backlog flat: put spreads vs backlog-growth rule. Refuted: 590 cancellation mentions, 63d vs matched +0.16% IS / +1.14% OOS; record-backlog set -4.12% IS / +0.89% OOS. [report](../engine/reports/backlog_cancel.md)
 Rates and credit
 - [x] Near-term inflation expectations jump, long-term flat: IEF vs TLT spread payoffs; general rate-rise control. Refuted; TLT−IEF 10d median −0.11 IS / −0.10 OOS, same as the rate-rise control. [report](../engine/reports/breakeven_shape.md)
 - [x] CLO spreads widen while loan prices hold: loan-fund options respond later? Screen coverage first. Refuted; BKLN 21d after a JAAA drop −0.14 / −0.14, no worse than when both fell; no delayed loan drop. [report](../engine/reports/clo_loans.md)
