@@ -46,6 +46,8 @@ def call_leg(t, d0, d1, s_open, k):
     e = ex[ex >= d0 + pd.Timedelta(days=30)]
     if not len(e) or e.iloc[0] > d0 + pd.Timedelta(days=75): return None
     e = e.iloc[0]
+    if not all((D.ROOT / f'chain5m/{t}/{d:%Y%m%d}_{e:%Y%m%d}.parquet').exists() for d in (d0, min(d1, e))):
+        return None   # shortcut: cached quotes only (ThetaData refetch took > 1 h); names put_spread_leads priced
     a = q1550(t, d0, e)
     if a is None or ('ask', 'C') not in a: return None
     c = a.xs('C', axis=1, level=1).dropna(subset=['ask']); c = c[c.ask > 0]
@@ -83,6 +85,7 @@ for x in E.itertuples():
         r[f'stop{st:.2f}'] = -(px_out / o - 1) - carry.iloc[k] - 2 * COST
     rows.append(r)
 R = pd.DataFrame(rows); R['oos'] = R.d >= '2024-01-01'
+print('share legs done', len(R), flush=True)
 
 # call hedge on optionable >= $10 names (15:50 quotes cached by put_spread_leads for the 30-day expiration)
 for n, x in enumerate(R[(R.px >= 10) & (R.d >= '2020-01-01')].itertuples()):
