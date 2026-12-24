@@ -8,6 +8,7 @@
 ## Why blocked
 - The test needs the fee and the availability on the days before each swing signal (2020-2026). IBKR does not publish historical borrow files.
 - Paid sources do have it: S3, Ortex, IHS Markit / S&P Securities Finance, iBorrowDesk. iBorrowDesk is a free scrape of IBKR, but only for roughly the last several months per ticker, and only on request.
+- **2026-12-24 correction: unblocked.** iBorrowDesk keeps daily IBKR fee, rebate and availability since 2015-07-13 (the line above was wrong). Full US export is on disk: `engine.data.borrow()`, see DATA.md.
 
 ## What unblocks it
 1. Start logging the IBKR `usa.txt` snapshot daily now; `ibkr_borrow()` already parses it. After about 12-18 months there are enough swing trades (~40/yr) to split.
