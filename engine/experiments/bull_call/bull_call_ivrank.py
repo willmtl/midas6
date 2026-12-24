@@ -15,9 +15,10 @@ from engine.experiments.bull_call.bull_call_swing2 import T, row, show, sess
 from engine.experiments.bull_call.bull_call_ivr import call, shares, book
 
 tr = T.copy()
+cal = data.bars('QQQ').index   # full calendar: sess starts in 2020, so early-2020 entries had no year before to sample
 W = {}   # ticker -> sample sessions needed (weeks with an even ordinal: a subset of the weekly days fetched first)
 for r in tr.itertuples():
-    s = sess[(sess >= r.d_in - pd.Timedelta(days=365)) & (sess < r.d_in)]
+    s = cal[(cal >= r.d_in - pd.Timedelta(days=365)) & (cal < r.d_in)]
     wk = pd.Series(s, index=s).groupby(s.to_period('W')).max()
     W.setdefault(r.tk, set()).update(wk[[p.ordinal % 2 == 0 for p in wk.index]].tolist() + list(s[-1:]))
 print(f"{len(tr)} trades, {len(W)} names, {sum(map(len, W.values()))} sample sessions", flush=True)
@@ -28,7 +29,7 @@ for n, (t, days) in enumerate(sorted(W.items())):
 
 def rank(r):
     s = IV[r.tk]; s = s[(s.index >= r.d_in - pd.Timedelta(days=365)) & (s.index < r.d_in)]
-    if len(s) < 13 or s.index[-1] != sess[sess < r.d_in][-1]:   # need the session before entry
+    if len(s) < 13 or s.index[-1] != cal[cal < r.d_in][-1]:   # need the session before entry
         return np.nan
     return (s.iloc[-1] - s.min()) / (s.max() - s.min()) if s.max() > s.min() else np.nan
 
