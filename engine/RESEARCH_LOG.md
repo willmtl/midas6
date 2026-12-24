@@ -16300,3 +16300,10 @@ Found adopted but not live: VIX > 13 calendar gate, 4% swing sleeve, floor+1 siz
 - Removes (n 7): long -18.6%, short -3.0%. No edge.
 - Front expiration before the rebalance (n 6) prices about 0 extra event move; the realized move beat implied every time. Too few events.
 - Refuted at ask/bid. Do not short options into adds. Retest only with a larger liquid sample (Russell / Nasdaq-100 changes).
+
+## (186) Put spreads on the bearish leads (Reg SHO, down volatility pause, IPO day 150): refuted (2026-12-24)
+- `put_spread_leads`: ATM / 0.90×spot put spread, ask/bid at 15:50; control is the same name 21 sessions earlier.
+- Reg SHO threshold (n 48): put spread median -80.5 IS / -83.2 OOS (OOS 0% win). Debit 9.2% of spot on a 10.4% width, with 6.4% bid-ask spread. The stock effect holds (short stock median +12.1%, OOS +16.4%, no borrow cost), but options cannot capture it. Only the short-stock version is left, and it needs borrow data (blocked).
+- Down volatility pause (n 14 with quotes): debit 10.6% of spot on an 11.1% width, median -58.9%. Too few events and untradeable.
+- IPO day 150 (n 223): median -60 IS / -84.5 OOS, no better than the control (-63.6 / -70.2); paired IS +10.4, OOS -7.8.
+- Every pasted idea (Lists 1–11 and batches) is now tested or logged as blocked.
