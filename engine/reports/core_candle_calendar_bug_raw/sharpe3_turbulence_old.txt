@@ -1,0 +1,43 @@
+/app/sharpe3_turbulence.py:9: UserWarning: pandas only supports SQLAlchemy connectable (engine/connection) or database string URI or sqlite3 DBAPI2 connection. Other DBAPI2 objects are not tested. Please consider using SQLAlchemy.
+  px = pd.read_sql(f"select ticker, date, close from core_candle where date >= '2018-01-01' and ticker in {tuple(E)}", connection)
+ETFs found: ['GLD', 'TLT', 'XLB', 'XLE', 'XLF', 'XLI', 'XLK', 'XLP', 'XLU', 'XLV', 'XLY']
+p4          IS 2.95 OOS 2.53 no-10-best 2.10
+q 0.8: p4 on hot days S 2.64 (22% of days), other days 2.89
+  gate 0: IS 2.60 OOS 2.50 no-10-best 2.05
+  gate 0.5: IS 2.99 OOS 2.73 no-10-best 2.30
+q 0.9: p4 on hot days S 2.21 (13% of days), other days 3.01
+  gate 0: IS 2.95 OOS 2.71 no-10-best 2.28
+  gate 0.5: IS 3.09 OOS 2.78 no-10-best 2.36
+q 0.95: p4 on hot days S 1.05 (6% of days), other days 3.01
+  gate 0: IS 2.89 OOS 2.93 no-10-best 2.59
+  gate 0.5: IS 3.00 OOS 2.80 no-10-best 2.43
+p4 on hot days: IS 2.35 OOS 2.09; other days IS 3.20 OOS 2.89
+by year gated {2020: np.float64(4.49), 2021: np.float64(2.3), 2022: np.float64(2.46), 2023: np.float64(3.37), 2024: np.float64(1.27), 2025: np.float64(3.06), 2026: np.float64(3.73)} 
+by year p4    {2020: np.float64(4.06), 2021: np.float64(2.02), 2022: np.float64(2.66), 2023: np.float64(3.63), 2024: np.float64(0.97), 2025: np.float64(2.47), 2026: np.float64(3.64)}
+p4 + .5 EY        IS 3.07 OOS 2.62 no-10-best 2.20
+gated p4 + .5 EY  IS 3.22 OOS 2.88 no-10-best 2.47
+gate on blend     IS 3.19 OOS 2.89 no-10-best 2.48
+/app/sharpe3_turbulence.py:34: UserWarning: pandas only supports SQLAlchemy connectable (engine/connection) or database string URI or sqlite3 DBAPI2 connection. Other DBAPI2 objects are not tested. Please consider using SQLAlchemy.
+  q = pd.read_sql("select date, close from core_candle where ticker = 'QQQ' and date >= '2019-01-01'", connection, index_col="date", parse_dates=["date"]).close.pct_change().reindex(p4.index)
+p4 beta to QQQ: median 0.44, corr 0.56
+QQQ hedge 0.5 beta on hot days: p4 IS 3.01 OOS 2.66 no-10-best 2.24 | + .5 EY IS 3.11 OOS 2.75 no-10-best 2.34
+QQQ hedge 1 beta on hot days: p4 IS 3.03 OOS 2.69 no-10-best 2.27 | + .5 EY IS 3.12 OOS 2.78 no-10-best 2.37
+AR         s 0.5: 35% days, p4 hot-day S IS 3.95 OOS 3.22 | gated IS 2.65 OOS 2.36 | + .5 EY IS 2.79 OOS 2.43 no-10-best 1.98
+AR or turb s 0.5: 45% days, p4 hot-day S IS 3.58 OOS 2.51 | gated IS 2.74 OOS 2.61 | + .5 EY IS 2.86 OOS 2.69 no-10-best 2.26
+AR         s 1: 23% days, p4 hot-day S IS 4.42 OOS 3.76 | gated IS 2.66 OOS 2.39 | + .5 EY IS 2.80 OOS 2.47 no-10-best 2.02
+AR or turb s 1: 34% days, p4 hot-day S IS 3.86 OOS 2.64 | gated IS 2.71 OOS 2.61 | + .5 EY IS 2.84 OOS 2.71 no-10-best 2.28
+AR         s 1.5: 12% days, p4 hot-day S IS 4.25 OOS 5.74 | gated IS 2.85 OOS 2.38 | + .5 EY IS 2.99 OOS 2.47 no-10-best 2.06
+AR or turb s 1.5: 23% days, p4 hot-day S IS 3.30 OOS 2.65 | gated IS 2.97 OOS 2.67 | + .5 EY IS 3.10 OOS 2.78 no-10-best 2.36
+up 1.25 on AR>0.5, half on turb: IS 3.13 OOS 2.80 | + .5 EY IS 3.25 OOS 2.91 no-10-best 2.49
+up 1.5 on AR>0.5, half on turb: IS 3.13 OOS 2.79 | + .5 EY IS 3.25 OOS 2.90 no-10-best 2.47
+up 1.25 on AR>1, half on turb: IS 3.16 OOS 2.82 | + .5 EY IS 3.28 OOS 2.92 no-10-best 2.51
+up 1.5 on AR>1, half on turb: IS 3.18 OOS 2.83 | + .5 EY IS 3.30 OOS 2.94 no-10-best 2.52
+/app/sharpe3_turbulence.py:59: UserWarning: pandas only supports SQLAlchemy connectable (engine/connection) or database string URI or sqlite3 DBAPI2 connection. Other DBAPI2 objects are not tested. Please consider using SQLAlchemy.
+  x = pd.read_sql(f"select ticker, date, close from core_candle where date >= '2018-01-01' and ticker in {tuple(tk)}", connection)
+sectors only 9 ETFs, 13% days, hot-day S IS 2.76 OOS 2.32 | gated IS 3.03 OOS 2.72 | + .5 EY IS 3.16 OOS 2.83 no-10-best 2.40
+/app/sharpe3_turbulence.py:59: UserWarning: pandas only supports SQLAlchemy connectable (engine/connection) or database string URI or sqlite3 DBAPI2 connection. Other DBAPI2 objects are not tested. Please consider using SQLAlchemy.
+  x = pd.read_sql(f"select ticker, date, close from core_candle where date >= '2018-01-01' and ticker in {tuple(tk)}", connection)
+cross-asset  10 ETFs, 12% days, hot-day S IS 1.57 OOS 2.18 | gated IS 3.22 OOS 2.70 | + .5 EY IS 3.35 OOS 2.79 no-10-best 2.35
+/app/sharpe3_turbulence.py:59: UserWarning: pandas only supports SQLAlchemy connectable (engine/connection) or database string URI or sqlite3 DBAPI2 connection. Other DBAPI2 objects are not tested. Please consider using SQLAlchemy.
+  x = pd.read_sql(f"select ticker, date, close from core_candle where date >= '2018-01-01' and ticker in {tuple(tk)}", connection)
+round 33     11 ETFs, 13% days, hot-day S IS 2.35 OOS 2.09 | gated IS 3.09 OOS 2.78 | + .5 EY IS 3.22 OOS 2.88 no-10-best 2.47
