@@ -30,19 +30,33 @@ def greeks(g, t):
     return x.set_index('strike')
 
 
-def trade(x0, g1, t1, legs):
-    """Short `legs` at the x0 marks, bought back at g1 / t1: (exe bp, mid bp, hedged exe bp, premium bp) or None."""
-    x1 = g1[g1.t == t1].set_index('strike')
-    if x1.empty:
-        return None
-    S0, S1 = x0.S.iloc[0], x1.S.iloc[0]
+def quotes(tk, d, e, t):
+    """Raw NBBO at mark t by strike (Cb Ca Pb Pa), bid 0 kept: intraday.frame drops a strike once either side has no bid,
+    which hides the closing quote of the leg that went worthless on big-move days (survivorship bias)."""
+    q = data.chain_5m(tk, d, e)
+    q = q[(q.ask > 0) & (pd.to_datetime(q.timestamp).dt.strftime('%H:%M') == t)]
+    w = q.pivot_table(index='strike', columns='right', values=['bid', 'ask'], aggfunc='first')
+    w.columns = [r + ('b' if v == 'bid' else 'a') for v, r in w.columns]
+    return w
+
+
+def close_px(x1, ks, k, S1):
+    """(bid, ask) to close strike ks right k at the x1 marks; intrinsic at S1 when unquoted."""
+    b, a = (x1.at[ks, k + 'b'], x1.at[ks, k + 'a']) if ks in x1.index and k + 'a' in x1 else (np.nan, np.nan)
+    if np.isnan(a):
+        b = a = max(0.0, (S1 - ks) if k == 'C' else (ks - S1))
+    return b, a
+
+
+def trade(x0, x1, S1, legs):
+    """Short `legs` at the x0 marks, bought back at the x1 raw quotes (spot S1): (exe bp, mid bp, hedged exe bp, premium bp)."""
+    S0 = x0.S.iloc[0]
     exe = mid = dl = prem = 0.0
     for k, d in legs:
         y = x0[x0[k + 'b'] > 0.0]
         ks = y.index[np.argmin(np.abs(np.abs(y[k + 'd']) - d))]
-        if ks not in x1.index:
-            return None
-        b0, a0, b1, a1 = x0.at[ks, k + 'b'], x0.at[ks, k + 'a'], x1.at[ks, k + 'b'], x1.at[ks, k + 'a']
+        b0, a0 = x0.at[ks, k + 'b'], x0.at[ks, k + 'a']
+        b1, a1 = close_px(x1, ks, k, S1)
         exe += b0 - a1 - 2 * COMM
         mid += (b0 + a0) / 2 - (b1 + a1) / 2
         prem += (b0 + a0) / 2
@@ -83,12 +97,17 @@ def run(tk):
         if g0 is None or g1 is None:
             continue
         marks = {t: greeks(g, t) for g, t in ((g0, '15:55'), (g0, '15:50'), (g1, '09:45'))}
+        spot = {t: g.groupby('t').S.first().get(t) for g, t in ((g1, '09:45'), (g1, '10:00'), (g1, '15:55'))}
+        try:
+            xq = {t: quotes(tk, d1, es[0], t) for t in spot}
+        except Exception as ex:                                  # noqa: BLE001  bad cached file: skip the pair
+            print('skip', tk, d0.date(), repr(ex)[:120]); continue
         r = dict(d=d1, dte=(es[0] - d0).days, fri=d0.day_of_week == 4)
         for name, legs in STRUCTS.items():
-            for win, x0, gb, tb in (('on 1555-0945', marks['15:55'], g1, '09:45'), ('on 1550-0945', marks['15:50'], g1, '09:45'),
-                                    ('on 1555-1000', marks['15:55'], g1, '10:00'), ('on 1555-1555', marks['15:55'], g1, '15:55'),
-                                    ('day 0945-1555', marks['09:45'], g1, '15:55')):
-                v = trade(x0, gb, tb, legs) if x0 is not None else None
+            for win, x0, tb in (('on 1555-0945', marks['15:55'], '09:45'), ('on 1550-0945', marks['15:50'], '09:45'),
+                                ('on 1555-1000', marks['15:55'], '10:00'), ('on 1555-1555', marks['15:55'], '15:55'),
+                                ('day 0945-1555', marks['09:45'], '15:55')):
+                v = trade(x0, xq[tb], spot[tb], legs) if x0 is not None and spot[tb] is not None else None
                 if v:
                     r |= {f'{name}|{win}|{k}': x for k, x in zip(('exe', 'mid', 'hedged', 'prem'), v)}
         rows.append(r)
