@@ -38,3 +38,19 @@ Part 2, real stack 2020-03+
 | OOS 2024+ | >7% | 15 (2) | -3.5 | +1.2 (-0.1) | -6.3 | +0.5 (-0.4) |
   OOS 2024+: stack return per 1 pt of depth (QQQ end fixed), over 20 offsets: median +0.03, range -1.47..+2.03
 ```
+
+## Verdict (2026-12-24)
+- Real stack: no reliable path effect. With QQQ's end held fixed, the slope on path depth is +0.60 per point IS but its sign flips
+  across start offsets (-1.67..+4.83), and +0.03 OOS. The first pass's "V ends higher" (two_paths_qqq.md) was a 3-11 window artefact.
+  The deepest IS bucket (>7%) has the best median (+4.8%) and the worst p10 (-9.1%): one or two episodes carry both tails.
+  OOS deep paths: 2 episodes only, so nothing to conclude.
+- Synthetic replay disagrees sharply: same -8% end, the stack loses more the deeper the V (flat vol: slow +3.1%, V-12 -1.7%,
+  V-20 -10.8%, V-30 -21.9%; vol spike softens it, not the sign). Almost all of it is the wheel alone (V-20 -10.0%): puts assigned
+  on the way down, then 0.5-delta calls sold on down days near the low get called away on the rebound, so the book owns the
+  drop and gives up the recovery. H adds +1.6..+3.0 in every path; the double calendar loses in V paths (-2.1..-6.4) and is
+  flat in slow ones. A is about 0.
+- Why the two disagree: the real stack never saw a V deeper than about 10% inside 30 sessions after 2020-03; the synthetic wheel
+  sells calls at 0.5 delta on every down day, flat vol, no skew, no swing sleeve, no gates.
+- Lead (not a change): check the live wheel's call strike right after a fast drop. If it sells near the money at the low, a
+  V rebound calls the shares away. Candidate rule to test in the backend simulator: after a drawdown of 10%+ in 8 sessions,
+  sell calls no closer than the assignment strike, or skip calls until a rebound. Needs the trade log, not stack equity.
