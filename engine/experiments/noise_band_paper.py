@@ -42,8 +42,8 @@ def ib1m(day, what):
     return data._cached(f"ib1m/QQQ/{what}/{day:%Y-%m-%d}", build, final=done)
 
 
-T = pd.concat([ib1m(d, "TRADES") for d in days])
-Q = pd.concat([ib1m(d, "BID_ASK") for d in days])
+T = pd.concat([ib1m(d, "TRADES") for d in days]).astype(float)
+Q = pd.concat([ib1m(d, "BID_ASK") for d in days]).astype(float)
 ib.disconnect()
 
 T = T.between_time("09:30", "15:59").rename(columns={"volume": "vol", "average": "vw"})

@@ -8,12 +8,14 @@ Goal "reach Sharpe 4" not met. "Raw" = plain Sharpe; "ex" = excess over bills (B
 | stack alone "A+3D take 4x, wait" | 2.36 raw (44.90 / -10.98); 2.18 ex | 2.41 ex | 1.91 ex | live baseline |
 | + shell shorts | 3.06 | - | - | no: shell shorts excluded |
 | hindsight tangency, all streams (`tangency_bound.md`) | 3.10 ex | 3.89 | 3.40 | no: upper bound only |
-| Guarded Stack + Shells + bull call on swing entries, 10% (`bull_call_swing.py`, 2026-12-24) | 2.98 raw (base 2.90) | 3.19 | 2.68 (base 2.65) | not yet: 14 OOS trades, paper-trade first |
+| Guarded Stack + Shells + **shares** on swing entries, f 10% per trade, w10%, marked daily (`swing_universe.py`, 2026-12-24) | 3.08 (base 2.90) | 3.30 | 2.77 (base 2.65) | not yet: paper-trade first; may overlap the stack's own swing exposure |
+| ~~Guarded Stack + Shells + bull call on swing entries~~: 2.98 / OOS 2.68 was booked on the exit day; **marked daily, the best IS-picked spread is 2.30 / 2.30 / 2.32** (`bull_call_swing2.py`) | 2.30 | 2.30 | 2.32 | no: below base |
 
 Pick for live: stack + RSI(2) carve-out (code exists). The 9-stream blend adds only +0.01 for 8 more books.
 
 ## Bull call on swing entries (2026-12-24, `engine/reports/bull_call_all.md`)
 The only bull call variant, out of every universe tested, that does not lower the stack out of sample.
+**Superseded (round 2, daily marks):** every bull call variant falls to 1.9-2.3 once marked daily; the same entries in shares give 3.08 / IS 3.30 / OOS 2.77. Calls work per trade when IV is cheap vs realized vol (median +82% vs +0.7% when rich) but lose to shares at equal risk. Details: engine/reports/bull_call_all.md, rounds 2 and IV study.
 - Signal: pullback10 swing entry (4% rule). Stock 20-40% below its 252d high; RSI(14) 2nd dip below 35 in the last 10 sessions (lower close, RSI not lower); RSI crosses back above 35 on a +4% day. Then enter on the first close >= 3% below the signal close within 10 sessions.
 - Spread at the 15:50 quote on the entry day: buy the ~ATM call, sell the +5% (or +10%) call, expiry nearest 30 calendar days, long at the ask / short at the bid. Hold to expiry.
 - Size: 10% of sleeve equity per trade; the sleeve is 10% of the account, the rest in Guarded Stack + Shells. At 20% the OOS result falls below base.

@@ -14,8 +14,8 @@ S  put spread, buy days = first session of the month, or QQQ >= 3% above the las
 P  QQQ below its 200-day average at the last close (Down regime, RESEARCH_LOG (110) rotation): first session of each week,
    buy the ~7-DTE put nearest 1% below spot, sell 2 x the same expiry's put nearest 4% below, P_UNITS x equity / (100 x spot)
    ratios (backtest weight 0.25 x its 10%-vol scale 2.15); closed on its expiry day. Below 4% the second short is naked.
-   Each run also prints the rotation's target weights of net liquidation for the parts the bot does not trade (shells,
-   flagship gated on SPY > 200d, BTC, wheel+sleeve), to be placed by hand.
+   Each run also prints the target weights of net liquidation for the sleeves next to the stack (4% pullback swing sleeve,
+   BTC sleeves; shell shorts excluded by the user), to be placed by hand; the wheel and overlays take the rest.
 H  retired 2026-12-19 (replaced by S): an H still open is only closed, on the next first session or its expiry day.
 Equity = USD cash + SGOV + QQQ shares at spot (the wheel's capital, the backtest's e). Needs a margin account (spreads,
 calendars); A and D open nothing while IBKR's excess liquidity is under 20% of net liquidation.
@@ -43,8 +43,9 @@ TK = W.TK
 FILLS = pathlib.Path("overlays_fills.csv")                       # date,ref,ordered,filled,mid,natural,avg fill,reach,legs
 PUT_R, CALL_R = (0.70, 1.0), (0.97, 1.20)                            # strike ranges for the overlay picks (x spot)
 P_UNITS = 0.54                                                       # put ratios per $ of equity / (100 x spot)
-TARGETS = {True: {"wheel+sleeve (slots 12%)": .7, "shells": .3, "flagship": .1, "BTC if > its 20d mean": .1},   # QQQ > 200d
-           False: {"wheel+sleeve (slots 3%)": .7, "shells": .2, "put ratio P (this bot)": .25}}
+TARGETS = {True: {"4% pullback swing sleeve (backend/swing_sleeve_live.py, 5 slots x 6%)": .3,   # QQQ > 200d
+                  "BTC sleeve (x1.5 while BTC < 1.2x its 155d avg)": .25, "BTC OI reset": .05},
+           False: {"4% pullback swing sleeve (backend/swing_sleeve_live.py, 5 slots x 6%)": .3, "put ratio P (this bot)": .25}}
 
 
 def load():
@@ -198,12 +199,9 @@ def run(ib, args, today):
 
     nl = av.get("NetLiquidation", 0)
     if regime is not None and nl > 0:
-        sp = W.bars(ib, ib.qualifyContracts(Stock("SPY", "SMART", "USD"))[0], "TRADES", "1 Y").close
-        sp = sp[sp.index.date < today]
-        tw = {k: 0 if k == "flagship" and not (len(sp) >= 200 and sp.iloc[-1] > sp.iloc[-200:].mean()) else w
-              for k, w in TARGETS[regime].items()}
+        tw = TARGETS[regime]
         print(f"Regime {'Up' if regime else 'Down'} (QQQ vs 200d), targets of net liq ${nl:,.0f}: "
-              + ", ".join(f"{k} {w:.0%} ${w * nl:,.0f}" for k, w in tw.items()))
+              + ", ".join(f"{k} {w:.0%} ${w * nl:,.0f}" for k, w in tw.items()) + ", wheel + overlays the rest")
     else:
         print("Regime unknown (< 200 sessions of QQQ bars or no net liq): no P, no targets.")
 

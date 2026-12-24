@@ -9,7 +9,7 @@ from core.models import Candle
 from exits import bracket, days
 from swing_scanner import scan, pit_top
 
-top = pit_top(100)
+top = pit_top(int(os.environ.get("TOP", 100)))   # TOP=300: wider universe test (writes OUT)
 names = sorted(set().union(*top.values()) | {"QQQ"})
 C = pd.DataFrame(list(Candle.objects.filter(ticker__in=names, interval="1d").values_list("ticker", "date", "open", "high", "low", "close")),
                  columns=["t", "d", "o", "h", "l", "c"])
@@ -48,7 +48,8 @@ for t, b in C[C.t != "QQQ"].groupby("t"):
             n = days(o, h, l, i, 21, .2, -9)
             rows.append((v, t, k, dd, rr, ret, *w, b.index[i + 1].date(), b.index[i + n].date(), bracket(o, h, l, c, i, 21, .2, -9),
                          " ".join(f"{x:.5f}" for x in c[i + 1:i + n + 1] / o[i + 1])))   # close / entry, held sessions
-_tmp = str("swing_trades.csv") + ".tmp"
+OUT = os.environ.get("OUT", "swing_trades.csv")
+_tmp = OUT + ".tmp"
 pd.DataFrame(rows, columns=["entry", "t", "rule", "dd", "rsi", "day", "drop", "mkt_part", "mkt_share", "worst_day", "d_in", "d_out", "r", "path"]).sort_values("d_in").to_csv(_tmp, index=False)
-os.replace(_tmp, "swing_trades.csv")
+os.replace(_tmp, OUT)
 print(len(rows))
