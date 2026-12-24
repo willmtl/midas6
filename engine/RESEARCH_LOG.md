@@ -17645,6 +17645,12 @@ sign between IS and OOS, as the VXN proxy did. Backlog 5 closed.
 ## (199) Short-squeeze dip entry: forward paper test started (2026-12-24)
 - Log 198's lone survivor (buy 5% under the open the day after a top-0.5% alarm name rises >= 25% in 3 sessions; stop -25%, target +30%, 10 sessions) is likely chance, but it is the only long entry positive in both halves, so its signals are logged forward to paper/squeeze_dip.jsonl by the daily squeeze-fade paper job. Judge at >= 30 signals by forward median. First run: 3 signals. Report: engine/reports/squeeze_entry4.md.
 
+## 2026-12-24 core_candle weekend-row bug sweep (BTC-USD is the only ticker with weekend rows)
+Report: engine/reports/core_candle_calendar_bug.md; raw old/new in engine/reports/core_candle_calendar_bug_raw/.
+- Affected (unfiltered core_candle pivot, no trading-day guard): sharpe3_factors.py, sharpe3_factors2.py, sharpe3_alt.py (+ sharpe3_ey_perfect.py via factors source). Fixed with `C = C[C.notna().sum(1) > 500]` + reindex; _eq_factor.csv, _eq_factor2.csv, _eq_alt.csv regenerated. Unaffected: SPY-guarded flow/iv/straddle scripts, per-ticker aggregates, ticker-filtered loaders.
+- Round 33 book (turbulence + .5 EY): IS 3.22 -> 3.17, OOS 2.88 -> 2.82, OOS without 10 best 2.47 -> 2.41; without EY unchanged 3.09 / 2.78. p4 + .5 EY: OOS 2.64 -> 2.60 (p4 2.55).
+- Factors fixed: EY alone OOS 0.25 -> -0.23; gross profitability OOS 0.28 -> 0.45 (p4 + .5 OOS 2.64, IS 0.24); reversal 0.85 -> 0.09 (now hurts); SUE drift -1.07 -> +0.28 (p4 + .25 OOS 2.57); analyst surprise IS 0.58 / OOS 0.28 (p4 + .5 OOS 2.43, hurts). Insider/sentiment still negative.
+- Rounds 38/39 variants all drop ~0.05-0.07; ranking unchanged. No verdict flips to adopt.
 ## (200) Polymarket market-making thread: ideas saved (2026-12-24)
 - Reddit thread on a maker bot capped at ~$300/day: fills limited by taker flow and queue position, not size. Polymarket MM blocked here (no data, latency infra). Transferable: markouts at +5/30/60 s for the calendar paper trade, and a capacity check vs 15:50 quoted size. No numbers run. Report: engine/reports/polymarket_mm_thread.md.
 ## (200) Round dividend-yield support: refuted (2026-12-24)
@@ -17661,3 +17667,10 @@ sign between IS and OOS, as the VXN proxy did. Backlog 5 closed.
 - 37 tickers with OI, 2020-26, 49,716 entries (Mon-Thu closes of expiry week to the expiry close): trading shares toward max pain -0.079% of spot/trade (t -5.4, median -0.115, win 48%). This is market beta: max pain sits below spot 63% of the time.
 - Market-neutral (minus the same-week cross-section): all +0.002 OOS, single names -0.008, monthly -0.040, 1 day to expiry -0.036; medians are about 0 and win rates 50%. Index ETFs with gap > 1% are +0.134 OOS (t 3.4) but +0.033 IS (t 1.0), with overlapping entries; this is an index-vs-megacap spread and was not pursued.
 - With pinning.py (no pin, butterflies lose), this closes max pain. Report: engine/reports/max_pain_drift.md.
+- Rerun on 98 popular dividend blue chips + dividend ETFs (TC Energy, SCHD, KO, ENB...): 10d OOS whole -0.31% vs other -0.19%, 20d -0.87% vs -0.48%; whole beats other in 7 of 23 years. TC Energy alone +1.71% vs +0.70% on only 28 events. Still refuted.
+## 2026-12-24 Calls on the RSI(2) dip-buy sleeve beyond a plain covered call (engine/experiments/rsi2_call_variants.py)
+
+Refuted: stock replacement with calls (delta 0.5–0.9, 7–45d), covered calls filtered by implied vol / realized vol or implied vol level,
+a covered call struck at the 5-day mean, and a call sold at the exit. 15:50 (208 trades): hold shares 141.9 (in-sample 92.7 /
+out-of-sample 49.2); best variant 5-day-mean strike 5d 143.9 (95.7 / 48.2, noise); stock replacement -12 to -22; filters 129–143.
+End-of-day 14 ETFs (722 trades): hold 299.2, every variant lower. Report: engine/reports/rsi2_call_variants.md.

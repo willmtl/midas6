@@ -44,6 +44,7 @@ CAGR % / Sharpe / maxDD %, IS 2020-23, OOS 2024+, from the log as written. When 
 - Refuted when perfected (2026-12-24): fertilizer momentum after the producer price index (fert_ppi_perfect.md; paper-only at 5%), short on a confirmed loss of a major customer (customer_loss_perfect.md).
 - QQQ noise-band momentum, exploration 2026-12-24 (noise_band_explore.md): break-even 2.7 bp/side vs ~0.3 bp real; hourly checks IS 1.33 / OOS 0.95, 336 sides/yr; OOS without top 5 days ~0; SPY/IWM fail. Lead: paper-trade with hourly checks.
 - Share-count shrinker + low vol + large book, explored (2026-12-24): placebo p 0.01 and +2.5%/yr over the same cuts, but no alpha vs SPY + SPLV/USMV; on the stack a USMV sleeve gives the same out-of-sample Sharpe (2.30 vs 2.29). Lead, downgraded. engine/reports/buyback_explore.md
+- Sharpe-3 numbers after the core_candle weekend-row fix (2026-12-24, core_candle_calendar_bug.md): round 33 book (turbulence + .5 EY) IS 3.17 / OOS 2.82 / OOS without 10 best 2.41 (was 3.22 / 2.88 / 2.47); 5-day reversal 0.09 (hurts); SUE drift +0.28 (marginal, unadopted); gross profitability OOS 0.45 alone but IS 0.24 (weak).
 - Leads with selection bias: p4 + 0.5 FCF yield (2026-12-24, fixed calendar: OOS 2.64 vs p4 2.55, 2024+ 2.46 vs 2.37, placebo p 0.00, costs + borrow in; diversifier only, gain negative without top 5 months). p4 + 0.5 earnings yield demoted: its old result came from a weekend-calendar bug (factor OOS -0.25 once fixed).
 
 ## Liquidation risk of every technique (reports/liquidation_risk.md, .html)
