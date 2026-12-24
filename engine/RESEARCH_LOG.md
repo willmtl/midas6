@@ -17722,3 +17722,14 @@ Up-beta minus down-beta vs SPY, trailing 252d, flagship small-cap panel, monthly
 - New folder polymm/ (stdlib Python): recorder (gamma discovery, CLOB market channel, Binance bookTicker, official resolutions), fair value P(Up) from Binance 60 s TWAPs + EWMA vol, Avellaneda-Stoikov style quoter with requote threshold and optional step-ahead, FIFO queue paper exchange (cancels assumed behind us, latency param, Binance lead param), backtest report (window tails/halves, markouts 5/30/60 s, queue-ahead and time-to-expiry splits), live runner (paper; --live real orders untested, needs scanned py-clob-client). Compose service polymm-recorder.
 - Smoke backtest on 12 min of data: 12 windows, total +$96 from one window, -$9 without the best 5%; 30 s markout median negative. Not a verdict: needs 2-4 weeks of recording. Report: engine/reports/polymm_build.md.
 
+
+## 2026-12-24 Short-option follow-ups: overnight single leg, buying intraday straddles, new 0DTE intraday conditions, all refuted (lead: VIX > 30)
+- Report `engine/reports/short_option_followups.md`; scripts `engine/experiments/short_leg_carry.py`, `intraday_short_cond.py`.
+- Overnight single short leg / straddle / strangle (SPY, QQQ): only unhedged SPY short put .25 positive both halves
+  (+1.2 bp, t 1.9, worst -312 bp); hedged ~0, so it is market drift. Straddle executable -1.1 bp vs mid +1.2.
+- Long straddle 09:45 -> 15:55: SPY -4.5 bp (t -3.8), QQQ -7.0 (t -4.4); short side also negative executable.
+- 0DTE midday short spreads under rv/iv, trend, opening-range, VIX, ADX conditions: executable negative on all days;
+  t >= 3 in 16 of 1,476 rows vs t <= -3 in 107. Only cluster VIX > 30 (SPXW trend spread 12:30 +7.1% of risk, t 5.4,
+  n 56) but ~80% of those days are 2020/2022: lead only, paper-trade next high-VIX spell.
+- Bias found: `intraday.frame` drops strikes with a bid-0 side, hiding big-move losers at the close mark (fake
+  Sharpe 5-6 before fix). `qqq_overnight_condor.py` shares it; refuted verdict unchanged.
