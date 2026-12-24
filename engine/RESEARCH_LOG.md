@@ -16810,3 +16810,11 @@ cell; 50-day context split rescues nothing. Refuted. Report: reports/mtf_sweep_r
   without the top 10%. One cycle carries most of it, mostly short side.
 - Status: forward paper trade, monthly from the PPI release, short side first; stop after 12 trades if they sum negative.
   Report: engine/reports/ntr_ppi.md (Revised verdict).
+
+## 2026-12-24 List 12 #102: wheel call strike after a fast QQQ drop (engine/experiments/wheel_fast_drop_calls.py)
+- From the #100 synthetic V paths. Live stack, 14 variants (floor calls at the cost basis via the new wheel.py `cfloor`,
+  or hold_under, for 20/60 sessions after an 8/10/12% drop within 8 sessions; plus always-on).
+- Refuted. Live rule stack 36.6% CAGR (IS 39.4, OOS 33.2). Best try, floor after 8%: IS 40.1 but OOS 23.9 (2025 tariff
+  +6.0% vs +22.3%). 10/12% triggers rarely bind. Weekly differences without the top 10% are ~0 for every variant.
+  The synthetic mechanism does not appear in the live wheel (2020 crash identical in every variant).
+  Report: engine/reports/wheel_fast_drop_calls.md.
