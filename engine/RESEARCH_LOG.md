@@ -17748,3 +17748,8 @@ group in-sample. No edge. Report `engine/reports/buyback_followthrough.md`.
 ## (205) polymm: Polymarket historical data check (2026-12-24)
 - No historical order book anywhere: CLOB `/book` and WebSocket are current-state only; no bulk download; third parties (Goldsky, Dune, Allium) carry on-chain trades, not books. A queue-aware maker backtest needs our own recording (polymm-recorder).
 - Available now: `data-api.polymarket.com/v2/trades?condition=<id>` (on-chain fills, 1 s block timestamps, cursor pages, 3-year window; `start`/`end` ignored without `user`); `v2/prices-history?token_id=&start=&end=&bucket_seconds=` (1-min kept >= 7 days, 5-min >= 60 days, ranges <= 15 days). v1 data-api and CLOB `prices-history` return "retired". polymm code uses neither. Report: engine/reports/polymm_build.md.
+
+## 2026-12-24 VIX>30 midday 0DTE spread lead: not confirmed (`experiments/vix_high_spread.py`)
+- Report `reports/vix_high_spread.md`. Threshold-sensitive: SPY 12:30 put spread settle VIX 25-30 -0.7, >28 +3.9, >30 +5.8.
+  It doesn't rise smoothly with VIX. ~80% of days are 2020/2022 (one regime), month-clustered t 2-3.6, out-of-sample 16 days (exe -0.8).
+  SPY/QQQ/SPXW share the days, so they are one signal, not three. Watch-list / paper only.
