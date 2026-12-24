@@ -572,7 +572,7 @@ BTC sleeves and portfolio validation
 - [x] Short-squeeze with IBorrowDesk borrow history (fee, fee change, available shares vs 60d peak, previous-day snapshot) in detection and entry. **Refuted** (log 190): AUC 0.804 -> 0.812 OOS, top-0.5% precision 7.4 -> 8.8%; every stock entry OOS median negative (borrow watchlist -8.5%, fee-spike trigger -19.2%). [report](../engine/reports/squeeze_borrow.md).
 
 ## New ideas batch (2026-12-24, engine/reports/new_ideas_2026-12-24.md)
-All 25 tested 2026-12-24: 0 beat the live stack; verdicts in engine/reports/ideas25_results.md (park: 4 ITM call, 25 conformal strike).
+All 25 tested 2026-12-24: 0 beat the live stack; verdicts in engine/reports/ideas25_results.md (park: 4 ITM call, 25 conformal strike). Stack runs (engine/reports/ideas25_park.md): ITM call refuted; conformal 10% band lone peak, watch item, recheck OOS mid-2027.
 
 Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live stack.
 

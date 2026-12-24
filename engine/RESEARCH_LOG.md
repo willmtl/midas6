@@ -17366,3 +17366,11 @@ live stack (46.26 / 2.34 / -10.94 full dump window, OOS 2.17).
   OOS flat), 25 conformal strike (OOS Sharpe 1.20 at half the CAGR: a lower-delta put).
 - Ops: stack_iter_check needs gitignored engine/live/state files (overlay_cache, wheel_intraday_late_rows.csv); in a
   fresh worktree copy them from another worktree or the overlay grid recomputes for 1h+.
+
+## 2026-12-24 Parked ideas 4 and 25 inside the full stack (engine/reports/ideas25_park.md)
+In-the-money covered call (0.60 / 0.70 delta after assignment) replacing the live 0.50 call: stack Sharpe 2.23 / 2.21 vs
+2.34, CAGR -4 to -5 points, IS and OOS both worse: refuted. Conformal put strike (5 / 7.5 / 10 / 12.5 / 15% band of the
+5-day z-score, trailing 3y): full-period Sharpe 1.73 / 2.28 / 2.36 / 2.22 / 2.26 vs 2.34, IS worse at every setting
+(<= 2.40 vs 2.48), OOS better at 3 of 4 reasonable settings (2.37-2.42 vs 2.24), CAGR -2 to -5 points. Lone peak at 10%:
+not adopted, watch item (recheck OOS mid-2027). Fixed 0.15-delta put: 1.82 Sharpe (OOS 1.57), so conformal is not just
+a lower delta. Code: engine/experiments/ideas25/stack_park.py.
