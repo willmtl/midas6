@@ -16954,3 +16954,14 @@ Report: reports/low_float_runners.md.
 - Permanent CEO after interim (`ceo_permanent`): internal 13 events (too few, 63d flips), external 52 events flat
   (63d +0.99% / +0.73%). Blocked.
 - Backlog cancellations (`backlog_cancel`): 590 events, 63d +0.16% IS / +1.14% OOS; record-backlog set -4.12% IS / +0.89% OOS. Refuted.
+
+## 2026-12-24 — Stress put hedge tuned (432 variants): keep as lead
+- Pick on in-sample: QQQ day below -2.5%, 3% out-of-the-money 14-day put, hold 10, budget 0.5%, no rebound exit.
+  47.33/2.54/-10.98 all, IS 51.03/2.69/-5.83, OOS 42.69/2.35/-9.22 vs stack+sleeve 47.76/2.45/-10.98, IS 50.80/2.59/-6.99,
+  OOS 43.93/2.27/-9.19. Trade sum negative in all 432 variants; tuned -2.8%, without top 5 -12.2%. -20% gap payoff +5.5%
+  when held (25% of days). Insurance, not edge. `reports/stack_put_hedge_tuned.md`
+
+## 2026-12-24 — Stack blended with a low-delta QQQ wheel tuned (36 variants): refuted
+- Pick on in-sample: 0.10 delta, 21 days, 20% weight: IS 38.48/2.58/-5.79 vs same weight in T-bills 36.64/2.55/-5.81;
+  OOS 37.34/2.19/-7.67 vs 34.22/2.23/-7.34. Drawdown cut is de-leveraging; T-bills cut drawdown as much, higher OOS
+  Sharpe. `reports/qqq_blend_grid.md`
