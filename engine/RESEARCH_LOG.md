@@ -17751,6 +17751,12 @@ Up-beta minus down-beta vs SPY, trailing 252d, flagship small-cap panel, monthly
 buyers lag talkers in-sample; the after-a-fall subset is SPY-like 2021+ (Sharpe 0.78 vs 0.75) and matches the after-a-rise
 group in-sample. No edge. Report `engine/reports/buyback_followthrough.md`.
 
+## 2026-12-24 Buyback authorization size: day-after open-to-close drift (LEAD, paper trade)
+1,325 new-program 8-Ks with the dollar authorization parsed from the text and point-in-time market cap. Multi-day drift after the
+reaction: none. Open to close of the session after the filing, vs SPY: authorization >= 5% of market cap IS med +0.35% net of 10 bp
+(n 209), OOS 2021+ med +0.21% net, mean +0.45%, t 3.0 (n 633); < 5% control about 0; big beats small in every gap bucket; $1B+
+market cap carries it (OOS $1-5B med +0.50%, > $5B +0.30%). Candidate: market-on-open/market-on-close, >= 5% and >= $1B. Report
+`engine/reports/buyback_authsize.md`.
 ## (205) polymm: Polymarket historical data check (2026-12-24)
 - No historical order book anywhere: CLOB `/book` and WebSocket are current-state only; no bulk download; third parties (Goldsky, Dune, Allium) carry on-chain trades, not books. A queue-aware maker backtest needs our own recording (polymm-recorder).
 - Available now: `data-api.polymarket.com/v2/trades?condition=<id>` (on-chain fills, 1 s block timestamps, cursor pages, 3-year window; `start`/`end` ignored without `user`); `v2/prices-history?token_id=&start=&end=&bucket_seconds=` (1-min kept >= 7 days, 5-min >= 60 days, ranges <= 15 days). v1 data-api and CLOB `prices-history` return "retired". polymm code uses neither. Report: engine/reports/polymm_build.md.
