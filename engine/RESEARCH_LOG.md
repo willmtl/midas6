@@ -17841,3 +17841,7 @@ a lower delta. Code: engine/experiments/ideas25/stack_park.py.
 - Every vol × edge cell (0/2/5/10 points) loses in both IS (2024–25) and OOS (2026); bigger model edge = bigger loss (adverse selection). Buying YES hits 2–8%, −32% to −82% per dollar; buying NO hits 57–85% but still loses after spread and fee.
 - Only the far-bucket NO cells (2+ sd) were positive, and only IS (+3% per dollar); OOS −4% to −6%. Dead.
 - Implication for the year-end bet in (203): a vol model beats neither the book nor the fee on short horizons; the 50–55k YES edge there stays unconfirmed. Report `reports/kalshi_btc_range.md`.
+## (207) Short-squeeze detection: volume, option skew, borrow, EODHD attention, days to cover, insider buying combined: refuted (2026-12-24)
+- 1,993 first-day top-2% alarm events (IS 1,193 / OOS 800), base rate 7.5% / 5.5%; ThetaData EOD chains (95% coverage), IBorrowDesk, EODHD sentiment and insider buys; one L2 logistic fit on IS.
+- Detection AUC IS | OOS: alarm 0.514 | 0.608, combined 0.743 | 0.618; top-third precision OOS 7.4% alarm vs 6.7% combined. IS gain is overfit.
+- Hits vs misses barely differ on any input; insider buys on only 280 events. Entries: combined top third worse than all events in every config (time 10, stop -25%, target +30%: OOS median -2.1% vs -0.2%). Report: engine/reports/squeeze_combo.md.
