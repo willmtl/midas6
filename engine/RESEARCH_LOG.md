@@ -17243,6 +17243,7 @@ Verdict: refuted both ways. Gating cuts p4's best days; sizing up adds volatilit
 - 4% pullback swing (101 trades): shares +1017% summed vs 1 call +345, 2 calls +691; OOS +291 vs +142 / +283, worst-5 -25 vs -22 / -43.
 - RSI(2) ETFs (565 trades, 5-day holds): shares +336 vs 1 call -546 (mid +40); the spread and decay eat the move.
 - IBIT OI-reset (14 episodes): shares +47.6 vs 1 call +24.5, 2 calls +49.0; same profile, scaled. Keep shares everywhere.
+- Follow-up, whole mix with the freed capital kept in the stack (`swing_wheel/atm_call_mix.py`): swing sleeve as 2 calls per 100 shares, 44 trades as calls, 29 shares (no chain). Mix 47.64 / 2.39 / -9.97 vs shares 46.86 / 2.49 / -9.97; Sharpe IS 2.47 vs 2.64, OOS 2.27 vs 2.30. Monthly gain is the top 5 months only (without them IS -4.6%, OOS -0.8%). Not adopted.
 ## 2026-12-24 Short studies rerun with real IBKR borrow (IBorrowDesk export)
 - Reg SHO threshold-list shorts (regsho_short_borrow.md): gross median +16% lives in names IB could not lend (fee median 76%).
   Shortable at IB, after borrow: median +2.3%, ex-top5% -3.9%, worst 5% -60%, worst -209%. Buy stops at +15/+25/+40% make it
@@ -17647,6 +17648,11 @@ sign between IS and OOS, as the VXN proxy did. Backlog 5 closed.
 ## (199) Short-squeeze dip entry: forward paper test started (2026-12-24)
 - Log 198's lone survivor (buy 5% under the open the day after a top-0.5% alarm name rises >= 25% in 3 sessions; stop -25%, target +30%, 10 sessions) is likely chance, but it is the only long entry positive in both halves, so its signals are logged forward to paper/squeeze_dip.jsonl by the daily squeeze-fade paper job. Judge at >= 30 signals by forward median. First run: 3 signals. Report: engine/reports/squeeze_entry4.md.
 
+## 2026-12-24 XBI options rerun with full 2024 data (`smallcap_xbi_stack.md`, `smallcap_dcal_xbi.md`)
+Theta Terminal session dead ("Invalid session ID"); fetched XBI 2024-08..12 chains with the thetadata Python library
+directly (main now uses the library only; Terminal removed). XBI full stack 23.20% / 1.09 / -24.47% (was 21.87% / 1.05);
+80/20 blend 2.48 Sharpe, CAGR 40.94% vs 44.84%: still not adopted. XBI weekly double calendar at 25% toward natural: median
+-4.70%: still refuted.
 ## 2026-12-24 core_candle weekend-row bug sweep (BTC-USD is the only ticker with weekend rows)
 Report: engine/reports/core_candle_calendar_bug.md; raw old/new in engine/reports/core_candle_calendar_bug_raw/.
 - Affected (unfiltered core_candle pivot, no trading-day guard): sharpe3_factors.py, sharpe3_factors2.py, sharpe3_alt.py (+ sharpe3_ey_perfect.py via factors source). Fixed with `C = C[C.notna().sum(1) > 500]` + reindex; _eq_factor.csv, _eq_factor2.csv, _eq_alt.csv regenerated. Unaffected: SPY-guarded flow/iv/straddle scripts, per-ticker aggregates, ticker-filtered loaders.
@@ -17676,3 +17682,19 @@ Refuted: stock replacement with calls (delta 0.5–0.9, 7–45d), covered calls 
 a covered call struck at the 5-day mean, and a call sold at the exit. 15:50 (208 trades): hold shares 141.9 (in-sample 92.7 /
 out-of-sample 49.2); best variant 5-day-mean strike 5d 143.9 (95.7 / 48.2, noise); stock replacement -12 to -22; filters 129–143.
 End-of-day 14 ETFs (722 trades): hold 299.2, every variant lower. Report: engine/reports/rsi2_call_variants.md.
+
+## 2026-12-24 Wheel covered call vs holding the assigned shares (engine/experiments/wheel_calls_vs_hold.py)
+
+Final QQQ wheel, only the call rule changes. CAGR / Sharpe / max DD all | in-sample <= 2023 | out-of-sample 2024+:
+never sell a call 20.92 / 0.94 / -34.68 | 23.11 / 0.98 / -34.68 | 18.14 / 0.88 / -22.39; live 0.50-delta call on down+intra days
+31.46 / 1.77 / -10.48 | 33.57 / 1.83 / -10.48 | 28.78 / 1.68 / -9.62; 0.50 every day 13.90 / 1.40 / -10.97. Without the best 10 days:
+live 20.01 vs hold 10.44. Confirmed: timed covered calls beat holding shares on the wheel. Report: engine/reports/wheel_calls_vs_hold.md.
+- Follow-up 2, call setup grid (`swing_wheel/atm_call_grid.py`, 36 variants: strike ATM / 5% / 10% ITM, 45 / 60 DTE, bid/ask < 5% filter, sleeve 30 / 45 / 60%): none beats the 30% share mix on IS CAGR and Sharpe; at every sleeve weight calls have lower Sharpe than shares, IS and OOS. Refuted; for more CAGR grow the share sleeve instead.
+
+## (201) Short-squeeze: daily covering label from IBorrowDesk availability: refuted (2026-12-24)
+- Squeeze = +50% run where IBorrowDesk shares available double within 10 sessions after the cross (317 of 1,321 runs). Alarm refit: top-0.5% precision for that label 1.7% IS / 1.1% OOS vs 1.5% / 0.9% for the old alarm. Entries: 0 of 162 configs positive in both halves. Report: engine/reports/squeeze_cover.md.
+
+## (202) Short-squeeze stock selection: stacked classic conditions (SI/float, fee, availability): refuted (2026-12-24)
+- Pools: SI / free float >= 30%, IBorrowDesk fee >= 50%, < 100k shares available, in combinations, with and without the top-2% alarm; no $3 floor.
+- Precision (+50% in 10 sessions): best stacks 4.7% IS / 1.2% OOS (all three), 7.0% / 6.3% (alarm + fee), vs the alarm alone 7.6% / 6.7%. No gain.
+- Entries (log 196 grid): 0 of 558 configs positive in both halves; IS-best all-three early +15%: IS +5.0% (n36), OOS -14.5% (n42). Report: engine/reports/squeeze_classic.md.

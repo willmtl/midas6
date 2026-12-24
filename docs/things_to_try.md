@@ -641,3 +641,5 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [ ] Option leg capacity: our size vs quoted bid/ask size at 15:50 (engine/reports/polymarket_mm_thread.md).
 - [x] Short-squeeze with a different squeeze definition (shorts covered / run held), alarm refit. **Refuted** (log 200): no better detection, 0 configs positive in both halves.
 - [ ] Reg SHO threshold-list joiners >= $10, optionable, shortable at IB: plain 20-session short median +4.4% (ex-top5% +3.8%, OOS +10.0%, n 53, worst -60%). Post-hoc subset: confirm on more years / small size. [report](../engine/reports/regsho_short_borrow.md)
+- [x] Short-squeeze covering label from IBorrowDesk daily availability. **Refuted** (log 201).
+- [x] Short-squeeze stock selection by stacked classic conditions (SI/float, fee, availability, alarm). **Refuted** (log 202). Untested: float size, retail attention.

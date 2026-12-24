@@ -27,7 +27,7 @@ def leg(f, long=True):
 out = {}
 for side, sg in (("long", 1), ("short", -1)):  # short = sell 10 sessions before, buy back at the last close before the news
     R, ev = {}, []
-    for f in files("_straddle/earn_*.parquet"):
+    for f in files("engine/.cache/backend/straddle/earn_*.parquet"):
         x = leg(f, sg > 0)
         if x:
             v, _, a, b = x
@@ -39,7 +39,7 @@ for side, sg in (("long", 1), ("short", -1)):  # short = sell 10 sessions before
         print(f"pre-earnings {side} events {lab:11} n {len(x)} mean {x.ret.mean():+.3f} median {x.ret.median():+.3f} win {(x.ret > 0).mean():.2f} p5 {x.ret.quantile(.05):+.3f} p95 {x.ret.quantile(.95):+.3f}")
 
 D = {}
-for f in files("_straddle/disp_*.parquet"):
+for f in files("engine/.cache/backend/straddle/disp_*.parquet"):
     _, t, a = pathlib.Path(f).stem.split("_")
     x = leg(f, long=t != "SPY")
     if x:

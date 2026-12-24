@@ -310,7 +310,7 @@ line("p4 net of its own sleeves' financing ignored (reference)", p4)
 # Weekly: first session of the week, ATM strike, front = nearest expiry 4-10 DTE, back = expiry 25-40 DTE nearest 30, same strike.
 # Sell at bid / buy at ask; front settles at intrinsic on expiry, the calendar's back leg is sold at bid that day. P&L / spot, booked on expiry.
 import glob
-O = pd.concat(pd.read_parquet(f) for f in sorted(glob.glob("_chain_SPY/*.parquet")))
+O = pd.concat(pd.read_parquet(f) for f in sorted(glob.glob("engine/.cache/backend/chain_SPY/*.parquet")))
 O = O[(O.expiration - O.date).dt.days.between(0, 45)]
 k_ = ["date", "expiration", "strike"]
 Q = O[O.right == "C"].set_index(k_)[["bid", "ask"]].join(O[O.right == "P"].set_index(k_)[["bid", "ask"]], lsuffix="c", rsuffix="p", how="inner")

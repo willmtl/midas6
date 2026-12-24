@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inputs for buyback_explore.py, cached in _bb/:
+"""Inputs for buyback_explore.py, cached in engine/.cache/backend/bb/:
 ni_frames.json (SEC XBRL NetIncomeLoss CY2008-2025 annual frames, for earnings yield),
 sectors.json (ticker -> sector from the Fundamental table; current names only, dead names stay unknown),
 etf_px.json (SPLV, USMV, SPY month-end adjusted closes from EODHD).
@@ -10,7 +10,7 @@ import django; django.setup()
 from api.tasks import _eodhd_get
 from core.models import Fundamental
 
-D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_bb")
+D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "engine/.cache/backend/bb")
 UA = {"User-Agent": "rotation-research william2@webisoft.com"}
 
 p = os.path.join(D, "ni_frames.json")

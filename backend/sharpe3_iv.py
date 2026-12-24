@@ -14,7 +14,7 @@ C = px.pivot(index="date", columns="ticker", values="close")
 C = C[C["SPY"].notna()]  # trading days only (crypto rows add weekends)
 R = C.pct_change(fill_method=None).clip(-.5, .5)
 RV = R.rolling(21).std() * 252 ** .5
-iv = pd.concat(pd.read_parquet(f) for f in sorted(glob.glob(os.environ.get("IV_DIR", "_iv_month") + "/*.parquet")))
+iv = pd.concat(pd.read_parquet(f) for f in sorted(glob.glob(os.environ.get("IV_DIR", "engine/.cache/backend/iv_month") + "/*.parquet")))
 iv["iv premium"] = iv.atm_iv - [RV.at[d, t] for t, d in zip(iv.ticker, iv.date)]
 sig = {"cp_spread": iv.cp_spread, "skew": -iv["skew"], "iv premium": -iv["iv premium"]}
 if "atm_iv_far" in iv:
