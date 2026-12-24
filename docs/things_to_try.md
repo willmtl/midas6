@@ -434,16 +434,16 @@ Execution and contract selection
 - [ ] Zero-bid long wings: sell rest of spread and keep the wing vs close the package at an executable price; residual cash flows, exercise outcomes.
 - [ ] Strike selection by delta range from both quote sides (closest plausible range to target) vs midpoint-delta selection.
 Options on the 4%-day swing sleeve
-- [ ] Protect only the first two nights with a put spread vs protection for the whole swing; when losses occur, premium spent.
-- [ ] Earnings during open swing: hold with put spread vs close and re-enter vs hold shares.
-- [ ] Mid-trade odds of the +20% target from call prices; does it improve hold/exit over price and time alone.
-- [ ] Downside-skew jump as exit (stock flat, puts reprice sharply) vs reducing on a matched stock decline.
-- [ ] Consolidate correlated swing positions into one sector call spread; lost stock-specific upside, cash released.
-- [ ] Shares vs call vs call spread on the same swing entry; has premium for upside beyond the target earned its cost.
-- [ ] Call butterfly centered at the profit target vs shares and vertical; how often the stock overshoots the payoff range.
-- [ ] Options only after the same stock qualifies a second time within a window vs on the first signal.
-- [ ] Spread for half the max holding period, renewed only if setup still qualifies, vs one full-period spread; cost and late-recovery capture.
-- [ ] Stock debit spreads when the company supplies most of the 4% move, sector spreads when shared; each vs shares.
+- [x] Protect only the first two nights with a put spread vs protection for the whole swing; when losses occur, premium spent. Refuted; 2-night put spread median IS +10.3 / OOS +13.9 vs shares +15.1 / +17.7, worst unchanged (-28.0 vs -28.3); only 26% of troughs fall in the first 2 sessions. [report](../engine/reports/swing_two_night_puts.md)
+- [x] Earnings during open swing: hold with put spread vs close and re-enter vs hold shares. Refuted; holding through the report is best (median IS +11.8 / OOS +19.8 vs hedge +11.2 / +17.6, re-enter +9.8 / +17.5), n 26. [report](../engine/reports/swing_earnings_hold.md)
+- [x] Mid-trade odds of the +20% target from call prices; does it improve hold/exit over price and time alone. Refuted; implied odds rank weakly (spearman IS +0.05 / OOS +0.17) but the exited third still earns +1.9% / +4.7% median. [report](../engine/reports/swing_target_odds.md)
+- [x] Downside-skew jump as exit (stock flat, puts reprice sharply) vs reducing on a matched stock decline. Refuted; after a skew jump with the stock flat the rest of the trade median is +8.0% IS / +5.3% OOS (20% / 29% negative), cutting loses. [report](../engine/reports/swing_skew_exit.md)
+- [x] Consolidate correlated swing positions into one sector call spread; lost stock-specific upside, cash released. Refuted; ETF ATM/+5% call spread median -9.7% IS (wide EOD ETF quotes) vs keeping both stocks +12.8%; 87% cash released, stock upside lost +2.8% median; OOS n 5. [report](../engine/reports/swing_consolidate_etf.md)
+- [x] Shares vs call vs call spread on the same swing entry; has premium for upside beyond the target earned its cost. Refuted; the +20% wing alone has median -99% / -100% and costs -0.34% / -0.63% of position median; the trade exits at the target. [report](../engine/reports/swing_call_wing.md)
+- [x] Call butterfly centered at the profit target vs shares and vertical; how often the stock overshoots the payoff range. Refuted; butterfly 1.10/1.20/1.30 median -94.6% IS / +90.4% OOS of debit, 0% of trades close above +30%, early exit and 4-leg unwind kill it. [report](../engine/reports/swing_butterfly.md)
+- [x] Options only after the same stock qualifies a second time within a window vs on the first signal. Refuted; second-signal spread median -0.01 IS / +26.0 OOS vs first +7.0 / +11.7; sign flips. [report](../engine/reports/swing_second_signal.md)
+- [x] Spread for half the max holding period, renewed only if setup still qualifies, vs one full-period spread; cost and late-recovery capture. Refuted; half-period + renewal costs 8.9% vs 6.9% of position IS, median P&L +2.8 vs +1.7 IS but +6.6 vs +7.7 OOS, worse q05 (-9.1 vs -7.0). [report](../engine/reports/swing_half_period_spread.md)
+- [x] Stock debit spreads when the company supplies most of the 4% move, sector spreads when shared; each vs shares. Refuted; stock-specific 4% days (n 30): stock spread median +55 IS / +2.7 OOS; sector-shared (n 72): ETF spread -62.7 IS / +51.0 OOS; no split holds. [report](../engine/reports/swing_stock_vs_sector.md)
 Market structure and settlement
 - [x] Put pricing after SEC Rule 201 trigger vs declines just short of it; are put spreads unusually expensive/cheap. Refuted: triggered put spreads lose like near misses (sum per $ -30% IS / -23% OOS vs -13% / -22%; median -100%). [report](../engine/reports/rule201_puts.md)
 - [ ] Dual-class conversions: listed options converge after ratio adjustment; vs stock pair, deliverable changes. *Blocked: second classes rarely have listed options; 1-3 cases ever.* [report](../engine/reports/dual_class_conversion.md)
