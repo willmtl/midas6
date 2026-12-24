@@ -40,3 +40,22 @@ got high, buy it" is a falling-knife signal on its own, not support.
 Limits: trailing yield only (screeners also show forward yield, which changes on dividend announcements, not tested);
 daily closes only (an intraday touch-and-bounce at the level is not measured); special dividends counted in the
 trailing sum.
+
+## Popular dividend names only (2026-12-24)
+`yield_round.py popular`: 98 well-known dividend blue chips and dividend ETFs (KO, PG, JNJ, XOM, VZ, ENB, TC Energy
+(TRP), the big US banks and utilities, SCHD, VYM, HDV, NOBL, VIG...; list `POPULAR` in the script; BCE, BMO, CM, RY,
+DHS had no cached data). 14,935 events.
+
+| 10d excess over SPY | period | n | median % | hit % | p10 / p90 % |
+|---|---|---|---|---|---|
+| whole | IS | 491 | 0.62 | 54.8 | -6.2 / 10.4 |
+| other | IS | 3,840 | 0.48 | 54.4 | -5.8 / 11.1 |
+| half | IS | 490 | 0.58 | 56.1 | -5.6 / 12.3 |
+| whole | OOS | 950 | -0.31 | 47.0 | -7.3 / 7.0 |
+| other | OOS | 8,141 | -0.19 | 48.1 | -7.0 / 6.8 |
+| half | OOS | 1,023 | -0.15 | 48.7 | -6.6 / 7.0 |
+
+- 20d OOS: whole -0.87% (hit 45.0%) vs other -0.48% (46.7%). Whole minus other by year: positive in 7 of 23 years.
+- TC Energy alone: whole +1.71% (n 28) vs other +0.70% (n 232) at 10 days; too few events to tell from chance.
+  SCHD: 7 whole-level events, -0.39% vs other -0.47%.
+- Verdict unchanged, refuted: among blue chips round yields again do slightly worse than the control after 2016.
