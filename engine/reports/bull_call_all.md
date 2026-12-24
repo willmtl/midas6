@@ -269,3 +269,17 @@ short leg delta 0.2 / 0.3, exit at the swing exit / expiry / 50% of max profit (
 All 54 variants land in 2.62-2.77, below shares by ~0.3 overall and ~0.4 IS. Picking legs by delta moves the best spread from 2.22
 (% strikes, take profit) to 2.77, but deep-ITM long / short near 0.2 delta is just a capped, costlier share. The cap and the spread
 cost are what lose, not the strike rule.
+
+### Long expiries (MAXDTE=200 DTES=90,120,180, 2026-12-24)
+Same grid at 90 / 120 / 180d (chains fetched to 200d at entry and exit days, `chain_1550/<tk>/days/<date>_dte200`).
+
+| sleeve | n | win | blend | IS | OOS |
+|---|---|---|---|---|---|
+| all shares | 158 | 0.84 | 3.08 | 3.31 | 2.77 |
+| best on IS: 90d long d0.85 short d0.2, swing exit | 150 | 0.79 | 2.75 | 2.85 | 2.63 |
+| shares on the same 150 trades | 150 | 0.84 | 3.08 | 3.31 | 2.76 |
+| worst: 180d long d0.5 short d0.3, swing exit | | | 2.63 | | |
+
+All 36 in 2.63-2.75: longer expiry does not close the gap (slightly worse than 30d, 2.77). Across every tested family (% strikes,
+delta legs 30-180d, take profit, gates, IV/RV, IV rank, cooling, single calls by delta) bull call tops out at 2.77 vs shares 3.08 on
+the same trades. Risk-matched, a spread is a capped share plus bid/ask cost; the swing's edge lives partly in the uncapped right tail.
