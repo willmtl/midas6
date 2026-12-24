@@ -17591,3 +17591,7 @@ Verdict: refuted. The raw book is mostly beta (corr 0.43) and lowers the mix at 
 
 ## (200) Polymarket market-making thread: ideas saved (2026-12-24)
 - Reddit thread on a maker bot capped at ~$300/day: fills limited by taker flow and queue position, not size. Polymarket MM blocked here (no data, latency infra). Transferable: markouts at +5/30/60 s for the calendar paper trade, and a capacity check vs 15:50 quoted size. No numbers run. Report: engine/reports/polymarket_mm_thread.md.
+
+## (201) polymm: Polymarket up/down market-making research build (2026-12-24)
+- New folder polymm/ (stdlib Python): recorder (gamma discovery, CLOB market channel, Binance bookTicker, official resolutions), fair value P(Up) from Binance 60 s TWAPs + EWMA vol, Avellaneda-Stoikov style quoter with requote threshold and optional step-ahead, FIFO queue paper exchange (cancels assumed behind us, latency param, Binance lead param), backtest report (window tails/halves, markouts 5/30/60 s, queue-ahead and time-to-expiry splits), live runner (paper; --live real orders untested, needs scanned py-clob-client). Compose service polymm-recorder.
+- Smoke backtest on 12 min of data: 12 windows, total +$96 from one window, -$9 without the best 5%; 30 s markout median negative. Not a verdict: needs 2-4 weeks of recording. Report: engine/reports/polymm_build.md.

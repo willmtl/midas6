@@ -14,6 +14,8 @@ anything: most data is already on disk. Sources, API keys and tiers: [README.md]
 | Engine cache | `engine/.cache/` in **each worktree** (gitignored) | `engine/data.py` `_cached()` and `engine/experiments/*` | parquet market data (bars, option chains, OI, FRED...), study outputs; see below |
 | Legacy data | `.data/` in the project folder (gitignored, mounted at `/app/.data`) | root scripts, `backend/*` studies | JSON candles, intraday bars, TradingView exports, study results; see below |
 
+| Polymarket up/down books + Binance | `polymm/data/YYYY-MM-DD.jsonl.gz` (gitignored, ~2 GB/day) | polymm, written by `polymm/record.py` / stack service `polymm-recorder` | see polymm/README.md |
+
 ## engine/.cache (research engine)
 
 Point-in-time, write-once fetch caches (safe to share between worktrees):
