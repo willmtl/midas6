@@ -489,16 +489,16 @@ Commodities and energy
 - [ ] Front-month gold backwardation after carry: GLD spreads vs plain gold breakout.
 - [ ] Cattle on Feed placements/weights as forward supply: nearby vs deferred cattle options (USDA).
 Industry activity
-- [ ] Homebuilder cancellation rates rising vs orders merely slowing; match mortgage rates and initial move.
-- [ ] Airline traffic vs ticket yields diverging: airline spreads vs passenger-count signal alone.
-- [ ] Hotel RevPAR from rate vs occupancy: hotelier options. Needs timestamped hotel data.
-- [ ] Trucking shipments vs revenue per shipment diverging: carrier options vs industrial ETF and own return.
-- [ ] Regional peak-load forecast revisions: generators with local exposure vs out-of-region utilities.
-- [ ] Architecture billings up while construction spending lags: building-product supplier spreads (AIA).
-- [ ] Hyperscaler capex changes mapped to disclosed supplier exposure: options after filings vs sector move.
-- [ ] Hospital procedure volumes for medical-device options vs broad healthcare and the maker's earnings signal.
-- [ ] Spot vs contract DRAM divergence: MU options only if one leads after costs. Needs dated pricing history.
-- [ ] Cross-border vs domestic payment volume acceleration: payment-network spreads; control FX.
+- [ ] Homebuilder cancellation rates rising vs orders merely slowing; match mortgage rates and initial move. *Blocked: per-builder cancellation rates are press-release text, not XBRL; needs an 8-K parser or a KPI vendor.* [report](../engine/reports/homebuilder_cancellations.md)
+- [x] Airline traffic vs ticket yields diverging: airline spreads vs passenger-count signal alone. Refuted; fares-up/traffic-down IS 63d median +9.2% (n 18), OOS -11.7% (n 6); traffic-only control no edge. [report](../engine/reports/airline_traffic_fares.md)
+- [ ] Hotel RevPAR from rate vs occupancy: hotelier options. Needs timestamped hotel data. *Blocked: no dated hotel rate/occupancy history (STR/CoStar paid).* [report](../engine/reports/hotel_revpar.md)
+- [x] Trucking shipments vs revenue per shipment diverging: carrier options vs industrial ETF and own return. Refuted; shipments-up/rate-down fires 1 month in 10 years; other quadrants flip IS to OOS, rank corr 0.04. [report](../engine/reports/trucking_cass.md)
+- [ ] Regional peak-load forecast revisions: generators with local exposure vs out-of-region utilities. *Blocked: ISO/EIA archives keep one forecast per hour, no revision vintages; generator exposure needs hand mapping.* [report](../engine/reports/peak_load_revisions.md)
+- [ ] Architecture billings up while construction spending lags: building-product supplier spreads (AIA). *Blocked: AIA billings history not public as a dated series.* [report](../engine/reports/aia_billings.md)
+- [x] Hyperscaler capex changes mapped to disclosed supplier exposure: options after filings vs sector move. Refuted; acceleration IS 63d +4.2% (75%, n 12), OOS -3.8% (45%, n 11). *Exposure weighting blocked: needs supply-chain data.* [report](../engine/reports/hyperscaler_capex.md)
+- [ ] Hospital procedure volumes for medical-device options vs broad healthcare and the maker's earnings signal. *Blocked: no timely public procedure-volume series.* [report](../engine/reports/device_procedure_volumes.md)
+- [ ] Spot vs contract DRAM divergence: MU options only if one leads after costs. Needs dated pricing history. *Blocked: dated DRAM spot/contract history is paid (TrendForce).* [report](../engine/reports/dram_spot_contract.md)
+- [ ] Cross-border vs domestic payment volume acceleration: payment-network spreads; control FX. *Blocked: Visa/MA volumes only in release text; needs a parser.* [report](../engine/reports/crossborder_payments.md)
 International markets
 - [ ] Europe–US manufacturing survey gap: FEZ options vs equity pair, adjusted for EUR/USD.
 - [ ] Divergent ECB vs Fed rate-path surprises: FXE spreads only beyond the currency's own move.
