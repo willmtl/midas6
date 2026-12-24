@@ -17628,3 +17628,7 @@ Verdict: refuted. The raw book is mostly beta (corr 0.43) and lowers the mix at 
 - Idea: a price drop pushes a payer's trailing yield up through a round level (3%, 4%) and income buyers step in. 65,297 price-driven first crossings of 0.1%-grid levels, 742 tickers, 2004-2026, entry next open, excess over SPY.
 - Whole levels vs the other 0.1% levels: 10d median IS 0.32% vs 0.31%, OOS whole below SPY at every level 2-11%; hit rates and 10th/90th percentiles equal; by year 11 of 23 positive. Half levels (2.5%, 3.5%) same.
 - Price-driven yield crossings lag SPY OOS (20d median about -0.5%): falling knife, not support. Report: engine/reports/yield_round.md.
+## (200) Short-squeeze: different squeeze definition (covering / holding runs): refuted (2026-12-24)
+- Stricter labels on the 1,555 +50% runs: cover (SI falls >= 20% after the run; 311 of 1,283 with SI) and hold (still +30% over the base 10 sessions after the cross; 1,283). Alarm refit per label.
+- Detection: no gain. Top-0.5% precision for the cover label 1.4% IS / 1.0% OOS (old alarm 1.6% / 0.9%); for hold 6.1% / 5.2% (old 5.8% / 5.2%).
+- Entries (log 196 grid) on the new alarms: 0 of 162 configs positive in both halves for either; IS-best cover early +15%: IS +2.7%, OOS -4.9%. Report: engine/reports/squeeze_cover.md.

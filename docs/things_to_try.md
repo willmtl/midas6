@@ -639,3 +639,4 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [ ] Polymarket crypto up/down market making (thread 2026-12-24). *Blocked: no Polymarket book data, needs sub-100 ms infra; unblock with a trade archive + queue-aware backtester (engine/reports/polymarket_mm_thread.md).*
 - [ ] Calendar paper trade: log fill vs mid plus markout at +5/30/60 s and time resting per leg (engine/reports/polymarket_mm_thread.md).
 - [ ] Option leg capacity: our size vs quoted bid/ask size at 15:50 (engine/reports/polymarket_mm_thread.md).
+- [x] Short-squeeze with a different squeeze definition (shorts covered / run held), alarm refit. **Refuted** (log 200): no better detection, 0 configs positive in both halves.
