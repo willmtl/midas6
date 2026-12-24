@@ -17788,3 +17788,4 @@ market cap carries it (OOS $1-5B med +0.50%, > $5B +0.30%). Candidate: market-on
   SPY/QQQ/SPXW share the days, so they are one signal, not three. Watch-list / paper only.
 
 - 2026-12-24 bull call follow-up 10: calls by delta 0.30-0.95 (risk-matched) score 2.74-2.76 blend vs shares 3.08; dynamic delta by IV/RV or drawdown picks shares in every IS bucket. engine/reports/bull_call_all.md.
+- 2026-12-24 bull call follow-up 11: true IV rank (ThetaData EOD greeks, new iv_eod cache) on 155 of 158 swing trades. Pullbacks fire at high IV (median rank 0.92). Calls lose 0.4 IS at high IV rank; low IV rank (10 trades) ties shares; best hybrid (call d0.7 if rank < 0.20) 3.085 vs shares 3.082, OOS equal. engine/reports/bull_call_all.md.

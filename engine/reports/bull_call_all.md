@@ -231,3 +231,25 @@ User: "percentage is generally a bad idea" / "did we make the delta dynamic". On
 
 Dynamic delta (per IS tercile, pick shares or a delta on IS blend): by IV / realized vol and by drawdown from the 252d high,
 the IS pick is **shares in every bucket**, so the dynamic sleeve = all shares (3.08 / 3.31 / 2.76). Delta choice doesn't rescue calls.
+
+## Shares vs calls by true IV rank (bull_call_ivrank.py, 2026-12-24)
+User: "did we test stock vs calls depending on ivr" / "fix the data issue and keep trying". The old IV rank test covered 8 names (13 trades).
+New data: ThetaData EOD greeks (`iv_eod/` cache, `data.iv_day`), 30d ATM IV every other week over the year before each entry plus the
+session before entry; rank = (last - min) / (max - min). Bug fixed on the way: samples came from the backtest calendar (starts 2020), so
+early-2020 entries had no year before (KO, LMT, QCOM: 2 points); now the full QQQ calendar (2019 greeks exist). 155 of 158 trades ranked
+(XYZ missing: Block traded as SQ before 2025-01, no rename for options yet).
+
+Pullback entries happen at high IV: IV rank quartiles 0.68 / 0.92 / 1.00 (118 of 155 trades in the top third).
+Calls = one 45d call at delta 0.5 / 0.7, held to the swing exit, scaled to the shares' IS risk (k 0.19 / 0.25).
+
+| bucket | n | shares win / blend IS / OOS | call d0.5 blend IS / OOS | call d0.7 blend IS / OOS |
+|---|---|---|---|---|
+| IV rank < 1/3 | 10 | 0.90 / 3.10 / 2.65 | 3.10 / 2.64 | 3.10 / 2.64 |
+| IV rank 1/3-2/3 | 27 | 0.70 / 3.15 / 2.64 | 3.12 / 2.62 | 3.11 / 2.62 |
+| IV rank > 2/3 | 118 | 0.86 / 3.24 / 2.78 | 2.82 / 2.65 | 2.84 / 2.66 |
+
+Hybrid (call when IV rank < cut, shares otherwise): best on IS is d0.7 below 0.20: blend 3.085 / IS 3.313 / OOS 2.766 vs all shares
+3.082 / 3.308 / 2.766. That is a tie: only ~5 trades switch, OOS unchanged. Wider cuts (0.33, 0.50) are worse than all shares.
+
+Verdict: IV rank does not rescue calls. Low IV rank is where calls should win, but the swing entry almost never fires there (10 trades,
+1 OOS), and even there calls only tie shares. At high IV rank (most trades) calls lose 0.4 IS. No gain worth the option friction.
