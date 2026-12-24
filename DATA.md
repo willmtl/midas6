@@ -27,6 +27,7 @@ Point-in-time, write-once fetch caches (safe to share between worktrees):
 | `open_interest/` | OI per ticker-year | ThetaData |
 | `splits/`, `dividends/`, `earnings/`, `fred/` | corporate actions, EPS dates, macro series (file name carries the fetch date) | Polygon, EODHD, FRED |
 | `finra/`, `gdelt/` | FINRA weekly OTC volume, GDELT news tone | FINRA, GDELT |
+| `iborrowdesk/usa.parquet` | stock borrow fee %, rebate %, shares available (IB), `engine.data.borrow()` | IBorrowDesk export, project `.data/iborrowdesk-export-*.zip` (usa, canada, europe, asia, mexico) |
 
 Everything else (top-level `*.csv`/`*.pkl`/`*.parquet`, `studies/`, `paper/`, `tv/`, `tools/`, `pydeps/`) is study
 output or scratch, rewritten in place by its script: worktree-local, never shared.
@@ -49,6 +50,7 @@ output or scratch, rewritten in place by its script: worktree-local, never share
 | `earnings/`, `dividends/`, `splits/` | 6,334 / 1,426 tickers | | small |
 | `fred/` | 59 series (VIXCLS, VXNCLS, BAA10Y, DTB3, CPIAUCSL, WALCL, DEXCAUS, ...) | | small |
 | `finra/` | weekly OTC / ATS volume, daily short volume | 2018 → | 0.8G |
+| `iborrowdesk/` | 45.8M daily rows, 39k tickers; 09:30 snapshot only before 2021-02-01 and 2024-01-12..02-16, 2024-03-29..10-04; ticker = latest symbol | 2015-07-13 → 2026-12-22 | 0.36G |
 | `gdelt/` | `day/`, `actors/`, `gkg/` | 2016-09 → 2026-12 | 1.6G |
 
 Missing: 15:50 chains for other names (fetch them, then `publish`), any option data before 2020.

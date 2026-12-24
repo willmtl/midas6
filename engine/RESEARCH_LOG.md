@@ -16882,3 +16882,8 @@ trades +43 pt vs rest -77 pt. Refuted. Report: reports/warrior_pullback.md.
 - Keep the current sleeve. Universe beyond the top 500 is not on disk.
 ## 2026-12-24 Barchart highest-IV scanner: already covered (`engine/reports/barchart_high_iv_scanner.md`)
 - Page not readable (HTTP 202, JavaScript table). No new run. Single-stock IV cross-section (round 22), single-name premium selling with IV/RV filters and options on the 4% up-day swing trades are all refuted; QQQ IV rank already used. Open: IV as tie-break score for the top-100 swing sleeve when slots are full.
+## 2026-12-24 Stock borrow history on disk (IBorrowDesk export)
+- IBorrowDesk export (user download, project `.data/iborrowdesk-export-*.zip`): IBKR borrow fee %, rebate %, shares available per security per day, 2015-07-13 to 2026-12-22. US: 45.8M rows, 39,140 tickers, 44,083 IB contract IDs.
+- Loader `engine.data.borrow()` builds `engine/.cache/iborrowdesk/usa.parquet` (shared via cache_share.sh).
+- Limits: one 09:30 ET snapshot per day before 2021-02-01 and in 2024-01-12..02-16, 2024-03-29..10-04 (low/high blank); rebate from 2021-02-01; ticker is IB's latest symbol (old symbols not recorded), so renamed names need a join on our symbol-of-the-day; one broker's view.
+- Unblocks: borrow split of 4%-day recoveries, Reg SHO threshold shorts with real fee/availability, hard-to-borrow put screen, shell/ATM-offering shorts. `swing_borrow_split.md` claim "only last several months" corrected.
