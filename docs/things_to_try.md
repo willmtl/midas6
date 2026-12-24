@@ -634,4 +634,6 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [x] Short-squeeze with short interest / free float (SEC EntityPublicFloat). **Refuted** (log 197): detection no better OOS, long entries 0% positive IS. Needs a point-in-time vendor float history to retest.
 - [x] Short-squeeze intraday long entries on the log 196 setups (open, prior-day-high, opening range, 5% dip). **Refuted** (log 198): 0% of configs positive median OOS; the lone dip survivor fails its neighbours.
 - [ ] Paper-test the short-squeeze dip entry (log 199): ledger paper/squeeze_dip.jsonl; score at >= 30 signals (~mid 2027).
+- [x] Bull call spread to reach Sharpe 3 (grid, sleeves, overlay on the stack + shells; QQQ/SPY, AAPL/MSFT/NVDA, top-5, top-10, sector ETFs + IWM; 16:15 and 15:50). **Refuted** (engine/reports/bull_call_all.md): no out-of-sample result beats the base (best 2.62 vs 2.65).
+- [ ] Bull call on the stack's own entry days. *Blocked: the swing sleeve's 163 trades span about 100 names, only 20 have 15:50 chains; about 300 h of fetch to unblock (engine/reports/bull_call_all.md).*
 - [x] Short-squeeze with a different squeeze definition (shorts covered / run held), alarm refit. **Refuted** (log 200): no better detection, 0 configs positive in both halves.
