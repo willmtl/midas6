@@ -23,7 +23,7 @@ print(f"{len(puts)} live puts", flush=True)
 def new_put(d, slot=None, sp=None):
     """New 0.20-delta put in the expiry the close pick takes: (credit after costs, payoff at expiry, strike) at the close or a 5-min slot."""
     row = pick(t.surface(d, 'P', bt.rate.get(d, 0)), 0.20, 7, (0.10, 0.30), bt.cfg.costs)
-    if row is None:
+    if row is None or pd.Timestamp(row.expiration) > sess[-1]:   # expiry past the data: no settle
         return None
     if slot is None:
         return sell(row), pay(row.strike, row.expiration), row.strike
