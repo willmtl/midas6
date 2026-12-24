@@ -589,7 +589,7 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [x] 19. Quarterly witching weeks. Refuted on p4 (round 36): flat in witching weeks OOS 2.53 = p4; low inside-Sharpe comes from 2021-22 and 2026 only. [report](../engine/reports/sharpe3_round36_calendar_gates.md)
 - [ ] 20. Nasdaq-100 annual reconstitution and special rebalances.
 - [ ] 21. Leveraged-ETF rebalancing flow at the close.
-- [ ] 22. Mega-cap earnings-cluster weeks. *Blocked: core_earningsevent has no rows for the 7 mega-caps; needs an earnings-date history (EODHD calendar).* [report](../engine/reports/sharpe3_round36_calendar_gates.md)
+- [x] 22. Mega-cap earnings-cluster weeks. Refuted (round 36, EODHD calendar): p4 earns more in clusters (IS 5.54 / OOS 3.27), but neither gating nor sizing up beats the turbulence gate alone (best OOS 2.84 vs 2.88). [report](../engine/reports/sharpe3_round36_calendar_gates.md)
 - [ ] 23. Buyback-blackout share of QQQ cap.
 - [ ] 24. Meta-labeling the wheel entries.
 - [ ] 25. Conformal prediction band for the weekly strike.
