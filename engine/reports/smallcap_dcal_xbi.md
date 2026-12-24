@@ -34,3 +34,8 @@ Limits of this run:
 
 Verdict: refuted. Even at mid the median cycle is about flat, and the XBI bid/ask (7d options 3-6% OTM: 16% of mid,
 see smallcap_etf_liquidity.md) eats the whole edge. Not worth a 15:30 rerun.
+
+## Rerun with full 2024 data (2026-12-24, later)
+2024 H2 chains fetched (thetadata Python library, `THETA_DIRECT=1`), rerun without `_offline.py`, still 15:50 quotes.
+260 cycles. Mid: OOS mean +0.96% / median +0.85% / win 52%, top 5 = 294% of the sum. 25% toward natural: all mean -3.35% /
+median -4.70% / win 41%; IS +0.02% / -3.99%; OOS -7.47% / -5.16%; 2026 median -17.1%. Verdict unchanged: refuted.
