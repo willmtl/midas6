@@ -30,6 +30,7 @@ Point-in-time, write-once fetch caches (safe to share between worktrees):
 | `splits/`, `dividends/`, `earnings/`, `fred/` | corporate actions, EPS dates, macro series (file name carries the fetch date) | Polygon, EODHD, FRED |
 | `finra/`, `gdelt/` | FINRA weekly OTC volume, GDELT news tone | FINRA, GDELT |
 | `iborrowdesk/usa.parquet` | stock borrow fee %, rebate %, shares available (IB), `engine.data.borrow()` | IBorrowDesk export, project `.data/iborrowdesk-export-*.zip` (usa, canada, europe, asia, mexico) |
+| `ib1m/QQQ/{TRADES,BID_ASK}/<day>.parquet` | QQQ regular-session 1m bars from IBKR: trades (with average price) and BID_ASK (open = time-average bid, close = time-average ask) | IBKR read-only API, `engine/experiments/noise_band_paper.py` |
 | `expirations/`, `regsho/`, `sec_ftd/`, `edgar/` | option expiration lists, Reg SHO threshold lists, SEC fails-to-deliver, EDGAR filings | ThetaData, Nasdaq, SEC |
 | `crypto1h/` | crypto 1h bars (BTC ETH SOL ADA AVAX BNB DOGE XRP, `<SYM>-USD.CC_<fetch date>`), 2020-10 → | EODHD (`intraday_data.fetch_1h`) |
 | `kalshi/` | Kalshi daily BTC range (KXBTC 5 pm ET): settled event list, `markets/<event>` (strikes, result), `candles/<event>` (hourly yes bid/ask, buckets within 6% of spot), 2024-06 → | Kalshi public API (`experiments/kalshi_btc_range.py`) |
