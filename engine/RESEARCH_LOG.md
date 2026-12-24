@@ -16575,3 +16575,25 @@ Large caps that rise >= 8% on earnings: excess over QQQ after 10 days falls from
 minus QQQ: top 30 17.9% CAGR, Sharpe 0.74, Omega 1.29, 8.5% without the best 3 months (2023+: -1.8%). Placebo moves of
 +4-8%: x10 -1.74 (t -3.2). Weakened by survivorship, not adopted. x20 +2.3-2.6 (t 2.0-2.4) is what remains.
 Report: reports/mega_shock_pit.md.
+
+## 2026-12-24: Stack stock signals on small caps (`engine/experiments/smallcap_signals.py`)
+RSI(2) dip-buy, 3 down days hold 5, 5-bar z-score and deep pullback on point-in-time single names under $2B (delisted
+kept), biotech vs non-bio, 25 bp a side: none beats costs or raises the stack (best: biotech deep pullback 0.54, zero
+without its best 10 days). 50 bp a side: all negative. Bad prints: 371 of 734 >100% days masked as fake, 363 kept;
+split rows exist for only 105 of 232 such tickers. IWM/XBI at 2 bp add +0.10-0.16 to stack Sharpe on 49-81 trades, not
+adopted. Report: reports/smallcap_signals.md.
+
+## 2026-12-24: Volume lead-lag inside small caps (`engine/experiments/smallcap_leadlag.py`)
+Daily-rebalanced terciles showed 250% CAGR (bid-ask bounce). Weekly buy-and-hold: slope ~0, lead-lag book Sharpe -0.08
+(all), 0.04 (biotech), 0.24 (non-bio); every version lowers the stack. Refuted. Report: reports/smallcap_leadlag.md.
+
+## 2026-12-24: Noise-area intraday momentum on XBI and IWC (`engine/experiments/noise_band_small.py`)
+XBI Sharpe -0.23 (IS -0.26, OOS -0.21) at 1 bp, IWC -0.76; 3 bp: -1.05 / -1.77. Refuted. Report: reports/noise_band_small.md.
+
+## 2026-12-24: ATM-offering 8-K short, biotech vs non-bio (`engine/experiments/atm_bio.py`)
+2,097 events (513 biotech by SIC). Every biotech cell loses and lowers the stack. Non-bio small/21 days: Sharpe 0.39,
+stack +0.2x 2.44 vs 2.36, but negative without the best 10 days and chosen after the fact. Not adopted. Report: reports/atm_bio.md.
+
+## 2026-12-24: Investing.com first-mention long, small/biotech split (`engine/experiments/atm_bio.py inv`)
+6,328 events (246 biotech). Small cells lose; non-bio all/63 Sharpe 0.60 but stack +0.2x 2.32 < 2.36. Refuted on
+small caps and biotech. Report: reports/inv_bio.md.
