@@ -1,0 +1,74 @@
+events 34610, simulated trade rows 333815, configs 1080 (899 with IS n >= 30)
+share of configs with positive median: IS 25%, OOS 60% (same configs)
+
+== IS-best config by median: alarm q2%, run +100% in 5d, trigger down, stop +50%, target -30%, time 20
+  IS 2020-23   n   30 ( 0.7/mo) median +22.2% win  67% mean ex-top5%  +3.8% mean ex-worst5%  +7.6% worst  -54.4% 1%  -53.9% best +55.3% | median ex-GME/AMC/BBBY +12.4% ex-2021 +15.3% | fee median 6.5%
+  OOS 2024+    n   22 ( 0.7/mo) median  +2.8% win  55% mean ex-top5%  -1.4% mean ex-worst5%  +2.8% worst  -52.1% 1%  -52.0% best +35.4% | median ex-GME/AMC/BBBY  +2.8% ex-2021  +2.8% | fee median 10.8%
+  OOS exits: {'time': 11, 'target': 8, 'stop': 3}; worst 5 OOS: LUMN 2024-08-02 -52%, MULN 2024-05-01 -52%, IRBT 2025-12-04 -50%, REPL 2026-08-05 -36%, ISPO 2024-08-05 -26%
+
+== IS-best with alarm q0.5%: alarm q0.5%, run +40% in 10d, trigger off25, stop +50%, target -30%, time 20
+  IS 2020-23   n   56 ( 1.2/mo) median +13.1% win  55% mean ex-top5%  -5.0% mean ex-worst5%  +0.0% worst  -97.4% 1%  -80.1% best +61.1% | median ex-GME/AMC/BBBY +13.1% ex-2021  +2.8% | fee median 18.8%
+  OOS 2024+    n   46 ( 1.3/mo) median +17.1% win  72% mean ex-top5%  +3.6% mean ex-worst5%  +8.5% worst  -55.1% 1%  -53.6% best +68.0% | median ex-GME/AMC/BBBY +15.9% ex-2021 +17.1% | fee median 11.4%
+  OOS exits: {'target': 20, 'time': 18, 'stop': 8}; worst 5 OOS: QNTM 2025-03-21 -55%, MULN 2024-05-01 -52%, MNTS 2026-04-29 -52%, SOUN 2024-03-04 -51%, RR 2025-09-02 -51%
+
+== IS-best with alarm q2%: alarm q2%, run +100% in 5d, trigger down, stop +50%, target -30%, time 20
+  IS 2020-23   n   30 ( 0.7/mo) median +22.2% win  67% mean ex-top5%  +3.8% mean ex-worst5%  +7.6% worst  -54.4% 1%  -53.9% best +55.3% | median ex-GME/AMC/BBBY +12.4% ex-2021 +15.3% | fee median 6.5%
+  OOS 2024+    n   22 ( 0.7/mo) median  +2.8% win  55% mean ex-top5%  -1.4% mean ex-worst5%  +2.8% worst  -52.1% 1%  -52.0% best +35.4% | median ex-GME/AMC/BBBY  +2.8% ex-2021  +2.8% | fee median 10.8%
+  OOS exits: {'time': 11, 'target': 8, 'stop': 3}; worst 5 OOS: LUMN 2024-08-02 -52%, MULN 2024-05-01 -52%, IRBT 2025-12-04 -50%, REPL 2026-08-05 -36%, ISPO 2024-08-05 -26%
+
+== IS-best with alarm hiSI: alarm hiSI, run +100% in 5d, trigger off15, stop +50%, target -30%, time 20
+  IS 2020-23   n   62 ( 1.3/mo) median +11.1% win  61% mean ex-top5%  -1.6% mean ex-worst5%  +3.5% worst  -71.1% 1%  -58.7% best +56.9% | median ex-GME/AMC/BBBY +10.7% ex-2021 +13.5% | fee median 2.4%
+  OOS 2024+    n   44 ( 1.3/mo) median  +8.5% win  61% mean ex-top5%  +3.4% mean ex-worst5%  +8.6% worst  -50.3% 1%  -50.3% best +68.0% | median ex-GME/AMC/BBBY  +6.0% ex-2021  +8.5% | fee median 2.9%
+  OOS exits: {'time': 20, 'target': 18, 'stop': 6}; worst 5 OOS: ASTS 2024-05-21 -50%, PSNL 2024-07-22 -50%, CELC 2025-07-28 -50%, SATL 2026-03-30 -50%, FSLY 2026-02-23 -50%
+
+== IS-best with trigger down: alarm q2%, run +100% in 5d, trigger down, stop +50%, target -30%, time 20
+  IS 2020-23   n   30 ( 0.7/mo) median +22.2% win  67% mean ex-top5%  +3.8% mean ex-worst5%  +7.6% worst  -54.4% 1%  -53.9% best +55.3% | median ex-GME/AMC/BBBY +12.4% ex-2021 +15.3% | fee median 6.5%
+  OOS 2024+    n   22 ( 0.7/mo) median  +2.8% win  55% mean ex-top5%  -1.4% mean ex-worst5%  +2.8% worst  -52.1% 1%  -52.0% best +35.4% | median ex-GME/AMC/BBBY  +2.8% ex-2021  +2.8% | fee median 10.8%
+  OOS exits: {'time': 11, 'target': 8, 'stop': 3}; worst 5 OOS: LUMN 2024-08-02 -52%, MULN 2024-05-01 -52%, IRBT 2025-12-04 -50%, REPL 2026-08-05 -36%, ISPO 2024-08-05 -26%
+
+== IS-best with trigger lowbreak: alarm q2%, run +60% in 5d, trigger lowbreak, stop +50%, target -30%, time 5
+  IS 2020-23   n   94 ( 2.1/mo) median  +3.6% win  61% mean ex-top5%  +0.0% mean ex-worst5%  +4.0% worst  -72.4% 1%  -53.8% best +40.4% | median ex-GME/AMC/BBBY  +3.8% ex-2021  +3.8% | fee median 1.8%
+  OOS 2024+    n   67 ( 2.0/mo) median  -0.6% win  48% mean ex-top5%  -8.7% mean ex-worst5%  -4.9% worst  -55.1% 1%  -53.1% best +28.7% | median ex-GME/AMC/BBBY  -0.6% ex-2021  -0.6% | fee median 6.8%
+  OOS exits: {'time': 54, 'stop': 10, 'target': 3}; worst 5 OOS: QNTM 2025-03-21 -55%, LUMN 2024-08-02 -52%, DPRO 2025-10-06 -52%, MULN 2024-05-01 -52%, IRBT 2025-12-08 -51%
+
+== IS-best with trigger gapdown: alarm q2%, run +100% in 10d, trigger gapdown, stop +50%, target -30%, time 20
+  IS 2020-23   n   30 ( 0.7/mo) median +13.2% win  60% mean ex-top5%  +3.8% mean ex-worst5%  +7.0% worst  -57.8% 1%  -56.5% best +33.2% | median ex-GME/AMC/BBBY +16.1% ex-2021 +13.2% | fee median 42.5%
+  OOS 2024+    n   36 ( 1.0/mo) median  -0.6% win  47% mean ex-top5%  -7.8% mean ex-worst5%  -4.4% worst  -87.1% 1%  -85.2% best +31.5% | median ex-GME/AMC/BBBY  -0.1% ex-2021  -0.6% | fee median 7.5%
+  OOS exits: {'time': 18, 'target': 11, 'stop': 7}; worst 5 OOS: GME 2024-05-17 -87%, LUMN 2024-08-05 -82%, SOUN 2024-03-01 -51%, CD 2026-10-14 -51%, PRCH 2024-11-12 -51%
+
+== IS-best with trigger off15: alarm hiSI, run +100% in 5d, trigger off15, stop +50%, target -30%, time 20
+  IS 2020-23   n   62 ( 1.3/mo) median +11.1% win  61% mean ex-top5%  -1.6% mean ex-worst5%  +3.5% worst  -71.1% 1%  -58.7% best +56.9% | median ex-GME/AMC/BBBY +10.7% ex-2021 +13.5% | fee median 2.4%
+  OOS 2024+    n   44 ( 1.3/mo) median  +8.5% win  61% mean ex-top5%  +3.4% mean ex-worst5%  +8.6% worst  -50.3% 1%  -50.3% best +68.0% | median ex-GME/AMC/BBBY  +6.0% ex-2021  +8.5% | fee median 2.9%
+  OOS exits: {'time': 20, 'target': 18, 'stop': 6}; worst 5 OOS: ASTS 2024-05-21 -50%, PSNL 2024-07-22 -50%, CELC 2025-07-28 -50%, SATL 2026-03-30 -50%, FSLY 2026-02-23 -50%
+
+== IS-best with trigger off25: alarm q0.5%, run +40% in 10d, trigger off25, stop +50%, target -30%, time 20
+  IS 2020-23   n   56 ( 1.2/mo) median +13.1% win  55% mean ex-top5%  -5.0% mean ex-worst5%  +0.0% worst  -97.4% 1%  -80.1% best +61.1% | median ex-GME/AMC/BBBY +13.1% ex-2021  +2.8% | fee median 18.8%
+  OOS 2024+    n   46 ( 1.3/mo) median +17.1% win  72% mean ex-top5%  +3.6% mean ex-worst5%  +8.5% worst  -55.1% 1%  -53.6% best +68.0% | median ex-GME/AMC/BBBY +15.9% ex-2021 +17.1% | fee median 11.4%
+  OOS exits: {'target': 20, 'time': 18, 'stop': 8}; worst 5 OOS: QNTM 2025-03-21 -55%, MULN 2024-05-01 -52%, MNTS 2026-04-29 -52%, SOUN 2024-03-04 -51%, RR 2025-09-02 -51%
+
+== top 25 configs by IS median (OOS alongside)
+  alarm q2%, run +100% in 5d, trigger down, stop +50%, target -30%, time 20                       IS n   30 +22.2% | OOS n   22  +2.8%
+  alarm q2%, run +100% in 5d, trigger down, stop +50%, target -30%, time 10                       IS n   30 +13.4% | OOS n   22  +7.4%
+  alarm q2%, run +100% in 10d, trigger gapdown, stop +50%, target -30%, time 20                   IS n   30 +13.2% | OOS n   36  -0.6%
+  alarm q0.5%, run +40% in 10d, trigger off25, stop +50%, target -30%, time 20                    IS n   56 +13.1% | OOS n   46 +17.1%
+  alarm q0.5%, run +60% in 10d, trigger gapdown, stop +50%, target -30%, time 20                  IS n   30 +11.5% | OOS n   47  +8.3%
+  alarm hiSI, run +100% in 5d, trigger off15, stop +50%, target -30%, time 20                     IS n   62 +11.1% | OOS n   44  +8.5%
+  alarm q0.5%, run +60% in 10d, trigger gapdown, stop +50%, target -30%, time 10                  IS n   30 +10.8% | OOS n   47  -4.9%
+  alarm q0.5%, run +60% in 10d, trigger off25, stop +50%, target -30%, time 10                    IS n   32 +10.5% | OOS n   36  +7.3%
+  alarm q2%, run +100% in 5d, trigger down, stop +50%, target -30%, time 5                        IS n   30 +10.1% | OOS n   22  +6.1%
+  alarm q2%, run +100% in 5d, trigger down, stop +50%, target none, time 5                        IS n   30 +10.1% | OOS n   22  +6.1%
+  alarm q0.5%, run +60% in 10d, trigger off25, stop +50%, target -30%, time 20                    IS n   32  +9.8% | OOS n   36 +17.2%
+  alarm q2%, run +100% in 10d, trigger gapdown, stop +50%, target -30%, time 10                   IS n   30  +8.9% | OOS n   36  -3.7%
+  alarm q2%, run +60% in 5d, trigger off15, stop +50%, target -30%, time 20                       IS n   97  +8.1% | OOS n   72  +8.6%
+  alarm hiSI, run +100% in 5d, trigger off25, stop +50%, target -30%, time 20                     IS n   48  +7.9% | OOS n   30  +3.7%
+  alarm q0.5%, run +60% in 5d, trigger off15, stop +50%, target -30%, time 20                     IS n   50  +7.4% | OOS n   37 +18.5%
+  alarm hiSI, run +100% in 5d, trigger off15, stop +50%, target none, time 20                     IS n   59  +7.1% | OOS n   43  +6.0%
+  alarm hiSI, run +100% in 10d, trigger off15, stop +50%, target -30%, time 20                    IS n  107  +7.1% | OOS n   71 +10.4%
+  alarm q2%, run +100% in 10d, trigger gapdown, stop +25%, target -30%, time 20                   IS n   30  +6.7% | OOS n   36  -6.5%
+  alarm hiSI, run +100% in 5d, trigger gapdown, stop +50%, target -30%, time 20                   IS n   52  +6.6% | OOS n   31 -13.6%
+  alarm q0.5%, run +60% in 5d, trigger off25, stop +50%, target -30%, time 5                      IS n   40  +6.5% | OOS n   25  +0.4%
+  alarm q0.5%, run +60% in 5d, trigger off25, stop +50%, target none, time 5                      IS n   40  +6.5% | OOS n   25  +0.4%
+  alarm q0.5%, run +60% in 5d, trigger down, stop +50%, target none, time 5                       IS n   54  +6.3% | OOS n   42  -0.7%
+  alarm q0.5%, run +60% in 5d, trigger down, stop +50%, target -30%, time 5                       IS n   54  +6.3% | OOS n   42  -0.7%
+  alarm hiSI, run +100% in 5d, trigger off25, stop +50%, target -30%, time 10                     IS n   48  +6.2% | OOS n   30  +6.6%
+  alarm q2%, run +60% in 5d, trigger down, stop +50%, target none, time 5                         IS n  112  +6.0% | OOS n   80  -0.7%

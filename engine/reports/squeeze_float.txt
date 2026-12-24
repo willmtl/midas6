@@ -1,0 +1,34 @@
+names with a float fraction: 2183 of 2632 with SI; eligible name-days covered 67%; float fraction median 0.97
+
+(a) precision for a squeeze in the next 10 sessions (name-days, float covered), IS | OOS
+  all covered                       0.3% (n 1062147) |  0.4% (n  990363)
+  SI / shares >= 15%                3.1% (n   37855) |  3.1% (n   60791)
+  SI / shares >= 30%                3.8% (n    7335) |  2.8% (n    8556)
+  SI / shares >= 50%                2.6% (n    5102) |  3.1% (n    3465)
+  SI / float >= 30%                 2.5% (n   18855) |  2.9% (n   27458)
+  SI / float >= 50%                 1.5% (n   11546) |  2.7% (n   11197)
+  SI / float >= 100%                1.0% (n    7762) |  2.5% (n    5909)
+  alarm q0.5%                       7.5% (n    2073) |  6.6% (n    3341)
+  alarm q0.5% & SI / float >= 50%  10.6% (n     498) |  6.8% (n    1212)
+  alarm q0.5% & SI / float >= 100%  9.1% (n     165) |  7.5% (n     695)
+  alarm q2%                         6.1% (n    7766) |  5.4% (n   10811)
+  alarm q2% & SI / float >= 50%     7.6% (n    1196) |  6.1% (n    2488)
+  alarm q2% & SI / float >= 100%    5.5% (n     567) |  6.1% (n    1352)
+
+(b) long entries: events 1212, configs 180 (108 with IS n >= 30); positive median IS 0%, OOS 10%, both 0
+
+== IS-best sif100 early +25%, stop -15%, target +60%, time 5
+  IS           n   34 ( 0.8/mo) median  -1.3% win  41% mean ex-top5%  -3.3% mean ex-worst5%  -0.8% worst  -21.6% 1%  -19.5% best +59.8% | median ex-GME/AMC/BBBY  -0.7% ex-2021  -0.7% | fee median 1.6%
+  OOS          n   58 ( 1.8/mo) median -14.2% win  29% mean ex-top5%  -5.3% mean ex-worst5%  -2.2% worst  -28.1% 1%  -21.2% best +68.6% | median ex-GME/AMC/BBBY -14.2% ex-2021 -14.2% | fee median 6.4%
+
+== IS-best sif100 first, stop -25%, target +30%, time 10
+  IS           n   56 ( 1.4/mo) median  -1.1% win  45% mean ex-top5%  -1.6% mean ex-worst5%  +0.5% worst  -25.2% 1%  -25.2% best +30.0% | median ex-GME/AMC/BBBY  -1.2% ex-2021  -2.0% | fee median 0.3%
+  OOS          n   48 ( 1.4/mo) median  -5.1% win  46% mean ex-top5%  -0.9% mean ex-worst5%  +1.6% worst  -25.2% 1%  -25.2% best +33.3% | median ex-GME/AMC/BBBY  -5.1% ex-2021  -5.1% | fee median 0.9%
+
+== IS-best sif50 early +25%, stop -25%, target +30%, time 5
+  IS           n   56 ( 1.3/mo) median  -2.4% win  43% mean ex-top5%  -3.0% mean ex-worst5%  +0.1% worst  -29.2% 1%  -27.1% best +76.8% | median ex-GME/AMC/BBBY  -3.0% ex-2021  -1.3% | fee median 2.3%
+  OOS          n   97 ( 2.8/mo) median  -6.7% win  39% mean ex-top5%  -2.1% mean ex-worst5%  +0.6% worst  -28.1% 1%  -25.3% best +49.9% | median ex-GME/AMC/BBBY  -6.7% ex-2021  -6.7% | fee median 3.0%
+
+== IS-best sif50 first, stop -25%, target +30%, time 5
+  IS           n   76 ( 1.7/mo) median  -0.7% win  47% mean ex-top5%  -2.2% mean ex-worst5%  +0.0% worst  -25.2% 1%  -25.2% best +29.8% | median ex-GME/AMC/BBBY  -0.3% ex-2021  -1.3% | fee median 0.4%
+  OOS          n   84 ( 2.5/mo) median  +0.2% win  51% mean ex-top5%  +0.2% mean ex-worst5%  +3.0% worst  -25.2% 1%  -25.2% best +35.1% | median ex-GME/AMC/BBBY  +0.2% ex-2021  +0.2% | fee median 0.7%

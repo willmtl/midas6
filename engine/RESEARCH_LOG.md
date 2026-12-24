@@ -14312,6 +14312,8 @@ Copies of the wheel_flag_rebal template that the log 47/48 sweeps fixed only par
 - Follow-up 4 (ex-ante universe, 2019 top-10 market caps, EOD chains): 5.2% of the grid passes. IS-selected sleeves lower OOS (fit 1.94, equal weight 2.59 vs base 2.65); unselected sleeves give 2.64 full. Bull call cannot make Sharpe 3 out of sample.
 - Follow-up 5 (top-5 2019 market caps at 15:50): 8.3% of the grid passes (7.5% at 16:15), but OOS gets worse: IS-selected sleeves fit 1.81 (16:15: 2.09), equal weight w10% 2.57, unselected fit 2.59, all below the base's 2.64. 15:50 does not rescue bull call; Sharpe 3 out of sample is not reachable with it. Report: engine/reports/bull_call_all.md.
 - Follow-up 6 (full ex-ante top-10 at 15:50, BRK.B/JPM/V/JNJ/WMT fetched): 5.7% of the grid passes. IS-selected top 150 fit OOS 1.78 (16:15: 1.94). Equal weight w10% gives full 3.00 but OOS 2.60, and w20%/w30% are lower (2.50/2.35). The ungated 1,470 sleeves score OOS 2.51 at w10%. Nothing beats the base's OOS 2.64, so bull call is closed: Sharpe 3 only in-sample. Report: engine/reports/bull_call_all.md.
+- Follow-up 7 (sector ETFs XLK/XLF/XLE/XLV + IWM at 15:50, sector chains fetched and published): only 2.5% of the grid passes, the weakest universe tested. IS-selected top 150 fit OOS 2.11; equal weight w10% gives full 2.97 but OOS 2.62 (base 2.65); the ungated 735 sleeves score OOS 2.31 at w10%. Nothing beats the base OOS, so bull call fails on every universe and quote time tested. Report: engine/reports/bull_call_all.md.
+- Follow-up 8, blocked (bull call on the stack's own entry days): the wheel holds QQQ nearly every day, which is the ungated QQQ bull call already tested (it loses money). The pullback10 swing sleeve's 163 trades since 2020 cover about 100 single names, and only 20 trades have 15:50 chains. Unblocking would need about 300 h of ThetaData fetch; not worth it. Report: engine/reports/bull_call_all.md.
 
 ## (100) 2026-12-22 sleeve size by regime, buffered regime, best pieces together (report engine/reports/stack_mix_mr_btc.md)
 - Sleeve 12% slots calm / 3% in high-vol: +0.05-0.08 all and OOS. VIX 22/18 buffer: no change.
@@ -17049,6 +17051,12 @@ once the terminal works. New `engine.data.chain_day`: per-day 15:50 chain, facto
 - Stock entries (round-1 exits, IS grid): borrow-model top-5 watchlist OOS median -8.5%, win 18%, ex-top-5% -3.9% (n28); log-187 top-10 -8.5%, win 8%; fee-spike trigger (best IS, -1.2%) OOS -19.2%, worst -67.7% (SAVE). None of top-200 IS configs positive OOS median; IS gains = GME +349%, AMC +162%, BBBY +58%, ex those IS median -8.5%.
 - `squeeze_borrow_entries(date)` reference only. Limits: IBKR latest-symbol tickers (renames missed), coverage 88/96%, 09:30 snapshot only pre-2021-02, availability vs own peak as utilization proxy. Report: [squeeze_borrow](reports/squeeze_borrow.md).
 
+## (191) Short-squeeze options after confirmation (round 2 part c): refuted
+- 799 confirmations (456 daily two-stage, 343 intraday opening-range breakout) from log 189; 565 priced (skipped: 80 no options, 40 no 15:50 chain, 77 no exit quote, 36 no exit, 1 no spot). Buy at the 15:50 ask, sell at the bid. Direct ThetaData client (`THETA_DIRECT=1`), terminal stopped meanwhile.
+- 48 configs: long ATM call or ATM/+20%/+30% call spread, first expiry >= 7d or >= 14d, exit at 2x, after 5 sessions or after 10 sessions. Debit median 7-13% of spot.
+- Every config: IS 2020-23 median -45% to -100%, OOS 2024+ median -57% to -100%, win 12-30%; mean without the top 5% -35% to -81%. Wins are rare outliers (best +3,102% IS, +1,333% OOS) that do not carry the sum: every sum negative.
+- Best: intraday long call >= 14d, exit after 5 sessions: IS median -45.3% (n184), OOS -61.4% (n116). Shorter holds lose less only because they keep more time value; no config is close to break-even.
+- Verdict: options do not rescue the entry. With logs 187-190 every tested entry (call spreads on the alarm, two-stage stock, precision filters, intraday breakout, borrow-fee triggers, calls after confirmation) loses OOS. Detection works (AUC 0.80-0.81); being early with paid-for convexity does not. Report: [squeeze_entry2](reports/squeeze_entry2.md).
 ## 2026-12-24 25 new things to try (`engine/reports/new_ideas_2026-12-24.md`)
 Swept RESEARCH_LOG, things_to_try and 1,149 reports for untried ideas (keyword hits 0-4 each). 25 ideas: contract selection (fixed-premium strike, broken-wing put butterfly, deep-ITM call stock replacement, in-the-money covered call exit), volatility gates (variance-swap VRP, GARCH, hidden Markov regimes, change-point, vol-of-vol, sticky-strike, skew steepening, semivariance), stack sizing (half-Kelly, leg correlation, volatility-managed, turbulence, absorption ratio), calendar effects (weekend theta, quarterly witching, Nasdaq-100 reconstitution, leveraged-ETF close flow, mega-cap earnings clusters, buyback blackout), signal engineering (meta-labeling, conformal strike band). None tested; backlog in docs/things_to_try.md.
 
@@ -17488,6 +17496,23 @@ Verdict: refuted. IS winners (vol-of-vol gate q.7 3.04, no-take-profit spread 3.
 exists for; the deep-ITM call pays more extrinsic than the freed cash earns; sticky strike ties OOS but is far worse IS, so it would never be picked.
 Backlog 2, 3, 9, 10 closed. Every backlog item testable on disk is now tested; only 5 (variance-swap replication) waits on ThetaData.
 
+## (192) Short-squeeze other side after confirmation (bear call spreads, long puts): refuted
+- Same 799 confirmations and cached 15:50 chains as log 191; 695 priced. Bear call spreads ATM/+20%, ATM/+30%, +20%/+40%, first expiry >= 7d or 14d, exit after 5 or 10 sessions or at expiry; long ATM put.
+- Held to expiry, bear call spreads have positive medians in both halves (+4% to +11% of max risk, win 57-82%), the first positive medians in the squeeze series. Every sum is still negative: continuing squeezes cost the full max risk and outweigh the credits. Closest: daily +20%/+40% 7d: OOS median +4.2%, win 80%, sum -1.1 on n70 (IS sum -2.5 on n170).
+- Time exits worse (medians -12% to 0%); long ATM puts median -48% to -99%.
+- Verdict: selling the squeeze's rich calls is near break-even at best, not an edge. Report: [squeeze_entry2](reports/squeeze_entry2.md) part (e).
+
+## (193) Short-squeeze fade: short the stock after the peak: weak lead, paper-trade only
+- `engine/experiments/squeeze_fade.py`, daily bars + IBorrowDesk fee/availability on disk (fee charged, unborrowable days skipped, 0.2% round-trip slippage). 1,080 configs: alarm tier, run-up threshold, peak trigger, buy-stop, target, time exit; fit on IS 2020-23.
+- IS-picked (top-2% alarm, +100% in 5 days, first down close, stop +50%, target -30%, 20 sessions): IS median +22.2% win 67% (n30); OOS median +2.8% win 55% worst -52% (n22); OOS mean without the top 5% -1.4%. Ex-GME/AMC/BBBY OOS median +2.8%.
+- Grid: 60% of configs have a positive OOS median vs 25% IS (period effect, not selection). Top-0.5% alarm, +40% in 10 days, close 25% under the 5-day high: IS +13.1% (n56), OOS +17.1% win 72% (n46). Neighbours -5% to +17% OOS on 22-47 trades. The detector adds little: high short interest alone does about as well (OOS +8.5%, n44).
+- Tails: about 1 trade in 20 loses >= 50% (stop plus gaps). Limits: daily bars (halts not modelled), locate not guaranteed, 0.2% slippage optimistic (0.5-1.5% costs about 1 point of median).
+- Verdict: first squeeze trade with positive OOS medians across most of the grid, but the IS-picked config barely holds and samples are small. Paper-trade the top-0.5% / 25%-off-the-high config and the no-detector baseline with real IBKR locates and fees. Report: [squeeze_fade](reports/squeeze_fade.md).
+
+## (194) Short-squeeze bullish premium selling after confirmation (bull put spreads, covered calls): refuted
+- Same 799 confirmations and cached 15:50 chains as logs 191-192. Bull put spreads ATM/-20% and -20%/-40%; covered calls ATM and +20% (stock + 0.5% round trip); first expiry >= 7d or 14d; exit after 5 or 10 sessions or at expiry.
+- Held to expiry, -20%/-40% bull put spreads: medians +2% to +5% in both halves, win 61-70%, every sum negative (post-squeeze crashes take the full max risk). Best covered call (daily, ATM, >= 14d, expiry): IS median +2.6% sum -5.4 (n259), OOS +3.1% sum -0.8 (n130), worst -60% to -71%.
+- Verdict: selling the squeeze's rich premium in either direction gives positive medians but negative totals, the same pattern as the bear call spreads (log 192). No long entry into a squeeze found on historical data (logs 187-194). Report: [squeeze_entry2](reports/squeeze_entry2.md) part (f).
 ## Sharpe-3 round 44: short sleeves (de-SPAC shells, ATM-offering shorts at fee >= 10%) (2026-12-24) — ATM short: lead, tail-driven; de-SPAC: refuted
 
 Scripts: `engine/experiments/sharpe3_short_sleeve.py` (daily sleeves from `short_leads_real_borrow.py` events, real IBKR borrow fee each held day,
@@ -17560,3 +17585,28 @@ Gate as round 39: halve (or x1.5) the turbulence-gated four-signal portfolio whe
 
 Verdict: refuted. The IS pick (GARCH bottom x1.5) reads OOS 2.91 / no-10-best 2.50, a tie with the reference; the swap - realized decile flips
 sign between IS and OOS, as the VXN proxy did. Backlog 5 closed.
+
+## (195) Short-squeeze fade: paper-trade forward test scheduled (2026-12-24)
+- Follows log 193 (weak lead). `python -m engine.experiments.squeeze_fade paper` appends each new trigger of three configs from the last 5 sessions to the append-only ledger `engine/.cache/paper/squeeze_fade.jsonl`, with that day's IBKR borrow fee and shares available (IBKR ftp usa.txt, same source as the shell-short paper test).
+- Configs watched: OOS-best (top-0.5% alarm, +40% in 10 days, close 25% under the 5-day high), no detector (high short interest only, +100% in 5 days, close 15% under the high), IS-picked (top-2% alarm, +100% in 5 days, first down close). Trade rule unchanged: short at the next open, stop +50%, target -30%, 20 sessions.
+- Celery beat `squeeze-fade-paper-daily`, weekdays 23:10 UTC. Dry run over the last 60 sessions: 4 signals (SLS twice, Nov 2026, fee 0.76%, 1.5M shares available).
+- Scoring: rerun the backtest on the ledger rows once 20 sessions of bars exist; compare to the log 193 medians, and count signals with no locate or fee > 50%. Needs months (about 1-4 signals a month).
+
+## (196) Short-squeeze long entries at other times and in a hard-to-borrow universe: refuted (2026-12-24)
+- `squeeze_entry3`: buy the stock on the first alarm day, on an early move (+15% / +25% in 3 sessions), or on the second leg (after a +40% / +100% run-up and a 15% pullback, close above the previous high). Universes: top-0.5% / top-2% squeeze alarm, any high-short-interest name, or hard to borrow (IBorrowDesk fee >= 20%). Stops -15/-25%, targets none/+30/+60%, 5/10/20 sessions; 360 configs.
+- 3% of configs have a positive median in IS, 3% in OOS. IS-best (top-2% alarm, early +25%, stop -25%, target +30%, 20d): IS +3.6% (n545), OOS -7.8% (n307). Only config positive in both halves: high short interest, first day, +0.0% / +0.4% (noise). Hard to borrow is worse: early +15% IS -2.5%, OOS -3.5% (fee median 35-37%).
+- Closes the long side: every entry time tried since log 188 fails OOS. The short after the peak (logs 193, 195) stays the only lead. Report: engine/reports/squeeze_entry3.md.
+
+## (197) Short-squeeze: short interest as a share of free float: no better detection, entries refuted (2026-12-24)
+- Float fraction from SEC dei:EntityPublicFloat (10-K cover, PIT by filing date) / (close x shares outstanding at the Q2 end); 2,183 of 2,632 SI names, 67% of eligible name-days.
+- Detection (squeeze in the next 10 sessions): SI / float >= 50% precision 1.5% IS, 2.7% OOS, worse than SI / shares >= 50% (2.6% / 3.1%). Inside the top-0.5% alarm: 10.6% vs 7.5% IS, 6.8% vs 6.6% OOS: the IS gain does not hold.
+- Long entries (log 196 timings) on SI / float >= 50% / 100%: 0% of 108 configs positive median IS, 10% OOS, none both. Best: first day IS -0.7%, OOS +0.2%.
+- Limit: crude float (median fraction 0.97, clip at 1 binds), no vendor float history. Report: engine/reports/squeeze_float.md.
+
+## (198) Short-squeeze long entries intraday, log 196 setups: refuted (2026-12-24)
+- Next-day intraday entries (open, prior-day-high break, 30-min opening-range break, 5% dip under the open) on the top-0.5% / top-2% alarms and hard-to-borrow names; 12,624 events, Polygon 5-minute bars; stops day-low / -15% / -25%, targets none / +30% / +60%, 1-20 sessions; 0.5-1.5% costs.
+- 1,908 configs with IS n >= 30: positive median IS 2%, OOS 0%; 3 positive in both (all dip). Best of them (top-0.5% alarm, +25% in 3 days, dip, stop -25%, target +30%, 10 sessions): IS +3.1% (n120), OOS +2.1% (n76), but every neighbour (other stop, target, alarm) is negative OOS: chance.
+- Same-day exits lose in every cell. Closes the long side across entry time (daily and intraday), structure and universe (logs 188-198). Report: engine/reports/squeeze_entry4.md.
+
+## (199) Short-squeeze dip entry: forward paper test started (2026-12-24)
+- Log 198's lone survivor (buy 5% under the open the day after a top-0.5% alarm name rises >= 25% in 3 sessions; stop -25%, target +30%, 10 sessions) is likely chance, but it is the only long entry positive in both halves, so its signals are logged forward to paper/squeeze_dip.jsonl by the daily squeeze-fade paper job. Judge at >= 30 signals by forward median. First run: 3 signals. Report: engine/reports/squeeze_entry4.md.
