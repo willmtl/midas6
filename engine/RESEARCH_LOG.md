@@ -16859,3 +16859,9 @@ Daily total returns (bars plus ex-date dividends). In-sample period to 2019-12, 
 - Follow-up, fertilizer basket minus SPY: NTR+MOS+CF 2020+ IS +127.3 pt, OOS +39.7 (+11.0 ex-top 10%). MOS+CF minus SPY over
   2005-2019 (141 trades, never looked at): mean -10 bp, median +7 bp; one month later -54 / -58. Refuted as a lasting edge:
   it is the 2020+ fertilizer cycle, mostly the short side after the PPI falls.
+
+## 2026-12-24 Ross Cameron small-cap first pullback (`experiments/warrior_pullback.py`)
+All US gappers 2017-2026 (open 10%+ up, $2-20), 1-minute first-pullback breakout, stop under pullback low, relative
+volume gate known at entry: 4,371 trades. 2R exit gross -0.27% t-1.8 <2021 / -0.34% t-3.9 2021+; stop-or-close
+-1.11% / -0.66%; all five pillars (shares < 20M + news, 2021+) -0.68% t-2.0. Every year since 2018 negative; top 1% of
+trades +43 pt vs rest -77 pt. Refuted. Report: reports/warrior_pullback.md.
