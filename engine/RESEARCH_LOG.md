@@ -17698,3 +17698,10 @@ live 20.01 vs hold 10.44. Confirmed: timed covered calls beat holding shares on 
 - Pools: SI / free float >= 30%, IBorrowDesk fee >= 50%, < 100k shares available, in combinations, with and without the top-2% alarm; no $3 floor.
 - Precision (+50% in 10 sessions): best stacks 4.7% IS / 1.2% OOS (all three), 7.0% / 6.3% (alarm + fee), vs the alarm alone 7.6% / 6.7%. No gain.
 - Entries (log 196 grid): 0 of 558 configs positive in both halves; IS-best all-three early +15%: IS +5.0% (n36), OOS -14.5% (n42). Report: engine/reports/squeeze_classic.md.
+
+## 2026-12-24 Wheel's weak-day call timing on the RSI(2) dip-buy sleeve; cheap-implied-vol stock replacement (refuted)
+
+engine/experiments/rsi2_weakday_call.py: call sold only on weak days (EMA50, residual DD score, red day) on held sleeve days.
+15:50, 208 trades: hold 141.9 (in-sample 92.7 / out-of-sample 49.2); best weak 0.30 7d 135.2 (89.3 / 45.9); every-day calls worse.
+End-of-day 722 trades: hold 299.2, best 104.8. The sleeve already has a fast exit; the call only caps the rebound.
+Stock replacement only when implied / realized vol < 0.9–1.1: best 139.8 vs 141.9. Reports: rsi2_weakday_call.md, rsi2_call_variants.md.
