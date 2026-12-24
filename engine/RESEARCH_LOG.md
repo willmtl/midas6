@@ -17690,6 +17690,7 @@ never sell a call 20.92 / 0.94 / -34.68 | 23.11 / 0.98 / -34.68 | 18.14 / 0.88 /
 31.46 / 1.77 / -10.48 | 33.57 / 1.83 / -10.48 | 28.78 / 1.68 / -9.62; 0.50 every day 13.90 / 1.40 / -10.97. Without the best 10 days:
 live 20.01 vs hold 10.44. Confirmed: timed covered calls beat holding shares on the wheel. Report: engine/reports/wheel_calls_vs_hold.md.
 - Follow-up 2, call setup grid (`swing_wheel/atm_call_grid.py`, 36 variants: strike ATM / 5% / 10% ITM, 45 / 60 DTE, bid/ask < 5% filter, sleeve 30 / 45 / 60%): none beats the 30% share mix on IS CAGR and Sharpe; at every sleeve weight calls have lower Sharpe than shares, IS and OOS. Refuted; for more CAGR grow the share sleeve instead.
+- 2026-12-24, Follow-up 3, 60 / 90 day calls in the swing sleeve (`swing_wheel/atm_call_dte.py`, new `D.chain_win` window chains to 130 DTE): 0 of 18 variants beat the 30% share mix on IS CAGR and Sharpe; IS Sharpe 2.61-2.63 vs 2.68. 90 day ATM adds CAGR (OOS +1.2-2.5 pt at equal weight, beats shares on both only OOS); not adopted. Report: reports/atm_call_swap.md.
 
 ## (201) Short-squeeze: daily covering label from IBorrowDesk availability: refuted (2026-12-24)
 - Squeeze = +50% run where IBorrowDesk shares available double within 10 sessions after the cross (317 of 1,321 runs). Alarm refit: top-0.5% precision for that label 1.7% IS / 1.1% OOS vs 1.5% / 0.9% for the old alarm. Entries: 0 of 162 configs positive in both halves. Report: engine/reports/squeeze_cover.md.
@@ -17699,6 +17700,12 @@ live 20.01 vs hold 10.44. Confirmed: timed covered calls beat holding shares on 
 - Precision (+50% in 10 sessions): best stacks 4.7% IS / 1.2% OOS (all three), 7.0% / 6.3% (alarm + fee), vs the alarm alone 7.6% / 6.7%. No gain.
 - Entries (log 196 grid): 0 of 558 configs positive in both halves; IS-best all-three early +15%: IS +5.0% (n36), OOS -14.5% (n42). Report: engine/reports/squeeze_classic.md.
 
+## 2026-12-24 Wheel's weak-day call timing on the RSI(2) dip-buy sleeve; cheap-implied-vol stock replacement (refuted)
+
+engine/experiments/rsi2_weakday_call.py: call sold only on weak days (EMA50, residual DD score, red day) on held sleeve days.
+15:50, 208 trades: hold 141.9 (in-sample 92.7 / out-of-sample 49.2); best weak 0.30 7d 135.2 (89.3 / 45.9); every-day calls worse.
+End-of-day 722 trades: hold 299.2, best 104.8. The sleeve already has a fast exit; the call only caps the rebound.
+Stock replacement only when implied / realized vol < 0.9–1.1: best 139.8 vs 141.9. Reports: rsi2_weakday_call.md, rsi2_call_variants.md.
 ## 2026-12-24 Asymmetric beta to SPY on small caps: refuted (`engine/reports/smallcap_asym_beta.md`)
 Up-beta minus down-beta vs SPY, trailing 252d, flagship small-cap panel, monthly quintiles. Asymmetry does not persist
 (next-year rank corr median -0.004). Up-asymmetric fifth 9.0% / Sharpe 0.42 / -72% vs universe 14.2% / 0.60; long-short
@@ -17722,6 +17729,17 @@ Up-beta minus down-beta vs SPY, trailing 252d, flagship small-cap panel, monthly
 - New folder polymm/ (stdlib Python): recorder (gamma discovery, CLOB market channel, Binance bookTicker, official resolutions), fair value P(Up) from Binance 60 s TWAPs + EWMA vol, Avellaneda-Stoikov style quoter with requote threshold and optional step-ahead, FIFO queue paper exchange (cancels assumed behind us, latency param, Binance lead param), backtest report (window tails/halves, markouts 5/30/60 s, queue-ahead and time-to-expiry splits), live runner (paper; --live real orders untested, needs scanned py-clob-client). Compose service polymm-recorder.
 - Smoke backtest on 12 min of data: 12 windows, total +$96 from one window, -$9 without the best 5%; 30 s markout median negative. Not a verdict: needs 2-4 weeks of recording. Report: engine/reports/polymm_build.md.
 
+
+## 2026-12-24 Short-option follow-ups: overnight single leg, buying intraday straddles, new 0DTE intraday conditions, all refuted (lead: VIX > 30)
+- Report `engine/reports/short_option_followups.md`; scripts `engine/experiments/short_leg_carry.py`, `intraday_short_cond.py`.
+- Overnight single short leg / straddle / strangle (SPY, QQQ): only unhedged SPY short put .25 positive both halves
+  (+1.2 bp, t 1.9, worst -312 bp); hedged ~0, so it is market drift. Straddle executable -1.1 bp vs mid +1.2.
+- Long straddle 09:45 -> 15:55: SPY -4.5 bp (t -3.8), QQQ -7.0 (t -4.4); short side also negative executable.
+- 0DTE midday short spreads under rv/iv, trend, opening-range, VIX, ADX conditions: executable negative on all days;
+  t >= 3 in 16 of 1,476 rows vs t <= -3 in 107. Only cluster VIX > 30 (SPXW trend spread 12:30 +7.1% of risk, t 5.4,
+  n 56) but ~80% of those days are 2020/2022: lead only, paper-trade next high-VIX spell.
+- Bias found: `intraday.frame` drops strikes with a bid-0 side, hiding big-move losers at the close mark (fake
+  Sharpe 5-6 before fix). `qqq_overnight_condor.py` shares it; refuted verdict unchanged.
 ## 2026-12-24 Buyback follow-through (track record) and opportunistic announcements: refuted
 8-K new-program announcements (1,309) split by prior share retirement and by the 63-session move before the filing. Proven
 buyers lag talkers in-sample; the after-a-fall subset is SPY-like 2021+ (Sharpe 0.78 vs 0.75) and matches the after-a-rise
@@ -17733,3 +17751,6 @@ reaction: none. Open to close of the session after the filing, vs SPY: authoriza
 (n 209), OOS 2021+ med +0.21% net, mean +0.45%, t 3.0 (n 633); < 5% control about 0; big beats small in every gap bucket; $1B+
 market cap carries it (OOS $1-5B med +0.50%, > $5B +0.30%). Candidate: market-on-open/market-on-close, >= 5% and >= $1B. Report
 `engine/reports/buyback_authsize.md`.
+## (205) polymm: Polymarket historical data check (2026-12-24)
+- No historical order book anywhere: CLOB `/book` and WebSocket are current-state only; no bulk download; third parties (Goldsky, Dune, Allium) carry on-chain trades, not books. A queue-aware maker backtest needs our own recording (polymm-recorder).
+- Available now: `data-api.polymarket.com/v2/trades?condition=<id>` (on-chain fills, 1 s block timestamps, cursor pages, 3-year window; `start`/`end` ignored without `user`); `v2/prices-history?token_id=&start=&end=&bucket_seconds=` (1-min kept >= 7 days, 5-min >= 60 days, ranges <= 15 days). v1 data-api and CLOB `prices-history` return "retired". polymm code uses neither. Report: engine/reports/polymm_build.md.

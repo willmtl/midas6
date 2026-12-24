@@ -4,8 +4,8 @@ otherwise), sleeve weight 30 / 45 / 60%. Otherwise as atm_call_grid.py (delta-ma
 pick on IS 2020-23 only: both CAGR and Sharpe above the 30% share mix; OOS 2024+ read once; monthly tails). 2026-12-24.
 Run: deck-stack exec backend -- sh -c "PYTHONPATH=/app python engine/experiments/swing_wheel/atm_call_dte.py"
 shortcut: all calls at the 16:15 end-of-day quote (no 15:50 window chains)."""
-s = open('engine/experiments/swing_wheel/atm_call_grid.py').read()
-exec(s[s.index('import itertools'):s.index('@functools.lru_cache(None)\ndef call_path')])
+gs = open('engine/experiments/swing_wheel/atm_call_grid.py').read()   # not s: the grid's own exec rebinds s
+exec(gs[gs.index('import itertools'):gs.index('@functools.lru_cache(None)\ndef call_path')])
 
 @functools.lru_cache(None)
 def call_path(tk, d_in, d_out, mny, dte, liq):
@@ -30,6 +30,6 @@ def call_path(tk, d_in, d_out, mny, dte, liq):
     v = [q.bid[d] if d == d_out else (q.bid[d] + q.ask[d]) / 2 if d in q.index else np.nan for d in idx]
     return np.r_[k0.ask, pd.Series(v).ffill().values] / S0 / dl
 
-g = s[s.index('def sleeve'):].replace('itertools.product((0, .05, .10), (45, 60), (False, True))',
+g = gs[gs.index('def sleeve'):].replace('itertools.product((0, .05, .10), (45, 60), (False, True))',
                                       'itertools.product((0, .10), (45, 60, 90), (True,))')
 exec(g)

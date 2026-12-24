@@ -40,6 +40,7 @@ from ib_async import IB, ComboLeg, Contract, LimitOrder, Option, Stock
 import wheel_live as W
 
 TK = W.TK
+FILLS = pathlib.Path("overlays_fills.csv")                       # date,ref,ordered,filled,mid,natural,avg fill,reach,legs
 PUT_R, CALL_R = (0.70, 1.0), (0.97, 1.20)                            # strike ranges for the overlay picks (x spot)
 P_UNITS = 0.54                                                       # put ratios per $ of equity / (100 x spot)
 TARGETS = {True: {"wheel+sleeve (slots 12%)": .7, "shells": .3, "flagship": .1, "BTC if > its 20d mean": .1},   # QQQ > 200d
@@ -119,6 +120,8 @@ def send(ib, args, st, sleeve, tag, legs, n, why, today):
     W.work_order(ib, args, today, bag, o, tr, mid, far, st, save, ref)
     f = int(tr.orderStatus.filled)
     print(f"{'FILLED' if f == n else 'PARTIAL' if f else 'UNFILLED'} {f}/{n} @ {tr.orderStatus.avgFillPrice}")
+    with FILLS.open("a") as fh:                                      # fill vs mid per combo: the calendar paper-trade measure
+        fh.write(f"{today},{ref},{n},{f},{mid},{far:.2f},{tr.orderStatus.avgFillPrice if f else ''},{args.reach},\"{desc}\"\n")
     return f
 
 
