@@ -24,7 +24,7 @@ def fred(series):
     if series != "DTB3":
         return pd.Series(1.0, pd.bdate_range("2015-01-01", pd.Timestamp.today()))
     import datetime as dt, os
-    from thetadata import ThetaClient
+    from engine.theta_rest import ThetaClient  # through the shared Theta Terminal: a direct login kicks its session
     r = ThetaClient(api_key=os.environ["THETADATA_API_KEY"]).interest_rate_history_eod(
         symbol="TREASURY_M3", start_date=dt.date(2024, 1, 1), end_date=dt.date.today()).to_pandas()
     old = pd.Series({pd.Timestamp(f"{y}-01-01"): v for y, v in

@@ -200,7 +200,7 @@ def fred(series):
 # ---- options (ThetaData) ----
 
 def _theta():
-    from thetadata import ThetaClient
+    from engine.theta_rest import ThetaClient  # through the shared Theta Terminal: a direct login kicks its session
     return ThetaClient(api_key=os.environ["THETADATA_API_KEY"])
 
 
