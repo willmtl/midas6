@@ -16782,6 +16782,12 @@ Is the crcl_three lead (hold CRCL while USDC 28d supply growth > 0) real? Refute
 - CRCL own trend (10/20/50d MA, 20/28d mom) -53 to -19%; weekly lead-lag USDC -> CRCL 0.19 at 2 weeks (81 weeks, ~1.7 SE).
 - Same rule since CRCL IPO beats hold on COIN/HOOD/MSTR/BTC (+40..+64 pt) but loses 2023 (COIN -370, MSTR -323, HOOD -63 pt): a 2025-26 crypto-bear filter. No paper trade.
 
+## (188) Short-squeeze two-stage entry (score watchlist, then buy shares on a confirmed start): refuted (2026-12-24)
+- Watchlist = `squeeze_score` top-k (fit IS); trigger = big up day + relative volume + close near high within N sessions; exits stop / trailing / target / time; small-cap costs; 52,650 configs fit on IS 2020-23.
+- Best IS config (top-5 watchlist, +5% day, 5x volume, close in top 25% of range, -8% stop, 25% trail, +30% target, 10 sessions): IS median -7.9%, win 47%, ex-top-5% mean +5.2% (n 51); OOS median -8.5%, win 16%, ex-top-5% mean -3.7% (n 31). Typical trade = stop-out.
+- Same trigger without watchlist: high-SI names IS/OOS median -8.5/-6.8%, all names -8.5/-8.5%. Watchlist helps a little, never enough; 2% of top-200 IS configs positive OOS median; ex-2021 same.
+- Caught GME 2021-01-21 (+29%), BBBY 2022-08-05 (+33%); IS edge = a few >+30% winners. 4%-day swing sleeve for scale: median +15.4% IS / +14.5% OOS.
+- `squeeze_entries(date)` kept for monitoring only. Limits: daily bars (stop checked first), trigger close as 15:50 proxy, no borrow fee, no float. Report: [squeeze_entry](reports/squeeze_entry.md).
 ## 2026-12-24 Multi-timeframe sweep-and-reclaim, Tom Vorwald video (`experiments/mtf_sweep_reclaim.py`)
 QQQ / SPY 5-minute, prior-day low/high as the daily level, out at the close, 1 bp a side. Reclaim of the prior low
 (spike below, close back above, long): QQQ +1.4bp t+0.2 <2021 / -10.2bp t-2.0 2021+; SPY +1.1 / -7.4bp t-2.2.
