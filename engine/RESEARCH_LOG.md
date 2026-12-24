@@ -17645,6 +17645,11 @@ sign between IS and OOS, as the VXN proxy did. Backlog 5 closed.
 ## (199) Short-squeeze dip entry: forward paper test started (2026-12-24)
 - Log 198's lone survivor (buy 5% under the open the day after a top-0.5% alarm name rises >= 25% in 3 sessions; stop -25%, target +30%, 10 sessions) is likely chance, but it is the only long entry positive in both halves, so its signals are logged forward to paper/squeeze_dip.jsonl by the daily squeeze-fade paper job. Judge at >= 30 signals by forward median. First run: 3 signals. Report: engine/reports/squeeze_entry4.md.
 
+## 2026-12-24 XBI options rerun with full 2024 data (`smallcap_xbi_stack.md`, `smallcap_dcal_xbi.md`)
+Theta Terminal session dead ("Invalid session ID"); fetched XBI 2024-08..12 chains with the thetadata Python library
+directly (new `THETA_DIRECT=1` switch in `engine/data._theta`). XBI full stack 23.20% / 1.09 / -24.47% (was 21.87% / 1.05);
+80/20 blend 2.48 Sharpe, CAGR 40.94% vs 44.84%: still not adopted. XBI weekly double calendar at 25% toward natural: median
+-4.70%: still refuted.
 ## 2026-12-24 core_candle weekend-row bug sweep (BTC-USD is the only ticker with weekend rows)
 Report: engine/reports/core_candle_calendar_bug.md; raw old/new in engine/reports/core_candle_calendar_bug_raw/.
 - Affected (unfiltered core_candle pivot, no trading-day guard): sharpe3_factors.py, sharpe3_factors2.py, sharpe3_alt.py (+ sharpe3_ey_perfect.py via factors source). Fixed with `C = C[C.notna().sum(1) > 500]` + reindex; _eq_factor.csv, _eq_factor2.csv, _eq_alt.csv regenerated. Unaffected: SPY-guarded flow/iv/straddle scripts, per-ticker aggregates, ticker-filtered loaders.
