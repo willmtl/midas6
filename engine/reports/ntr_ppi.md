@@ -25,3 +25,23 @@ Full table: engine/reports/ntr_ppi.txt.
 - Limits: about 7 years and one big fertilizer cycle (2021-22) inside IS; about 68 trades, one per month; stock returns only,
   no option pricing. Next: equal-weight fertilizer basket (NTR, MOS, CF) minus SPY on the same rule, then a monthly call
   spread on the basket's most liquid name priced from cached chains.
+
+## Fertilizer basket minus SPY (2026-12-24)
+Basket = equal weight NTR+MOS+CF, rebalanced daily (2018-02+); MOS+CF also from 2005, years this rule was never looked at.
+
+| version | pre-2020 mean / median bp, n | IS 2020-23 sum (ex-top 10%) | OOS 2024+ sum (ex-top 10%) | OOS median, win |
+|---|---|---|---|---|
+| basket raw | +18 / +177, n 19 | +153.5 (+61.8) | +47.0 (+17.0) | -0.24%, 43% |
+| basket minus SPY | +20 / +58, n 19 | +127.3 (+62.1) | +39.7 (+11.0) | +0.76%, 61% |
+| basket minus SPY, entry on the 28th | +95 / +30 | +117.0 (+34.3) | +45.9 (+48.3) | +2.18%, 70% |
+| basket minus SPY, one month later | +3 / +25 | +147.5 (+46.3) | +49.2 (+20.0) | +1.24%, 64% |
+| MOS+CF minus SPY, 2005+ | **-10 / +7, n 141** | +144.8 (+43.9) | +39.5 (+6.1) | +0.54%, 57% |
+| MOS+CF minus SPY, 2005+, one month later | **-54 / -58, n 141** | +160.6 (+49.5) | +59.8 (+26.4) | +1.29%, 61% |
+
+### Verdict: refuted as a lasting edge
+- 2005-2019, 141 monthly trades on MOS+CF minus SPY: about zero (mean -10 bp, median +7 bp; one month later -54 / -58).
+  The rule only works from 2020, and those years hold the one big fertilizer cycle (2021-22 up, 2022-24 down).
+- From 2020 the gain sits in the short side: after the PPI falls, the basket lags SPY by a median 1-4% (bottom-third trades);
+  longs after a rise are about flat versus SPY. Without the top 10% of trades, 2024+ is small (+6 to +20 pt) except the
+  entry-on-the-28th version (+48 pt), which is one choice out of several.
+- So the NTR result (#101) is the 2020+ fertilizer cycle, not a repeatable signal. No options test; not adopted.
