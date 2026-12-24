@@ -541,3 +541,11 @@ BTC sleeves and portfolio validation
 - [x] Short-squeeze entry, two stages: `squeeze_score` top-k as a watchlist, then buy shares only on a confirmed start (day return, relative volume, close near high, gap; grid fit on IS 2020-23), exit by stop / trailing stop / target / time stop with gap-through-stop fills and small-cap costs. OOS 2024+, ex-2021, ex-top 5%; compare with the 4%-day swing sleeve. Intraday 5m entry if daily holds. Live `squeeze_entries(date)`. Prior: [warn](../engine/reports/short_squeeze_warn.md). **Refuted** (log 188): median trade = stop-out, OOS median -8.5%; [report](../engine/reports/squeeze_entry.md).
 - [x] Multi-timeframe sweep-and-reclaim at prior-day levels (Tom Vorwald video 7vVlKQRJ4lE): spike below the prior low and back = long, acceptance = short. **Result (2026-12-24): refuted**, reclaim long t -2.0 / -2.2 OOS on QQQ / SPY, ex-top5 negative everywhere (reports/mtf_sweep_reclaim.md).
 - [x] Multi-timeframe follow-up (same video): value area / 80% rule, P/b/D profile shape, footprint absorption, the DAX, 1-minute. **Result (2026-12-24): refuted**, reclaim loses after 2021 on QQQ / SPY / DAX, absorption makes it worse (reports/mtf_profile.md).
+
+## Bond trading ideas (2026-12-24, engine/reports/bond_ideas.md)
+- [x] Fallen angels (ANGL vs HYG). **Refuted**: +0.6%/yr, Sharpe 0.22 / 0.14; the edge is all 2020. The equity-options version is *Blocked: no point-in-time ratings history* (fallen_angel_options.md).
+- [ ] Bond ETF discount to NAV in a panic. *Blocked: no ETF NAV history* (hyg_nav_discount.md).
+- [x] Credit spreads lead stocks (HYG/IEF, BAA10Y). **Refuted** (hyg_credit_putspread.md, flagship credit gate).
+- [x] Month-end index extension on LQD/VCIT/AGG/HYG. **Real, but only the Treasury duration effect**: hedged LQD-IEF is about 0 (tsy_month_end.md).
+- [x] Interest-rate trend on TLT (3/6/12-month vs T-bills). **Refuted**.
+- [x] Credit carry (HYG minus IEF, with and without a 200-day moving-average filter). **Refuted**: short-tail equity beta.
