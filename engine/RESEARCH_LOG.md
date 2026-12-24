@@ -17578,3 +17578,8 @@ Verdict: refuted. The raw book is mostly beta (corr 0.43) and lowers the mix at 
 - Detection (squeeze in the next 10 sessions): SI / float >= 50% precision 1.5% IS, 2.7% OOS, worse than SI / shares >= 50% (2.6% / 3.1%). Inside the top-0.5% alarm: 10.6% vs 7.5% IS, 6.8% vs 6.6% OOS: the IS gain does not hold.
 - Long entries (log 196 timings) on SI / float >= 50% / 100%: 0% of 108 configs positive median IS, 10% OOS, none both. Best: first day IS -0.7%, OOS +0.2%.
 - Limit: crude float (median fraction 0.97, clip at 1 binds), no vendor float history. Report: engine/reports/squeeze_float.md.
+
+## (198) Short-squeeze long entries intraday, log 196 setups: refuted (2026-12-24)
+- Next-day intraday entries (open, prior-day-high break, 30-min opening-range break, 5% dip under the open) on the top-0.5% / top-2% alarms and hard-to-borrow names; 12,624 events, Polygon 5-minute bars; stops day-low / -15% / -25%, targets none / +30% / +60%, 1-20 sessions; 0.5-1.5% costs.
+- 1,908 configs with IS n >= 30: positive median IS 2%, OOS 0%; 3 positive in both (all dip). Best of them (top-0.5% alarm, +25% in 3 days, dip, stop -25%, target +30%, 10 sessions): IS +3.1% (n120), OOS +2.1% (n76), but every neighbour (other stop, target, alarm) is negative OOS: chance.
+- Same-day exits lose in every cell. Closes the long side across entry time (daily and intraday), structure and universe (logs 188-198). Report: engine/reports/squeeze_entry4.md.
