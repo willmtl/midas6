@@ -419,7 +419,7 @@ Read the [earnings and volatility audit](event_volatility_audit.md) first. Start
 - [x] Strip borrow costs out of the single-name put screen (put-call parity, dividends, borrow fees) vs the plain IV-vs-RV screen. Refuted on mega caps (borrow moves IV ~0.12 pts, rho 0.999), both lose OOS. *Hard-to-borrow part blocked: needs borrow-fee history.* [report](../engine/reports/borrow_put_screen.md)
 - [ ] SPX option pricing around clustered autocall dates (live notes near redemption thresholds), matched for expiry and month-end effects. *Blocked: needs autocall note terms at scale (SRP/Bloomberg or a 424B2 parser).* [report](../engine/reports/spx_autocall.md)
 - [x] FXI after an unexpected yuan fixing (fixing vs a frozen forecast), after the U.S. open, net of the Hong Kong session. Refuted; no follow-through after the US open (|rho| < 0.08), OOS sign reversed. [report](../engine/reports/fxi_yuan_fix.md)
-- [x] CRCL (Circle): wheel / covered calls on its rich premiums, USDC supply and BTC as signals, pair vs COIN. Options income and pair refuted; BTC signal refuted; USDC 28d supply growth > 0 is a lead on CRCL (+109% vs -44% hold, placebo p 0.06) but fails on COIN 2021+, so paper-trade only. [report](../engine/reports/crcl_three.md)
+- [x] CRCL (Circle): wheel / covered calls on its rich premiums, USDC supply and BTC as signals, pair vs COIN. Options income and pair refuted; BTC signal refuted; USDC 28d supply growth > 0 is a lead on CRCL (+109% vs -44% hold, placebo p 0.06) but fails on COIN 2021+; follow-up refuted it (one IPO spell, fragile window, a 2025-26 crypto-bear filter on every crypto name). [report](../engine/reports/crcl_three.md), [follow-up](../engine/reports/crcl_usdc.md)
 
 ### List 12
 Execution and contract selection
