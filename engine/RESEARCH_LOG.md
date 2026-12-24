@@ -17650,7 +17650,7 @@ sign between IS and OOS, as the VXN proxy did. Backlog 5 closed.
 
 ## 2026-12-24 XBI options rerun with full 2024 data (`smallcap_xbi_stack.md`, `smallcap_dcal_xbi.md`)
 Theta Terminal session dead ("Invalid session ID"); fetched XBI 2024-08..12 chains with the thetadata Python library
-directly (new `THETA_DIRECT=1` switch in `engine/data._theta`). XBI full stack 23.20% / 1.09 / -24.47% (was 21.87% / 1.05);
+directly (main now uses the library only; Terminal removed). XBI full stack 23.20% / 1.09 / -24.47% (was 21.87% / 1.05);
 80/20 blend 2.48 Sharpe, CAGR 40.94% vs 44.84%: still not adopted. XBI weekly double calendar at 25% toward natural: median
 -4.70%: still refuted.
 ## 2026-12-24 core_candle weekend-row bug sweep (BTC-USD is the only ticker with weekend rows)
@@ -17682,6 +17682,13 @@ Refuted: stock replacement with calls (delta 0.5–0.9, 7–45d), covered calls 
 a covered call struck at the 5-day mean, and a call sold at the exit. 15:50 (208 trades): hold shares 141.9 (in-sample 92.7 /
 out-of-sample 49.2); best variant 5-day-mean strike 5d 143.9 (95.7 / 48.2, noise); stock replacement -12 to -22; filters 129–143.
 End-of-day 14 ETFs (722 trades): hold 299.2, every variant lower. Report: engine/reports/rsi2_call_variants.md.
+
+## 2026-12-24 Wheel covered call vs holding the assigned shares (engine/experiments/wheel_calls_vs_hold.py)
+
+Final QQQ wheel, only the call rule changes. CAGR / Sharpe / max DD all | in-sample <= 2023 | out-of-sample 2024+:
+never sell a call 20.92 / 0.94 / -34.68 | 23.11 / 0.98 / -34.68 | 18.14 / 0.88 / -22.39; live 0.50-delta call on down+intra days
+31.46 / 1.77 / -10.48 | 33.57 / 1.83 / -10.48 | 28.78 / 1.68 / -9.62; 0.50 every day 13.90 / 1.40 / -10.97. Without the best 10 days:
+live 20.01 vs hold 10.44. Confirmed: timed covered calls beat holding shares on the wheel. Report: engine/reports/wheel_calls_vs_hold.md.
 - Follow-up 2, call setup grid (`swing_wheel/atm_call_grid.py`, 36 variants: strike ATM / 5% / 10% ITM, 45 / 60 DTE, bid/ask < 5% filter, sleeve 30 / 45 / 60%): none beats the 30% share mix on IS CAGR and Sharpe; at every sleeve weight calls have lower Sharpe than shares, IS and OOS. Refuted; for more CAGR grow the share sleeve instead.
 
 ## (201) Short-squeeze: daily covering label from IBorrowDesk availability: refuted (2026-12-24)
@@ -17697,3 +17704,5 @@ End-of-day 14 ETFs (722 trades): hold 299.2, every variant lower. Report: engine
 - FCF yield p4 + 0.5: OOS track 2.65 / alt 2.47 (assumed fees 2.64 / 2.46; real fees x2 2.63 / 2.46). Stack: alt OOS 2.17 -> 2.26.
 - Real borrow paid 0.7-2.6 %/yr of the book vs 2.0-2.6 assumed; lower since 2024. Tails unchanged: alt OOS monthly gain +0.8 pp, without top 5 -11.1. Diversifier only.
 - Report: engine/reports/ey_explore_borrow.md.
+## (203) BTC year-end range contracts vs option-implied odds: small edge, unconfirmed (2026-12-24)
+- 45k–55k pair: Deribit 1JAN27 smile gives 73.0% vs market 68%; 55k–60k rich (7.1% vs 10%). Edge ~5 points before spread, within model error; ~27% chance of losing the full $0.68. Report: engine/reports/btc_range_vs_options_iv.md.
