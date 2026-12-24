@@ -28,6 +28,7 @@ Point-in-time, write-once fetch caches (safe to share between worktrees):
 | `splits/`, `dividends/`, `earnings/`, `fred/` | corporate actions, EPS dates, macro series (file name carries the fetch date) | Polygon, EODHD, FRED |
 | `finra/`, `gdelt/` | FINRA weekly OTC volume, GDELT news tone | FINRA, GDELT |
 | `iborrowdesk/usa.parquet` | stock borrow fee %, rebate %, shares available (IB), `engine.data.borrow()` | IBorrowDesk export, project `.data/iborrowdesk-export-*.zip` (usa, canada, europe, asia, mexico) |
+| `expirations/`, `regsho/`, `sec_ftd/`, `edgar/` | option expiration lists, Reg SHO threshold lists, SEC fails-to-deliver, EDGAR filings | ThetaData, Nasdaq, SEC |
 
 Everything else (top-level `*.csv`/`*.pkl`/`*.parquet`, `studies/`, `paper/`, `tv/`, `tools/`, `pydeps/`) is study
 output or scratch, rewritten in place by its script: worktree-local, never shared.
