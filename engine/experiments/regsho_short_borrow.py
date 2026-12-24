@@ -8,7 +8,7 @@ Costs 20 bp a side. Variants:
   plain       short 20 sessions
   stop X      buy stop at entry x (1+X): exit at the open if it gaps past, else at the stop price (no extra slippage)
   call K      plus a long call at strike ~ spot x K, first expiration >= 30 days, bought at the 15:50 ask on the entry day and sold
-              at the 15:50 bid on the exit day (intrinsic at the close if the strike has no exit quote); price >= $10 names only
+              at the 15:50 bid on the exit day, or exercised (intrinsic at the close) if that is worth more; price >= $10 names only
 IS <= 2023, OOS 2024+.
   deck-stack exec backend -- timeout 3h env THREADS=1 python -W ignore -m engine.experiments.regsho_short_borrow"""
 import os, numpy as np, pandas as pd
@@ -95,7 +95,7 @@ for n, x in enumerate(R[(R.px >= 10) & (R.d >= '2020-01-01')].itertuples()):
         except Exception as e: print('skip', x.t, x.d.date(), type(e).__name__, flush=True); leg = None
         if leg is None: continue
         kk, ask, bid, e = leg
-        val = bid if np.isfinite(bid) else max(c1 - kk, 0)
+        val = max(bid if np.isfinite(bid) else 0, c1 - kk, 0)   # exercise to cover the short when the bid is below intrinsic
         R.loc[x.Index, f'call{k:.2f}'] = x.plain + (val - ask) / o
         R.loc[x.Index, f'prem{k:.2f}'] = ask / o
         R.loc[x.Index, f'cap{k:.2f}'] = -((kk - o) / o + ask / o)   # max loss at expiry, before borrow/costs
