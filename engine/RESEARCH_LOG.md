@@ -17786,3 +17786,15 @@ market cap carries it (OOS $1-5B med +0.50%, > $5B +0.30%). Candidate: market-on
 - Report `reports/vix_high_spread.md`. Threshold-sensitive: SPY 12:30 put spread settle VIX 25-30 -0.7, >28 +3.9, >30 +5.8.
   It doesn't rise smoothly with VIX. ~80% of days are 2020/2022 (one regime), month-clustered t 2-3.6, out-of-sample 16 days (exe -0.8).
   SPY/QQQ/SPXW share the days, so they are one signal, not three. Watch-list / paper only.
+
+## 2026-12-24 Noise-band momentum tails: survives as a mix diversifier at the real cost (`experiments/noise_band_tails.py`)
+- Report `reports/noise_band_tails.md`. Live IBKR half spread 0.22 bp. Paper rule at 0.3 bp: median day -2.7 bp, -12% without its top 5% of days, but positive every year (OOS Sharpe 1.69).
+  Mix +0.3 (1x hourly): 3.02 -> 3.18 (OOS 2.61 -> 2.73), still 3.06 / 2.65 without its top 20 days. Vol-target at 1 bp doesn't survive. Crash-hedge sleeve; rerun the paper check monthly.
+
+## 2026-12-24 Buyback authorization lead: execution realism (`experiments/buyback_authsize_exec.py`)
+- Official open -> close (market-on-open / market-on-close) net 10 bp: mean +51 median +41 t 3.5, OOS without top 10 +24. Entry at 09:35 costs median 15 / mean 29 bp and kills it (OOS t 1.1); 09:31 is as good as the open.
+- Edge sits in names with < $284M daily dollar volume. Dec 2026 paper candidates HRB, ASO, CIEN, TRMB, ONB. Report `reports/buyback_authsize_exec.md`.
+
+## 2026-12-24 Weekly QQQ double calendar fills from trade prints (`experiments/calendar_fill_prints.py`)
+- ThetaData prints vs NBBO on the calendar's own legs, 155 cycles 2023-2026, 1.05M prints. Fill cost near the close (0 = mid, 1 = natural): median 0.68 per cycle (middle half 0.52-0.84), 77% of cycles under the 0.85 break-even; combo prints ~0.52, single-leg ~0.96.
+- Marginal: +1.7 CAGR, -0.03 Sharpe at 0.68. Keep only if combo orders reach ~0.5; next is the live IBKR combo paper test. Report `reports/calendar_fill_prints.md`.
