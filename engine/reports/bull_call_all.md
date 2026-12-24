@@ -194,3 +194,20 @@ Universe = pit_top: top N by the prior year's dollar volume, $5B+ revenue, no ET
 | ranks 101-300 only | 276 | 155 | +9.4% | +13.1% | 77% | +9.8% | +8.3% | 2.87 | 2.97 | 2.77 |
 | top 300 | 429 | 234 | +10.4% | +14.2% | 80% | +10.5% | +10.0% | 2.71 | 2.73 | 2.81 |
 The signal works outside the top 100 too (ranks 101-300: +9.4% per trade, 77% win, OOS +8.3%), but a bit weaker. With a fixed 10% per trade, more trades overlap and the sleeve gets more volatile, so the blend falls IS; size per trade would need to shrink with the trade count (not tested). Top 100 stays the best version. The **top-100 shares sleeve on all 153 trades: 3.08 / 3.30 / 2.77**, above base 2.90 / 3.08 / 2.65.
+
+### Does implied vol at entry decide the instrument? (`bull_call_ivr.py`, log `engine/.cache/bull_call_ivr.log`; f 10%, daily marks, w10%)
+**1. Buckets by ATM IV / 20d realized vol at entry** (IS terciles 0.81 / 0.97):
+| bucket | shares mean / med / win | 45d ATM call mean / med / win | spread (45d ATM +5% expiry) mean / med | blend shares / call / spread |
+|---|---|---|---|---|
+| low (cheap options) | +14% / +18% / 91% | **+69% / +82% / 74%** (OOS +102%) | +25% / +56% | 3.00 / 2.48 / 2.64 |
+| mid | +11% / +14% / 84% | +44% / +40% / 73% | +26% / +39% | 2.98 / 2.54 / 2.74 |
+| high (rich options) | +8% / +10% / 74% | +33% / **+0.7%** / 50% | +4% / +24% | 2.97 / 2.46 / 2.72 |
+The user's hunch holds per trade: calls work far better when IV is cheap vs realized vol (median +82% vs +0.7%), and the signal itself is stronger then (shares +14% vs +8%). But at the same 10% stake, every option sleeve has a lower blend than shares, because it is several times more leveraged.
+
+**2. True IV rank** (8 names with all six years of chains: META JPM GOOGL TSLA MSFT AMZN AAPL AVGO): only **13 trades**, too few to read.
+
+**3. Hybrid (shares when IV/RV is in the top IS tercile, a call otherwise), f 10%**: 2.18 / 2.18 / 2.27 vs all shares 3.08 / 3.31 / 2.76. Worse, because of the call leverage.
+
+**4. IV cooling** (low IV rank; IV down 20% from its 5/10/20/60d max; IV rank > 2/3 within 5-60d and now < 1/2; IV drop + sideways 10/20d range < 10%):
+- On the stock's own IV: 13 trades, nothing to read.
+- On QQQ's IV (96 trades from mid-2020): no hybrid beats all-shares IS (best "QQQ IV rank > 2/3 within 5d, now < 1/2": 3.01 / IS 3.17 / OOS 2.81 vs all shares 3.01 / IS 3.18 / OOS 2.77; only 3 trades switch). Calls after "QQQ IV down 20% from its 5-20d max" make +64-78% per trade at 72-80% win, but 22 of 25 are OOS (mostly 2025) and the IS mean is -11% for the 5d version: one episode, not a rule.

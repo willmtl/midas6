@@ -125,6 +125,18 @@ if __name__ == "__main__":
         rows += [row('all shares', *book(MH, fl.index)), row('all calls', *book(MC, fl.index))]
         show(rows)
 
+    # 5. same risk: at f 10% a call carries ~5-10x the stock exposure, so scale each call trade by k = IS daily vol of the
+    # all-shares sleeve / IS daily vol of the all-calls sleeve (k fixed on IS), then redo 1 and 3
+    ix = list(tr.index[tr.b_ir.notna()]); isx = sess < pd.Timestamp('2024-01-01')
+    k = book(MH, ix)[1][isx].std() / book(MC, ix)[1][isx].std()
+    MCk = {i: None if m is None else 1 + k * (m - 1) for i, m in MC.items()}
+    MC, MC0 = MCk, MC
+    table(f"5a. as 1, calls scaled to the shares' risk (k = {k:.2f})", tr.b_ir)
+    hyb = {i: (MH if tr.b_ir[i] == 'high' or MC[i] is None else MC)[i] for i in ix}
+    print("\n5b. hybrid at the same risk"); show([row('hybrid', *book(hyb, ix)), row('all shares', *book(MH, ix)), row('all calls', *book(MC, ix))])
+    MC = MC0
+    if os.environ.get('ONLY5'):
+        raise SystemExit
     CS = {t: conds(atm_iv(t), close(t)) for t in full}
     cooling("4a. IV cooling on the stock's own IV (full-chain names)", CS, tr.index[tr.tk.isin(full)])
     CQ = conds(atm_iv('QQQ'), close('QQQ'))
