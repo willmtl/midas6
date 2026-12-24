@@ -16849,6 +16849,9 @@ IWC 2005+, SMA200 filter. Drop >= 3%, hold 5 (70 trades): stack 2.19 -> 2.36 (IS
 0.50; 2.5-3.5% x hold 5-7 all 2.30-2.43. Hold 3 and no-filter variants lower the stack. Confirms the IWM rule (signal days
 IWM 82 / IWC 103 / 58 shared), not a separate stream.
 
+## 2026-12-24 3 down days by drop size on SPY: refuted (`engine/reports/spy_3down_depth.md`)
+SPY 2000+, SMA200 filter. Plain rule: stack 2.19 -> 2.23 but OOS 1.91 -> 1.77; a minimum drop makes it worse (2% 2.04,
+OOS 1.56). No-filter best 1.80. The drop-size effect is small-cap only (IWM, IWC lead; XBI, SPY refuted).
 ## 2026-12-24 Six bond-trading ideas on ETF total returns (engine/experiments/bond_ideas.py, engine/reports/bond_ideas.md)
 Daily total returns (bars plus ex-date dividends). In-sample period to 2019-12, out-of-sample 2020 onward. Corporate ETFs only from 2016-12.
 - Fallen angels: ANGL minus HYG returns +0.6%/yr (Sharpe 0.22 in-sample / 0.14 out-of-sample, beta 0.99). Without the top 5% of months: -0.002% / -0.096%. The edge is all 2020 (+8.5%). Refuted.
