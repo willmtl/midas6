@@ -17499,3 +17499,10 @@ Backlog 2, 3, 9, 10 closed. Every backlog item testable on disk is now tested; o
 - Held to expiry, bear call spreads have positive medians in both halves (+4% to +11% of max risk, win 57-82%), the first positive medians in the squeeze series. Every sum is still negative: continuing squeezes cost the full max risk and outweigh the credits. Closest: daily +20%/+40% 7d: OOS median +4.2%, win 80%, sum -1.1 on n70 (IS sum -2.5 on n170).
 - Time exits worse (medians -12% to 0%); long ATM puts median -48% to -99%.
 - Verdict: selling the squeeze's rich calls is near break-even at best, not an edge. Report: [squeeze_entry2](reports/squeeze_entry2.md) part (e).
+
+## (193) Short-squeeze fade: short the stock after the peak: weak lead, paper-trade only
+- `engine/experiments/squeeze_fade.py`, daily bars + IBorrowDesk fee/availability on disk (fee charged, unborrowable days skipped, 0.2% round-trip slippage). 1,080 configs: alarm tier, run-up threshold, peak trigger, buy-stop, target, time exit; fit on IS 2020-23.
+- IS-picked (top-2% alarm, +100% in 5 days, first down close, stop +50%, target -30%, 20 sessions): IS median +22.2% win 67% (n30); OOS median +2.8% win 55% worst -52% (n22); OOS mean without the top 5% -1.4%. Ex-GME/AMC/BBBY OOS median +2.8%.
+- Grid: 60% of configs have a positive OOS median vs 25% IS (period effect, not selection). Top-0.5% alarm, +40% in 10 days, close 25% under the 5-day high: IS +13.1% (n56), OOS +17.1% win 72% (n46). Neighbours -5% to +17% OOS on 22-47 trades. The detector adds little: high short interest alone does about as well (OOS +8.5%, n44).
+- Tails: about 1 trade in 20 loses >= 50% (stop plus gaps). Limits: daily bars (halts not modelled), locate not guaranteed, 0.2% slippage optimistic (0.5-1.5% costs about 1 point of median).
+- Verdict: first squeeze trade with positive OOS medians across most of the grid, but the IS-picked config barely holds and samples are small. Paper-trade the top-0.5% / 25%-off-the-high config and the no-detector baseline with real IBKR locates and fees. Report: [squeeze_fade](reports/squeeze_fade.md).
