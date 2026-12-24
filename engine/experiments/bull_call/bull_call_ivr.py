@@ -98,7 +98,7 @@ if __name__ == "__main__":
     tr['b_ir'] = pd.Series(np.select([tr.ir <= q1, tr.ir <= q2], ['low', 'mid'], 'high'), index=tr.index).where(tr.ir.notna())
     table(f"1. by IV / realized vol at entry (IS cuts {q1:.2f} / {q2:.2f}; spread = {PICK})", tr.b_ir)
 
-    full = [t for t in tr.tk.unique() if os.path.exists(f'engine/.cache/chain_1550/{t}/2020.parquet')]
+    full = [t for t in tr.tk.unique() if all(os.path.exists(f'engine/.cache/chain_1550/{t}/{y}.parquet') for y in range(2020, 2026))]   # no full-year fetches
     IVR = {}
     for t in full:
         s = atm_iv(t); lo, hi = s.shift(1).rolling(252, 120).min(), s.shift(1).rolling(252, 120).max()
