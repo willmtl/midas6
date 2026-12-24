@@ -17793,3 +17793,7 @@ In-the-money covered call (0.60 / 0.70 delta after assignment) replacing the liv
 (<= 2.40 vs 2.48), OOS better at 3 of 4 reasonable settings (2.37-2.42 vs 2.24), CAGR -2 to -5 points. Lone peak at 10%:
 not adopted, watch item (recheck OOS mid-2027). Fixed 0.15-delta put: 1.82 Sharpe (OOS 1.57), so conformal is not just
 a lower delta. Code: engine/experiments/ideas25/stack_park.py.
+## 2026-12-24 Noise-band momentum: skip the day after a big move, best filter so far (hindsight caveat)
+- Skip the day when the prior-day QQQ move is in the IS top 20% (band units), skipped days held flat. Sharpe 1.43 to 2.00 (IS 1.59 to 2.27, OOS 1.22 to 1.64). OOS without the top 5 days 10.6% to 18.9%. Skipped days mean -6.5 bp. Placebo p 0.000. Better in 5 of 6 years. SPY improves too; IWM does not.
+- Not volatility timing: vol-target sizing alone gives 1.45, and the flag correlates 0.11 with vol rank.
+- Found after seeing OOS, so paper-trade it live first. Report: engine/reports/noise_band_skipbig.md.
