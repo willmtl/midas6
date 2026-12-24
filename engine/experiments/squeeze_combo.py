@@ -3,7 +3,9 @@ only). Events: first day in the top-2% alarm (squeeze_entry3 'first', 2020+). Pe
 sessions d-5..d+11 (W.eod_chain, cached; closing quotes) -> W.opt_feats: call/put volume, skew (IV 10% OTM call - IV 10% OTM put,
 first expiry >= 20 days), ATM IV and its 5-session change; plus option / stock share volume. Other inputs known on day d: alarm
 score, short-interest days to cover, relative volume, FINRA short-volume share, 5-day return, breakout, IBorrowDesk fee and shares available; retail attention
-from EODHD daily news sentiment (per ticker, 2020+, cached): articles d-4..d vs the 60 sessions before, and their mean sentiment.
+from EODHD daily news sentiment (per ticker, 2020+, cached): articles d-4..d vs the 60 sessions before, and their mean sentiment;
+EODHD open-market insider purchases (Form 4 code P, >= $25k, all filers to 2026-12-11; copied from backend/_alt/insider.parquet):
+dollars bought and distinct buyers, reported in the 90 days to d.
 (a) one L2 logistic (W.fit) on IS 2020-23 events for the log 187 label (+50% in 10 sessions) -> AUC and top-third precision, IS / OOS,
     against the alarm score alone; per-feature hit / miss medians.
 (b) squeeze_entry3's long entry (buy the next open) on events in the IS top third of the combined score vs all events.
@@ -14,7 +16,7 @@ import engine.experiments.squeeze_entry as E
 import engine.experiments.squeeze_entry3 as E3
 import engine.experiments.squeeze_fade as F
 OUT = 'engine/reports/squeeze_combo'
-COLS = ['score', 'ldtc', 'lrv', 'svs5', 'ret5', 'brk', 'lcpv', 'skew', 'atm', 'atm_ch', 'loptv', 'lfee', 'lav', 'lnews', 'newsch', 'sent',
+COLS = ['score', 'ldtc', 'lrv', 'svs5', 'ret5', 'brk', 'lcpv', 'skew', 'atm', 'atm_ch', 'loptv', 'lfee', 'lav', 'lnews', 'newsch', 'sent', 'lins', 'nins',
         'opt_na', 'svs5_na', 'fee_na']
 
 def news(t):
@@ -30,6 +32,9 @@ if __name__ == '__main__':
     FE, AV = F.borrow(idx, cols); SPL = E.splits(C); n = len(idx)
     T = E3.events(Q, FE); T = T[(T.univ == 'q2%') & (T.trig == 'first') & (T.i >= 5) & (T.i + 12 < n)].reset_index(drop=True)
     F.say('events', len(T))
+    IB = pd.read_parquet(W.D.ROOT / 'studies' / 'squeeze_insider.parquet').assign(rd=lambda x: np.maximum(pd.to_datetime(x.date), pd.to_datetime(x.reportDate)),  # later of the two: no look-ahead
+                                                                       usd=lambda x: x.transactionAmount * x.transactionPrice)
+    IB = dict(tuple(IB[IB.usd >= 25000].groupby('code')))
     rows = []
     for k, x in enumerate(T.itertuples()):
         i, j, t = x.i, x.j, cols[x.j]; d = idx[i]
@@ -46,6 +51,8 @@ if __name__ == '__main__':
             r.update(lnews=np.log1p(a['count'].sum()), newsch=np.log1p(a['count'].sum()) - np.log1p(b['count'].sum() / 12),
                      sent=np.average(a.normalized, weights=a['count']) if len(a) else 0.)
         except Exception as e: print('skip', t, d.date(), str(e)[:80], file=sys.stderr, flush=True)
+        a = IB.get(t, pd.DataFrame(columns=['rd', 'usd', 'ownerCik'])); a = a[a.rd.between(d - pd.Timedelta(days=90), d)]
+        r.update(lins=np.log1p(a.usd.sum()), nins=float(a.ownerCik.nunique()))
         rows.append(r)
         if k % 100 == 0: F.say(k, t, d.date())
     R = pd.DataFrame(rows); R['oos'] = R.d >= F.IS_END
@@ -67,7 +74,7 @@ if __name__ == '__main__':
     out.append('  weights: ' + ', '.join(f'{c} {w:+.2f}' for c, w in zip(COLS, M['w'][1:])))
     out.append('  hit / miss medians (IS | OOS): ' + '; '.join(
         f'{c} ' + ' | '.join(f'{g.loc[g.y == 1, c].median():+.2f}/{g.loc[g.y == 0, c].median():+.2f}' for g in (R[~R.oos], R[R.oos]))
-        for c in ('ldtc', 'lrv', 'svs5', 'lcpv', 'skew', 'atm', 'atm_ch', 'loptv', 'lfee', 'lav', 'lnews', 'newsch', 'sent')))
+        for c in ('ldtc', 'lrv', 'svs5', 'lcpv', 'skew', 'atm', 'atm_ch', 'loptv', 'lfee', 'lav', 'lnews', 'newsch', 'sent', 'lins', 'nins')))
     top = R.combo >= cut['combo']
     Te = pd.concat([T.loc[R.index].assign(univ='all'), T.loc[R.index[top]].assign(univ='combo top third')])
     S = E3.simulate(Te, Q, FE, SPL); S['oos'] = S.d >= F.IS_END
