@@ -17246,3 +17246,106 @@ Verdict: refuted both ways. Gating cuts p4's best days; sizing up adds volatilit
 - Short leads (short_leads_real_borrow.md): de-SPAC shells 54% shortable, median over SPY +32 -> +25, worst 5% -61 -> -124
   (weaker, alive, needs a fee-spike exit); auditor resignations dead (median -3%); ATM overlay ~0 ex-top5%, but fee >= 10%
   entries median +13% over SPY (n 125): new lead.
+## Sharpe-3 round 37: hidden Markov regime, volatility change-point, inverse-vol risk budget (2026-12-24) — refuted
+Script: `backend/sharpe3_regime.py`. Base: four-signal portfolio (p4) with the round-33 turbulence gate, blended with .5 earnings yield (EY).
+IS = 2020-03-03..2022, OOS = 2023+. Gates halve p4 on flagged days (known after the close, applied next day).
+
+- **Hidden Markov regime (backlog 7):** 2-state Gaussian on QQQ daily returns, EM fit on 2005-2019 only, forward-filtered.
+  States: calm (vol 9%, stay .959) and stressed (vol 25%, stay .929). Gate when P(stressed) > threshold.
+- **Volatility change-point (backlog 8):** one-sided CUSUM on standardized log squared QQQ returns (trailing 252d), flag while S > h.
+- **Risk budget (backlog 14):** EY weight scaled by trailing vol ratio of gated p4 to EY (equal-risk), vs fixed .5.
+- **Half-Kelly per leg (backlog 13):** not testable. `_p4.csv` holds only the total, and Kelly on the total is pure leverage: Sharpe unchanged.
+
+| variant (+ .5 EY) | IS | OOS | OOS no-10-best |
+|---|---|---|---|
+| p4 + .5 EY | 3.07 | 2.62 | 2.20 |
+| turbulence + .5 EY (round 33 reference) | 3.22 | 2.88 | 2.47 |
+| HMM p>.5 | 3.01 | 2.52 | 2.05 |
+| HMM p>.8 | 3.17 | 2.56 | 2.12 |
+| turbulence + HMM p>.8 (best IS) | 3.26 | 2.78 | 2.34 |
+| CUSUM k.5 h4 | 3.09 | 2.61 | 2.20 |
+| turbulence + CUSUM k.5 h4 | 3.17 | 2.95 | 2.54 |
+| turbulence + CUSUM k.5 h8 | 3.25 | 2.85 | 2.44 |
+| turbulence + CUSUM k1 h4 | 3.15 | 2.88 | 2.47 |
+| inverse-vol EY weight, 63d, c .5 | 3.04 | 2.85 | 2.44 |
+| inverse-vol EY weight, 126d, c .5 | 2.69 | 2.88 | 2.47 |
+
+Tails: CUSUM k.5 h4 flags 31% of IS days but only 7% of OOS days. Its 2.95 OOS comes from a handful of 2023+ days, and in sample it ranks below the reference (3.17 vs 3.22).
+Picked on IS, the best variant (turbulence + HMM p>.8, 3.26) scores OOS 2.78, below the turbulence gate alone. The HMM marks 59-74% of days as calm, so it is too coarse to add to turbulence.
+
+Verdict: refuted. No regime, change-point or risk-budget layer beats the turbulence gate when the variant is picked in sample. The honest best stays about 2.8 OOS.
+
+## Sharpe-3 round 38: Nasdaq-100 reconstitution window, mega-cap buyback-blackout share (2026-12-24) — refuted
+Script: `backend/sharpe3_round38.py`. Base: four-signal portfolio (p4), round-33 turbulence gate, + .5 earnings yield (EY). IS = 2020-03-03..2022, OOS = 2023+.
+
+- **Reconstitution window (backlog 20):** Monday after the 2nd Friday of December through the 3rd Friday (announcement to effective date), plus the July 2023 special rebalance (2023-07-10..21). 15 IS days, 30 OOS days.
+- **Buyback-blackout share (backlog 23):** each of AAPL MSFT NVDA AMZN GOOGL META TSLA counted as blacked out from the 15th of the quarter's last month to 2 trading days after its report date (EODHD dates, `_megacap_earn.csv`). Share = blacked-out names / 7. Proxy only: equal weights, assumed blackout rule, 7 names, not the full QQQ cap.
+- **Leveraged-ETF flow at the close (backlog 21):** already refuted at the underlying, see [lev_etf_close.md](lev_etf_close.md).
+
+p4 inside vs outside each window:
+
+| window | inside IS | inside OOS | outside IS | outside OOS |
+|---|---|---|---|---|
+| reconstitution | 4.71 | -0.26 | 2.92 | 2.60 |
+| blackout share >= 5/7 (372 IS / 510 OOS days) | 3.09 | 2.11 | 2.82 | 3.21 |
+| blackout share <= 2/7 (322 / 434 days) | 2.84 | 3.07 | 3.05 | 2.23 |
+| blackout share 3-4/7 (21 / 51 days, too few) | 3.93 | 6.26 | - | - |
+
+Sizing on top of turbulence + .5 EY:
+
+| variant | IS | OOS | OOS no-10-best |
+|---|---|---|---|
+| turbulence + .5 EY (reference) | 3.22 | 2.88 | 2.47 |
+| reconstitution x.5 | 3.18 | 2.91 | 2.50 |
+| reconstitution x1.5 | 3.24 | 2.83 | 2.42 |
+| blackout >= 5/7 x.5 | 3.09 | 2.96 | 2.52 |
+| blackout >= 5/7 x1.5 | 3.12 | 2.68 | 2.25 |
+| size 1.25 - .5*share | 3.18 | 2.95 | 2.53 |
+| size .75 + .5*share | 3.10 | 2.70 | 2.26 |
+
+Both effects flip sign between the halves: p4 does better in reconstitution and heavy-blackout windows in sample, worse out of sample. Picked on IS, you would size up (reconstitution x1.5, 3.24), which scores OOS 2.83, below the reference. The blackout variants that score 2.95-2.96 OOS are the ones the in-sample data argues against, so they are not a fair pick.
+The reconstitution window has only 15 IS days, too few to trust either way.
+
+Verdict: refuted. The honest best stays about 2.8 OOS (turbulence gate + .5 EY).
+
+## Sharpe-3 round 39: implied vs forecast volatility (VXN minus GARCH, VXN minus realized) (2026-12-24) — not adopted
+Script: `backend/sharpe3_round39.py`. Data: FRED VXNCLS (Nasdaq-100 30d implied vol, close, exported to `backend/_vxn.csv`), QQQ daily closes.
+Base: four-signal portfolio (p4), round-33 turbulence gate, + .5 earnings yield (EY). IS = 2020-03-03..2022, OOS = 2023+. All signals applied the next day.
+
+- **GARCH(1,1) (backlog 6):** grid-fit on QQQ 2005-2019 only, variance-targeted: alpha .16, beta .78. Forecast = average vol over the next 21 days. corr(VXN, forecast) .81.
+- **Variance premium proxy (backlog 5):** VXN - realized 21d vol. A real variance-swap replication still needs the option strip (ThetaData).
+- Deciles = trailing 252d 10th/90th percentile of each premium.
+
+p4 inside vs outside each decile:
+
+| premium, decile | days IS / OOS | inside IS | inside OOS | outside IS | outside OOS |
+|---|---|---|---|---|---|
+| VXN - GARCH, bottom | 100 / 141 | 1.43 | 1.61 | 3.15 | 2.70 |
+| VXN - GARCH, top | 148 / 99 | 3.55 | 5.82 | 2.79 | 2.18 |
+| VXN - realized, bottom | 103 / 140 | 2.15 | 2.87 | 3.15 | 2.47 |
+| VXN - realized, top | 74 / 123 | 5.35 | 2.17 | 2.64 | 2.58 |
+
+VXN - GARCH is the first conditioning signal in this series that points the same way in both halves: p4 is weak when implied sits below the GARCH forecast and strong when it sits far above.
+The OOS top decile holds up without its 5 best days (4.76) and in every year (2024 3.51, 2025 9.83, 2026 4.98). It overlaps turbulence-hot days on 24 IS / 15 OOS days.
+
+Sizing on top of turbulence + .5 EY:
+
+| variant | IS | OOS | OOS no-10-best |
+|---|---|---|---|
+| turbulence + .5 EY (reference) | 3.22 | 2.88 | 2.47 |
+| VXN - GARCH bottom x.5 | 3.19 | 2.84 | 2.41 |
+| VXN - GARCH top x.5 | 3.26 | 2.70 | 2.28 |
+| VXN - realized bottom x.5 | 3.21 | 2.81 | 2.38 |
+| VXN - realized top x.5 | 3.09 | 2.94 | 2.53 |
+| VXN - GARCH top x1.25 | 3.12 | 2.94 | 2.52 |
+| VXN - GARCH top x1.5 | 3.02 | 2.97 | 2.54 |
+| VXN - GARCH top x2 | 2.81 | 2.99 | 2.56 |
+| VXN - GARCH top x1.25, bottom x.5 | 3.09 | 2.90 | 2.46 |
+| VXN - GARCH top x2, bottom x.5 | 2.77 | 2.94 | 2.50 |
+
+2024 stays weak in every variant (1.02-1.31).
+Why the consistent sign does not become Sharpe: the bottom decile still earns positive returns (1.4-1.6), so halving it loses return as well as risk. The top decile falls on high-vol days, so sizing up adds volatility about as fast as return.
+In sample every sizing variant scores below the reference (3.12 down to 2.77), so an in-sample choice keeps plain turbulence + .5 EY. The OOS-best 2.99 is picked out of sample and still below 3.
+
+Verdict: not adopted. VXN - GARCH is a real conditioning signal (same sign in both halves, survives dropping best days), but it does not raise Sharpe as a size overlay. The honest best stays about 2.8 OOS.
+Possible next use: as an entry filter for the short-premium legs (backlog 9, vol-of-vol gate for the weekly double calendar), which needs option quotes.
