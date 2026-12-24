@@ -29,7 +29,7 @@ def _dates(exp_df):
 
 def main():
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
-    from thetadata import ThetaClient
+    from engine.theta_rest import ThetaClient  # through the shared Theta Terminal: a direct login kicks its session
     c = ThetaClient(api_key=os.environ["THETADATA_API_KEY"])
     man = json.load(open(MAN))["manifest"]
     done = set()

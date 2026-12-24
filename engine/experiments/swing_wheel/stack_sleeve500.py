@@ -22,7 +22,7 @@ for nm, m, S_ in (('4%+ top 100', X.top100 & (X.day >= .04), 5), ('4%+ top 500',
                   ('5%+ top 500', X.day >= .05, 5), ('6%+ top 500', X.day >= .06, 5), ('5%+ ranks 101-500', ~X.top100 & (X.day >= .05), 5),
                   ('4%+ top 100 + 5%+ ranks 101-500', (X.top100 & (X.day >= .04)) | (~X.top100 & (X.day >= .05)), 5)):
     V[nm] = (X[m], S_)
-SL = {k: sleeve(g.sort_values('d_in'), S_) for k, (g, S_) in V.items()}
+SL = {k: sleeve(g[g.d_in.isin(sess)].sort_values('d_in'), S_) for k, (g, S_) in V.items()}
 print(f"\n{'':62s} full 2020-03..        | IS 2020-23            | OOS 2024+")
 for nm, src_ in (('A+3D c3 a1.0 m1 cal vix>13', G), ('A+3D c0 a1.5 m2 mid', G2)):
     sr = src_[nm].pct_change().fillna(0).reindex(sess).fillna(0)

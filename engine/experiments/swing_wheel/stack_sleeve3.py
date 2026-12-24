@@ -5,7 +5,7 @@ src = open('engine/experiments/swing_wheel/stack_mix_new.py').read()
 exec(src[:src.index('SH = ')])
 G2 = pd.read_csv('engine/.cache/stack_nocal_grid.csv', index_col=0, parse_dates=True)
 def add3(f):
-    x = pd.read_csv(f, parse_dates=['d_in', 'd_out'])
+    x = pd.read_csv(f, parse_dates=['d_in', 'd_out']); x = x[x.d_in.isin(sess)]
     return pd.concat([T[T.entry == 'pullback10'], x[x.entry == 'pullback10']]).sort_values('d_in')
 SL = {'4% only': sleeve(T[T.entry == 'pullback10'], 5),
       '4% + 3% filtered': sleeve(add3('engine/.cache/swing_entry3.csv'), 5),

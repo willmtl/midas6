@@ -13,7 +13,7 @@ import django
 django.setup()
 from collections import defaultdict
 from core.models import OptionSnapshot, Candle
-from thetadata import ThetaClient
+from engine.theta_rest import ThetaClient  # through the shared Theta Terminal: a direct login kicks its session
 
 LIMIT = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else None
 IV_LO = 40.0                 # "low IV" gate
