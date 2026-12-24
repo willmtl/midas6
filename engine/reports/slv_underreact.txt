@@ -1,0 +1,8 @@
+sessions 5023 (2007-01..2026-12); latest betas gold 1.48 base metals 0.93; same-direction days 1286, underreaction days 225
+pnl in bp of SLV traded in the metals move direction
+underreaction 5d                   n  120 mean  +90.8 med  +25.5 t +1.83 win  51% ex-top5%|abs|  +65.6 | pre20 +136.8/ +64.0 n70 IS  +32.1/ -18.2 n31 OOS  +16.7/ +96.5 n19
+all same-direction 5d              n  486 mean  +24.4 med  -12.8 t +1.14 win  49% ex-top5%|abs|   -1.2 | pre20  +30.5/ -13.5 n294 IS  +30.6/  -8.7 n107 OOS   -4.1/ -17.8 n85
+SLV momentum on same-dir 5d        n  486 mean  +23.2 med  -13.8 t +1.08 win  48% ex-top5%|abs|   +1.4 | pre20  +38.6/  +0.0 n294 IS   -2.4/ -18.9 n107 OOS   +2.0/ -23.8 n85
+underreaction 10d                  n  120 mean   -2.7 med  -64.7 t -0.05 win  47% ex-top5%|abs|  -47.6 | pre20  +30.9/  -3.2 n70 IS -111.1/-154.4 n31 OOS  +50.3/ +64.6 n19
+all same-direction 10d             n  485 mean  +52.7 med   +9.8 t +1.72 win  51% ex-top5%|abs|  +22.5 | pre20  +32.6/  -7.1 n294 IS  +42.1/ -23.2 n107 OOS +136.4/+145.7 n84
+SLV momentum on same-dir 10d       n  485 mean  +64.9 med  +39.1 t +2.12 win  51% ex-top5%|abs|  +35.4 | pre20  +48.6/  -3.4 n294 IS  +44.2/ -19.7 n107 OOS +148.3/+179.1 n84

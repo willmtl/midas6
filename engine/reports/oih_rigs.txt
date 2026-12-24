@@ -1,0 +1,11 @@
+months 180 (2012-01..2026-11); OIH 21-session median all months +0.40%, win 52%; rank corr(excess, r) all -0.04, IS 2020-23 +0.03, OOS -0.02
+pnl per trade in bp, 21-session OIH hold
+excess                             n   78 mean  +61.8 med   -6.6 t +0.38 win  49% ex-top5%|abs|  -27.2 | pre20  -88.2/-281.7 n27 IS +193.8/ +93.2 n33 OOS  +44.9/ -38.3 n18
+   IS 2020-23 n  33 sum   +63.9pt median +0.93% win 52% ex-top10%|x|    -4.7pt | long n 15 med +1.57% short n 18 med +0.80%
+   OOS 2024+  n  18 sum    +8.1pt median -0.38% win 50% ex-top10%|x|   -12.6pt | long n 9 med +2.50% short n 9 med +6.87%
+rig3                               n   77 mean +100.8 med  -63.9 t +0.69 win  47% ex-top5%|abs|  +53.7 | pre20  -10.8/-208.0 n28 IS +296.6/+342.3 n39 OOS -350.3/-346.6 n10
+   IS 2020-23 n  39 sum  +115.7pt median +3.42% win 59% ex-top10%|x|   +77.8pt | long n 22 med +5.84% short n 17 med -2.43%
+   OOS 2024+  n  10 sum   -35.0pt median -3.47% win 20% ex-top10%|x|   -20.6pt | long n 3 med +6.87% short n 7 med +3.95%
+oil3                               n   80 mean +102.0 med +186.6 t +0.70 win  54% ex-top5%|abs|  +86.7 | pre20  +49.7/+227.2 n24 IS +140.7/ +94.1 n34 OOS  +99.1/  -4.8 n22
+   IS 2020-23 n  34 sum   +47.9pt median +0.94% win 53% ex-top10%|x|   +57.6pt | long n 20 med +0.94% short n 14 med -0.50%
+   OOS 2024+  n  22 sum   +21.8pt median -0.05% win 50% ex-top10%|x|   -11.9pt | long n 9 med +2.86% short n 13 med +2.57%
