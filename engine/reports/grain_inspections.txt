@@ -1,0 +1,27 @@
+
+CORN via CORN: weeks 560 (2016-02..2026-12); rank corr(surprise, report-day reaction) pre20 +0.03 IS +0.16 OOS +0.15 | (surprise, 5d drift) pre20 +0.01 IS +0.19 OOS +0.14
+report-day reaction, hot-cold      n  320 mean   +7.5 med  +12.1 t +1.01 win  54% ex-top5%|abs|   +5.3 | pre20   -2.1/  +0.0 n78 IS  +25.3/ +33.9 n117 OOS   -3.1/  +5.7 n125
+surprise                           n  319 mean  +34.9 med  +15.6 t +2.45 win  53% ex-top5%|abs|  +20.2 | pre20  +11.8/ +13.9 n78 IS  +78.1/ +51.2 n117 OOS   +8.5/  +2.7 n124
+   IS 2020-23 n 117 sum   +91.4pt median +0.51% win 56% ex-top10%|x|   +42.6pt | long n 38 med +0.73% short n 79 med -0.37%
+   OOS 2024+  n 125 sum   +10.6pt median +0.03% win 50% ex-top10%|x|    -1.5pt | long n 104 med -0.08% short n 21 med -1.01%
+surprise_4wk                       n  323 mean  +28.6 med  +15.6 t +1.89 win  52% ex-top5%|abs|  +20.4 | pre20   -7.0/  +0.6 n73 IS  +68.1/ +56.5 n120 OOS  +12.1/  +8.3 n130
+   IS 2020-23 n 120 sum   +81.7pt median +0.57% win 55% ex-top10%|x|   +52.0pt | long n 34 med +1.78% short n 86 med -0.33%
+   OOS 2024+  n 131 sum   +15.7pt median +0.08% win 50% ex-top10%|x|    +0.5pt | long n 112 med -0.03% short n 19 med -1.11%
+
+SOYBEANS via SOYB: weeks 560 (2016-02..2026-12); rank corr(surprise, report-day reaction) pre20 +0.02 IS -0.05 OOS -0.04 | (surprise, 5d drift) pre20 -0.16 IS +0.17 OOS +0.07
+report-day reaction, hot-cold      n  289 mean   -6.9 med  -10.5 t -0.95 win  47% ex-top5%|abs|   -9.8 | pre20   -2.0/  -9.1 n60 IS   -4.2/ -14.3 n144 OOS  -15.1/  -4.0 n85
+surprise                           n  289 mean  +12.4 med  +35.9 t +0.91 win  56% ex-top5%|abs|   +3.9 | pre20  -27.2/ -16.3 n60 IS  +27.3/ +71.4 n144 OOS  +15.2/ +35.9 n85
+   IS 2020-23 n 144 sum   +39.3pt median +0.71% win 59% ex-top10%|x|   +22.9pt | long n 46 med +1.06% short n 98 med -0.49%
+   OOS 2024+  n  85 sum   +12.9pt median +0.36% win 58% ex-top10%|x|    +3.7pt | long n 42 med +0.06% short n 43 med -0.61%
+surprise_4wk                       n  259 mean  +18.1 med  +41.4 t +1.27 win  59% ex-top5%|abs|  +12.5 | pre20  -22.9/  +6.5 n51 IS  +26.0/ +69.9 n136 OOS  +32.1/ +35.9 n72
+   IS 2020-23 n 136 sum   +35.4pt median +0.70% win 61% ex-top10%|x|   +23.7pt | long n 38 med +1.03% short n 98 med -0.51%
+   OOS 2024+  n  72 sum   +23.1pt median +0.36% win 62% ex-top10%|x|   +17.9pt | long n 34 med +0.36% short n 38 med -0.38%
+
+WHEAT via WEAT: weeks 560 (2016-02..2026-12); rank corr(surprise, report-day reaction) pre20 -0.01 IS -0.06 OOS -0.19 | (surprise, 5d drift) pre20 +0.03 IS +0.16 OOS +0.16
+report-day reaction, hot-cold      n  312 mean  -25.5 med  -22.0 t -2.09 win  44% ex-top5%|abs|  -16.8 | pre20   +5.1/ +16.0 n66 IS  -29.8/ -15.4 n140 OOS  -38.7/ -43.5 n106
+surprise                           n  312 mean  +43.5 med  +28.3 t +1.78 win  51% ex-top5%|abs|  +55.0 | pre20  +56.2/ +16.3 n66 IS  +47.8/ +42.5 n140 OOS  +29.9/  +0.0 n106
+   IS 2020-23 n 140 sum   +66.9pt median +0.42% win 53% ex-top10%|x|   +69.8pt | long n 31 med -0.89% short n 109 med -0.92%
+   OOS 2024+  n 106 sum   +31.7pt median +0.00% win 49% ex-top10%|x|   +17.4pt | long n 69 med -0.38% short n 37 med -1.15%
+surprise_4wk                       n  286 mean  +38.1 med  +23.1 t +1.79 win  51% ex-top5%|abs|  +42.4 | pre20  +47.7/  -0.3 n55 IS  +42.3/ +35.1 n133 OOS  +27.0/  +6.9 n98
+   IS 2020-23 n 133 sum   +56.2pt median +0.35% win 53% ex-top10%|x|   +54.7pt | long n 17 med +1.09% short n 116 med -0.28%
+   OOS 2024+  n  99 sum   +26.5pt median +0.07% win 49% ex-top10%|x|    +8.9pt | long n 69 med +0.00% short n 30 med -0.71%
