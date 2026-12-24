@@ -31,12 +31,9 @@ d['r'] = [c[k + 5] / c[k] - 1 if k + 5 < len(c) else np.nan for k in pos]
 d = d.set_index('rel')
 R = pd.DataFrame({'salt_res': terc(d.salt_res, 52), 'head': terc(d['head'], 52), 'r': d.r})
 R['salt_with_head'] = np.where((R.salt_res == R['head']) & (R.salt_res != 0), R.salt_res, 0)   # both agree
-ok = d.r.notna()
+ok = d[['r', 'head', 'react', 'salt_res']].notna().all(1)
 # salt residual vs drift after removing the headline and the release-day reaction (rank OLS residuals)
 from numpy.linalg import lstsq
-Z = d[ok][['head', 'react']].rank().assign(k=1).values
-res = lambda v: v - Z @ lstsq(Z, v, rcond=None)[0]
-pc = lambda m: np.corrcoef(res(d[ok].salt_res.rank().values[m]) if False else 0, 0)
 part = {}
 for lab, a, b in (('pre20', '1900', '2020'), ('IS 2020-23', '2020', '2024'), ('OOS 2024+', '2024', '2100')):
     g = d[ok][(d[ok].index >= a) & (d[ok].index < b)]
