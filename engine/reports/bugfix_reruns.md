@@ -258,3 +258,31 @@ Verdict unchanged: refuted; the macro layer adds nothing over a price trend filt
 - Book long, 10-day hold: 36.1/1.35/-22.7 (2019-22 23.5/1.07, 2023+ 50.2/1.59); hedged with short QQQ 26.3/1.25/-20.4; QQQ B&H 20.2/0.88.
 - QQQ short straddle after a shock vs control: mid +0.16, t mid-ctrl -0.8; 2023+ t -2.0. No edge.
 - Verdict unchanged: stock follow-through is a lead, not adopted (survivorship: today's large caps; overlapping events). Straddle leg refuted.
+
+## Stack sensitivity: delta tie / long-weekend close (A+3D base, QUOTE=15:50)
+
+Two env flags, both off by default; live behavior is unchanged unless they are set.
+- `STACK_TIE=<x>` (engine/experiments/wheel_gated_put_check.py `pick_low`): the short legs take the lowest strike
+  whose |delta| is within x of the nearest pick (same expiry, same spread filter). Run with 0.01.
+- `STACK_LW=<days>` (engine/experiments/stack_realism.py `assign_adj`): an A spread assigned before a session gap of
+  >= `days` calendar days is closed at that close, with no hold to the next open. Run with 4. A value of 3 would catch
+  every normal Fri->Mon weekend. Weekly A expiries fall on the last session before the holiday, so the flag only
+  acts on assignments.
+
+Over 2020-2025, 4 A assignments happened. Only one came before a gap of 4+ days: 2020-09-04 (short 285, Labor Day).
+With the tie flag, that short becomes 284 instead of 285, but it is still assigned.
+
+| variant | all CAGR/Shp/DD | Omega | IS 2020-23 | OOS 2024+ | ex best 3 months |
+|---|---|---|---|---|---|
+| base (live) | 36.01/1.88/-16.41 | 1.48 | 41.16/2.09/-16.41 | 29.64/1.61/-11.93 | 29.17/1.66/-16.41 |
+| tie 0.01 | 35.44/1.88/-16.05 | 1.48 | 40.60/2.08/-16.05 | 29.05/1.61/-11.82 | 28.71/1.66/-16.05 |
+| long weekend >=4d | 37.61/1.98/-11.93 | 1.51 | 44.12/2.27/-9.50 | 29.64/1.61/-11.93 | 30.75/1.77/-11.93 |
+| both | 37.03/1.98/-11.82 | 1.50 | 43.55/2.27/-9.12 | 29.05/1.61/-11.82 | 30.28/1.77/-11.82 |
+
+- Long weekend: the whole gain is one event, the 2020-09-04 hold over Labor Day (IS -16.41 -> -9.50; OOS is
+  identical to base). This matches the earlier "without 2020-09-04" number (37.75/1.99/-11.93). The rule is sound
+  risk hygiene, but n=1 is not an edge. Not adopted; it is a reasonable live rule if a holiday assignment is pending.
+- Tie: the lower strike costs about 0.6 CAGR in IS and in OOS alike, and only trims the DD. Refuted; keep the nearest
+  delta.
+- Repro: engine/.cache/diag/flags.py (execs stack_iter_check with the flags set), tails in
+  engine/.cache/diag/flag_tails.py. Not committed (diag).

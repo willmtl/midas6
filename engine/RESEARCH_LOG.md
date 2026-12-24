@@ -16825,6 +16825,12 @@ is positive in both halves without its top 5 trades. The only lead is the next d
 - 85 DJIA splits, DIA-SPY straddle gap: moves inside normal noise, 2 events. No effect.
 - engine/data.fred now falls back to fred/<series>.csv when FRED times out and no parquet copy exists.
 
+## 2026-12-24 Stack sensitivity: delta tie / long-weekend close (engine/reports/bugfix_reruns.md)
+- New env flags, off by default: STACK_TIE (lowest strike within a delta tie) and STACK_LW (close an assigned A
+  spread before a gap of >= N calendar days). Run with A+3D base at QUOTE=15:50.
+- LW=4: 37.61/1.98/-11.93, Omega 1.51 vs base 36.01/1.88/-16.41, Omega 1.48. OOS is identical; the whole gain is
+  2020-09-04 (n=1). Not adopted as an edge.
+- TIE=0.01: 35.44/1.88/-16.05. Slightly worse IS and OOS. Refuted.
 ## 2026-12-24 Using the 6%+ up-day finding (`engine/reports/stack_sleeve6.md`, `stack_sleeve6.py`, `stack_thrust.py`)
 
 - The 6%+ per-trade edge is a crash-rebound effect: days with 10+ top-500 entries (2020-03..04, 2025-04-11). Ranks 101-500 on those days: IS +13.52% (n 205), OOS +18.27% (n 60). On other days: IS +2.32% / OOS +2.05%, 20-23% of trades at ≤-10%.
