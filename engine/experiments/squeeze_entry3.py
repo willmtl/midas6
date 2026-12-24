@@ -17,21 +17,21 @@ OUT = 'engine/reports/squeeze_entry3'
 UNIV, TIMES, STOPS, TARGETS = ('q0.5%', 'q2%', 'hiSI', 'htb'), (5, 10, 20), (.15, .25), (0, .3, .6)
 K = ['univ', 'trig', 'g', 'time', 'stop', 'target']
 
-def events(Q, FE):
+def events(Q, FE, extra={}):
     C, Hi, SP, P, idx = Q['C'].values, Q['H'].values, Q['SP'], Q['P'], Q['idx']
     elig = ((Q['C'] >= 3) & P['hi'] & ~P['back']).values
     ok = (C >= 1) & (Q['DV20'].values >= 1e6) & np.asarray(idx >= '2020-01-01')[:, None]
     win = lambda A, n: pd.DataFrame(A.astype(float)).rolling(n + 1, 1).max().values > 0
     lag = lambda A: np.vstack([np.zeros_like(A[:1]), A[:-1]])
     raw = {a: ((SP >= Q['cuts'][a]) if a != 'hiSI' else SP.notna()).values & elig for a in UNIV[:3]}
-    raw['htb'] = np.nan_to_num(FE) >= 20
+    raw['htb'] = np.nan_to_num(FE) >= 20; raw.update(extra)
     h5 = pd.DataFrame(Hi).rolling(5, 1).max().values
     pulled = win(lag(C <= .85 * h5), 4)
     trig = {('first', 0): None}
     for g in (.15, .25): trig[('early', g)] = (Q['C'] / Q['C'].shift(3) - 1 >= g).values
     for g in (.4, 1.0): trig[('reclaim', g)] = win((Q['C'] / Q['C'].shift(5) - 1 >= g).values, 10) & pulled & (C > lag(Hi))
     out = []
-    for a, (tr, g) in itertools.product(UNIV, trig):
+    for a, (tr, g) in itertools.product(raw, trig):
         m = (raw[a] & ~lag(win(raw[a], 20)) if tr == 'first' else win(raw[a], 20) & trig[(tr, g)]) & ok
         ii, jj = np.nonzero(m); T = pd.DataFrame(dict(i=ii, j=jj))
         out.append(T.loc[E.cooldown(T, np.ones(len(T), bool), gap=20)].assign(univ=a, trig=tr, g=g))
