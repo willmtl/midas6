@@ -1,0 +1,85 @@
+G curves (CAGR/Sharpe/maxDD, daily):
+  wheel alone                             31.47/ 1.77/ -10.48
+  A+3D base (mid)                         45.21/ 2.31/ -10.94
+  A+3D take 3x, wait                      45.96/ 2.21/ -11.95
+  A+3D take 4x, wait                      46.29/ 2.34/ -10.94
+  A+3D take 5x, wait                      45.44/ 2.31/ -10.94
+  A+3D take 6x, wait                      45.23/ 2.31/ -10.94
+  A+3D take 4x held spread x0.5           42.10/ 2.34/  -8.47
+  A+3D take 4x held spread x1.5           50.54/ 2.32/ -13.37
+
+live stack = G['A+3D take 4x, wait']
+stack (base)                             all  46.26/ 2.34/ -10.94 | IS  48.50/ 2.47/  -8.24 | OOS  43.40/ 2.17/ -10.94 | w/o top-2 months Shp  2.17
+
+== 14 leg correlation (weekly), all weeks vs worst-10% stack weeks; leg share of stack P&L
+  all weeks: wheel~held put spread +0.63, wheel~calendar 3x +0.23, wheel~monthly put spread -0.61, held put spread~calendar 3x +0.21, held put spread~monthly put spread -0.43, calendar 3x~monthly put spread -0.05
+  worst 10% weeks: wheel~held put spread +0.55, wheel~calendar 3x +0.10, wheel~monthly put spread -0.93, held put spread~calendar 3x +0.32, held put spread~monthly put spread -0.48, calendar 3x~monthly put spread -0.09
+  leg sum all / worst-10% weeks: wheel +194.9% / -70.6%, held put spread +44.8% / -18.0%, calendar 3x +34.9% / -14.6%, monthly put spread -3.3% / +11.5%, residual -3.1% / -0.1%
+  drawdowns < -3% (peak -> trough): leg returns over the window
+    2024-03-22..2024-04-19 -10.94%: wheel -7.07, held put spread -4.76, calendar 3x -1.79, monthly put spread +2.80, residual -0.57
+    2024-07-10..2024-07-24  -9.42%: wheel -7.72, held put spread -0.89, calendar 3x -1.20, monthly put spread +2.97, residual -2.82
+    2020-09-02..2020-09-08  -8.24%: wheel -10.83, held put spread -0.55, calendar 3x +0.20, monthly put spread +2.77, residual -0.00
+    2026-06-03..2026-06-10  -8.18%: wheel -6.65, held put spread -2.27, calendar 3x -1.69, monthly put spread +2.26, residual -0.01
+    2025-04-03..2025-04-08  -7.49%: wheel -7.31, held put spread -0.86, calendar 3x -1.03, monthly put spread +1.66, residual -0.00
+    2021-09-07..2022-01-27  -7.28%: wheel -9.12, held put spread +0.30, calendar 3x -1.12, monthly put spread +2.56, residual +0.32
+    2023-12-27..2024-01-04  -6.86%: wheel -3.64, held put spread -2.62, calendar 3x -1.40, monthly put spread +0.63, residual -0.01
+    2020-03-30..2020-04-03  -6.00%: wheel -4.27, held put spread +0.16, calendar 3x -1.64, monthly put spread -0.33, residual -0.00
+
+== 13 half-Kelly multiplier per leg (trailing 2y daily mu/var x 0.5, cap 0..2, set at each month start, lagged)
+base, same window from 2022-03           all  46.19/ 2.42/ -10.94 | IS  50.81/ 2.94/  -5.99 | OOS  43.40/ 2.17/ -10.94 | w/o top-2 months Shp  2.13
+half-Kelly per leg                       all  96.36/ 2.01/ -23.91 | IS  88.74/ 2.27/ -17.15 | OOS 101.23/ 1.92/ -23.91 | w/o top-2 months Shp  1.70
+  multiplier mean: wheel 2.00 (min 2.00), held put spread 2.00 (min 2.00), calendar 3x 1.78 (min 0.00), monthly put spread 0.81 (min 0.00)
+half-Kelly per leg, cap 1.5              all  67.87/ 2.01/ -18.39 | IS  63.12/ 2.29/ -12.97 | OOS  70.87/ 1.91/ -18.39 | w/o top-2 months Shp  1.69
+
+== 15 volatility-managed stack (scale whole stack by target vol / trailing 21-session vol, lagged a day)
+vol-managed cap 1.5                      all  32.99/ 2.30/  -9.22 | IS  35.78/ 2.40/  -9.22 | OOS  29.47/ 2.15/  -8.77 | w/o top-2 months Shp  2.17 | mean scale 0.92
+  same, normalised to mean scale 1       all  36.37/ 2.30/ -10.04 | IS  39.49/ 2.40/ -10.04 | OOS  32.44/ 2.15/  -9.54 | w/o top-2 months Shp  2.17
+vol-managed cap 2.0                      all  34.92/ 2.31/ -10.17 | IS  37.78/ 2.44/  -8.58 | OOS  31.31/ 2.13/ -10.17 | w/o top-2 months Shp  2.17 | mean scale 1.01
+  same, normalised to mean scale 1       all  34.64/ 2.31/ -10.10 | IS  37.47/ 2.44/  -8.52 | OOS  31.06/ 2.13/ -10.10 | w/o top-2 months Shp  2.17
+
+== calendar gates on the live calendar (3x weekly double calendar): week P&L (% equity) by entry-Friday feature tercile, IS cuts
+  calendar weeks n 356 | IS sum +14.0% OOS sum +20.9%
+  vrp [cuts 0.000554/0.0216]
+    IS b0: n  67 sum  +4.5% worst -1.56 b1: n  67 sum  -1.7% worst -1.54 b2: n  67 sum +11.3% worst -1.02
+    OOS b0: n  54 sum  +2.7% worst -1.08 b1: n  64 sum  +5.8% worst -1.35 b2: n  37 sum +12.4% worst -1.65
+    stack, calendar skipped in b1            all  45.49/ 2.37/ -10.85 | IS  48.61/ 2.50/  -8.24 | OOS  41.55/ 2.19/ -10.85 | w/o top-2 months Shp  2.20
+  iv_garch [cuts 1.03/1.27]
+    IS b0: n  67 sum  -0.3% worst -1.54 b1: n  67 sum  +3.4% worst -1.56 b2: n  67 sum +10.9% worst -0.95
+    OOS b0: n  72 sum  +5.5% worst -1.08 b1: n  47 sum  +7.6% worst -1.65 b2: n  36 sum  +7.7% worst -1.11
+    stack, calendar skipped in b0            all  45.19/ 2.32/ -10.91 | IS  48.03/ 2.47/  -8.24 | OOS  41.59/ 2.14/ -10.91 | w/o top-2 months Shp  2.16
+  hmm_hi [cuts 0.289/0.89]
+    IS b0: n  67 sum  +0.2% worst -1.54 b1: n  67 sum +10.2% worst -0.95 b2: n  67 sum  +3.6% worst -1.56
+    OOS b0: n  98 sum +17.0% worst -1.65 b1: n  34 sum  -2.0% worst -1.11 b2: n  23 sum  +5.9% worst -0.95
+    stack, calendar skipped in b0            all  42.71/ 2.25/  -9.29 | IS  47.82/ 2.44/  -8.24 | OOS  36.36/ 1.99/  -9.29 | w/o top-2 months Shp  2.09
+  cusum [cuts 0/0]
+    IS b0: n 186 sum  +8.9% worst -1.54 b1: n   0 sum  +0.0% worst +0.00 b2: n  15 sum  +5.1% worst -1.56
+    OOS b0: n 147 sum +19.1% worst -1.65 b1: n   0 sum  +0.0% worst +0.00 b2: n   8 sum  +1.8% worst -0.58
+    stack, calendar skipped in b2            all  44.81/ 2.30/ -10.94 | IS  46.57/ 2.42/  -8.24 | OOS  42.56/ 2.14/ -10.94 | w/o top-2 months Shp  2.09
+  volvol [cuts 0.0127/0.0203]
+    IS b0: n  67 sum  +3.5% worst -1.54 b1: n  67 sum +10.4% worst -1.16 b2: n  67 sum  +0.2% worst -1.56
+    OOS b0: n  81 sum  +8.9% worst -1.65 b1: n  45 sum  +7.3% worst -1.11 b2: n  29 sum  +4.6% worst -0.95
+    stack, calendar skipped in b2            all  45.26/ 2.32/ -10.94 | IS  48.50/ 2.52/  -8.24 | OOS  41.19/ 2.08/ -10.94 | w/o top-2 months Shp  2.18
+  dskew [cuts -0.00362/0.000865]
+    IS b0: n  67 sum  +6.9% worst -1.54 b1: n  67 sum  +6.5% worst -1.07 b2: n  67 sum  +0.6% worst -1.56
+    OOS b0: n  25 sum  +3.5% worst -0.95 b1: n  75 sum  +6.3% worst -1.35 b2: n  55 sum +11.1% worst -1.65
+    stack, calendar skipped in b2            all  43.83/ 2.27/  -9.42 | IS  48.31/ 2.49/  -7.68 | OOS  38.23/ 1.99/  -9.42 | w/o top-2 months Shp  2.10
+  semi [cuts 0.583/1.39]
+    IS b0: n  67 sum +10.8% worst -1.54 b1: n  67 sum  -4.0% worst -1.56 b2: n  67 sum  +7.2% worst -1.16
+    OOS b0: n  46 sum  +9.2% worst -1.35 b1: n  68 sum  +3.8% worst -1.65 b2: n  41 sum  +7.9% worst -1.11
+    stack, calendar skipped in b1            all  46.34/ 2.37/  -9.29 | IS  50.07/ 2.55/  -8.24 | OOS  41.65/ 2.15/  -9.29 | w/o top-2 months Shp  2.20
+  turb_pct [cuts 0.321/0.664]
+    IS b0: n  68 sum  +4.7% worst -1.54 b1: n  66 sum  +5.3% worst -1.40 b2: n  67 sum  +4.0% worst -1.56
+    OOS b0: n  46 sum  +8.6% worst -1.11 b1: n  45 sum  +0.2% worst -1.65 b2: n  64 sum +12.2% worst -1.08
+    stack, calendar skipped in b2            all  42.90/ 2.24/ -10.94 | IS  47.01/ 2.45/  -8.24 | OOS  37.75/ 1.99/ -10.94 | w/o top-2 months Shp  2.10
+  ar_shift [cuts -1.06/1.11]
+    IS b0: n  67 sum  -0.6% worst -1.54 b1: n  67 sum  +1.1% worst -1.40 b2: n  67 sum +13.5% worst -1.56
+    OOS b0: n  66 sum +10.2% worst -1.65 b1: n  67 sum +10.9% worst -1.08 b2: n  22 sum  -0.2% worst -0.95
+    stack, calendar skipped in b0            all  44.34/ 2.33/  -9.98 | IS  48.16/ 2.47/  -8.24 | OOS  39.54/ 2.14/  -9.98 | w/o top-2 months Shp  2.18
+  witching week (19) [cuts 0/0]
+    IS b0: n 185 sum +12.8% worst -1.56 b1: n   0 sum  +0.0% worst +0.00 b2: n  16 sum  +1.2% worst -1.02
+    OOS b0: n 143 sum +19.4% worst -1.65 b1: n   0 sum  +0.0% worst +0.00 b2: n  12 sum  +1.5% worst -0.69
+    stack, calendar skipped in b2            all  45.68/ 2.32/ -10.94 | IS  48.04/ 2.46/  -8.24 | OOS  42.70/ 2.15/ -10.94 | w/o top-2 months Shp  2.17
+  top-8 earnings reports in week (22) [cuts 0/0]
+    IS b0: n 141 sum  +2.1% worst -1.56 b1: n   0 sum  +0.0% worst +0.00 b2: n  60 sum +12.0% worst -0.95
+    OOS b0: n 106 sum  +9.7% worst -1.65 b1: n   0 sum  +0.0% worst +0.00 b2: n  49 sum +11.2% worst -1.35
+    stack, calendar skipped in b0            all  43.89/ 2.32/  -9.29 | IS  47.21/ 2.48/  -7.68 | OOS  39.72/ 2.13/  -9.29 | w/o top-2 months Shp  2.19
