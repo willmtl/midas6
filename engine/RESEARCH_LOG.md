@@ -17588,3 +17588,8 @@ Verdict: refuted. The raw book is mostly beta (corr 0.43) and lowers the mix at 
 
 ## (199) Short-squeeze dip entry: forward paper test started (2026-12-24)
 - Log 198's lone survivor (buy 5% under the open the day after a top-0.5% alarm name rises >= 25% in 3 sessions; stop -25%, target +30%, 10 sessions) is likely chance, but it is the only long entry positive in both halves, so its signals are logged forward to paper/squeeze_dip.jsonl by the daily squeeze-fade paper job. Judge at >= 30 signals by forward median. First run: 3 signals. Report: engine/reports/squeeze_entry4.md.
+
+## (200) Max pain as a direction: refuted (2026-12-24)
+- 37 tickers with OI, 2020-26, 49,716 entries (Mon-Thu closes of expiry week to the expiry close): trading shares toward max pain -0.079% of spot/trade (t -5.4, median -0.115, win 48%). This is market beta: max pain sits below spot 63% of the time.
+- Market-neutral (minus the same-week cross-section): all +0.002 OOS, single names -0.008, monthly -0.040, 1 day to expiry -0.036; medians are about 0 and win rates 50%. Index ETFs with gap > 1% are +0.134 OOS (t 3.4) but +0.033 IS (t 1.0), with overlapping entries; this is an index-vs-megacap spread and was not pursued.
+- With pinning.py (no pin, butterflies lose), this closes max pain. Report: engine/reports/max_pain_drift.md.
