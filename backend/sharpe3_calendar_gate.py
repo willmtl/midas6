@@ -13,7 +13,7 @@ d = p4.index.to_series()
 third_fri = d.dt.month.isin([3, 6, 9, 12]) & (d.dt.day.between(15, 21)) & (d.dt.weekday == 4)
 wk = d.dt.to_period("W")
 witch = wk.isin(wk[third_fri])
-ev = pd.read_sql("select ticker, report_date from core_earningsevent where ticker in ('AAPL','MSFT','NVDA','AMZN','GOOGL','META','TSLA')", connection, parse_dates=["report_date"]).drop_duplicates()
+ev = pd.read_csv("_megacap_earn.csv", parse_dates=["report_date"])  # EODHD earnings calendar (core_earningsevent has no mega-cap rows)
 n = ev.groupby("report_date").size().reindex(p4.index, fill_value=0)
 cluster = n.rolling(5, min_periods=1).sum() >= 2
 print(f"events {len(ev)} ({ev.report_date.min().date()}..{ev.report_date.max().date()})")
@@ -35,3 +35,13 @@ for g in (0, .5):
     w = pd.Series(np.where(witch, g, np.where(hot, .5, 1)), p4.index)
     for name, x in ((f"witch {g}", p4.where(~witch, p4 * g)), (f"witch {g} + turb", p4 * w), (f"witch {g} + turb + .5 EY", p4 * w + .5 * z)):
         print(f"{name:24} IS {sr(x[I]):.2f} OOS {sr(x[O]):.2f} no-10-best {nb(x[O]):.2f}")
+print("cluster by year inside p4:", {y: round(sr(g), 2) for y, g in p4[cluster].groupby(p4[cluster].index.year)})
+for g in (0, .5):
+    w = pd.Series(np.where(cluster, g, np.where(hot, .5, 1)), p4.index)
+    for name, x in ((f"cluster {g}", p4.where(~cluster, p4 * g)), (f"cluster {g} + turb + .5 EY", p4 * w + .5 * z)):
+        print(f"{name:27} IS {sr(x[I]):.2f} OOS {sr(x[O]):.2f} no-10-best {nb(x[O]):.2f}")
+# p4 earns more inside clusters every year: size up u there (turbulence half-gate wins when both fire); u picked on IS
+for u in (1.25, 1.5, 2):
+    w = pd.Series(np.where(hot, .5, np.where(cluster, u, 1)), p4.index)
+    for name, x in ((f"up {u} in clusters + turb", p4 * w), (f"up {u} in clusters + turb + .5 EY", p4 * w + .5 * z)):
+        print(f"{name:34} IS {sr(x[I]):.2f} OOS {sr(x[O]):.2f} no-10-best {nb(x[O]):.2f} by year {dict((y, round(sr(v), 2)) for y, v in x.groupby(x.index.year))}")
