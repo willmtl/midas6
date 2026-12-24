@@ -16582,3 +16582,16 @@ Large caps that rise >= 8% on earnings: excess over QQQ after 10 days falls from
 minus QQQ: top 30 17.9% CAGR, Sharpe 0.74, Omega 1.29, 8.5% without the best 3 months (2023+: -1.8%). Placebo moves of
 +4-8%: x10 -1.74 (t -3.2). Weakened by survivorship, not adopted. x20 +2.3-2.6 (t 2.0-2.4) is what remains.
 Report: reports/mega_shock_pit.md.
+
+## 2026-12-24 — List 12 ideas 11-20: options on the 4% day swing trades, all refuted (swing_options_l12)
+- `engine/experiments/swing_wheel/swing_options_l12.py`: 102 pullback10 4% day trades (2020-03+, IS 77 / OOS 25), EOD chains, buying at the ask and selling at the bid. Output `engine/reports/swing_options_l12.txt`.
+- (11) Two-night put spread ATM/-10%: median IS +10.3 / OOS +13.9 vs shares +15.1 / +17.7, worst -28.0 vs -28.3. The median trough is at session 4, and only 26% of troughs fall within 2 sessions. A whole-swing hedge trims the OOS tail (-6.9 vs -12.2) for about 3-4 points of median. `swing_two_night_puts.md`
+- (12) Report inside the swing (n 26): hold the shares (median +11.8 / +19.8) beats a put spread over the report (+11.2 / +17.6) and closing and re-entering (+9.8 / +17.5). `swing_earnings_hold.md`
+- (13) Call-spread-implied odds of +20% at session 10: spearman +0.05 IS / +0.17 OOS. The exited bottom third still earns +1.9% / +4.7% median, so it fails as an exit rule. `swing_target_odds.md`
+- (14) Downside skew jump >= +4.3 vol pts with the stock flat: rest of the trade median +8.0% IS / +5.3% OOS. A matched stock drop is even stronger (+13.5 / +22.3, mean reversion). Do not cut. `swing_skew_exit.md`
+- (15) Consolidating correlated pairs into an ETF ATM/+5% call spread: median -9.7% IS vs keeping both stocks +12.8%. EOD ETF quotes are very wide (XLF bid 0.75 / ask 1.62), so retest at 15:50 before final. OOS n 5. `swing_consolidate_etf.md`
+- (16) Premium beyond the +20% target: the wing alone has median -99% / -100% of premium. The trade exits at the target, so the vertical is the right shape. `swing_call_wing.md`
+- (17) Butterfly 1.10/1.20/1.30: median -94.6% IS / +90.4% OOS; 0% of trades close above +30%. Early exit and the 4-leg unwind kill it. `swing_butterfly.md`
+- (18) Second signal within 21 sessions: spread median -0.01 IS / +26.0 OOS vs first signal +7.0 / +11.7. The sign flips. `swing_second_signal.md`
+- (19) Half-period 10-18 day spread with renewal: costs 8.9% vs 6.9% of position, worse q05, OOS median +6.6 vs +7.7. `swing_half_period_spread.md`
+- (20) Stock-specific vs sector-shared 4% days (best-fit ETF share < 0.5, n 30 / 72): no split routes well in both halves. `swing_stock_vs_sector.md`
