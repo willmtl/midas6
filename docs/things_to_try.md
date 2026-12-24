@@ -643,5 +643,7 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [ ] Option leg capacity: our size vs quoted bid/ask size at 15:50 (engine/reports/polymarket_mm_thread.md).
 - [x] Short-squeeze with a different squeeze definition (shorts covered / run held), alarm refit. **Refuted** (log 200): no better detection, 0 configs positive in both halves.
 - [ ] Reg SHO threshold-list joiners >= $10, optionable, shortable at IB: plain 20-session short median +4.4% (ex-top5% +3.8%, OOS +10.0%, n 53, worst -60%). Post-hoc subset: confirm on more years / small size. [report](../engine/reports/regsho_short_borrow.md)
+- [x] Reg SHO options gated by implied volatility / IV rank (52-week percentile) and IV/RV. **Result:** refuted; low IV rank is the worst bucket (30-day ATM put -53%), high IV rank puts IS +33% / OOS -28% on n 7/8; IV is below realized vol in 62%, so the loss is spread plus the small stock move, not overpriced IV. `engine/reports/regsho_iv_rank.md`
+- [ ] Lead from the IV rank split: Reg SHO joiners with IV rank >= 0.5 had plain short median +16.7% (n 13, IS +5.7 / OOS +16.7) vs +1.1% below 0.5. Post-hoc, tiny n; recheck as a stock-short filter when more events exist
 - [x] Short-squeeze covering label from IBorrowDesk daily availability. **Refuted** (log 201).
 - [x] Short-squeeze stock selection by stacked classic conditions (SI/float, fee, availability, alarm). **Refuted** (log 202). Untested: float size, retail attention.
