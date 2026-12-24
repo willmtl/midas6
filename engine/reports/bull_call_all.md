@@ -137,3 +137,9 @@ XLK/XLF/XLE/XLV 2020-25 fetched at 15:50 here (about 10 h, THREADS=1), IWM from 
 
 - Same result as the top-5 and top-10: IS selection lifts the full period to about 2.97, but every OOS number is below the base's 2.65. The best OOS is equal weight w10% at 2.62. The median ungated sleeve Sharpe is -0.39.
 - Verdict: bull call on sector ETFs does not beat the stack out of sample. Across every universe tested (QQQ/SPY, AAPL/MSFT/NVDA, top-5, top-10, sector ETFs + IWM) and both quote times, Sharpe 3 out of sample is not reached.
+
+## Bull call on the stack's own entry days: blocked
+Idea: open the spread only when the stack enters, as leverage on its picks.
+- The wheel (A+3D) holds QQQ nearly every day, so its entry days are close to the ungated QQQ bull call. That has already been tested above: the sleeve alone loses money (f10% -11% CAGR) and every blend lowers Sharpe.
+- The pullback10 swing sleeve has 163 trades from 2020 on, spread over about 100 single names (SBUX 7, TSLA 5, MS/GOOG/BAC/WFC/INTU/CRM 4 ...). Only 20 of those trades are on tickers with 15:50 chains in the shared store, too few for the n >= 20 rule once split by pair, DTE and exit.
+- Would unblock: 15:50 chains 2020-25 for the roughly 100 swing names (at about 2.5-3 h per name with THREADS=1, around 300 h of ThetaData time). Not worth it given that every universe tested so far fails OOS.
