@@ -17703,6 +17703,11 @@ live 20.01 vs hold 10.44. Confirmed: timed covered calls beat holding shares on 
 Up-beta minus down-beta vs SPY, trailing 252d, flagship small-cap panel, monthly quintiles. Asymmetry does not persist
 (next-year rank corr median -0.004). Up-asymmetric fifth 9.0% / Sharpe 0.42 / -72% vs universe 14.2% / 0.60; long-short
 -0.15 Sharpe. Every stack blend lowers 2.19.
+## 2026-12-24 p4 + 0.5 FCF yield rerun with real IBorrowDesk borrow fees: holds, lead kept
+- Short leg pays each name's IBorrowDesk fee (day before); missing names pay 0.5% or 5%. Book scale fixed, so fees show as lost return.
+- FCF yield p4 + 0.5: OOS track 2.65 / alt 2.47 (assumed fees 2.64 / 2.46; real fees x2 2.63 / 2.46). Stack: alt OOS 2.17 -> 2.26.
+- Real borrow paid 0.7-2.6 %/yr of the book vs 2.0-2.6 assumed; lower since 2024. Tails unchanged: alt OOS monthly gain +0.8 pp, without top 5 -11.1. Diversifier only.
+- Report: engine/reports/ey_explore_borrow.md.
 ## (203) BTC year-end range contracts vs option-implied odds: small edge, unconfirmed (2026-12-24)
 - 45k–55k pair: Deribit 1JAN27 smile gives 73.0% vs market 68%; 55k–60k rich (7.1% vs 10%). Edge ~5 points before spread, within model error; ~27% chance of losing the full $0.68. Report: engine/reports/btc_range_vs_options_iv.md.
 ## 2026-12-24 Buybacks, search for a tradable form: long/short, post-earnings window, short puts, index blackout timing, all refuted
