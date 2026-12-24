@@ -635,7 +635,7 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [x] Short-squeeze intraday long entries on the log 196 setups (open, prior-day-high, opening range, 5% dip). **Refuted** (log 198): 0% of configs positive median OOS; the lone dip survivor fails its neighbours.
 - [ ] Paper-test the short-squeeze dip entry (log 199): ledger paper/squeeze_dip.jsonl; score at >= 30 signals (~mid 2027).
 - [x] Bull call spread to reach Sharpe 3 (grid, sleeves, overlay on the stack + shells; QQQ/SPY, AAPL/MSFT/NVDA, top-5, top-10, sector ETFs + IWM; 16:15 and 15:50). **Refuted** (engine/reports/bull_call_all.md): no out-of-sample result beats the base (best 2.62 vs 2.65).
-- [ ] Bull call on the stack's own entry days. *Blocked: the swing sleeve's 163 trades span about 100 names, only 20 have 15:50 chains; about 300 h of fetch to unblock (engine/reports/bull_call_all.md).*
+- [ ] Bull call on the stack's own entry days (pullback10 swing trades, 15:50). *Top-20 names (88 of 163 trades): best 30d expiry w10% full 2.98, OOS 2.68 vs base 2.65 on 14 OOS trades; noise-sized. Next: all ~100 names (day-only fetch, ~20 min), then paper-trade (engine/reports/bull_call_all.md).*
 - [ ] Polymarket crypto up/down market making (thread 2026-12-24). *Blocked: no Polymarket book data, needs sub-100 ms infra; unblock with a trade archive + queue-aware backtester (engine/reports/polymarket_mm_thread.md).*
 - [ ] Calendar paper trade: log fill vs mid plus markout at +5/30/60 s and time resting per leg (engine/reports/polymarket_mm_thread.md).
 - [ ] Option leg capacity: our size vs quoted bid/ask size at 15:50 (engine/reports/polymarket_mm_thread.md).

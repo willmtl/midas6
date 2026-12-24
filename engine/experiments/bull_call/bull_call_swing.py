@@ -4,7 +4,8 @@ nearest-ATM strike): long ~ATM, short +5% or +10%; expiry nearest 14 or 30 calen
 (long bid - short ask) or held to expiry (intrinsic, spot from parity on the last session <= expiry). Only the entry, exit
 and expiry days are fetched (data.chain_day), not whole years. Sleeve: f 10% of sleeve equity per trade, booked on the
 exit day, blended with the Guarded Stack + Shells base (shells 30%, guard vol>35%) as in bull_call_tune.
-Usage: QUOTE=15:50 TK=QQQ python -m engine.experiments.bull_call.bull_call_swing"""
+Usage: [NAMES=all] QUOTE=15:50 TK=QQQ python -m engine.experiments.bull_call.bull_call_swing"""
+import os
 import numpy as np
 import pandas as pd
 from engine import data
@@ -22,7 +23,7 @@ TKS = set('AAPL AMZN AVGO GOOGL JPM META NFLX TSLA SBUX MS BAC WFC INTU CRM INTC
           'CSCO CVS PFE'.split())
 T = pd.read_csv('engine/.cache/swing_entry.csv', parse_dates=['d_in', 'd_out'])
 T = T[(T.entry == 'pullback10') & T.rule.str.contains('4%') & (T.d_in >= '2020-01-01') & (T.d_in <= '2025-11-30')]
-T['tk'] = T.t.replace(MAP); T = T[T.tk.isin(TKS)].sort_values('d_in')
+T['tk'] = T.t.replace(MAP); T = (T if os.environ.get('NAMES') == 'all' else T[T.tk.isin(TKS)]).sort_values('d_in')
 calls = lambda tk, d: (lambda g: g[g.right == 'C'])(data.chain_day(tk, d))
 
 
@@ -44,6 +45,8 @@ def trade(r, dte, otm, ex):
     if c.empty:
         return None
     S = spot(r.tk, r.d_in)
+    if not np.isfinite(S):
+        return None
     e = c.expiration.unique()[np.argmin(np.abs((c.expiration.unique() - r.d_in).days - dte))]
     g = c[c.expiration == e]
     lo, so = g.iloc[(g.strike - S).abs().argmin()], g.iloc[(g.strike - S * (1 + otm)).abs().argmin()]
