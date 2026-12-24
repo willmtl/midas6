@@ -1,0 +1,9 @@
+decisions: 127 (ECB 63, FOMC 64), 2019-01..2026-10; div bp (+ = US 2y up vs EA 2y), FXE % ; IS fit div = -5.10 * fxe_w -2.41; rank corr(div, fxe_w) all -0.47
+IS 2019-23 signal div f5  |sig|> 3.5 n  40 rule sum  -9.68 median +0.05 win 52% ex-top10% -15.03 | rank corr(sig, fwd) all -0.089
+IS 2019-23 signal div f10 |sig|> 3.5 n  40 rule sum -12.50 median -0.01 win 48% ex-top10% -20.46 | rank corr(sig, fwd) all -0.048
+IS 2019-23 signal res f5  |sig|> 4.9 n  40 rule sum  +2.29 median +0.35 win 62% ex-top10%  -3.25 | rank corr(sig, fwd) all -0.175
+IS 2019-23 signal res f10 |sig|> 4.9 n  40 rule sum  +8.32 median +0.36 win 62% ex-top10%  -0.06 | rank corr(sig, fwd) all -0.164
+OOS 2024+  signal div f5  |sig|> 5.0 n  23 rule sum  +2.21 median +0.28 win 70% ex-top10%  -0.07 | rank corr(sig, fwd) all -0.230
+OOS 2024+  signal div f10 |sig|> 5.0 n  23 rule sum  -4.13 median -0.28 win 39% ex-top10%  -8.06 | rank corr(sig, fwd) all +0.094
+OOS 2024+  signal res f5  |sig|> 3.8 n  23 rule sum  +3.67 median +0.43 win 74% ex-top10%  +1.39 | rank corr(sig, fwd) all -0.253
+OOS 2024+  signal res f10 |sig|> 3.8 n  23 rule sum  +3.47 median +0.07 win 52% ex-top10%  -0.47 | rank corr(sig, fwd) all -0.042

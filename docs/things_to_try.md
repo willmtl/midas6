@@ -500,16 +500,16 @@ Industry activity
 - [ ] Spot vs contract DRAM divergence: MU options only if one leads after costs. Needs dated pricing history. *Blocked: dated DRAM spot/contract history is paid (TrendForce).* [report](../engine/reports/dram_spot_contract.md)
 - [ ] Cross-border vs domestic payment volume acceleration: payment-network spreads; control FX. *Blocked: Visa/MA volumes only in release text; needs a parser.* [report](../engine/reports/crossborder_payments.md)
 International markets
-- [ ] Europe–US manufacturing survey gap: FEZ options vs equity pair, adjusted for EUR/USD.
-- [ ] Divergent ECB vs Fed rate-path surprises: FXE spreads only beyond the currency's own move.
-- [ ] Yen options after confirmed MoF intervention vs similar yen jumps without one.
-- [ ] Large Brazilian central bank FX operations: EWZ beyond the real and Brazil futures before US open.
-- [ ] Mexico industrial shipment data vs recent equity returns: EWW spreads vs peso-only signal.
-- [ ] Indian regional monsoon revisions mapped to industries: INDA options beyond shares (IMD).
-- [ ] Korea lifting short-sale ban: EWY skew and returns vs other Asian ETFs.
-- [ ] South African power availability deteriorating: EZA or miner spreads, control commodities and rand.
-- [ ] Australian iron-ore shipments vs Chinese demand diverging: EWA spreads vs shares.
-- [ ] WCS–WTI discount: Canadian-heavy producer spreads vs crude-only rule and less-exposed producers.
+- [x] Europe–US manufacturing survey gap: FEZ options vs equity pair, adjusted for EUR/USD. Refuted: 92 releases, rank corr IS +0.03 / OOS −0.16, both halves negative without the top 10%. [report](../engine/reports/eu_us_pmi_gap.md)
+- [x] Divergent ECB vs Fed rate-path surprises: FXE spreads only beyond the currency's own move. Refuted: 127 decisions, FXE prices the divergence at once (corr −0.47); follow-through flips sign by half and horizon, ≈0 without the top 10%. [report](../engine/reports/ecb_fed_divergence.md)
+- [x] Yen options after confirmed MoF intervention vs similar yen jumps without one. Refuted / too few: 6 episodes, FXY 21d median −1.07% after confirmation vs −0.86% after non-intervention jumps (n 25). [report](../engine/reports/yen_intervention.md)
+- [x] Large Brazilian central bank FX operations: EWZ beyond the real and Brazil futures before US open. Refuted: 137 BCB spot-sale days; IS open→5d +1.16 median but −11.4 without the top 10% (March 2020); OOS open→close median −0.40. [report](../engine/reports/brazil_fx_ops.md)
+- [x] Mexico industrial shipment data vs recent equity returns: EWW spreads vs peso-only signal. Refuted: data-surprise divergence IS f21 −32.3 without the top 10%; OOS +49.0 but fading the 21d move alone on the same days does +56.2. [report](../engine/reports/mexico_shipments.md)
+- [ ] Indian regional monsoon revisions mapped to industries: INDA options beyond shares (IMD). *Blocked: IMD regional revisions only in PDFs, no industry-region map, no INDA chains.* [report](../engine/reports/blocked_intl_76_78_79_80.md)
+- [x] Korea lifting short-sale ban: EWY skew and returns vs other Asian ETFs. Inconclusive (2 lifts): EWY 21d +3.5 / +4.8 vs controls, skew unchanged (2021 3.35→3.78 vs EWJ 4.84→5.14); 2025 swamped by tariff crash. [report](../engine/reports/korea_short_ban.md)
+- [ ] South African power availability deteriorating: EZA or miner spreads, control commodities and rand. *Blocked: no Eskom load-shedding / EAF history reachable.* [report](../engine/reports/blocked_intl_76_78_79_80.md)
+- [ ] Australian iron-ore shipments vs Chinese demand diverging: EWA spreads vs shares. *Blocked: no Port Hedland shipment history.* [report](../engine/reports/blocked_intl_76_78_79_80.md)
+- [ ] WCS–WTI discount: Canadian-heavy producer spreads vs crude-only rule and less-exposed producers. *Blocked: no WCS price history (Alberta API 403, not on EODHD).* [report](../engine/reports/blocked_intl_76_78_79_80.md)
 Funds, relative pricing, and hedge instruments
 - [ ] Dividends implied by index option forwards vs CME dividend futures, synchronized prices and financing. *Blocked: no CME dividend futures history; the implied-vs-realized half is buildable from chain_1550/SPY but not run.* [report](../engine/reports/dividend_futures_implied.md)
 - [ ] Oil curve shape change with XOP lagging XLE: paired options vs ETF pair. *Curve part blocked (no oil futures curve); WTI-spot version scripted in engine/experiments/hedge_instruments.py, not run yet.*
