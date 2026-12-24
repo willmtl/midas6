@@ -12,7 +12,8 @@ p4 inside vs outside each window:
 |---|---|---|---|---|
 | reconstitution | 4.71 | -0.26 | 2.92 | 2.60 |
 | blackout share >= 5/7 (372 IS / 510 OOS days) | 3.09 | 2.11 | 2.82 | 3.21 |
-| blackout share < 2/7 (322 / 434 days) | 2.82 | 2.95 | 3.05 | 2.23 |
+| blackout share <= 2/7 (322 / 434 days) | 2.84 | 3.07 | 3.05 | 2.23 |
+| blackout share 3-4/7 (21 / 51 days, too few) | 3.93 | 6.26 | - | - |
 
 Sizing on top of turbulence + .5 EY:
 
