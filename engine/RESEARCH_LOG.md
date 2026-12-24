@@ -17698,3 +17698,11 @@ live 20.01 vs hold 10.44. Confirmed: timed covered calls beat holding shares on 
 - Pools: SI / free float >= 30%, IBorrowDesk fee >= 50%, < 100k shares available, in combinations, with and without the top-2% alarm; no $3 floor.
 - Precision (+50% in 10 sessions): best stacks 4.7% IS / 1.2% OOS (all three), 7.0% / 6.3% (alarm + fee), vs the alarm alone 7.6% / 6.7%. No gain.
 - Entries (log 196 grid): 0 of 558 configs positive in both halves; IS-best all-three early +15%: IS +5.0% (n36), OOS -14.5% (n42). Report: engine/reports/squeeze_classic.md.
+
+## 2026-12-24 Reg SHO options: implied volatility and IV rank (refuted)
+On the 60 long-put events of the Reg SHO short study, ATM IV comes from the EOD chain (parity spot, nearest 30 days) and IV rank from the prior 252 sessions.
+- Entry IV median 87%, IV rank median 0.36, IV/RV median 0.86 (IV below realized in 62%). The options are not overpriced against the name's own history.
+- Low IV rank (< 0.5) is the worst bucket: 30-day ATM put -53%, call hedge -4.7%, plain short only +1.1%.
+- High IV rank looks good: 30-day put -19%, 45-day put +10%, plain short +16.7%. But the puts are IS +33/+48 and OOS -28/-21 on n 4-8. The call hedge is IS +0.6 and OOS +1.4, -2.8 without its best trade.
+- IV/RV < 1 halves the put loss but is still negative in IS.
+- Report: `engine/reports/regsho_iv_rank.md`.
