@@ -17349,3 +17349,36 @@ In sample every sizing variant scores below the reference (3.12 down to 2.77), s
 
 Verdict: not adopted. VXN - GARCH is a real conditioning signal (same sign in both halves, survives dropping best days), but it does not raise Sharpe as a size overlay. The honest best stays about 2.8 OOS.
 Possible next use: as an entry filter for the short-premium legs (backlog 9, vol-of-vol gate for the weekly double calendar), which needs option quotes.
+
+## 2026-12-24 QQQ noise-band momentum, exploration pass: cost is fine, concentration is not (lead kept)
+Report: engine/reports/noise_band_explore.md. Scripts: engine/experiments/noise_band_explore.py, noise_band_explore_cells.py.
+- Cost: QQQ 1-cent spread 0.14-0.39 bp; realistic all-in 0.2-0.5 bp/side. Abdi-Ranaldo on 1m bars ~0 (unusable). Next-minute fill costs 0.05 bp/side.
+- Break-even per side, paper rules: 2.74 bp (2020 1.3, 2021 2.0, 2022-23 3.9, 2024-26 ~2.5). Sharpe 1.34 at 0 bp, 1.09 at 0.5, 0.85 at 1, 0.36 at 2, -0.13 at 3.
+- 96 less-trading variants picked on IS: plateau pick (VWAP exit, 30 min) OOS 0.51 < paper 0.81, overfit again. Hourly checks (IS-best single change): 336 sides/yr, IS 1.33, OOS 0.95, break-even 4.09 bp. Skip-low-vol helps OOS only (IS 0.58-0.80), not IS-justified.
+- SPY OOS -0.28, IWM ~-1.2: fails off QQQ.
+- Tails: median day -6.8 bp, OOS Sharpe without top 5 days 0.03 (hourly 0.21), without top 10% -2.97. Every year positive.
+- Verdict: keep as lead, not adopted. Paper-trade paper rules + hourly checks; adopt small only if real cost <=1 bp/side over 40+ trades.
+
+## 2026-12-24 Sharpe-3 "p4 + 0.5 earnings yield" explored further: calendar bug, earnings yield demoted, FCF yield new lead
+Report: engine/reports/ey_explore.md. Scripts: backend/ey_explore.py, ey_explore_fcf.py, ey_explore_diag2.py.
+- Bug: core_candle has weekend crypto rows; month-end snapshots on weekends held 1 ticker, so the factor book was flat in 16 of 82
+  months, and Friday-to-Monday returns were lost (30% zero days). Affects sharpe3_factors.py (round 20, _eq_factor.csv) and
+  sharpe3_ey_perfect.py. Fixed in ey_explore.py and sharpe3_factors.py (keep days with > 500 tickers); turnover 16.6x -> 5.2x
+  gross per year. _eq_factor.csv not regenerated yet; 17 other backend scripts read core_candle and were not checked.
+- Earnings yield on the fixed calendar: factor alone OOS Sharpe -0.25 (2023+). p4 + 0.5 with 10 bp, GC 0.5% and hard-to-borrow
+  5% on the least liquid third: OOS 2.57 vs 2.55 (2024+: 2.43 vs 2.37), CAGR 61.0 -> 59.1, OOS monthly gain sum -5.3 pp
+  (-14.8 without top 5). Costs immaterial (5 vs 20 bp: 0.01 Sharpe). Long-only hurts; long minus universe adds nothing.
+  Weight flat at 0.25-0.75. +30/+60 day lag: <= 0.02 change. Demoted.
+- FCF yield (in-sample best of 15 variants: 5 value measures x 3 lags): p4 + 0.5 OOS 2.64 vs 2.55 (2024+: 2.46 vs 2.37), without
+  10 best days 2.24 vs 2.12; stack 2.28 vs 2.20; placebo p 0.00 in both splits. Diversifier only: CAGR +0.3-0.8 pt, maxDD
+  -0.7 pt worse, OOS monthly gain negative without top 5 months, 2025 lost, factor alone OOS 0.18. EBIT/EV 2.61, composite 2.62,
+  book/price 2.56.
+- Next: rerun sharpe3_factors.py and Sharpe-3 round 20 onward on the fixed calendar; check the other core_candle loaders; borrow data still missing.
+
+## 2026-12-24 Share-count shrinker book explored further: real inside its universe, equal to a low-vol ETF on the stack
+- Script backend/buyback_explore.py (+ _prep, _sic); report engine/reports/buyback_explore.md; raw buyback_explore.txt.
+- Control: 20% of the stack replaced, out-of-sample Sharpe: SPLV 2.31, USMV 2.30, shrinker book 2.29, same cuts without the filter 2.26, SPY 2.17 (stack 2.14). Book's only edge is about +2 pts CAGR.
+- Regression: book on SPY + SPLV alpha +1.8%/yr t 1.4 (2011-23), +1.9 t 0.4 (2024+); on USMV t 0.7 / 0.3. Book minus same-cuts control +2.5%/yr t 2.5 / +2.6 t 1.0.
+- Grid: 108 variants (threshold x hold 3/6/12 x sector neutral x earnings yield) + 18 controls: -2..-4% flat plateau; hold makes no difference; sector neutral +0.04 to +0.08; earnings yield hurts. Same-count placebo p 0.01 in-sample and out-of-sample.
+- Tails: without the top 10% of name-quarters out-of-sample Sharpe 0.46 (control 0.14); beats the control in 11/17 years, SPY in 7/17.
+- Verdict: keep as a lead, downgraded; a USMV sleeve gets the same stack Sharpe. Open: survivorship-free dead-name returns.

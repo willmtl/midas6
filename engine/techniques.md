@@ -42,7 +42,9 @@ CAGR % / Sharpe / maxDD %, IS 2020-23, OOS 2024+, from the log as written. When 
 - Live stack figure: 46.3 / -9.2 / 2.37 (c3 VIX>13, stack_after_expiry_rule.md) vs 44.90 / 2.36 / -10.98 (A+3D take 4x, wait, 2026-12-23).
 - stack_gate.md, stack_leg_grid.md predate the bug fixes; stack_vix13_check.md "not adopted" is overridden later.
 - Refuted when perfected (2026-12-24): fertilizer momentum after the producer price index (fert_ppi_perfect.md; paper-only at 5%), short on a confirmed loss of a major customer (customer_loss_perfect.md).
-- Leads with selection bias: p4 + 0.5 earnings yield (rerun 2026-12-24 after the avail fix: OOS 2.64 vs p4 2.55, placebo p 0.02; engine/reports/earnings_yield_perfect.md), momentum_sharpe3 (1 of 108 variants).
+- QQQ noise-band momentum, exploration 2026-12-24 (noise_band_explore.md): break-even 2.7 bp/side vs ~0.3 bp real; hourly checks IS 1.33 / OOS 0.95, 336 sides/yr; OOS without top 5 days ~0; SPY/IWM fail. Lead: paper-trade with hourly checks.
+- Share-count shrinker + low vol + large book, explored (2026-12-24): placebo p 0.01 and +2.5%/yr over the same cuts, but no alpha vs SPY + SPLV/USMV; on the stack a USMV sleeve gives the same out-of-sample Sharpe (2.30 vs 2.29). Lead, downgraded. engine/reports/buyback_explore.md
+- Leads with selection bias: p4 + 0.5 FCF yield (2026-12-24, fixed calendar: OOS 2.64 vs p4 2.55, 2024+ 2.46 vs 2.37, placebo p 0.00, costs + borrow in; diversifier only, gain negative without top 5 months). p4 + 0.5 earnings yield demoted: its old result came from a weekend-calendar bug (factor OOS -0.25 once fixed).
 
 ## Liquidation risk of every technique (reports/liquidation_risk.md, .html)
 This uses a Reg-T-style shortcut model with a -20% overnight QQQ gap. Per-stream and per-combo numbers are in the report.

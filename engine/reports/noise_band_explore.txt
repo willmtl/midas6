@@ -1,0 +1,61 @@
+Noise-band intraday momentum, exploration pass (lead #20; perfecting pass noise_band_perfect.py), 2026-12-24.
+Numbers: CAGR / Sharpe / maxDD; all | IS 2020-23 | OOS 2024+. Next-minute fill, both sides, lookback 14.
+
+## 1. Cost realism (per-day medians by year, bp)
+QQQ: 2020 AR 0.00 tick 0.39 hl1m 6.33 2021 AR 0.00 tick 0.28 hl1m 4.32 2022 AR 0.00 tick 0.33 hl1m 8.60 2023 AR 0.00 tick 0.28 hl1m 5.15 2024 AR 0.00 tick 0.22 hl1m 4.43 2025 AR 0.00 tick 0.18 hl1m 4.50 2026 AR 0.55 tick 0.14 hl1m 4.96
+SPY: 2020 AR 0.00 tick 0.31 hl1m 4.99 2021 AR 0.24 tick 0.23 hl1m 3.05 2022 AR 0.00 tick 0.25 hl1m 6.69 2023 AR 0.19 tick 0.23 hl1m 3.84 2024 AR 0.00 tick 0.18 hl1m 3.19 2025 AR 0.09 tick 0.16 hl1m 3.57 2026 AR 0.31 tick 0.14 hl1m 3.45
+IWM: 2020 AR 0.00 tick 0.66 hl1m 7.09 2021 AR 0.00 tick 0.45 hl1m 5.81 2022 AR 0.00 tick 0.54 hl1m 7.93 2023 AR 0.00 tick 0.55 hl1m 5.33 2024 AR 0.65 tick 0.48 hl1m 5.18 2025 AR 0.90 tick 0.45 hl1m 5.14 2026 AR 0.65 tick 0.36 hl1m 4.91
+QQQ paper rules break-even cost per side: +2.74bp overall | by year 2020 +1.3bp 2021 +2.0bp 2022 +3.9bp 2023 +3.9bp 2024 +2.6bp 2025 +2.6bp 2026 +2.5bp | sides per traded day 3.07, traded days 60%
+  paper rules, 0.0 bp/side: +13.0% / +1.34 / -10.0% | +13.6% / +1.35 / -10.0% | +12.2% / +1.33 / -6.9%
+  paper rules, 0.5 bp/side: +10.4% / +1.09 / -10.0% | +11.0% / +1.11 / -10.0% | +9.6% / +1.07 / -8.5%
+  paper rules, 1.0 bp/side: +7.9% / +0.85 / -10.4% | +8.4% / +0.87 / -10.4% | +7.1% / +0.81 / -10.1%
+  paper rules, 2.0 bp/side: +3.0% / +0.36 / -13.3% | +3.5% / +0.40 / -13.3% | +2.3% / +0.30 / -13.3%
+  gross signal-close vs next-minute fill: sum +87.9% vs +86.4%; per side +0.05bp of slippage from waiting one minute
+
+## 2. Variants that trade less (96), 1 bp/side
+IS Sharpe > 0: 91%; OOS > 0: 100%
+Top 10 by IS plateau: (band, freq, exit, once, skip low vol) | plateau | IS | OOS | sides/yr
+  (1.0, 30, 'vwap', False, False) | +1.29 | +1.29 | +0.51 | 388
+  (1.25, 30, 'vwap', False, False) | +1.29 | +1.50 | +0.59 | 299
+  (1.0, 60, 'vwap', False, False) | +1.28 | +1.28 | +0.80 | 313
+  (1.0, 60, 'paper', False, False) | +1.18 | +1.33 | +0.95 | 336
+  (1.0, 60, 'vwap', True, False) | +1.12 | +1.12 | +0.66 | 272
+  (1.0, 30, 'vwap', True, False) | +1.12 | +1.12 | +0.17 | 300
+  (1.25, 30, 'vwap', True, False) | +1.11 | +1.41 | +0.30 | 247
+  (1.0, 30, 'vwap', False, True) | +1.11 | +1.12 | +0.63 | 181
+  (1.0, 60, 'paper', True, False) | +1.01 | +1.01 | +0.75 | 272
+  (1.25, 60, 'vwap', True, False) | +0.98 | +1.50 | +0.49 | 217
+Median by band: 1.0 IS +0.80 OOS +0.81 sides/yr 246, 1.25 IS +0.95 OOS +0.86 sides/yr 195, 1.5 IS +0.53 OOS +0.69 sides/yr 156, 2.0 IS +0.19 OOS +0.86 sides/yr 95
+Median by check every: 30 IS +0.59 OOS +0.68 sides/yr 144, 60 IS +0.54 OOS +0.88 sides/yr 130
+Median by exit: paper IS +0.45 OOS +0.69 sides/yr 152, vwap IS +0.97 OOS +0.69 sides/yr 139, hold IS +0.56 OOS +0.90 sides/yr 128
+Median by once per day: False IS +0.60 OOS +0.84 sides/yr 145, True IS +0.54 OOS +0.67 sides/yr 128
+Median by skip low vol: False IS +0.90 OOS +0.76 sides/yr 217, True IS +0.47 OOS +0.85 sides/yr 101
+
+PAPER (1.0, 30, 'paper', False, False): sides/yr 461
+PICK (1.0, 30, 'vwap', False, False): sides/yr 388
+paper break-even per side +2.74bp | 2020 +1.3bp 2021 +2.0bp 2022 +3.9bp 2023 +3.9bp 2024 +2.6bp 2025 +2.6bp 2026 +2.5bp
+  paper 0.5 bp: +10.4% / +1.09 / -10.0% | +11.0% / +1.11 / -10.0% | +9.6% / +1.07 / -8.5%
+  paper 1.0 bp: +7.9% / +0.85 / -10.4% | +8.4% / +0.87 / -10.4% | +7.1% / +0.81 / -10.1%
+  paper 2.0 bp: +3.0% / +0.36 / -13.3% | +3.5% / +0.40 / -13.3% | +2.3% / +0.30 / -13.3%
+  paper 3.0 bp: -1.6% / -0.13 / -20.1% | -1.2% / -0.07 / -19.8% | -2.2% / -0.21 / -17.9%
+pick break-even per side +3.54bp | 2020 +3.5bp 2021 +2.9bp 2022 +7.2bp 2023 +4.3bp 2024 +3.7bp 2025 +1.1bp 2026 +1.9bp
+  pick 0.5 bp: +11.9% / +1.17 / -10.4% | +16.1% / +1.47 / -10.2% | +6.6% / +0.72 / -10.4%
+  pick 1.0 bp: +9.8% / +0.98 / -12.6% | +13.9% / +1.29 / -10.3% | +4.5% / +0.51 / -12.6%
+  pick 2.0 bp: +5.6% / +0.59 / -16.9% | +9.6% / +0.92 / -10.4% | +0.5% / +0.10 / -16.9%
+  pick 3.0 bp: +1.6% / +0.21 / -21.0% | +5.5% / +0.56 / -15.2% | -3.4% / -0.32 / -21.0%
+
+## 3. SPY and IWM (same rules, 1 bp/side)
+SPY paper: +2.1% / +0.32 / -15.2% | +5.1% / +0.66 / -12.7% | -1.9% / -0.28 / -15.2% | break-even +1.50bp
+SPY pick: +5.6% / +0.76 / -15.4% | +10.5% / +1.22 / -5.2% | -0.7% / -0.08 / -15.4% | break-even +2.50bp
+IWM paper: -11.8% / -1.25 / -61.3% | -13.1% / -1.29 / -46.6% | -9.9% / -1.21 / -31.3% | break-even -1.34bp
+IWM pick: -11.3% / -1.08 / -59.5% | -13.1% / -1.14 / -45.1% | -8.9% / -1.02 / -29.1% | break-even -1.65bp
+
+## 4. Tails (1 bp/side)
+paper all: traded 1027 days, win 44%, median -6.8bp | without top 5 days +4.6% / +0.57 / -14.3% | without top 10% (102) -15.2% / -2.52 / -66.7% | top 10% sum +159.8%, rest -105.0%
+paper IS: traded 609 days, win 44%, median -6.2bp | without top 5 days +4.6% / +0.53 / -14.3% | without top 10% (60) -15.8% / -2.26 / -49.4% | top 10% sum +96.1%, rest -62.4%
+paper OOS: traded 418 days, win 44%, median -7.5bp | without top 5 days -0.0% / +0.03 / -12.8% | without top 10% (41) -13.9% / -2.97 / -34.2% | top 10% sum +61.7%, rest -40.6%
+paper by year: 2020 +1.4% (Sh +0.12) 2021 +4.6% (Sh +0.66) 2022 +14.9% (Sh +1.23) 2023 +12.8% (Sh +2.04) 2024 +7.2% (Sh +1.08) 2025 +7.4% (Sh +0.67) 2026 +6.5% (Sh +0.85)
+pick all: traded 1027 days, win 48%, median -4.1bp | without top 5 days +6.5% / +0.73 / -16.7% | without top 10% (102) -14.9% / -2.23 / -65.9% | top 10% sum +169.7%, rest -102.3%
+pick IS: traded 609 days, win 48%, median -2.7bp | without top 5 days +9.9% / +0.99 / -11.7% | without top 10% (60) -13.0% / -1.69 / -45.1% | top 10% sum +103.7%, rest -50.4%
+pick OOS: traded 418 days, win 47%, median -6.6bp | without top 5 days -2.5% / -0.31 / -16.7% | without top 10% (41) -16.4% / -3.03 / -39.0% | top 10% sum +62.6%, rest -48.6%
+pick by year: 2020 +8.5% (Sh +0.71) 2021 +7.1% (Sh +0.93) 2022 +25.4% (Sh +1.91) 2023 +12.3% (Sh +1.79) 2024 +10.2% (Sh +1.43) 2025 +0.5% (Sh +0.04) 2026 +3.4% (Sh +0.41)
