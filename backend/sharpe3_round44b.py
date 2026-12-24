@@ -1,5 +1,5 @@
 """Sharpe-3 round 44b: robustness of the ATM-offering short sleeve (fee >= 10%) on the turbulence-gated four-signal portfolio + .5 EY.
-Extra cost per side, one-day-later entry, dropping the best events, weight neighbours, year split. Events from _atm_events_<raw|SPY-hedged>.parquet."""
+Extra cost per side, one-day-later entry, dropping the best events, weight neighbours, year split. Events from _<atm|aud>_events_<raw|SPY-hedged>.parquet (aud = auditor-resignation shorts)."""
 import os, django
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 django.setup()
@@ -43,12 +43,13 @@ def show(nm, x, w=None):
     return b
 
 
-for k in ("raw", "SPY-hedged"):
-    ev = pd.read_parquet(f"_atm_events_{k}.parquet")
+for f, k in [(f, k) for f in ("atm", "aud", "atm+aud") for k in ("raw", "SPY-hedged")]:   # atm+aud: both event sets in one equal-notional sleeve
+    ev = pd.concat([pd.read_parquet(f"_{g}_events_{k}.parquet") for g in f.split("+")], axis=1)
+    ev.columns = range(ev.shape[1])
     ev.index = pd.to_datetime(ev.index)
     tr = ev.sum()
     d0 = ev.apply(lambda s: s.first_valid_index())
-    print(f"\n== {k}: events {ev.shape[1]} (IS {(d0 < '2023').sum()}, OOS {(d0 >= '2023').sum()}); event return median {tr.median():.2%} mean {tr.mean():.2%} "
+    print(f"\n== {f} {k}: events {ev.shape[1]} (IS {(d0 < '2023').sum()}, OOS {(d0 >= '2023').sum()}); event return median {tr.median():.2%} mean {tr.mean():.2%} "
           f"win {(tr > 0).mean():.0%} worst 5% {tr.quantile(.05):.1%} best 5% {tr.quantile(.95):.1%}; active per day median {ev.notna().sum(1).median():.0f}")
     x = show("base", sleeve(ev))
     for w in (.3, .5, .7, 1.0):
