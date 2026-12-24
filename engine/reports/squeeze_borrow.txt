@@ -1,0 +1,154 @@
+universe 5324 tickers 2019-08-01..2026-12-23; population name-days IS 731815 OOS 429860; with a borrow row: IS 88% OOS 96%
+borrow coverage of population by year: 2020 89%, 2021 87%, 2022 88%, 2023 91%, 2024 94%, 2025 96%, 2026 99%
+
+IS medians y=1 / y=0 (borrow rows only): lfee +0.451/+0.287, fch5 -0.001/+0.000, fch20 +0.000/+0.000, lavail +13.218/+13.998, ach5 +0.000/+0.000, adraw -0.589/-0.201, spike +0.000/+0.000
+
+== 1) detection
+model 187: AUC IS 0.802 OOS 0.804 | OOS borrow rows only 0.808 | IS ex-2021 0.804
+  187 top 0.5% IS            alarms   518 ( 10.8/mo) precision   9.3% false alarms/mo   9.8 | events  960 recall   7.9% lead median 6 sessions
+  187 top 0.5% OOS           alarms   446 ( 12.4/mo) precision   7.4% false alarms/mo  11.5 | events  535 recall  11.4% lead median 8 sessions
+  187 top 0.1% IS            alarms   118 (  2.5/mo) precision  11.0% false alarms/mo   2.2 | events  960 recall   1.7% lead median 4 sessions
+  187 top 0.1% OOS           alarms   161 (  4.5/mo) precision   8.1% false alarms/mo   4.1 | events  535 recall   4.5% lead median 10 sessions
+  187 top 2% IS              alarms  1601 ( 33.4/mo) precision   7.2% false alarms/mo  30.9 | events  960 recall  20.3% lead median 8 sessions
+  187 top 2% OOS             alarms  1057 ( 29.4/mo) precision   5.7% false alarms/mo  27.7 | events  535 recall  24.3% lead median 9 sessions
+model borrow: AUC IS 0.817 OOS 0.812 | OOS borrow rows only 0.817 | IS ex-2021 0.820
+  coef (per IS sd): lsip +0.51, sich +0.02, ldtc -0.04, svs5 -0.04, svsch -0.01, lftd -0.03, reg -0.01, brk -0.37, ret5 +0.05, lrv +0.07, lpx -0.69, lsip_na -0.04, svs5_na -0.22, lftd_na -0.03, lfee -0.03, fch5 -0.04, fch20 +0.02, lavail -0.41, ach5 +0.08, adraw -0.02, spike +0.00, bor_na +0.05
+  borrow top 0.5% IS         alarms   560 ( 11.7/mo) precision   9.6% false alarms/mo  10.5 | events  960 recall   9.3% lead median 6 sessions
+  borrow top 0.5% OOS        alarms   388 ( 10.8/mo) precision   8.8% false alarms/mo   9.8 | events  535 recall  11.4% lead median 7 sessions
+  borrow top 0.1% IS         alarms   161 (  3.4/mo) precision  11.8% false alarms/mo   3.0 | events  960 recall   2.9% lead median 4 sessions
+  borrow top 0.1% OOS        alarms   161 (  4.5/mo) precision   6.2% false alarms/mo   4.2 | events  535 recall   3.7% lead median 9 sessions
+  borrow top 2% IS           alarms  1635 ( 34.1/mo) precision   7.6% false alarms/mo  31.5 | events  960 recall  23.0% lead median 8 sessions
+  borrow top 2% OOS          alarms   978 ( 27.2/mo) precision   6.3% false alarms/mo  25.4 | events  535 recall  25.6% lead median 9 sessions
+borrow-only rules on the population (alarm = rule true that day):
+  bspike IS                  alarms  1056 ( 22.0/mo) precision   2.3% false alarms/mo  21.5 | events  960 recall   3.9% lead median 7 sessions
+  bspike OOS                 alarms   442 ( 12.3/mo) precision   3.2% false alarms/mo  11.9 | events  535 recall   3.4% lead median 8 sessions
+  bsq IS                     alarms   902 ( 18.8/mo) precision   2.4% false alarms/mo  18.3 | events  960 recall   2.8% lead median 7 sessions
+  bsq OOS                    alarms   540 ( 15.0/mo) precision   2.8% false alarms/mo  14.6 | events  535 recall   3.2% lead median 6 sessions
+  bhot IS                    alarms   645 ( 13.4/mo) precision   3.6% false alarms/mo  13.0 | events  960 recall   6.7% lead median 10 sessions
+  bhot OOS                   alarms   363 ( 10.1/mo) precision   6.3% false alarms/mo   9.4 | events  535 recall   8.6% lead median 10 sessions
+famous events: borrow at the event start (prev-day snapshot), alarm in the 10 sessions before (top 0.5%: 187 / borrow)
+  GME 2021-01-05: fee 22.6% (5d change +0.13 log), available 200,000 (5d +0.29 log) | alarm no / no
+  AMC 2021-05-13: fee 80.0% (5d change +1.90 log), available 150,000 (5d -0.51 log) | alarm no / no
+  BBBY 2022-07-27: fee 4.8% (5d change -0.28 log), available 400,000 (5d +0.98 log) | alarm yes / yes
+
+== 2) entry: candidate triggers 46007; configs with >= 40 IS trades 136080 ({'borrow model': 54756, '187 model': 52488, 'borrow trigger': 28836})
+== best IS config per watchlist family (objective IS mean ex-top-5%), with OOS
+187 model: watch=otop10 n=10 x=0.15 v=5 q=0.75 gap=0 entry=close stop=-0.08 trail=0.0 target=0.5 time=20
+   187 model IS                       n   56 ( 1.1/mo) median  -8.5% win  36% ex-top5% mean +5.14% (sum  +2.78) sum  +5.39 worst -22.5% best +139.3% median ex-2021  -8.5%
+   187 model OOS                      n   38 ( 1.3/mo) median  -8.5% win   8% ex-top5% mean -6.19% (sum  -2.29) sum  -1.81 worst  -9.8% best  +48.5% median ex-2021  -8.5%
+borrow model: watch=top5 n=10 x=0.05 v=5 q=0.75 gap=1 entry=close stop=-0.08 trail=0.0 target=0.0 time=5
+   borrow model IS                    n   41 ( 0.8/mo) median  -8.5% win  39% ex-top5% mean +11.89% (sum  +4.64) sum +10.46 worst -23.1% best +349.4% median ex-2021  -8.5%
+   borrow model OOS                   n   28 ( 0.9/mo) median  -8.5% win  18% ex-top5% mean -3.88% (sum  -1.05) sum  -0.74 worst -12.9% best  +31.2% median ex-2021  -8.5%
+borrow trigger: watch=bspike n=10 x=0.15 v=3 q=0.75 gap=0 entry=close stop=-0.2 trail=0.0 target=0.0 time=20
+   borrow trigger IS                  n   43 ( 0.9/mo) median  -1.2% win  49% ex-top5% mean +15.08% (sum  +6.18) sum +11.12 worst -29.3% best +254.8% median ex-2021  +0.2%
+   borrow trigger OOS                 n   45 ( 1.4/mo) median -19.2% win  36% ex-top5% mean -7.59% (sum  -3.26) sum  -0.69 worst -67.7% best +147.1% median ex-2021 -19.2%
+
+== top 10 IS configs overall and their OOS
+#1 watch=bspike n=10 x=0.15 v=3 q=0.75 gap=0 entry=close stop=-0.2 trail=0.0 target=0.0 time=20
+   #1 IS                              n   43 ( 0.9/mo) median  -1.2% win  49% ex-top5% mean +15.08% (sum  +6.18) sum +11.12 worst -29.3% best +254.8% median ex-2021  +0.2%
+   #1 OOS                             n   45 ( 1.4/mo) median -19.2% win  36% ex-top5% mean -7.59% (sum  -3.26) sum  -0.69 worst -67.7% best +147.1% median ex-2021 -19.2%
+#2 watch=bhot n=10 x=0.15 v=3 q=0.75 gap=1 entry=close stop=-0.2 trail=0.25 target=0.0 time=20
+   #2 IS                              n   58 ( 1.2/mo) median  -0.6% win  50% ex-top5% mean +14.85% (sum  +8.32) sum +13.03 worst -23.1% best +237.7% median ex-2021  -1.6%
+   #2 OOS                             n   35 ( 1.0/mo) median -17.6% win  26% ex-top5% mean -10.13% (sum  -3.44) sum  -2.26 worst -21.5% best +118.4% median ex-2021 -17.6%
+#3 watch=bspike n=5 x=0.15 v=3 q=0.5 gap=0 entry=close stop=-0.2 trail=0.25 target=0.0 time=20
+   #3 IS                              n   52 ( 1.0/mo) median  -1.0% win  48% ex-top5% mean +14.34% (sum  +7.17) sum +12.81 worst -47.6% best +326.0% median ex-2021  -1.5%
+   #3 OOS                             n   43 ( 1.3/mo) median -15.1% win  28% ex-top5% mean -8.44% (sum  -3.46) sum  -1.17 worst -67.7% best +118.4% median ex-2021 -15.1%
+#4 watch=bhot n=10 x=0.05 v=5 q=0.75 gap=1 entry=close stop=-0.2 trail=0.0 target=0.0 time=5
+   #4 IS                              n   51 ( 1.1/mo) median  +2.0% win  53% ex-top5% mean +14.22% (sum  +6.97) sum +12.79 worst -23.1% best +349.4% median ex-2021  -1.3%
+   #4 OOS                             n   14 ( 0.4/mo) median -13.0% win  14% ex-top5% mean -12.10% (sum  -1.57) sum  -1.29 worst -28.3% best  +28.7% median ex-2021 -13.0%
+#5 watch=bhot n=10 x=0.05 v=5 q=0.75 gap=1 entry=close stop=-0.12 trail=0.0 target=0.0 time=5
+   #5 IS                              n   51 ( 1.1/mo) median  -2.1% win  45% ex-top5% mean +14.01% (sum  +6.87) sum +12.68 worst -23.1% best +349.4% median ex-2021 -12.5%
+   #5 OOS                             n   14 ( 0.4/mo) median -12.7% win   7% ex-top5% mean -10.99% (sum  -1.43) sum  -1.23 worst -13.5% best  +19.8% median ex-2021 -12.7%
+#6 watch=bhot n=10 x=0.15 v=3 q=0.75 gap=0 entry=close stop=-0.2 trail=0.25 target=0.0 time=20
+   #6 IS                              n   67 ( 1.3/mo) median  +0.4% win  51% ex-top5% mean +12.57% (sum  +8.04) sum +15.07 worst -23.1% best +237.7% median ex-2021  +0.4%
+   #6 OOS                             n   48 ( 1.4/mo) median -15.0% win  27% ex-top5% mean -11.97% (sum  -5.51) sum  -3.86 worst -67.7% best +118.4% median ex-2021 -15.0%
+#7 watch=bhot n=10 x=0.15 v=5 q=0.5 gap=0 entry=close stop=-0.2 trail=0.25 target=0.0 time=20
+   #7 IS                              n   68 ( 1.3/mo) median  -2.5% win  49% ex-top5% mean +12.16% (sum  +7.90) sum +15.83 worst -23.1% best +326.0% median ex-2021  -8.3%
+   #7 OOS                             n   33 ( 1.0/mo) median -13.0% win  18% ex-top5% mean -10.55% (sum  -3.38) sum  -2.91 worst -21.5% best  +46.7% median ex-2021 -13.0%
+#8 watch=bhot n=10 x=0.05 v=5 q=0.75 gap=1 entry=close stop=-0.2 trail=0.0 target=0.5 time=20
+   #8 IS                              n   51 ( 1.1/mo) median  +9.7% win  57% ex-top5% mean +12.12% (sum  +5.94) sum  +7.13 worst -21.5% best  +61.8% median ex-2021  +9.0%
+   #8 OOS                             n   14 ( 0.4/mo) median -21.0% win  14% ex-top5% mean -18.44% (sum  -2.40) sum  -1.91 worst -28.3% best  +48.5% median ex-2021 -21.0%
+#9 watch=bhot n=10 x=0.05 v=5 q=0.75 gap=1 entry=close stop=-0.08 trail=0.0 target=0.0 time=5
+   #9 IS                              n   51 ( 1.1/mo) median  -8.5% win  39% ex-top5% mean +12.00% (sum  +5.88) sum +11.70 worst -23.1% best +349.4% median ex-2021  -8.5%
+   #9 OOS                             n   14 ( 0.4/mo) median  -9.5% win   7% ex-top5% mean -8.90% (sum  -1.16) sum  -0.96 worst -12.9% best  +19.8% median ex-2021  -9.5%
+#10 watch=top5 n=10 x=0.05 v=5 q=0.75 gap=1 entry=close stop=-0.08 trail=0.0 target=0.0 time=5
+   #10 IS                             n   41 ( 0.8/mo) median  -8.5% win  39% ex-top5% mean +11.89% (sum  +4.64) sum +10.46 worst -23.1% best +349.4% median ex-2021  -8.5%
+   #10 OOS                            n   28 ( 0.9/mo) median  -8.5% win  18% ex-top5% mean -3.88% (sum  -1.05) sum  -0.74 worst -12.9% best  +31.2% median ex-2021  -8.5%
+
+== best IS config across watchlists / baselines (same trigger and exits)
+top5 IS                            n   63 ( 1.3/mo) median -20.5% win  44% ex-top5% mean +0.34% (sum  +0.20) sum  +7.46 worst -23.1% best +254.8% median ex-2021 -19.3%
+top5 OOS                           n   57 ( 1.7/mo) median -20.5% win  26% ex-top5% mean -6.96% (sum  -3.83) sum  -1.05 worst -28.3% best +147.1% median ex-2021 -20.5%
+top10 IS                           n  110 ( 2.2/mo) median -20.1% win  43% ex-top5% mean -2.61% (sum  -2.74) sum  +6.10 worst -27.9% best +254.8% median ex-2021  -3.9%
+top10 OOS                          n   93 ( 2.8/mo) median -12.8% win  29% ex-top5% mean -4.85% (sum  -4.31) sum  +0.70 worst -28.3% best +147.1% median ex-2021 -12.8%
+top20 IS                           n  175 ( 3.4/mo) median -18.4% win  42% ex-top5% mean -0.84% (sum  -1.41) sum +18.26 worst -29.3% best +472.1% median ex-2021  -8.2%
+top20 OOS                          n  151 ( 4.4/mo) median -12.8% win  32% ex-top5% mean -4.94% (sum  -7.11) sum  +1.07 worst -38.5% best +147.1% median ex-2021 -12.8%
+q0.5% IS                           n   52 ( 1.0/mo) median -20.5% win  33% ex-top5% mean -5.48% (sum  -2.74) sum  +0.57 worst -23.1% best +233.6% median ex-2021 -20.5%
+q0.5% OOS                          n   56 ( 1.7/mo) median -14.2% win  29% ex-top5% mean -5.58% (sum  -3.01) sum  -0.23 worst -25.0% best +147.1% median ex-2021 -14.2%
+q2% IS                             n  146 ( 2.9/mo) median -10.8% win  42% ex-top5% mean -1.30% (sum  -1.81) sum +10.34 worst -24.2% best +254.8% median ex-2021  -9.8%
+q2% OOS                            n  111 ( 3.3/mo) median -14.5% win  28% ex-top5% mean -5.49% (sum  -5.82) sum  +0.15 worst -28.3% best +147.1% median ex-2021 -14.5%
+bspike IS                          n   43 ( 0.9/mo) median  -1.2% win  49% ex-top5% mean +15.08% (sum  +6.18) sum +11.12 worst -29.3% best +254.8% median ex-2021  +0.2%
+bspike OOS                         n   45 ( 1.4/mo) median -19.2% win  36% ex-top5% mean -7.59% (sum  -3.26) sum  -0.69 worst -67.7% best +147.1% median ex-2021 -19.2%
+bsq IS                             n   40 ( 0.8/mo) median  +1.9% win  50% ex-top5% mean +7.92% (sum  +3.01) sum  +7.95 worst -24.2% best +254.8% median ex-2021  +2.8%
+bsq OOS                            n   39 ( 1.2/mo) median -20.5% win  36% ex-top5% mean -5.01% (sum  -1.90) sum  -0.43 worst -67.7% best +147.1% median ex-2021 -20.5%
+bhot IS                            n   67 ( 1.3/mo) median -17.7% win  42% ex-top5% mean +3.78% (sum  +2.42) sum  +9.68 worst -23.1% best +254.8% median ex-2021 -11.6%
+bhot OOS                           n   48 ( 1.4/mo) median -20.5% win  21% ex-top5% mean -15.55% (sum  -7.16) sum  -5.27 worst -67.7% best +147.1% median ex-2021 -20.5%
+otop5 IS                           n   62 ( 1.2/mo) median -20.1% win  44% ex-top5% mean -3.29% (sum  -1.94) sum  +2.06 worst -23.1% best +233.6% median ex-2021 -18.6%
+otop5 OOS                          n   51 ( 1.6/mo) median -20.5% win  27% ex-top5% mean -9.00% (sum  -4.41) sum  -2.24 worst -28.3% best +131.0% median ex-2021 -20.5%
+otop10 IS                          n  108 ( 2.1/mo) median -20.5% win  41% ex-top5% mean -3.95% (sum  -4.07) sum  +3.17 worst -27.9% best +233.6% median ex-2021 -20.5%
+otop10 OOS                         n   77 ( 2.4/mo) median -15.6% win  32% ex-top5% mean -5.26% (sum  -3.89) sum  -0.25 worst -28.3% best +147.1% median ex-2021 -15.6%
+otop20 IS                          n  172 ( 3.3/mo) median -18.6% win  40% ex-top5% mean -1.69% (sum  -2.77) sum +12.60 worst -27.9% best +472.1% median ex-2021  -9.8%
+otop20 OOS                         n  130 ( 3.8/mo) median -10.4% win  37% ex-top5% mean -3.30% (sum  -4.09) sum  +2.35 worst -28.3% best +147.1% median ex-2021 -10.4%
+oq0.5% IS                          n   39 ( 0.8/mo) median -20.5% win  33% ex-top5% mean -6.34% (sum  -2.41) sum  -1.62 worst -23.1% best  +78.8% median ex-2021 -20.5%
+oq0.5% OOS                         n   49 ( 1.5/mo) median -20.5% win  31% ex-top5% mean -5.56% (sum  -2.61) sum  +0.17 worst -28.3% best +147.1% median ex-2021 -20.5%
+oq2% IS                            n  134 ( 2.6/mo) median -20.1% win  37% ex-top5% mean -4.87% (sum  -6.23) sum  +1.50 worst -23.1% best +233.6% median ex-2021 -18.9%
+oq2% OOS                           n  107 ( 3.1/mo) median  -9.1% win  37% ex-top5% mean -2.20% (sum  -2.25) sum  +3.47 worst -28.3% best +147.1% median ex-2021  -9.1%
+hiSI IS                            n 1079 (20.8/mo) median  -4.6% win  39% ex-top5% mean -3.80% (sum -38.98) sum +22.12 worst -59.4% best +472.1% median ex-2021  -3.7%
+hiSI OOS                           n  814 (23.5/mo) median  -3.0% win  43% ex-top5% mean -2.93% (sum -22.65) sum +15.56 worst -67.7% best +216.5% median ex-2021  -3.0%
+all IS                             n 2659 (51.4/mo) median  -7.4% win  37% ex-top5% mean -5.57% (sum -140.80) sum -10.72 worst -77.2% best +472.1% median ex-2021  -4.8%
+all OOS                            n 1801 (51.8/mo) median  -3.9% win  41% ex-top5% mean -3.91% (sum -66.88) sum +22.48 worst -67.7% best +300.1% median ex-2021  -3.9%
+
+== best config by year
+2020 n  14 median  +1.0% win  50% ex-top5% +31.44% sum +6.46
+2021 n   4 median -14.3% win  25% ex-top5% -16.38% sum +2.06
+2022 n  13 median  +0.2% win  54% ex-top5% -1.31% sum +2.23
+2023 n  12 median  -6.8% win  50% ex-top5% -3.49% sum +0.37
+2024 n  20 median -19.9% win  35% ex-top5% -11.61% sum -0.74
+2025 n  18 median -15.8% win  39% ex-top5% -3.64% sum +0.49
+2026 n   7 median  -3.7% win  29% ex-top5% -9.47% sum -0.44
+== best config: 10 biggest trades
+  AMC    2021-05-25 r +254.8% trigger day +20% rv 4.2 fee 5.8%
+  RYTM   2022-07-12 r +239.1% trigger day +42% rv 11.3 fee 1.5%
+  FTSI   2020-11-18 r +237.7% trigger day +15% rv 5.6 fee 115.0%
+  GME    2020-12-22 r +233.6% trigger day +25% rv 3.4 fee 16.5%
+  SOUN   2024-11-22 r +147.1% trigger day +18% rv 3.1 fee 20.3%
+  RMG    2020-11-25 r +140.8% trigger day +19% rv 29.6 fee 3.7%
+  GRAL   2025-01-22 r +110.5% trigger day +22% rv 4.7 fee 6.3%
+  HTZ    2025-03-27 r  +94.7% trigger day +23% rv 4.7 fee 9.7%
+  BGFV   2020-07-20 r  +77.5% trigger day +15% rv 3.6 fee 3.3%
+  FRLN   2023-10-09 r  +75.1% trigger day +20% rv 6.8 fee 131.4%
+== best config: 5 worst trades
+  SAVE   2024-11-11 r  -67.7% fee 358.9%
+  IRBT   2025-12-03 r  -66.1% fee 16.9%
+  ROOT   2023-06-28 r  -29.3% fee 9.7%
+  SAVE   2024-01-22 r  -28.3% fee 20.5%
+  JOBY   2024-07-11 r  -24.7% fee 4.9%
+== GME / AMC / BBBY trades (best config of each family)
+  187 model GME 2021-01: 2021-01-26 +139%
+  187 model AMC 2021-05: no trade
+  187 model BBBY 2022-07: 2022-08-05 +50%
+  borrow model GME 2021-01: 2021-01-21 +349%
+  borrow model AMC 2021-05: 2021-05-26 +162%
+  borrow model BBBY 2022-07: 2022-08-05 +58%
+  borrow trigger GME 2021-01: 2021-01-26 -21%
+  borrow trigger AMC 2021-05: 2021-05-25 +255%
+  borrow trigger BBBY 2022-07: 2022-08-05 +5%
+187 model ex GME/AMC/BBBY IS       n   51 ( 1.0/mo) median  -8.5% win  35% ex-top5% mean +4.20% (sum  +2.06) sum  +3.90 worst -21.2% best +122.1% median ex-2021  -8.5%
+187 model ex GME/AMC/BBBY OOS      n   38 ( 1.3/mo) median  -8.5% win   8% ex-top5% mean -6.19% (sum  -2.29) sum  -1.81 worst  -9.8% best  +48.5% median ex-2021  -8.5%
+borrow model ex GME/AMC/BBBY IS    n   34 ( 0.7/mo) median  -8.5% win  35% ex-top5% mean +7.17% (sum  +2.37) sum  +4.69 worst -23.1% best +232.3% median ex-2021  -8.5%
+borrow model ex GME/AMC/BBBY OOS   n   28 ( 0.9/mo) median  -8.5% win  18% ex-top5% mean -3.88% (sum  -1.05) sum  -0.74 worst -12.9% best  +31.2% median ex-2021  -8.5%
+borrow trigger ex GME/AMC/BBBY IS  n   36 ( 0.8/mo) median  -7.2% win  44% ex-top5% mean +10.98% (sum  +3.84) sum  +6.23 worst -29.3% best +239.1% median ex-2021  -3.7%
+borrow trigger ex GME/AMC/BBBY OOS n   45 ( 1.4/mo) median -19.2% win  36% ex-top5% mean -7.59% (sum  -3.26) sum  -0.69 worst -67.7% best +147.1% median ex-2021 -19.2%
+
+== top 200 IS configs on OOS (n >= 10): ex-top-5% mean > 0 in 0%, median > 0 in 0%; median OOS ex-top-5% mean -9.20%, median OOS median -12.72%, n 200 (families {'borrow trigger': 182, 'borrow model': 18})
+all 136080 configs, IS: ex-top-5% mean > 0 in 12%, median > 0 in 1%
+best IS config: {'watch': 'bspike', 'n': 10, 'x': 0.15, 'v': 3, 'q': 0.75, 'gap': 0, 'entry': 'close', 'stop': -0.2, 'trail': 0.0, 'target': 0.0, 'time': 20}

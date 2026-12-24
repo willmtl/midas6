@@ -1,0 +1,66 @@
+population IS 731815 OOS 429860; IB fee known on 90% of name-days (IS 86%, OOS 96%)
+IS medians y=1 / y=0: lfee +0.455/+0.284, fch5 -0.001/+0.000, fch20 +0.000/+0.000, avch5 +0.000/+0.000, lav +13.218/+13.998
+
+== base: coef lsip +0.50, sich +0.05, ldtc +0.01, svs5 -0.01, svsch -0.02, lftd +0.06, reg +0.01, brk -0.42, ret5 +0.07, lrv +0.07, lpx -0.70, lsip_na +0.00, svs5_na -0.17, lftd_na -0.00
+  AUC IS 0.802 OOS 0.804
+  top 0.1% IS                alarms   118 (  2.5/mo) precision  11.0% false alarms/mo   2.2 | events  960 recall   1.7% lead median 4 sessions
+  top 0.1% OOS               alarms   161 (  4.5/mo) precision   8.1% false alarms/mo   4.1 | events  535 recall   4.5% lead median 10 sessions
+  top 0.5% IS                alarms   518 ( 10.8/mo) precision   9.3% false alarms/mo   9.8 | events  960 recall   7.9% lead median 6 sessions
+  top 0.5% OOS               alarms   446 ( 12.4/mo) precision   7.4% false alarms/mo  11.5 | events  535 recall  11.4% lead median 8 sessions
+  top 2.0% IS                alarms  1601 ( 33.4/mo) precision   7.2% false alarms/mo  30.9 | events  960 recall  20.3% lead median 8 sessions
+  top 2.0% OOS               alarms  1057 ( 29.4/mo) precision   5.7% false alarms/mo  27.7 | events  535 recall  24.3% lead median 9 sessions
+
+== +borrow: coef lsip +0.51, sich +0.02, ldtc -0.03, svs5 -0.03, svsch -0.01, lftd -0.04, reg -0.01, brk -0.37, ret5 +0.05, lrv +0.07, lpx -0.68, lsip_na -0.05, svs5_na -0.22, lftd_na -0.03, lfee -0.01, fch5 -0.04, fch20 +0.01, avch5 +0.07, lav -0.43, fee_na +0.07
+  AUC IS 0.817 OOS 0.813
+  top 0.1% IS                alarms   149 (  3.1/mo) precision   9.4% false alarms/mo   2.8 | events  960 recall   2.4% lead median 4 sessions
+  top 0.1% OOS               alarms   134 (  3.7/mo) precision   6.7% false alarms/mo   3.5 | events  535 recall   3.6% lead median 9 sessions
+  top 0.5% IS                alarms   547 ( 11.4/mo) precision   9.1% false alarms/mo  10.4 | events  960 recall   8.9% lead median 7 sessions
+  top 0.5% OOS               alarms   367 ( 10.2/mo) precision   7.9% false alarms/mo   9.4 | events  535 recall  10.7% lead median 8 sessions
+  top 2.0% IS                alarms  1612 ( 33.6/mo) precision   7.9% false alarms/mo  30.9 | events  960 recall  22.6% lead median 8 sessions
+  top 2.0% OOS               alarms   953 ( 26.5/mo) precision   6.4% false alarms/mo  24.8 | events  535 recall  24.7% lead median 9 sessions
+
+== borrow only + price: coef lfee +0.04, fch5 -0.04, fch20 +0.03, avch5 +0.04, lav -0.28, fee_na +0.09, lpx -0.61, brk -0.48, ret5 +0.09, lrv +0.03
+  AUC IS 0.784 OOS 0.787
+  top 0.1% IS                alarms   197 (  4.1/mo) precision   8.1% false alarms/mo   3.8 | events  960 recall   2.1% lead median 3 sessions
+  top 0.1% OOS               alarms    99 (  2.8/mo) precision   7.1% false alarms/mo   2.6 | events  535 recall   1.9% lead median 5 sessions
+  top 0.5% IS                alarms   672 ( 14.0/mo) precision  10.7% false alarms/mo  12.5 | events  960 recall   9.3% lead median 4 sessions
+  top 0.5% OOS               alarms   278 (  7.7/mo) precision   8.3% false alarms/mo   7.1 | events  535 recall   5.8% lead median 6 sessions
+  top 2.0% IS                alarms  1919 ( 40.0/mo) precision   7.6% false alarms/mo  37.0 | events  960 recall  22.3% lead median 6 sessions
+  top 2.0% OOS               alarms   786 ( 21.8/mo) precision   7.4% false alarms/mo  20.2 | events  535 recall  17.9% lead median 6 sessions
+
+== rule high SI & fee >= 20% & fee rising 5 sessions
+  rule IS                    alarms   610 ( 12.7/mo) precision   3.3% false alarms/mo  12.3 | events  960 recall   4.9% lead median 8 sessions
+  rule OOS                   alarms   323 (  9.0/mo) precision   5.9% false alarms/mo   8.4 | events  535 recall   6.4% lead median 7 sessions
+
+== rule high SI & fee >= 50% & fee rising 5 sessions
+  rule IS                    alarms   251 (  5.2/mo) precision   5.6% false alarms/mo   4.9 | events  960 recall   2.2% lead median 7 sessions
+  rule OOS                   alarms   149 (  4.1/mo) precision   5.4% false alarms/mo   3.9 | events  535 recall   3.6% lead median 8 sessions
+
+== rule high SI & fee >= 100% & fee rising 5 sessions
+  rule IS                    alarms    80 (  1.7/mo) precision   6.2% false alarms/mo   1.6 | events  960 recall   0.9% lead median 9 sessions
+  rule OOS                   alarms    64 (  1.8/mo) precision   1.6% false alarms/mo   1.8 | events  535 recall   1.9% lead median 8 sessions
+
+== (a) top-0.5% alarms (base fit) by IB fee the day before; y = squeeze within 10 sessions; IB fee known 73%
+  IS fee <10%   alarms  36 squeeze  8.3% | call spreads n  32 win   6% median   -69% doubled   0%
+  IS fee 10-50% alarms  23 squeeze 17.4% | call spreads n  16 win   6% median   -81% doubled   6%
+  IS fee >=50%  alarms  16 squeeze 18.8% | call spreads n  11 win  18% median   -70% doubled   9%
+  IS fee n/a    alarms  43 squeeze  7.0% | call spreads n  30 win  10% median   -66% doubled   0%
+  OOS fee <10%   alarms  85 squeeze  5.9% | call spreads n  74 win  14% median   -81% doubled   0%
+  OOS fee 10-50% alarms  18 squeeze 11.1% | call spreads n  10 win  30% median   -57% doubled  10%
+  OOS fee >=50%  alarms  27 squeeze 11.1% | call spreads n   8 win   0% median   -88% doubled   0%
+  OOS fee n/a    alarms  31 squeeze  9.7% | call spreads n  15 win  13% median   -59% doubled   0%
+
+== (b) Reg SHO short 20 sessions (no borrow cost) by IB fee the day before the join; IB fee known 9%, available 0 0%
+  all fee <10%   n   8 median  +10.3% win  75% loss<=-25%  12% loss<=-50%  12%
+  all fee 10-50% n   7 median   -2.7% win  43% loss<=-25%  29% loss<=-50%  14%
+  all fee >=50%  n  13 median   +7.8% win  69% loss<=-25%  15% loss<=-50%  15%
+  all fee n/a    n 294 median  +18.2% win  70% loss<=-25%   7% loss<=-50%   3%
+  IS  fee <10%   n   3 median   +0.3% win  67% loss<=-25%   0% loss<=-50%   0%
+  IS  fee 10-50% n   5 median   -2.7% win  40% loss<=-25%  20% loss<=-50%   0%
+  IS  fee >=50%  n   9 median   +7.8% win  78% loss<=-25%  22% loss<=-50%  22%
+  IS  fee n/a    n 109 median   +4.9% win  62% loss<=-25%   9% loss<=-50%   4%
+  OOS fee <10%   n   5 median  +18.9% win  80% loss<=-25%  20% loss<=-50%  20%
+  OOS fee 10-50% n   2 median  -20.5% win  50% loss<=-25%  50% loss<=-50%  50%
+  OOS fee >=50%  n   4 median  +12.8% win  50% loss<=-25%   0% loss<=-50%   0%
+  OOS fee n/a    n 185 median  +24.2% win  74% loss<=-25%   6% loss<=-50%   3%
+  worst 8: EYEN 2025-05-27 -501% fee nan% avail nan; TJGC 2026-09-09 -192% fee nan% avail nan; LEDS 2021-05-12 -189% fee nan% avail nan; APOP 2020-04-13 -98% fee 117% avail 100000; MARA 2020-12-01 -97% fee nan% avail nan; XHLD 2026-08-13 -94% fee nan% avail nan; FCEL 2024-11-15 -82% fee 10% avail 250000; PROG 2021-10-20 -78% fee 83% avail 45000

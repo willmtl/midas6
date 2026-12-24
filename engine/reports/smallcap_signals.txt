@@ -1,0 +1,63 @@
+The stack's stock-signal techniques re-run on small caps, 2026-12-24: RSI(2) dip-buy (live rule: RSI(2) < 10 above SMA200,
+>100% days 734: fake 371 (reverse next day 178, undo day before 148, < 1,000 shares 211, split +-3d 0), kept 363
+universe 786 names, live per day median 109 (bio 29)
+
+== RSI(2) dip-buy
+all small 25bp: Sh all -0.22 | 16-19 -0.35 | IS -0.13 | OOS -0.27 | CAGR  -7.01% DD  -70.3% invested  65% corr stack +0.18
+   trades 5881 median +0.74% top5% share 13.25 | Sh w/o best 10 days -0.61 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 1.88/2.09/1.61  +0.5x 1.51/1.68/1.29  +1x 0.98/1.09/0.81
+   all small at 50bp a side: Sh all -1.01 | 16-19 -1.50 | IS -0.77 | OOS -1.01
+biotech/pharma small 25bp: Sh all  0.03 | 16-19 -0.05 | IS  0.18 | OOS -0.30 | CAGR  -0.71% DD  -33.5% invested  20% corr stack +0.08
+   trades 1607 median +0.92% top5% share 41.88 | Sh w/o best 10 days -0.53 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 2.09/2.31/1.82  +0.5x 1.89/2.04/1.69  +1x 1.47/1.53/1.42
+   biotech/pharma small at 50bp a side: Sh all -0.28 | 16-19 -0.60 | IS -0.09 | OOS -0.58
+non-bio small 25bp: Sh all -0.12 | 16-19 -0.15 | IS -0.11 | OOS -0.10 | CAGR  -3.80% DD  -58.6% invested  52% corr stack +0.19
+   trades 4274 median +0.67% top5% share  9.48 | Sh w/o best 10 days -0.51 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 1.94/2.16/1.68  +0.5x 1.64/1.80/1.43  +1x 1.14/1.24/1.01
+   non-bio small at 50bp a side: Sh all -0.82 | 16-19 -1.18 | IS -0.69 | OOS -0.78
+IWM 1x 2bp: Sh all  0.23 | 16-19 -0.24 | IS  0.04 | OOS  1.03 | CAGR   1.35% DD  -22.5% invested  11% corr stack +0.07
+   trades 76 median +0.52% top5% share  0.65 | Sh w/o best 10 days -0.17 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 2.22/2.42/1.99  +0.5x 2.23/2.40/2.04  +1x 2.19/2.28/2.08
+XBI 1x 2bp: Sh all  0.64 | 16-19  0.48 | IS  0.62 | OOS  0.86 | CAGR   6.12% DD  -14.1% invested  11% corr stack +0.01
+   trades 78 median +1.25% top5% share  0.26 | Sh w/o best 10 days  0.23 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 2.27/2.48/2.01  +0.5x 2.29/2.48/2.06  +1x 2.22/2.35/2.05
+
+== 3 down days hold 5
+all small 25bp: Sh all  0.20 | 16-19 -0.55 | IS  0.52 | OOS  0.01 | CAGR   2.04% DD  -65.7% invested  68% corr stack +0.09
+   trades 6985 median -0.28% top5% share  3.38 | Sh w/o best 10 days -0.37 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 1.86/2.02/1.63  +0.5x 1.41/1.51/1.31  +1x 0.98/1.10/0.87
+   all small at 50bp a side: Sh all -0.22 | 16-19 -1.61 | IS  0.22 | OOS -0.59
+biotech/pharma small 25bp: Sh all  0.09 | 16-19 -0.23 | IS  0.23 | OOS  0.17 | CAGR   0.12% DD  -34.6% invested  24% corr stack +0.08
+   trades 2004 median -0.46% top5% share 19.89 | Sh w/o best 10 days -0.35 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 2.11/2.31/1.87  +0.5x 1.94/2.05/1.78  +1x 1.54/1.54/1.56
+   biotech/pharma small at 50bp a side: Sh all -0.26 | 16-19 -0.75 | IS -0.09 | OOS -0.11
+non-bio small 25bp: Sh all  0.29 | 16-19 -0.24 | IS  0.51 | OOS  0.11 | CAGR   8.39% DD  -56.7% invested  54% corr stack +0.04
+   trades 4981 median -0.21% top5% share  2.59 | Sh w/o best 10 days -0.28 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 1.67/1.71/1.71  +0.5x 1.19/1.22/1.45  +1x 0.83/0.91/1.04
+   non-bio small at 50bp a side: Sh all  0.07 | 16-19 -1.17 | IS  0.37 | OOS -0.45
+IWM 1x 2bp: Sh all  0.71 | 16-19  0.15 | IS  0.61 | OOS  1.45 | CAGR   5.10% DD  -13.6% invested  15% corr stack +0.05
+   trades 81 median +0.21% top5% share  0.56 | Sh w/o best 10 days  0.36 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 2.28/2.49/2.03  +0.5x 2.33/2.52/2.12  +1x 2.35/2.48/2.21
+XBI 1x 2bp: Sh all  0.46 | 16-19  0.51 | IS  0.40 | OOS  0.49 | CAGR   4.30% DD  -18.2% invested  13% corr stack +0.02
+   trades 74 median +0.74% top5% share  0.49 | Sh w/o best 10 days  0.02 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 2.22/2.46/1.95  +0.5x 2.20/2.44/1.94  +1x 2.05/2.28/1.81
+
+== 5-bar z-score < -1
+all small 25bp: Sh all -0.48 | 16-19 -1.01 | IS -0.09 | OOS -0.91 | CAGR -18.35% DD  -90.0% invested  99% corr stack +0.25
+   trades 28175 median +0.87% top5% share -4.98 | Sh w/o best 10 days -1.07 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 1.59/1.77/1.33  +0.5x 1.09/1.24/0.85  +1x 0.55/0.73/0.23
+   all small at 50bp a side: Sh all -1.65 | 16-19 -2.91 | IS -0.98 | OOS -2.19
+biotech/pharma small 25bp: Sh all -0.50 | 16-19 -0.45 | IS -0.87 | OOS  0.20 | CAGR -17.71% DD  -91.7% invested  74% corr stack +0.20
+   trades 7512 median +1.12% top5% share -2.33 | Sh w/o best 10 days -0.87 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 1.61/1.53/1.72  +0.5x 1.09/0.85/1.48  +1x 0.49/0.17/1.08
+   biotech/pharma small at 50bp a side: Sh all -1.21 | 16-19 -1.35 | IS -1.56 | OOS -0.36
+non-bio small 25bp: Sh all -0.18 | 16-19 -1.11 | IS  0.37 | OOS -1.04 | CAGR -12.78% DD  -83.9% invested  96% corr stack +0.19
+   trades 20663 median +0.81% top5% share -9.41 | Sh w/o best 10 days -0.93 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 1.64/1.89/1.26  +0.5x 1.15/1.40/0.73  +1x 0.69/0.98/0.08
+   non-bio small at 50bp a side: Sh all -1.10 | 16-19 -3.09 | IS -0.28 | OOS -2.33
+IWM 1x 2bp: Sh all  0.29 | 16-19  0.34 | IS  0.17 | OOS  0.54 | CAGR   3.37% DD  -40.4% invested  34% corr stack +0.32
+   trades 262 median +0.75% top5% share  1.42 | Sh w/o best 10 days -0.09 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 2.04/2.19/1.85  +0.5x 1.85/1.92/1.75  +1x 1.50/1.48/1.54
+XBI 1x 2bp: Sh all  0.51 | 16-19  0.44 | IS  0.36 | OOS  0.98 | CAGR   8.90% DD  -37.5% invested  36% corr stack +0.15
+   trades 271 median +1.16% top5% share  0.74 | Sh w/o best 10 days  0.24 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 2.14/2.25/2.00  +0.5x 1.96/1.94/1.99  +1x 1.58/1.44/1.85
+
+== deep pullback
+all small 25bp: Sh all  0.26 | 16-19  0.50 | IS  0.14 | OOS  0.26 | CAGR   2.97% DD  -41.0% invested  41% corr stack +0.18
+   trades 2497 median +1.09% top5% share  1.94 | Sh w/o best 10 days -0.15 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 2.03/2.22/1.80  +0.5x 1.80/1.91/1.66  +1x 1.38/1.39/1.37
+   all small at 50bp a side: Sh all -0.19 | 16-19 -0.20 | IS -0.20 | OOS -0.18
+biotech/pharma small 25bp: Sh all  0.54 | 16-19  0.77 | IS  0.63 | OOS  0.32 | CAGR   6.27% DD  -25.1% invested  17% corr stack +0.09
+   trades 654 median +1.66% top5% share  1.26 | Sh w/o best 10 days -0.01 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 2.19/2.43/1.89  +0.5x 2.10/2.27/1.86  +1x 1.82/1.89/1.77
+   biotech/pharma small at 50bp a side: Sh all  0.38 | 16-19  0.43 | IS  0.52 | OOS  0.10
+non-bio small 25bp: Sh all  0.17 | 16-19  0.32 | IS -0.02 | OOS  0.35 | CAGR   1.39% DD  -28.0% invested  25% corr stack +0.18
+   trades 1843 median +0.94% top5% share  3.34 | Sh w/o best 10 days -0.24 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 2.08/2.28/1.84  +0.5x 1.92/2.07/1.74  +1x 1.57/1.62/1.50
+   non-bio small at 50bp a side: Sh all -0.27 | 16-19 -0.36 | IS -0.39 | OOS -0.02
+IWM 1x 2bp: Sh all  0.49 | 16-19  0.22 | IS  0.58 | OOS  0.69 | CAGR   2.67% DD  -10.8% invested   7% corr stack +0.05
+   trades 49 median +0.94% top5% share  0.28 | Sh w/o best 10 days  0.06 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 2.24/2.48/1.96  +0.5x 2.27/2.52/1.98  +1x 2.29/2.56/1.99
+XBI 1x 2bp: Sh all  0.69 | 16-19  0.56 | IS  1.04 | OOS  0.41 | CAGR   4.46% DD  -11.3% invested   4% corr stack -0.01
+   trades 33 median +1.67% top5% share  0.12 | Sh w/o best 10 days  0.17 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 2.24/2.48/1.95  +0.5x 2.26/2.52/1.96  +1x 2.24/2.53/1.92

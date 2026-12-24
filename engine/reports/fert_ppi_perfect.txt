@@ -1,0 +1,62 @@
+Fertilizer after PPI: 288 variants, Sharpe of the daily 1x book by period (picked on IS only)
+OOS Sharpe > 0 in 49% of variants; among the IS top 20: 80%; 2008-19 > 0 among the IS top 20: 30%
+IS top 20:
+  k3 sign month long MOS                 2008-19 -0.27  IS +1.16  OOS +0.17
+  k6 sign month both NTR -SPY            2008-19 +0.40  IS +1.15  OOS +0.10
+  k3 sign month long FERT                2008-19 -0.07  IS +1.12  OOS +0.52
+  k6 sign month both FERT -SPY           2008-19 -0.10  IS +1.10  OOS -0.33
+  k3 sign month both MOS                 2008-19 -0.45  IS +1.09  OOS +0.43
+  k3 sign hold10 long CF                 2008-19 -0.06  IS +1.07  OOS +0.90
+  k3 sign month both MOS -SPY            2008-19 -0.43  IS +1.06  OOS +0.17
+  k3 sign month both FERT                2008-19 -0.34  IS +1.05  OOS +0.61
+  k3 sign month long CF                  2008-19 +0.12  IS +1.04  OOS +0.57
+  k6 sign month both CF -SPY             2008-19 +0.15  IS +1.03  OOS -0.20
+  k6 terc hold10 long CF                 2008-19 -0.09  IS +1.02  OOS +1.20
+  k6 sign month long FERT -SPY           2008-19 -0.05  IS +1.02  OOS -0.34
+  k3 sign month both FERT -SPY           2008-19 -0.29  IS +0.99  OOS +0.26
+  k6 sign month long FERT                2008-19 +0.01  IS +0.99  OOS +0.17
+  k3 sign hold10 long FERT               2008-19 -0.23  IS +0.98  OOS +0.64
+  k6 terc month both FERT -SPY           2008-19 -0.13  IS +0.98  OOS +0.03
+  k6 terc month both NTR -SPY            2008-19 +0.19  IS +0.98  OOS +0.36
+  k6 terc month both CF -SPY             2008-19 +0.12  IS +0.98  OOS +0.00
+  k3 sign month both CF                  2008-19 -0.22  IS +0.98  OOS +0.46
+  k3 sign month long MOS -SPY            2008-19 -0.40  IS +0.97  OOS -0.26
+Mean Sharpe by one dimension (IS | OOS | 2008-19), to see plateaus:
+  k     1: +0.20|-0.05|-0.25  3: +0.56|+0.11|-0.26  6: +0.48|-0.08|-0.18
+  kind  sign: +0.40|-0.05|-0.21  terc: +0.43|+0.06|-0.26
+  hold  0: +0.52|+0.11|-0.21  10: +0.35|-0.22|-0.26
+  side  both: +0.52|+0.01|-0.30  long: +0.58|+0.17|-0.16  short: +0.15|-0.25|-0.27
+  inst  CF: +0.47|+0.02|-0.25  FERT: +0.42|-0.01|-0.29  MOS: +0.39|-0.22|-0.35  NTR: +0.42|+0.10|+0.02
+  hedge 0: +0.40|+0.16|-0.24  1: +0.43|-0.17|-0.23
+== original (k3 terc month both NTR): k3 terc month both NTR
+   2008-19    +0.3% / +0.08 / -23.7%   trades n 115 sum  +11.1pt ex-top5  -32.7 ex-top10%  -54.3 med +0.00% win 10%
+   IS 2020-23 +21.3% / +0.71 / -43.8%   trades n  40 sum  +92.5pt ex-top5  -36.8 ex-top10%  -23.4 med +1.24% win 57%
+   OOS 2024+  +6.6% / +0.37 / -28.1%   trades n  28 sum  +34.8pt ex-top5  -10.1 ex-top10%  +11.4 med +0.93% win 54%
+   stack + 0.00: all +44.9 / 2.36 / -11.0  IS 2020-23 +46.8 / 2.53 / -7.3  OOS 2024+ +42.5 / 2.17 / -9.2
+   stack + 0.05: all +46.2 / 2.42 / -11.1  IS 2020-23 +48.5 / 2.63 / -6.6  OOS 2024+ +43.3 / 2.18 / -9.0
+   stack + 0.10: all +47.5 / 2.46 / -11.2  IS 2020-23 +50.3 / 2.70 / -6.6  OOS 2024+ +44.0 / 2.19 / -8.9
+   stack + 0.20: all +50.0 / 2.46 / -11.6  IS 2020-23 +53.7 / 2.72 / -8.0  OOS 2024+ +45.3 / 2.16 / -10.1
+== IS best both: k6 sign month both NTR -SPY
+   2008-19    +3.1% / +0.40 / -19.5%   trades n 144 sum  +46.2pt ex-top5   +0.7 ex-top10%  -33.4 med +0.00% win 10%
+   IS 2020-23 +39.4% / +1.15 / -27.7%   trades n  48 sum +156.9pt ex-top5  +62.7 ex-top10%  +75.4 med +2.84% win 62%
+   OOS 2024+  -1.8% / +0.10 / -36.5%   trades n  36 sum   -7.7pt ex-top5  -52.4 ex-top10%  -36.0 med +0.70% win 58%
+   stack + 0.00: all +44.9 / 2.36 / -11.0  IS 2020-23 +46.8 / 2.53 / -7.3  OOS 2024+ +42.5 / 2.17 / -9.2
+   stack + 0.05: all +46.6 / 2.45 / -11.0  IS 2020-23 +49.6 / 2.65 / -6.5  OOS 2024+ +42.8 / 2.21 / -9.1
+   stack + 0.10: all +48.3 / 2.52 / -11.0  IS 2020-23 +52.4 / 2.74 / -6.6  OOS 2024+ +43.1 / 2.24 / -9.0
+   stack + 0.20: all +51.6 / 2.57 / -10.9  IS 2020-23 +58.0 / 2.83 / -7.2  OOS 2024+ +43.6 / 2.24 / -8.7
+== IS best short: k6 terc month short NTR -SPY
+   2008-19    +1.6% / +0.38 / -8.7%   trades n  58 sum  +25.7pt ex-top5   -5.3 ex-top10%   -5.3 med +0.00% win 9%
+   IS 2020-23 +17.1% / +0.79 / -23.0%   trades n  22 sum  +75.2pt ex-top5   +6.1 ex-top10%  +40.9 med +2.04% win 68%
+   OOS 2024+  +4.4% / +0.41 / -17.4%   trades n   8 sum   +3.5pt ex-top5  -12.3 ex-top10%   -4.3 med +1.14% win 75%
+   stack + 0.00: all +44.9 / 2.36 / -11.0  IS 2020-23 +46.8 / 2.53 / -7.3  OOS 2024+ +42.5 / 2.17 / -9.2
+   stack + 0.05: all +45.8 / 2.40 / -11.0  IS 2020-23 +48.0 / 2.58 / -7.3  OOS 2024+ +42.9 / 2.18 / -9.3
+   stack + 0.10: all +46.6 / 2.43 / -11.0  IS 2020-23 +49.2 / 2.63 / -7.3  OOS 2024+ +43.3 / 2.20 / -9.5
+   stack + 0.20: all +48.3 / 2.46 / -10.9  IS 2020-23 +51.6 / 2.67 / -7.3  OOS 2024+ +44.1 / 2.22 / -9.8
+== IS best long: k3 sign month long MOS
+   2008-19    -16.3% / -0.27 / -93.8%   trades n  74 sum  -94.5pt ex-top5 -269.3 ex-top10% -294.2 med -2.15% win 45%
+   IS 2020-23 +45.3% / +1.16 / -44.1%   trades n  30 sum +174.6pt ex-top5  +10.8 ex-top10%  +51.8 med +4.45% win 60%
+   OOS 2024+  +0.3% / +0.17 / -40.9%   trades n  24 sum  +24.5pt ex-top5  -45.4 ex-top10%  -18.8 med +2.03% win 62%
+   stack + 0.00: all +44.9 / 2.36 / -11.0  IS 2020-23 +46.8 / 2.53 / -7.3  OOS 2024+ +42.5 / 2.17 / -9.2
+   stack + 0.05: all +46.9 / 2.41 / -11.1  IS 2020-23 +50.2 / 2.64 / -6.2  OOS 2024+ +42.8 / 2.14 / -8.8
+   stack + 0.10: all +48.9 / 2.43 / -11.2  IS 2020-23 +53.6 / 2.71 / -6.6  OOS 2024+ +43.0 / 2.10 / -8.9
+   stack + 0.20: all +52.8 / 2.40 / -11.8  IS 2020-23 +60.5 / 2.74 / -8.2  OOS 2024+ +43.4 / 1.98 / -10.4

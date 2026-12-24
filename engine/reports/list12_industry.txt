@@ -1,0 +1,45 @@
+
+== #62 airline traffic vs fares (basket minus SPY): 235 rows 2005-05..2026-12, IS < 2018-01-01
+ all                21d IS n  152 median +0.58% mean +0.79% win 53% p10 -12.12% p90 +12.90% | mean ex-top10% -1.40% || OOS n   82 median -2.09% mean -1.20% win 45% p10 -12.66% p90 +12.79% | mean ex-top10% -2.97%
+ all                63d IS n  152 median +1.50% mean +2.86% win 54% p10 -19.09% p90 +26.13% | mean ex-top10% -1.45% || OOS n   80 median -2.20% mean -2.42% win 41% p10 -21.70% p90 +17.07% | mean ex-top10% -5.96%
+ vol_up_fare_dn     21d IS n   15 median -2.07% mean -1.80% win 40% p10 -10.50% p90 +7.62% | mean ex-top10% -2.83% || OOS n    0 median +nan% mean +nan% win nan% p10 +nan% p90 +nan% | mean ex-top10% +nan%
+ vol_up_fare_dn     63d IS n   15 median -3.60% mean -0.10% win 40% p10 -8.52% p90 +14.32% | mean ex-top10% -1.38% || OOS n    0 median +nan% mean +nan% win nan% p10 +nan% p90 +nan% | mean ex-top10% +nan%
+ vol_dn_fare_up     21d IS n   18 median +3.74% mean +2.72% win 67% p10 -12.84% p90 +19.47% | mean ex-top10% +1.17% || OOS n    8 median +0.20% mean -1.19% win 50% p10 -11.75% p90 +6.37% | mean ex-top10% -3.26%
+ vol_dn_fare_up     63d IS n   18 median +9.20% mean +6.00% win 61% p10 -21.02% p90 +36.77% | mean ex-top10% +3.92% || OOS n    6 median -11.72% mean -5.39% win 33% p10 -19.75% p90 +15.31% | mean ex-top10% -11.07%
+ both_up            21d IS n    8 median +2.72% mean +5.86% win 50% p10 -3.41% p90 +16.55% | mean ex-top10% +2.11% || OOS n    4 median +5.74% mean +8.51% win 100% p10 +2.18% p90 +17.04% | mean ex-top10% +4.05%
+ both_up            63d IS n    8 median +6.94% mean +15.33% win 75% p10 -5.98% p90 +39.56% | mean ex-top10% +7.92% || OOS n    4 median -0.84% mean +0.95% win 50% p10 -4.24% p90 +7.57% | mean ex-top10% -2.32%
+ vol_up_only        21d IS n   41 median -0.96% mean +0.57% win 49% p10 -9.63% p90 +9.88% | mean ex-top10% -1.21% || OOS n    8 median +1.63% mean +2.76% win 62% p10 -4.97% p90 +10.61% | mean ex-top10% +0.03%
+ vol_up_only        63d IS n   41 median -0.65% mean +2.24% win 46% p10 -11.96% p90 +20.26% | mean ex-top10% -1.38% || OOS n    8 median -1.07% mean -0.92% win 38% p10 -7.53% p90 +5.87% | mean ex-top10% -2.58%
+ vol_dn_only        21d IS n   40 median +1.75% mean +1.06% win 60% p10 -14.11% p90 +16.46% | mean ex-top10% -1.40% || OOS n   31 median -0.04% mean -1.90% win 48% p10 -14.11% p90 +11.01% | mean ex-top10% -3.63%
+ vol_dn_only        63d IS n   40 median +4.15% mean +4.05% win 55% p10 -26.73% p90 +35.81% | mean ex-top10% -1.05% || OOS n   29 median -5.00% mean -2.72% win 38% p10 -21.17% p90 +22.40% | mean ex-top10% -5.68%
+ fare_up_only       21d IS n   51 median +2.39% mean +3.29% win 59% p10 -11.31% p90 +19.48% | mean ex-top10% +0.43% || OOS n   26 median +0.12% mean -0.32% win 50% p10 -13.35% p90 +13.09% | mean ex-top10% -1.82%
+ fare_up_only       63d IS n   51 median +6.94% mean +6.31% win 63% p10 -18.84% p90 +35.33% | mean ex-top10% +1.59% || OOS n   24 median -7.76% mean -6.53% win 38% p10 -24.04% p90 +11.04% | mean ex-top10% -9.51%
+
+== #64 Cass shipments vs revenue per shipment (carriers minus XLI): 119 rows 2017-02..2026-12, IS < 2022-01-01
+ all                21d IS n   59 median +1.02% mean +0.87% win 58% p10 -5.93% p90 +6.60% | mean ex-top10% +0.11% || OOS n   59 median -0.89% mean -0.15% win 42% p10 -6.16% p90 +7.56% | mean ex-top10% -1.41%
+ all                63d IS n   59 median +3.00% mean +3.06% win 59% p10 -8.08% p90 +15.71% | mean ex-top10% +1.59% || OOS n   57 median +0.12% mean +0.06% win 54% p10 -13.80% p90 +13.61% | mean ex-top10% -1.95%
+ ship_up_rate_dn    21d IS n    0 median +nan% mean +nan% win nan% p10 +nan% p90 +nan% | mean ex-top10% +nan% || OOS n    1 median -2.32% mean -2.32% win 0% p10 -2.32% p90 -2.32% | mean ex-top10% +nan%
+ ship_up_rate_dn    63d IS n    0 median +nan% mean +nan% win nan% p10 +nan% p90 +nan% | mean ex-top10% +nan% || OOS n    1 median -0.53% mean -0.53% win 0% p10 -0.53% p90 -0.53% | mean ex-top10% +nan%
+ ship_dn_rate_up    21d IS n   19 median -0.72% mean +1.46% win 47% p10 -4.47% p90 +8.59% | mean ex-top10% +0.96% || OOS n   25 median +0.00% mean +1.42% win 52% p10 -5.52% p90 +8.90% | mean ex-top10% -0.06%
+ ship_dn_rate_up    63d IS n   19 median +3.30% mean +5.20% win 68% p10 -6.94% p90 +17.21% | mean ex-top10% +4.33% || OOS n   25 median +0.40% mean +2.27% win 56% p10 -12.89% p90 +18.89% | mean ex-top10% +0.22%
+ both_up            21d IS n   37 median +1.23% mean +1.11% win 68% p10 -5.47% p90 +6.14% | mean ex-top10% +0.56% || OOS n   10 median -3.74% mean -3.57% win 20% p10 -6.19% p90 +1.97% | mean ex-top10% -4.30%
+ both_up            63d IS n   37 median +3.26% mean +2.64% win 59% p10 -8.82% p90 +12.82% | mean ex-top10% +1.35% || OOS n    8 median -4.99% mean -2.82% win 25% p10 -10.80% p90 +8.88% | mean ex-top10% -5.23%
+ both_dn            21d IS n    3 median -5.49% mean -5.74% win 0% p10 -6.38% p90 -5.21% | mean ex-top10% -6.05% || OOS n   23 median -0.49% mean -0.27% win 43% p10 -6.82% p90 +5.95% | mean ex-top10% -1.31%
+ both_dn            63d IS n    3 median -6.09% mean -5.33% win 0% p10 -6.53% p90 -3.82% | mean ex-top10% -6.36% || OOS n   23 median +1.31% mean -1.32% win 65% p10 -15.26% p90 +10.00% | mean ex-top10% -2.65%
+ ship_up_only       21d IS n   37 median +1.23% mean +1.11% win 68% p10 -5.47% p90 +6.14% | mean ex-top10% +0.56% || OOS n   11 median -3.08% mean -3.46% win 18% p10 -5.04% p90 +1.86% | mean ex-top10% -4.10%
+ ship_up_only       63d IS n   37 median +3.26% mean +2.64% win 59% p10 -8.82% p90 +12.82% | mean ex-top10% +1.35% || OOS n    9 median -3.96% mean -2.56% win 22% p10 -10.26% p90 +8.14% | mean ex-top10% -4.64%
+ ship_dn_only       21d IS n   22 median -0.89% mean +0.48% win 41% p10 -5.88% p90 +8.28% | mean ex-top10% -0.48% || OOS n   48 median -0.06% mean +0.61% win 48% p10 -6.28% p90 +8.78% | mean ex-top10% -0.66%
+ ship_dn_only       63d IS n   22 median +1.35% mean +3.76% win 59% p10 -6.85% p90 +16.74% | mean ex-top10% +2.14% || OOS n   48 median +1.21% mean +0.55% win 60% p10 -14.07% p90 +14.07% | mean ex-top10% -1.42%
+ rank corr (signal gr - gs) vs f63: 0.04; own trailing 21d vs f63: -0.06
+
+== #67 hyperscaler capex acceleration (suppliers minus SMH): 41 rows 2016-08..2026-10, IS < 2022-01-01
+ all                21d IS n   21 median +0.89% mean +2.22% win 71% p10 -2.55% p90 +9.58% | mean ex-top10% +1.27% || OOS n   20 median +1.79% mean +4.82% win 70% p10 -2.95% p90 +6.09% | mean ex-top10% +0.61%
+ all                63d IS n   21 median +1.28% mean +3.76% win 67% p10 -4.82% p90 +9.20% | mean ex-top10% +1.68% || OOS n   19 median +3.21% mean +8.01% win 63% p10 -6.61% p90 +28.32% | mean ex-top10% +4.56%
+ accel_up           21d IS n   12 median +3.27% mean +3.12% win 75% p10 -0.47% p90 +9.33% | mean ex-top10% +2.25% || OOS n   12 median +1.32% mean +1.40% win 67% p10 -2.59% p90 +5.05% | mean ex-top10% +0.31%
+ accel_up           63d IS n   12 median +4.15% mean +5.68% win 75% p10 -3.82% p90 +9.19% | mean ex-top10% +3.03% || OOS n   11 median -3.82% mean -0.66% win 45% p10 -8.17% p90 +14.65% | mean ex-top10% -2.25%
+ accel_dn           21d IS n    9 median +0.43% mean +1.03% win 67% p10 -3.63% p90 +8.08% | mean ex-top10% -0.04% || OOS n    8 median +2.28% mean +9.95% win 75% p10 -1.78% p90 +24.94% | mean ex-top10% +1.08%
+ accel_dn           63d IS n    9 median +1.22% mean +1.20% win 56% p10 -6.33% p90 +8.69% | mean ex-top10% -0.17% || OOS n    8 median +8.13% mean +19.93% win 88% p10 -1.74% p90 +60.86% | mean ex-top10% +12.76%
+ yoy_gt_25pct       21d IS n   14 median +0.86% mean +1.74% win 71% p10 -4.15% p90 +8.22% | mean ex-top10% +0.90% || OOS n   13 median +1.83% mean +1.65% win 77% p10 -4.88% p90 +5.18% | mean ex-top10% +0.68%
+ yoy_gt_25pct       63d IS n   14 median +1.25% mean +3.74% win 71% p10 -5.40% p90 +8.78% | mean ex-top10% +1.35% || OOS n   12 median +2.58% mean +1.28% win 58% p10 -7.98% p90 +15.01% | mean ex-top10% -0.53%
+ quarters: 2016Q2:+24%/-0% 2016Q3:+35%/+9% 2016Q4:+36%/+1% 2017Q1:+4%/-27% 2017Q3:+40%/+30% 2017Q4:+66%/+17% 2018Q1:+94%/+15% 2018Q2:+120%/+13% 2018Q3:+48%/-40% 2018Q4:+47%/-1% 2019Q1:-11%/-51% 2019Q2:+7%/+19% 2019Q3:+18%/+9% 2019Q4:+1%/-15% 2020Q1:+40%/+33% 2020Q2:+20%/-16% 2020Q3:+37%/+13% 2020Q4:+53%/+11% 2021Q1:+36%/-12% 2021Q2:+48%/+8% 2021Q3:+30%/-13% 2021Q4:+26%/-4% 2022Q1:+30%/+3% 2022Q2:+20%/-8% 2022Q3:+20%/+0% 2022Q4:+8%/-11% 2023Q1:-4%/-12% 2023Q2:-9%/-5% 2023Q3:-6%/+4% 2023Q4:+9%/+15% 2024Q1:+30%/+18% 2024Q2:+58%/+19% 2024Q3:+59%/+1% 2024Q4:+68%/+6% 2025Q1:+62%/-4% 2025Q2:+67%/+3% 2025Q3:+65%/-1% 2025Q4:+64%/-1% 2026Q1:+80%/+10% 2026Q2:+87%/+4% 2026Q3:+108%/+10%
+ SMH minus SPY 63d after events: accel_up  n   23 median +3.69% mean +5.16% win 74% p10 -5.28% p90 +18.23% | mean ex-top10% +3.82% || accel_dn  n   17 median +2.96% mean -0.91% win 71% p10 -26.48% p90 +13.69% | mean ex-top10% -3.15%

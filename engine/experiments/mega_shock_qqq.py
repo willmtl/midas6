@@ -16,21 +16,21 @@ def fwd(c, n):
     return c.shift(-n) / c - 1
 
 
-def returns():
-    """QQQ close, split-fixed daily returns of the 21 names (bad prints masked), and earnings-day flags."""
-    q = data.bars("QQQ")["close"]
+def returns(q=None, px=None):
+    """QQQ close, split-fixed daily returns of the 21 names (or px's raw closes) with bad prints masked, and earnings-day flags."""
+    q = data.bars("QQQ")["close"] if q is None else q
     sess = q.index
-    px = pd.DataFrame({k: data.bars(k)["close"] for k in BIG}).reindex(sess)
+    px = (pd.DataFrame({k: data.bars(k)["close"] for k in BIG}) if px is None else px).reindex(sess)
     r = px.pct_change()
-    for k in BIG:   # bars are unadjusted: undo the split on its execution day
+    for k in px.columns:   # bars are unadjusted: undo the split on its execution day
         for _, sp in data.splits(k).iterrows():
             d = pd.Timestamp(sp.execution_date)
             if d in r.index:
                 r.loc[d, k] = (1 + r.loc[d, k]) * sp.split_to / sp.split_from - 1
     bad = (r.abs() >= MOVE) & (r.shift(-1).abs() >= MOVE) & (r * r.shift(-1) < 0)   # bad print: e.g. NVDA 2026-11-20
     r = r.mask(bad | bad.shift(1, fill_value=False))
-    earn = pd.DataFrame(False, index=sess, columns=BIG)
-    for k in BIG:
+    earn = pd.DataFrame(False, index=sess, columns=px.columns)
+    for k in px.columns:
         d = pd.to_datetime(data.earnings(k).report_date)
         i = sess.searchsorted(d)
         for j in i:

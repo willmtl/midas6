@@ -1,0 +1,111 @@
+pullback10 4% day trades 2020-03+ with chains: 102 (IS 77, OOS 25)
+
+== 11 protect first two nights vs whole swing (put spread ATM/-10%, 25-45 dte) ==
+trades with intratrade drawdown < -5%: 39; trough session (0 = entry day) quantiles: [2.5, 4.0, 8.5]; trough within first 2 sessions: 26%
+trades with a put spread quote: 101
+shares IS                                    n  76 mean   11.26 med   15.09 q05  -11.34 worst  -28.27 best   26.35 >=15%  51%
+shares OOS                                   n  25 mean   13.10 med   17.66 q05   -5.54 worst  -12.24 best   22.87 >=15%  56%
+shares + put spread 2 nights IS              n  76 mean    8.08 med   10.26 q05  -11.13 worst  -28.04 best   20.96 >=15%  30%
+shares + put spread 2 nights OOS             n  25 mean   11.47 med   13.90 q05   -7.78 worst  -12.51 best   20.73 >=15%  48%
+shares + put spread whole swing IS           n  76 mean    7.37 med    9.27 q05   -8.58 worst  -23.64 best   21.08 >=15%  28%
+shares + put spread whole swing OOS          n  25 mean   10.11 med   12.23 q05   -3.52 worst   -6.85 best   19.57 >=15%  40%
+IS: premium paid 4.84% of position; net cost 2 nights 3.18% (median 2.04%), whole swing 3.88% (median 3.95%); worst 2-night move -15.82% vs worst intratrade -28.56%
+OOS: premium paid 3.91% of position; net cost 2 nights 1.63% (median 1.25%), whole swing 2.99% (median 3.37%); worst 2-night move -5.15% vs worst intratrade -13.40%
+
+== 12 earnings inside an open swing ==
+swing trades with a report inside: 26 of 102; with put spread quotes: 26
+hold shares through IS                       n  16 mean    9.61 med   11.77 q05   -9.82 worst  -12.51 best   19.89 >=15%  38%
+hold shares through OOS                      n  10 mean   17.77 med   19.80 q05    7.84 worst    3.44 best   22.87 >=15%  80%
+hold + put spread ATM/-8% over report IS     n  16 mean    8.75 med   11.15 q05  -11.13 worst  -11.52 best   18.80 >=15%  38%
+hold + put spread ATM/-8% over report OOS    n  10 mean   15.79 med   17.56 q05    6.11 worst    0.53 best   21.10 >=15%  60%
+close before, re-enter after IS              n  16 mean    8.08 med    9.80 q05   -9.77 worst   -9.78 best   20.19 >=15%  31%
+close before, re-enter after OOS             n  10 mean   15.52 med   17.52 q05    3.85 worst    1.52 best   23.00 >=15%  80%
+report gap (close before -> close after)     n  26 mean    1.54 med    0.86 q05   -5.30 worst   -9.34 best   18.99 >=15%   4%
+mean put spread premium 2.74% of position
+
+== 13 option-implied odds of the +20% target at session 10 ==
+trades open at session 10 with quotes: 86
+IS n 63: spearman rest-of-trade return vs implied odds +0.05, vs current return -0.16; target hit rate 32%
+   exit bottom third by prob (<= +0.013): exited n 21 rest med +1.89% mean +1.84% worst -14.06% | kept n 42 rest med +5.66% mean +4.49%
+   exit bottom third by cur  (<= +0.029): exited n 21 rest med +7.25% mean +5.57% worst -14.06% | kept n 42 rest med +3.42% mean +2.62%
+OOS n 23: spearman rest-of-trade return vs implied odds +0.17, vs current return +0.15; target hit rate 39%
+   exit bottom third by prob (<= +0.013): exited n  6 rest med +4.74% mean +2.78% worst -11.08% | kept n 17 rest med +8.85% mean +8.67%
+   exit bottom third by cur  (<= +0.029): exited n  7 rest med +2.39% mean +5.63% worst -11.08% | kept n 16 rest med +8.79% mean +7.79%
+
+== 16 call wing beyond the target / 17 butterfly at the target ==
+trades with call quotes: 102 (returns per $ of premium for options, per $ of position for shares)
+shares IS                                    n  77 mean   11.09 med   15.08 q05  -11.27 worst  -28.27 best   26.35 >=15%  51%
+shares OOS                                   n  25 mean   13.10 med   17.66 q05   -5.54 worst  -12.24 best   22.87 >=15%  56%
+ATM call IS                                  n  77 mean   48.23 med   42.27 q05 -100.00 worst -100.00 best  611.44 >=15%  58%
+ATM call OOS                                 n  25 mean   95.92 med  116.88 q05 -100.00 worst -100.00 best  287.37 >=15%  76%
+ATM / +20% call spread IS                    n  77 mean   34.16 med   21.95 q05 -100.00 worst -100.80 best  500.50 >=15%  53%
+ATM / +20% call spread OOS                   n  25 mean   93.94 med  129.04 q05 -100.00 worst -100.16 best  235.10 >=15%  80%
++20% call alone (the wing) IS                n  77 mean   13.19 med  -99.24 q05 -100.00 worst -100.00 best 1990.00 >=15%  31%
++20% call alone (the wing) OOS               n  25 mean   17.25 med -100.00 q05 -100.00 worst -100.00 best 1136.36 >=15%  24%
+butterfly 1.10/1.20/1.30 IS                  n  77 mean  -17.33 med  -94.57 q05 -131.01 worst -305.00 best  914.81 >=15%  27%
+butterfly 1.10/1.20/1.30 OOS                 n  25 mean   70.65 med   90.41 q05 -101.74 worst -209.38 best  280.27 >=15%  64%
+IS: wing P&L per $ position mean -0.38% med -0.34%; trades closing above +30% (fly dead zone) 0%, inside 10-30% 62%; target hit 44%
+OOS: wing P&L per $ position mean -0.02% med -0.63%; trades closing above +30% (fly dead zone) 0%, inside 10-30% 72%; target hit 44%
+
+== 14 downside skew jump as exit ==
+trade-days with skew: 1349; skew jump threshold (IS 90th pct of 3-session change) +4.3 vol pts
+IS skew jump, stock within +-2%             triggers  15: rest-of-trade med +8.01% mean +6.75% q05 -8.17% share < 0 20% (cutting half saves -rest/2 when rest < 0)
+IS stock 3-session drop (IS worst decile)   triggers  39: rest-of-trade med +13.53% mean +11.04% q05 -6.82% share < 0 28% (cutting half saves -rest/2 when rest < 0)
+IS all trade-days                                rest med +3.58% mean +4.10%
+OOS skew jump, stock within +-2%             triggers   7: rest-of-trade med +5.33% mean +4.11% q05 -9.03% share < 0 29% (cutting half saves -rest/2 when rest < 0)
+OOS stock 3-session drop (IS worst decile)   triggers  11: rest-of-trade med +22.25% mean +16.95% q05 +0.56% share < 0 9% (cutting half saves -rest/2 when rest < 0)
+OOS all trade-days                                rest med +7.32% mean +8.23%
+
+== 15 consolidate correlated swing positions into one ETF call spread ==
+overlapping pairs, same best-fit ETF, 60d corr >= 0.6: 116
+{'KRE': 1, 'SMH': 4, 'XLF': 53, 'XLI': 1, 'XLK': 56, 'XLV': 1}
+keep both halves (shares) IS                 n 111 mean   12.65 med   12.82 q05    1.64 worst  -10.60 best   22.83 >=15%  36%
+keep both halves (shares) OOS                n   5 mean   11.33 med   11.63 q05    6.82 worst    5.98 best   16.55 >=15%  20%
+ETF shares instead IS                        n 111 mean    9.59 med    8.41 q05    2.58 worst   -6.86 best   23.91 >=15%  21%
+ETF shares instead OOS                       n   5 mean    3.83 med    3.57 q05    3.57 worst    3.57 best    4.87 >=15%   0%
+ETF call spread ATM/+5% (same delta) IS      n 111 mean  -11.23 med   -9.68 q05  -22.18 worst  -22.19 best    3.36 >=15%   0%
+ETF call spread ATM/+5% (same delta) OOS     n   5 mean   -2.17 med   -4.02 q05   -4.02 worst   -4.02 best    5.23 >=15%   0%
+cash released by the spread: 87% of the replaced capital; stock-specific upside lost (shares - ETF shares) med +2.84%, best +15.67%
+
+== 19 half-period spread renewed vs one full-period spread (ATM / +20% call spread) ==
+trades: 102, renewed 86, late recoveries (target after session 10) 29
+one 28-45d spread, P&L per $ position IS     n  77 mean    1.70 med    1.73 q05   -6.99 worst  -11.41 best   14.65 >=15%   0%
+one 28-45d spread, P&L per $ position OOS    n  25 mean    5.73 med    7.69 q05   -4.29 worst   -5.10 best   13.34 >=15%   0%
+half-period 10-18d + renewal IS              n  77 mean    2.07 med    2.79 q05   -9.12 worst  -14.42 best   15.30 >=15%   1%
+half-period 10-18d + renewal OOS             n  25 mean    5.34 med    6.56 q05   -5.69 worst   -7.51 best   16.00 >=15%   4%
+one spread, per $ premium IS                 n  77 mean   31.75 med   21.95 q05 -100.00 worst -101.28 best  410.57 >=15%  53%
+one spread, per $ premium OOS                n  25 mean   91.58 med  129.04 q05 -100.12 worst -102.83 best  235.10 >=15%  80%
+half + renewal, per $ premium IS             n  77 mean   42.56 med   31.62 q05 -100.00 worst -100.00 best  356.41 >=15%  58%
+half + renewal, per $ premium OOS            n  25 mean   70.93 med   85.85 q05  -99.78 worst -100.00 best  289.39 >=15%  72%
+IS: premium full 6.87% vs half+renew 8.93% of position; late recoveries n 20 capture full +6.26% vs half +4.82%
+OOS: premium full 5.86% vs half+renew 7.31% of position; late recoveries n 9 capture full +9.31% vs half +9.42%
+
+== 18 second 4% day signal within 21 sessions ==
+first signals 125, second signals 129
+first  ATM/+20% call spread IS               n  92 mean   14.92 med    7.04 q05 -100.48 worst -141.42 best  414.15 >=15%  45%
+first  ATM/+20% call spread OOS              n  33 mean    9.64 med   11.72 q05 -107.80 worst -152.08 best  188.70 >=15%  45%
+first  shares IS                             n  92 mean    6.91 med    6.72 q05  -11.36 worst  -19.20 best   23.19 >=15%  30%
+first  shares OOS                            n  33 mean    4.34 med    4.81 q05  -10.19 worst  -15.00 best   20.12 >=15%  12%
+second ATM/+20% call spread IS               n  96 mean   10.24 med   -0.01 q05 -100.00 worst -105.81 best  369.01 >=15%  45%
+second ATM/+20% call spread OOS              n  33 mean   39.04 med   26.03 q05 -102.78 worst -108.66 best  276.34 >=15%  52%
+second shares IS                             n  96 mean    6.17 med    6.69 q05  -12.81 worst  -28.27 best   23.42 >=15%  23%
+second shares OOS                            n  33 mean    7.97 med    8.30 q05   -9.19 worst  -16.83 best   22.87 >=15%  36%
+
+== 20 stock-specific rebound vs sector rally ==
+trades: 102; stock-specific (sector < half the move): 30, shared: 72
+stock-specific: stock shares IS              n  24 mean    8.56 med   10.54 q05  -13.86 worst  -28.27 best   19.80 >=15%  38%
+stock-specific: stock shares OOS             n   6 mean    4.48 med    2.58 q05  -10.59 worst  -12.24 best   19.80 >=15%  33%
+stock-specific: stock ATM/+20% call spread IS n  24 mean   37.52 med   55.00 q05 -100.00 worst -100.80 best  220.67 >=15%  58%
+stock-specific: stock ATM/+20% call spread OOS n   6 mean   13.46 med    2.67 q05 -100.12 worst -100.16 best  141.15 >=15%  50%
+stock-specific: ETF shares IS                n  24 mean    3.42 med    3.36 q05   -7.19 worst  -13.83 best   19.02 >=15%   4%
+stock-specific: ETF shares OOS               n   6 mean    1.97 med    2.86 q05   -2.74 worst   -3.43 best    6.04 >=15%   0%
+stock-specific: ETF ATM/+5% call spread IS   n  24 mean   -9.37 med  -22.84 q05 -100.00 worst -113.04 best  187.59 >=15%  42%
+stock-specific: ETF ATM/+5% call spread OOS  n   6 mean  -21.55 med  -15.40 q05 -100.00 worst -100.00 best   80.29 >=15%  33%
+sector-shared: stock shares IS               n  53 mean   12.23 med   17.37 q05   -5.99 worst  -17.56 best   26.35 >=15%  57%
+sector-shared: stock shares OOS              n  19 mean   15.82 med   18.81 q05    2.57 worst   -5.19 best   22.87 >=15%  63%
+sector-shared: stock ATM/+20% call spread IS n  53 mean   32.64 med   20.23 q05  -97.00 worst -100.00 best  500.50 >=15%  51%
+sector-shared: stock ATM/+20% call spread OOS n  19 mean  119.35 med  131.25 q05  -65.40 worst -100.00 best  235.10 >=15%  89%
+sector-shared: ETF shares IS                 n  53 mean    7.87 med    8.09 q05   -5.12 worst   -9.81 best   28.24 >=15%  13%
+sector-shared: ETF shares OOS                n  19 mean   10.46 med   11.44 q05   -0.83 worst   -1.90 best   14.60 >=15%   0%
+sector-shared: ETF ATM/+5% call spread IS    n  53 mean  -42.43 med  -62.73 q05 -128.49 worst -153.57 best  136.69 >=15%  19%
+sector-shared: ETF ATM/+5% call spread OOS   n  19 mean   20.58 med   51.03 q05 -100.66 worst -106.58 best  112.77 >=15%  68%

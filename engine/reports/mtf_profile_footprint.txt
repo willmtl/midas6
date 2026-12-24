@@ -1,0 +1,12 @@
+
+footprint QQQ 5-minute reclaims, 1192 events
+  reclaim PDL all        | n  220   +1.3bp t +0.2 win 59% ex-top5   -4.4bp | n  360  -10.4bp t -1.9 win 46% ex-top5  -15.4bp
+              absorption    | n  169   +0.5bp t +0.1 win 59% ex-top5   -7.0bp | n  267  -13.7bp t -2.3 win 45% ex-top5  -19.5bp
+              no absorption | n   51   +4.1bp t +0.3 win 57% ex-top5  -10.4bp | n   93   -0.9bp t -0.1 win 51% ex-top5  -18.1bp
+              strong |delta| | n   83   -1.2bp t -0.1 win 61% ex-top5  -12.3bp | n   98   -2.0bp t -0.2 win 45% ex-top5  -14.6bp
+              weak |delta|  | n   31   -6.7bp t -0.4 win 58% ex-top5  -30.0bp | n   73  -10.5bp t -0.9 win 45% ex-top5  -26.5bp
+  reclaim PDH all        | n  234   -5.8bp t -1.2 win 43% ex-top5  -11.8bp | n  378  -10.1bp t -2.0 win 37% ex-top5  -14.7bp
+              absorption    | n  162   -6.7bp t -1.2 win 43% ex-top5  -14.0bp | n  243  -12.2bp t -1.9 win 39% ex-top5  -18.4bp
+              no absorption | n   72   -3.8bp t -0.4 win 42% ex-top5  -19.4bp | n  135   -6.2bp t -0.8 win 34% ex-top5  -18.0bp
+              strong |delta| | n   88   -8.8bp t -1.4 win 42% ex-top5  -16.9bp | n   94   -2.2bp t -0.2 win 44% ex-top5  -14.2bp
+              weak |delta|  | n   31   -5.0bp t -0.4 win 48% ex-top5  -21.2bp | n   73  -20.4bp t -1.6 win 33% ex-top5  -40.2bp

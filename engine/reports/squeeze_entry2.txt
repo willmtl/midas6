@@ -1,0 +1,184 @@
+== (a) precision filters on the watchlist + round-1 trigger grid (45994 candidate triggers, 79% with shares outstanding; configs need >= 20 IS trades; pick = best IS ex-top-5% mean)
+
+none: 57186 configs; IS median > 0 in 0.7%; top-100 IS configs: OOS median > 0 in 2%, OOS ex-top-5% > 0 in 13%, best OOS median +0.3%
+  IS pick top5 n10 x15% v5 q0.75 gap0 close stop-8% trail25% target30% time20
+    IS 2020-23                         n   32 ( 0.7/mo) median  -8.5% win  41% ex-top5% mean +6.24% (sum  +1.94) sum  +3.16 worst -17.4% best +122.1% median ex-2021  -8.2%
+    OOS 2024+                          n   27 ( 0.9/mo) median  -8.5% win  15% ex-top5% mean -4.11% (sum  -1.07) sum  -0.77 worst  -9.8% best  +29.5% median ex-2021  -8.5%
+  round-1 best config + filter
+    IS 2020-23                         n   51 ( 1.0/mo) median  -7.9% win  47% ex-top5% mean +5.23% (sum  +2.56) sum  +3.71 worst -17.4% best  +61.8% median ex-2021  -8.5%
+    OOS 2024+                          n   31 ( 1.0/mo) median  -8.5% win  16% ex-top5% mean -3.68% (sum  -1.10) sum  -0.81 worst -12.9% best  +29.5% median ex-2021  -8.5%
+
+shares<10M: 8586 configs; IS median > 0 in 0.5%; top-100 IS configs: OOS median > 0 in 0%, OOS ex-top-5% > 0 in 35%, best OOS median -0.4%
+  IS pick top5 n10 x10% v2 q0.5 gap0 close stop-20% trail0% target50% time20
+    IS 2020-23                         n   22 ( 0.4/mo) median  -0.5% win  50% ex-top5% mean +6.09% (sum  +1.28) sum  +1.90 worst -26.5% best  +61.8% median ex-2021  +9.7%
+    OOS 2024+                          n   27 ( 1.0/mo) median -20.5% win  33% ex-top5% mean +0.38% (sum  +0.10) sum  +1.47 worst -21.6% best +136.9% median ex-2021 -20.5%
+  round-1 best config + filter
+    IS 2020-23                         n    7 ( 0.3/mo) median  -8.5% win  14% ex-top5% mean -9.23% (sum  -0.55) sum  +0.06 worst -10.9% best  +61.8% median ex-2021  -9.0%
+    OOS 2024+                          n   10 ( 0.4/mo) median  -9.0% win  30% ex-top5% mean +0.13% (sum  +0.01) sum  +0.31 worst  -9.8% best  +29.5% median ex-2021  -9.0%
+
+shares<25M: 30456 configs; IS median > 0 in 2.2%; top-100 IS configs: OOS median > 0 in 1%, OOS ex-top-5% > 0 in 18%, best OOS median +14.0%
+  IS pick top20 n5 x10% v3 q0.75 gap1 close stop-20% trail0% target50% time20
+    IS 2020-23                         n   23 ( 0.6/mo) median +16.5% win  65% ex-top5% mean +13.66% (sum  +3.01) sum  +3.62 worst -21.5% best  +61.8% median ex-2021 +10.4%
+    OOS 2024+                          n   24 ( 0.9/mo) median -11.3% win  33% ex-top5% mean -1.68% (sum  -0.39) sum  +0.14 worst -22.6% best  +52.5% median ex-2021 -11.3%
+  round-1 best config + filter
+    IS 2020-23                         n   11 ( 0.3/mo) median  -8.5% win  27% ex-top5% mean -1.54% (sum  -0.15) sum  +0.46 worst -10.9% best  +61.8% median ex-2021  -9.5%
+    OOS 2024+                          n   13 ( 0.5/mo) median  -8.5% win  31% ex-top5% mean +1.42% (sum  +0.17) sum  +0.47 worst  -9.8% best  +29.5% median ex-2021  -8.5%
+
+shares<50M: 52812 configs; IS median > 0 in 2.5%; top-100 IS configs: OOS median > 0 in 4%, OOS ex-top-5% > 0 in 5%, best OOS median +1.2%
+  IS pick top20 n5 x10% v5 q0.75 gap1 close stop-20% trail25% target0% time20
+    IS 2020-23                         n   32 ( 0.7/mo) median  +6.0% win  56% ex-top5% mean +18.01% (sum  +5.58) sum +10.40 worst -23.1% best +481.7% median ex-2021  +7.2%
+    OOS 2024+                          n   19 ( 0.7/mo) median  -2.8% win  42% ex-top5% mean -5.87% (sum  -1.06) sum  -0.86 worst -21.5% best  +19.8% median ex-2021  -2.8%
+  round-1 best config + filter
+    IS 2020-23                         n   28 ( 0.6/mo) median  -3.4% win  50% ex-top5% mean +6.67% (sum  +1.80) sum  +2.42 worst -10.9% best  +61.8% median ex-2021  -8.5%
+    OOS 2024+                          n   16 ( 0.6/mo) median  -8.5% win  25% ex-top5% mean -0.86% (sum  -0.13) sum  +0.17 worst -12.9% best  +29.5% median ex-2021  -8.5%
+
+SI rising: 53622 configs; IS median > 0 in 0.2%; top-100 IS configs: OOS median > 0 in 4%, OOS ex-top-5% > 0 in 4%, best OOS median +0.3%
+  IS pick top10 n10 x5% v5 q0.75 gap1 close stop-8% trail0% target0% time5
+    IS 2020-23                         n   33 ( 0.7/mo) median  -8.5% win  33% ex-top5% mean +6.21% (sum  +1.99) sum  +5.48 worst -22.5% best +349.4% median ex-2021  -8.5%
+    OOS 2024+                          n   23 ( 0.8/mo) median  -8.5% win  26% ex-top5% mean -2.17% (sum  -0.48) sum  -0.15 worst  -9.5% best  +32.6% median ex-2021  -8.5%
+  round-1 best config + filter
+    IS 2020-23                         n   22 ( 0.5/mo) median  -8.5% win  36% ex-top5% mean +1.22% (sum  +0.26) sum  +0.78 worst -17.4% best  +52.5% median ex-2021  -8.5%
+    OOS 2024+                          n   17 ( 0.6/mo) median  -8.5% win  12% ex-top5% mean -5.91% (sum  -0.95) sum  -0.65 worst  -9.5% best  +29.5% median ex-2021  -8.5%
+
+SI +25%: 8424 configs; IS median > 0 in 0.4%; top-100 IS configs: OOS median > 0 in 0%, OOS ex-top-5% > 0 in 9%, best OOS median -2.9%
+  IS pick top20 n10 x10% v3 q0.5 gap0 close stop-8% trail25% target50% time20
+    IS 2020-23                         n   25 ( 0.5/mo) median  -8.5% win  28% ex-top5% mean +2.26% (sum  +0.54) sum  +1.04 worst -47.6% best  +49.5% median ex-2021  -8.5%
+    OOS 2024+                          n   16 ( 0.6/mo) median  -9.0% win  19% ex-top5% mean -4.62% (sum  -0.69) sum  -0.18 worst -18.3% best  +51.5% median ex-2021  -9.0%
+  round-1 best config + filter
+    IS 2020-23                         n    5 ( 0.1/mo) median  -8.5% win  40% ex-top5% mean -5.96% (sum  -0.24) sum  +0.09 worst  -8.5% best  +33.3% median ex-2021  -3.4%
+    OOS 2024+                          n    4 ( 0.2/mo) median  -9.0% win   0% ex-top5% mean -9.17% (sum  -0.27) sum  -0.28 worst  -9.5% best   -0.5% median ex-2021  -9.0%
+
+Reg SHO: no config with >= 20 IS trades
+
+FTD rising: 52164 configs; IS median > 0 in 4.1%; top-100 IS configs: OOS median > 0 in 10%, OOS ex-top-5% > 0 in 10%, best OOS median +18.3%
+  IS pick q2% n10 x15% v5 q0.75 gap1 close stop-20% trail25% target50% time5
+    IS 2020-23                         n   23 ( 0.5/mo) median  +5.1% win  65% ex-top5% mean +11.75% (sum  +2.59) sum  +3.20 worst -20.5% best  +61.8% median ex-2021  +8.1%
+    OOS 2024+                          n   10 ( 0.4/mo) median  -1.1% win  50% ex-top5% mean -4.25% (sum  -0.38) sum  -0.06 worst -21.5% best  +32.6% median ex-2021  -1.1%
+  round-1 best config + filter
+    IS 2020-23                         n   27 ( 0.6/mo) median  -6.3% win  48% ex-top5% mean +5.46% (sum  +1.42) sum  +2.04 worst -10.9% best  +61.8% median ex-2021  -3.1%
+    OOS 2024+                          n    9 ( 0.3/mo) median  -8.5% win  22% ex-top5% mean -4.01% (sum  -0.32) sum  -0.03 worst  -9.5% best  +29.5% median ex-2021  -8.5%
+
+Reg SHO + FTD rising: no config with >= 20 IS trades
+
+== (b) intraday entry: 15658 watchlist name-days (top-10 in the 10 sessions before, high above prior-day high), 26427 rule triggers, 864 configs with >= 40 IS trades
+IS pick: watch top5 n5 rule ORB intraday rel. volume >= 3.0 stop -0.12 trail 25% target 30% time 5
+    IS 2020-23                         n  277 ( 5.4/mo) median  -4.2% win  41% ex-top5% mean -0.72% (sum  -1.90) sum  +2.39 worst -31.0% best  +46.7% median ex-2021  -4.6%
+    OOS 2024+                          n  168 ( 4.9/mo) median  -6.9% win  38% ex-top5% mean -2.86% (sum  -4.57) sum  -2.21 worst -50.1% best  +29.5% median ex-2021  -6.9%
+top-100 IS configs: OOS median > 0 in 0%, OOS ex-top-5% > 0 in 0%; best OOS median -1.8%; IS median > 0 in 0.0% of all configs
+  best IS PH: IS ex-top-5% -1.51% median -8.5% | OOS ex-top-5% -2.66% median -8.5% n 411
+  best IS ORB: IS ex-top-5% -0.72% median -4.2% | OOS ex-top-5% -2.86% median -6.9% n 168
+  GME 2021-01: 2021-01-13 +30%; 2021-02-05 -12%
+  AMC 2021-05: no trade
+  BBBY 2022-07: 2022-08-02 +30%; 2022-08-16 +30%
+
+== (c) call structures after confirmation: 799 confirmations {'daily': 456, 'intraday': 343}, skipped {'no options': 80, 'no 15:50 chain': 40, 'no exit quote': 77, 'no exit': 36, 'no spot': 1}
+daily long call first expiry >= 7d, exit 2x  (debit median 11.4% of spot)
+    IS 2020-23                         n  261 ( 5.1/mo) median -90.0% win  22% ex-top5% mean -51.93% (sum -128.79) sum -78.68 worst -100.0% best +985.7% median ex-2021 -98.8% | stock median -3.9%
+    OOS 2024+                          n  132 ( 4.0/mo) median -82.4% win  23% ex-top5% mean -47.32% (sum -59.62) sum -47.34 worst -100.0% best +228.0% median ex-2021 -82.4% | stock median -1.1%
+daily long call first expiry >= 7d, exit time10  (debit median 11.4% of spot)
+    IS 2020-23                         n  261 ( 5.1/mo) median -93.8% win  18% ex-top5% mean -63.19% (sum -156.72) sum -98.81 worst -100.0% best +988.9% median ex-2021 -100.0% | stock median -4.1%
+    OOS 2024+                          n  132 ( 4.0/mo) median -91.2% win  17% ex-top5% mean -62.53% (sum -78.79) sum -66.31 worst -100.0% best +300.0% median ex-2021 -91.2% | stock median -2.3%
+daily long call first expiry >= 7d, exit time5  (debit median 11.4% of spot)
+    IS 2020-23                         n  262 ( 5.1/mo) median -71.4% win  19% ex-top5% mean -52.27% (sum -130.15) sum -84.94 worst -100.0% best +655.8% median ex-2021 -72.3% | stock median -2.6%
+    OOS 2024+                          n  132 ( 4.0/mo) median -74.1% win  17% ex-top5% mean -55.38% (sum -69.78) sum -59.24 worst -100.0% best +355.6% median ex-2021 -74.1% | stock median -1.6%
+daily spread ATM/+20% first expiry >= 7d, exit 2x  (debit median 7.3% of spot)
+    IS 2020-23                         n  201 ( 3.9/mo) median -100.0% win  19% ex-top5% mean -71.47% (sum -136.50) sum -122.50 worst -314.3% best +209.1% median ex-2021 -100.0% | stock median -3.9%
+    OOS 2024+                          n  108 ( 3.3/mo) median -99.2% win  20% ex-top5% mean -73.60% (sum -75.80) sum -65.68 worst -888.9% best +263.6% median ex-2021 -99.2% | stock median -2.2%
+daily spread ATM/+20% first expiry >= 7d, exit time10  (debit median 7.3% of spot)
+    IS 2020-23                         n  201 ( 3.9/mo) median -100.0% win  18% ex-top5% mean -71.06% (sum -135.73) sum -115.57 worst -314.3% best +350.0% median ex-2021 -100.0% | stock median -3.8%
+    OOS 2024+                          n  108 ( 3.3/mo) median -100.0% win  17% ex-top5% mean -81.31% (sum -83.75) sum -73.04 worst -888.9% best +263.6% median ex-2021 -100.0% | stock median -2.7%
+daily spread ATM/+20% first expiry >= 7d, exit time5  (debit median 7.3% of spot)
+    IS 2020-23                         n  202 ( 3.9/mo) median -76.0% win  16% ex-top5% mean -65.36% (sum -125.50) sum -109.60 worst -314.3% best +262.5% median ex-2021 -76.5% | stock median -2.7%
+    OOS 2024+                          n  108 ( 3.3/mo) median -77.5% win  17% ex-top5% mean -73.34% (sum -75.54) sum -66.98 worst -888.9% best +231.0% median ex-2021 -77.5% | stock median -1.6%
+daily spread ATM/+30% first expiry >= 7d, exit 2x  (debit median 8.3% of spot)
+    IS 2020-23                         n  201 ( 3.9/mo) median -95.5% win  20% ex-top5% mean -68.95% (sum -131.70) sum -117.05 worst -314.3% best +209.1% median ex-2021 -100.0% | stock median -3.9%
+    OOS 2024+                          n  108 ( 3.3/mo) median -95.2% win  20% ex-top5% mean -65.17% (sum -67.12) sum -55.83 worst -600.0% best +257.1% median ex-2021 -95.2% | stock median -2.2%
+daily spread ATM/+30% first expiry >= 7d, exit time10  (debit median 8.3% of spot)
+    IS 2020-23                         n  201 ( 3.9/mo) median -100.0% win  18% ex-top5% mean -68.84% (sum -131.48) sum -107.22 worst -314.3% best +439.8% median ex-2021 -100.0% | stock median -3.8%
+    OOS 2024+                          n  108 ( 3.3/mo) median -100.0% win  17% ex-top5% mean -75.44% (sum -77.70) sum -68.01 worst -600.0% best +220.0% median ex-2021 -100.0% | stock median -2.7%
+daily spread ATM/+30% first expiry >= 7d, exit time5  (debit median 8.3% of spot)
+    IS 2020-23                         n  202 ( 3.9/mo) median -77.0% win  18% ex-top5% mean -62.45% (sum -119.91) sum -100.38 worst -314.3% best +300.0% median ex-2021 -77.0% | stock median -2.7%
+    OOS 2024+                          n  108 ( 3.3/mo) median -76.5% win  19% ex-top5% mean -63.96% (sum -65.88) sum -57.10 worst -266.7% best +257.1% median ex-2021 -76.5% | stock median -1.6%
+daily long call first expiry >= 14d, exit 2x  (debit median 13.0% of spot)
+    IS 2020-23                         n  260 ( 5.1/mo) median -71.5% win  23% ex-top5% mean -43.56% (sum -107.59) sum -59.13 worst -100.0% best +660.0% median ex-2021 -77.5% | stock median -3.4%
+    OOS 2024+                          n  132 ( 4.0/mo) median -69.2% win  30% ex-top5% mean -35.78% (sum -45.09) sum -30.49 worst -100.0% best +441.7% median ex-2021 -69.2% | stock median -0.7%
+daily long call first expiry >= 14d, exit time10  (debit median 13.0% of spot)
+    IS 2020-23                         n  260 ( 5.1/mo) median -75.0% win  18% ex-top5% mean -56.83% (sum -140.38) sum -59.60 worst -100.0% best +3101.6% median ex-2021 -79.2% | stock median -3.9%
+    OOS 2024+                          n  131 ( 4.0/mo) median -76.9% win  22% ex-top5% mean -48.72% (sum -60.90) sum -39.93 worst -100.0% best +551.9% median ex-2021 -76.9% | stock median -2.3%
+daily long call first expiry >= 14d, exit time5  (debit median 13.0% of spot)
+    IS 2020-23                         n  261 ( 5.1/mo) median -57.1% win  20% ex-top5% mean -45.51% (sum -112.87) sum -74.39 worst -100.0% best +536.4% median ex-2021 -60.0% | stock median -2.6%
+    OOS 2024+                          n  132 ( 4.0/mo) median -57.0% win  20% ex-top5% mean -47.93% (sum -60.40) sum -52.65 worst -100.0% best +191.7% median ex-2021 -57.0% | stock median -1.6%
+daily spread ATM/+20% first expiry >= 14d, exit 2x  (debit median 8.7% of spot)
+    IS 2020-23                         n  216 ( 4.2/mo) median -77.8% win  16% ex-top5% mean -69.26% (sum -142.67) sum -129.35 worst -566.7% best +209.1% median ex-2021 -74.4% | stock median -1.8%
+    OOS 2024+                          n  112 ( 3.4/mo) median -84.1% win  20% ex-top5% mean -65.51% (sum -70.10) sum -62.99 worst -235.0% best +196.6% median ex-2021 -84.1% | stock median -2.1%
+daily spread ATM/+20% first expiry >= 14d, exit time10  (debit median 8.7% of spot)
+    IS 2020-23                         n  216 ( 4.2/mo) median -78.7% win  16% ex-top5% mean -68.85% (sum -141.82) sum -120.46 worst -566.7% best +350.0% median ex-2021 -79.6% | stock median -2.1%
+    OOS 2024+                          n  112 ( 3.4/mo) median -84.3% win  19% ex-top5% mean -67.83% (sum -72.58) sum -66.47 worst -235.0% best +145.5% median ex-2021 -84.3% | stock median -2.2%
+daily spread ATM/+20% first expiry >= 14d, exit time5  (debit median 8.7% of spot)
+    IS 2020-23                         n  217 ( 4.2/mo) median -71.4% win  14% ex-top5% mean -65.50% (sum -135.59) sum -124.34 worst -314.3% best +262.5% median ex-2021 -71.4% | stock median -2.3%
+    OOS 2024+                          n  113 ( 3.4/mo) median -67.1% win  12% ex-top5% mean -64.94% (sum -70.14) sum -67.41 worst -170.0% best  +72.5% median ex-2021 -67.1% | stock median -1.5%
+daily spread ATM/+30% first expiry >= 14d, exit 2x  (debit median 9.7% of spot)
+    IS 2020-23                         n  216 ( 4.2/mo) median -75.0% win  20% ex-top5% mean -67.75% (sum -139.56) sum -123.54 worst -705.5% best +233.3% median ex-2021 -71.4% | stock median -1.8%
+    OOS 2024+                          n  112 ( 3.4/mo) median -82.1% win  24% ex-top5% mean -51.36% (sum -54.96) sum -46.70 worst -166.7% best +223.3% median ex-2021 -82.1% | stock median -1.1%
+daily spread ATM/+30% first expiry >= 14d, exit time10  (debit median 9.7% of spot)
+    IS 2020-23                         n  216 ( 4.2/mo) median -78.5% win  18% ex-top5% mean -68.10% (sum -140.29) sum -116.32 worst -705.5% best +350.0% median ex-2021 -80.0% | stock median -2.1%
+    OOS 2024+                          n  112 ( 3.4/mo) median -84.3% win  21% ex-top5% mean -60.23% (sum -64.45) sum -57.48 worst -166.7% best +152.7% median ex-2021 -84.3% | stock median -2.2%
+daily spread ATM/+30% first expiry >= 14d, exit time5  (debit median 9.8% of spot)
+    IS 2020-23                         n  217 ( 4.2/mo) median -70.6% win  18% ex-top5% mean -61.38% (sum -127.05) sum -113.54 worst -314.3% best +262.5% median ex-2021 -71.0% | stock median -2.3%
+    OOS 2024+                          n  113 ( 3.4/mo) median -64.6% win  15% ex-top5% mean -60.28% (sum -65.10) sum -61.61 worst -143.8% best  +82.6% median ex-2021 -64.6% | stock median -1.5%
+intraday long call first expiry >= 7d, exit 2x  (debit median 9.8% of spot)
+    IS 2020-23                         n  185 ( 3.6/mo) median -73.9% win  25% ex-top5% mean -38.47% (sum -67.70) sum -19.65 worst -100.0% best +851.9% median ex-2021 -73.2% | stock median +0.2%
+    OOS 2024+                          n  115 ( 3.4/mo) median -90.0% win  20% ex-top5% mean -55.16% (sum -60.68) sum -45.93 worst -100.0% best +383.3% median ex-2021 -90.0% | stock median -2.0%
+intraday long call first expiry >= 7d, exit time10  (debit median 9.8% of spot)
+    IS 2020-23                         n  185 ( 3.6/mo) median -79.2% win  22% ex-top5% mean -49.67% (sum -87.42) sum -43.80 worst -100.0% best +1178.8% median ex-2021 -86.4% | stock median -1.3%
+    OOS 2024+                          n  115 ( 3.4/mo) median -91.7% win  17% ex-top5% mean -57.01% (sum -62.72) sum -42.22 worst -100.0% best +600.0% median ex-2021 -91.7% | stock median -2.2%
+intraday long call first expiry >= 7d, exit time5  (debit median 9.7% of spot)
+    IS 2020-23                         n  185 ( 3.6/mo) median -52.0% win  21% ex-top5% mean -44.16% (sum -77.71) sum -46.60 worst -100.0% best +601.9% median ex-2021 -54.4% | stock median -0.4%
+    OOS 2024+                          n  116 ( 3.4/mo) median -73.4% win  23% ex-top5% mean -48.20% (sum -53.50) sum -32.98 worst -100.0% best +669.8% median ex-2021 -73.4% | stock median -2.2%
+intraday spread ATM/+20% first expiry >= 7d, exit 2x  (debit median 7.3% of spot)
+    IS 2020-23                         n  140 ( 2.7/mo) median -75.0% win  26% ex-top5% mean -48.93% (sum -65.08) sum -47.38 worst -200.0% best +340.0% median ex-2021 -73.3% | stock median +0.3%
+    OOS 2024+                          n  101 ( 3.0/mo) median -100.0% win  20% ex-top5% mean -68.04% (sum -65.32) sum -54.52 worst -140.0% best +300.0% median ex-2021 -100.0% | stock median -2.2%
+intraday spread ATM/+20% first expiry >= 7d, exit time10  (debit median 7.3% of spot)
+    IS 2020-23                         n  140 ( 2.7/mo) median -78.1% win  25% ex-top5% mean -53.11% (sum -70.63) sum -55.02 worst -200.0% best +460.0% median ex-2021 -78.1% | stock median +0.2%
+    OOS 2024+                          n  101 ( 3.0/mo) median -100.0% win  16% ex-top5% mean -70.00% (sum -67.20) sum -55.12 worst -271.4% best +265.5% median ex-2021 -100.0% | stock median -3.8%
+intraday spread ATM/+20% first expiry >= 7d, exit time5  (debit median 7.4% of spot)
+    IS 2020-23                         n  140 ( 2.7/mo) median -56.9% win  18% ex-top5% mean -55.69% (sum -74.06) sum -60.66 worst -215.9% best +296.4% median ex-2021 -59.6% | stock median +0.0%
+    OOS 2024+                          n  102 ( 3.0/mo) median -81.3% win  20% ex-top5% mean -60.37% (sum -58.56) sum -47.45 worst -135.3% best +304.8% median ex-2021 -81.3% | stock median -2.2%
+intraday spread ATM/+30% first expiry >= 7d, exit 2x  (debit median 8.0% of spot)
+    IS 2020-23                         n  140 ( 2.7/mo) median -71.1% win  28% ex-top5% mean -45.36% (sum -60.33) sum -40.83 worst -200.0% best +411.7% median ex-2021 -69.4% | stock median +0.3%
+    OOS 2024+                          n  101 ( 3.0/mo) median -100.0% win  19% ex-top5% mean -67.56% (sum -64.86) sum -52.18 worst -200.0% best +416.7% median ex-2021 -100.0% | stock median -2.2%
+intraday spread ATM/+30% first expiry >= 7d, exit time10  (debit median 8.0% of spot)
+    IS 2020-23                         n  140 ( 2.7/mo) median -78.9% win  25% ex-top5% mean -53.35% (sum -70.95) sum -49.81 worst -200.0% best +460.0% median ex-2021 -78.9% | stock median +0.2%
+    OOS 2024+                          n  101 ( 3.0/mo) median -100.0% win  16% ex-top5% mean -69.47% (sum -66.69) sum -51.63 worst -271.4% best +558.3% median ex-2021 -100.0% | stock median -3.8%
+intraday spread ATM/+30% first expiry >= 7d, exit time5  (debit median 8.0% of spot)
+    IS 2020-23                         n  140 ( 2.7/mo) median -56.9% win  20% ex-top5% mean -54.25% (sum -72.15) sum -55.82 worst -223.4% best +328.7% median ex-2021 -56.9% | stock median +0.0%
+    OOS 2024+                          n  102 ( 3.0/mo) median -81.5% win  22% ex-top5% mean -61.40% (sum -59.56) sum -45.78 worst -410.7% best +595.8% median ex-2021 -81.5% | stock median -2.2%
+intraday long call first expiry >= 14d, exit 2x  (debit median 12.3% of spot)
+    IS 2020-23                         n  183 ( 3.6/mo) median -69.6% win  26% ex-top5% mean -37.01% (sum -64.40) sum -21.78 worst -100.0% best +700.0% median ex-2021 -68.0% | stock median -0.7%
+    OOS 2024+                          n  114 ( 3.4/mo) median -81.2% win  20% ex-top5% mean -50.97% (sum -55.55) sum -43.68 worst -100.0% best +314.3% median ex-2021 -81.2% | stock median -2.7%
+intraday long call first expiry >= 14d, exit time10  (debit median 12.3% of spot)
+    IS 2020-23                         n  183 ( 3.6/mo) median -73.9% win  22% ex-top5% mean -46.36% (sum -80.67) sum -19.01 worst -100.0% best +1686.7% median ex-2021 -71.4% | stock median -2.6%
+    OOS 2024+                          n  114 ( 3.4/mo) median -81.7% win  17% ex-top5% mean -58.50% (sum -63.76) sum -33.49 worst -100.0% best +1333.3% median ex-2021 -81.7% | stock median -2.7%
+intraday long call first expiry >= 14d, exit time5  (debit median 12.3% of spot)
+    IS 2020-23                         n  184 ( 3.6/mo) median -45.3% win  21% ex-top5% mean -39.71% (sum -69.50) sum -43.05 worst -100.0% best +406.7% median ex-2021 -44.8% | stock median -0.4%
+    OOS 2024+                          n  116 ( 3.4/mo) median -61.4% win  21% ex-top5% mean -45.92% (sum -50.97) sum -35.61 worst -100.0% best +560.6% median ex-2021 -61.4% | stock median -2.6%
+intraday spread ATM/+20% first expiry >= 14d, exit 2x  (debit median 8.7% of spot)
+    IS 2020-23                         n  155 ( 3.0/mo) median -72.7% win  23% ex-top5% mean -53.61% (sum -79.35) sum -66.14 worst -200.0% best +340.0% median ex-2021 -75.0% | stock median -1.3%
+    OOS 2024+                          n  103 ( 3.1/mo) median -88.9% win  17% ex-top5% mean -64.77% (sum -63.48) sum -53.51 worst -212.5% best +276.3% median ex-2021 -88.9% | stock median -4.1%
+intraday spread ATM/+20% first expiry >= 14d, exit time10  (debit median 8.7% of spot)
+    IS 2020-23                         n  155 ( 3.0/mo) median -75.0% win  21% ex-top5% mean -56.46% (sum -83.56) sum -68.49 worst -200.0% best +460.0% median ex-2021 -75.0% | stock median -1.4%
+    OOS 2024+                          n  103 ( 3.1/mo) median -88.9% win  14% ex-top5% mean -71.53% (sum -70.09) sum -61.19 worst -212.5% best +265.4% median ex-2021 -88.9% | stock median -4.1%
+intraday spread ATM/+20% first expiry >= 14d, exit time5  (debit median 8.7% of spot)
+    IS 2020-23                         n  156 ( 3.0/mo) median -51.4% win  17% ex-top5% mean -51.53% (sum -76.78) sum -68.72 worst -200.0% best +240.0% median ex-2021 -51.4% | stock median +0.0%
+    OOS 2024+                          n  105 ( 3.1/mo) median -66.7% win  18% ex-top5% mean -64.67% (sum -64.67) sum -58.27 worst -266.7% best +226.9% median ex-2021 -66.7% | stock median -2.8%
+intraday spread ATM/+30% first expiry >= 14d, exit 2x  (debit median 9.6% of spot)
+    IS 2020-23                         n  155 ( 3.0/mo) median -75.0% win  23% ex-top5% mean -49.70% (sum -73.55) sum -57.58 worst -200.0% best +340.0% median ex-2021 -76.9% | stock median -1.3%
+    OOS 2024+                          n  103 ( 3.1/mo) median -87.5% win  18% ex-top5% mean -65.49% (sum -64.18) sum -54.49 worst -208.7% best +239.5% median ex-2021 -87.5% | stock median -4.1%
+intraday spread ATM/+30% first expiry >= 14d, exit time10  (debit median 9.6% of spot)
+    IS 2020-23                         n  155 ( 3.0/mo) median -76.9% win  21% ex-top5% mean -53.66% (sum -79.42) sum -60.75 worst -200.0% best +460.0% median ex-2021 -76.9% | stock median -1.4%
+    OOS 2024+                          n  103 ( 3.1/mo) median -87.5% win  15% ex-top5% mean -71.93% (sum -70.49) sum -57.44 worst -208.7% best +475.8% median ex-2021 -87.5% | stock median -4.1%
+intraday spread ATM/+30% first expiry >= 14d, exit time5  (debit median 9.6% of spot)
+    IS 2020-23                         n  156 ( 3.0/mo) median -51.9% win  16% ex-top5% mean -50.75% (sum -75.62) sum -65.42 worst -200.0% best +240.0% median ex-2021 -51.9% | stock median +0.0%
+    OOS 2024+                          n  105 ( 3.1/mo) median -66.7% win  19% ex-top5% mean -65.54% (sum -65.54) sum -57.31 worst -418.2% best +348.5% median ex-2021 -66.7% | stock median -2.8%
+
+== (d) IBKR borrow snapshots on disk: 1 (20261223); run engine/experiments/borrow_snapshot.py daily to build history
