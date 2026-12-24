@@ -4006,3 +4006,11 @@ With the earnings-yield blend (EY scaled to 10% IS vol, half weight):
 | gate applied to the whole blend | 3.19 | 2.89 | 2.48 |
 
 Verdict: lead, best honest OOS so far (2.88), still short of 3. Not tested yet: costs of the gate (it halves p4 on ~13% of days, roughly 30 switches a year; p4's turnover cost per switch not modeled), other turbulence universes, and the gate in the live stack. Next: model the switching cost, then paper-trade.
+
+### Tradable version: QQQ hedge on hot days
+Halving p4 daily is an upper bound: its option positions resize only at roll. Tradable stand-in: on hot days short QQQ for f x p4's trailing 63d beta to QQQ (median 0.44, corr 0.56), 2 bp per side on the QQQ traded.
+| f | p4: IS / OOS / OOS without 10 best | + .5 EY: IS / OOS / OOS without 10 best |
+|---|---|---|
+| .5 | 3.01 / 2.66 / 2.24 | 3.11 / 2.75 / 2.34 |
+| 1 | 3.03 / 2.69 / 2.27 | 3.12 / 2.78 / 2.37 |
+Tradable best: p4 hedged with 1x beta of QQQ on hot days + .5 EY, OOS 2.78 (was 2.62); the gain survives at about 60% of the halving version.

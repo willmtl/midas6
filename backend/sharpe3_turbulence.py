@@ -29,3 +29,13 @@ ey = pd.read_csv("_eq_factor.csv", index_col=0, parse_dates=True)["earnings yiel
 z = ey * .1 / (ey[I].std() * 252 ** .5)
 for name, b in (("p4 + .5 EY", p4 + .5 * z), ("gated p4 + .5 EY", x + .5 * z), ("gate on blend", (p4 + .5 * z).where(~hot, (p4 + .5 * z) * .5))):
     print(f"{name:17} IS {sr(b[I]):.2f} OOS {sr(b[O]):.2f} no-10-best {nb(b[O]):.2f}")
+# tradable version: p4 holds option positions that resize only at roll, so halving it daily is an upper bound. Instead, on hot days short QQQ
+# for half of p4's trailing 63d beta to QQQ; 2 bp per side on the QQQ notional traded.
+q = pd.read_sql("select date, close from core_candle where ticker = 'QQQ' and date >= '2019-01-01'", connection, index_col="date", parse_dates=["date"]).close.pct_change().reindex(p4.index)
+beta = (p4.rolling(63).cov(q) / q.rolling(63).var()).shift(1)
+print(f"p4 beta to QQQ: median {beta.median():.2f}, corr {p4.corr(q):.2f}")
+for f in (.5, 1):
+    hq = (-f * beta).where(hot, 0).fillna(0)
+    h = p4 + hq * q - hq.diff().abs().fillna(0) * .0002
+    b = h + .5 * z
+    print(f"QQQ hedge {f} beta on hot days: p4 IS {sr(h[I]):.2f} OOS {sr(h[O]):.2f} no-10-best {nb(h[O]):.2f} | + .5 EY IS {sr(b[I]):.2f} OOS {sr(b[O]):.2f} no-10-best {nb(b[O]):.2f}")
