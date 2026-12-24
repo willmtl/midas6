@@ -539,3 +539,11 @@ BTC sleeves and portfolio validation
 - [ ] Cross-sectional option strategies on full daily chains for every name (variance premium, skew, term-structure, calendar spreads at scale). *Blocked: Pro bought 2026-12-24, but flat files start at the subscription date (20261217), so no 2020-26 history; only a broader per-name sample (8 concurrent) or forward collection is possible.*
 - [ ] Trade-signed option flow (Lee-Ready on every option trade, not the daily close-vs-mid proxy), long-short and pre-earnings. *Blocked: needs ThetaData Pro (flat files / every-trade stream); trade_quote on Standard takes ~60 s per name-day.*
 - [x] Multi-timeframe sweep-and-reclaim at prior-day levels (Tom Vorwald video 7vVlKQRJ4lE): spike below the prior low and back = long, acceptance = short. **Result (2026-12-24): refuted**, reclaim long t -2.0 / -2.2 OOS on QQQ / SPY, ex-top5 negative everywhere (reports/mtf_sweep_reclaim.md).
+
+## Bond trading ideas (2026-12-24, engine/reports/bond_ideas.md)
+- [x] Fallen angels (ANGL vs HYG). **Refuted**: +0.6%/yr, Sharpe 0.22 / 0.14; the edge is all 2020. The equity-options version is *Blocked: no point-in-time ratings history* (fallen_angel_options.md).
+- [ ] Bond ETF discount to NAV in a panic. *Blocked: no ETF NAV history* (hyg_nav_discount.md).
+- [x] Credit spreads lead stocks (HYG/IEF, BAA10Y). **Refuted** (hyg_credit_putspread.md, flagship credit gate).
+- [x] Month-end index extension on LQD/VCIT/AGG/HYG. **Real, but only the Treasury duration effect**: hedged LQD-IEF is about 0 (tsy_month_end.md).
+- [x] Interest-rate trend on TLT (3/6/12-month vs T-bills). **Refuted**.
+- [x] Credit carry (HYG minus IEF, with and without a 200-day moving-average filter). **Refuted**: short-tail equity beta.

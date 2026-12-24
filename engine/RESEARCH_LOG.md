@@ -16789,3 +16789,11 @@ cell; 50-day context split rescues nothing. Refuted. Report: reports/mtf_sweep_r
 - 82 XOP lag vs XLE on an oil rise (USO for WTI, FRED timed out): 4-5 IS trades, 0% wins, no OOS. Refuted.
 - 85 DJIA splits, DIA-SPY straddle gap: moves inside normal noise, 2 events. No effect.
 - engine/data.fred now falls back to fred/<series>.csv when FRED times out and no parquet copy exists.
+
+## 2026-12-24 Six bond-trading ideas on ETF total returns (engine/experiments/bond_ideas.py, engine/reports/bond_ideas.md)
+Daily total returns (bars plus ex-date dividends). In-sample period to 2019-12, out-of-sample 2020 onward. Corporate ETFs only from 2016-12.
+- Fallen angels: ANGL minus HYG returns +0.6%/yr (Sharpe 0.22 in-sample / 0.14 out-of-sample, beta 0.99). Without the top 5% of months: -0.002% / -0.096%. The edge is all 2020 (+8.5%). Refuted.
+- NAV discount: still blocked (hyg_nav_discount.md). Credit leads stocks: refuted earlier (hyg_credit_putspread.md, flagship credit gate).
+- Month-end extension, last 3 sessions: VCIT t +2.6/+2.7, AGG +2.9/+2.3, LQD +2.3/+1.6, IEF +3.7/+2.8 (18/20 years). Duration-hedged LQD-IEF: -0.08%/trade out-of-sample, 3-4 of 11 years positive. It is the Treasury effect, not credit (tsy_month_end.md: weak, +0.06 to the stack).
+- TLT 3/6/12-month trend vs T-bills: Sharpe 0.20-0.35 in-sample / 0.03-0.26 out-of-sample; without the top 5% of months the mean is about -0.3%. Refuted.
+- HYG minus IEF carry: Sharpe 0.26 / 0.33, worst month -13.8%, correlation with SPY 0.6; without the top 5% of months ~0. The 200-day moving-average filter makes it worse. Refuted (short-tail equity beta).
