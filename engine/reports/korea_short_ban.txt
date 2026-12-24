@@ -1,0 +1,20 @@
+returns from the lift-day open, %:
+                  r5   r21    r63
+lift       tk                    
+2021-05-03 EWY  3.65  3.50  -1.72
+           EWT  0.97  0.14  -0.39
+           EWJ  1.69  0.35  -1.18
+2025-03-31 EWY -4.22  4.84  34.14
+           EWT -6.39  0.73  22.62
+           EWJ -9.85  5.55   9.88
+
+30-DTE ATM IV and skew (IV 0.95 put - ATM, vol pts) at sessions -5 / +5 / +21 around the lift:
+               atm_iv                 skew            
+k                 -5      5      21    -5     5     21
+lift       tk                                         
+2021-05-03 EWJ  14.88  15.32  13.76   4.84  5.15  5.14
+           EWT  20.29  20.54  22.90   5.10  5.43  4.58
+           EWY  21.71  21.67  21.42   3.35  3.55  3.78
+2025-03-31 EWJ  15.71  38.55    NaN   4.12 -0.04   NaN
+           EWT  18.58  55.39    NaN  15.08 -4.56   NaN
+           EWY  26.15  48.94    NaN    NaN  5.05   NaN

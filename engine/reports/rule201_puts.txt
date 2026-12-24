@@ -1,0 +1,12 @@
+events 3426: triggered 769, near misses 2657, names 116
+== ALL
+  near miss (low -7..-10%): n 2657 | close ret median -7.0% | ATM put price/sqrt(DTE) vs 5 sessions earlier median +8% | spread cost/width 40% | put bid-ask 7% | to expiry stock median +0.2% | put spread at ask/bid: win 39% median -100% p10 -100% p90 +128% sum/$ -17% | at mid median -100%
+  Rule 201 triggered: n 769 | close ret median -8.4% | ATM put price/sqrt(DTE) vs 5 sessions earlier median +8% | spread cost/width 41% | put bid-ask 9% | to expiry stock median +0.9% | put spread at ask/bid: win 36% median -100% p10 -100% p90 +111% sum/$ -26% | at mid median -100%
+== IS <2024
+  near miss (low -7..-10%): n 1392 | close ret median -7.0% | ATM put price/sqrt(DTE) vs 5 sessions earlier median +8% | spread cost/width 40% | put bid-ask 6% | to expiry stock median +0.0% | put spread at ask/bid: win 42% median -95% p10 -100% p90 +129% sum/$ -13% | at mid median -94%
+  Rule 201 triggered: n 352 | close ret median -8.5% | ATM put price/sqrt(DTE) vs 5 sessions earlier median +10% | spread cost/width 42% | put bid-ask 8% | to expiry stock median +1.2% | put spread at ask/bid: win 35% median -100% p10 -100% p90 +107% sum/$ -30% | at mid median -100%
+== OOS 2024+
+  near miss (low -7..-10%): n 1265 | close ret median -7.0% | ATM put price/sqrt(DTE) vs 5 sessions earlier median +8% | spread cost/width 40% | put bid-ask 8% | to expiry stock median +0.5% | put spread at ask/bid: win 37% median -100% p10 -100% p90 +127% sum/$ -22% | at mid median -100%
+  Rule 201 triggered: n 417 | close ret median -8.3% | ATM put price/sqrt(DTE) vs 5 sessions earlier median +5% | spread cost/width 41% | put bid-ask 10% | to expiry stock median +0.7% | put spread at ask/bid: win 38% median -100% p10 -100% p90 +114% sum/$ -23% | at mid median -100%
+top 5 triggered put spread wins: MSFT 2026-01-29 +230%, MRK 2025-02-04 +231%, PYPL 2025-07-29 +233%, NFLX 2026-04-17 +256%, INTC 2025-07-25 +285%
+triggered without the top 5 wins: sum/$ -28%, median -100%
