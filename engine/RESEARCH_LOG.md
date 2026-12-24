@@ -15518,3 +15518,11 @@ The base is the no-margin stack + 4% sleeve + RSI(2), with 19 overlays (17 combo
 - -10% / -20% overnight gap, equity loss: c0 a1.5 m2 -25.4% / -35.9%; c0 a2.0 m2 -30.5% / -41.2%; live c3 -23.3% / -33.6%; c6 -31.4% / -41.9%.
 - After -20% at 1.25x, equity left vs maintenance: c0 a1.5 m2 55.1% / 29.0%, a2.0 m2 48.5% / 30.3%, c3 58.0% / 27.6%: no call.
 - Correction: earlier notes labelled the -10% column "-20% gap"; fixed in stack_after_expiry_rule.md and the 2026-12-22 log entry.
+
+## 2026-12-24 Pullback swing sleeve: 3%-day trades and the top-500 universe (`engine/reports/stack_sleeve500.md`, `stack_sleeve3.py`, `stack_sleeve500.py`)
+
+- Live stack alone: IS 48.53/2.48/-8.24, OOS 43.32/2.18/-10.91. With the current 4%-day top-100 sleeve: IS 52.73/2.57/-8.24, OOS 44.90/2.28/-11.06. That sleeve stays the best.
+- Adding 3%-day trades (top 100) adds nothing: OOS 44.18 to 45.04 / Sharpe 2.28 to 2.30.
+- Every top-500 sleeve is worse in IS: Sharpe 1.97 to 2.24, maxDD down to -14.92. OOS Sharpe is 2.10 to 2.26, still below the top-100 sleeve's 2.28.
+- Per trade, only 6%+ days work in ranks 101-500: IS +9.83% (n 306), OOS +13.37% (n 86); filtered IS +11.73%, OOS +15.78%. 3-5% days in ranks 101-500 lose or stay flat in IS.
+- Backlog: a separate slot budget for 6%+ filtered ranks 101-500 on top of the 4% top-100 sleeve. Delisted coverage of the top 500 is not checked.
