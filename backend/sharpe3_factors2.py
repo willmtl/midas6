@@ -12,7 +12,8 @@ q = lambda s: pd.read_sql(s, connection)
 px = q("select ticker, date, close, volume from core_candle where date >= '2018-12-01'")
 px["date"] = pd.to_datetime(px["date"])
 C = px.pivot(index="date", columns="ticker", values="close")
-DV = (C * px.pivot(index="date", columns="ticker", values="volume")).rolling(60, min_periods=40).median()
+C = C[C.notna().sum(1) > 500]  # trading days only: crypto weekend rows put month-end snapshots on 1-ticker days and zero Monday returns
+DV = (C * px.pivot(index="date", columns="ticker", values="volume").reindex(C.index)).rolling(60, min_periods=40).median()
 R = C.pct_change(fill_method=None).clip(-.5, .5)
 U = DV.where(C > 5).rank(axis=1, ascending=False) <= 1000
 
