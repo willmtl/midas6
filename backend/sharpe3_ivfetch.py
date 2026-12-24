@@ -30,10 +30,10 @@ if os.environ.get("IV_STEP"):  # round 31: every n-th trading day instead of mon
 cl, lock = {}, threading.Lock()
 beat = [time.time()]
 
-def watchdog():  # a hung gRPC call never returns: exit after 10 min without a finished day, the shell loop restarts us
-    while time.sleep(30) or time.time() - beat[0] < 600:
+def watchdog():  # a hung gRPC call never returns: exit after 25 min without a finished day, the shell loop restarts us
+    while time.sleep(30) or time.time() - beat[0] < 1500:
         pass
-    print("watchdog: no day finished in 10 min, exiting", flush=True); os._exit(3)
+    print("watchdog: no day finished in 25 min, exiting", flush=True); os._exit(3)
 threading.Thread(target=watchdog, daemon=True).start()
 
 def client(drop=None):

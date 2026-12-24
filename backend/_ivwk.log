@@ -11,3 +11,7 @@ exit 3 17:30
 exit 3 17:40
 exit 3 17:51
 2025-10-02 197 of 200
+exit 3 18:10
+another fetcher holds the lock, exiting
+exit 3 18:21
+2025-09-25 194 of 200
