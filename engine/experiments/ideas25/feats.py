@@ -183,7 +183,7 @@ def calendar(D, px, entries, delta=0.15, dte_s=7, dte_l=30, strike_shift=0.0):
             qs, ql = quote(g, rt, es, k), quote(g, rt, el, k)
             if qs is None or ql is None:
                 break
-            cost += buy_px(ql) - sell_px(qs) + 4 * FEE
+            cost += buy_px(ql) - sell_px(qs) + 3 * FEE / 100
             legs.append((rt, k))
         if len(legs) < 2:
             continue
