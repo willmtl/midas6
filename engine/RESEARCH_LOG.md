@@ -17665,3 +17665,10 @@ Report: engine/reports/core_candle_calendar_bug.md; raw old/new in engine/report
 - 37 tickers with OI, 2020-26, 49,716 entries (Mon-Thu closes of expiry week to the expiry close): trading shares toward max pain -0.079% of spot/trade (t -5.4, median -0.115, win 48%). This is market beta: max pain sits below spot 63% of the time.
 - Market-neutral (minus the same-week cross-section): all +0.002 OOS, single names -0.008, monthly -0.040, 1 day to expiry -0.036; medians are about 0 and win rates 50%. Index ETFs with gap > 1% are +0.134 OOS (t 3.4) but +0.033 IS (t 1.0), with overlapping entries; this is an index-vs-megacap spread and was not pursued.
 - With pinning.py (no pin, butterflies lose), this closes max pain. Report: engine/reports/max_pain_drift.md.
+- Rerun on 98 popular dividend blue chips + dividend ETFs (TC Energy, SCHD, KO, ENB...): 10d OOS whole -0.31% vs other -0.19%, 20d -0.87% vs -0.48%; whole beats other in 7 of 23 years. TC Energy alone +1.71% vs +0.70% on only 28 events. Still refuted.
+## 2026-12-24 Calls on the RSI(2) dip-buy sleeve beyond a plain covered call (engine/experiments/rsi2_call_variants.py)
+
+Refuted: stock replacement with calls (delta 0.5–0.9, 7–45d), covered calls filtered by implied vol / realized vol or implied vol level,
+a covered call struck at the 5-day mean, and a call sold at the exit. 15:50 (208 trades): hold shares 141.9 (in-sample 92.7 /
+out-of-sample 49.2); best variant 5-day-mean strike 5d 143.9 (95.7 / 48.2, noise); stock replacement -12 to -22; filters 129–143.
+End-of-day 14 ETFs (722 trades): hold 299.2, every variant lower. Report: engine/reports/rsi2_call_variants.md.
