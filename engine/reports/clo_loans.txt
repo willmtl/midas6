@@ -1,0 +1,15 @@
+events: signal 34, both fell 26 (2020-10..)
+| group / measure | half | n | median % | win | sum % | sum without top 10% |
+|---|---|---|---|---|---|---|
+| JAAA down, BKLN holds BKLN 10d | IS | 18 | +0.18 | 67% | +2.4 | -1.1 |
+| JAAA down, BKLN holds BKLN 10d | OOS | 16 | +0.31 | 75% | +3.2 | +1.7 |
+| JAAA down, BKLN holds BKLN 21d | IS | 18 | -0.14 | 44% | -2.4 | -5.1 |
+| JAAA down, BKLN holds BKLN 21d | OOS | 15 | -0.14 | 40% | -1.4 | -2.1 |
+| both fell BKLN 10d | IS | 15 | +0.14 | 53% | +2.3 | -2.3 |
+| both fell BKLN 10d | OOS | 10 | +0.40 | 80% | +4.1 | +2.8 |
+| both fell BKLN 21d | IS | 15 | -0.09 | 47% | -2.1 | -6.7 |
+| both fell BKLN 21d | OOS | 10 | +0.53 | 80% | +3.7 | +2.4 |
+| all sessions BKLN 10d | IS | 81 | +0.05 | 54% | -2.2 | -15.7 |
+| all sessions BKLN 10d | OOS | 74 | -0.02 | 47% | -3.3 | -9.5 |
+| all sessions BKLN 21d | IS | 81 | -0.19 | 43% | -8.1 | -27.2 |
+| all sessions BKLN 21d | OOS | 73 | -0.09 | 45% | -8.7 | -16.5 |

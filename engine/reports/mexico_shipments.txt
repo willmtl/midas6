@@ -1,0 +1,26 @@
+MX releases matched: 279 (2019-01..2026-11) by type {'Auto Exports': 95, 'Industrial Production': 184}; EWW % from the release-day open
+divergent = signal sign opposite to the 21d EWW move; "1/month" keeps the first such release per month (less overlap)
+IS 2019-23 data surprise f5  all     n  76 rule sum   -18.4 median +0.08 win 51% ex-top10%   -55.4
+IS 2019-23 data surprise f5  1/month n  45 rule sum    -2.3 median +0.34 win 56% ex-top10%   -26.1
+IS 2019-23 data surprise f21 all     n  76 rule sum   +49.9 median +1.46 win 61% ex-top10%   -32.3
+IS 2019-23 data surprise f21 1/month n  45 rule sum   +15.4 median +1.46 win 60% ex-top10%   -40.4
+IS 2019-23 peso 21d      f5  all     n  27 rule sum   -21.8 median -0.57 win 37% ex-top10%   -27.1
+IS 2019-23 peso 21d      f5  1/month n  13 rule sum    -9.1 median -0.52 win 38% ex-top10%   -12.1
+IS 2019-23 peso 21d      f21 all     n  27 rule sum   -30.6 median -0.52 win 44% ex-top10%   -45.0
+IS 2019-23 peso 21d      f21 1/month n  13 rule sum   -23.0 median -0.52 win 46% ex-top10%   -29.8
+IS 2019-23 reversal only f5  all     n 175 rule sum   -93.3 median -0.57 win 44% ex-top10%  -181.2
+IS 2019-23 reversal only f5  1/month n  60 rule sum    +1.6 median +0.37 win 53% ex-top10%   -35.9
+IS 2019-23 reversal only f21 all     n 175 rule sum   +91.0 median +1.46 win 58% ex-top10%  -113.1
+IS 2019-23 reversal only f21 1/month n  60 rule sum    +2.7 median +0.28 win 52% ex-top10%   -73.2
+OOS 2024+  data surprise f5  all     n  65 rule sum   +69.3 median +1.51 win 65% ex-top10%   +26.7
+OOS 2024+  data surprise f5  1/month n  30 rule sum   +19.3 median +1.52 win 67% ex-top10%    +7.4
+OOS 2024+  data surprise f21 all     n  65 rule sum  +134.0 median +1.18 win 63% ex-top10%   +51.0
+OOS 2024+  data surprise f21 1/month n  30 rule sum   +49.0 median +1.88 win 63% ex-top10%   +13.9
+OOS 2024+  peso 21d      f5  all     n  22 rule sum   -11.7 median -0.08 win 41% ex-top10%   -17.4
+OOS 2024+  peso 21d      f5  1/month n  11 rule sum    -3.4 median -0.15 win 36% ex-top10%    -7.1
+OOS 2024+  peso 21d      f21 all     n  22 rule sum   +78.4 median +3.38 win 68% ex-top10%   +46.8
+OOS 2024+  peso 21d      f21 1/month n  11 rule sum   +40.6 median +4.43 win 73% ex-top10%   +24.8
+OOS 2024+  reversal only f5  all     n 103 rule sum  +103.2 median +1.03 win 66% ex-top10%   +38.3
+OOS 2024+  reversal only f5  1/month n  35 rule sum   +12.7 median +0.54 win 66% ex-top10%    +0.6
+OOS 2024+  reversal only f21 all     n 103 rule sum  +231.1 median +2.84 win 64% ex-top10%  +101.2
+OOS 2024+  reversal only f21 1/month n  35 rule sum   +56.2 median +2.13 win 60% ex-top10%   +21.8

@@ -1,0 +1,55 @@
+
+CF: months 255 (2005-09..2026-11); rank corr(margin chg, r) IS 2020-23 -0.01 OOS -0.21
+margin                             n  185 mean  -36.0 med   -3.8 t -0.38 win  50% ex-top5%|abs|  -57.9 | pre20  -36.9/ +76.9 n122 IS  +84.4/-126.7 n39 OOS -226.9/-299.5 n24
+   IS 2020-23 n  39 sum   +32.9pt median -1.27% win 46% ex-top10%|x|    -8.5pt | long n 21 med +0.25% short n 18 med +2.11%
+   OOS 2024+  n  24 sum   -54.5pt median -2.99% win 38% ex-top10%|x|   -53.7pt | long n 13 med -2.87% short n 11 med +3.15%
+ppi                                n  172 mean  +53.3 med  +25.7 t +0.55 win  51% ex-top5%|abs|  -29.9 | pre20 -102.7/ -12.0 n110 IS +402.1/+140.9 n38 OOS +216.3/  -9.2 n24
+   IS 2020-23 n  38 sum  +152.8pt median +1.41% win 58% ex-top10%|x|   +42.8pt | long n 21 med +0.27% short n 17 med -3.50%
+   OOS 2024+  n  24 sum   +51.9pt median -0.09% win 50% ex-top10%|x|    +5.3pt | long n 15 med -0.46% short n 9 med -0.28%
+gas                                n  155 mean  -42.1 med  +94.4 t -0.38 win  53% ex-top5%|abs|  +53.5 | pre20  +99.0/+278.6 n99 IS -291.2/-294.8 n36 OOS -291.9/-473.7 n20
+   IS 2020-23 n  36 sum  -104.8pt median -2.95% win 36% ex-top10%|x|   -75.5pt | long n 15 med -3.47% short n 21 med +2.43%
+   OOS 2024+  n  20 sum   -58.4pt median -4.74% win 40% ex-top10%|x|   -57.6pt | long n 10 med -2.96% short n 10 med +7.99%
+
+LXU: months 262 (2005-02..2026-11); rank corr(margin chg, r) IS 2020-23 +0.09 OOS -0.11
+margin                             n  188 mean  +10.2 med  +66.0 t +0.07 win  52% ex-top5%|abs|  +42.0 | pre20  -49.9/+197.4 n125 IS +413.0/ -59.3 n39 OOS -331.3/ -30.1 n24
+   IS 2020-23 n  39 sum  +161.1pt median -0.59% win 49% ex-top10%|x|   -30.0pt | long n 21 med +2.74% short n 18 med +4.37%
+   OOS 2024+  n  24 sum   -79.5pt median -0.30% win 46% ex-top10%|x|    +9.8pt | long n 13 med -0.12% short n 11 med +3.35%
+ppi                                n  174 mean +172.0 med +143.9 t +1.24 win  54% ex-top5%|abs| +133.5 | pre20  +28.4/+133.6 n112 IS +769.7/+613.4 n38 OOS -104.6/ +32.1 n24
+   IS 2020-23 n  38 sum  +292.5pt median +6.13% win 61% ex-top10%|x|  +127.2pt | long n 21 med +8.03% short n 17 med -6.10%
+   OOS 2024+  n  24 sum   -25.1pt median +0.32% win 54% ex-top10%|x|   -37.7pt | long n 15 med +0.52% short n 9 med -0.12%
+gas                                n  155 mean  -76.8 med  +71.6 t -0.51 win  50% ex-top5%|abs|  -86.6 | pre20  +79.4/+151.7 n99 IS -390.6/-714.5 n36 OOS -284.7/-147.9 n20
+   IS 2020-23 n  36 sum  -140.6pt median -7.14% win 42% ex-top10%|x|  -168.1pt | long n 15 med -1.18% short n 21 med +10.47%
+   OOS 2024+  n  20 sum   -56.9pt median -1.48% win 45% ex-top10%|x|   +32.4pt | long n 10 med -1.48% short n 10 med +1.32%
+
+NTR: months 106 (2018-02..2026-11); rank corr(margin chg, r) IS 2020-23 +0.20 OOS +0.01
+margin                             n   76 mean +135.5 med  +25.1 t +1.37 win  51% ex-top5%|abs|  +28.5 | pre20  +75.9/ +38.4 n13 IS +233.4/+293.6 n39 OOS   +8.8/ -86.3 n24
+   IS 2020-23 n  39 sum   +91.0pt median +2.94% win 56% ex-top10%|x|    +8.8pt | long n 21 med +2.94% short n 18 med -2.62%
+   OOS 2024+  n  24 sum    +2.1pt median -0.86% win 42% ex-top10%|x|   -25.6pt | long n 13 med -1.19% short n 11 med +0.53%
+ppi                                n   76 mean +246.1 med +275.6 t +2.34 win  63% ex-top5%|abs| +182.2 | pre20 +186.0/+300.0 n14 IS +309.9/+305.1 n38 OOS +180.2/+197.7 n24
+   IS 2020-23 n  38 sum  +117.8pt median +3.05% win 63% ex-top10%|x|   +63.7pt | long n 21 med +2.94% short n 17 med -3.17%
+   OOS 2024+  n  24 sum   +43.2pt median +1.98% win 62% ex-top10%|x|   +43.3pt | long n 15 med +2.33% short n 9 med -1.62%
+gas                                n   69 mean -100.0 med -162.2 t -0.83 win  41% ex-top5%|abs| -141.8 | pre20  -62.4/ -56.4 n13 IS  -69.6/-165.9 n36 OOS -179.1/-197.7 n20
+   IS 2020-23 n  36 sum   -25.1pt median -1.66% win 42% ex-top10%|x|   -49.6pt | long n 15 med -0.96% short n 21 med +1.99%
+   OOS 2024+  n  20 sum   -35.8pt median -1.98% win 35% ex-top10%|x|   -36.4pt | long n 10 med -1.56% short n 10 med +2.34%
+
+MOS: months 262 (2005-02..2026-11); rank corr(margin chg, r) IS 2020-23 +0.22 OOS -0.13
+margin                             n  188 mean  +10.1 med  +14.7 t +0.10 win  50% ex-top5%|abs|  -57.1 | pre20  -39.8/ -25.4 n125 IS +317.4/+247.4 n39 OOS -229.7/-150.5 n24
+   IS 2020-23 n  39 sum  +123.8pt median +2.47% win 56% ex-top10%|x|   +47.1pt | long n 21 med +4.20% short n 18 med +0.93%
+   OOS 2024+  n  24 sum   -55.1pt median -1.51% win 46% ex-top10%|x|   -50.3pt | long n 13 med -1.21% short n 11 med +1.80%
+ppi                                n  174 mean  +31.6 med  +78.9 t +0.30 win  52% ex-top5%|abs|  -17.9 | pre20 -124.7/-139.1 n112 IS +490.1/+327.2 n38 OOS  +34.8/+113.5 n24
+   IS 2020-23 n  38 sum  +186.2pt median +3.27% win 63% ex-top10%|x|   +54.4pt | long n 21 med +4.07% short n 17 med -2.47%
+   OOS 2024+  n  24 sum    +8.3pt median +1.14% win 54% ex-top10%|x|   -35.8pt | long n 15 med +0.64% short n 9 med -1.94%
+gas                                n  155 mean  -60.3 med  -10.3 t -0.50 win  50% ex-top5%|abs|  -20.9 | pre20  +41.0/+201.5 n99 IS -180.6/-214.7 n36 OOS -344.9/-181.6 n20
+   IS 2020-23 n  36 sum   -65.0pt median -2.15% win 39% ex-top10%|x|   -40.6pt | long n 15 med -0.99% short n 21 med +2.90%
+   OOS 2024+  n  20 sum   -69.0pt median -1.82% win 45% ex-top10%|x|   -20.0pt | long n 10 med -1.82% short n 10 med +1.37%
+
+CF+LXU: months 255 (2005-09..2026-11); rank corr(margin chg, r) IS 2020-23 +0.01 OOS -0.20
+margin                             n  185 mean  -16.9 med  +50.2 t -0.20 win  52% ex-top5%|abs|  +24.4 | pre20  -18.5/+157.0 n122 IS +121.4/  -2.1 n39 OOS -233.7/-315.0 n24
+   IS 2020-23 n  39 sum   +47.3pt median -0.02% win 49% ex-top10%|x|   -41.3pt | long n 21 med +0.08% short n 18 med +2.71%
+   OOS 2024+  n  24 sum   -56.1pt median -3.15% win 42% ex-top10%|x|   -51.9pt | long n 13 med -2.62% short n 11 med +3.79%
+ppi                                n  172 mean +100.7 med  +85.0 t +1.10 win  55% ex-top5%|abs|  +60.5 | pre20  -34.9/ +58.3 n110 IS +437.3/+232.0 n38 OOS +189.0/-101.4 n24
+   IS 2020-23 n  38 sum  +166.2pt median +2.32% win 61% ex-top10%|x|   +48.1pt | long n 21 med +1.73% short n 17 med -2.64%
+   OOS 2024+  n  24 sum   +45.4pt median -1.01% win 46% ex-top10%|x|    -1.5pt | long n 15 med -0.36% short n 9 med +1.67%
+gas                                n  155 mean  -34.7 med   +2.1 t -0.34 win  50% ex-top5%|abs|   -5.1 | pre20  +99.9/+201.8 n99 IS -262.6/-334.0 n36 OOS -290.6/-522.2 n20
+   IS 2020-23 n  36 sum   -94.5pt median -3.34% win 36% ex-top10%|x|   -73.1pt | long n 15 med -2.77% short n 21 med +3.91%
+   OOS 2024+  n  20 sum   -58.1pt median -5.22% win 45% ex-top10%|x|   -53.9pt | long n 10 med -2.49% short n 10 med +6.98%

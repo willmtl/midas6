@@ -1,0 +1,14 @@
+weekly signals 780 (2011-06..2026-12); crack now 24.5 $/bbl; rank corr(crack 20d chg, refiner fwd 21d) pre-2020 -0.15, IS 2020-23 +0.07, OOS -0.01
+pnl per trade in bp (line: mean/median per segment), 21-session hold, a signal every 5 sessions (overlapping)
+crack                              n  445 mean  -62.2 med   -3.4 t -1.12 win  50% ex-top5%|abs|   -5.5 | pre20 -185.4/-102.0 n187 IS  +34.3/+201.8 n151 OOS  +17.1/ +29.1 n107
+   IS 2020-23 n 151 sum   +51.8pt median +2.02% win 56% ex-top10%|x|  +226.6pt | long n 84 med +4.50% short n 67 med +3.20%
+   OOS 2024+  n 112 sum   +18.3pt median +0.29% win 48% ex-top10%|x|   +46.5pt | long n 54 med +2.81% short n 58 med +1.82%
+wti                                n  481 mean  -74.6 med  -63.7 t -1.37 win  47% ex-top5%|abs|  -98.5 | pre20 -127.0/-110.1 n240 IS -110.9/-274.3 n153 OOS +131.2/+189.1 n88
+   IS 2020-23 n 153 sum  -169.6pt median -2.74% win 42% ex-top10%|x|  -292.1pt | long n 82 med +1.88% short n 71 med +6.58%
+   OOS 2024+  n  92 sum  +115.4pt median +1.89% win 58% ex-top10%|x|  +133.8pt | long n 42 med +3.63% short n 50 med +1.08%
+xle                                n  468 mean  -20.4 med  -96.1 t -0.37 win  46% ex-top5%|abs|  -48.5 | pre20  -80.4/-132.8 n221 IS  +35.1/ -51.7 n156 OOS  +30.1/ -24.4 n91
+   IS 2020-23 n 156 sum   +54.8pt median -0.52% win 47% ex-top10%|x|   -22.8pt | long n 90 med +2.95% short n 66 med +3.73%
+   OOS 2024+  n  94 sum   +27.4pt median -0.24% win 47% ex-top10%|x|   -39.1pt | long n 54 med +0.85% short n 40 med +2.59%
+crack_hedged                       n  445 mean  -33.8 med   -2.9 t -1.03 win  50% ex-top5%|abs|  -12.5 | pre20  -56.8/ -34.0 n187 IS  -14.5/  +7.7 n151 OOS  -20.7/ -20.5 n107
+   IS 2020-23 n 151 sum   -21.8pt median +0.08% win 51% ex-top10%|x|   +20.3pt | long n 84 med +1.63% short n 67 med +1.67%
+   OOS 2024+  n 112 sum   -22.1pt median -0.21% win 47% ex-top10%|x|    +0.5pt | long n 54 med -0.12% short n 58 med +0.21%

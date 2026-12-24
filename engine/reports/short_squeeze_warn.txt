@@ -1,0 +1,64 @@
+universe 5324 tickers, 2019-08-01..2026-12-22; labels to 2026-12-07
+events 1555 (IS 1019, OOS 536); by year {2019: 59, 2020: 397, 2021: 179, 2022: 231, 2023: 153, 2024: 184, 2025: 206, 2026: 146}
+sanity GME 2021-01: event 2021-01-05 base 17.25 peak 347.51 SI/shares 98% DTC 6.9
+sanity AMC 2021-05: event 2021-05-13 base 10.32 peak 62.55 SI/shares 19% DTC 2.4
+sanity BBBY 2022-07: event 2022-07-27 base 4.60 peak 23.08 SI/shares 50% DTC 1.9
+population name-days IS 731815 (base rate 1.13%), OOS 429318 (base rate 1.05%)
+
+IS medians, y=1 vs y=0: lsip -2.251/-2.994, sich +0.007/+0.000, ldtc +2.189/+2.144, svs5 +0.492/+0.501, svsch -0.005/-0.001, lftd +0.814/+0.599, reg +0.000/+0.000, brk -0.130/-0.054, ret5 -0.023/+0.000, lrv +0.068/+0.035, lpx +2.391/+3.297
+
+== model fit on all IS 2020-23 (n 731815, events-ahead 8235)
+  coef (per IS sd): lsip +0.50, sich +0.05, ldtc +0.01, svs5 -0.01, svsch -0.02, lftd +0.06, reg +0.01, brk -0.42, ret5 +0.07, lrv +0.07, lpx -0.70, lsip_na +0.00, svs5_na -0.17, lftd_na -0.00
+  AUC IS 0.802 | IS ex-2021 0.802 | OOS 0.804
+  top 0.1% IS                alarms   118 (  2.5/mo) precision  11.0% false alarms/mo   2.2 | events  960 recall   1.7% lead median 4 sessions
+  top 0.1% IS ex-2021        alarms   107 (  3.0/mo) precision  12.1% false alarms/mo   2.6 | events  781 recall   2.0% lead median 4 sessions
+  top 0.1% OOS               alarms   161 (  4.5/mo) precision   8.1% false alarms/mo   4.1 | events  535 recall   4.5% lead median 10 sessions
+  top 0.5% IS                alarms   518 ( 10.8/mo) precision   9.3% false alarms/mo   9.8 | events  960 recall   7.9% lead median 6 sessions
+  top 0.5% IS ex-2021        alarms   451 ( 12.5/mo) precision   9.8% false alarms/mo  11.3 | events  781 recall   9.0% lead median 6 sessions
+  top 0.5% OOS               alarms   446 ( 12.4/mo) precision   7.4% false alarms/mo  11.5 | events  535 recall  11.4% lead median 8 sessions
+  top 2.0% IS                alarms  1601 ( 33.4/mo) precision   7.2% false alarms/mo  30.9 | events  960 recall  20.3% lead median 8 sessions
+  top 2.0% IS ex-2021        alarms  1381 ( 38.4/mo) precision   8.0% false alarms/mo  35.3 | events  781 recall  23.3% lead median 8 sessions
+  top 2.0% OOS               alarms  1057 ( 29.4/mo) precision   5.7% false alarms/mo  27.7 | events  535 recall  24.3% lead median 9 sessions
+
+== model fit on IS ex-2021 (n 536507, events-ahead 6888)
+  coef (per IS sd): lsip +0.49, sich +0.06, ldtc +0.03, svs5 -0.05, svsch -0.01, lftd +0.04, reg +0.00, brk -0.43, ret5 +0.05, lrv +0.07, lpx -0.70, lsip_na +0.02, svs5_na -0.18, lftd_na +0.00
+  AUC IS 0.801 | IS ex-2021 0.804 | OOS 0.803
+  top 0.1% IS                alarms    97 (  2.0/mo) precision  10.3% false alarms/mo   1.8 | events  960 recall   1.4% lead median 4 sessions
+  top 0.1% IS ex-2021        alarms    88 (  2.4/mo) precision  11.4% false alarms/mo   2.2 | events  781 recall   1.7% lead median 4 sessions
+  top 0.1% OOS               alarms   123 (  3.4/mo) precision  11.4% false alarms/mo   3.0 | events  535 recall   4.3% lead median 8 sessions
+  top 0.5% IS                alarms   451 (  9.4/mo) precision   8.0% false alarms/mo   8.6 | events  960 recall   6.4% lead median 6 sessions
+  top 0.5% IS ex-2021        alarms   395 ( 11.0/mo) precision   8.6% false alarms/mo  10.0 | events  781 recall   7.3% lead median 6 sessions
+  top 0.5% OOS               alarms   385 ( 10.7/mo) precision   6.5% false alarms/mo  10.0 | events  535 recall   8.4% lead median 8 sessions
+  top 2.0% IS                alarms  1496 ( 31.2/mo) precision   7.8% false alarms/mo  28.8 | events  960 recall  19.2% lead median 8 sessions
+  top 2.0% IS ex-2021        alarms  1289 ( 35.8/mo) precision   8.5% false alarms/mo  32.8 | events  781 recall  21.9% lead median 8 sessions
+  top 2.0% OOS               alarms   955 ( 26.5/mo) precision   6.0% false alarms/mo  24.9 | events  535 recall  21.5% lead median 9 sessions
+
+== simple rule: high SI & relative volume >= 3x & 20-day closing high
+  rule IS                    alarms  5221 (108.8/mo) precision   1.3% false alarms/mo 107.3 | events  960 recall   7.9% lead median 6 sessions
+  rule OOS                   alarms  2868 ( 79.7/mo) precision   1.5% false alarms/mo  78.5 | events  535 recall   8.8% lead median 6 sessions
+
+by year, top 0.5% (all-IS fit): 2020: alarms 180 prec 12% events 397 recall 9% | 2021: alarms 69 prec 6% events 179 recall 3% | 2022: alarms 164 prec 9% events 231 recall 9% | 2023: alarms 105 prec 9% events 153 recall 9% | 2024: alarms 128 prec 5% events 184 recall 8% | 2025: alarms 146 prec 8% events 206 recall 12% | 2026: alarms 172 prec 8% events 145 recall 16%
+
+== (a) top 0.1% alarms (all-IS fit): 279; skipped legs {'no options': 50, 'no short leg': 26, 'no 30-60d expiration': 7}
+  IS: call spread (% of debit) n   89 median   -70.0% win   9% sum    -5981 sum ex-top5%    -6375 worst   -334 best   +195
+  IS: stock d+1..exit          n  118 median    -5.6% win  36% sum     -631 sum ex-top5%     -952 worst    -69 best    +99
+  IS: stock, same rows as spreads  n   89 median    -5.4% win  36% sum     -503 sum ex-top5%     -763 worst    -69 best    +99
+  OOS: call spread (% of debit) n  107 median   -76.3% win  14% sum    -7051 sum ex-top5%    -7382 worst   -219 best   +160
+  OOS: stock d+1..exit          n  161 median    -2.1% win  43% sum      -80 sum ex-top5%     -624 worst    -87 best   +182
+  OOS: stock, same rows as spreads  n  107 median    -2.2% win  42% sum      +44 sum ex-top5%     -360 worst    -87 best   +182
+  option signals at alarm, IS hit vs miss medians (n 10/91): cpv +0.479/+1.969, skew -0.093/-0.045, atm +1.566/+1.290, atm_ch -0.103/+0.077
+  stage-2 cpv >= IS median +1.611: IS precision 0.0% vs 9.9% (n 51) | OOS 5.2% vs 5.5% (n 77) | spread median -74.5% vs -72.7%
+  stage-2 skew >= IS median -0.048: IS precision 6.2% vs 9.9% (n 48) | OOS 3.9% vs 5.5% (n 76) | spread median -70.0% vs -72.7%
+  stage-2 atm_ch >= IS median +0.067: IS precision 6.0% vs 9.9% (n 50) | OOS 8.1% vs 5.5% (n 37) | spread median -81.2% vs -72.7%
+
+== (b) Reg SHO threshold join after breakout, short stock 20 sessions (no borrow cost), 2020+
+  px>= 0 all                                  n  322 median   +15.6% win  69% sum    +4075 sum ex-top5%    +2902 worst   -501 best    +93 | IS median +4.6% OOS median +23.9% (n 196) | losses <= -50%: 14
+  px>= 0 ex score alarm [d-5,d] (top 0.5%)    n  322 median   +15.6% win  69% sum    +4075 sum ex-top5%    +2902 worst   -501 best    +93 | IS median +4.6% OOS median +23.9% (n 196) | losses <= -50%: 14
+  px>= 0 ex high SI at d                      n  309 median   +15.9% win  70% sum    +4047 sum ex-top5%    +2943 worst   -501 best    +93 | IS median +5.3% OOS median +23.9% (n 190) | losses <= -50%: 12
+  px>= 0 worst 5: EYEN 2025-05-27 -501% alarm False hiSI False; TJGC 2026-09-09 -192% alarm False hiSI False; LEDS 2021-05-12 -189% alarm False hiSI False; APOP 2020-04-13 -98% alarm False hiSI False; MARA 2020-12-01 -97% alarm False hiSI False
+  px>=10 all                                  n  125 median    +5.9% win  66% sum    +1555 sum ex-top5%    +1089 worst   -192 best    +93 | IS median +0.8% OOS median +16.0% (n 64) | losses <= -50%: 1
+  px>=10 ex score alarm [d-5,d] (top 0.5%)    n  125 median    +5.9% win  66% sum    +1555 sum ex-top5%    +1089 worst   -192 best    +93 | IS median +0.8% OOS median +16.0% (n 64) | losses <= -50%: 1
+  px>=10 ex high SI at d                      n  118 median    +6.3% win  67% sum    +1496 sum ex-top5%    +1099 worst   -192 best    +93 | IS median +1.9% OOS median +15.9% (n 63) | losses <= -50%: 1
+  px>=10 worst 5: TJGC 2026-09-09 -192% alarm False hiSI False; TSL 2024-11-18 -49% alarm False hiSI False; SAVA 2022-08-26 -47% alarm False hiSI True; NCTY 2024-11-20 -40% alarm False hiSI False; SKINW 2021-08-16 -36% alarm False hiSI False
+
+Limitations: borrow fee / availability (no history) missing; SI / shares outstanding, not float; FINRA short volume share is of off-exchange reported volume only; option quotes are closing EOD (not 15:50); Reg SHO list is Nasdaq only.

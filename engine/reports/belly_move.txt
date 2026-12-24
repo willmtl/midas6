@@ -1,0 +1,12 @@
+| group / measure | half | n | median % | win | sum % | sum without top 10% |
+|---|---|---|---|---|---|---|
+| belly up (n 167) IEF 10d | IS | 83 | +0.21 | 57% | +21.8 | -2.2 |
+| belly up (n 167) IEF 10d | OOS | 84 | -0.00 | 49% | -10.0 | -24.3 |
+| belly down (n 183) IEF 10d | IS | 94 | +0.03 | 53% | +13.0 | -14.9 |
+| belly down (n 183) IEF 10d | OOS | 88 | -0.01 | 48% | +4.0 | -17.8 |
+| 10y up (n 198) IEF 10d | IS | 106 | +0.09 | 55% | +15.9 | -7.6 |
+| 10y up (n 198) IEF 10d | OOS | 91 | +0.03 | 53% | -1.9 | -24.2 |
+| 10y down (n 189) IEF 10d | IS | 106 | +0.15 | 56% | +7.2 | -22.5 |
+| 10y down (n 189) IEF 10d | OOS | 82 | -0.06 | 46% | -3.1 | -26.7 |
+| all sessions IEF 10d | IS | 328 | +0.03 | 51% | +25.6 | -52.9 |
+| all sessions IEF 10d | OOS | 249 | -0.03 | 48% | -12.7 | -72.0 |

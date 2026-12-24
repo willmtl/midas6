@@ -40,7 +40,7 @@ def ls(col, high_long):
         out[hold] = r.values
     return out
 
-out = {"O/S low minus high": ls("os", False), "signed flow high minus low": ls("flow", True)}
+out = {"O/S low minus high": ls("os", False), "signed flow high minus low": ls("flow", True), "signed flow low minus high": ls("flow", False)}  # contrarian: added after high-low came out negative in 6 of 7 years
 e = pd.read_parquet("_alt/earnings.parquet")
 e["tk"], e["rd"] = e.code.str[:-3], pd.to_datetime(e.report_date)
 ret, cnt = pd.Series(0., days), pd.Series(0, days)
