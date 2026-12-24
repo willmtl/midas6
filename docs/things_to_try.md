@@ -552,3 +552,4 @@ BTC sleeves and portfolio validation
 - [x] Interest-rate trend on TLT (3/6/12-month vs T-bills). **Refuted**.
 - [x] Credit carry (HYG minus IEF, with and without a 200-day moving-average filter). **Refuted**: short-tail equity beta.
 - [x] Ross Cameron small-cap first pullback, five pillars (YouTube xGIa8Vg0PWM). **Result (2026-12-24): refuted**, 4,371 trades lose before costs in both halves (-0.27% / -0.34% gross), more pillars lose more (reports/warrior_pullback.md).
+- [x] Barchart highest-IV scanner. **Already covered (2026-12-24)**: single-stock IV signals and high-IV premium selling refuted earlier; open only as tie-break score for the top-100 swing sleeve (barchart_high_iv_scanner.md).

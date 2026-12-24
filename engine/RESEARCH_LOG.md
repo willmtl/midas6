@@ -16877,3 +16877,5 @@ trades +43 pt vs rest -77 pt. Refuted. Report: reports/warrior_pullback.md.
 - Live stack, sleeve replaced: 6%+ top 100 gives IS 52.90/2.61, OOS 45.45/2.26 vs the current 4%-day top 100 at IS 52.73/2.57, OOS 44.90/2.28: a tie. 64% of its trades fall on crash days. Without crash days: 52.46/2.63 | 44.92/2.25 vs 52.87/2.66 | 44.68/2.28.
 - Bands as the only sleeve, OOS Sharpe: ranks 101-200 2.18, 201-300 2.16, 301-500 2.20, 1-200 2.22, 1-300 2.16. All below the current 2.28. Other-day 6%+ trades in 301-500: IS +0.44%, 27% at ≤-10%.
 - Keep the current sleeve. Universe beyond the top 500 is not on disk.
+## 2026-12-24 Barchart highest-IV scanner: already covered (`engine/reports/barchart_high_iv_scanner.md`)
+- Page not readable (HTTP 202, JavaScript table). No new run. Single-stock IV cross-section (round 22), single-name premium selling with IV/RV filters and options on the 4% up-day swing trades are all refuted; QQQ IV rank already used. Open: IV as tie-break score for the top-100 swing sleeve when slots are full.
