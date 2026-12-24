@@ -16624,6 +16624,28 @@ minus QQQ: top 30 17.9% CAGR, Sharpe 0.74, Omega 1.29, 8.5% without the best 3 m
 +4-8%: x10 -1.74 (t -3.2). Weakened by survivorship, not adopted. x20 +2.3-2.6 (t 2.0-2.4) is what remains.
 Report: reports/mega_shock_pit.md.
 
+## 2026-12-24: Stack stock signals on small caps (`engine/experiments/smallcap_signals.py`)
+RSI(2) dip-buy, 3 down days hold 5, 5-bar z-score and deep pullback on point-in-time single names under $2B (delisted
+kept), biotech vs non-bio, 25 bp a side: none beats costs or raises the stack (best: biotech deep pullback 0.54, zero
+without its best 10 days). 50 bp a side: all negative. Bad prints: 371 of 734 >100% days masked as fake, 363 kept;
+split rows exist for only 105 of 232 such tickers. IWM/XBI at 2 bp add +0.10-0.16 to stack Sharpe on 49-81 trades, not
+adopted. Report: reports/smallcap_signals.md.
+
+## 2026-12-24: Volume lead-lag inside small caps (`engine/experiments/smallcap_leadlag.py`)
+Daily-rebalanced terciles showed 250% CAGR (bid-ask bounce). Weekly buy-and-hold: slope ~0, lead-lag book Sharpe -0.08
+(all), 0.04 (biotech), 0.24 (non-bio); every version lowers the stack. Refuted. Report: reports/smallcap_leadlag.md.
+
+## 2026-12-24: Noise-area intraday momentum on XBI and IWC (`engine/experiments/noise_band_small.py`)
+XBI Sharpe -0.23 (IS -0.26, OOS -0.21) at 1 bp, IWC -0.76; 3 bp: -1.05 / -1.77. Refuted. Report: reports/noise_band_small.md.
+
+## 2026-12-24: ATM-offering 8-K short, biotech vs non-bio (`engine/experiments/atm_bio.py`)
+2,097 events (513 biotech by SIC). Every biotech cell loses and lowers the stack. Non-bio small/21 days: Sharpe 0.39,
+stack +0.2x 2.44 vs 2.36, but negative without the best 10 days and chosen after the fact. Not adopted. Report: reports/atm_bio.md.
+
+## 2026-12-24: Investing.com first-mention long, small/biotech split (`engine/experiments/atm_bio.py inv`)
+6,328 events (246 biotech). Small cells lose; non-bio all/63 Sharpe 0.60 but stack +0.2x 2.32 < 2.36. Refuted on
+small caps and biotech. Report: reports/inv_bio.md.
+
 ## (List 12, ideas 51-60) Commodities and energy: 6 refuted, grain inspections weak lead, 3 blocked (2026-12-24)
 - Refiner crack (`refiner_crack`): NYH 3-2-1 crack 20-day change, VLO+MPC 21 sessions. Outright IS +51.8 / OOS +18.3 pt, but hedged vs XLE IS -21.8 / OOS -22.1 pt and pre-2020 negative. Refuted.
 - OIH on rigs vs oil (`oih_rigs`): monthly EIA oil rig count (weekly Baker Hughes 403), excess over oil-predicted change. Without top 10%: IS -4.7, OOS -12.6 pt. Refuted.
@@ -16752,3 +16774,24 @@ Is the crcl_three lead (hold CRCL while USDC 28d supply growth > 0) real? Refute
 - Same trigger without watchlist: high-SI names IS/OOS median -8.5/-6.8%, all names -8.5/-8.5%. Watchlist helps a little, never enough; 2% of top-200 IS configs positive OOS median; ex-2021 same.
 - Caught GME 2021-01-21 (+29%), BBBY 2022-08-05 (+33%); IS edge = a few >+30% winners. 4%-day swing sleeve for scale: median +15.4% IS / +14.5% OOS.
 - `squeeze_entries(date)` kept for monitoring only. Limits: daily bars (stop checked first), trigger close as 15:50 proxy, no borrow fee, no float. Report: [squeeze_entry](reports/squeeze_entry.md).
+## 2026-12-24 Multi-timeframe sweep-and-reclaim, Tom Vorwald video (`experiments/mtf_sweep_reclaim.py`)
+QQQ / SPY 5-minute, prior-day low/high as the daily level, out at the close, 1 bp a side. Reclaim of the prior low
+(spike below, close back above, long): QQQ +1.4bp t+0.2 <2021 / -10.2bp t-2.0 2021+; SPY +1.1 / -7.4bp t-2.2.
+Acceptance (two closes beyond) and the prior-high mirrors: nothing positive in both halves; ex-top5 negative in every
+cell; 50-day context split rescues nothing. Refuted. Report: reports/mtf_sweep_reclaim.md.
+## 2026-12-24 List 12 #100 deep dive: same QQQ end price, sudden V vs slow path (engine/experiments/two_paths_synth.py)
+- Real stack equity, every 30-session window with QQQ -2..-10%, bucketed by depth (low under the end): no reliable path effect.
+  Depth slope with QQQ's end fixed: IS +0.60 per point (sign flips across start offsets, -1.67..+4.83), OOS +0.03.
+  Deepest IS bucket: best median (+4.8%) and worst p10 (-9.1%). OOS deep V: 2 episodes. The first pass's "V ends higher" was small-sample.
+- Synthetic stack replay (stack_synth_bear, 200 noise seeds per path, -8% end): slow +3.1%, late drop -0.4%, V-12 -1.7%,
+  V-20 -10.8%, V-30 -21.9% (flat vol); a vol spike softens it, but the sign holds. Wheel alone does most of it: assigned on the way down,
+  0.5-delta calls at the low called away on the rebound. H +1.6..+3.0 everywhere; double calendar -2..-6 in V paths.
+- Lead, no change: test the live wheel's call strike after a fast 10%+ drop in the backend simulator (calls no closer than the
+  assignment strike, or skip calls until a rebound). Report: engine/reports/two_paths_deep.md.
+
+## 2026-12-24 List 12 #82/#85/#88/#90 hedge instruments, run (engine/reports/hedge_instruments.md)
+- 90 KRE/XLF put spreads after SPY 5d <= -3%: lose about the whole debit IS and OOS. Refuted.
+- 88 QQQ+TLT both down 2% in 5d: QQQ put spread IS +3.96 debits but +0.57 without the top 2, OOS -0.64; GLD calls, UUP about 0. Refuted.
+- 82 XOP lag vs XLE on an oil rise (USO for WTI, FRED timed out): 4-5 IS trades, 0% wins, no OOS. Refuted.
+- 85 DJIA splits, DIA-SPY straddle gap: moves inside normal noise, 2 events. No effect.
+- engine/data.fred now falls back to fred/<series>.csv when FRED times out and no parquet copy exists.

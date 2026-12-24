@@ -1,0 +1,26 @@
+Volume lead-lag inside small caps (smallcap_leadlag.py), weekly buy-and-hold terciles
+>100% days 734: fake 371 (reverse next day 178, undo day before 148, < 1,000 shares 211, split +-3d 0), kept 363
+
+== all small: slope next-week low-vol on high-vol -0.034, corr -0.03, weekly turnover 28%
+hold low-vol after high-vol up week: Sh all -0.08 | 16-19  0.35 | IS -0.46 | OOS  0.08 | CAGR  -4.20% DD  -80.8% invested  56% corr stack +0.11
+   trades 308 median -0.04% top5% share -2.17 | Sh w/o best 10 days -0.45 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 1.86/1.99/1.72  +0.5x 1.47/1.49/1.44  +1x 0.89/0.80/1.00
+hold low-vol always: Sh all  0.38 | 16-19  0.89 | IS  0.24 | OOS  0.22 | CAGR   7.43% DD  -71.7% invested 100% corr stack +0.21
+   trades 552 median +0.35% top5% share  1.75 | Sh w/o best 10 days  0.11 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 1.82/1.97/1.62  +0.5x 1.42/1.51/1.29  +1x 0.95/1.00/0.87
+hold high-vol always: Sh all  0.62 | 16-19  1.09 | IS  0.41 | OOS  0.62 | CAGR  15.60% DD  -52.1% invested 100% corr stack +0.29
+   trades 552 median +0.69% top5% share  1.36 | Sh w/o best 10 days  0.38 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 1.92/2.07/1.72  +0.5x 1.59/1.68/1.48  +1x 1.20/1.23/1.17
+
+== biotech/pharma small: slope next-week low-vol on high-vol -0.060, corr -0.05, weekly turnover 47%
+hold low-vol after high-vol up week: Sh all  0.04 | 16-19  0.43 | IS -0.70 | OOS  0.29 | CAGR  -4.75% DD  -89.7% invested  51% corr stack +0.04
+   trades 280 median -0.13% top5% share -12.53 | Sh w/o best 10 days -0.59 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 1.73/1.83/1.65  +0.5x 1.20/1.23/1.22  +1x 0.64/0.48/0.81
+hold low-vol always: Sh all  0.47 | 16-19  0.23 | IS  0.36 | OOS  0.80 | CAGR  12.47% DD  -84.8% invested 100% corr stack +0.11
+   trades 552 median +0.26% top5% share  1.60 | Sh w/o best 10 days  0.04 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 1.85/1.88/1.82  +0.5x 1.42/1.38/1.48  +1x 1.03/0.91/1.17
+hold high-vol always: Sh all  0.36 | 16-19  0.46 | IS -0.12 | OOS  0.84 | CAGR   6.38% DD  -77.2% invested 100% corr stack +0.22
+   trades 552 median +0.07% top5% share  2.39 | Sh w/o best 10 days  0.08 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 1.78/1.74/1.82  +0.5x 1.36/1.19/1.57  +1x 0.94/0.65/1.28
+
+== non-bio small: slope next-week low-vol on high-vol -0.003, corr -0.00, weekly turnover 23%
+hold low-vol after high-vol up week: Sh all  0.24 | 16-19  0.50 | IS  0.36 | OOS -0.14 | CAGR   3.01% DD  -58.7% invested  57% corr stack +0.10
+   trades 312 median -0.17% top5% share -81.63 | Sh w/o best 10 days -0.16 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 2.02/2.32/1.65  +0.5x 1.71/1.99/1.35  +1x 1.22/1.46/0.88
+hold low-vol always: Sh all  0.49 | 16-19  1.09 | IS  0.54 | OOS  0.01 | CAGR  11.11% DD  -49.1% invested 100% corr stack +0.22
+   trades 552 median +0.27% top5% share  1.57 | Sh w/o best 10 days  0.18 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 1.88/2.15/1.54  +0.5x 1.51/1.76/1.17  +1x 1.07/1.31/0.72
+hold high-vol always: Sh all  0.73 | 16-19  1.31 | IS  0.72 | OOS  0.42 | CAGR  19.94% DD  -50.8% invested 100% corr stack +0.28
+   trades 552 median +0.64% top5% share  1.17 | Sh w/o best 10 days  0.49 | stack ex-bills 2.19/2.42/1.91 -> +0.25x 1.96/2.21/1.64  +0.5x 1.65/1.87/1.36  +1x 1.28/1.47/1.01
