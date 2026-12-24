@@ -4,7 +4,7 @@ filer's display name, one event per ticker per 90 days. activist_13d's book and 
 date); 2017-2020 ranks the cells, 2021+ is the check.
 Any other phrase: `buyback_8k -1 '"substantial doubt"'`.
   deck-stack exec backend -- python -m engine.experiments.buyback_8k [side] [phrase]"""
-import json, re, sys, time, urllib.parse, urllib.request
+import json, re, sys, time, urllib.error, urllib.parse, urllib.request
 import pandas as pd
 from engine import data
 from engine.experiments.auditor_scan import UA
@@ -21,7 +21,15 @@ def month(m, q, body=False):
             time.sleep(0.15)                               # SEC fair access: < 10 requests/s
             url = "https://efts.sec.gov/LATEST/search-index?" + urllib.parse.urlencode(dict(
                 q=q, forms="8-K", dateRange="custom", startdt=str(a.start_time.date()), enddt=str(a.end_time.date()), **{"from": k}))
-            h = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60))["hits"]
+            for t in range(4):                             # efts throws sporadic 500s
+                try:
+                    h = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60))["hits"]
+                    break
+                except urllib.error.HTTPError:
+                    if t == 3:
+                        print(url, file=sys.stderr)
+                        raise
+                    time.sleep(5)
             out += [(n, x["_source"]["file_date"]) for x in h["hits"] for n in x["_source"]["display_names"]
                     if not body or x["_source"].get("file_type", "").startswith(("8-K", "EX-99"))]   # body: 8-K text or press release, no contract exhibits
             k += 100

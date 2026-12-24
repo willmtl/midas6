@@ -79,7 +79,7 @@ def one(tk, d):
     return dict(ticker=tk, date=d, atm_iv=atm, cp_spread=a["CALL"] - a["PUT"], skew=p25 - atm, dte=df.dte.iloc[0],
                 atm_iv_far=far[far.strike == fk].implied_vol.mean() if len(far) else None)  # ~90 DTE ATM, for the term structure
 
-for d in reversed(ends):  # newest first: the OOS (2023+) months decide the verdict
+for d in (ends if os.environ.get("IV_OLDEST_FIRST") else reversed(ends)):  # newest first: the OOS (2023+) months decide the verdict; a second job can start from the old end
     f = OUT / f"{d:%Y%m%d}.parquet"
     if f.exists() or d.date() >= dt.date.today():
         continue

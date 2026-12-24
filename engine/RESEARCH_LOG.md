@@ -16601,6 +16601,14 @@ Summary across all techniques: averaging down raised the win rate everywhere and
 9. LEAPS dip rule, share proxy (dca_leaps_proxy.py; no option chains on this machine): first close -30% below the 252d high in 15 names that were top-10/15 by cap 2020-26 (not point-in-time), shares held 252 sessions; mean / median / win / worst on the full budget. 2005+ (89 signals): one shot +40.1% / +28.9% / 78% / -69%; half at -30% + half at -45% off high +24.5% / +16.0% / 87% / -57%; DCA 3 equal at -30/-37.5/-45% +20.9% / +15.9% / 88% / -55%; martingale 1/2/4 +14.7% / +10.0% / 89% / -50%. 2020+ (42): one shot +53.2% / 79%; split +35.3%; DCA 3 +30.8%; martingale +23.8% / 88%. REFUTED, same as the real-chain split buy (13.1% vs ~20-25% CAGR). Calls would magnify the gap (later buys pay more time value per dollar of move).
 10. Flagship per-pick add-on: NOT TESTABLE HERE. The picks live only in the backend container (/app/.data/studies/flagship_history.json); no copy on this machine, no git history of it. Last real test (2026-12-15, daily resolution): add +0.5 weight on a -10% close, Sharpe 1.62 vs 1.63, max DD -37.3 vs -30.6: refuted. TODO on the server: `python -m engine.experiments.flagship_pick_add` with a martingale schedule (+1x at -10%, +2x at -20%).
 
+## (187) Short-squeeze early warning: ranks well, not tradable, not a useful risk filter (2026-12-24)
+- `short_squeeze_warn`: 1,555 squeeze events since 2020 (short interest ≥ 15% of shares or DTC ≥ 5, +50% within 10 sessions; IS 1,019, OOS 536). GME, AMC and BBBY are labelled. Logistic score fit on IS 2020-23 only, point-in-time inputs.
+- AUC 0.80 IS and OOS, 0.80 ex-2021. Top 0.5% of scores: precision IS 9.3%, OOS 7.4% (base rate 1.1%), recall 7.9% / 11.4%, about 11 false alarms a month, median lead 6-8 sessions. A refit without 2021 gives the same result.
+- The score is mostly cheap, beaten-down, high-short-interest names (SI +0.50, log price -0.70, breakout -0.42). Short-volume share, fails-to-deliver, Reg SHO and DTC add almost nothing. Option signals (call/put volume, skew, ATM IV change) don't improve precision in both halves. The simple rule (SI + 3× volume + 20-day high) gets 1.3-1.5% precision.
+- Call spread on top-0.1% alarms (30-60 days, ATM / 1.3× spot, ask/bid, EOD): median -70% IS (n 89, 9% win), -76% OOS (n 107, 14% win). Refuted as a trade.
+- Risk filter for the Reg SHO short lead (322 trades, median +15.6%; IS +4.6, OOS +23.9): the alarm flags none of them. Excluding high-SI names drops 13 trades; losses of -50% or worse go from 14 to 12. The worst losses (EYEN -501%, TJGC -192%, LEDS -189%) are caught by neither. Not useful.
+- Limits: no borrow-fee history; SI vs shares outstanding, not float; FTD gap 2020-02..04; Reg SHO list is Nasdaq only; FINRA short volume is off-exchange only; EOD quotes.
+- `squeeze_score(date)` is kept for live ranking. New data: SEC fails-to-deliver in `engine/.cache/sec_ftd/` (published).
 ## 2026-12-24 — CRCL (Circle): options income, crypto/USDC signals, pair vs COIN (engine/experiments/crcl_three.py)
 History 2025-06-05..2026-12-22 only; IS = 2025, OOS = 2026. Report: engine/reports/crcl_three.md, output crcl_three.txt.
 - Options income (15:50 chains, ~30 DTE): refuted. Put wheel (0.15/0.25/0.35 delta) -48 to -53%, covered calls (0.20/0.30) -40 to -43%, vs CRCL hold -57% over the same span; premium only cushions the fall. ATM ~30d put bid-ask median 15.7% of mid. Adding 10% of any variant to the live stack lowers its Sharpe 3.03 -> 2.54-2.60 (corr 0.15-0.17).
@@ -16615,6 +16623,28 @@ Large caps that rise >= 8% on earnings: excess over QQQ after 10 days falls from
 minus QQQ: top 30 17.9% CAGR, Sharpe 0.74, Omega 1.29, 8.5% without the best 3 months (2023+: -1.8%). Placebo moves of
 +4-8%: x10 -1.74 (t -3.2). Weakened by survivorship, not adopted. x20 +2.3-2.6 (t 2.0-2.4) is what remains.
 Report: reports/mega_shock_pit.md.
+
+## 2026-12-24: Stack stock signals on small caps (`engine/experiments/smallcap_signals.py`)
+RSI(2) dip-buy, 3 down days hold 5, 5-bar z-score and deep pullback on point-in-time single names under $2B (delisted
+kept), biotech vs non-bio, 25 bp a side: none beats costs or raises the stack (best: biotech deep pullback 0.54, zero
+without its best 10 days). 50 bp a side: all negative. Bad prints: 371 of 734 >100% days masked as fake, 363 kept;
+split rows exist for only 105 of 232 such tickers. IWM/XBI at 2 bp add +0.10-0.16 to stack Sharpe on 49-81 trades, not
+adopted. Report: reports/smallcap_signals.md.
+
+## 2026-12-24: Volume lead-lag inside small caps (`engine/experiments/smallcap_leadlag.py`)
+Daily-rebalanced terciles showed 250% CAGR (bid-ask bounce). Weekly buy-and-hold: slope ~0, lead-lag book Sharpe -0.08
+(all), 0.04 (biotech), 0.24 (non-bio); every version lowers the stack. Refuted. Report: reports/smallcap_leadlag.md.
+
+## 2026-12-24: Noise-area intraday momentum on XBI and IWC (`engine/experiments/noise_band_small.py`)
+XBI Sharpe -0.23 (IS -0.26, OOS -0.21) at 1 bp, IWC -0.76; 3 bp: -1.05 / -1.77. Refuted. Report: reports/noise_band_small.md.
+
+## 2026-12-24: ATM-offering 8-K short, biotech vs non-bio (`engine/experiments/atm_bio.py`)
+2,097 events (513 biotech by SIC). Every biotech cell loses and lowers the stack. Non-bio small/21 days: Sharpe 0.39,
+stack +0.2x 2.44 vs 2.36, but negative without the best 10 days and chosen after the fact. Not adopted. Report: reports/atm_bio.md.
+
+## 2026-12-24: Investing.com first-mention long, small/biotech split (`engine/experiments/atm_bio.py inv`)
+6,328 events (246 biotech). Small cells lose; non-bio all/63 Sharpe 0.60 but stack +0.2x 2.32 < 2.36. Refuted on
+small caps and biotech. Report: reports/inv_bio.md.
 
 ## (List 12, ideas 51-60) Commodities and energy: 6 refuted, grain inspections weak lead, 3 blocked (2026-12-24)
 - Refiner crack (`refiner_crack`): NYH 3-2-1 crack 20-day change, VLO+MPC 21 sessions. Outright IS +51.8 / OOS +18.3 pt, but hedged vs XLE IS -21.8 / OOS -22.1 pt and pre-2020 negative. Refuted.
@@ -16751,3 +16781,19 @@ beyond the level, 1,192 reclaims). Reclaim long after 2021: QQQ -8.6bp, SPY -6.9
 wins 60% but loses on average. Footprint absorption makes it worse (-13.7bp t-2.3 vs -0.9bp). No cell out of 190
 is positive in both halves without its top 5 trades. The only lead is the next day after a b-shaped day (QQQ +21bp t2.4
 <2021), which fades after 2021. Refuted. Report: reports/mtf_profile.md.
+## 2026-12-24 List 12 #100 deep dive: same QQQ end price, sudden V vs slow path (engine/experiments/two_paths_synth.py)
+- Real stack equity, every 30-session window with QQQ -2..-10%, bucketed by depth (low under the end): no reliable path effect.
+  Depth slope with QQQ's end fixed: IS +0.60 per point (sign flips across start offsets, -1.67..+4.83), OOS +0.03.
+  Deepest IS bucket: best median (+4.8%) and worst p10 (-9.1%). OOS deep V: 2 episodes. The first pass's "V ends higher" was small-sample.
+- Synthetic stack replay (stack_synth_bear, 200 noise seeds per path, -8% end): slow +3.1%, late drop -0.4%, V-12 -1.7%,
+  V-20 -10.8%, V-30 -21.9% (flat vol); a vol spike softens it, but the sign holds. Wheel alone does most of it: assigned on the way down,
+  0.5-delta calls at the low called away on the rebound. H +1.6..+3.0 everywhere; double calendar -2..-6 in V paths.
+- Lead, no change: test the live wheel's call strike after a fast 10%+ drop in the backend simulator (calls no closer than the
+  assignment strike, or skip calls until a rebound). Report: engine/reports/two_paths_deep.md.
+
+## 2026-12-24 List 12 #82/#85/#88/#90 hedge instruments, run (engine/reports/hedge_instruments.md)
+- 90 KRE/XLF put spreads after SPY 5d <= -3%: lose about the whole debit IS and OOS. Refuted.
+- 88 QQQ+TLT both down 2% in 5d: QQQ put spread IS +3.96 debits but +0.57 without the top 2, OOS -0.64; GLD calls, UUP about 0. Refuted.
+- 82 XOP lag vs XLE on an oil rise (USO for WTI, FRED timed out): 4-5 IS trades, 0% wins, no OOS. Refuted.
+- 85 DJIA splits, DIA-SPY straddle gap: moves inside normal noise, 2 events. No effect.
+- engine/data.fred now falls back to fred/<series>.csv when FRED times out and no parquet copy exists.
