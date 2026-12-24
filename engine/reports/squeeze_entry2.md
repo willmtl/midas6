@@ -50,6 +50,13 @@ IS pick: top-5 watchlist, last 5 sessions, 30-minute opening-range breakout, int
 - Exits after 5 or 10 sessions are worse (medians -12% to 0%): the call premium stays rich while the squeeze is live.
 - Long ATM puts lose: median -48% to -99% (premium 10-15% of spot).
 
+## (f) Bullish premium selling after confirmation: bull put spreads and covered calls (log 194): refuted
+
+- Same confirmations and chains, step `sell`. Bull put spread: sell the upper put at the bid, buy the lower at the ask (ATM/-20%, -20%/-40%), return on max risk. Covered call: stock at the 15:50 price plus 0.5% round trip, call (ATM or +20%) sold at the bid, bought back at the ask or settled at expiry.
+- Held to expiry, the -20%/-40% bull put spreads have positive medians in both halves (+2% to +5%, win 61-70%) but every sum is negative (IS -8 to -16, OOS -4 to -7): crashes after the squeeze take the full max risk.
+- Best covered call: daily, ATM, first expiry >= 14d, held to expiry: IS median +2.6% win 54% sum -5.4 (n259), OOS median +3.1% win 56% sum -0.8 (n130), worst -60% to -71%. Near break-even, not an edge.
+- Exits after 5 or 10 sessions are worse for both (bull put medians -27% to 0%).
+
 ## (d) Borrow snapshot
 
 `engine/experiments/borrow_snapshot.py` saves `engine/.cache/borrow/YYYYMMDD.parquet` from `auditor_scan.ibkr_borrow()`. The first snapshot, `20261223.parquet`, has 20,280 rows, 20,120 of them with a fee. It is not scheduled.

@@ -309,6 +309,26 @@ def step_sell():
                 else: continue
                 rows.append(dict(t=t, d=d, src=src, oos=oos, dte=dmin, kind=f'bear call spread +{lo:.0%}/+{hi:.0%}', exit=rule,
                                  r=(credit - cost) / risk, prem=credit / s0, stock=s1 / s0 - 1))
+            for lo, hi in ((0, .2), (.2, .4)):   # bull put spread: sell the upper put at the bid, buy the lower at the ask
+                k1 = qp[qp.bid > 0].index; k1 = k1[np.abs(k1 - s0 * (1 - lo)).argmin()] if len(k1) else None
+                k2 = qp[(qp.index < (k1 or 0)) & (qp.ask > 0)].index
+                if k1 is None or not len(k2): continue
+                k2 = k2[np.abs(k2 - s0 * (1 - hi)).argmin()]; credit = qp.bid[k1] - qp.ask[k2]; risk = k1 - k2 - credit
+                if not (credit > 0 and risk > 0): continue
+                if p1 is not None and k1 in p1.index and k2 in p1.index and p1.ask[k1] > 0: cost = p1.ask[k1] - p1.bid[k2]
+                elif rule == 'expiry' and np.isfinite(s1): cost = max(k1 - s1, 0) - max(k2 - s1, 0)
+                else: continue
+                rows.append(dict(t=t, d=d, src=src, oos=oos, dte=dmin, kind=f'bull put spread -{lo:.0%}/-{hi:.0%}', exit=rule,
+                                 r=(credit - cost) / risk, prem=credit / s0, stock=s1 / s0 - 1))
+            for lo in (0, .2):   # covered call: stock at the 15:50 price + 0.5% round trip, call sold at the bid, bought back at the ask
+                kc = qc[qc.bid > 0].index
+                if not len(kc) or not np.isfinite(s1): continue
+                kc = kc[np.abs(kc - s0 * (1 + lo)).argmin()]
+                if c1 is not None and kc in c1.index and c1.ask[kc] > 0: cv = c1.ask[kc]
+                elif rule == 'expiry': cv = max(s1 - kc, 0)
+                else: continue
+                rows.append(dict(t=t, d=d, src=src, oos=oos, dte=dmin, kind=f'covered call +{lo:.0%}', exit=rule,
+                                 r=(s1 - cv) / (s0 - qc.bid[kc]) - 1.005, prem=qc.bid[kc] / s0, stock=s1 / s0 - 1))
             kp = qp[qp.ask > 0].index
             if not len(kp): continue
             kp = kp[np.abs(kp - s0).argmin()]; debit = qp.ask[kp]
@@ -318,7 +338,7 @@ def step_sell():
             rows.append(dict(t=t, d=d, src=src, oos=oos, dte=dmin, kind='long ATM put', exit=rule, r=val / debit - 1,
                              prem=debit / s0, stock=s1 / s0 - 1))
     R = pd.DataFrame(rows); csv(R, 'sell_rows')
-    out = [f'== (e) other side after confirmation: {R.groupby(["t", "d"]).ngroups} confirmations priced']
+    out = [f'== (e)+(f) premium selling and puts after confirmation: {R.groupby(["t", "d"]).ngroups} confirmations priced']
     for (src, dte, kind, ex), g in R.groupby(['src', 'dte', 'kind', 'exit']):
         out.append(f'{src} {kind} first expiry >= {dte}d, exit {ex} (premium median {g.prem.median():.1%} of spot)')
         for o, l in ((False, 'IS 2020-23'), (True, 'OOS 2024+')):

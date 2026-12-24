@@ -1,4 +1,4 @@
-== (e) other side after confirmation: 695 confirmations priced
+== (e)+(f) premium selling and puts after confirmation: 695 confirmations priced
 daily bear call spread +0%/+20% first expiry >= 7d, exit expiry (premium median 4.3% of spot)
     IS 2020-23                         n  227 ( 4.4/mo) median +11.1% win  67% ex-top5% mean -7.60% (sum -16.42) sum -10.43 worst -100.0% best  +92.1% median ex-2021 +11.1% | worst 1% -100%
     OOS 2024+                          n  114 ( 3.4/mo) median  +8.4% win  62% ex-top5% mean -10.61% (sum -11.56) sum  -9.58 worst -100.0% best  +45.0% median ex-2021  +8.4% | worst 1% -100%
@@ -26,6 +26,42 @@ daily bear call spread +20%/+40% first expiry >= 7d, exit time10 (premium median
 daily bear call spread +20%/+40% first expiry >= 7d, exit time5 (premium median 1.9% of spot)
     IS 2020-23                         n  170 ( 3.3/mo) median  -2.8% win  41% ex-top5% mean -13.29% (sum -21.54) sum -20.36 worst -128.3% best  +19.5% median ex-2021  -2.0% | worst 1% -107%
     OOS 2024+                          n   70 ( 2.1/mo) median  -2.1% win  39% ex-top5% mean -10.14% (sum  -6.80) sum  -6.10 worst -116.3% best  +26.3% median ex-2021  -2.1% | worst 1% -100%
+daily bull put spread -0%/-20% first expiry >= 7d, exit expiry (premium median 6.7% of spot)
+    IS 2020-23                         n  227 ( 4.4/mo) median -10.3% win  46% ex-top5% mean -23.45% (sum -50.65) sum -40.91 worst -100.0% best +122.2% median ex-2021 -11.9% | worst 1% -100%
+    OOS 2024+                          n  107 ( 3.4/mo) median  +4.8% win  52% ex-top5% mean -16.87% (sum -17.21) sum -12.39 worst -100.0% best +122.2% median ex-2021  +4.8% | worst 1% -100%
+daily bull put spread -0%/-20% first expiry >= 7d, exit time10 (premium median 6.6% of spot)
+    IS 2020-23                         n  229 ( 4.5/mo) median -19.2% win  36% ex-top5% mean -42.08% (sum -91.74) sum -83.79 worst -318.2% best +106.2% median ex-2021 -19.1% | worst 1% -245%
+    OOS 2024+                          n  107 ( 3.4/mo) median -25.0% win  39% ex-top5% mean -48.88% (sum -49.85) sum -46.15 worst -522.2% best +111.1% median ex-2021 -25.0% | worst 1% -385%
+daily bull put spread -0%/-20% first expiry >= 7d, exit time5 (premium median 6.6% of spot)
+    IS 2020-23                         n  229 ( 4.5/mo) median -20.8% win  28% ex-top5% mean -39.11% (sum -85.26) sum -78.33 worst -372.7% best +100.0% median ex-2021 -25.0% | worst 1% -207%
+    OOS 2024+                          n  107 ( 3.4/mo) median -25.9% win  31% ex-top5% mean -49.05% (sum -50.03) sum -47.63 worst -411.1% best  +55.6% median ex-2021 -25.9% | worst 1% -394%
+daily bull put spread -20%/-40% first expiry >= 7d, exit expiry (premium median 3.1% of spot)
+    IS 2020-23                         n  168 ( 3.3/mo) median  +4.2% win  61% ex-top5% mean -12.86% (sum -20.57) sum -15.94 worst -100.0% best  +99.2% median ex-2021  +4.2% | worst 1% -100%
+    OOS 2024+                          n   77 ( 2.4/mo) median  +3.4% win  70% ex-top5% mean -8.55% (sum  -6.33) sum  -4.43 worst -100.0% best +100.0% median ex-2021  +3.4% | worst 1% -100%
+daily bull put spread -20%/-40% first expiry >= 7d, exit time10 (premium median 3.2% of spot)
+    IS 2020-23                         n  170 ( 3.3/mo) median  +0.0% win  49% ex-top5% mean -24.15% (sum -39.12) sum -35.74 worst -318.2% best  +96.0% median ex-2021  +0.0% | worst 1% -200%
+    OOS 2024+                          n   77 ( 2.4/mo) median  -0.0% win  43% ex-top5% mean -31.32% (sum -23.18) sum -22.10 worst -522.2% best  +41.4% median ex-2021  -0.0% | worst 1% -318%
+daily bull put spread -20%/-40% first expiry >= 7d, exit time5 (premium median 3.2% of spot)
+    IS 2020-23                         n  171 ( 3.3/mo) median  -4.9% win  37% ex-top5% mean -21.66% (sum -35.31) sum -32.70 worst -372.7% best  +76.0% median ex-2021  -2.3% | worst 1% -148%
+    OOS 2024+                          n   77 ( 2.4/mo) median  -6.4% win  31% ex-top5% mean -26.71% (sum -19.77) sum -18.99 worst -411.1% best  +35.7% median ex-2021  -6.4% | worst 1% -292%
+daily covered call +0% first expiry >= 7d, exit expiry (premium median 8.6% of spot)
+    IS 2020-23                         n  258 ( 5.0/mo) median  -0.7% win  48% ex-top5% mean -4.40% (sum -10.83) sum  -7.87 worst -67.0% best  +35.2% median ex-2021  -1.9% | worst 1% -54%
+    OOS 2024+                          n  130 ( 3.9/mo) median  +0.5% win  52% ex-top5% mean -3.33% (sum  -4.13) sum  -2.75 worst -86.3% best  +33.2% median ex-2021  +0.5% | worst 1% -35%
+daily covered call +0% first expiry >= 7d, exit time10 (premium median 8.6% of spot)
+    IS 2020-23                         n  258 ( 5.0/mo) median  -2.5% win  43% ex-top5% mean -6.98% (sum -17.18) sum -15.26 worst -141.2% best  +22.7% median ex-2021  -3.8% | worst 1% -47%
+    OOS 2024+                          n  128 ( 3.9/mo) median  -4.8% win  31% ex-top5% mean -8.85% (sum -10.80) sum  -9.75 worst -87.8% best  +30.3% median ex-2021  -4.8% | worst 1% -74%
+daily covered call +0% first expiry >= 7d, exit time5 (premium median 8.6% of spot)
+    IS 2020-23                         n  261 ( 5.1/mo) median  -4.2% win  37% ex-top5% mean -7.46% (sum -18.50) sum -16.74 worst -110.0% best  +24.2% median ex-2021  -5.4% | worst 1% -44%
+    OOS 2024+                          n  129 ( 3.9/mo) median  -3.0% win  36% ex-top5% mean -7.84% (sum  -9.65) sum  -8.82 worst -79.3% best  +30.8% median ex-2021  -3.0% | worst 1% -59%
+daily covered call +20% first expiry >= 7d, exit expiry (premium median 3.9% of spot)
+    IS 2020-23                         n  258 ( 5.0/mo) median  -2.8% win  42% ex-top5% mean -4.98% (sum -12.25) sum  -7.97 worst -69.0% best  +47.6% median ex-2021  -3.3% | worst 1% -55%
+    OOS 2024+                          n  130 ( 3.9/mo) median  -2.2% win  43% ex-top5% mean -3.51% (sum  -4.35) sum  -2.07 worst -86.3% best  +65.6% median ex-2021  -2.2% | worst 1% -38%
+daily covered call +20% first expiry >= 7d, exit time10 (premium median 3.8% of spot)
+    IS 2020-23                         n  258 ( 5.0/mo) median  -2.8% win  42% ex-top5% mean -6.83% (sum -16.80) sum -13.49 worst -141.2% best  +46.1% median ex-2021  -4.8% | worst 1% -50%
+    OOS 2024+                          n  128 ( 3.9/mo) median  -4.9% win  35% ex-top5% mean -6.57% (sum  -8.02) sum  -6.39 worst -87.8% best  +45.4% median ex-2021  -4.9% | worst 1% -64%
+daily covered call +20% first expiry >= 7d, exit time5 (premium median 3.9% of spot)
+    IS 2020-23                         n  261 ( 5.1/mo) median  -4.8% win  39% ex-top5% mean -6.59% (sum -16.35) sum -13.04 worst -57.6% best  +38.8% median ex-2021  -6.8% | worst 1% -43%
+    OOS 2024+                          n  129 ( 3.9/mo) median  -3.6% win  36% ex-top5% mean -6.10% (sum  -7.50) sum  -6.07 worst -79.3% best  +45.8% median ex-2021  -3.6% | worst 1% -58%
 daily long ATM put first expiry >= 7d, exit expiry (premium median 12.4% of spot)
     IS 2020-23                         n  259 ( 5.0/mo) median -51.5% win  33% ex-top5% mean -32.14% (sum -79.38) sum -29.70 worst -100.0% best +968.1% median ex-2021 -60.0% | worst 1% -100%
     OOS 2024+                          n  132 ( 4.0/mo) median -85.7% win  27% ex-top5% mean -49.92% (sum -62.90) sum -48.59 worst -100.0% best +354.5% median ex-2021 -85.7% | worst 1% -100%
@@ -62,6 +98,42 @@ daily bear call spread +20%/+40% first expiry >= 14d, exit time10 (premium media
 daily bear call spread +20%/+40% first expiry >= 14d, exit time5 (premium median 1.9% of spot)
     IS 2020-23                         n  163 ( 3.3/mo) median  -6.4% win  29% ex-top5% mean -14.98% (sum -23.21) sum -22.24 worst -102.4% best  +19.5% median ex-2021  -6.4% | worst 1% -97%
     OOS 2024+                          n   64 ( 2.1/mo) median  -5.3% win  25% ex-top5% mean -13.00% (sum  -7.93) sum  -7.43 worst -93.2% best  +24.3% median ex-2021  -5.3% | worst 1% -81%
+daily bull put spread -0%/-20% first expiry >= 14d, exit expiry (premium median 7.0% of spot)
+    IS 2020-23                         n  218 ( 4.3/mo) median  -0.6% win  50% ex-top5% mean -19.26% (sum -40.06) sum -29.74 worst -100.0% best +144.2% median ex-2021  +1.0% | worst 1% -100%
+    OOS 2024+                          n  105 ( 3.3/mo) median  +3.6% win  50% ex-top5% mean -13.68% (sum -13.68) sum  -9.58 worst -100.0% best +100.0% median ex-2021  +3.6% | worst 1% -100%
+daily bull put spread -0%/-20% first expiry >= 14d, exit time10 (premium median 7.0% of spot)
+    IS 2020-23                         n  218 ( 4.3/mo) median -18.7% win  35% ex-top5% mean -40.30% (sum -83.82) sum -76.49 worst -407.7% best +108.5% median ex-2021 -18.7% | worst 1% -307%
+    OOS 2024+                          n  105 ( 3.3/mo) median -25.0% win  38% ex-top5% mean -52.65% (sum -52.65) sum -49.40 worst -522.2% best  +83.3% median ex-2021 -25.0% | worst 1% -272%
+daily bull put spread -0%/-20% first expiry >= 14d, exit time5 (premium median 7.0% of spot)
+    IS 2020-23                         n  218 ( 4.3/mo) median -26.2% win  21% ex-top5% mean -39.38% (sum -81.91) sum -76.73 worst -372.7% best  +75.9% median ex-2021 -28.8% | worst 1% -212%
+    OOS 2024+                          n  106 ( 3.4/mo) median -27.4% win  25% ex-top5% mean -55.17% (sum -55.72) sum -53.50 worst -462.5% best  +55.6% median ex-2021 -27.4% | worst 1% -411%
+daily bull put spread -20%/-40% first expiry >= 14d, exit expiry (premium median 3.3% of spot)
+    IS 2020-23                         n  155 ( 3.1/mo) median  +5.3% win  63% ex-top5% mean -12.82% (sum -18.98) sum -14.39 worst -100.0% best  +92.3% median ex-2021  +5.3% | worst 1% -100%
+    OOS 2024+                          n   68 ( 2.2/mo) median  +4.2% win  63% ex-top5% mean -10.54% (sum  -6.85) sum  -4.54 worst -100.0% best +100.0% median ex-2021  +4.2% | worst 1% -100%
+daily bull put spread -20%/-40% first expiry >= 14d, exit time10 (premium median 3.3% of spot)
+    IS 2020-23                         n  155 ( 3.1/mo) median  -0.3% win  45% ex-top5% mean -24.29% (sum -35.96) sum -33.09 worst -318.2% best  +59.6% median ex-2021  +0.0% | worst 1% -200%
+    OOS 2024+                          n   68 ( 2.2/mo) median  -9.5% win  40% ex-top5% mean -30.95% (sum -20.12) sum -18.38 worst -522.2% best  +83.3% median ex-2021  -9.5% | worst 1% -271%
+daily bull put spread -20%/-40% first expiry >= 14d, exit time5 (premium median 3.3% of spot)
+    IS 2020-23                         n  155 ( 3.1/mo) median  -8.1% win  28% ex-top5% mean -22.37% (sum -33.11) sum -31.35 worst -372.7% best  +31.8% median ex-2021  -7.4% | worst 1% -181%
+    OOS 2024+                          n   69 ( 2.2/mo) median -13.6% win  25% ex-top5% mean -32.87% (sum -21.69) sum -21.11 worst -411.1% best  +30.8% median ex-2021 -13.6% | worst 1% -308%
+daily covered call +0% first expiry >= 14d, exit expiry (premium median 9.9% of spot)
+    IS 2020-23                         n  259 ( 5.0/mo) median  +2.6% win  54% ex-top5% mean -3.60% (sum  -8.90) sum  -5.44 worst -71.1% best  +41.7% median ex-2021  +2.1% | worst 1% -60%
+    OOS 2024+                          n  130 ( 3.9/mo) median  +3.1% win  56% ex-top5% mean -1.80% (sum  -2.23) sum  -0.79 worst -60.4% best  +33.2% median ex-2021  +3.1% | worst 1% -39%
+daily covered call +0% first expiry >= 14d, exit time10 (premium median 9.9% of spot)
+    IS 2020-23                         n  256 ( 5.0/mo) median  -1.1% win  46% ex-top5% mean -6.00% (sum -14.64) sum -12.33 worst -63.5% best  +35.1% median ex-2021  -2.6% | worst 1% -42%
+    OOS 2024+                          n  128 ( 3.9/mo) median  -4.2% win  34% ex-top5% mean -7.34% (sum  -8.96) sum  -7.84 worst -77.2% best  +30.3% median ex-2021  -4.2% | worst 1% -60%
+daily covered call +0% first expiry >= 14d, exit time5 (premium median 10.0% of spot)
+    IS 2020-23                         n  260 ( 5.1/mo) median  -5.4% win  32% ex-top5% mean -8.16% (sum -20.16) sum -18.55 worst -110.0% best  +18.0% median ex-2021  -5.7% | worst 1% -45%
+    OOS 2024+                          n  130 ( 3.9/mo) median  -3.4% win  29% ex-top5% mean -9.01% (sum -11.17) sum -10.37 worst -123.5% best  +30.8% median ex-2021  -3.4% | worst 1% -74%
+daily covered call +20% first expiry >= 14d, exit expiry (premium median 4.9% of spot)
+    IS 2020-23                         n  259 ( 5.0/mo) median  -0.3% win  50% ex-top5% mean -3.60% (sum  -8.90) sum  -4.33 worst -71.1% best  +51.5% median ex-2021  -0.7% | worst 1% -62%
+    OOS 2024+                          n  130 ( 3.9/mo) median  +0.3% win  50% ex-top5% mean -1.14% (sum  -1.41) sum  +1.22 worst -63.1% best  +65.6% median ex-2021  +0.3% | worst 1% -42%
+daily covered call +20% first expiry >= 14d, exit time10 (premium median 4.8% of spot)
+    IS 2020-23                         n  256 ( 5.0/mo) median  -1.8% win  46% ex-top5% mean -5.46% (sum -13.32) sum  -9.88 worst -65.7% best  +38.1% median ex-2021  -2.8% | worst 1% -49%
+    OOS 2024+                          n  128 ( 3.9/mo) median  -4.1% win  41% ex-top5% mean -4.83% (sum  -5.89) sum  -4.03 worst -59.9% best  +45.4% median ex-2021  -4.1% | worst 1% -57%
+daily covered call +20% first expiry >= 14d, exit time5 (premium median 5.0% of spot)
+    IS 2020-23                         n  260 ( 5.1/mo) median  -4.8% win  37% ex-top5% mean -6.61% (sum -16.33) sum -13.26 worst -58.5% best  +36.3% median ex-2021  -5.7% | worst 1% -45%
+    OOS 2024+                          n  130 ( 3.9/mo) median  -2.9% win  37% ex-top5% mean -5.93% (sum  -7.35) sum  -5.95 worst -78.9% best  +45.8% median ex-2021  -2.9% | worst 1% -59%
 daily long ATM put first expiry >= 14d, exit expiry (premium median 15.0% of spot)
     IS 2020-23                         n  260 ( 5.1/mo) median -67.8% win  30% ex-top5% mean -40.88% (sum -100.98) sum -51.59 worst -100.0% best +968.1% median ex-2021 -71.8% | worst 1% -100%
     OOS 2024+                          n  131 ( 4.0/mo) median -99.1% win  24% ex-top5% mean -53.36% (sum -66.70) sum -56.95 worst -100.0% best +243.2% median ex-2021 -99.1% | worst 1% -100%
@@ -98,6 +170,42 @@ intraday bear call spread +20%/+40% first expiry >= 7d, exit time10 (premium med
 intraday bear call spread +20%/+40% first expiry >= 7d, exit time5 (premium median 1.8% of spot)
     IS 2020-23                         n  123 ( 2.4/mo) median  -2.2% win  37% ex-top5% mean -10.27% (sum -12.02) sum -10.96 worst -95.2% best  +36.4% median ex-2021  -4.3% | worst 1% -88%
     OOS 2024+                          n   62 ( 1.8/mo) median  -0.0% win  40% ex-top5% mean -12.92% (sum  -7.62) sum  -7.32 worst -160.2% best  +15.0% median ex-2021  -0.0% | worst 1% -111%
+intraday bull put spread -0%/-20% first expiry >= 7d, exit expiry (premium median 6.0% of spot)
+    IS 2020-23                         n  162 ( 3.1/mo) median  +0.2% win  51% ex-top5% mean -17.85% (sum -27.48) sum -19.24 worst -100.0% best +183.0% median ex-2021  +6.9% | worst 1% -100%
+    OOS 2024+                          n  102 ( 3.0/mo) median  -7.4% win  49% ex-top5% mean -20.12% (sum -19.52) sum -15.72 worst -100.0% best +100.0% median ex-2021  -7.4% | worst 1% -100%
+intraday bull put spread -0%/-20% first expiry >= 7d, exit time10 (premium median 6.0% of spot)
+    IS 2020-23                         n  163 ( 3.2/mo) median -17.9% win  37% ex-top5% mean -35.60% (sum -55.19) sum -47.30 worst -277.8% best +181.1% median ex-2021 -17.1% | worst 1% -255%
+    OOS 2024+                          n  102 ( 3.0/mo) median -14.4% win  41% ex-top5% mean -41.63% (sum -40.38) sum -37.16 worst -318.5% best  +75.0% median ex-2021 -14.4% | worst 1% -233%
+intraday bull put spread -0%/-20% first expiry >= 7d, exit time5 (premium median 6.0% of spot)
+    IS 2020-23                         n  163 ( 3.2/mo) median -16.7% win  29% ex-top5% mean -30.64% (sum -47.49) sum -41.05 worst -216.3% best +137.7% median ex-2021 -15.7% | worst 1% -160%
+    OOS 2024+                          n  103 ( 3.1/mo) median -11.1% win  35% ex-top5% mean -34.18% (sum -33.50) sum -30.93 worst -200.0% best  +71.4% median ex-2021 -11.1% | worst 1% -193%
+intraday bull put spread -20%/-40% first expiry >= 7d, exit expiry (premium median 2.7% of spot)
+    IS 2020-23                         n  116 ( 2.3/mo) median  +3.8% win  65% ex-top5% mean -10.08% (sum -11.19) sum  -8.29 worst -100.0% best  +91.5% median ex-2021  +4.2% | worst 1% -100%
+    OOS 2024+                          n   53 ( 1.6/mo) median  +2.0% win  62% ex-top5% mean -14.65% (sum  -7.47) sum  -6.67 worst -100.0% best  +47.1% median ex-2021  +2.0% | worst 1% -100%
+intraday bull put spread -20%/-40% first expiry >= 7d, exit time10 (premium median 2.7% of spot)
+    IS 2020-23                         n  117 ( 2.3/mo) median  -0.0% win  44% ex-top5% mean -19.75% (sum -22.12) sum -19.36 worst -266.7% best  +88.5% median ex-2021  -0.0% | worst 1% -208%
+    OOS 2024+                          n   53 ( 1.6/mo) median  +0.0% win  51% ex-top5% mean -21.86% (sum -11.15) sum -10.69 worst -185.7% best  +26.7% median ex-2021  +0.0% | worst 1% -148%
+intraday bull put spread -20%/-40% first expiry >= 7d, exit time5 (premium median 2.7% of spot)
+    IS 2020-23                         n  117 ( 2.3/mo) median  -4.7% win  38% ex-top5% mean -15.44% (sum -17.30) sum -15.43 worst -216.3% best  +53.1% median ex-2021  -3.5% | worst 1% -110%
+    OOS 2024+                          n   54 ( 1.6/mo) median  -3.9% win  33% ex-top5% mean -23.74% (sum -12.34) sum -11.88 worst -142.9% best  +26.7% median ex-2021  -3.9% | worst 1% -129%
+intraday covered call +0% first expiry >= 7d, exit expiry (premium median 7.7% of spot)
+    IS 2020-23                         n  183 ( 3.6/mo) median  -0.2% win  48% ex-top5% mean -3.76% (sum  -6.55) sum  -4.34 worst -57.6% best  +49.9% median ex-2021  -0.1% | worst 1% -50%
+    OOS 2024+                          n  114 ( 3.4/mo) median  +0.2% win  50% ex-top5% mean -4.43% (sum  -4.83) sum  -3.70 worst -89.9% best  +46.3% median ex-2021  +0.2% | worst 1% -55%
+intraday covered call +0% first expiry >= 7d, exit time10 (premium median 7.7% of spot)
+    IS 2020-23                         n  182 ( 3.5/mo) median  -2.3% win  43% ex-top5% mean -6.49% (sum -11.23) sum  -9.63 worst -127.0% best  +30.9% median ex-2021  -4.0% | worst 1% -61%
+    OOS 2024+                          n  114 ( 3.4/mo) median  -2.8% win  41% ex-top5% mean -7.54% (sum  -8.22) sum  -7.57 worst -103.0% best  +19.4% median ex-2021  -2.8% | worst 1% -87%
+intraday covered call +0% first expiry >= 7d, exit time5 (premium median 7.7% of spot)
+    IS 2020-23                         n  185 ( 3.6/mo) median  -3.0% win  37% ex-top5% mean -6.86% (sum -12.07) sum -10.82 worst -127.0% best  +29.4% median ex-2021  -3.5% | worst 1% -98%
+    OOS 2024+                          n  115 ( 3.4/mo) median  -1.7% win  39% ex-top5% mean -6.94% (sum  -7.63) sum  -7.06 worst -103.0% best  +16.8% median ex-2021  -1.7% | worst 1% -80%
+intraday covered call +20% first expiry >= 7d, exit expiry (premium median 3.0% of spot)
+    IS 2020-23                         n  183 ( 3.6/mo) median  -1.3% win  46% ex-top5% mean -2.89% (sum  -5.02) sum  -1.73 worst -57.7% best  +49.9% median ex-2021  -0.5% | worst 1% -50%
+    OOS 2024+                          n  114 ( 3.4/mo) median  -2.6% win  41% ex-top5% mean -4.45% (sum  -4.85) sum  -3.08 worst -90.5% best  +68.7% median ex-2021  -2.6% | worst 1% -56%
+intraday covered call +20% first expiry >= 7d, exit time10 (premium median 2.9% of spot)
+    IS 2020-23                         n  182 ( 3.5/mo) median  -2.9% win  46% ex-top5% mean -5.28% (sum  -9.13) sum  -6.70 worst -127.0% best  +42.8% median ex-2021  -3.9% | worst 1% -63%
+    OOS 2024+                          n  114 ( 3.4/mo) median  -2.5% win  40% ex-top5% mean -6.38% (sum  -6.95) sum  -5.79 worst -103.0% best  +35.3% median ex-2021  -2.5% | worst 1% -87%
+intraday covered call +20% first expiry >= 7d, exit time5 (premium median 3.0% of spot)
+    IS 2020-23                         n  185 ( 3.6/mo) median  -3.6% win  44% ex-top5% mean -5.06% (sum  -8.91) sum  -6.74 worst -127.0% best  +39.5% median ex-2021  -3.7% | worst 1% -62%
+    OOS 2024+                          n  115 ( 3.4/mo) median  -2.1% win  43% ex-top5% mean -5.84% (sum  -6.42) sum  -5.44 worst -103.0% best  +22.4% median ex-2021  -2.1% | worst 1% -81%
 intraday long ATM put first expiry >= 7d, exit expiry (premium median 10.2% of spot)
     IS 2020-23                         n  183 ( 3.6/mo) median -85.2% win  32% ex-top5% mean -43.36% (sum -75.44) sum -54.87 worst -100.0% best +360.0% median ex-2021 -97.5% | worst 1% -100%
     OOS 2024+                          n  115 ( 3.4/mo) median -66.2% win  33% ex-top5% mean -33.47% (sum -36.82) sum -19.81 worst -100.0% best +432.3% median ex-2021 -66.2% | worst 1% -100%
@@ -134,6 +242,42 @@ intraday bear call spread +20%/+40% first expiry >= 14d, exit time10 (premium me
 intraday bear call spread +20%/+40% first expiry >= 14d, exit time5 (premium median 1.8% of spot)
     IS 2020-23                         n  113 ( 2.2/mo) median  -4.8% win  25% ex-top5% mean -12.01% (sum -12.97) sum -12.19 worst -130.6% best  +36.4% median ex-2021  -5.3% | worst 1% -94%
     OOS 2024+                          n   71 ( 2.1/mo) median  -5.9% win  20% ex-top5% mean -14.19% (sum  -9.65) sum  -9.31 worst -145.3% best  +15.0% median ex-2021  -5.9% | worst 1% -87%
+intraday bull put spread -0%/-20% first expiry >= 14d, exit expiry (premium median 6.2% of spot)
+    IS 2020-23                         n  155 ( 3.0/mo) median  +0.5% win  50% ex-top5% mean -21.07% (sum -31.18) sum -24.88 worst -100.0% best +125.6% median ex-2021  +9.3% | worst 1% -100%
+    OOS 2024+                          n   94 ( 2.8/mo) median  -2.4% win  49% ex-top5% mean -17.64% (sum -15.88) sum -12.67 worst -100.0% best +100.0% median ex-2021  -2.4% | worst 1% -100%
+intraday bull put spread -0%/-20% first expiry >= 14d, exit time10 (premium median 6.2% of spot)
+    IS 2020-23                         n  156 ( 3.0/mo) median -22.3% win  31% ex-top5% mean -38.35% (sum -57.14) sum -51.56 worst -266.7% best +123.3% median ex-2021 -17.1% | worst 1% -236%
+    OOS 2024+                          n   95 ( 2.8/mo) median -19.4% win  36% ex-top5% mean -45.12% (sum -41.06) sum -38.78 worst -392.3% best  +61.0% median ex-2021 -19.4% | worst 1% -369%
+intraday bull put spread -0%/-20% first expiry >= 14d, exit time5 (premium median 6.2% of spot)
+    IS 2020-23                         n  157 ( 3.0/mo) median -22.2% win  18% ex-top5% mean -34.47% (sum -51.70) sum -47.47 worst -161.5% best +118.2% median ex-2021 -22.2% | worst 1% -158%
+    OOS 2024+                          n   97 ( 2.9/mo) median -27.1% win  27% ex-top5% mean -43.87% (sum -40.80) sum -39.25 worst -489.3% best  +46.4% median ex-2021 -27.1% | worst 1% -212%
+intraday bull put spread -20%/-40% first expiry >= 14d, exit expiry (premium median 2.7% of spot)
+    IS 2020-23                         n  101 ( 2.0/mo) median  +5.3% win  66% ex-top5% mean -12.15% (sum -11.66) sum  -9.02 worst -100.0% best  +92.3% median ex-2021  +6.2% | worst 1% -100%
+    OOS 2024+                          n   54 ( 1.6/mo) median  +4.5% win  69% ex-top5% mean -9.39% (sum  -4.88) sum  -4.12 worst -100.0% best  +47.1% median ex-2021  +4.5% | worst 1% -100%
+intraday bull put spread -20%/-40% first expiry >= 14d, exit time10 (premium median 2.7% of spot)
+    IS 2020-23                         n  101 ( 2.0/mo) median  -4.9% win  37% ex-top5% mean -18.23% (sum -17.50) sum -15.07 worst -266.7% best  +86.5% median ex-2021  -2.6% | worst 1% -119%
+    OOS 2024+                          n   54 ( 1.6/mo) median  -1.0% win  48% ex-top5% mean -16.61% (sum  -8.64) sum  -8.10 worst -185.7% best  +28.4% median ex-2021  -1.0% | worst 1% -140%
+intraday bull put spread -20%/-40% first expiry >= 14d, exit time5 (premium median 2.8% of spot)
+    IS 2020-23                         n  102 ( 2.0/mo) median  -6.0% win  25% ex-top5% mean -15.26% (sum -14.80) sum -12.68 worst -93.3% best  +82.7% median ex-2021  -6.1% | worst 1% -91%
+    OOS 2024+                          n   56 ( 1.7/mo) median  -9.0% win  20% ex-top5% mean -28.01% (sum -15.13) sum -14.78 worst -142.9% best  +22.8% median ex-2021  -9.0% | worst 1% -135%
+intraday covered call +0% first expiry >= 14d, exit expiry (premium median 8.6% of spot)
+    IS 2020-23                         n  182 ( 3.5/mo) median  +0.1% win  51% ex-top5% mean -3.98% (sum  -6.88) sum  -4.32 worst -57.6% best  +49.9% median ex-2021  +1.4% | worst 1% -50%
+    OOS 2024+                          n  112 ( 3.3/mo) median  +2.7% win  56% ex-top5% mean -1.67% (sum  -1.78) sum  -0.46 worst -57.6% best  +46.3% median ex-2021  +2.7% | worst 1% -31%
+intraday covered call +0% first expiry >= 14d, exit time10 (premium median 8.6% of spot)
+    IS 2020-23                         n  176 ( 3.4/mo) median  -2.8% win  41% ex-top5% mean -5.75% (sum  -9.66) sum  -8.20 worst -96.5% best  +30.9% median ex-2021  -2.9% | worst 1% -47%
+    OOS 2024+                          n  111 ( 3.3/mo) median  -1.0% win  44% ex-top5% mean -4.92% (sum  -5.21) sum  -4.47 worst -43.2% best  +19.4% median ex-2021  -1.0% | worst 1% -41%
+intraday covered call +0% first expiry >= 14d, exit time5 (premium median 8.6% of spot)
+    IS 2020-23                         n  184 ( 3.6/mo) median  -3.8% win  34% ex-top5% mean -6.82% (sum -11.93) sum -10.66 worst -123.7% best  +30.0% median ex-2021  -3.8% | worst 1% -61%
+    OOS 2024+                          n  115 ( 3.4/mo) median  -3.3% win  33% ex-top5% mean -6.35% (sum  -6.99) sum  -6.42 worst -81.8% best  +16.8% median ex-2021  -3.3% | worst 1% -44%
+intraday covered call +20% first expiry >= 14d, exit expiry (premium median 3.8% of spot)
+    IS 2020-23                         n  182 ( 3.5/mo) median  -0.3% win  48% ex-top5% mean -2.79% (sum  -4.83) sum  -1.43 worst -57.7% best  +49.9% median ex-2021  +1.4% | worst 1% -51%
+    OOS 2024+                          n  112 ( 3.3/mo) median  -1.5% win  48% ex-top5% mean -1.21% (sum  -1.29) sum  +0.74 worst -58.4% best  +68.7% median ex-2021  -1.5% | worst 1% -36%
+intraday covered call +20% first expiry >= 14d, exit time10 (premium median 3.8% of spot)
+    IS 2020-23                         n  176 ( 3.4/mo) median  -2.3% win  46% ex-top5% mean -4.02% (sum  -6.75) sum  -4.34 worst -96.5% best  +42.8% median ex-2021  -2.3% | worst 1% -48%
+    OOS 2024+                          n  112 ( 3.3/mo) median  -1.9% win  42% ex-top5% mean -3.76% (sum  -4.02) sum  -2.81 worst -42.2% best  +37.3% median ex-2021  -1.9% | worst 1% -41%
+intraday covered call +20% first expiry >= 14d, exit time5 (premium median 3.8% of spot)
+    IS 2020-23                         n  184 ( 3.6/mo) median  -2.4% win  43% ex-top5% mean -4.30% (sum  -7.53) sum  -5.54 worst -92.9% best  +39.5% median ex-2021  -2.8% | worst 1% -47%
+    OOS 2024+                          n  115 ( 3.4/mo) median  -3.0% win  43% ex-top5% mean -5.02% (sum  -5.52) sum  -4.67 worst -83.1% best  +17.7% median ex-2021  -3.0% | worst 1% -44%
 intraday long ATM put first expiry >= 14d, exit expiry (premium median 13.0% of spot)
     IS 2020-23                         n  182 ( 3.5/mo) median -81.6% win  32% ex-top5% mean -43.92% (sum -75.98) sum -55.79 worst -100.0% best +276.7% median ex-2021 -100.0% | worst 1% -100%
     OOS 2024+                          n  113 ( 3.3/mo) median -77.6% win  28% ex-top5% mean -47.52% (sum -51.33) sum -39.09 worst -100.0% best +422.5% median ex-2021 -77.6% | worst 1% -100%
