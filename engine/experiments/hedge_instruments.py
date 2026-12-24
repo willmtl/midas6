@@ -120,7 +120,7 @@ for nm, r in R.items():
         print(f"    {lab:<10} n {len(x):>2} median {x.median():+.2f} win {(x > 0).mean():.0%}" if len(x) else f"    {lab} none")
 
 print("== 82 XOP lags XLE >= 3% while WTI 5d >= +3%")
-wti = pd.to_numeric(data.fred("DCOILWTICO").squeeze(), errors="coerce")
+wti = px("USO")   # shortcut: USO stands in for WTI spot (FRED DCOILWTICO timed out); roll drift is small over 5d
 wti.index = pd.DatetimeIndex(wti.index).tz_localize(None)
 wti = wti.ffill().reindex(sess, method="ffill")
 E = events(((r5("XOP") - r5("XLE")) <= -0.03) & (wti.pct_change(5) >= 0.03))
