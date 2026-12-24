@@ -59,3 +59,5 @@ for nm, L in P.items():
     n[nm] = len(L)
 print("events per sleeve", n, flush=True)
 pd.DataFrame(out).to_csv("_short_r44.csv")
+for k in ("raw", "SPY-hedged"):   # per-event daily paths for the robustness check (sharpe3_round44b.py)
+    pd.concat(P[f"ATM short fee >= 10% {k}"], axis=1, keys=range(len(P[f"ATM short fee >= 10% {k}"]))).to_parquet(f"_atm_events_{k}.parquet")
