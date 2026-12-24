@@ -1,5 +1,5 @@
 """Sharpe-3 round 42: more wheel items on the live QQQ wheel (lev 1, cached chains), written to _wheel_r42.csv for backend/sharpe3_round41.py.
-4 ITM covered call (call delta .65/.75); 12 semivariance delta (trailing 21d down/up semivariance above its IS median: 0.15 put, else 0.25);
+10 sticky strike (after a down close, the prior session's 0.20-delta strike); 4 ITM covered call (call delta .65/.75); 12 semivariance delta (trailing 21d down/up semivariance above its IS median: 0.15 put, else 0.25);
 11 skew steepening (7d 0.20-delta put IV minus 0.50-delta put IV rose / fell vs the prior session: sell only then);
 25 conformal strike (strike = spot * (1 + 10% quantile of trailing 252 vol-normalized 5-session returns * current 21d vol));
 24 meta-labeling (logistic on 5d return, 21d vol, VXN; label = next 5 sessions return > -2.5%; fit IS, sell only where p > IS 30th pct)."""
@@ -47,14 +47,17 @@ q10 = z5.rolling(252, min_periods=126).quantile(.1)
 conf = lambda f, g: (g.strike - g.spot * (1 + q10.get(pd.Timestamp(f), np.nan) * vol.get(pd.Timestamp(f), np.nan))).abs().idxmin() \
     if np.isfinite(q10.get(pd.Timestamp(f), np.nan)) else None
 
-sk = {}
+sk, k20 = {}, {}
 for d in sess:
     try:
         g = pick7(d, T.surface(d, 'P', bt.rate[d]))
         sk[d] = g.iv.loc[(g.delta.abs() - .2).abs().idxmin()] - g.iv.loc[(g.delta.abs() - .5).abs().idxmin()] if len(g) else np.nan
+        k20[d] = g.strike.loc[(g.delta.abs() - .2).abs().idxmin()] if len(g) else np.nan
     except Exception:
         sk[d] = np.nan
 dsk = pd.Series(sk).diff()
+k20 = pd.Series(k20).shift(1)  # 10 sticky strike: after a down close, sell the strike the 0.20 delta pointed at the session before
+sticky = lambda f, g: (g.strike - k20.get(pd.Timestamp(f), np.nan)).abs().idxmin() if r.get(pd.Timestamp(f), 0) < 0 and np.isfinite(k20.get(pd.Timestamp(f), np.nan)) else None
 
 vxn = pd.read_csv('_vxn.csv', index_col=0, parse_dates=True).value.reindex(sess).ffill()
 X = pd.DataFrame({'r5': c / c.shift(5) - 1, 'vol': vol, 'vxn': vxn / 100})
@@ -71,7 +74,7 @@ print('meta-label weights', np.round(w, 2), flush=True)
 
 V = {'call delta .65': {'cd': .65}, 'call delta .75': {'cd': .75}, 'semivariance delta': {'choose': by_put(semi_d)},
      'skew steepening only': {'puts': base_puts & (dsk > 0)}, 'skew flattening only': {'puts': base_puts & (dsk <= 0)},
-     'conformal strike': {'choose': by_put(conf)}, 'meta-label p > IS 30th pct': {'puts': base_puts & (P > P[IS].quantile(.3))}}
+     'conformal strike': {'choose': by_put(conf)}, 'sticky strike after down days': {'choose': by_put(sticky)}, 'meta-label p > IS 30th pct': {'puts': base_puts & (P > P[IS].quantile(.3))}}
 import os
 out = pd.read_csv('_wheel_r42.csv', index_col=0, parse_dates=True) if os.path.exists('_wheel_r42.csv') else pd.DataFrame()
 for name, k in V.items():

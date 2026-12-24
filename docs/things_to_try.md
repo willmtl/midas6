@@ -576,15 +576,15 @@ BTC sleeves and portfolio validation
 Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live stack.
 
 - [x] 1. Fixed-premium strike instead of fixed 0.20 delta. Refuted, round 41 (engine/reports/sharpe3_round41_wheel_entry_premium.md).
-- [ ] 2. Broken-wing put butterfly in place of the monthly 2/8% put spread.
-- [ ] 3. Deep-ITM call as stock replacement for assigned shares.
+- [x] 2. Broken-wing put butterfly in place of the monthly 2/8% put spread. Refuted, round 43 (engine/reports/sharpe3_round43_rebuilt_legs.md).
+- [x] 3. Deep-ITM call as stock replacement for assigned shares. Refuted, round 43 (engine/reports/sharpe3_round43_rebuilt_legs.md).
 - [x] 4. In-the-money covered call (0.65-0.75 delta) to exit assigned shares fast. Refuted, round 42 (engine/reports/sharpe3_round42_wheel_strike_timing.md).
 - [ ] 5. Variance-swap-replicated variance risk premium as a size gate. Proxy VXN - realized tested (round 39): sign flips IS/OOS, not adopted; true replication needs option strip (ThetaData). [report](../engine/reports/sharpe3_round39_garch_vxn.md)
 - [x] 6. GARCH(1,1) / EGARCH forecast vs implied. Round 39: VXN - GARCH sign consistent IS/OOS (top decile p4 3.55/5.82, bottom 1.43/1.61) but no sizing beats turbulence + .5 EY on IS; OOS max 2.99. Not adopted. [report](../engine/reports/sharpe3_round39_garch_vxn.md)
 - [x] 7. Hidden Markov regime model. Refuted (round 37): best IS pick (turbulence + HMM p>.8) OOS 2.78 < turbulence alone 2.88. [report](../engine/reports/sharpe3_round37_regime_gates.md)
 - [x] 8. Change-point detection on QQQ volatility. Refuted (round 37): CUSUM best OOS 2.95 rests on 7% of OOS days; IS-ranked below turbulence alone. [report](../engine/reports/sharpe3_round37_regime_gates.md)
-- [ ] 9. Vol-of-vol gate for the weekly double calendar.
-- [ ] 10. Sticky-strike vs sticky-delta after down days.
+- [x] 9. Vol-of-vol gate for the weekly double calendar. Refuted, round 43 (engine/reports/sharpe3_round43_rebuilt_legs.md).
+- [x] 10. Sticky-strike vs sticky-delta after down days. Refuted, round 43 (engine/reports/sharpe3_round43_rebuilt_legs.md).
 - [x] 11. Skew steepening day-over-day as entry timing. Refuted, round 42 (engine/reports/sharpe3_round42_wheel_strike_timing.md).
 - [x] 12. Downside / upside semivariance ratio as delta selector. Refuted, round 42 (engine/reports/sharpe3_round42_wheel_strike_timing.md).
 - [x] 13. Half-Kelly sizing per stack leg. Refuted (round 40, per-leg streams built): half-Kelly OOS 2.74 vs live legs 2.91. [report](../engine/reports/sharpe3_round40_leg_sizing.md)
