@@ -123,7 +123,8 @@ def paper():
     print(f'last session {idx[last].date()}: {len(new)} new fade signals, ledger {len(rows) + len(new)}')
     for r in new: print(r)
 
-if __name__ == '__main__' and sys.argv[1:] == ['paper']: paper(); sys.exit()
+if __name__ == '__main__' and sys.argv[1:] == ['paper']:
+    paper(); import engine.experiments.squeeze_entry4 as E4; E4.paper(); sys.exit()
 if __name__ == '__main__':
     Q = E.panels(); Q['DV20'] = E.dv20(Q); say('panels', Q['C'].shape)
     FE, AV = borrow(Q['idx'], Q['cols']); SPL = E.splits(Q['C'])

@@ -633,3 +633,4 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [x] Short-squeeze long entries at other times (first alarm day, early +15/25%, second leg after a pullback) and a hard-to-borrow universe (fee >= 20%). **Refuted** (log 196): 3% of configs positive median in either half; IS-best +3.6% IS, -7.8% OOS.
 - [x] Short-squeeze with short interest / free float (SEC EntityPublicFloat). **Refuted** (log 197): detection no better OOS, long entries 0% positive IS. Needs a point-in-time vendor float history to retest.
 - [x] Short-squeeze intraday long entries on the log 196 setups (open, prior-day-high, opening range, 5% dip). **Refuted** (log 198): 0% of configs positive median OOS; the lone dip survivor fails its neighbours.
+- [ ] Paper-test the short-squeeze dip entry (log 199): ledger paper/squeeze_dip.jsonl; score at >= 30 signals (~mid 2027).

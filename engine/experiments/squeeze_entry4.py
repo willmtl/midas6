@@ -8,7 +8,7 @@ Exits: stop at the day's low up to the entry bar ('daylow') or entry x (1 - 15/2
 bar (stop first), then on daily bars (gaps fill at the open); else the close of session T (T = 1: same-day close).
 Costs 0.5% round trip at >= $5, 1.5% under (as log 189). Grid fit on IS 2020-23 by median (n >= 30), judged on OOS 2024+.
   deck-stack exec backend -- timeout 3h env THREADS=1 python -u -W ignore -m engine.experiments.squeeze_entry4"""
-import itertools, os, numpy as np, pandas as pd
+import itertools, json, os, sys, numpy as np, pandas as pd
 from concurrent.futures import ThreadPoolExecutor
 import engine.experiments.squeeze_entry as E
 import engine.experiments.squeeze_entry2 as E2
@@ -17,6 +17,25 @@ import engine.experiments.squeeze_fade as F
 OUT = 'engine/reports/squeeze_entry4'
 RULES, STOPS, TARGETS, TIMES = ('open', 'PH', 'ORB', 'dip'), ('daylow', .15, .25), (0, .3, .6), (1, 5, 10, 20)
 K = ['univ', 'trig', 'g', 'rule', 'stop', 'target', 'time']
+PAPER = F.D.ROOT / 'paper' / 'squeeze_dip.jsonl'
+
+def paper():
+    """Forward test of log 198's lone survivor (run by squeeze_fade paper, weekdays): log each new top-0.5% alarm name up >= 25% in
+    3 sessions (last 5 sessions) to an append-only ledger. The trade (buy 5% under the next open, stop -25%, target +30%, 10 sessions)
+    is scored later from 5-minute bars by this backtest; the ledger only fixes the signals before the outcome is known."""
+    rows = [json.loads(l) for l in PAPER.read_text().splitlines()] if PAPER.exists() else []
+    seen = {(r['date'], r['ticker']) for r in rows}
+    Q = E.panels(); Q['DV20'] = E.dv20(Q); FE, _ = F.borrow(Q['idx'], Q['cols']); idx, last = Q['idx'], len(Q['idx']) - 1
+    T = E3.events(Q, FE); T = T[(T.univ == 'q0.5%') & (T.trig == 'early') & (T.g == .25) & (T.i >= last - 4)]
+    new = [dict(date=str(idx[x.i].date()), recorded=str(pd.Timestamp.now('UTC')), ticker=Q['cols'][x.j], close=float(Q['C'].iat[x.i, x.j]))
+           for x in T.itertuples()]
+    new = [r for r in new if (r['date'], r['ticker']) not in seen]
+    PAPER.parent.mkdir(parents=True, exist_ok=True)
+    with PAPER.open('a') as f: f.writelines(json.dumps(r) + '\n' for r in new)
+    print(f'{len(new)} new dip signals, ledger {len(rows) + len(new)}')
+    for r in new: print(r)
+
+if __name__ == '__main__' and sys.argv[1:] == ['paper']: paper(); sys.exit()
 
 def entries(T, Q, B):
     """One row per (event, rule): entry price, same-day low so far, and the later bars' low / high / close."""

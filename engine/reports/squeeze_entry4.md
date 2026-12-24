@@ -29,3 +29,10 @@ confirmation day: [squeeze_entry2](squeeze_entry2.md) part (b) (log 189).
   stop -25%, target +30%, 10 sessions: IS median +3.1%, ex-top-5% mean +3.3%, n120; OOS +2.1%, +1.8%, n76; worst -28%) is isolated:
   target none or +60%, stop -15% or the day low, and the top-2% alarm version are all negative OOS (to -15%). It is the median landing
   between a -25% stop and a +30% target on a split outcome, not an edge. 3 of 1,908 configs positive in both halves is chance level.
+
+## Forward test (log 199)
+Chance is the expected verdict, but the dip config is the only long entry positive in both halves, so it is paper-tested rather than
+dropped: `python -m engine.experiments.squeeze_entry4 paper` (run by the daily `squeeze-fade-paper-daily` Celery job, 23:10 weekdays)
+appends each new top-0.5% alarm name up >= 25% in 3 sessions to `paper/squeeze_dip.jsonl` under the data root. Score it with this
+backtest once 5-minute bars exist; it counts as a way in only if the forward median is positive on >= 30 signals (about 1 per week).
+First run 2026-12-24: 3 signals (ABSI, YSS 2026-12-18; CCOI 2026-12-17).
