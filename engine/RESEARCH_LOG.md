@@ -17691,3 +17691,9 @@ End-of-day 14 ETFs (722 trades): hold 299.2, every variant lower. Report: engine
 - Pools: SI / free float >= 30%, IBorrowDesk fee >= 50%, < 100k shares available, in combinations, with and without the top-2% alarm; no $3 floor.
 - Precision (+50% in 10 sessions): best stacks 4.7% IS / 1.2% OOS (all three), 7.0% / 6.3% (alarm + fee), vs the alarm alone 7.6% / 6.7%. No gain.
 - Entries (log 196 grid): 0 of 558 configs positive in both halves; IS-best all-three early +15%: IS +5.0% (n36), OOS -14.5% (n42). Report: engine/reports/squeeze_classic.md.
+
+## 2026-12-24 p4 + 0.5 FCF yield rerun with real IBorrowDesk borrow fees: holds, lead kept
+- Short leg pays each name's IBorrowDesk fee (day before); missing names pay 0.5% or 5%. Book scale fixed, so fees show as lost return.
+- FCF yield p4 + 0.5: OOS track 2.65 / alt 2.47 (assumed fees 2.64 / 2.46; real fees x2 2.63 / 2.46). Stack: alt OOS 2.17 -> 2.26.
+- Real borrow paid 0.7-2.6 %/yr of the book vs 2.0-2.6 assumed; lower since 2024. Tails unchanged: alt OOS monthly gain +0.8 pp, without top 5 -11.1. Diversifier only.
+- Report: engine/reports/ey_explore_borrow.md.
