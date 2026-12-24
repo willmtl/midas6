@@ -17691,3 +17691,10 @@ End-of-day 14 ETFs (722 trades): hold 299.2, every variant lower. Report: engine
 - Pools: SI / free float >= 30%, IBorrowDesk fee >= 50%, < 100k shares available, in combinations, with and without the top-2% alarm; no $3 floor.
 - Precision (+50% in 10 sessions): best stacks 4.7% IS / 1.2% OOS (all three), 7.0% / 6.3% (alarm + fee), vs the alarm alone 7.6% / 6.7%. No gain.
 - Entries (log 196 grid): 0 of 558 configs positive in both halves; IS-best all-three early +15%: IS +5.0% (n36), OOS -14.5% (n42). Report: engine/reports/squeeze_classic.md.
+
+## 2026-12-24 Buybacks, search for a tradable form: long/short, post-earnings window, short puts, index blackout timing, all refuted
+- Long shrinkers / short diluters (`backend/buyback_ls.py`, 75 cells, 2%/yr borrow): median Sharpe 2010-20 0.05, 2024+ -0.20; in-sample best 2010-23 Sharpe 0.58, 2024+ -0.44.
+- Post-earnings window (`backend/buyback_window.py`, 60,392 events 2017+): heavy buyback cash vs SPY, 10 sessions: +0.01% in-sample, -0.41% (t -2.7) from 2024 on; top minus bottom t 0.2 from 2024 on.
+- 5% OTM ~30 DTE short puts on 118 names (`backend/buyback_puts.py`): 2020-23 shrinkers -0.28%/trade vs all -0.19%; heavy minus light t 0.3.
+- Index blackout timing on SPY/QQQ (`backend/buyback_blackout.py`): quintiles not monotonic, placebo p 0.28-0.98 in-sample.
+- No tradable buyback edge; the shrinker book's exposure = USMV. Panel `_bb/buyback_panel.csv` rebuilt with START=2009. Report: engine/reports/buyback_tradable_search.md.
