@@ -22,7 +22,7 @@ SPY = data.bars("SPY", "2015-01-01")
 def path_bars(tk, filed, hold):   # adjusted open/close path after the filing, or None
     b = A.prices(tk, 2015)
     px = b.loc[b.index > pd.Timestamp(filed)]
-    if px.empty or (px.index[0] - pd.Timestamp(filed)).days > 7: return None
+    if px.empty or (px.index[0] - pd.Timestamp(filed)).days > 7 or px.open.iloc[0] < 5: return None
     dead = px.index[-1] < SPY.index[-1] - pd.Timedelta(days=10)
     if len(px) <= hold and not dead: return None
     px = px.iloc[:hold + 1]
