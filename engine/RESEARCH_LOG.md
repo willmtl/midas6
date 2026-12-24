@@ -17647,7 +17647,7 @@ sign between IS and OOS, as the VXN proxy did. Backlog 5 closed.
 
 ## 2026-12-24 XBI options rerun with full 2024 data (`smallcap_xbi_stack.md`, `smallcap_dcal_xbi.md`)
 Theta Terminal session dead ("Invalid session ID"); fetched XBI 2024-08..12 chains with the thetadata Python library
-directly (new `THETA_DIRECT=1` switch in `engine/data._theta`). XBI full stack 23.20% / 1.09 / -24.47% (was 21.87% / 1.05);
+directly (main now uses the library only; Terminal removed). XBI full stack 23.20% / 1.09 / -24.47% (was 21.87% / 1.05);
 80/20 blend 2.48 Sharpe, CAGR 40.94% vs 44.84%: still not adopted. XBI weekly double calendar at 25% toward natural: median
 -4.70%: still refuted.
 ## 2026-12-24 core_candle weekend-row bug sweep (BTC-USD is the only ticker with weekend rows)
