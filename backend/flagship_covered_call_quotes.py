@@ -7,6 +7,7 @@ or nearest d1 (sold once). A call expiring before d1 is settled at intrinsic on 
 bought back at that close); a call still open on d1 is bought back at d1's 15:50 quote. Fills: sell at the bid / buy at the
 ask (touch) and both at the mid. Only the quote days used are fetched (cached per day in engine/.cache/chain_1550).
 Spot: put-call parity at d0 15:50 (unadjusted, same units as the strikes), moved by the Candle close ratio afterwards.
+CHAIN=eod uses only the cached 16:15 end-of-day chains (chain_eod years on disk), never a fetch.
 Picks with no option chain on d0, no parity, or no quote for a needed buy-back are counted and left out of every column,
 the no-call column included (same picks). PICKS=n keeps the n most liquid picks by dvol_usd (fetch budget).
   deck-stack exec backend -- timeout 7200 env PYTHONPATH=/app THREADS=1 FLAGSHIP_JSON=/app/engine/.cache/flagship_history.json python -W ignore flagship_covered_call_quotes.py"""
@@ -24,8 +25,19 @@ DELTAS = [0.50, 0.30, 0.20]
 EXPIRIES = [7, 14, 0]          # calendar days; 0 = nearest the month end, sold once
 
 
+CHAIN = os.environ.get("CHAIN", "1550")   # eod: only the cached 16:15 chain_eod years, never a fetch
+_eod = {}
+
+
 def chain(tk, d):
-    df = data.chain_day(tk, d)
+    if CHAIN == "eod":
+        if (tk, d.year) not in _eod:
+            f = sorted((data.ROOT / "chain_eod" / tk).glob(f"{d.year}.parquet")) or sorted((data.ROOT / "chain_eod" / tk).glob(f"{d.year}_2*.parquet"))[-1:]
+            _eod[tk, d.year] = pd.read_parquet(f[0]).assign(date=lambda x: pd.to_datetime(x.date)) if f else pd.DataFrame()
+        df = _eod[tk, d.year]
+        df = df[df.date == d] if len(df) else df
+    else:
+        df = data.chain_day(tk, d)
     if not len(df):
         return df
     df = df.astype({"expiration": "datetime64[ns]", "strike": float, "bid": float, "ask": float})
@@ -132,7 +144,7 @@ def report(df, all_months, cnt, spreads):
     cols = ["stock"] + keys
     m = df.groupby("d0")[cols].mean().reindex(all_months).fillna(0)   # a month with no usable pick sits in cash
     lab = lambda k: "no call" if k == "stock" else f"delta {k[1]:.2f} " + (f"{k[2]}d" if k[2] else "monthly") + (" touch" if k[0] == "t" else " mid")
-    df.to_csv("/app/engine/reports/data/flagship_covered_call_quotes.csv", index=False)
+    df.to_csv(f"/app/engine/reports/data/flagship_covered_call_quotes_{CHAIN}.csv", index=False)
 
     def stat(r):
         eq = (1 + r).cumprod(); yrs = len(r) / 12

@@ -15,8 +15,9 @@ pd.read_csv = lambda f, *a, **k: (pd.DataFrame(columns=['d', 'f', 'x', 'kind', '
 s = _open('engine/experiments/stack_iter_check.py').read()
 s = s[:s.index('W20 = []')]
 NM = 'A+3D take 4x, wait'
+_rep, os.replace = os.replace, lambda a, b: None  # writes go to /dev/null, so the atomic .tmp never exists
 exec(s)
-builtins.open = _open
+builtins.open, os.replace = _open, _rep
 e0 = e.shift(1).bfill()
 pA_, pD_, pH_ = pA, 3 * D0, spread(fr=F3, k=4)[0]
 adj = assign_adj(False, False)

@@ -1,0 +1,31 @@
+events 12624, entries 31035 ({'open': 12540, 'ORB': 6620, 'dip': 5940, 'PH': 5935}), configs 2160 (1908 with IS n >= 30)
+positive median: IS 2%, OOS 0%, both 3
+  ORB   positive median IS 4% OOS 0% both 0
+  PH    positive median IS 1% OOS 0% both 0
+  dip   positive median IS 1% OOS 2% both 3
+  open  positive median IS 1% OOS 0% both 0
+
+== IS-best: q0.5% early +25% dip, stop -25%, target +30%, time 20
+  IS           n  120 ( 2.6/mo) median +12.7% win  58% mean ex-top5%  +4.2% mean ex-worst5%  +7.3% worst  -26.6% 1%  -26.5% best +39.6% | median ex-GME/AMC/BBBY +10.3% ex-2021 +17.5% | fee median nan%
+  OOS          n   76 ( 2.2/mo) median  +0.2% win  50% mean ex-top5%  +0.8% mean ex-worst5%  +5.5% worst  -42.8% 1%  -34.5% best +127.7% | median ex-GME/AMC/BBBY  +0.9% ex-2021  +0.2% | fee median nan%
+
+== IS-best ORB: q2% early +25% ORB, stop -25%, target +30%, time 20
+  IS           n  313 ( 6.6/mo) median  +4.3% win  53% mean ex-top5%  +1.7% mean ex-worst5%  +5.1% worst  -50.9% 1%  -27.3% best +88.7% | median ex-GME/AMC/BBBY  +3.5% ex-2021  +5.0% | fee median nan%
+  OOS          n  165 ( 4.9/mo) median  -7.4% win  44% mean ex-top5%  -2.9% mean ex-worst5%  +1.4% worst  -61.4% 1%  -35.3% best +115.2% | median ex-GME/AMC/BBBY  -7.8% ex-2021  -7.4% | fee median nan%
+
+== IS-best PH: q2% early +25% PH, stop -25%, target +30%, time 20
+  IS           n  327 ( 6.9/mo) median  +5.4% win  54% mean ex-top5%  +2.2% mean ex-worst5%  +5.4% worst  -30.8% 1%  -27.3% best +76.5% | median ex-GME/AMC/BBBY  +4.9% ex-2021  +6.8% | fee median nan%
+  OOS          n  174 ( 5.1/mo) median  -9.0% win  43% mean ex-top5%  -2.9% mean ex-worst5%  +0.1% worst  -31.6% 1%  -27.7% best +49.6% | median ex-GME/AMC/BBBY  -8.6% ex-2021  -9.0% | fee median nan%
+
+== IS-best dip: q0.5% early +25% dip, stop -25%, target +30%, time 20
+  IS           n  120 ( 2.6/mo) median +12.7% win  58% mean ex-top5%  +4.2% mean ex-worst5%  +7.3% worst  -26.6% 1%  -26.5% best +39.6% | median ex-GME/AMC/BBBY +10.3% ex-2021 +17.5% | fee median nan%
+  OOS          n   76 ( 2.2/mo) median  +0.2% win  50% mean ex-top5%  +0.8% mean ex-worst5%  +5.5% worst  -42.8% 1%  -34.5% best +127.7% | median ex-GME/AMC/BBBY  +0.9% ex-2021  +0.2% | fee median nan%
+
+== IS-best open: q2% early +25% open, stop -25%, target +30%, time 20
+  IS           n  545 (11.5/mo) median  +3.0% win  53% mean ex-top5%  +1.5% mean ex-worst5%  +5.0% worst  -50.3% 1%  -31.4% best +101.4% | median ex-GME/AMC/BBBY  +2.8% ex-2021  +5.2% | fee median nan%
+  OOS          n  311 ( 9.0/mo) median  -6.9% win  44% mean ex-top5%  -2.2% mean ex-worst5%  +1.6% worst  -60.7% 1%  -29.0% best +116.3% | median ex-GME/AMC/BBBY  -7.3% ex-2021  -6.9% | fee median nan%
+
+== positive median in both halves
+  q0.5% early +25% dip, stop -25%, target +30%, time 20                  IS n  120 +12.7% | OOS n   76  +0.2%
+  q0.5% early +25% dip, stop -25%, target +30%, time 10                  IS n  120  +3.1% | OOS n   76  +2.1%
+  htb first dip, stop -25%, target +30%, time 20                         IS n  207  +0.7% | OOS n   96  +0.6%
