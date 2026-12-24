@@ -50,3 +50,8 @@ Script: `engine/experiments/squeeze_fade.py`. Output: `squeeze_fade.txt`, `squee
 ## Next
 
 Paper-trade the top-0.5% alarm, +40% in 10 days, 25% off the high config and the no-detector baseline, with real locates and fees (IBKR).
+
+## Forward test (log 195)
+`python -m engine.experiments.squeeze_fade paper`, Celery `squeeze-fade-paper-daily` weekdays 23:10 UTC: new triggers of the OOS-best,
+no-detector and IS-picked configs go to `engine/.cache/paper/squeeze_fade.jsonl` with that day's IBKR borrow fee and shares available.
+Score after 20 sessions per signal; judge by median and tails per config, not the mean.

@@ -112,7 +112,7 @@ def paper():
     rows = [json.loads(l) for l in PAPER.read_text().splitlines()] if PAPER.exists() else []
     seen = {(r['date'], r['ticker'], r['alarm'], r['L'], r['g'], r['trig']) for r in rows}
     Q = E.panels(); Q['DV20'] = E.dv20(Q); idx, last = Q['idx'], len(Q['idx']) - 1
-    T = events(Q); T = T[(T.i >= last - 4) & [k in WATCH for k in zip(T.alarm, T.L, T.g, T.trig)]]
+    T = events(Q); T = T[(T.i >= last - 4) & np.array([k in WATCH for k in zip(T.alarm, T.L, T.g, T.trig)], bool)]
     ib, num = ibkr_borrow().set_index('ticker'), lambda x: None if pd.isna(x) else float(x)
     new = [dict(date=str(idx[x.i].date()), recorded=str(pd.Timestamp.now('UTC')), ticker=t, alarm=x.alarm, L=int(x.L), g=float(x.g),
                 trig=x.trig, close=float(Q['C'].iat[x.i, x.j]), fee=num(ib.fee.get(t)), available=num(ib.available.get(t)))
