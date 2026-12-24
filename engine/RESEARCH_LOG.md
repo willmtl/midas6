@@ -16958,3 +16958,12 @@ Sharpe up to 0.64 but doubles the stack's own QQQ dip exposure. Drop-size idea: 
 - Permanent CEO after interim (`ceo_permanent`): internal 13 events (too few, 63d flips), external 52 events flat
   (63d +0.99% / +0.73%). Blocked.
 - Backlog cancellations (`backlog_cancel`): 590 events, 63d +0.16% IS / +1.14% OOS; record-backlog set -4.12% IS / +0.89% OOS. Refuted.
+
+## 2026-12-24 Covered calls on the RSI(14) < 30 oversold hold: dead
+`engine/experiments/oversold_hold_calls.py`, report `engine/reports/oversold_hold_calls.md`. 13 episodes, 39 name-trades (3 most oversold
+top-cap QQQ names, fixed per episode, exit first close QQQ RSI(14) >= 30), 15:50 chains, all names cached.
+No call: 39/39 trades up, median +3.37%, median hold 1 session. Call P&L sum over trades, 7-day touch: delta 0.50 -100.7%, 0.30 -58.6%,
+0.20 -38.9%; 30-day: -102.3 / -56.7 / -36.4. Per episode (touch): delta 0.50 wins 0-17%, 0.30 0-33%, 0.20 best at 1-3 days (median +0.08,
+win 62-67%) but sums -2.6 to -10.6; every variant negative IS and OOS. Losses sit in the big rebounds (2026-11-20, 2025-04-04, 2026-03-27).
+The exit is a rebound close by construction, so the call sells exactly the upside the hold exists for. Do not add calls to this hold.
+top10_pit.json rebuilt (top10_pit.py; price_basis.SPLIT_CACHE pointed at engine/.cache because the worktree .data is root-owned).
