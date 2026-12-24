@@ -283,3 +283,16 @@ Same grid at 90 / 120 / 180d (chains fetched to 200d at entry and exit days, `ch
 All 36 in 2.63-2.75: longer expiry does not close the gap (slightly worse than 30d, 2.77). Across every tested family (% strikes,
 delta legs 30-180d, take profit, gates, IV/RV, IV rank, cooling, single calls by delta) bull call tops out at 2.77 vs shares 3.08 on
 the same trades. Risk-matched, a spread is a capped share plus bid/ask cost; the swing's edge lives partly in the uncapped right tail.
+
+### Sleeve size and shares + spread mix (bull_call_sizing.py, 2026-12-24)
+Every test above fixed the sleeve at the shares' IS risk (m 1) and blend weight 10%. Grid m 0.5-4 (x the shares' IS risk), picked on IS.
+
+| sleeve | m | blend | IS | OOS |
+|---|---|---|---|---|
+| shares | 1 | 3.08 | 3.31 | 2.77 |
+| 30d long d0.85 short d0.2, to expiry | 0.5 (best) | 2.86 | 3.02 | 2.64 |
+| 30d long d0.7 short d0.2, take profit 50% | 0.5 (best) | 2.85 | 3.01 | 2.63 |
+| 50/50 shares + 30d d0.85/d0.2 spread | 1.0 (best) | 2.99 | 3.19 | 2.71 |
+
+The spread sleeve's best size is the smallest one, and even then the stack (2.86) sits below the base alone (2.90): the spread
+subtracts. Mixing it into shares pulls shares down (3.08 to 2.99). Sizing does not rescue bull call.
