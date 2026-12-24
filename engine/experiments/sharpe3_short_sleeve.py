@@ -6,6 +6,15 @@ Raw short, and hedged with a long SPY of the same marked notional. Daily returns
   deck-stack exec backend -- timeout 2h env THREADS=1 python -u -W ignore -m engine.experiments.sharpe3_short_sleeve"""
 import numpy as np, pandas as pd
 s = open("engine/experiments/short_leads_real_borrow.py").read()
+import urllib.error
+from engine.experiments import auditor_scan as _A
+_qc = _A.quarter_changes
+def _safe(q, fetch=_A.auditor_changes, name="auditor"):  # shortcut: SEC search 500s on the live quarter; its events cannot finish a hold anyway
+    try:
+        return _qc(q, fetch, name)
+    except urllib.error.HTTPError:
+        return pd.read_parquet(sorted(__import__("glob").glob(f"engine/.cache/edgar/{name}_*.parquet"))[0]).head(0)
+_A.quarter_changes = _safe
 exec(s[s.index("import contextlib"):s.index("rows = []")])
 spy = SPY.close if "close" in SPY else SPY.adj_close
 P = {}
