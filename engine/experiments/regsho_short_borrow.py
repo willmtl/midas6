@@ -11,11 +11,13 @@ Costs 20 bp a side. Variants:
               at the 15:50 bid on the exit day (intrinsic at the close if the strike has no exit quote); price >= $10 names only
 IS <= 2023, OOS 2024+.
   deck-stack exec backend -- timeout 3h env THREADS=1 python -W ignore -m engine.experiments.regsho_short_borrow"""
-import numpy as np, pandas as pd
+import os, numpy as np, pandas as pd
 from pathlib import Path
 import engine.data as D
 
-COST, STOPS, KS = .002, (.15, .25, .40), (1.15, 1.25, 1.40)
+COST, STOPS = .002, (.15, .25, .40)
+DTE = int(os.environ.get('DTE', 30))   # DTE=45: first expiration >= 45 days, adds the 1.10 strike, writes *_dte45 files
+KS, OUT = ((1.15, 1.25, 1.40), 'regsho_short_borrow') if DTE == 30 else ((1.10, 1.15, 1.25), f'regsho_short_borrow_dte{DTE}')
 E = pd.read_csv('engine/reports/regsho_threshold_breakout_rows.csv', parse_dates=['d'])
 E = E[E.kind == 'treated'].reset_index(drop=True)
 T = set(E.t)
@@ -43,8 +45,8 @@ def q1550(t, d, e):   # as put_spread_leads.q1550 (importing that module runs it
 
 def call_leg(t, d0, d1, s_open, k):
     ex = pd.to_datetime(expirations(t).expiration).drop_duplicates().sort_values()
-    e = ex[ex >= d0 + pd.Timedelta(days=30)]
-    if not len(e) or e.iloc[0] > d0 + pd.Timedelta(days=75): return None
+    e = ex[ex >= d0 + pd.Timedelta(days=DTE)]
+    if not len(e) or e.iloc[0] > d0 + pd.Timedelta(days=DTE + 45): return None
     e = e.iloc[0]
     a = q1550(t, d0, e)
     if a is None or ('ask', 'C') not in a: return None
@@ -83,6 +85,7 @@ for x in E.itertuples():
         r[f'stop{st:.2f}'] = -(px_out / o - 1) - carry.iloc[k] - 2 * COST
     rows.append(r)
 R = pd.DataFrame(rows); R['oos'] = R.d >= '2024-01-01'
+print('share legs done', len(R), flush=True)
 
 # call hedge on optionable >= $10 names (15:50 quotes cached by put_spread_leads for the 30-day expiration)
 for n, x in enumerate(R[(R.px >= 10) & (R.d >= '2020-01-01')].itertuples()):
@@ -96,7 +99,7 @@ for n, x in enumerate(R[(R.px >= 10) & (R.d >= '2020-01-01')].itertuples()):
         R.loc[x.Index, f'call{k:.2f}'] = x.plain + (val - ask) / o
         R.loc[x.Index, f'prem{k:.2f}'] = ask / o
         R.loc[x.Index, f'cap{k:.2f}'] = -((kk - o) / o + ask / o)   # max loss at expiry, before borrow/costs
-R.to_csv('engine/reports/regsho_short_borrow_rows.csv', index=False)
+R.to_csv(f'engine/reports/{OUT}_rows.csv', index=False)
 
 def st(r):
     r = r.dropna()
@@ -124,4 +127,4 @@ for k in KS:
     c = f'call{k:.2f}'
     out += [f'  {c:9s} all {st(H[c])}  premium med {H[f"prem{k:.2f}"].median() * 100:.1f}% max loss med {H[f"cap{k:.2f}"].median() * 100:+.1f}%',
             f'  {"":9s} IS  {st(H[c][~H.oos])}', f'  {"":9s} OOS {st(H[c][H.oos])}']
-print('\n'.join(out)); open('engine/reports/regsho_short_borrow.txt', 'w').write('\n'.join(out) + '\n')
+print('\n'.join(out)); open(f'engine/reports/{OUT}.txt', 'w').write('\n'.join(out) + '\n')

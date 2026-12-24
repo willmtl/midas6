@@ -1,0 +1,50 @@
+runs 1555: cover 311 (of 1283 with SI before and after), hold 1283
+
+(a) precision, name-days in the population (IS | OOS): rows alarm, columns label
+                                         old                     cover                      hold
+  old q0.5%               7.9% |  7.2% n 7671        1.6% |  0.9% n 7671        5.8% |  5.2% n 7671
+  old q2%                 6.5% |  5.9% n27132        1.3% |  1.1% n27132        5.2% |  4.4% n27132
+  cover q0.5%             7.8% |  7.8% n 8583        1.4% |  1.0% n 8583        5.7% |  5.7% n 8583
+  cover q2%               6.0% |  5.8% n28693        1.5% |  1.0% n28693        4.7% |  4.4% n28693
+  hold q0.5%              8.0% |  7.1% n 7417        1.8% |  1.0% n 7417        6.1% |  5.2% n 7417
+  hold q2%                6.6% |  6.0% n26569        1.2% |  1.1% n26569        5.4% |  4.4% n26569
+
+(b) cover alarm, long entries: events 6647, configs 162 with IS n >= 30; positive median IS 3%, OOS 2%, both 0
+== IS-best cover q0.5% early +15%, stop -25%, target +30%, time 20
+  IS           n  389 ( 8.2/mo) median  +2.7% win  52% mean ex-top5%  +1.1% mean ex-worst5%  +4.5% worst  -35.5% 1%  -29.0% best +82.5% | median ex-GME/AMC/BBBY  +3.3% ex-2021  +3.8% | fee median 1.8%
+  OOS          n  311 ( 9.0/mo) median  -4.9% win  43% mean ex-top5%  -1.6% mean ex-worst5%  +2.3% worst  -45.0% 1%  -31.4% best +117.6% | median ex-GME/AMC/BBBY  -5.0% ex-2021  -4.9% | fee median 1.1%
+== IS-best cover q0.5% first, stop -25%, target +30%, time 10
+  IS           n  377 ( 7.9/mo) median  -1.1% win  47% mean ex-top5%  -2.2% mean ex-worst5%  +1.5% worst  -62.7% 1%  -42.2% best +89.0% | median ex-GME/AMC/BBBY  -0.7% ex-2021  -1.1% | fee median 1.0%
+  OOS          n  300 ( 8.7/mo) median  -0.4% win  49% mean ex-top5%  -1.2% mean ex-worst5%  +2.9% worst  -64.8% 1%  -30.7% best +177.2% | median ex-GME/AMC/BBBY  -0.5% ex-2021  -0.4% | fee median 0.8%
+== IS-best cover q0.5% reclaim +40%, stop -25%, target +30%, time 10
+  IS           n  125 ( 2.8/mo) median  +0.7% win  50% mean ex-top5%  +0.0% mean ex-worst5%  +3.1% worst  -27.1% 1%  -26.0% best +55.3% | median ex-GME/AMC/BBBY  -1.3% ex-2021  +2.5% | fee median 2.9%
+  OOS          n   76 ( 2.3/mo) median  -0.1% win  50% mean ex-top5%  -0.4% mean ex-worst5%  +2.4% worst  -49.0% 1%  -37.3% best +34.1% | median ex-GME/AMC/BBBY  +0.2% ex-2021  -0.1% | fee median 5.4%
+== IS-best cover q2% early +15%, stop -25%, target +30%, time 20
+  IS           n  958 (20.0/mo) median  +2.9% win  53% mean ex-top5%  +1.2% mean ex-worst5%  +4.9% worst  -54.4% 1%  -29.3% best +184.1% | median ex-GME/AMC/BBBY  +3.1% ex-2021  +4.0% | fee median 0.9%
+  OOS          n  687 (20.3/mo) median  -3.6% win  44% mean ex-top5%  -2.1% mean ex-worst5%  +1.5% worst  -59.4% 1%  -28.7% best +117.6% | median ex-GME/AMC/BBBY  -4.0% ex-2021  -3.6% | fee median 0.7%
+== IS-best cover q2% first, stop -25%, target +30%, time 10
+  IS           n  888 (18.5/mo) median  -1.3% win  47% mean ex-top5%  -2.2% mean ex-worst5%  +1.0% worst  -62.3% 1%  -27.0% best +82.0% | median ex-GME/AMC/BBBY  -1.1% ex-2021  -1.1% | fee median 0.6%
+  OOS          n  669 (19.3/mo) median  +0.5% win  51% mean ex-top5%  -0.5% mean ex-worst5%  +3.1% worst  -71.1% 1%  -28.0% best +123.8% | median ex-GME/AMC/BBBY  +0.4% ex-2021  +0.5% | fee median 0.5%
+== IS-best cover q2% reclaim +40%, stop -25%, target +30%, time 10
+  IS           n  248 ( 5.3/mo) median  -1.8% win  48% mean ex-top5%  -1.5% mean ex-worst5%  +2.1% worst  -47.5% 1%  -30.5% best +82.0% | median ex-GME/AMC/BBBY  -1.8% ex-2021  +1.7% | fee median 1.2%
+  OOS          n  143 ( 4.2/mo) median  -7.7% win  41% mean ex-top5%  -3.5% mean ex-worst5%  -0.6% worst  -33.4% 1%  -27.7% best +34.1% | median ex-GME/AMC/BBBY  -6.5% ex-2021  -7.7% | fee median 3.6%
+
+(b) hold alarm, long entries: events 7573, configs 162 with IS n >= 30; positive median IS 3%, OOS 0%, both 0
+== IS-best hold q0.5% early +15%, stop -25%, target +30%, time 20
+  IS           n  429 ( 9.0/mo) median  +2.7% win  52% mean ex-top5%  +1.2% mean ex-worst5%  +4.6% worst  -29.9% 1%  -26.3% best +94.7% | median ex-GME/AMC/BBBY  +2.6% ex-2021  +5.1% | fee median 1.2%
+  OOS          n  282 ( 8.3/mo) median  -5.2% win  42% mean ex-top5%  -2.3% mean ex-worst5%  +1.7% worst  -42.6% 1%  -31.4% best +117.6% | median ex-GME/AMC/BBBY  -5.6% ex-2021  -5.2% | fee median 1.1%
+== IS-best hold q0.5% first, stop -25%, target +30%, time 5
+  IS           n  451 ( 9.5/mo) median  -1.6% win  47% mean ex-top5%  -2.7% mean ex-worst5%  +0.5% worst  -65.9% 1%  -35.3% best +63.6% | median ex-GME/AMC/BBBY  -1.6% ex-2021  -1.3% | fee median 0.9%
+  OOS          n  339 ( 9.9/mo) median  -0.9% win  47% mean ex-top5%  -2.2% mean ex-worst5%  +1.0% worst  -64.8% 1%  -25.2% best +116.5% | median ex-GME/AMC/BBBY  -1.0% ex-2021  -0.9% | fee median 0.7%
+== IS-best hold q0.5% reclaim +40%, stop -25%, target +30%, time 10
+  IS           n  114 ( 2.5/mo) median  -1.8% win  46% mean ex-top5%  -3.1% mean ex-worst5%  -0.2% worst  -27.1% 1%  -25.2% best +55.3% | median ex-GME/AMC/BBBY  -1.8% ex-2021  -0.2% | fee median 1.8%
+  OOS          n   65 ( 1.9/mo) median  -4.4% win  46% mean ex-top5%  -1.5% mean ex-worst5%  +1.3% worst  -33.4% 1%  -28.1% best +33.9% | median ex-GME/AMC/BBBY  -3.3% ex-2021  -4.4% | fee median 7.7%
+== IS-best hold q2% early +25%, stop -25%, target +30%, time 20
+  IS           n  562 (11.8/mo) median  +3.0% win  53% mean ex-top5%  +1.5% mean ex-worst5%  +5.0% worst  -49.0% 1%  -31.4% best +102.7% | median ex-GME/AMC/BBBY  +2.9% ex-2021  +3.9% | fee median 0.9%
+  OOS          n  299 ( 8.6/mo) median  -8.0% win  44% mean ex-top5%  -1.5% mean ex-worst5%  +2.2% worst  -45.0% 1%  -26.7% best +117.6% | median ex-GME/AMC/BBBY  -8.1% ex-2021  -8.0% | fee median 1.0%
+== IS-best hold q2% first, stop -25%, target +30%, time 5
+  IS           n 1255 (26.2/mo) median  -1.5% win  45% mean ex-top5%  -2.5% mean ex-worst5%  +0.6% worst  -44.4% 1%  -26.1% best +121.7% | median ex-GME/AMC/BBBY  -1.4% ex-2021  -1.6% | fee median 0.6%
+  OOS          n  811 (23.3/mo) median  -1.0% win  46% mean ex-top5%  -2.0% mean ex-worst5%  +1.0% worst  -71.1% 1%  -25.2% best +55.5% | median ex-GME/AMC/BBBY  -0.8% ex-2021  -1.0% | fee median 0.5%
+== IS-best hold q2% reclaim +40%, stop -25%, target +30%, time 10
+  IS           n  279 ( 5.9/mo) median  -0.2% win  49% mean ex-top5%  -0.9% mean ex-worst5%  +2.4% worst  -47.5% 1%  -26.5% best +82.0% | median ex-GME/AMC/BBBY  -0.2% ex-2021  +1.9% | fee median 1.2%
+  OOS          n  136 ( 4.0/mo) median  -4.6% win  43% mean ex-top5%  -1.7% mean ex-worst5%  +1.2% worst  -49.0% 1%  -31.9% best +34.1% | median ex-GME/AMC/BBBY  -4.3% ex-2021  -4.6% | fee median 3.9%

@@ -220,7 +220,10 @@ def borrow():
 # ---- options (ThetaData) ----
 
 def _theta():
-    from engine.theta_rest import ThetaClient  # through the shared Theta Terminal: a direct login kicks its session
+    if os.environ.get("THETA_DIRECT"):  # direct login (no Terminal): use when the Terminal's session is dead; it kicks the Terminal
+        from thetadata import ThetaClient
+    else:
+        from engine.theta_rest import ThetaClient  # through the shared Theta Terminal: a direct login kicks its session
     return ThetaClient(api_key=os.environ["THETADATA_API_KEY"])
 
 

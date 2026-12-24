@@ -1,0 +1,8 @@
+meta-label weights [ 1.4   0.22 -0.27  0.14]
+call delta .65 done
+call delta .75 done
+semivariance delta done
+skew steepening only done
+skew flattening only done
+conformal strike done
+meta-label p > IS 30th pct done
