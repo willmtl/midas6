@@ -17699,6 +17699,10 @@ live 20.01 vs hold 10.44. Confirmed: timed covered calls beat holding shares on 
 - Precision (+50% in 10 sessions): best stacks 4.7% IS / 1.2% OOS (all three), 7.0% / 6.3% (alarm + fee), vs the alarm alone 7.6% / 6.7%. No gain.
 - Entries (log 196 grid): 0 of 558 configs positive in both halves; IS-best all-three early +15%: IS +5.0% (n36), OOS -14.5% (n42). Report: engine/reports/squeeze_classic.md.
 
+## 2026-12-24 Asymmetric beta to SPY on small caps: refuted (`engine/reports/smallcap_asym_beta.md`)
+Up-beta minus down-beta vs SPY, trailing 252d, flagship small-cap panel, monthly quintiles. Asymmetry does not persist
+(next-year rank corr median -0.004). Up-asymmetric fifth 9.0% / Sharpe 0.42 / -72% vs universe 14.2% / 0.60; long-short
+-0.15 Sharpe. Every stack blend lowers 2.19.
 ## (203) BTC year-end range contracts vs option-implied odds: small edge, unconfirmed (2026-12-24)
 - 45k–55k pair: Deribit 1JAN27 smile gives 73.0% vs market 68%; 55k–60k rich (7.1% vs 10%). Edge ~5 points before spread, within model error; ~27% chance of losing the full $0.68. Report: engine/reports/btc_range_vs_options_iv.md.
 ## 2026-12-24 Buybacks, search for a tradable form: long/short, post-earnings window, short puts, index blackout timing, all refuted
