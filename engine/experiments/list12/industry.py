@@ -71,7 +71,7 @@ tr = report(out, '#64 Cass shipments vs revenue per shipment (carriers minus XLI
 # own-return control: carriers' trailing 21d return minus XLI at entry
 tr['own21'] = [-basket_fwd(TRUCK, 'XLI', d - pd.Timedelta(days=31), 21) for d in tr.index]
 out.append(' rank corr (signal gr - gs) vs f63: %.2f; own trailing 21d vs f63: %.2f' % (
-    pd.Series((c.gr - c.gs).values, index=tr.index).corr(tr.f63, method='spearman'), tr.own21.corr(tr.f63, method='spearman')))
+    pd.Series((c.gr - c.gs).values, index=tr.index).rank().corr(tr.f63.rank()), tr.own21.rank().corr(tr.f63.rank())))
 
 # ---- #67 hyperscaler capex ----
 cik, cap = _cik_map(), {}
