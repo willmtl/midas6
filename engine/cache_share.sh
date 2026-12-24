@@ -11,7 +11,7 @@ CACHE=$(cd "$(dirname "$0")" && pwd)/.cache
 # write-once dirs only (engine.data._cached writes tmp+replace, the others skip an existing file): top-level files,
 # studies/, paper/, tv/ ... are rewritten in place, and a hard link would leak one worktree's rewrite into all others
 DIRS="bars bars1m bars5m bars5m_q chain1m chain5m chain_1550 chain_eod chain_eod_m chain_evt chain_win diary_grouped dividends
- earnings finra fred gdelt grouped iborrowdesk leaps m15 open_interest openbar q1s splits backend expirations edgar regsho sec_ftd crypto1h deribit kalshi ib1m"
+ earnings finra fred gdelt grouped iborrowdesk leaps m15 open_interest openbar q1s splits backend expirations edgar regsho sec_ftd crypto1h deribit kalshi ib1m opt_tq"
 # shortcut: backend/ (old backend/_*/ panels) is shared too, but its alt/ and bb/ files are rewritten in place on refetch,
 # so a refetch shows up in every worktree; make those writers tmp+replace if that ever bites
 mkdir -p "$STORE" "$CACHE"
