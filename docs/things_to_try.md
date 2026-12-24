@@ -539,6 +539,7 @@ BTC sleeves and portfolio validation
 - [ ] Short-squeeze early warning: label past squeezes (high short interest, +50% in 10 sessions), test which signals flagged them before the move (short interest/float, days to cover, FINRA short volume, SEC fails-to-deliver, Reg SHO list, call skew/volume, volume breakouts); pick thresholds on IS 2020-23, check hit rate and false alarms OOS 2024+. Uses: call-spread entry at ask/bid, and a risk filter for the Reg SHO short lead and swing-sleeve shorts. Borrow fee missing (iborrowdesk key). Prior: [52wh](../engine/reports/short_squeeze_52wh.md). *Running.*
 - [x] Option flow from ThetaData EOD chains: O/S ratio (Johnson-So), daily quote-rule signed flow (both directions), pre-earnings flow sign. Refuted: OOS −0.01 / −0.69 / −0.12 / 0.30, none lifts p4. [report](../engine/reports/sharpe3_round30_option_flow.md)
 - [x] IV call-put spread on the full OOS history (round 22 lead, IS 1.53 on 66 days). Refuted: OOS −0.01, negative in 3 of 4 OOS years. [report](../engine/reports/sharpe3_iv_full_history.md)
+- [x] Variance premium and term structure, top 200 every 5th day (round 31, interim). Variance premium refuted: monthly IS 0.16 / OOS −0.09, k = 0; weekly partial −0.27. Term structure weekly partial −0.50; skew weekly partial 1.08 but monthly OOS −1.02. Weekly fetch 58/315 days, blocked on relaunch. [report](../engine/reports/sharpe3_round31_weekly_iv.md)
 - [ ] Cross-sectional option strategies on full daily chains for every name (variance premium, skew, term-structure, calendar spreads at scale). *Blocked: Pro bought 2026-12-24, but flat files start at the subscription date (20261217), so no 2020-26 history; only a broader per-name sample (8 concurrent) or forward collection is possible.*
 - [ ] Trade-signed option flow (Lee-Ready on every option trade, not the daily close-vs-mid proxy), long-short and pre-earnings. *Blocked: needs ThetaData Pro (flat files / every-trade stream); trade_quote on Standard takes ~60 s per name-day.*
 - [x] Short-squeeze entry, two stages: `squeeze_score` top-k as a watchlist, then buy shares only on a confirmed start (day return, relative volume, close near high, gap; grid fit on IS 2020-23), exit by stop / trailing stop / target / time stop with gap-through-stop fills and small-cap costs. OOS 2024+, ex-2021, ex-top 5%; compare with the 4%-day swing sleeve. Intraday 5m entry if daily holds. Live `squeeze_entries(date)`. Prior: [warn](../engine/reports/short_squeeze_warn.md). **Refuted** (log 188): median trade = stop-out, OOS median -8.5%; [report](../engine/reports/squeeze_entry.md).
@@ -561,3 +562,34 @@ BTC sleeves and portfolio validation
 - [ ] Short-squeeze entry, round 2 (after log 188): (a) precision filters on the watchlist: small shares outstanding / float proxy, SI change between FINRA reports, Reg SHO list + rising FTD; (b) intraday 5m entry on watchlist names (EODHD 1m 2020+: break of prior high / opening-range breakout with relative volume, stop under the breakout bar); (c) short-dated call spreads (7-21d) only after confirmation, 15:50 ThetaData quotes, ask/bid; (d) daily IBKR borrow snapshot started for forward borrow-fee tests. IS 2020-23 / OOS 2024+, medians, ex-top-5%. *Running.*
 - [x] IV as the tie-break for the 4% up-day top-100 swing sleeve when slots are full. **Refuted (2026-12-24)**: only 2-3 of 73 trades ever contested; every order within random noise (stack_sleeve_iv.md).
 - [ ] Rising single-stock IV (Barchart "IV trend rising"; An-Ang-Bali-Cakici 2014 IV changes). *Blocked: month-end IV cache empty for 2020-05..2023-04; refetch on ThetaData* (stack_sleeve_iv.md).
+- [x] Short-squeeze with IBorrowDesk borrow history (fee, fee change, available shares vs 60d peak, previous-day snapshot) in detection and entry. **Refuted** (log 190): AUC 0.804 -> 0.812 OOS, top-0.5% precision 7.4 -> 8.8%; every stock entry OOS median negative (borrow watchlist -8.5%, fee-spike trigger -19.2%). [report](../engine/reports/squeeze_borrow.md).
+
+## New ideas batch (2026-12-24, engine/reports/new_ideas_2026-12-24.md)
+
+Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live stack.
+
+- [ ] 1. Fixed-premium strike instead of fixed 0.20 delta.
+- [ ] 2. Broken-wing put butterfly in place of the monthly 2/8% put spread.
+- [ ] 3. Deep-ITM call as stock replacement for assigned shares.
+- [ ] 4. In-the-money covered call (0.65-0.75 delta) to exit assigned shares fast.
+- [ ] 5. Variance-swap-replicated variance risk premium as a size gate.
+- [ ] 6. GARCH(1,1) / EGARCH forecast vs implied.
+- [ ] 7. Hidden Markov regime model.
+- [ ] 8. Change-point detection on QQQ volatility.
+- [ ] 9. Vol-of-vol gate for the weekly double calendar.
+- [ ] 10. Sticky-strike vs sticky-delta after down days.
+- [ ] 11. Skew steepening day-over-day as entry timing.
+- [ ] 12. Downside / upside semivariance ratio as delta selector.
+- [ ] 13. Half-Kelly sizing per stack leg.
+- [ ] 14. Component drawdown / leg correlation risk budget.
+- [x] 15. Volatility-managed stack (Moreira-Muir). Refuted on p4 (round 32): every 1/vol, 1/var variant lowers IS (2.95 to 2.01-2.53); best OOS 2.58 vs 2.53. [report](../engine/reports/sharpe3_round32_vol_managed.md)
+- [x] 16. Turbulence index gate. LEAD (round 33): halving p4 the day after turbulence > trailing 90th percentile: IS 3.09, OOS 2.78 (p4 2.95 / 2.53); gated p4 + .5 EY OOS 2.88 (was 2.62); tradable QQQ-hedge version OOS 2.78. Next: paper-trade. Universe variants (round 35): OOS 2.79-2.88, IS pick 2.79: honest estimate ~2.8. [report](../engine/reports/sharpe3_round35_turbulence_universe.md) [report](../engine/reports/sharpe3_round33_turbulence_gate.md)
+- [x] 17. Absorption ratio. Refuted as a gate (round 34): p4 earns more on high-AR days (IS 4.42 / OOS 3.76). Reversed sizing (1.5x on high AR + round 33 turbulence half-gate) + .5 EY OOS 2.94: weak, direction picked after the fact, not adopted. [report](../engine/reports/sharpe3_round34_absorption_ratio.md)
+- [ ] 18. Weekend theta: Friday vs Monday entry.
+- [x] 19. Quarterly witching weeks. Refuted on p4 (round 36): flat in witching weeks OOS 2.53 = p4; low inside-Sharpe comes from 2021-22 and 2026 only. [report](../engine/reports/sharpe3_round36_calendar_gates.md)
+- [ ] 20. Nasdaq-100 annual reconstitution and special rebalances.
+- [ ] 21. Leveraged-ETF rebalancing flow at the close.
+- [x] 22. Mega-cap earnings-cluster weeks. Refuted (round 36, EODHD calendar): p4 earns more in clusters (IS 5.54 / OOS 3.27), but neither gating nor sizing up beats the turbulence gate alone (best OOS 2.84 vs 2.88). [report](../engine/reports/sharpe3_round36_calendar_gates.md)
+- [ ] 23. Buyback-blackout share of QQQ cap.
+- [ ] 24. Meta-labeling the wheel entries.
+- [ ] 25. Conformal prediction band for the weekly strike.

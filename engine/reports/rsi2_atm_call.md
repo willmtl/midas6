@@ -167,3 +167,56 @@ base
 down -240.1 -149.1 -145.6 -145.4 -140.9 -143.7 -146.2 -172.3 -206.1 -215.3 -218.9
 up    423.3   95.8   99.9  100.1   79.9   11.0    0.2  -10.7  -26.9  -77.9  -58.7
 ```
+
+# Extension 2026-12-24: out-of-the-money strikes, early assignment, sleeve Sharpe
+
+Same trades. Strikes now at delta 0.50 (at the money), 0.30 and 0.20 (Black-Scholes delta from the entry mid's implied vol,
+out-of-the-money strikes only). Early assignment: on the session before an ex-dividend date an ITM call whose ask minus
+intrinsic is under the dividend is assigned (shares go at the strike, dividend lost). Sleeve equity: each trade 1/15 of the
+sleeve, marked daily (call at its mid, entry at the bid, buy-back at the ask), not compounded. Raw output:
+`engine/reports/data/rsi2_atm_call_{1550,eod}.csv`.
+
+## Verdict
+Refuted again, softer. At 15:50 quotes (SPY QQQ IWM XLK, 134 trades) a 0.20-delta call expiring in 2-3 days roughly
+ties holding (summed 88.9% vs 86.6%, median trade 1.11% vs 1.03%) and lifts sleeve Sharpe a little (0.83 vs 0.76), but its
+2025-26 CAGR is lower (1.23% vs 1.28% of the sleeve) and it makes nothing in the down trades worth having. At-the-money
+calls cut drawdown (-1.25% vs -1.60%) and raise Sharpe (0.91 at 5 days) only by giving up return (CAGR 0.72% vs 0.80%).
+At 16:15 end-of-day quotes (14 ETFs, 442 trades) every variant loses to holding: spreads eat the premium.
+Early assignment before dividends: 0 trades at 15:50, at most 2 of 442 at end of day. It does not matter for holds this short.
+
+## 15:50 quotes, per-trade return % (touch fills)
+| variant | median | win % | worst 5 | best 5 | sum w/o best 5 | sum | called |
+|---|---|---|---|---|---|---|---|
+| no call | 1.03 | 72 | -24.7 | 17.3 | 69.3 | 86.6 | |
+| delta 0.50, 5 days | 0.74 | 87 | -19.2 | 15.3 | 63.1 | 78.4 | 23% |
+| delta 0.50, 30 days | 0.58 | 84 | -13.4 | 9.8 | 50.9 | 60.7 | 0% |
+| delta 0.30, 3 days | 1.00 | 81 | -22.5 | 14.1 | 72.2 | 86.3 | 17% |
+| delta 0.30, 5 days | 1.01 | 81 | -22.3 | 14.0 | 72.9 | 87.0 | 10% |
+| delta 0.20, 2 days | 1.09 | 76 | -23.8 | 14.7 | 73.9 | 88.5 | 15% |
+| delta 0.20, 3 days | 1.11 | 77 | -23.6 | 14.3 | 74.6 | 88.9 | 7% |
+| delta 0.20, 30 days | 0.89 | 78 | -22.0 | 14.6 | 66.9 | 81.5 | 0% |
+
+## 15:50 quotes, sleeve equity: CAGR % / Sharpe / max drawdown % (all | IS 2020-24 | OOS 2025-26)
+| variant | all | IS | OOS |
+|---|---|---|---|
+| no call | 0.80 / 0.76 / -1.60 | 0.63 / 0.55 / -1.60 | 1.28 / 1.48 / -0.56 |
+| delta 0.50, 5 days | 0.72 / 0.91 / -1.25 | 0.65 / 0.76 / -1.25 | 0.93 / 1.51 / -0.38 |
+| delta 0.50, 30 days | 0.56 / 0.81 / -1.12 | 0.50 / 0.66 / -1.12 | 0.74 / 1.45 / -0.34 |
+| delta 0.30, 5 days | 0.80 / 0.86 / -1.46 | 0.68 / 0.67 / -1.46 | 1.17 / 1.57 / -0.48 |
+| delta 0.20, 3 days | 0.82 / 0.83 / -1.53 | 0.67 / 0.63 / -1.53 | 1.23 / 1.55 / -0.52 |
+(4 of the 15 ETFs, so CAGR is small in absolute terms; compare across rows.)
+
+## 16:15 end-of-day quotes, 14 ETFs, 442 trades
+| variant | median | sum | sleeve CAGR / Sharpe / DD |
+|---|---|---|---|
+| no call | 0.41 | 182.8 | 1.64 / 0.68 / -4.70 |
+| delta 0.50, 5 days | 0.40 | -9.2 | -0.09 / -0.04 / -5.00 |
+| delta 0.50, 30 days | -0.11 | -286.3 | -2.95 / -1.38 / -19.79 |
+| delta 0.30, 3 days | 0.62 | 120.1 | 1.10 / 0.47 / -4.53 |
+| delta 0.20, 3 days | 0.68 | 129.5 | 1.18 / 0.49 / -4.58 |
+| delta 0.20, 30 days | 0.30 | -101.5 | -0.99 / -0.40 / -10.01 |
+
+## Not done
+15:50 quotes for the other 11 sleeve ETFs: the per-day fetch (`FETCH=1`) was blocked, Theta Terminal answered
+"UNAUTHENTICATED: Invalid session ID" (another terminal on the key). Rerun:
+`deck-stack exec backend -- env PYTHONPATH=/app CHAIN=1550 FETCH=1 THREADS=1 python -W ignore engine/experiments/rsi2_atm_call.py`.

@@ -32,3 +32,5 @@ backend/.pylib/
 
 # data caches: never commit (an autosave pushed 317MB of these on 2026-12-23)
 *.parquet
+# backend/_<name>/ are session scratch caches (data panels, JSON pulls): never commit
+backend/_*/
