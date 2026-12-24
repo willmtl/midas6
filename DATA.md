@@ -28,6 +28,7 @@ Point-in-time, write-once fetch caches (safe to share between worktrees):
 | `splits/`, `dividends/`, `earnings/`, `fred/` | corporate actions, EPS dates, macro series (file name carries the fetch date) | Polygon, EODHD, FRED |
 | `finra/`, `gdelt/` | FINRA weekly OTC volume, GDELT news tone | FINRA, GDELT |
 | `iborrowdesk/usa.parquet` | stock borrow fee %, rebate %, shares available (IB), `engine.data.borrow()` | IBorrowDesk export, project `.data/iborrowdesk-export-*.zip` (usa, canada, europe, asia, mexico) |
+| `expirations/`, `regsho/`, `sec_ftd/`, `edgar/` | option expiration lists, Reg SHO threshold lists, SEC fails-to-deliver, EDGAR filings | ThetaData, Nasdaq, SEC |
 | `backend/<name>/` | backend study panels (were `backend/_<name>/`): `alt` EODHD earnings/insider/sentiment, `bb` buyback/share-count panels, `intraday` EODHD 1m, `chain_SPY`, `0dte`, `flow`, `eflow`, `straddle`, `iv_month`, `iv_wk` option pulls; scripts run from `/app` read `engine/.cache/backend/<name>/` | EODHD, ThetaData, SEC (`backend/sharpe3_*_fetch.py`, `buyback_explore_prep.py`) |
 
 Everything else (top-level `*.csv`/`*.pkl`/`*.parquet`, `studies/`, `paper/`, `tv/`, `tools/`, `pydeps/`) is study
@@ -41,7 +42,7 @@ output or scratch, rewritten in place by its script: worktree-local, never share
 | `bars1m/`, `bars5m/` | ~5,200 tickers, one file per day | 2020 → | 1.0G, 0.7G |
 | `m15/`, `openbar/` | 510 tickers per year | | 0.5G |
 | `grouped/` | whole US market, one file per day | 2017-01 → 2026-12 | 0.8G |
-| `chain_1550/` | AAPL AMZN AVGO BRK.B COST GOOGL IWM JNJ JPM META MSFT NFLX NVDA QQQ SPY TSLA V VXX WMT XLE XLF XLK XLV (2020-25) | 2020-01 → 2026-12 | 1.0G |
+| `chain_1550/` | AAPL AMZN AVGO BRK.B COST GOOGL IWM JNJ JPM META MSFT NFLX NVDA QQQ SPY TSLA V VXX WMT XLE XLF XLK XLV (2020-25); swing names ADBE BA BAC CRM CSCO CVS GE GM GS INTC INTU LRCX MMM MS PFE SBUX SCHW SHOP TGT WFC: single days only (`days/YYYYMMDD`, swing entry/exit/expiry days 2020-25, bull_call_swing) | 2020-01 → 2026-12 | 1.0G |
 | `chain_eod/` | 210 names, per ticker-year | 2020 → | 2.2G |
 | `chain_eod_m/` | 200 names, monthly, ~12 DTE | 2020 → | 0.2G |
 | `chain5m/` | 140 names | 2020-03 → 2026-12 | 2.2G |
