@@ -467,16 +467,16 @@ Company events
 - [ ] Permanent CEO after interim, internal vs external: follow-through in first executable option prices; matched controls.
 - [ ] Industrial backlog cancellations/delays rising while headline backlog flat: put spreads vs backlog-growth rule.
 Rates and credit
-- [ ] Near-term inflation expectations jump, long-term flat: IEF vs TLT spread payoffs; general rate-rise control.
-- [ ] CLO spreads widen while loan prices hold: loan-fund options respond later? Screen coverage first.
-- [ ] FX-hedged Treasury yield for foreign investors vs domestic bonds: IEF options, controlling for outright yield. Needs FX-forward history.
-- [ ] Issuer short bonds underperform long bonds before refinancing: equity put spreads vs issuer equity skew alone.
-- [ ] MUB vs duration-matched Treasuries after a relative yield shock: call spread only if convergence survives.
-- [ ] Intermediate yields move vs both short and long: IEF spreads vs simple 10-year signal.
-- [ ] Fed meeting outcome distribution (two plausible vs one dominant): equity hedge pricing; vs date-only Fed tests. Needs meeting rates-option data.
-- [ ] Primary-dealer Treasury inventories plus financing conditions for TLT puts beyond yield trend (NY Fed data).
-- [ ] LQD call spread paired with duration-matched Treasury put spread when credit spreads tighten vs LQD alone.
-- [ ] Treasury follow-through after heavy corporate issuance days vs matched days; options only if move left.
+- [x] Near-term inflation expectations jump, long-term flat: IEF vs TLT spread payoffs; general rate-rise control. Refuted; TLT−IEF 10d median −0.11 IS / −0.10 OOS, same as the rate-rise control. [report](../engine/reports/breakeven_shape.md)
+- [x] CLO spreads widen while loan prices hold: loan-fund options respond later? Screen coverage first. Refuted; BKLN 21d after a JAAA drop −0.14 / −0.14, no worse than when both fell; no delayed loan drop. [report](../engine/reports/clo_loans.md)
+- [x] FX-hedged Treasury yield for foreign investors vs domestic bonds: IEF options, controlling for outright yield. Needs FX-forward history. Refuted on a monthly covered-interest-parity proxy; signs flip between halves (JPY down −0.98 OOS vs +0.05 IS). Daily FX forwards still missing. [report](../engine/reports/hedged_ust.md)
+- [ ] Issuer short bonds underperform long bonds before refinancing: equity put spreads vs issuer equity skew alone. *Blocked: needs TRACE or CDS by maturity.* [report](../engine/reports/issuer_curve_puts.md)
+- [x] MUB vs duration-matched Treasuries after a relative yield shock: call spread only if convergence survives. Refuted; hedged 21d median −0.12 IS / −0.06 OOS, below base; no convergence, so no call spread. [report](../engine/reports/muni_shock.md)
+- [x] Intermediate yields move vs both short and long: IEF spreads vs simple 10-year signal. Refuted; belly signal IEF 10d +0.21 IS / −0.00 OOS, no better than the plain 10y signal. [report](../engine/reports/belly_move.md)
+- [ ] Fed meeting outcome distribution (two plausible vs one dominant): equity hedge pricing; vs date-only Fed tests. Needs meeting rates-option data. *Blocked: needs fed-funds or SOFR futures and options history.* [report](../engine/reports/fed_meeting_distribution.md)
+- [x] Primary-dealer Treasury inventories plus financing conditions for TLT puts beyond yield trend (NY Fed data). Refuted; TLT 20d +0.96 IS / −1.57 OOS vs all weeks +0.16 / −1.29, no edge beyond the trend. [report](../engine/reports/dealer_inventory.md)
+- [x] LQD call spread paired with duration-matched Treasury put spread when credit spreads tighten vs LQD alone. Weak lead, not adopted; LQD rates-hedged 21d +0.26 IS / +0.27 OOS vs LQD alone +0.03 / +0.20, ~+0.2 pt a month, too small for four option legs. [report](../engine/reports/lqd_credit.md)
+- [ ] Treasury follow-through after heavy corporate issuance days vs matched days; options only if move left. *Blocked: needs a daily IG issuance calendar (SIFMA is monthly only).* [report](../engine/reports/corporate_issuance_treasury.md)
 Commodities and energy
 - [x] VLO/MPC spreads when crack spreads widen vs crude; vs oil-price or XLE signal. Refuted; hedged vs XLE IS -21.8 / OOS -22.1 pt, pre-2020 negative. [report](../engine/reports/refiner_crack.md)
 - [x] OIH call spreads when land rig count rises faster than oil predicts; vs OIH shares and oil alone. Refuted; excess-rig rule without top 10% IS -4.7 / OOS -12.6 pt (monthly EIA counts). [report](../engine/reports/oih_rigs.md)
