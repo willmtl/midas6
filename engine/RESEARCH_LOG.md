@@ -16908,6 +16908,10 @@ Report: reports/low_float_runners.md.
 - Live stack, sleeve replaced: 6%+ top 100 gives IS 52.90/2.61, OOS 45.45/2.26 vs the current 4%-day top 100 at IS 52.73/2.57, OOS 44.90/2.28: a tie. 64% of its trades fall on crash days. Without crash days: 52.46/2.63 | 44.92/2.25 vs 52.87/2.66 | 44.68/2.28.
 - Bands as the only sleeve, OOS Sharpe: ranks 101-200 2.18, 201-300 2.16, 301-500 2.20, 1-200 2.22, 1-300 2.16. All below the current 2.28. Other-day 6%+ trades in 301-500: IS +0.44%, 27% at ≤-10%.
 - Keep the current sleeve. Universe beyond the top 500 is not on disk.
+
+## 2026-12-24 3 down days by drop size on QQQ: refuted (`engine/reports/qqq_3down_depth.md`)
+QQQ 2000+, SMA200 filter: every cell lowers the stack (best 2.08 vs 2.19; OOS 1.49-1.67; no filter best 1.71). Stream alone
+Sharpe up to 0.64 but doubles the stack's own QQQ dip exposure. Drop-size idea: IWM/IWC lead, XBI/SPY/QQQ refuted.
 ## 2026-12-24 Barchart highest-IV scanner: already covered (`engine/reports/barchart_high_iv_scanner.md`)
 - Page not readable (HTTP 202, JavaScript table). No new run. Single-stock IV cross-section (round 22), single-name premium selling with IV/RV filters and options on the 4% up-day swing trades are all refuted; QQQ IV rank already used. Open: IV as tie-break score for the top-100 swing sleeve when slots are full.
 ## 2026-12-24 Stock borrow history on disk (IBorrowDesk export)
@@ -16964,3 +16968,19 @@ Report: reports/low_float_runners.md.
 - Live stack + paper rules at a 2% vol target (max 4x), weight 0.3, 1 bp a side: OOS 47.4 / 2.28 / -8.1 vs 42.5 / 2.17 / -9.2
   (IS 52.5 / 2.70 vs 46.8 / 2.53). At 2 bp: OOS 2.13 (hurts).
 - Verdict: lead. Paper-trade and adopt at 0.3 only if the median achieved cost is <= 1 bp a side over 40+ trades. Blocked: NQ/MNQ execution (no futures data).
+
+## 2026-12-24 3 down days by drop size on DIA: refuted (`engine/reports/dia_3down_depth.md`)
+DIA 2000+, SMA200 filter: every cell lowers the stack (best 2.16, OOS 1.57-1.76; no filter 1.75). Stream Sharpe 0.15-0.33,
+~0 without the best 10 days. Drop-size idea: IWM/IWC lead; XBI, SPY, QQQ, DIA refuted.
+## 2026-12-24 Covered calls on the RSI(14) < 30 oversold hold: dead
+`engine/experiments/oversold_hold_calls.py`, report `engine/reports/oversold_hold_calls.md`. 13 episodes, 39 name-trades (3 most oversold
+top-cap QQQ names, fixed per episode, exit first close QQQ RSI(14) >= 30), 15:50 chains, all names cached.
+No call: 39/39 trades up, median +3.37%, median hold 1 session. Call P&L sum over trades, 7-day touch: delta 0.50 -100.7%, 0.30 -58.6%,
+0.20 -38.9%; 30-day: -102.3 / -56.7 / -36.4. Per episode (touch): delta 0.50 wins 0-17%, 0.30 0-33%, 0.20 best at 1-3 days (median +0.08,
+win 62-67%) but sums -2.6 to -10.6; every variant negative IS and OOS. Losses sit in the big rebounds (2026-11-20, 2025-04-04, 2026-03-27).
+The exit is a rebound close by construction, so the call sells exactly the upside the hold exists for. Do not add calls to this hold.
+top10_pit.json rebuilt (top10_pit.py; price_basis.SPLIT_CACHE pointed at engine/.cache because the worktree .data is root-owned).
+## (190) Short-squeeze with borrow-fee history (IBorrowDesk): detection a bit better, entry refuted (2026-12-24)
+- Borrow features (previous-day fee, fee change 5/20d, fee spike, available shares vs 60d peak) added to the log-187 logistic model, fit IS 2020-23: AUC 0.802/0.804 -> 0.817/0.812 IS/OOS; top-0.5% precision OOS 7.4% -> 8.8%; top-0.1% OOS 8.1% -> 6.2%. Only falling available shares carries weight (-0.41); fee level/spike ~0. Neither model alarmed before GME Jan 2021 or AMC May 2021; both before BBBY Jul 2022.
+- Stock entries (round-1 exits, IS grid): borrow-model top-5 watchlist OOS median -8.5%, win 18%, ex-top-5% -3.9% (n28); log-187 top-10 -8.5%, win 8%; fee-spike trigger (best IS, -1.2%) OOS -19.2%, worst -67.7% (SAVE). None of top-200 IS configs positive OOS median; IS gains = GME +349%, AMC +162%, BBBY +58%, ex those IS median -8.5%.
+- `squeeze_borrow_entries(date)` reference only. Limits: IBKR latest-symbol tickers (renames missed), coverage 88/96%, 09:30 snapshot only pre-2021-02, availability vs own peak as utilization proxy. Report: [squeeze_borrow](reports/squeeze_borrow.md).
