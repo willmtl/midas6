@@ -17731,6 +17731,16 @@ Up-beta minus down-beta vs SPY, trailing 252d, flagship small-cap panel, monthly
 - Index blackout timing on SPY/QQQ (`backend/buyback_blackout.py`): quintiles not monotonic, placebo p 0.28-0.98 in-sample.
 - No tradable buyback edge; the shrinker book's exposure = USMV. Panel `_bb/buyback_panel.csv` rebuilt with START=2009. Report: engine/reports/buyback_tradable_search.md.
 - 45k–55k pair: Deribit 1JAN27 smile gives 73.0% vs market 68%; 55k–60k rich (7.1% vs 10%). Edge ~5 points before spread, within model error; ~27% chance of losing the full $0.68. Report: engine/reports/btc_range_vs_options_iv.md. Kalshi book: pair fills at 0.667 (~+3¢ after fee); only 50k–55k YES at 0.27 keeps an edge (~+4.3¢); no buy-all arbitrage (asks sum 1.006).
+- Follow-up 9 (2026-12-24, "do it all": `bull_call_swing2.py`, `bull_call_ivr.py`, `swing_universe.py`): all ~100 names (153 trades,
+  round 1 booked on exit day: 3.07 / OOS 2.69). Round 2 marks the sleeve daily over 48 variants (30/45/60d, ATM or 5% ITM, +5/+10%,
+  expiry / swing / take profit): all 1.9-2.3, IS pick 45d ATM +5% expiry 2.30 / OOS 2.32 vs base 2.90 / 2.65. Gates (earnings,
+  IV/RV, QQQ vol) don't reach base; all three 2.84 on 7 trades. Placebo on random days: median -69% vs +42% real, so the signal is
+  real. Shares on the same entries, daily: 3.08 / IS 3.30 / OOS 2.77 (positive). Top 300: ranks 101-300 +9.4%/trade 77% win (vs
+  +12.0% 84%), blend 2.87; top 300 at fixed f 2.71. IV study: calls when IV/RV is low +69%/trade median +82% vs +0.7% when high,
+  but at equal risk (k 0.19) calls 2.76 vs shares 3.08 and the hybrid 2.90; IV rank on full-chain names only 13 trades; QQQ IV
+  cooling: no hybrid beats all-shares IS. Take-profit trigger bug (50/75% of width, not of max profit) fixed; rerun in
+  engine/.cache/bull_call_tp.log. Verdict: bull call does not reach Sharpe 3; shares on swing entries do. Paper-trade shares.
+  (engine/reports/bull_call_all.md)
 
 ## (204) polymm: Polymarket up/down market-making research build (2026-12-24)
 - New folder polymm/ (stdlib Python): recorder (gamma discovery, CLOB market channel, Binance bookTicker, official resolutions), fair value P(Up) from Binance 60 s TWAPs + EWMA vol, Avellaneda-Stoikov style quoter with requote threshold and optional step-ahead, FIFO queue paper exchange (cancels assumed behind us, latency param, Binance lead param), backtest report (window tails/halves, markouts 5/30/60 s, queue-ahead and time-to-expiry splits), live runner (paper; --live real orders untested, needs scanned py-clob-client). Compose service polymm-recorder.

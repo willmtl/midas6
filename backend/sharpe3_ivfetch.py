@@ -12,6 +12,11 @@ from django.db import connection
 from engine.theta_rest import ThetaClient
 
 OUT = pathlib.Path(os.environ.get("IV_OUT", "engine/.cache/backend/iv_month")); OUT.mkdir(parents=True, exist_ok=True)
+import fcntl; _lk = open(OUT / ".lock", "w")
+try:  # one fetcher per OUT: two logins on one key kick each other (orphaned deck-stack exec loops)
+    fcntl.flock(_lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
+except OSError:
+    print("another fetcher holds the lock, exiting", flush=True); raise SystemExit(0)
 px = pd.read_sql("select ticker, date, close, volume from core_candle where date >= '2019-10-01'", connection)
 px["date"] = pd.to_datetime(px["date"])
 C = px.pivot(index="date", columns="ticker", values="close")
