@@ -2,7 +2,7 @@
 only). Events: first day in the top-2% alarm (squeeze_entry3 'first', 2020+). Per event, ThetaData EOD chain (DTE <= 75) for
 sessions d-5..d+11 (W.eod_chain, cached; closing quotes) -> W.opt_feats: call/put volume, skew (IV 10% OTM call - IV 10% OTM put,
 first expiry >= 20 days), ATM IV and its 5-session change; plus option / stock share volume. Other inputs known on day d: alarm
-score, relative volume, FINRA short-volume share, 5-day return, breakout, IBorrowDesk fee and shares available; retail attention
+score, short-interest days to cover, relative volume, FINRA short-volume share, 5-day return, breakout, IBorrowDesk fee and shares available; retail attention
 from EODHD daily news sentiment (per ticker, 2020+, cached): articles d-4..d vs the 60 sessions before, and their mean sentiment.
 (a) one L2 logistic (W.fit) on IS 2020-23 events for the log 187 label (+50% in 10 sessions) -> AUC and top-third precision, IS / OOS,
     against the alarm score alone; per-feature hit / miss medians.
@@ -14,7 +14,7 @@ import engine.experiments.squeeze_entry as E
 import engine.experiments.squeeze_entry3 as E3
 import engine.experiments.squeeze_fade as F
 OUT = 'engine/reports/squeeze_combo'
-COLS = ['score', 'lrv', 'svs5', 'ret5', 'brk', 'lcpv', 'skew', 'atm', 'atm_ch', 'loptv', 'lfee', 'lav', 'lnews', 'newsch', 'sent',
+COLS = ['score', 'ldtc', 'lrv', 'svs5', 'ret5', 'brk', 'lcpv', 'skew', 'atm', 'atm_ch', 'loptv', 'lfee', 'lav', 'lnews', 'newsch', 'sent',
         'opt_na', 'svs5_na', 'fee_na']
 
 def news(t):
@@ -34,7 +34,7 @@ if __name__ == '__main__':
     for k, x in enumerate(T.itertuples()):
         i, j, t = x.i, x.j, cols[x.j]; d = idx[i]
         r = dict(i=i, j=j, t=t, d=d, y=P['Y'].iat[i, j], score=float(Q['SP'].iat[i, j]), fee=FE[i, j], av=AV[i, j],
-                 **{f: float(P['feats'][f].iat[i, j]) for f in ('lrv', 'svs5', 'ret5', 'brk')})
+                 **{f: float(P['feats'][f].iat[i, j]) for f in ('ldtc', 'lrv', 'svs5', 'ret5', 'brk')})
         try:
             q = W.eod_chain(t, idx[i - 5], idx[i + 11])
             if len(q):
@@ -67,7 +67,7 @@ if __name__ == '__main__':
     out.append('  weights: ' + ', '.join(f'{c} {w:+.2f}' for c, w in zip(COLS, M['w'][1:])))
     out.append('  hit / miss medians (IS | OOS): ' + '; '.join(
         f'{c} ' + ' | '.join(f'{g.loc[g.y == 1, c].median():+.2f}/{g.loc[g.y == 0, c].median():+.2f}' for g in (R[~R.oos], R[R.oos]))
-        for c in ('lrv', 'svs5', 'lcpv', 'skew', 'atm', 'atm_ch', 'loptv', 'lfee', 'lav', 'lnews', 'newsch', 'sent')))
+        for c in ('ldtc', 'lrv', 'svs5', 'lcpv', 'skew', 'atm', 'atm_ch', 'loptv', 'lfee', 'lav', 'lnews', 'newsch', 'sent')))
     top = R.combo >= cut['combo']
     Te = pd.concat([T.loc[R.index].assign(univ='all'), T.loc[R.index[top]].assign(univ='combo top third')])
     S = E3.simulate(Te, Q, FE, SPL); S['oos'] = S.d >= F.IS_END
