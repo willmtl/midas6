@@ -17777,6 +17777,13 @@ market cap carries it (OOS $1-5B med +0.50%, > $5B +0.30%). Candidate: market-on
 ## (205) polymm: Polymarket historical data check (2026-12-24)
 - No historical order book anywhere: CLOB `/book` and WebSocket are current-state only; no bulk download; third parties (Goldsky, Dune, Allium) carry on-chain trades, not books. A queue-aware maker backtest needs our own recording (polymm-recorder).
 - Available now: `data-api.polymarket.com/v2/trades?condition=<id>` (on-chain fills, 1 s block timestamps, cursor pages, 3-year window; `start`/`end` ignored without `user`); `v2/prices-history?token_id=&start=&end=&bucket_seconds=` (1-min kept >= 7 days, 5-min >= 60 days, ranges <= 15 days). v1 data-api and CLOB `prices-history` return "retired". polymm code uses neither. Report: engine/reports/polymm_build.md.
+## 2026-12-24 Buyback authorization trade, iterations 2-4: extended-hours entry doubles the edge
+Big new buyback authorization (>= 5% of market cap, $1B+), excess vs SPY. Refuted: 20-session hold by SPY regime (bull
+OOS median -0.60%), later intraday entries (09:45 kills it), stops, earnings-only filter in the stack overlay (2.57 vs
+2.59). Helps: market cap $1-5B (5%-trimmed mean +0.72% IS / +0.64% OOS vs +0.36/+0.27% over $5B); stack overlay w 0.25
+Sharpe 2.36 -> 2.59 (2.64 with $1-5B only). Big one: enter in extended hours 5 min after the 8-K acceptance, exit next
+session close: OOS net 40 bp median +1.12% (n 268) vs +0.43% from the open, IS +1.50%; 9/10 years positive. Entry bars
+thin (median $64k); fills unmeasured: paper log next. Report `engine/reports/buyback_authsize.md`.
 
 ## 2026-12-24 Reg SHO short lead, deeper look: the fee sorts it (new lead)
 Sample: every Nasdaq threshold-list joiner 2019-09..2026-11, shortable at IB (n 944); 20-session short with real borrow, 20 bp a side.
