@@ -17572,3 +17572,9 @@ Verdict: refuted. The raw book is mostly beta (corr 0.43) and lowers the mix at 
 - `squeeze_entry3`: buy the stock on the first alarm day, on an early move (+15% / +25% in 3 sessions), or on the second leg (after a +40% / +100% run-up and a 15% pullback, close above the previous high). Universes: top-0.5% / top-2% squeeze alarm, any high-short-interest name, or hard to borrow (IBorrowDesk fee >= 20%). Stops -15/-25%, targets none/+30/+60%, 5/10/20 sessions; 360 configs.
 - 3% of configs have a positive median in IS, 3% in OOS. IS-best (top-2% alarm, early +25%, stop -25%, target +30%, 20d): IS +3.6% (n545), OOS -7.8% (n307). Only config positive in both halves: high short interest, first day, +0.0% / +0.4% (noise). Hard to borrow is worse: early +15% IS -2.5%, OOS -3.5% (fee median 35-37%).
 - Closes the long side: every entry time tried since log 188 fails OOS. The short after the peak (logs 193, 195) stays the only lead. Report: engine/reports/squeeze_entry3.md.
+
+## (197) Short-squeeze: short interest as a share of free float: no better detection, entries refuted (2026-12-24)
+- Float fraction from SEC dei:EntityPublicFloat (10-K cover, PIT by filing date) / (close x shares outstanding at the Q2 end); 2,183 of 2,632 SI names, 67% of eligible name-days.
+- Detection (squeeze in the next 10 sessions): SI / float >= 50% precision 1.5% IS, 2.7% OOS, worse than SI / shares >= 50% (2.6% / 3.1%). Inside the top-0.5% alarm: 10.6% vs 7.5% IS, 6.8% vs 6.6% OOS: the IS gain does not hold.
+- Long entries (log 196 timings) on SI / float >= 50% / 100%: 0% of 108 configs positive median IS, 10% OOS, none both. Best: first day IS -0.7%, OOS +0.2%.
+- Limit: crude float (median fraction 0.97, clip at 1 binds), no vendor float history. Report: engine/reports/squeeze_float.md.
