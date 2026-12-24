@@ -16954,3 +16954,13 @@ Report: reports/low_float_runners.md.
 - Permanent CEO after interim (`ceo_permanent`): internal 13 events (too few, 63d flips), external 52 events flat
   (63d +0.99% / +0.73%). Blocked.
 - Backlog cancellations (`backlog_cancel`): 590 events, 63d +0.16% IS / +1.14% OOS; record-backlog set -4.12% IS / +0.89% OOS. Refuted.
+
+## 2026-12-24 QQQ noise-band intraday momentum, perfecting pass: KEEP AS LEAD, paper rules kept (`engine/reports/noise_band_perfect.md`)
+- Scripts: `noise_band_perfect.py`, `noise_band_perfect_cost.py`. Fills now at the next minute's open: costs only 0.02 Sharpe (OOS 0.83 -> 0.81).
+- Grid of 432 variants (lookback, band width, check interval, exit, side), picked on IS by plateau. 97% have IS Sharpe > 0, 83% OOS > 0. The pick
+  (10d, 1.5 sigma, 30 min, VWAP exit) scores IS 1.40 but OOS 0.76, below the paper rules' 0.81: tuning overfits, so the paper rules stay.
+  Long-only variants score IS 1.01 / OOS 0.15. Wide bands and hourly checks do better OOS (snooped, hypothesis only).
+- Tails: OOS without the top 5 days, Sharpe 0.05; without the top 10% negative everywhere; 2017-19 pre-sample is carried by 2018.
+- Live stack + paper rules at a 2% vol target (max 4x), weight 0.3, 1 bp a side: OOS 47.4 / 2.28 / -8.1 vs 42.5 / 2.17 / -9.2
+  (IS 52.5 / 2.70 vs 46.8 / 2.53). At 2 bp: OOS 2.13 (hurts).
+- Verdict: lead. Paper-trade and adopt at 0.3 only if the median achieved cost is <= 1 bp a side over 40+ trades. Blocked: NQ/MNQ execution (no futures data).

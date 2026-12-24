@@ -460,6 +460,7 @@ The log calls these "in use" or adopted, but no engine/live file implements them
 | rep2 | Stress put hedge (QQQ day<-2%) | Buy 7d 3% OTM puts after QQQ day<-2%, budget 0.25% | 46.91/2.46/-10.98, IS 48.79/2.54/-6.34, OOS 44.51/2.35/-8.44 vs 47.83/2.45/-10.98 | Not adopted (gain OOS-only) | stack_put_hedge.md L14, L24-26 |
 | rep2 | Sleeve on margin | Fund sleeve on margin instead of from stack | +2.5-3 CAGR, -0.1 Sharpe (c0+sleeve margin 45.1/2.15/-10.5) | Not better risk | stack_cal_fill.md L44-51 |
 | rep2 | Top 3 126d momentum H=5 | Hold top 3 by 126d momentum, 5-day hold | 31.93% / 1.00 / -38.86% vs EW top10 20.30% / 0.85 / -38.25%; halves 26.11% / 36.66% | Unclear (report says no consistent signal) | top10_momentum.md |
+| log5 | QQQ noise-band intraday momentum (Zarattini-Aziz-Barbon), perfected 2026-12-24 | Paper rules unchanged (14-day sigma, band 1x, checks every 30 min 10:00-15:30, exit through max(band, VWAP), both sides), fill at the next minute's open, 2% vol target max 4x, 0.3 on the live stack | alone 1x OOS 7.1% / 0.81 / -10.1%; stack + 0.3 vol-targeted 52.5 / 2.70 / -8.4 IS, 47.4 / 2.28 / -8.1 OOS (stack 42.5 / 2.17 / -9.2); at 2 bp a side OOS 2.13 (hurts). 432-variant tuning overfit (pick IS 1.40, OOS 0.76) | Lead: paper-trade, adopt only if achieved cost <= 1 bp a side | noise_band_perfect.md |
 
 ## Refuted, not listed
 
