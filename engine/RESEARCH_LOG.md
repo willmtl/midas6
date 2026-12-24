@@ -17786,3 +17786,9 @@ market cap carries it (OOS $1-5B med +0.50%, > $5B +0.30%). Candidate: market-on
 - Report `reports/vix_high_spread.md`. Threshold-sensitive: SPY 12:30 put spread settle VIX 25-30 -0.7, >28 +3.9, >30 +5.8.
   It doesn't rise smoothly with VIX. ~80% of days are 2020/2022 (one regime), month-clustered t 2-3.6, out-of-sample 16 days (exe -0.8).
   SPY/QQQ/SPXW share the days, so they are one signal, not three. Watch-list / paper only.
+## 2026-12-24 Live stack contradictions settled, best mix toward live (`experiments/stack_live_fix.py`)
+- Report `reports/stack_live_fix.md`. Per-leg recombination of the live stack (A+3D take 4x, wait), 2020-03 to 2026-12.
+- Held-shares bull put spread stays: live 46.26 / 2.34 / -10.95 vs without it 37.46 / 2.29 / -8.50; OOS Sharpe tied 2.17, CAGR -9.5.
+- Calendars only when the prior VIX > 13: 46.31 / 2.35 / -10.91 (gate off on 5% of sessions, neutral here); added to overlays_live.py (FRED VIXCLS).
+- New `backend/swing_sleeve_live.py` (print-only 4% pullback sleeve signals); overlays TARGETS: shells/flagship out, sleeve and BTC in.
+- Blocked: live TWS has no API market data (Error 10089); calendar paper trade needs a paper session (gateway credentials or port 7497).
