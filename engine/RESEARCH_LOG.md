@@ -16575,3 +16575,9 @@ Large caps that rise >= 8% on earnings: excess over QQQ after 10 days falls from
 minus QQQ: top 30 17.9% CAGR, Sharpe 0.74, Omega 1.29, 8.5% without the best 3 months (2023+: -1.8%). Placebo moves of
 +4-8%: x10 -1.74 (t -3.2). Weakened by survivorship, not adopted. x20 +2.3-2.6 (t 2.0-2.4) is what remains.
 Report: reports/mega_shock_pit.md.
+
+## 2026-12-24 3 down days hold 5 on IWM by size of the 3-day drop (`engine/reports/iwm_3down_depth.md`)
+IWM 2000+, close > SMA200, 2 bp a side. A minimum drop of 2% (138 trades) or 3% (85) adds the most to the stack: 2.19 -> 2.36
+(IS 2.59/2.70, OOS 2.09/1.96), against 2.22 with any drop. Drops under 1.5% lose since 2020; 4%+ has too few trades.
+Without the SMA200 filter every variant lowers the stack (1.58-1.75). Before 2020 the stream is weak (Sharpe 0.31-0.45),
+and the threshold was picked after the fact: lead, paper-trade first. Base rule +0.03 here vs +0.16 in smallcap_signals, not reconciled.
