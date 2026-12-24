@@ -40,6 +40,7 @@ CAGR % / Sharpe / maxDD %, IS 2020-23, OOS 2024+, from the log as written. When 
 - Live stack figure: 46.3 / -9.2 / 2.37 (c3 VIX>13, stack_after_expiry_rule.md) vs 44.90 / 2.36 / -10.98 (A+3D take 4x, wait, 2026-12-23).
 - stack_gate.md, stack_leg_grid.md predate the bug fixes; stack_vix13_check.md "not adopted" is overridden later.
 - Leads with selection bias: p4 + 0.5 earnings yield (OOS 2.62, rerun before citing), momentum_sharpe3 (1 of 108 variants).
+- Refuted when perfected (2026-12-24): fertilizer momentum after the producer price index (fert_ppi_perfect.md; paper-only at 5%), short on a confirmed loss of a major customer (customer_loss_perfect.md).
 
 ## Liquidation risk of every technique (reports/liquidation_risk.md, .html)
 This uses a Reg-T-style shortcut model with a -20% overnight QQQ gap. Per-stream and per-combo numbers are in the report.

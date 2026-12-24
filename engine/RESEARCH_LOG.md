@@ -16987,3 +16987,17 @@ top10_pit.json rebuilt (top10_pit.py; price_basis.SPLIT_CACHE pointed at engine/
 
 ## 2026-12-24 25 new things to try (`engine/reports/new_ideas_2026-12-24.md`)
 Swept RESEARCH_LOG, things_to_try and 1,149 reports for untried ideas (keyword hits 0-4 each). 25 ideas: contract selection (fixed-premium strike, broken-wing put butterfly, deep-ITM call stock replacement, in-the-money covered call exit), volatility gates (variance-swap VRP, GARCH, hidden Markov regimes, change-point, vol-of-vol, sticky-strike, skew steepening, semivariance), stack sizing (half-Kelly, leg correlation, volatility-managed, turbulence, absorption ratio), calendar effects (weekend theta, quarterly witching, Nasdaq-100 reconstitution, leveraged-ETF close flow, mega-cap earnings clusters, buyback blackout), signal engineering (meta-labeling, conformal strike band). None tested; backlog in docs/things_to_try.md.
+
+## 2026-12-24 Fertilizer momentum after the producer price index release, perfected: refuted (`engine/reports/fert_ppi_perfect.md`)
+- 288 variants, picked on IS 2020-23. 49% are OOS-positive. Of the IS top 20, 30% are positive in 2008-19. The short side
+  is the weakest (median OOS Sharpe -0.25).
+- Original rule (k3 tercile, month hold, NTR): OOS 6.6% / 0.37 / -28.1%; OOS trades +34.8 pt, -10.1 without the top 5.
+  IS winners fail OOS without their top 5 trades.
+- On the stack at 5-20%: OOS Sharpe 2.16-2.19 vs 2.17. Only the original rule stays on paper watch, at 5% at most.
+
+## 2026-12-24 Short on a confirmed loss of a major customer, perfected: refuted (`engine/reports/customer_loss_perfect.md`)
+- 216 events (IS 148, OOS 68). 192 grid cells; 7% are OOS-positive without the top 10%.
+- All events, 63d hedged: OOS median +5.9%, but -5.9% without the top 10%.
+- Best rule (event day closed down, 63d hedged): OOS +0.24% without the top 10%, -3.91% without the top 5. On the stack
+  at 1x: OOS 2.18 vs 2.17, maxDD -10.3 vs -9.2.
+- Put spread blocked: 13 of 216 events are in the option store.
