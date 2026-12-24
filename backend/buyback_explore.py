@@ -10,7 +10,7 @@ sic.json (buyback_explore_sic.py). Run: deck-stack exec backend -- python -u buy
 import os, json, itertools, bisect
 import numpy as np, pandas as pd
 
-D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_bb")
+D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "engine/.cache/backend/bb")
 SIDE, MID = 0.001, "2024"
 rng = np.random.default_rng(0)
 pd.set_option("display.width", 250); pd.set_option("display.max_columns", 40); pd.set_option("display.max_rows", 200)

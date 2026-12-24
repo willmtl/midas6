@@ -4,7 +4,7 @@ held to the close and settled at intrinsic on the SPY 16:00 price (close of the 
 Writes _eq_0dte.csv for sharpe3.py."""
 import os, glob, pandas as pd
 
-b = pd.read_parquet("_intraday/SPY.parquet").reset_index()  # EODHD 1m, unadjusted (core_candle is dividend-adjusted)
+b = pd.read_parquet("engine/.cache/backend/intraday/SPY.parquet").reset_index()  # EODHD 1m, unadjusted (core_candle is dividend-adjusted)
 b = b[b.t.dt.strftime("%H:%M") == "15:59"]
 cl = b.set_index(b.t.dt.normalize()).close
 
@@ -19,7 +19,7 @@ def condor(q, S, X, w):
     return (credit - loss) / (max(lc - sc, sp - lp) - credit)
 
 out = {}
-for f in sorted(glob.glob("_0dte/*.parquet")):
+for f in sorted(glob.glob("engine/.cache/backend/0dte/*.parquet")):
     d = pd.Timestamp(os.path.basename(f)[:8])
     if os.path.getsize(f) == 0 or d not in cl.index:
         continue

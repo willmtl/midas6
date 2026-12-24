@@ -6,7 +6,7 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 django.setup()
 from django.db import connection
 
-OUT = pathlib.Path("_alt"); OUT.mkdir(exist_ok=True)
+OUT = pathlib.Path("engine/.cache/backend/alt"); OUT.mkdir(parents=True, exist_ok=True)
 K = os.environ["EODHD_API_KEY"]
 g = lambda u, **p: requests.get(f"https://eodhd.com/api/{u}", params=dict(api_token=K, fmt="json", **p), timeout=120).json()
 

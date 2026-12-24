@@ -4,7 +4,7 @@ Run: deck-stack exec backend -- python -u buyback_explore_sic.py"""
 import os, json, time, csv, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_bb")
+D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "engine/.cache/backend/bb")
 UA = {"User-Agent": "rotation-research william2@webisoft.com"}
 p = os.path.join(D, "sic.json")
 out = json.load(open(p)) if os.path.exists(p) else {}

@@ -2,7 +2,7 @@
 Universe per month-end = top 200 by 60d median dollar volume with price > $5 (DB candles, incl. delisted). Per (stock, day): the expiration with DTE
 nearest 30 inside [14, 50]; ATM strike = nearest the underlying. Features: atm_iv (call/put mean), cp_spread (call IV - put IV at the ATM strike),
 skew (IV of the put with delta nearest -0.25 minus atm_iv), atm_iv_far (ATM IV at DTE nearest 90 in [60, 100]).
-Env: IV_OUT (dir), IV_STEP (every n-th trading day instead of month-ends), IV_THREADS. One parquet per month-end under backend/_iv_month/, so a stopped run resumes."""
+Env: IV_OUT (dir), IV_STEP (every n-th trading day instead of month-ends), IV_THREADS. One parquet per month-end under engine/.cache/backend/iv_month/, so a stopped run resumes."""
 import os, time, threading, datetime as dt, pathlib, django
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
 django.setup()
@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from django.db import connection
 from engine.theta_rest import ThetaClient  # through the shared Theta Terminal: a direct login kicks its session
 
-OUT = pathlib.Path(os.environ.get("IV_OUT", "_iv_month")); OUT.mkdir(parents=True, exist_ok=True)
+OUT = pathlib.Path(os.environ.get("IV_OUT", "engine/.cache/backend/iv_month")); OUT.mkdir(parents=True, exist_ok=True)
 px = pd.read_sql("select ticker, date, close, volume from core_candle where date >= '2019-10-01'", connection)
 px["date"] = pd.to_datetime(px["date"])
 C = px.pivot(index="date", columns="ticker", values="close")

@@ -9,7 +9,7 @@ Run: deck-stack exec backend -- python -u buyback_combo.py"""
 import os, json, time, itertools, urllib.request
 import numpy as np, pandas as pd
 
-D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_bb")
+D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "engine/.cache/backend/bb")
 UA = {"User-Agent": "rotation-research william2@webisoft.com"}
 COST, MID = 0.002, "2024"
 DUR = ["NetCashProvidedByUsedInOperatingActivities", "PaymentsToAcquirePropertyPlantAndEquipment", "NetIncomeLoss",
