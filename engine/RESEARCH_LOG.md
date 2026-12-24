@@ -16975,3 +16975,12 @@ OOS 2025-26 CAGR 1.23% vs 1.28% of the sleeve); at the money cuts drawdown -1.25
 (14 ETFs, 442 trades): every variant loses (best delta 0.20 at 3 days: 129.5% vs 182.8%, Sharpe 0.49 vs 0.68). Early assignment:
 0-2 trades, irrelevant. Verdict: refuted; no strike/expiration worth the order. 15:50 fetch of the other 11 ETFs blocked
 (Theta Terminal UNAUTHENTICATED, another terminal on the key).
+
+## 2026-12-24 Covered call on the flagship book (`engine/reports/flagship_covered_call.md`)
+Frictionless Black-Scholes (`backend/flagship_covered_call.py`, 245 picks, implied vol = realized vol x IVX): the answer flips on
+IVX (1.0: every call loses on total return; 1.25: at-the-money 7-day 2352% vs 509%), so it settles nothing. Real quotes
+(`backend/flagship_covered_call_quotes.py`, cached 16:15 chain_eod only; the 15:50 fetch was blocked by Theta Terminal
+"UNAUTHENTICATED: Invalid session ID"): 55 of 245 picks usable (180 no cached chain). Touch fills: every variant loses
+(at the money -48% to -78% vs +38%). Mid: best delta 0.20 at 14 days 31% / Sharpe 0.35 vs 38% / 0.38. Calls cap the rising
+picks more than they earn on the falling ones. Verdict: refuted, with a small, unrepresentative subset; rerun with CHAIN=1550
+once the terminal works. New `engine.data.chain_day`: per-day 15:50 chain, factored out of chain_at.
