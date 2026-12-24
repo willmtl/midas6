@@ -16751,3 +16751,19 @@ QQQ / SPY 5-minute, prior-day low/high as the daily level, out at the close, 1 b
 (spike below, close back above, long): QQQ +1.4bp t+0.2 <2021 / -10.2bp t-2.0 2021+; SPY +1.1 / -7.4bp t-2.2.
 Acceptance (two closes beyond) and the prior-high mirrors: nothing positive in both halves; ex-top5 negative in every
 cell; 50-day context split rescues nothing. Refuted. Report: reports/mtf_sweep_reclaim.md.
+## 2026-12-24 List 12 #100 deep dive: same QQQ end price, sudden V vs slow path (engine/experiments/two_paths_synth.py)
+- Real stack equity, every 30-session window with QQQ -2..-10%, bucketed by depth (low under the end): no reliable path effect.
+  Depth slope with QQQ's end fixed: IS +0.60 per point (sign flips across start offsets, -1.67..+4.83), OOS +0.03.
+  Deepest IS bucket: best median (+4.8%) and worst p10 (-9.1%). OOS deep V: 2 episodes. The first pass's "V ends higher" was small-sample.
+- Synthetic stack replay (stack_synth_bear, 200 noise seeds per path, -8% end): slow +3.1%, late drop -0.4%, V-12 -1.7%,
+  V-20 -10.8%, V-30 -21.9% (flat vol); a vol spike softens it, but the sign holds. Wheel alone does most of it: assigned on the way down,
+  0.5-delta calls at the low called away on the rebound. H +1.6..+3.0 everywhere; double calendar -2..-6 in V paths.
+- Lead, no change: test the live wheel's call strike after a fast 10%+ drop in the backend simulator (calls no closer than the
+  assignment strike, or skip calls until a rebound). Report: engine/reports/two_paths_deep.md.
+
+## 2026-12-24 List 12 #82/#85/#88/#90 hedge instruments, run (engine/reports/hedge_instruments.md)
+- 90 KRE/XLF put spreads after SPY 5d <= -3%: lose about the whole debit IS and OOS. Refuted.
+- 88 QQQ+TLT both down 2% in 5d: QQQ put spread IS +3.96 debits but +0.57 without the top 2, OOS -0.64; GLD calls, UUP about 0. Refuted.
+- 82 XOP lag vs XLE on an oil rise (USO for WTI, FRED timed out): 4-5 IS trades, 0% wins, no OOS. Refuted.
+- 85 DJIA splits, DIA-SPY straddle gap: moves inside normal noise, 2 events. No effect.
+- engine/data.fred now falls back to fred/<series>.csv when FRED times out and no parquet copy exists.
