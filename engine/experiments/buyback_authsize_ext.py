@@ -93,3 +93,21 @@ for per, pm in (("IS <=2020", R.filed <= "2020-12-31"), ("OOS 2021+", R.filed > 
             cost = .001 if c == "td 09:30" else .004
             print(f"  entry {c:9s} n {len(v):4d} gross med {v.median():+.2%} mean {v.mean():+.2%} trim5% {tr:+.2%}"
                   f" | net {cost:.1%} med {v.median() - cost:+.2%} hit {(v > cost).mean():.0%}")
+
+# same events only (an extended-hours bar within 30 min of acceptance + 5 min), pre + post filings together
+S = R[R.win.isin(["pre", "post"]) & R["acc+5m"].notna() & (R["acc+5m"].abs() < .5)].copy()
+S["y"] = S.filed.dt.year
+print(f"\nsame events, pre + post filings, n {len(S)}; entry-bar dollar volume quantiles",
+      S.entry_dollar_vol.quantile([.1, .25, .5, .75]).round(-3).tolist())
+for per, pm in (("IS <=2020", S.filed <= "2020-12-31"), ("OOS 2021+", S.filed > "2020-12-31")):
+    for c, cost in (("acc+5m", .004), ("acc+30m", .004), ("td 09:30", .001)):
+        v = S.loc[pm, c].dropna(); k = len(v) // 20; tr = np.sort(v)[k:len(v) - k].mean()
+        print(f"  {per} entry {c:9s} n {len(v):4d} net med {v.median() - cost:+.2%} trim5% {tr - cost:+.2%} worst5% {v.quantile(.05) - cost:+.2%}")
+    g = S[pm]
+    print(f"  {per} move at entry med {g.move_at_entry.median():+.2%}, move to td open med {g.move_to_open.median():+.2%}")
+for lab, m in (("entry bar >= $100k", S.entry_dollar_vol >= 1e5), ("entry bar < $100k", S.entry_dollar_vol < 1e5)):
+    v = S.loc[m & (S.filed > "2020-12-31"), "acc+5m"] - .004
+    print(f"OOS {lab}: n {len(v)} net med {v.median():+.2%} mean {v.mean():+.2%}")
+print("by year, entry acc+5m net 40 bp vs td 09:30 net 10 bp (medians):")
+print(pd.DataFrame({"n": S.groupby("y").size(), "acc+5m": S.groupby("y")["acc+5m"].median() - .004,
+                    "td 09:30": S.groupby("y")["td 09:30"].median() - .001}).round(4).to_string())
