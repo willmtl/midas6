@@ -16887,3 +16887,9 @@ trades +43 pt vs rest -77 pt. Refuted. Report: reports/warrior_pullback.md.
 - Loader `engine.data.borrow()` builds `engine/.cache/iborrowdesk/usa.parquet` (shared via cache_share.sh).
 - Limits: one 09:30 ET snapshot per day before 2021-02-01 and in 2024-01-12..02-16, 2024-03-29..10-04 (low/high blank); rebate from 2021-02-01; ticker is IB's latest symbol (old symbols not recorded), so renamed names need a join on our symbol-of-the-day; one broker's view.
 - Unblocks: borrow split of 4%-day recoveries, Reg SHO threshold shorts with real fee/availability, hard-to-borrow put screen, shell/ATM-offering shorts. `swing_borrow_split.md` claim "only last several months" corrected.
+## 2026-12-24 List 12 #101 verdict revised: fertilizer signal kept as a forward lead
+- Review point: failing before 2020 does not kill a rule for a market that changed in 2020-22; a sector effect is
+  tradable as the sector. Out of sample 2024+, NTR alone: +46.2 pt (+46.3 without the top 10%). Basket minus SPY: +11 pt
+  without the top 10%. One cycle carries most of it, mostly short side.
+- Status: forward paper trade, monthly from the PPI release, short side first; stop after 12 trades if they sum negative.
+  Report: engine/reports/ntr_ppi.md (Revised verdict).
