@@ -16977,3 +16977,21 @@ top10_pit.json rebuilt (top10_pit.py; price_basis.SPLIT_CACHE pointed at engine/
 
 ## 2026-12-24 25 new things to try (`engine/reports/new_ideas_2026-12-24.md`)
 Swept RESEARCH_LOG, things_to_try and 1,149 reports for untried ideas (keyword hits 0-4 each). 25 ideas: contract selection (fixed-premium strike, broken-wing put butterfly, deep-ITM call stock replacement, in-the-money covered call exit), volatility gates (variance-swap VRP, GARCH, hidden Markov regimes, change-point, vol-of-vol, sticky-strike, skew steepening, semivariance), stack sizing (half-Kelly, leg correlation, volatility-managed, turbulence, absorption ratio), calendar effects (weekend theta, quarterly witching, Nasdaq-100 reconstitution, leveraged-ETF close flow, mega-cap earnings clusters, buyback blackout), signal engineering (meta-labeling, conformal strike band). None tested; backlog in docs/things_to_try.md.
+
+## 2026-12-24 25 new ideas tested (engine/reports/ideas25_results.md)
+Code `engine/experiments/ideas25/` (lean 15:50 harness `_h.py`, features `feats.py`, `gates.py`, `struct1.py`,
+`struct2.py`, stack-level `stack25.py` on the `stack_iter_check` namespace dump `leg_dump.py`). Result: 0 of 25 beat the
+live stack (46.26 / 2.34 / -10.94 full dump window, OOS 2.17).
+- Refuted: 1 fixed-premium strike (OOS 0.40-0.55 vs 0.67), 2 broken-wing butterfly (no hedge: corr +0.01 vs -0.62),
+  3 deep-ITM call (-46bp / 28d), 5 VRP, 6 GARCH, 7 HMM, 8 CUSUM, 9 vol-of-vol, 11 skew change, 12 semivariance,
+  16 turbulence, 17 absorption ratio, 21 close flow, 23 blackout, 24 meta-labeling (skips at base loss rate),
+  13 half-Kelly (= leverage, DD -23.91), 15 vol-managed stack (Sharpe 2.30-2.31, OOS 2.13-2.15).
+- Live-calendar gates (12 features + witching + earnings clusters): best OOS 2.19 vs 2.17 at lower CAGR; none adopted.
+- Measurements: 10 down days are anti-sticky-delta (ATM IV rises 1.3-2x what sticky-strike predicts, fixed-strike IV +1-2
+  vols on <= -2% days); 14 wheel~held-shares put spread +0.55 in worst weeks, wheel~monthly put spread -0.93; every
+  drawdown < -3% is wheel-led; 18 weekend spans carry the put theta (keep Friday entry; Monday 4-DTE OOS Sharpe 0.03);
+  19/20/22 count-only, small samples, no rule.
+- Parked for a stack run: 4 ITM 0.70-delta covered call (Sharpe 1.31 vs 1.01, DD -9.93 vs -12.07 in a lean wheel sim,
+  OOS flat), 25 conformal strike (OOS Sharpe 1.20 at half the CAGR: a lower-delta put).
+- Ops: stack_iter_check needs gitignored engine/live/state files (overlay_cache, wheel_intraday_late_rows.csv); in a
+  fresh worktree copy them from another worktree or the overlay grid recomputes for 1h+.

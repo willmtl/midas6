@@ -564,31 +564,32 @@ BTC sleeves and portfolio validation
 - [x] Short-squeeze with IBorrowDesk borrow history (fee, fee change, available shares vs 60d peak, previous-day snapshot) in detection and entry. **Refuted** (log 190): AUC 0.804 -> 0.812 OOS, top-0.5% precision 7.4 -> 8.8%; every stock entry OOS median negative (borrow watchlist -8.5%, fee-spike trigger -19.2%). [report](../engine/reports/squeeze_borrow.md).
 
 ## New ideas batch (2026-12-24, engine/reports/new_ideas_2026-12-24.md)
+All 25 tested 2026-12-24: 0 beat the live stack; verdicts in engine/reports/ideas25_results.md (park: 4 ITM call, 25 conformal strike).
 
 Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live stack.
 
-- [ ] 1. Fixed-premium strike instead of fixed 0.20 delta.
-- [ ] 2. Broken-wing put butterfly in place of the monthly 2/8% put spread.
-- [ ] 3. Deep-ITM call as stock replacement for assigned shares.
-- [ ] 4. In-the-money covered call (0.65-0.75 delta) to exit assigned shares fast.
-- [ ] 5. Variance-swap-replicated variance risk premium as a size gate.
-- [ ] 6. GARCH(1,1) / EGARCH forecast vs implied.
-- [ ] 7. Hidden Markov regime model.
-- [ ] 8. Change-point detection on QQQ volatility.
-- [ ] 9. Vol-of-vol gate for the weekly double calendar.
-- [ ] 10. Sticky-strike vs sticky-delta after down days.
-- [ ] 11. Skew steepening day-over-day as entry timing.
-- [ ] 12. Downside / upside semivariance ratio as delta selector.
-- [ ] 13. Half-Kelly sizing per stack leg.
-- [ ] 14. Component drawdown / leg correlation risk budget.
-- [ ] 15. Volatility-managed stack (Moreira-Muir).
-- [ ] 16. Turbulence index gate.
-- [ ] 17. Absorption ratio.
-- [ ] 18. Weekend theta: Friday vs Monday entry.
-- [ ] 19. Quarterly witching weeks.
-- [ ] 20. Nasdaq-100 annual reconstitution and special rebalances.
-- [ ] 21. Leveraged-ETF rebalancing flow at the close.
-- [ ] 22. Mega-cap earnings-cluster weeks.
-- [ ] 23. Buyback-blackout share of QQQ cap.
-- [ ] 24. Meta-labeling the wheel entries.
-- [ ] 25. Conformal prediction band for the weekly strike.
+- [x] 1. Fixed-premium strike instead of fixed 0.20 delta.
+- [x] 2. Broken-wing put butterfly in place of the monthly 2/8% put spread.
+- [x] 3. Deep-ITM call as stock replacement for assigned shares.
+- [x] 4. In-the-money covered call (0.65-0.75 delta) to exit assigned shares fast.
+- [x] 5. Variance-swap-replicated variance risk premium as a size gate.
+- [x] 6. GARCH(1,1) / EGARCH forecast vs implied.
+- [x] 7. Hidden Markov regime model.
+- [x] 8. Change-point detection on QQQ volatility.
+- [x] 9. Vol-of-vol gate for the weekly double calendar.
+- [x] 10. Sticky-strike vs sticky-delta after down days.
+- [x] 11. Skew steepening day-over-day as entry timing.
+- [x] 12. Downside / upside semivariance ratio as delta selector.
+- [x] 13. Half-Kelly sizing per stack leg.
+- [x] 14. Component drawdown / leg correlation risk budget.
+- [x] 15. Volatility-managed stack (Moreira-Muir).
+- [x] 16. Turbulence index gate.
+- [x] 17. Absorption ratio.
+- [x] 18. Weekend theta: Friday vs Monday entry.
+- [x] 19. Quarterly witching weeks.
+- [x] 20. Nasdaq-100 annual reconstitution and special rebalances.
+- [x] 21. Leveraged-ETF rebalancing flow at the close.
+- [x] 22. Mega-cap earnings-cluster weeks.
+- [x] 23. Buyback-blackout share of QQQ cap.
+- [x] 24. Meta-labeling the wheel entries.
+- [x] 25. Conformal prediction band for the weekly strike.
