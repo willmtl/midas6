@@ -17700,6 +17700,12 @@ live 20.01 vs hold 10.44. Confirmed: timed covered calls beat holding shares on 
 - Precision (+50% in 10 sessions): best stacks 4.7% IS / 1.2% OOS (all three), 7.0% / 6.3% (alarm + fee), vs the alarm alone 7.6% / 6.7%. No gain.
 - Entries (log 196 grid): 0 of 558 configs positive in both halves; IS-best all-three early +15%: IS +5.0% (n36), OOS -14.5% (n42). Report: engine/reports/squeeze_classic.md.
 
+## 2026-12-24 Wheel's weak-day call timing on the RSI(2) dip-buy sleeve; cheap-implied-vol stock replacement (refuted)
+
+engine/experiments/rsi2_weakday_call.py: call sold only on weak days (EMA50, residual DD score, red day) on held sleeve days.
+15:50, 208 trades: hold 141.9 (in-sample 92.7 / out-of-sample 49.2); best weak 0.30 7d 135.2 (89.3 / 45.9); every-day calls worse.
+End-of-day 722 trades: hold 299.2, best 104.8. The sleeve already has a fast exit; the call only caps the rebound.
+Stock replacement only when implied / realized vol < 0.9–1.1: best 139.8 vs 141.9. Reports: rsi2_weakday_call.md, rsi2_call_variants.md.
 ## 2026-12-24 Asymmetric beta to SPY on small caps: refuted (`engine/reports/smallcap_asym_beta.md`)
 Up-beta minus down-beta vs SPY, trailing 252d, flagship small-cap panel, monthly quintiles. Asymmetry does not persist
 (next-year rank corr median -0.004). Up-asymmetric fifth 9.0% / Sharpe 0.42 / -72% vs universe 14.2% / 0.60; long-short
