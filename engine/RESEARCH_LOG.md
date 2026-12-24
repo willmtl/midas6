@@ -16993,7 +16993,7 @@ Sharpe up to 0.64 but doubles the stack's own QQQ dip exposure. Drop-size idea: 
   1d30 (expiries <= 30 d): IC -0.069 / -0.005. Refuted; matches round 30's close-vs-mid proxy. Best result unchanged: p4 + .5 EY, OOS 2.62.
 - 5-day window (E-4..E) still fetching (~4 s per name-day, direct login per call because another client kicks the shared terminal). [report](reports/earn_option_flow.md)
 - 5-day window (days E-4..E-1 plus day E to 15:45): 5d OOS IC -0.020, median -0.23%, win 48%, mean w/o top 5 -0.90%; 5d30 OOS IC -0.048, median -0.71%, mean w/o top 5 -0.77%.
-- Long leg (heavy call buying) loses in all 8 cells, but only at the base rate: median excess reaction over all events is -0.63% IS / -0.83% OOS. Shorting it alone: mean w/o top 5 positive in 1 of 6 cells.
+- Long leg (heavy call buying) loses in all 8 cells, but only at the base rate: median excess reaction over all events is -0.63% IS / -0.83% OOS. Shorting it alone: mean w/o top 5 positive in 2 of 6 cells (both OOS, +0.01 and +0.78), negative in all 3 IS.
 - Verdict: refuted; trade-level signing adds nothing over round 30's proxy. Report: engine/reports/earn_option_flow.md.
 
 ## 2026-12-24 QQQ noise-band intraday momentum, perfecting pass: KEEP AS LEAD, paper rules kept (`engine/reports/noise_band_perfect.md`)

@@ -52,7 +52,7 @@ The long leg (top tercile of call buying) loses in all 8 signal x period cells. 
 reaction over all events is already negative (-0.63% IS, -0.83% OOS; earnings reactions are right-skewed, so the median sits below zero).
 Top-tercile medians: 1d -1.01 IS / -0.50 OOS, 5d -1.01 / -0.78, 5d30 -0.80 / -1.02, i.e. at the base rate, and in 1d OOS above it.
 Shorting the top tercile alone: win 53-63%, but mean without the 5 biggest wins -0.40 / -1.21 (1d), -0.33 / +0.01 (5d), -0.75 / +0.78 (5d30).
-Only one of six cells is positive after removing big wins.
+Only two of six cells are positive after removing big wins (+0.01 and +0.78, both OOS), and IS is negative in all three.
 
 ## Verdict
 Refuted. Rank IC lies between -0.07 and +0.06 for every variant and period, with no consistent sign. Every OOS mean without the top 5 is negative.
