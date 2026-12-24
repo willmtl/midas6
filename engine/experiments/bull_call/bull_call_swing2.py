@@ -51,14 +51,21 @@ def leg(q, e, k, col):
         return np.nan
 
 
-def trade(tk, d, dout, dte, lm, otm, ex):
-    """Daily marks (Series over sessions d..exit, value per 1 debit, starting at 1) or None."""
+def trade(tk, d, dout, dte, lm, otm, ex, by_delta=False):
+    """Daily marks (Series over sessions d..exit, value per 1 debit, starting at 1) or None.
+    by_delta: lm / otm are the long / short leg's target call deltas (strike nearest), not % from spot."""
     c = calls(tk, d); c = c[(c.bid > 0) & (c.ask > c.bid)]
     S = spot(tk, d) if len(c) else np.nan
     if not np.isfinite(S):
         return None
     ex_ = c.expiration.unique(); e = ex_[np.argmin(np.abs((ex_ - d).days - dte))]; g = c[c.expiration == e]
-    lo, so = g.iloc[(g.strike - S * (1 + lm)).abs().argmin()], g.iloc[(g.strike - S * (1 + otm)).abs().argmin()]
+    if by_delta:
+        dl = vol.bs_delta(S, g.strike.values, yrs(d, e), vol.implied_vol(((g.bid + g.ask) / 2).values, S, g.strike.values, yrs(d, e), 'C'), 'C')
+        if np.isnan(dl).all():
+            return None
+        lo, so = g.iloc[np.nanargmin(np.abs(dl - lm))], g.iloc[np.nanargmin(np.abs(dl - otm))]
+    else:
+        lo, so = g.iloc[(g.strike - S * (1 + lm)).abs().argmin()], g.iloc[(g.strike - S * (1 + otm)).abs().argmin()]
     debit, width = lo.ask - so.bid, so.strike - lo.strike
     if not (0.01 < debit < width):
         return None
@@ -91,10 +98,10 @@ def trade(tk, d, dout, dte, lm, otm, ex):
 def run(trades, variants):
     """per variant: (per-trade returns frame, daily sleeve return series)"""
     out = {}
-    for k, (dte, lm, otm, ex) in variants.items():
+    for k, v in variants.items():   # v = (dte, lm, otm, ex[, by_delta])
         R, P = [], pd.Series(0., index=sess)
         for r in trades.itertuples():
-            m = trade(r.tk, r.d_in, r.d_out, dte, lm, otm, ex)
+            m = trade(r.tk, r.d_in, r.d_out, *v)
             if m is not None:
                 P = P.add(F * m.diff().fillna(0), fill_value=0)
                 R.append((r.Index, r.d_in, m.iloc[-1] - 1))
