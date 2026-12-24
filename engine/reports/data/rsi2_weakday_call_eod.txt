@@ -1,0 +1,14 @@
+CHAIN=eod trades 722 tickers 14, sum of per-trade % | IS (< 2025) vs hold | OOS vs hold
+             hold shares  n 722  median  0.78  win  70  worst5  -42.8  best5  23.7  w/o best5  275.5  sum  299.2
+              weak 0.5 3  calls/trade 0.59  n 722  median  0.53  win  64  worst5  -56.3  best5  20.5  w/o best5  -56.7  sum  -36.2   hold same  299.2   IS -105.7 vs  158.6  OOS  69.5 vs 140.6
+              weak 0.5 7  calls/trade 0.50  n 722  median  0.48  win  62  worst5  -50.2  best5  20.5  w/o best5 -113.1  sum  -92.6   hold same  299.2   IS -151.6 vs  158.6  OOS  59.0 vs 140.6
+              weak 0.3 3  calls/trade 0.66  n 722  median  0.64  win  66  worst5  -48.9  best5  20.6  w/o best5   84.2  sum  104.8   hold same  299.2   IS   21.0 vs  158.6  OOS  83.8 vs 140.6
+              weak 0.3 7  calls/trade 0.52  n 722  median  0.59  win  66  worst5  -47.1  best5  20.5  w/o best5   76.6  sum   97.1   hold same  299.2   IS   12.1 vs  158.6  OOS  85.1 vs 140.6
+    weak not entry 0.5 3  calls/trade 0.49  n 722  median  0.55  win  62  worst5  -56.3  best5  23.7  w/o best5  -37.9  sum  -14.1   hold same  299.2   IS  -75.1 vs  158.6  OOS  61.0 vs 140.6
+    weak not entry 0.5 7  calls/trade 0.43  n 722  median  0.52  win  61  worst5  -51.4  best5  23.7  w/o best5  -98.3  sum  -74.5   hold same  299.2   IS -114.4 vs  158.6  OOS  39.9 vs 140.6
+    weak not entry 0.3 3  calls/trade 0.54  n 722  median  0.66  win  66  worst5  -48.9  best5  23.7  w/o best5  109.1  sum  132.9   hold same  299.2   IS   38.9 vs  158.6  OOS  94.0 vs 140.6
+    weak not entry 0.3 7  calls/trade 0.43  n 722  median  0.61  win  66  worst5  -47.4  best5  23.7  w/o best5  103.0  sum  126.7   hold same  299.2   IS   32.7 vs  158.6  OOS  94.0 vs 140.6
+             every 0.5 3  calls/trade 1.39  n 722  median  0.17  win  58  worst5  -63.5  best5  12.3  w/o best5 -390.5  sum -378.3   hold same  299.2   IS -335.0 vs  158.6  OOS -43.2 vs 140.6
+             every 0.5 7  calls/trade 1.14  n 722  median  0.10  win  54  worst5  -59.6  best5  10.6  w/o best5 -416.4  sum -405.8   hold same  299.2   IS -359.7 vs  158.6  OOS -46.1 vs 140.6
+             every 0.3 3  calls/trade 1.58  n 722  median  0.47  win  63  worst5  -54.4  best5  17.4  w/o best5 -110.9  sum  -93.6   hold same  299.2   IS  -96.9 vs  158.6  OOS   3.3 vs 140.6
+             every 0.3 7  calls/trade 1.17  n 722  median  0.40  win  65  worst5  -52.7  best5  14.9  w/o best5  -87.8  sum  -72.9   hold same  299.2   IS  -93.8 vs  158.6  OOS  20.9 vs 140.6
