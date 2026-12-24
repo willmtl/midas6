@@ -550,3 +550,4 @@ BTC sleeves and portfolio validation
 - [x] Month-end index extension on LQD/VCIT/AGG/HYG. **Real, but only the Treasury duration effect**: hedged LQD-IEF is about 0 (tsy_month_end.md).
 - [x] Interest-rate trend on TLT (3/6/12-month vs T-bills). **Refuted**.
 - [x] Credit carry (HYG minus IEF, with and without a 200-day moving-average filter). **Refuted**: short-tail equity beta.
+- [ ] Short-squeeze entry, round 2 (after log 188): (a) precision filters on the watchlist: small shares outstanding / float proxy, SI change between FINRA reports, Reg SHO list + rising FTD; (b) intraday 5m entry on watchlist names (EODHD 1m 2020+: break of prior high / opening-range breakout with relative volume, stop under the breakout bar); (c) short-dated call spreads (7-21d) only after confirmation, 15:50 ThetaData quotes, ask/bid; (d) daily IBKR borrow snapshot started for forward borrow-fee tests. IS 2020-23 / OOS 2024+, medians, ex-top-5%. *Running.*
