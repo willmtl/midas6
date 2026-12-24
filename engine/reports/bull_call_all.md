@@ -162,3 +162,16 @@ Verdict: the first bull call result that does not lower the stack out of sample,
 - Unblock a fuller test: chains for the other ~75 swing names (75 trades, ~20 min of day-only fetching). Then paper-trade 30d +10% at w10%.
 
 - Would unblock: 15:50 chains 2020-25 for the roughly 100 swing names (at about 2.5-3 h per name with THREADS=1, around 300 h of ThetaData time). Not worth it given that every universe tested so far fails OOS.
+
+### All swing names (`NAMES=all`, 153 trades on 77 names, stock return per trade +12.0%)
+Day-only 15:50 chains were fetched for every swing name, not only the top 20. Best row: 30d +10%, swing exit, w10%: blend **3.07 / IS 3.34 / OOS 2.69** (base 2.90 / 3.08 / 2.65). 30d +10% held to expiry, w10%: 2.95 / 3.20 / 2.58. At w20% the OOS falls to 2.33, below base. Again only +0.04 OOS, and the sleeve is still booked on the exit day.
+
+### Spread vs just buying the shares (same 88 top-20 trades, booked on the exit day)
+| sleeve | blend | IS | OOS |
+|---|---|---|---|
+| shares f10% w10% | 3.00 | 3.24 | 2.67 |
+| shares f10% w20% | 3.08 | 3.38 | 2.67 |
+| shares f30% w10% | 3.11 | 3.43 | 2.66 |
+| best spread (30d +5% expiry, w10%) | 2.98 | 3.19 | 2.68 |
+
+Per share trade: mean +12.3%, median +16.7%, 84% win, OOS +12.7%. **The spread adds nothing over the shares**: the entry signal does the work, and the spread caps the upside. Round 2 (daily marks, gates, placebo, IS-only pick) is in `bull_call_swing2.py`.
