@@ -16893,3 +16893,8 @@ trades +43 pt vs rest -77 pt. Refuted. Report: reports/warrior_pullback.md.
   without the top 10%. One cycle carries most of it, mostly short side.
 - Status: forward paper trade, monthly from the PPI release, short side first; stop after 12 trades if they sum negative.
   Report: engine/reports/ntr_ppi.md (Revised verdict).
+
+## 2026-12-24 IV as tie-break for the 4% up-day top-100 swing sleeve: refuted (`engine/reports/stack_sleeve_iv.md`, `stack_sleeve_iv.py`)
+- Only 15 of 162 entry days have more than one signal; any order swaps 2-3 of 73 trades. Live stack + sleeve OOS 2024+ CAGR / Sharpe: file order 45.05 / 2.29, high IV first 45.44 / 2.30, low IV first 44.75 / 2.29, 5 random orders 44.63-45.19 / 2.28-2.29. Noise.
+- Per trade by IV tercile: low IV best IS (67% hit +20%), worst OOS (12%); no stable order. IV rank (2024+ only) no order.
+- Data gap: `backend/_iv_month` has 35 empty month-end files (2020-05..2023-04). Other Barchart screens: unusual activity = round 30 refuted; IV rank/level = round 22 refuted; rising IV trend (An-Ang-Bali-Cakici) untested, blocked on the IV gap.
