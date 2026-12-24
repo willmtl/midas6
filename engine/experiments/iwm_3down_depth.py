@@ -2,14 +2,16 @@
 down closes, buy at the signal-day close, hold 5 sessions, 2 bp a side; with and without the close > SMA200 filter.
 Buckets by the 3-day % drop, then "trade only when the drop >= X" variants added 1x to the stack ("A+3D take 4x, wait")
 over bills, all / IS 2020-23 / OOS 2024+. Tails per no-average-verdicts: median trade, Sharpe without the best 10 days.
-  deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/iwm_3down_depth.py"""
+  deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/iwm_3down_depth.py [XBI]"""
+import sys
 import numpy as np
 import pandas as pd
 import yfinance as yf
 from engine import data
 
 COST = 2e-4
-b = data.bars('IWM', '2000-01-01')
+TK = sys.argv[1] if len(sys.argv) > 1 else 'IWM'
+b = data.bars(TK, '2000-01-01')
 c = b.adj_close.astype(float)
 r = c.pct_change()
 drop = -(c / c.shift(3) - 1) * 100                      # 3-day % fall, positive
@@ -35,7 +37,7 @@ def stream(sig, h=5):
     return pos * r - COST * pos.diff().abs().fillna(0)
 
 
-out = [__doc__.split('\n')[0], f"IWM {c.index[0].date()}..{c.index[-1].date()}"]
+out = [__doc__.split('\n')[0], f"{TK} {c.index[0].date()}..{c.index[-1].date()}"]
 for flt, ok in (('SMA200 filter', up200), ('no filter', pd.Series(True, c.index))):
     sig = down3 & ok
     t = pd.DataFrame({'drop': drop[sig], 'fwd': fwd[sig]}).dropna()
@@ -45,7 +47,7 @@ for flt, ok in (('SMA200 filter', up200), ('no filter', pd.Series(True, c.index)
         g = t[a:z].groupby('bucket', observed=False)['fwd']
         out.append(f"  {p}: " + ' | '.join(f"{k} n={len(v)} med {v.median() * 100:+.2f}% win {(v > 0).mean() * 100:.0f}%"
                                            for k, v in g))
-    for x in (0, 1.5, 2, 3, 4, 5):
+    for x in (0, 1.5, 2, 3, 4, 5, 6, 7):
         p = stream(sig & (drop >= x))
         top = p.nlargest(10).index
         m = pd.concat([stk, p - f.reindex(p.index).fillna(0)], axis=1, join='inner').dropna()
@@ -57,7 +59,7 @@ for flt, ok in (('SMA200 filter', up200), ('no filter', pd.Series(True, c.index)
                    f"DD {(eq / eq.cummax() - 1).min() * 100:.0f}% | stack {sh(base):.2f}->{sh(mix):.2f} "
                    f"IS {sh(base[:'2023']):.2f}->{sh(mix[:'2023']):.2f} OOS {sh(base['2024':]):.2f}->{sh(mix['2024':]):.2f}")
 out.append('\n== knife-edge, SMA200 filter: min drop x hold (stack all / IS / OOS, ex best10)')
-for x in (2.5, 3, 3.5):
+for x in (2.5, 3, 3.5, 4, 5, 6):
     for h in (3, 5, 7):
         p = stream(down3 & up200 & (drop >= x), h)
         m = pd.concat([stk, p - f.reindex(p.index).fillna(0)], axis=1, join='inner').dropna()
@@ -66,4 +68,4 @@ for x in (2.5, 3, 3.5):
         out.append(f"  >={x}% hold {h}: {sh(mix):.2f} / {sh(mix[:'2023']):.2f} / {sh(mix['2024':]):.2f} | "
                    f"2000-19 {sh(p[:'2019']):.2f} | ex best10 {sh(p.drop(p.nlargest(10).index)):.2f}")
 print('\n'.join(out))
-open('engine/reports/iwm_3down_depth.txt', 'w').write('\n'.join(out) + '\n')
+open(f"engine/reports/{'iwm' if TK == 'IWM' else TK.lower()}_3down_depth.txt", 'w').write('\n'.join(out) + '\n')
