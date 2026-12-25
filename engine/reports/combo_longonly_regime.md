@@ -91,3 +91,4 @@ Overlay G 1 + shares 0.2 + buyback 0.1 + noise band 0.4 by calendar year: 2020 +
 Recommended: overlay G 1 + shares 0.1 + buyback 0.1 + noise band 0.4 (only 0.1 overnight leverage; >= 50% full and OOS).
 Risks: the overlay needs day margin for 0.5x intraday QQQ / small caps on top of a stack that already sells options;
 noise band is the weakest OOS leg; shares sleeve peaks at 53 open trades; not paper traded.
+- Full write-up of the 58.1% variant (overlay, shares 0.2): `docs/longonly_58cagr_strategy.md`.
