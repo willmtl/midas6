@@ -17949,3 +17949,4 @@ Overlay: full guarded stack+swing + shares 0.1 + buyback day trade 0.1 + noise-b
 - Neighbours flip sign (dip 3% / 6% / 7%, top-2% alarm, +15% trigger); the median tracks the target (split outcome, no edge); limit traded 1% through: IS median -1.2%. OOS bootstrap 5-95%: -5.2% to +13.0%.
 - Paper ledger: 6 signals, 2 fills (ABSI +0.6%, LTBR +3.8%, open). No lead left for a way into squeezes. Report: engine/reports/squeeze_dip_test.md.
 
+- 217 Sharpe-3 round 48: reference + stock offering/reverse split short sleeve (.8) + QQQ noise band (.2): IS 3.48 / OOS 3.28 / no-10-best 2.90; noise band survives without top 5% days (3.16) but the short sleeve without best 5% events drops to 2.61. Lead, not robust. engine/reports/sharpe3_round48_noise_band.md
