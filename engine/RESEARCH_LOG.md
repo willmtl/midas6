@@ -17884,3 +17884,8 @@ Added buyback day trade long-only, noise-band long-only, bull call spread sleeve
 - Combined AUC IS | OOS 0.755 | 0.621 vs alarm 0.514 | 0.608; OOS top-third precision 5.8% vs alarm 7.4%. Utilisation and retail imbalance flip sign IS vs OOS; only SI / float is stable (0.57 | 0.55), already known.
 - Entries: combined top third still worse than all events (time 10, stop -25%, target +30%: OOS median -2.4% vs -0.2%). Reddit mentions blocked (Arctic Shift API down, dated WSB dump gated). Report: engine/reports/squeeze_combo.md (follow-up section).
 
+## (216) Short-squeeze dip entry (log 199 lead) tested properly: refuted (2026-12-25)
+- The log 198 config was the best of 1,908, so its IS / OOS split is biased. Walk-forward (pick the best of 4,224 dip configs on earlier years, trade the next year, 2021-26): n 114, median -11.3%, mean ex-top 5% -6.4%.
+- Neighbours flip sign (dip 3% / 6% / 7%, top-2% alarm, +15% trigger); the median tracks the target (split outcome, no edge); limit traded 1% through: IS median -1.2%. OOS bootstrap 5-95%: -5.2% to +13.0%.
+- Paper ledger: 6 signals, 2 fills (ABSI +0.6%, LTBR +3.8%, open). No lead left for a way into squeezes. Report: engine/reports/squeeze_dip_test.md.
+
