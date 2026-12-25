@@ -48,21 +48,23 @@ ALL = pd.concat([LONG, SHORT], axis=1)
 x20 = ix.year != 2020
 
 
-def fit(E, obj, w=None):                                             # pairwise moves of 2% (or the rest of a weight), incl. bills, until none helps
-    E = E[IS].to_numpy(); n = E.shape[1]; w = np.full(n, 1 / n) if w is None else w.copy(); best = obj(E @ w)
+def fit(E, obj, w=None, cap=1.):                                     # pairwise moves of 2% (or the rest of a weight), incl. bills, until none helps
+    E = E[IS].to_numpy(); n = E.shape[1]; w = np.full(n, 1 / n) if w is None else w.copy()
+    ev = lambda v: E @ v - max(v.sum() - 1, 0) * .01 / 252            # sum of weights > 1 = margin loan, 1% a year over bills
+    best = obj(ev(w))
     while True:
         moved = False
         for i in range(n):
             for j in range(-1, n):                                  # j = -1: from bills
                 d = min(.02, w[j]) if j >= 0 else .02
-                if i == j or d < 1e-9 or (j < 0 and w.sum() > .98): continue
+                if i == j or d < 1e-9 or (j < 0 and w.sum() > cap - .02): continue
                 v = w.copy(); v[i] += d
                 if j >= 0: v[j] -= d
-                f = obj(E @ v)
+                f = obj(ev(v))
                 if f > best + 1e-9: w, best, moved = v, f, True
         for i in range(n):                                          # to bills
             if w[i] > 1e-9:
-                v = w.copy(); v[i] -= min(.02, w[i]); f = obj(E @ v)
+                v = w.copy(); v[i] -= min(.02, w[i]); f = obj(ev(v))
                 if f > best + 1e-9: w, best, moved = v, f, True
         if not moved: return w
 

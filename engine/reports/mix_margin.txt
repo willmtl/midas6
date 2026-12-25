@@ -1,0 +1,91 @@
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+live 58.1% mix: gross peak 2.34 (2020-04-06, intraday), p99 1.78; margin call at a 24% drop of the book at that peak
+58.1% mix (live)                    58.1% 2.98 -11.3% | IS  62.4% 3.20  -8.0% | OOS  52.7% 2.72  -9.3% | ex-2020  51.7% 2.93 | ex best 10 days  46.4% 2.75 | +111% +19% +92% +50% +8% +90% +74%
+
+=== LONG ONLY, gross <= 1.0 ===
+max Sharpe mix x1.0                 18.1% 3.38  -3.0% | IS  20.5% 3.87  -2.5% | OOS  15.1% 2.79  -3.0% | ex-2020  16.8% 3.30 | ex best 10 days  15.2% 3.25 | +28% +9% +26% +22% +8% +20% +17%
+    weights: stack 24%, shares 16%, buyback 4%, noise long 38%, rsi2 8%, btc sleeve 6%, btc capitulation 4%
+    gross 1.00; margin call at a 100% drop of the book; worst day -1.5% (-1.5% of book), worst 5 days -2.3%; crash day -22% of equity -> no call
+max CAGR, IS Sharpe >= 80% of max   37.5% 2.92  -7.3% | IS  42.3% 3.10  -4.9% | OOS  31.5% 2.67  -7.3% | ex-2020  32.2% 2.83 | ex best 10 days  30.6% 2.66 | +81% +17% +44% +40% +17% +39% +40%
+    weights: stack 60%, buyback 10%, noise long 6%, bull call 2%, btc sleeve 22%
+    gross 1.00; margin call at a 100% drop of the book; worst day -4.1% (-4.1% of book), worst 5 days -5.8%; crash day -24% of equity -> no call
+max CAGR, IS max DD >= -12%         38.6% 1.62 -11.9% | IS  55.9% 1.86 -11.9% | OOS  19.2% 1.28 -11.9% | ex-2020  24.1% 1.38 | ex best 10 days  21.7% 1.17 | +204% +28% +15% +46% +42% +6% +12%
+    weights: stack 16%, bull call 12%, btc sleeve 72%
+    gross 1.00; margin call at a 100% drop of the book; worst day -6.5% (-6.5% of book), worst 5 days -10.5%; crash day -34% of equity -> no call
+
+=== LONG ONLY, gross <= 1.25 ===
+max Sharpe mix x1.25                22.7% 3.34  -3.9% | IS  25.9% 3.83  -3.1% | OOS  18.8% 2.75  -3.9% | ex-2020  21.1% 3.26 | ex best 10 days  19.0% 3.21 | +35% +11% +33% +27% +10% +26% +21%
+    weights: stack 30%, shares 20%, buyback 5%, noise long 48%, rsi2 10%, btc sleeve 8%, btc capitulation 5%
+    gross 1.25; margin call at a 73% drop of the book; worst day -1.8% (-1.5% of book), worst 5 days -2.9%; crash day -28% of equity -> no call
+max CAGR, IS Sharpe >= 80% of max   47.9% 2.91  -9.2% | IS  54.1% 3.09  -6.3% | OOS  40.1% 2.67  -9.2% | ex-2020  41.1% 2.81 | ex best 10 days  39.1% 2.66 | +106% +21% +55% +53% +22% +49% +51%
+    weights: stack 74%, buyback 14%, noise long 4%, bull call 2%, btc sleeve 28%, btc capitulation 2%
+    gross 1.24; margin call at a 74% drop of the book; worst day -5.1% (-4.1% of book), worst 5 days -7.2%; crash day -31% of equity -> no call
+max CAGR, IS max DD >= -12%         50.7% 1.94 -11.9% | IS  69.2% 2.12 -11.9% | OOS  29.9% 1.74 -11.8% | ex-2020  34.3% 1.79 | ex best 10 days  31.9% 1.55 | +241% +32% +30% +56% +42% +20% +28%
+    weights: stack 42%, bull call 12%, btc sleeve 70%
+    gross 1.24; margin call at a 74% drop of the book; worst day -6.5% (-5.3% of book), worst 5 days -10.4%; crash day -39% of equity -> no call
+
+=== LONG ONLY, gross <= 1.5 ===
+max Sharpe mix x1.5                 27.6% 3.31  -4.7% | IS  31.5% 3.80  -3.7% | OOS  22.7% 2.72  -4.7% | ex-2020  25.5% 3.23 | ex best 10 days  22.9% 3.18 | +43% +13% +41% +34% +12% +31% +25%
+    weights: stack 36%, shares 24%, buyback 6%, noise long 57%, rsi2 12%, btc sleeve 9%, btc capitulation 6%
+    gross 1.50; margin call at a 56% drop of the book; worst day -2.2% (-1.5% of book), worst 5 days -3.5%; crash day -33% of equity -> no call
+max CAGR, IS Sharpe >= 80% of max   62.5% 2.91 -11.7% | IS  70.0% 3.09  -7.8% | OOS  53.4% 2.66 -11.7% | ex-2020  53.8% 2.80 | ex best 10 days  51.1% 2.66 | +140% +26% +75% +67% +25% +68% +72%
+    weights: stack 98%, buyback 18%, bull call 2%, btc sleeve 32%
+    gross 1.50; margin call at a 56% drop of the book; worst day -6.4% (-4.3% of book), worst 5 days -9.5%; crash day -36% of equity -> no call
+max CAGR, IS max DD >= -12%         64.0% 2.23 -13.4% | IS  83.5% 2.38 -11.9% | OOS  41.9% 2.06 -13.4% | ex-2020  45.7% 2.09 | ex best 10 days  44.0% 1.89 | +280% +37% +46% +68% +43% +35% +48%
+    weights: stack 70%, bull call 10%, btc sleeve 70%
+    gross 1.50; margin call at a 56% drop of the book; worst day -7.8% (-5.2% of book), worst 5 days -10.6%; crash day -44% of equity -> no call
+
+=== LONG ONLY, gross <= 2.0 ===
+max Sharpe mix x2.0                 37.7% 3.28  -6.4% | IS  43.4% 3.76  -4.9% | OOS  30.7% 2.69  -6.4% | ex-2020  34.8% 3.19 | ex best 10 days  31.1% 3.14 | +60% +17% +57% +46% +16% +43% +35%
+    weights: stack 48%, shares 32%, buyback 8%, noise long 76%, rsi2 16%, btc sleeve 12%, btc capitulation 8%
+    gross 2.00; margin call at a 33% drop of the book; worst day -2.9% (-1.5% of book), worst 5 days -4.7%; crash day -44% of equity -> no call
+max CAGR, IS Sharpe >= 80% of max   88.3% 2.90 -15.2% | IS  99.6% 3.10 -10.4% | OOS  74.7% 2.64 -15.2% | ex-2020  75.2% 2.78 | ex best 10 days  71.3% 2.65 | +214% +34% +107% +95% +33% +97% +105%
+    weights: stack 132%, buyback 22%, bull call 2%, btc sleeve 42%
+    gross 1.98; margin call at a 34% drop of the book; worst day -8.6% (-4.3% of book), worst 5 days -12.7%; crash day -48% of equity -> no call
+max CAGR, IS max DD >= -12%         91.3% 2.54 -16.1% | IS 113.1% 2.67 -12.0% | OOS  66.5% 2.38 -16.1% | ex-2020  69.5% 2.46 | ex best 10 days  66.2% 2.24 | +351% +43% +85% +94% +44% +73% +87%
+    weights: stack 116%, buyback 6%, bull call 10%, btc sleeve 66%
+    gross 1.98; margin call at a 34% drop of the book; worst day -9.5% (-4.8% of book), worst 5 days -11.3%; crash day -53% of equity -> no call
+
+=== WITH SHORTING, gross <= 1.0 ===
+max Sharpe mix x1.0                 13.6% 4.15  -1.6% | IS  17.0% 5.02  -1.5% | OOS   9.4% 3.01  -1.5% | ex-2020  12.3% 3.95 | ex best 10 days  12.1% 4.01 | +23% +11% +24% +12% +7% +11% +10%
+    weights: stack 13%, shares 9%, buyback 3%, noise long 21%, rsi2 7%, btc sleeve 3%, btc capitulation 1%, shell shorts 7%, noise short 15%, short QQQ 1%, cef long/short 15%, etf trend 3%
+    gross 1.00; margin call at a 100% drop of the book; worst day -0.8% (-0.8% of book), worst 5 days -1.3%; crash day -21% of equity -> no call
+max CAGR, IS Sharpe >= 80% of max   26.6% 3.46  -3.9% | IS  32.9% 4.01  -3.5% | OOS  18.9% 2.69  -3.8% | ex-2020  23.1% 3.28 | ex best 10 days  23.1% 3.24 | +54% +21% +37% +25% +13% +21% +23%
+    weights: stack 36%, shares 2%, buyback 7%, btc sleeve 11%, shell shorts 17%, cef long/short 27%
+    gross 1.00; margin call at a 100% drop of the book; worst day -2.3% (-2.3% of book), worst 5 days -3.6%; crash day -22% of equity -> no call
+max CAGR, IS max DD >= -12%         38.8% 1.64 -11.8% | IS  55.9% 1.87 -11.8% | OOS  19.5% 1.31 -11.8% | ex-2020  24.3% 1.41 | ex best 10 days  21.9% 1.19 | +203% +28% +16% +46% +41% +7% +13%
+    weights: stack 17%, bull call 12%, btc sleeve 71%
+    gross 1.00; margin call at a 100% drop of the book; worst day -6.4% (-6.4% of book), worst 5 days -10.3%; crash day -34% of equity -> no call
+
+=== WITH SHORTING, gross <= 1.25 ===
+max Sharpe mix x1.25                17.0% 4.09  -2.0% | IS  21.4% 4.95  -1.9% | OOS  11.6% 2.94  -1.8% | ex-2020  15.4% 3.88 | ex best 10 days  15.1% 3.95 | +29% +13% +31% +15% +9% +14% +12%
+    weights: stack 17%, shares 12%, buyback 4%, noise long 26%, rsi2 9%, btc sleeve 4%, btc capitulation 2%, shell shorts 9%, noise short 19%, short QQQ 2%, cef long/short 18%, etf trend 4%
+    gross 1.25; margin call at a 73% drop of the book; worst day -1.0% (-0.8% of book), worst 5 days -1.7%; crash day -26% of equity -> no call
+max CAGR, IS Sharpe >= 80% of max   33.1% 3.45  -4.9% | IS  41.3% 4.01  -4.3% | OOS  23.2% 2.66  -4.7% | ex-2020  28.7% 3.26 | ex best 10 days  28.6% 3.23 | +68% +26% +47% +31% +16% +26% +29%
+    weights: stack 44%, shares 3%, buyback 9%, noise long 2%, btc sleeve 13%, shell shorts 21%, cef long/short 33%
+    gross 1.24; margin call at a 74% drop of the book; worst day -2.8% (-2.2% of book), worst 5 days -4.4%; crash day -27% of equity -> no call
+max CAGR, IS max DD >= -12%         50.6% 1.92 -12.0% | IS  69.2% 2.10 -12.0% | OOS  29.5% 1.72 -11.9% | ex-2020  34.0% 1.76 | ex best 10 days  31.7% 1.53 | +243% +32% +29% +56% +43% +19% +27%
+    weights: stack 41%, bull call 12%, btc sleeve 71%
+    gross 1.24; margin call at a 74% drop of the book; worst day -6.6% (-5.3% of book), worst 5 days -10.5%; crash day -39% of equity -> no call
+
+=== WITH SHORTING, gross <= 1.5 ===
+max Sharpe mix x1.5                 20.5% 4.04  -2.5% | IS  25.9% 4.91  -2.3% | OOS  13.8% 2.90  -2.2% | ex-2020  18.5% 3.84 | ex best 10 days  18.1% 3.90 | +36% +16% +37% +18% +10% +17% +14%
+    weights: stack 20%, shares 14%, buyback 5%, noise long 31%, rsi2 11%, btc sleeve 5%, btc capitulation 2%, shell shorts 11%, noise short 23%, short QQQ 2%, cef long/short 22%, etf trend 5%
+    gross 1.50; margin call at a 56% drop of the book; worst day -1.1% (-0.8% of book), worst 5 days -2.1%; crash day -31% of equity -> no call
+max CAGR, IS Sharpe >= 80% of max   40.4% 3.46  -5.8% | IS  50.5% 4.01  -5.3% | OOS  28.4% 2.69  -5.6% | ex-2020  35.5% 3.30 | ex best 10 days  34.7% 3.24 | +80% +31% +60% +39% +19% +32% +35%
+    weights: stack 52%, shares 3%, buyback 11%, noise long 8%, btc sleeve 15%, shell shorts 27%, cef long/short 35%
+    gross 1.50; margin call at a 56% drop of the book; worst day -3.2% (-2.2% of book), worst 5 days -5.3%; crash day -33% of equity -> no call
+max CAGR, IS max DD >= -12%         60.4% 2.18 -12.0% | IS  81.7% 2.36 -12.0% | OOS  36.6% 1.99 -11.8% | ex-2020  43.3% 2.12 | ex best 10 days  40.4% 1.83 | +256% +42% +45% +65% +43% +29% +38%
+    weights: stack 55%, bull call 12%, btc sleeve 67%, shell shorts 14%, cef long/short 2%
+    gross 1.50; margin call at a 56% drop of the book; worst day -6.9% (-4.6% of book), worst 5 days -10.3%; crash day -43% of equity -> no call
+
+=== WITH SHORTING, gross <= 2.0 ===
+max Sharpe mix x2.0                 27.7% 3.99  -3.3% | IS  35.5% 4.86  -3.1% | OOS  18.4% 2.84  -2.9% | ex-2020  24.9% 3.78 | ex best 10 days  24.4% 3.84 | +50% +21% +52% +24% +14% +23% +19%
+    weights: stack 27%, shares 19%, buyback 7%, noise long 42%, rsi2 15%, btc sleeve 7%, btc capitulation 3%, shell shorts 15%, noise short 31%, short QQQ 3%, cef long/short 29%, etf trend 7%
+    gross 2.00; margin call at a 33% drop of the book; worst day -1.5% (-0.8% of book), worst 5 days -2.8%; crash day -42% of equity -> no call
+max CAGR, IS Sharpe >= 80% of max   54.3% 3.44  -7.4% | IS  69.4% 4.01  -7.0% | OOS  36.8% 2.64  -7.3% | ex-2020  47.4% 3.26 | ex best 10 days  46.5% 3.22 | +113% +42% +84% +53% +24% +42% +46%
+    weights: stack 66%, shares 4%, buyback 15%, noise long 4%, btc sleeve 17%, btc capitulation 2%, shell shorts 37%, cef long/short 53%
+    gross 1.98; margin call at a 34% drop of the book; worst day -4.0% (-2.0% of book), worst 5 days -6.7%; crash day -43% of equity -> no call
+max CAGR, IS max DD >= -12%         75.6% 2.44 -12.3% | IS 103.6% 2.67 -12.0% | OOS  45.1% 2.16 -12.3% | ex-2020  55.3% 2.42 | ex best 10 days  52.9% 2.14 | +319% +55% +69% +75% +46% +39% +51%
+    weights: stack 73%, bull call 12%, btc sleeve 65%, shell shorts 25%, cef long/short 23%
+    gross 1.98; margin call at a 34% drop of the book; worst day -7.5% (-3.8% of book), worst 5 days -10.0%; crash day -53% of equity -> no call
