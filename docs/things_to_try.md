@@ -661,3 +661,4 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [x] Underwritten follow-on offering short (>= $10) as a Sharpe-3 sleeve: refuted, sleeve OOS -0.48, mix 2.76 vs 2.82 ([report](../engine/reports/followon_short_mix.md), log 213)
 - [x] Reverse-split short with real borrow as a Sharpe-3 sleeve: refuted, squeeze tail cancels the +3.4% median ([report](../engine/reports/rsplit_short_mix.md), log 214)
 - [~] RUNNING since 2026-12-25 in `atm_paper.py` (src=rsplit, Celery atm-paper-daily). LEAD (log 215): add reverse-split shorts (>= $3, $1M+ dollar volume, shortable, first open > 10 days after execution, 10% close stop) to the stock-offering paper trade; measure locates, fees and stop fills ([report](../engine/reports/short_stop_mix.md))
+- [x] REFUTED (log 216) Pool all short event sleeves for breadth: mix OOS 2.46-2.80, worse than the two-leg sleeve. engine/reports/short_pool_mix.md

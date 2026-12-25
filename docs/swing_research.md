@@ -4424,3 +4424,4 @@ after T-bill in 2025-26, and T-bill + 1% financing removes the gain (OOS 2.83 vs
 Stock-offering short + reverse-split short with a 10% stop: IS 3.45 / OOS 3.21 / no-10-best 2.84 vs reference 3.17 / 2.82 / 2.41; survives
 costs and a one-session delay, not dropping the best 5% of trades (2.73). Stop level picked out of three. `engine/reports/short_stop_mix.md`, log 215.
 Stop plateau (log 215): the combined mix holds OOS 3.15-3.21 across 7.5-15% stops; without the best 5% of trades still 2.68-2.73.
+Pooled short sleeves (log 216): adding Reg SHO, high-fee and auditor shorts to the stock offering + reverse split sleeve dilutes it (mix OOS 2.46-2.80); refuted.
