@@ -1,0 +1,42 @@
+days 2498 (2017-01-18 .. 2026-12-23), universe median 3086 names; htb share median 8.7%
+median % return next open -> close h sessions later, by quintile of the 252-day z-score (q1 low stress, q5 high); spearman corr
+etf  h   sig half     q1     q2     q3     q4     q5    n   corr
+QQQ  1   htb   IS  0.079  0.028  0.112  0.090  0.120 1630  0.035
+QQQ  1   htb  OOS  0.058  0.024  0.009  0.099  0.213  748  0.024
+QQQ  1   fee   IS  0.066  0.036  0.240  0.038  0.089 1630  0.002
+QQQ  1   fee  OOS  0.027 -0.014  0.136  0.086  0.025  748  0.001
+QQQ  1 avail   IS  0.064  0.139  0.105  0.048  0.086 1625 -0.011
+QQQ  1 avail  OOS  0.057 -0.064  0.109  0.037  0.136  748  0.033
+QQQ  5   htb   IS  0.528  0.544  0.575  0.289  0.832 1630  0.040
+QQQ  5   htb  OOS  0.493  0.417  0.236  0.339  1.319  748  0.062
+QQQ  5   fee   IS  0.788  0.301  0.808  0.164  0.423 1630 -0.034
+QQQ  5   fee  OOS  0.482 -0.296  0.514  0.691  0.429  748  0.058
+QQQ  5 avail   IS  0.682  0.467  0.664  0.269  0.471 1625 -0.010
+QQQ  5 avail  OOS  0.492 -0.031 -0.301  0.413  0.761  748  0.084
+QQQ 20   htb   IS  1.859  1.000  3.310  1.965  3.226 1630  0.094
+QQQ 20   htb  OOS  2.220  0.693  0.892  1.449  4.512  748  0.051
+QQQ 20   fee   IS  3.295  1.380  3.208  1.722  1.972 1630 -0.043
+QQQ 20   fee  OOS  2.453 -0.745  1.359  2.237  1.268  748  0.087
+QQQ 20 avail   IS  2.971  2.162  3.677  0.485  1.943 1625 -0.075
+QQQ 20 avail  OOS  1.472  0.805 -0.045  0.888  2.286  748  0.105
+IWM  1   htb   IS -0.042 -0.026  0.071  0.112  0.020 1630  0.038
+IWM  1   htb  OOS -0.020 -0.176 -0.106  0.023  0.042  748  0.031
+IWM  1   fee   IS  0.035  0.006  0.082  0.019 -0.041 1630 -0.014
+IWM  1   fee  OOS -0.234 -0.164  0.048  0.005  0.007  748  0.055
+IWM  1 avail   IS  0.023  0.028 -0.023  0.025  0.031 1625 -0.012
+IWM  1 avail  OOS -0.149 -0.181  0.004 -0.060  0.116  748  0.094
+IWM  5   htb   IS  0.009 -0.064  0.015  0.118  0.758 1630  0.078
+IWM  5   htb  OOS  0.374  0.361 -0.114  0.336  0.722  748  0.077
+IWM  5   fee   IS  0.231  0.060  0.264  0.114  0.238 1630 -0.003
+IWM  5   fee  OOS  0.327 -0.205  0.278  0.270  0.766  748  0.068
+IWM  5 avail   IS  0.131  0.095  0.043  0.363  0.400 1625 -0.008
+IWM  5 avail  OOS -0.211 -0.673 -0.151  0.085  0.939  748  0.207
+IWM 20   htb   IS  0.730 -0.405  1.034  0.648  2.843 1630  0.165
+IWM 20   htb  OOS  0.511  0.366  1.312  1.532  3.636  748  0.181
+IWM 20   fee   IS  1.177  0.257  0.768  0.996  0.913 1630  0.005
+IWM 20   fee  OOS  1.898 -1.330  0.848  1.641  3.407  748  0.108
+IWM 20 avail   IS  0.866  1.407  1.276  0.255  0.501 1625 -0.012
+IWM 20 avail  OOS  1.302 -1.858 -0.673  1.146  2.315  748  0.123
+time="2026-12-25T12:11:09-05:00" level=warning msg="Found orphan containers (deck-rotation-5df245-thetaterminal-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container deck-rotation-5df245-backend-run-08bb86d62534 Creating 
+ Container deck-rotation-5df245-backend-run-08bb86d62534 Created

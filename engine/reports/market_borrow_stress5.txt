@@ -1,0 +1,18 @@
+
+IWM: 12 signals since 2020-03: 2020-03-11, 2020-06-24, 2020-09-08, 2021-03-09, 2022-03-15, 2022-04-18, 2022-05-17, 2022-06-16, 2022-09-29, 2022-12-21, 2025-04-11, 2026-03-17
+  wheel next 20 sessions after signal: median +2.39% (n 12) vs all windows +1.37%
+  wheel alone            CAGR +31.3% Sharpe 1.83 maxDD  -9.6%
+  wheel + 0.25x IWM       CAGR +32.8% Sharpe 1.74 maxDD -12.0% | 2024+ CAGR +30.9% Sharpe 1.78 maxDD  -9.6%
+  wheel + 0.50x IWM       CAGR +34.1% Sharpe 1.62 maxDD -15.6% | 2024+ CAGR +32.8% Sharpe 1.82 maxDD  -9.6%
+  wheel + 1.00x IWM       CAGR +36.3% Sharpe 1.40 maxDD -25.2% | 2024+ CAGR +36.8% Sharpe 1.86 maxDD  -9.6%
+  wheel alone 2024+                                                   | 2024+ CAGR +28.9% Sharpe 1.73 maxDD  -9.6%
+  per year, overlay 0.5x adds (simple sum of daily returns): 2020 +7.7%, 2021 -1.0%, 2022 -1.0%, 2023 +3.6%, 2024 +0.0%, 2025 +5.2%, 2026 +4.2%
+
+QQQ: 12 signals since 2020-03: 2020-03-11, 2021-02-22, 2021-03-23, 2022-03-15, 2022-04-18, 2022-05-17, 2022-06-16, 2022-09-29, 2022-12-21, 2025-04-11, 2026-03-18, 2026-06-24
+  wheel next 20 sessions after signal: median +2.00% (n 12) vs all windows +1.37%
+  wheel alone            CAGR +31.3% Sharpe 1.83 maxDD  -9.6%
+  wheel + 0.25x QQQ       CAGR +32.5% Sharpe 1.72 maxDD -12.0% | 2024+ CAGR +30.2% Sharpe 1.72 maxDD  -9.6%
+  wheel + 0.50x QQQ       CAGR +33.5% Sharpe 1.60 maxDD -17.6% | 2024+ CAGR +31.5% Sharpe 1.70 maxDD -10.6%
+  wheel + 1.00x QQQ       CAGR +35.1% Sharpe 1.36 maxDD -29.6% | 2024+ CAGR +33.9% Sharpe 1.62 maxDD -13.1%
+  wheel alone 2024+                                                   | 2024+ CAGR +28.9% Sharpe 1.73 maxDD  -9.6%
+  per year, overlay 0.5x adds (simple sum of daily returns): 2020 +6.1%, 2021 +3.6%, 2022 -4.7%, 2023 +4.2%, 2024 +0.0%, 2025 +4.6%, 2026 +1.9%

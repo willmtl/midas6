@@ -17993,3 +17993,9 @@ Read: Sharpe/OOS edge broad, not a few trades; full CAGR a tie driven by 2020.
 Drop best 20 trades: still +3.2 CAGR. By year: 2020 +22.0, 2025 +8.3, others -0.1..+4.5; ex-2020 +2.2 CAGR, Sharpe 2.97 vs 2.93.
 Bootstrap: CAGR up 100%, Sharpe down 99% (-0.15..-0.03), DD equal. Risk: 52 open trades 2020-04-07 = 156% shares gross at 3%
 (102%+ for 15 days Mar-Apr 2020); advisor has no shares cap. Read: leverage, not a new edge; not adopted.
+## (221) Market-wide borrow stress + dip as an IWM / QQQ timing signal: LEAD; other IBorrowDesk follow-ups refuted (2026-12-25)
+- Hard-to-borrow share (liquid names with IBKR fee >= 5%), z-score vs past 252 sessions; cut = IS 80th percentile (1.46).
+- Dip (ETF past 20 sessions below IS 33rd percentile) + stress, buy next open, hold 20, no overlap: IWM n 13 median +4.90% (dip alone +0.58, buy and hold +0.66), QQQ n 14 +5.53% (dip alone +1.98). Ex-2020 IWM median ~+5.8; OOS 2-3 trades, all positive. Small n: paper-trade as a wheel add-exposure / put-size-up trigger. Next-5-session QQQ drawdown is deeper in the top quintile (10th pct -4.85 vs -3.55).
+- Refuted: long after fee collapse; long puts after fee shock (spread 44% of mid); buyback-by-fee split (99% of names fee < 1.2%). High fee = avoid-long flag (fee >= 200%: 20-session median -7.6%).
+- Reports: market_borrow_stress.md, fee_shock_long.md, fee_collapse.md, fee_shock_puts.md, buyback_authsize_fee.md.
+- 2026-12-25 follow-up (221): robustness passes (cut grid 16/18 cells, all 15 ETFs, VIX-independent, placebo p < 1%), but as a wheel overlay it lowers Sharpe (1.83 -> 1.74 at 0.25x IWM) and deepens max drawdown (-9.6 -> -12.0%); the wheel is already long into those windows. Not added to the stack; idle-cash / paper only. engine/reports/market_borrow_stress.md.
