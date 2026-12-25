@@ -64,3 +64,4 @@ By time to expiry (s):
 
 ## Latency from here (measured 2026-12-25)
 Full HTTPS request including the TLS handshake, from this container through Cloudflare's Montreal (YUL) edge: clob.polymarket.com 190-230 ms, api.binance.com 220-250 ms, fapi.binance.com (perps) 230-260 ms. The origin server locations sit behind Cloudflare, so these are unmeasured. Measure from a VPS before choosing a region. The backtest's `lat_ms=150` is optimistic for this setup.
+- Where the servers are (DNS checked against AWS ip-ranges.json, 2026-12-25): stream.binance.com and fstream.binance.com resolve to AWS EC2 ap-northeast-1 (Tokyo) directly. api.binance.com sits behind CloudFront, and so does Polymarket's market websocket. clob.polymarket.com is behind Cloudflare. Polymarket's origin is hidden; the Reddit thread says AWS London (eu-west-2), with Tokyo to London about 70 ms on private fibre. Unverified: compare the round trip from Tokyo and London servers before renting one.
