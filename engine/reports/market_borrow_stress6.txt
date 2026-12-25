@@ -1,0 +1,32 @@
+corr of each subset z-score with the current one: all, fee>=5% (current) 1.00, top 500 by $vol 0.51, $vol rank 501-1500 0.76, $vol rank 1501+ 0.94, price $5-20 0.62, price $20+ 0.94, all, fee>=1% 0.72, all, fee>=20% 0.59
+dip + stress, hold 20: n, median %, IS median, OOS n / median, placebo share >= real (300 shifts)
+
+IWM: dip alone median +0.58
+  all, fee>=5% (current)   n 13 med +4.90 | IS +3.39 | OOS n 2 +9.52 | placebo >= real  0.0%
+  top 500 by $vol          n 19 med +1.55 | IS +1.55 | OOS n 6 +1.63 | placebo >= real 25.0%
+  $vol rank 501-1500       n 15 med +5.14 | IS +5.05 | OOS n 4 +6.74 | placebo >= real  0.7%
+  $vol rank 1501+          n 14 med +3.47 | IS +2.08 | OOS n 2 +9.45 | placebo >= real  6.0%
+  price $5-20              n 16 med +4.60 | IS +3.16 | OOS n 5 +6.56 | placebo >= real  0.3%
+  price $20+               n 14 med +5.60 | IS +3.96 | OOS n 2 +10.58 | placebo >= real  0.0%
+  all, fee>=1%             n 21 med +1.06 | IS +0.31 | OOS n 7 +5.14 | placebo >= real 37.3%
+  all, fee>=20%            n 19 med +2.39 | IS +2.41 | OOS n 6 +1.13 | placebo >= real 10.7%
+
+QQQ: dip alone median +1.98
+  all, fee>=5% (current)   n 14 med +5.53 | IS +4.76 | OOS n 3 +8.60 | placebo >= real  0.3%
+  top 500 by $vol          n 20 med +3.71 | IS +4.91 | OOS n 7 +2.92 | placebo >= real  7.7%
+  $vol rank 501-1500       n 14 med +1.82 | IS +1.82 | OOS n 4 +4.84 | placebo >= real 49.3%
+  $vol rank 1501+          n 15 med +4.76 | IS +4.59 | OOS n 3 +12.35 | placebo >= real  2.0%
+  price $5-20              n 14 med +4.28 | IS +4.80 | OOS n 5 +1.99 | placebo >= real  2.0%
+  price $20+               n 15 med +6.44 | IS +6.16 | OOS n 3 +7.62 | placebo >= real  0.0%
+  all, fee>=1%             n 23 med +0.89 | IS +0.33 | OOS n 9 +1.41 | placebo >= real 80.0%
+  all, fee>=20%            n 20 med +1.61 | IS +4.62 | OOS n 6 -4.73 | placebo >= real 54.7%
+
+SPY: dip alone median +1.72
+  all, fee>=5% (current)   n 15 med +4.55 | IS +4.50 | OOS n 3 +4.68 | placebo >= real  0.0%
+  top 500 by $vol          n 25 med +4.11 | IS +4.16 | OOS n 9 +3.37 | placebo >= real  0.3%
+  $vol rank 501-1500       n 17 med +4.20 | IS +4.46 | OOS n 6 +1.01 | placebo >= real  0.0%
+  $vol rank 1501+          n 16 med +4.21 | IS +4.20 | OOS n 3 +8.56 | placebo >= real  0.3%
+  price $5-20              n 17 med +3.49 | IS +4.57 | OOS n 7 +2.46 | placebo >= real  4.7%
+  price $20+               n 16 med +4.74 | IS +4.55 | OOS n 3 +6.14 | placebo >= real  0.0%
+  all, fee>=1%             n 24 med +2.19 | IS +2.41 | OOS n 10 +1.99 | placebo >= real 29.3%
+  all, fee>=20%            n 23 med +2.37 | IS +5.26 | OOS n 8 +0.86 | placebo >= real 25.0%

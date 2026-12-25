@@ -40,3 +40,19 @@ Scripts: `engine/experiments/market_borrow_stress{,2,3}.py`; outputs `market_bor
 
 ## Verdict
 Real signal (placebo, all ETFs, independent of VIX), but NOT worth adding to the live wheel as leveraged extra exposure: it lowers Sharpe and deepens drawdown because the wheel is already long into these windows. Possible uses: deploy idle cash only (no leverage), or as a "don't cut exposure after a drop" rule. Paper-track signals; revisit if a 2024+ sample of 8+ trades holds.
+
+## Subsets vs whole universe (`market_borrow_stress6.py`, 2026-12-25)
+Hold 20, dip + stress, placebo = share of 300 circular shifts >= real median.
+
+| series | IWM med (n) / placebo | QQQ | SPY |
+|---|---|---|---|
+| all, fee >= 5% (current) | +4.90 (13) / 0.0% | +5.53 (14) / 0.3% | +4.55 (15) / 0.0% |
+| top 500 by dollar volume | +1.55 (19) / 25% | +3.71 (20) / 7.7% | +4.11 (25) / 0.3% |
+| dollar-volume rank 501-1500 | +5.14 (15) / 0.7% | +1.82 (14) / 49% | +4.20 (17) / 0.0% |
+| dollar-volume rank 1501+ | +3.47 (14) / 6.0% | +4.76 (15) / 2.0% | +4.21 (16) / 0.3% |
+| price $5-20 | +4.60 (16) / 0.3% | +4.28 (14) / 2.0% | +3.49 (17) / 4.7% |
+| price $20+ | +5.60 (14) / 0.0% | +6.44 (15) / 0.0% | +4.74 (16) / 0.0% |
+| all, fee >= 1% | +1.06 (21) / 37% | — | +2.19 (24) / 29% |
+| all, fee >= 20% | +2.39 (19) / 11% | — | +2.37 (23) / 25% |
+
+No subset is clearly better. Price $20+ is a hair better on all three ETFs but within noise and picked after the fact; every size bucket alone is weaker or inconsistent (top 500 fails on IWM, mid fails on QQQ). The 5% fee cut beats 1% and 20%. Keep the whole universe: breadth is the signal.

@@ -17982,3 +17982,4 @@ Overlay: full guarded stack+swing + shares 0.1 + buyback day trade 0.1 + noise-b
 - Refuted: long after fee collapse; long puts after fee shock (spread 44% of mid); buyback-by-fee split (99% of names fee < 1.2%). High fee = avoid-long flag (fee >= 200%: 20-session median -7.6%).
 - Reports: market_borrow_stress.md, fee_shock_long.md, fee_collapse.md, fee_shock_puts.md, buyback_authsize_fee.md.
 - 2026-12-25 follow-up (221): robustness passes (cut grid 16/18 cells, all 15 ETFs, VIX-independent, placebo p < 1%), but as a wheel overlay it lowers Sharpe (1.83 -> 1.74 at 0.25x IWM) and deepens max drawdown (-9.6 -> -12.0%); the wheel is already long into those windows. Not added to the stack; idle-cash / paper only. engine/reports/market_borrow_stress.md.
+- 2026-12-25 follow-up (221): subsets (size buckets, price bands, fee 1/20%) are no better than the whole universe at fee >= 5%; price $20+ marginally better, within noise. engine/reports/market_borrow_stress.md.
