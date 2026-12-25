@@ -3,8 +3,9 @@ Event: a ticker's IBorrowDesk fee crosses >= 100% (previous row < 100%) with sha
 Short at the first open after the fee date if open >= $10 and 20-day median dollar volume >= $1M (grouped panel, unadjusted;
 windows spanning > 45 calendar days dropped as split gaps); 20 sessions, real fee of each held day /360 on the marked notional,
 25 bp a side; raw and long-SPY hedged, and the reverse (long the stock, short SPY). Per-event daily paths to backend/_hifee_events_<raw|SPY-hedged|long-SPY-short>.parquet, read by
-backend/sharpe3_round44b.py (SETS=hifee). Reg SHO names are not excluded (the fee is the signal under test).
+backend/sharpe3_round44b.py (SETS=hifee). EVENTS=regsho: Reg SHO joiner short lead events instead. Reg SHO names are not excluded (the fee is the signal under test).
   deck-stack exec backend -- timeout 2h python -W ignore -m engine.experiments.high_fee_short"""
+import os
 import pandas as pd
 from engine import data
 from engine.experiments.gap_news import panel
@@ -19,6 +20,10 @@ for t, d in B.loc[B.cross, ["ticker", "date"]].sort_values("date").itertuples(in
     if t not in last or (d - last[t]).days > 90:
         E.append((t, d)); last[t] = d
 print("fee crossings", len(E), flush=True)
+SET = os.environ.get("EVENTS", "hifee")
+if SET == "regsho":   # Reg SHO joiner lead (things_to_try): joiners >= $10, IBKR fee >= 100% and shares at entry
+    R = pd.read_csv("engine/reports/regsho_lead_deep_rows.csv", parse_dates=["d"]).query("px >= 10 and fee0 >= 100 and av0 > 0")
+    E, last = list(zip(R.t, R.d)), set(R.t)
 p = panel()
 p = p[p.ticker.isin(last)]
 p["dvol"] = (p.close * p.volume).groupby(p.ticker).transform(lambda v: v.shift().rolling(20, min_periods=10).median())
@@ -43,5 +48,5 @@ for t, d in E:
         x = x.copy(); x.iloc[0] -= COST; x.iloc[-1] -= COST
         P[k].append(x)
 for k, L in P.items():
-    pd.concat(L, axis=1, keys=range(len(L))).to_parquet(f"_hifee_events_{k}.parquet")
+    pd.concat(L, axis=1, keys=range(len(L))).to_parquet(f"_{SET}_events_{k}.parquet")
 print("events traded", len(P["raw"]))

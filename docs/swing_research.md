@@ -4404,3 +4404,6 @@ open if fee >= 10%, 21 sessions vs SPY. Open; judged after >= 30 closed shorts. 
 ### High IBKR borrow fee (>= 100%) as a short signal: refuted (2026-12-25)
 807 fee crossings (>= $10, 2015-2026): short median -6.9% over 20 sessions after the real fee; the stock lags SPY (long side -2.2%) but by less than the ~8% fee.
 Every mix weight lowers the Sharpe-3 reference. `engine/reports/high_fee_short.md`, log 210.
+
+### Reg SHO joiner short as a Sharpe-3 mix sleeve: refuted (2026-12-25)
+31 clean events (fee >= 100%, >= $10): sleeve Sharpe OOS 0.14, every weight lowers the mix (best 2.84 vs 2.88). `engine/reports/regsho_short_mix.md`, log 211.

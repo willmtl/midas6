@@ -17917,3 +17917,8 @@ Overlay: full guarded stack+swing + shares 0.1 + buyback day trade 0.1 + noise-b
 - `engine/experiments/high_fee_short.py`: IBorrowDesk fee first crossing >= 100% with shares, >= $10, $1M+ dollar volume, 90-day dedupe; 807 trades 2015-2026 (IS 398 / OOS 409); short 20 sessions at the real daily fee, 25 bp a side
 - Short median -6.9% (SPY-hedged -5.7%), win 29-31%, sleeve Sharpe IS -1.07 / OOS -1.99; reverse (long stock, short SPY) median -2.2%, IS -2.23 / OOS -0.86
 - Mix (`sharpe3_round44b.py` SETS=hifee): every weight lowers the reference (best OOS 2.79 / no-10-best 2.38 vs 2.88 / 2.47). The fee prices the lag and more. [report](reports/high_fee_short.md)
+
+## (211) Reg SHO joiner short as a Sharpe-3 mix sleeve: refuted (2026-12-25)
+- Joiners >= $10, IBKR fee >= 100% + shares at entry, 20-session short; 31 events with clean panel windows (IS 8 / OOS 23)
+- Raw median +2.7%, win 52%, sleeve Sharpe IS 0.63 / OOS 0.14; best mix OOS 2.84 / no-10-best 2.43 vs reference 2.88 / 2.47; drop 10 best: sleeve OOS -0.72
+- [report](reports/regsho_short_mix.md); `engine/experiments/high_fee_short.py` EVENTS=regsho, `backend/sharpe3_round44b.py` SETS=regsho
