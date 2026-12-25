@@ -17737,3 +17737,7 @@ group in-sample. No edge. Report `engine/reports/buyback_followthrough.md`.
 ## (205) polymm: Polymarket historical data check (2026-12-24)
 - No historical order book anywhere: CLOB `/book` and WebSocket are current-state only; no bulk download; third parties (Goldsky, Dune, Allium) carry on-chain trades, not books. A queue-aware maker backtest needs our own recording (polymm-recorder).
 - Available now: `data-api.polymarket.com/v2/trades?condition=<id>` (on-chain fills, 1 s block timestamps, cursor pages, 3-year window; `start`/`end` ignored without `user`); `v2/prices-history?token_id=&start=&end=&bucket_seconds=` (1-min kept >= 7 days, 5-min >= 60 days, ranges <= 15 days). v1 data-api and CLOB `prices-history` return "retired". polymm code uses neither. Report: engine/reports/polymm_build.md.
+
+## (206) polymm: first backtest, 18.5 h holiday recording, default params (2026-12-25)
+- 1524 windows: median -$14, both halves negative, all markets negative except xrp 5m (flat); without best 5% worse. Adverse selection: quoted edge +2c/share, 30 s markout -1.5c, 57-61% of fills against us. ~t -3 on ~500 effective windows: default params lose, more data won't change it.
+- Binance stand-in matched official resolutions 97.3% (30/1132 mismatches, near strike). Next: parameter sweep (half_spread, stop_before_end_s, bn_lead_ms, assets) picked on first half, judged on second. Report: engine/reports/polymm_backtest_1.md.
