@@ -17940,3 +17940,4 @@ Overlay: full guarded stack+swing + shares 0.1 + buyback day trade 0.1 + noise-b
 - Close stop at -10/20/30% of entry notional on saved event paths (`backend/short_stop.py`). Only reverse splits benefit, only at 10% (sleeve OOS -0.02 -> 1.04; mix 3.04 / 2.66); not monotone in the stop.
 - Stock offering + reverse split 10% stop, raw, IS w .8: IS 3.45 / OOS 3.21 / no-10-best 2.84; +25 bp 3.13; one session later 3.10; drop 10 best events 3.10; drop best 5% 2.73 / 2.32 (below reference 2.82 / 2.41).
 - [report](reports/short_stop_mix.md)
+- Paper trade: reverse-split leg added to `engine/experiments/atm_paper.py` (src=rsplit: splits executed 10-14 days ago, close >= $3, dvol >= $1M, IBKR shares; 20 sessions, 10% close stop incl. fee). Dry run 2026-12-25: 3 liquid names, 1 shortable (BLNK, fee 8.6%).

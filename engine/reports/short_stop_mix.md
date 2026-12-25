@@ -30,3 +30,5 @@ after execution (panel limit). The gain is still carried by the best 5% of trade
 Verdict: lead, best OOS so far (3.21) and it survives costs, a one-session delay and dropping the 10 best events, but not the best 5% of
 trades, and OOS without the 10 best days is 2.84. Not Sharpe 3 robustly. Next: add reverse splits (>= $3, $1M+ dollar volume, shortable,
 10% close stop) to the stock-offering paper trade to measure real locates, fees and stop fills.
+
+Paper trade started 2026-12-25: reverse-split leg in `engine/experiments/atm_paper.py` (src=rsplit), same ledger and Celery task as the stock-offering short.
