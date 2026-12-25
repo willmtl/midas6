@@ -1,0 +1,5 @@
+date,filed,ticker,fee,available,status,entry_px,sessions,net
+2026-12-25,2026-11-25,NSLR,0.3368,1000000.0,skip (no shares or fee < 10%),,,
+2026-12-25,2026-11-30,QSPC,247.5522,10000.0,pending,,,
+2026-12-25,2026-12-04,HNRG,0.5489,5000000.0,skip (no shares or fee < 10%),,,
+2026-12-25,2026-12-15,VNCE,4.2196,250000.0,skip (no shares or fee < 10%),,,

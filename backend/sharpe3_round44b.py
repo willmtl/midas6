@@ -51,7 +51,7 @@ for f, k in [(f, k) for f in os.environ.get("SETS", "atm,aud,atm+aud").split(","
     d0 = ev.apply(lambda s: s.first_valid_index())
     print(f"\n== {f} {k}: events {ev.shape[1]} (IS {(d0 < '2023').sum()}, OOS {(d0 >= '2023').sum()}); event return median {tr.median():.2%} mean {tr.mean():.2%} "
           f"win {(tr > 0).mean():.0%} worst 5% {tr.quantile(.05):.1%} best 5% {tr.quantile(.95):.1%}; active per day median {ev.notna().sum(1).median():.0f}")
-    x = show("base", sleeve(ev))
+    x = sleeve(ev); show("base", x)
     for w in (.3, .5, .7, 1.0):
         show(f"  fixed w {w}", x, w)
     for c in (.0025, .0075):
