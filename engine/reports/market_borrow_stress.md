@@ -29,3 +29,14 @@ Scripts: `engine/experiments/market_borrow_stress{,2,3}.py`; outputs `market_bor
 ## Use
 - A market-timing trigger: after a dip, high market-wide borrow stress (shorts crowding in) marks a capitulation low; add IWM / QQQ exposure (or sell 20-40 session puts sized up) for 20 sessions. Avoid adding weekly short puts during the first 5 sessions.
 - Caveats: n 13-14 trades in 9 years, OOS only 2-3; signal fires ~1.5 times a year. Paper-trade; recompute monthly from the IBorrowDesk refresh.
+
+## Robustness and stack check (2026-12-25; `market_borrow_stress4.py`, `market_borrow_stress5.py`)
+- Universe: every US stock in the grouped daily bars with an IBorrowDesk row, close >= $5, 20-session dollar volume >= $5M (about 2,600 names a day).
+- Cut grid (stress 70/80/90th pct x dip 25/33/50th pct x hold 10/20/40): stress >= 80th beats dip alone in 16 of 18 IWM / QQQ cells; 70th is mixed. Stronger as the cut tightens (IWM 90th / 40 sessions +11.2%, n 7).
+- 15 ETFs, hold 20: dip + stress beats dip alone in all 15 (e.g. SPY +4.55 vs +1.72, MDY +5.20 vs +1.77, XBI +4.23 vs +0.64; weakest XLV +1.37 vs +0.40). Same dates in every ETF, so this is ~13 market episodes, not 200 trades.
+- VIX control: corr(stress z, VIX z) 0.25. Dip + VIX high, stress not high: IWM +0.88 (n 23), same as dip alone. Dip + stress, VIX not high: IWM +5.40 (n 8). Not a VIX proxy.
+- Placebo (stress series circularly shifted, 500 draws): IWM real +4.90 vs placebo 95th pct +2.94 (0.0% of draws beat it); QQQ +5.53 vs +4.05 (0.8%).
+- **Wheel stack overlay (wheel_final_equity, 2020-03+):** the wheel already earns more after signals (20-session median +2.39% vs +1.37% all windows). Adding IWM on signal: 0.25x CAGR 31.3 -> 32.8% but Sharpe 1.83 -> 1.74, max drawdown -9.6 -> -12.0%; 1.0x Sharpe 1.40, max drawdown -25.2%. 2022 signals lost (-4.7% at 0.5x). 2024+ only: 0.5x IWM Sharpe 1.73 -> 1.82, same drawdown (3 trades). QQQ overlay worse.
+
+## Verdict
+Real signal (placebo, all ETFs, independent of VIX), but NOT worth adding to the live wheel as leveraged extra exposure: it lowers Sharpe and deepens drawdown because the wheel is already long into these windows. Possible uses: deploy idle cash only (no leverage), or as a "don't cut exposure after a drop" rule. Paper-track signals; revisit if a 2024+ sample of 8+ trades holds.
