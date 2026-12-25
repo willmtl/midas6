@@ -17831,3 +17831,9 @@ a lower delta. Code: engine/experiments/ideas25/stack_park.py.
 - 1,993 first-day top-2% alarm events (IS 1,193 / OOS 800), base rate 7.5% / 5.5%; ThetaData EOD chains (95% coverage), IBorrowDesk, EODHD sentiment and insider buys; one L2 logistic fit on IS.
 - Detection AUC IS | OOS: alarm 0.514 | 0.608, combined 0.743 | 0.618; top-third precision OOS 7.4% alarm vs 6.7% combined. IS gain is overfit.
 - Hits vs misses barely differ on any input; insider buys on only 280 events. Entries: combined top third worse than all events in every config (time 10, stop -25%, target +30%: OOS median -2.1% vs -0.2%). Report: engine/reports/squeeze_combo.md.
+
+## (208) Short-squeeze detection + float size, borrow utilisation proxy, retail order flow: refuted; Reddit blocked (2026-12-25)
+- Same 1,993 events as (207); added 10-K float (60% coverage), SI / (SI + IBorrowDesk available) as utilisation proxy (52%), and Boehmer-Jones-Zhang-Zhang retail buy / sell volume from Polygon trades d-4..d (100%).
+- Combined AUC IS | OOS 0.755 | 0.621 vs alarm 0.514 | 0.608; OOS top-third precision 5.8% vs alarm 7.4%. Utilisation and retail imbalance flip sign IS vs OOS; only SI / float is stable (0.57 | 0.55), already known.
+- Entries: combined top third still worse than all events (time 10, stop -25%, target +30%: OOS median -2.4% vs -0.2%). Reddit mentions blocked (Arctic Shift API down, dated WSB dump gated). Report: engine/reports/squeeze_combo.md (follow-up section).
+

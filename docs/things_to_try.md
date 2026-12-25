@@ -654,3 +654,5 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [ ] LEAD: paper trade the Reg SHO joiner short, >= $10, IBKR borrow fee >= 100% at entry, 20 sessions, IWM-hedged, 2-3% per name (backtest median +11%, IS +6.3 n 17 / OOS +11.4 n 46, worst -93%). Log the live fee, availability and recalls
 - [ ] High-fee short outside Reg SHO: does an IBKR fee >= 100% (shortable) predict 20-session underperformance on any >= $10 name? This would test whether the fee itself is the signal
 - [x] Short-squeeze detection combining volume, option skew / IV, borrow, EODHD news attention, days to cover and insider buying in one model. **Refuted** (log 207).
+- [x] Squeeze detection + float size, borrow utilisation proxy (SI / (SI + available)) and retail order flow (Boehmer-Jones-Zhang-Zhang, Polygon trades). **Refuted** (log 208).
+- [ ] Squeeze detection + WallStreetBets mention counts. **Blocked** (log 208): Arctic Shift API down 2026-12-25, dated WSB dump on Hugging Face gated. Retry Arctic Shift, get an HF token, or use the Pushshift torrents.
