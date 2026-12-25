@@ -17610,3 +17610,25 @@ sign between IS and OOS, as the VXN proxy did. Backlog 5 closed.
 
 ## (199) Short-squeeze dip entry: forward paper test started (2026-12-24)
 - Log 198's lone survivor (buy 5% under the open the day after a top-0.5% alarm name rises >= 25% in 3 sessions; stop -25%, target +30%, 10 sessions) is likely chance, but it is the only long entry positive in both halves, so its signals are logged forward to paper/squeeze_dip.jsonl by the daily squeeze-fade paper job. Judge at >= 30 signals by forward median. First run: 3 signals. Report: engine/reports/squeeze_entry4.md.
+
+## Sharpe-3 round 31 final: weekly implied-volatility signals, full 2020-2026 sample (2026-12-25) — refuted
+
+Fetch finished: `backend/_iv_wk`, 208 dates, top 200 stocks by dollar volume. Every 5th trading day from 2025-10 on, every 10th before
+(thinned because of ThetaData session contention; signals are carried forward daily with a max age). Direct ThetaData login (THETA_DIRECT=1),
+single fetcher enforced by a file lock, 25-minute stall watchdog. Test: `IV_DIR=_iv_wk IV_AGE=21|10 python sharpe3_iv.py` (long-short decile books, 25 bp).
+
+Signal alone (IS 2020-03..2022 / OOS 2023+, no-10-best OOS), IV_AGE 21:
+
+| signal | IS | OOS | no-10-best OOS | corr with p4 | p4 + .5 z OOS |
+|---|---|---|---|---|---|
+| call-put IV spread | -0.64 | 0.04 | -0.61 | 0.19 | 2.37 |
+| put skew | -0.19 | 0.37 | -0.19 | 0.02 | 2.49 |
+| IV premium over realized | 0.12 | 0.08 | -0.61 | 0.08 | 2.43 |
+| term structure (far - near) | 0.53 | -0.27 | -0.95 | -0.12 | 2.45 |
+
+Four-signal portfolio alone: IS 2.95 / OOS 2.53 / no-10-best 2.10. IS-picked weight is 0 for three signals; term gets 0.75 on IS (3.14) and
+falls to OOS 2.38 / no-10-best 1.93. IV_AGE 10 is worse (call-put IS -0.96, term OOS -0.61; IV premium k .25 gives OOS 2.50 vs 2.53).
+By year, no signal has a consistent sign (call-put 2023 +2.37 but 2021 -1.59, 2025 -1.75).
+
+Verdict: refuted. None of the four option-implied cross-sectional signals is positive out of sample after removing the 10 best days, and
+every blend lowers the four-signal portfolio out of sample. The interim skew lead (+1.08 on the partial weekly sample) did not survive the IS years.
