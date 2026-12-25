@@ -17881,3 +17881,8 @@ Added buyback day trade long-only, noise-band long-only, bull call spread sleeve
 
 ### 2026-12-25 Long-only combo at 50% CAGR (`swing_wheel/combo_longonly_cagr50.py`)
 Overlay: full guarded stack+swing + shares 0.1 + buyback day trade 0.1 + noise-band long-only 0.4 (intraday legs on day buying power): 54.0% / 2.96 / -11.3%, IS 57.2% / 3.24, OOS 50.1% / 2.64 / -9.3%. Round 3 mix x2: 55.7% / 3.07 / -9.5% (OOS 49.3%). Years 2021 +19%, 2024 +8%. `engine/reports/combo_longonly_regime.md`.
+## (208) Short-squeeze detection + float size, borrow utilisation proxy, retail order flow: refuted; Reddit blocked (2026-12-25)
+- Same 1,993 events as (207); added 10-K float (60% coverage), SI / (SI + IBorrowDesk available) as utilisation proxy (52%), and Boehmer-Jones-Zhang-Zhang retail buy / sell volume from Polygon trades d-4..d (100%).
+- Combined AUC IS | OOS 0.755 | 0.621 vs alarm 0.514 | 0.608; OOS top-third precision 5.8% vs alarm 7.4%. Utilisation and retail imbalance flip sign IS vs OOS; only SI / float is stable (0.57 | 0.55), already known.
+- Entries: combined top third still worse than all events (time 10, stop -25%, target +30%: OOS median -2.4% vs -0.2%). Reddit mentions blocked (Arctic Shift API down, dated WSB dump gated). Report: engine/reports/squeeze_combo.md (follow-up section).
+

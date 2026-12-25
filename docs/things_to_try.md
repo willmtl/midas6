@@ -655,3 +655,5 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [x] High-fee short outside Reg SHO: does an IBKR fee >= 100% (shortable) predict 20-session underperformance on any >= $10 name? **Result:** refuted; the fee alone loses (median -5.7%, n 890, IS and OOS). On the Reg SHO list it holds: +6.9% (n 43, IS +2.9 / OOS +12.2). `engine/reports/fee_shock_short.md`
 - [ ] High-fee short outside Reg SHO: does an IBKR fee >= 100% (shortable) predict 20-session underperformance on any >= $10 name? This would test whether the fee itself is the signal
 - [x] Short-squeeze detection combining volume, option skew / IV, borrow, EODHD news attention, days to cover and insider buying in one model. **Refuted** (log 207).
+- [x] Squeeze detection + float size, borrow utilisation proxy (SI / (SI + available)) and retail order flow (Boehmer-Jones-Zhang-Zhang, Polygon trades). **Refuted** (log 208).
+- [ ] Squeeze detection + WallStreetBets mention counts. **Blocked** (log 208): Arctic Shift API down 2026-12-25, dated WSB dump on Hugging Face gated. Retry Arctic Shift, get an HF token, or use the Pushshift torrents.
