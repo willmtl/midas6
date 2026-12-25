@@ -1,6 +1,6 @@
 import unittest
 
-from mm import Book, Params, SimExchange, Spot, fair_up, quotes
+from mm import Book, Engine, Params, SimExchange, Spot, fair_up, quotes
 
 
 class QueueTest(unittest.TestCase):
@@ -52,6 +52,20 @@ class FairTest(unittest.TestCase):
         self.assertLess(q["BUY"][0], 0.48 + 1e-9)
         self.assertGreater(q["SELL"][0], 0.48)                          # never crosses the bid
         self.assertLess(q["BUY"][1], q["SELL"][1])                      # long: buy less, sell more
+
+
+class PullTest(unittest.TestCase):
+    def test_jump_cancels_and_holds(self):
+        x = SimExchange(0)
+        eng = Engine(Params(pull_bps=5, pull_ms=1000), x)
+        eng.on(0, "mk", {"up": "u", "asset": "btc", "slug": "s", "start": 0, "end": 300})
+        x.send("u", "BUY", 0.5, 10, 0)
+        eng.on(10, "bn", ["btcusdt", 100.0, 100.0])
+        eng.on(20, "bn", ["btcusdt", 100.02, 100.02])  # 2 bp: no pull
+        self.assertIsNotNone(x.resting("u", "BUY"))
+        eng.on(30, "bn", ["btcusdt", 100.1, 100.1])    # 10 bp: pull
+        self.assertIsNone(x.resting("u", "BUY"))
+        self.assertEqual(eng.pull["btc"], 1030)
 
 
 if __name__ == "__main__":
