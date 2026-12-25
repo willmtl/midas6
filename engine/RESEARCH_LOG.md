@@ -18168,3 +18168,10 @@ Stack alone 42.1 / 2.56 / -11.0 (OOS 41.1) = best OOS CAGR; mixing only trades C
 BTC sleeve 22). Unconstrained max CAGR (bull call + BTC sleeve) overfit: OOS 17%, DD -35%. With shorting (gross <= 1): max Sharpe
 13.6 / 4.15 / -1.6 (OOS 3.01); Sharpe >= 70%: 31.8 / 3.19 / -4.5 (OOS 23.0); gain mostly CEF long/short, dead OOS. 58.1% live mix
 (58.1 / 2.98) needs leverage. Not wired live.
+
+## 2026-12-25 main strategy adopted + follow-ups (reports/mix_sweep2.md)
+User made the idle-capital-to-stack mix (mix_sweep, IS Sharpe >= 3.1) the main strategy (techniques.md MAIN STRATEGY; not live yet).
+Follow-ups: stack's idle half to overlays = IS-only gain (OOS 55.1 vs 55.3); noise band funded only on filter days = no effect;
+below VXN 20 stack slice to QQQ shares = 69.3 / 2.99, OOS 56.3 / 2.75 (marginal lead; VXN < 15 only 1 day since 2020; stack still
+Sharpe 3.46 IS at VXN 15-20). Bootstrap: CAGR 48 / 68 / 90%, P(DD < -20%) 2%; IS-resampled refits read OOS give median 53.5% / 2.60
+(all above stack alone 41.1 / 2.40), adopted OOS near the top of that range: expect ~50%, Sharpe ~2.6.
