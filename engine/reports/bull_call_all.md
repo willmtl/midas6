@@ -215,3 +215,84 @@ The user's hunch holds per trade: calls work far better when IV is cheap vs real
 **5. Same risk** (each call trade scaled by k = 0.19 = IS daily vol of the shares sleeve / calls sleeve): low-IV calls +13% / trade vs shares +14%; all calls 2.76 / 2.87 / 2.61; hybrid (shares when IV high, scaled call otherwise) 2.90 / 3.07 / 2.66; all shares **3.08 / 3.31 / 2.76**. At equal risk, calls never beat shares, in any bucket.
 
 **Verdict:** bull call (and single calls) do not reach Sharpe 3 on swing entries once marked daily. The swing entries in **shares** do: 3.08 / IS 3.30 / OOS 2.77. Next: paper-trade the shares sleeve; size per trade by trade count before widening to the top 300.
+
+## Calls by delta (bull_call_delta.py, 2026-12-24)
+User: "percentage is generally a bad idea" / "did we make the delta dynamic". One 45d call per trade at delta 0.30 / 0.50 / 0.70 / 0.85 / 0.95
+(strike nearest the target Black-Scholes delta from each quote's IV), held to the swing exit, marked daily, scaled to the shares' IS risk.
+
+| sleeve (151 trades) | win | blend | IS | OOS |
+|---|---|---|---|---|
+| shares | 83% | 3.08 | 3.31 | 2.76 |
+| call delta 0.30 | 55% | 2.74 | 2.85 | 2.60 |
+| call delta 0.50 | 64% | 2.76 | 2.87 | 2.61 |
+| call delta 0.70 | 73% | 2.76 | 2.88 | 2.62 |
+| call delta 0.85 | 76% | 2.76 | 2.88 | 2.62 |
+| call delta 0.95 | 77% | 2.76 | 2.87 | 2.64 |
+
+Dynamic delta (per IS tercile, pick shares or a delta on IS blend): by IV / realized vol and by drawdown from the 252d high,
+the IS pick is **shares in every bucket**, so the dynamic sleeve = all shares (3.08 / 3.31 / 2.76). Delta choice doesn't rescue calls.
+
+## Shares vs calls by true IV rank (bull_call_ivrank.py, 2026-12-24)
+User: "did we test stock vs calls depending on ivr" / "fix the data issue and keep trying". The old IV rank test covered 8 names (13 trades).
+New data: ThetaData EOD greeks (`iv_eod/` cache, `data.iv_day`), 30d ATM IV every other week over the year before each entry plus the
+session before entry; rank = (last - min) / (max - min). Bug fixed on the way: samples came from the backtest calendar (starts 2020), so
+early-2020 entries had no year before (KO, LMT, QCOM: 2 points); now the full QQQ calendar (2019 greeks exist). 155 of 158 trades ranked
+(XYZ missing: Block traded as SQ before 2025-01, no rename for options yet).
+
+Pullback entries happen at high IV: IV rank quartiles 0.68 / 0.92 / 1.00 (118 of 155 trades in the top third).
+Calls = one 45d call at delta 0.5 / 0.7, held to the swing exit, scaled to the shares' IS risk (k 0.19 / 0.25).
+
+| bucket | n | shares win / blend IS / OOS | call d0.5 blend IS / OOS | call d0.7 blend IS / OOS |
+|---|---|---|---|---|
+| IV rank < 1/3 | 10 | 0.90 / 3.10 / 2.65 | 3.10 / 2.64 | 3.10 / 2.64 |
+| IV rank 1/3-2/3 | 27 | 0.70 / 3.15 / 2.64 | 3.12 / 2.62 | 3.11 / 2.62 |
+| IV rank > 2/3 | 118 | 0.86 / 3.24 / 2.78 | 2.82 / 2.65 | 2.84 / 2.66 |
+
+Hybrid (call when IV rank < cut, shares otherwise): best on IS is d0.7 below 0.20: blend 3.085 / IS 3.313 / OOS 2.766 vs all shares
+3.082 / 3.308 / 2.766. That is a tie: only ~5 trades switch, OOS unchanged. Wider cuts (0.33, 0.50) are worse than all shares.
+
+Verdict: IV rank does not rescue calls. Low IV rank is where calls should win, but the swing entry almost never fires there (10 trades,
+1 OOS), and even there calls only tie shares. At high IV rank (most trades) calls lose 0.4 IS. No gain worth the option friction.
+
+## Bull call spreads with both legs picked by delta (bull_call_delta_spread.py, 2026-12-24)
+Rerun of the round-2 grid with delta legs instead of % from spot: expiry nearest 30 / 45 / 60d, long leg delta 0.5 / 0.7 / 0.85,
+short leg delta 0.2 / 0.3, exit at the swing exit / expiry / 50% of max profit (54 variants). Every sleeve scaled to the shares' IS risk.
+
+| sleeve | n | win | blend | IS | OOS |
+|---|---|---|---|---|---|
+| all shares | 158 | 0.84 | 3.08 | 3.31 | 2.77 |
+| best on IS: 30d long d0.85 short d0.2, to expiry | 121 | 0.79 | 2.77 | 2.90 | 2.61 |
+| shares on the same 121 trades | 121 | 0.86 | 3.06 | 3.29 | 2.74 |
+| 30d long d0.85 short d0.2, take profit 50% | 141 | 0.82 | 2.76 | 2.89 | 2.60 |
+| worst: 60d long d0.5 short d0.3, take profit 50% | | | 2.62 | | |
+
+All 54 variants land in 2.62-2.77, below shares by ~0.3 overall and ~0.4 IS. Picking legs by delta moves the best spread from 2.22
+(% strikes, take profit) to 2.77, but deep-ITM long / short near 0.2 delta is just a capped, costlier share. The cap and the spread
+cost are what lose, not the strike rule.
+
+### Long expiries (MAXDTE=200 DTES=90,120,180, 2026-12-24)
+Same grid at 90 / 120 / 180d (chains fetched to 200d at entry and exit days, `chain_1550/<tk>/days/<date>_dte200`).
+
+| sleeve | n | win | blend | IS | OOS |
+|---|---|---|---|---|---|
+| all shares | 158 | 0.84 | 3.08 | 3.31 | 2.77 |
+| best on IS: 90d long d0.85 short d0.2, swing exit | 150 | 0.79 | 2.75 | 2.85 | 2.63 |
+| shares on the same 150 trades | 150 | 0.84 | 3.08 | 3.31 | 2.76 |
+| worst: 180d long d0.5 short d0.3, swing exit | | | 2.63 | | |
+
+All 36 in 2.63-2.75: longer expiry does not close the gap (slightly worse than 30d, 2.77). Across every tested family (% strikes,
+delta legs 30-180d, take profit, gates, IV/RV, IV rank, cooling, single calls by delta) bull call tops out at 2.77 vs shares 3.08 on
+the same trades. Risk-matched, a spread is a capped share plus bid/ask cost; the swing's edge lives partly in the uncapped right tail.
+
+### Sleeve size and shares + spread mix (bull_call_sizing.py, 2026-12-24)
+Every test above fixed the sleeve at the shares' IS risk (m 1) and blend weight 10%. Grid m 0.5-4 (x the shares' IS risk), picked on IS.
+
+| sleeve | m | blend | IS | OOS |
+|---|---|---|---|---|
+| shares | 1 | 3.08 | 3.31 | 2.77 |
+| 30d long d0.85 short d0.2, to expiry | 0.5 (best) | 2.86 | 3.02 | 2.64 |
+| 30d long d0.7 short d0.2, take profit 50% | 0.5 (best) | 2.85 | 3.01 | 2.63 |
+| 50/50 shares + 30d d0.85/d0.2 spread | 1.0 (best) | 2.99 | 3.19 | 2.71 |
+
+The spread sleeve's best size is the smallest one, and even then the stack (2.86) sits below the base alone (2.90): the spread
+subtracts. Mixing it into shares pulls shares down (3.08 to 2.99). Sizing does not rescue bull call.

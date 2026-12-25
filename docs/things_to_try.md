@@ -573,7 +573,7 @@ BTC sleeves and portfolio validation
 - [x] Short-squeeze with IBorrowDesk borrow history (fee, fee change, available shares vs 60d peak, previous-day snapshot) in detection and entry. **Refuted** (log 190): AUC 0.804 -> 0.812 OOS, top-0.5% precision 7.4 -> 8.8%; every stock entry OOS median negative (borrow watchlist -8.5%, fee-spike trigger -19.2%). [report](../engine/reports/squeeze_borrow.md).
 
 ## New ideas batch (2026-12-24, engine/reports/new_ideas_2026-12-24.md)
-All 25 tested 2026-12-24: 0 beat the live stack; verdicts in engine/reports/ideas25_results.md (park: 4 ITM call, 25 conformal strike).
+All 25 tested 2026-12-24: 0 beat the live stack; verdicts in engine/reports/ideas25_results.md (park: 4 ITM call, 25 conformal strike). Stack runs (engine/reports/ideas25_park.md): ITM call refuted; conformal 10% band lone peak, watch item, recheck OOS mid-2027.
 
 Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live stack.
 
@@ -653,3 +653,5 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [x] Reg SHO lead, deeper look: wider joiner set, holding 5-40 sessions, IWM hedge, squeeze flag, fee buckets. **Result:** the breakout/optionable lead is refuted on n 307 (IS -1.2%). Fee >= 100% at entry on joiners >= $10 holds in both halves. `engine/reports/regsho_lead_deep.md`
 - [ ] LEAD: paper trade the Reg SHO joiner short, >= $10, IBKR borrow fee >= 100% at entry, 20 sessions, IWM-hedged, 2-3% per name (backtest median +11%, IS +6.3 n 17 / OOS +11.4 n 46, worst -93%). Log the live fee, availability and recalls
 - [x] High-fee short outside Reg SHO: does an IBKR fee >= 100% (shortable) predict 20-session underperformance on any >= $10 name? **Result:** refuted; the fee alone loses (median -5.7%, n 890, IS and OOS). On the Reg SHO list it holds: +6.9% (n 43, IS +2.9 / OOS +12.2). `engine/reports/fee_shock_short.md`
+- [ ] High-fee short outside Reg SHO: does an IBKR fee >= 100% (shortable) predict 20-session underperformance on any >= $10 name? This would test whether the fee itself is the signal
+- [x] Short-squeeze detection combining volume, option skew / IV, borrow, EODHD news attention, days to cover and insider buying in one model. **Refuted** (log 207).

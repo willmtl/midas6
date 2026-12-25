@@ -1,0 +1,12 @@
+  IS <=2020 with earnings n  113 mean +0.53% med +0.89% hit 60% t +1.8 | no top5% +0.23%
+  IS <=2020 standalone    n   59 mean +0.32% med +0.23% hit 61% t +1.6 | no top5% +0.19%
+  IS <=2020 unknown       n 2
+  OOS 2021+ with earnings n  316 mean +0.66% med +0.50% hit 57% t +3.1 | no top5% +0.16%
+  OOS 2021+ standalone    n  135 mean +0.29% med +0.32% hit 58% t +1.4 | no top5% +0.00%
+  OOS 2021+ unknown       n 8
+
+control: all earnings reaction sessions, $1B+, open -> close vs SPY, 10 bp
+  IS <=2020 all                        n 18355 mean -0.08% med -0.08% hit 49%
+  IS <=2020 buyback cash top quintile  n  2818 mean -0.09% med -0.10% hit 49%
+  OOS 2021+ all                        n 32122 mean -0.09% med -0.13% hit 49%
+  OOS 2021+ buyback cash top quintile  n  4600 mean -0.07% med -0.07% hit 49%

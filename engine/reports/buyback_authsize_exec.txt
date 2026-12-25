@@ -1,0 +1,188 @@
+0 678
+100 678
+200 678
+300 678
+400 678
+500 678
+600 678
+size >= 5%, mcap >= $1B: 678 events, 541 with minute bars (2017-01-04..2026-08-27)
+check official open->close vs SPY against the rows file: corr 1.000
+
+slippage vs official price, bp (positive = worse for a buyer at entry / seller at exit):
+                        count  mean    std     min     5%   25%   50%    75%    95%    max
+entry 09:31             523.0   5.2   94.4  -503.8 -133.3 -35.4   0.0   39.0  156.5  564.5
+entry 09:35             510.0  29.0  179.6 -1298.6 -188.4 -55.9  14.9  102.4  311.7  896.5
+entry VWAP 09:30-09:35  541.0  14.4  109.1  -913.1 -119.8 -34.7   3.8   53.2  211.7  475.3
+exit 15:55              540.0  -1.9   29.3  -176.8  -49.8 -15.5   0.0   13.9   40.4  183.4
+exit 15:59              541.0   1.2   15.9   -62.5  -23.7  -7.7   1.0    9.2   29.0   74.0
+
+excess over SPY (same timing for both legs), bp; net = minus 10 bp round trip:
+entry  exit   n  mean  med  trim  no_top5  no_top10   worst   best  hit   t
+ open close 541  51.0 40.8  48.5     39.8      31.0 -1684.0 1539.6 57.5 3.5
+ open x1555 540  52.2 41.9  49.0     40.7      32.0 -1639.6 1578.3 58.0 3.6
+ open x1559 541  49.9 40.7  47.6     38.6      29.8 -1638.8 1583.8 56.9 3.4
+e0931 close 523  46.8 43.7  45.2     35.8      27.2 -1522.0 1423.1 57.4 3.3
+e0931 x1555 522  48.0 52.2  46.2     36.6      28.2 -1476.9 1461.4 57.1 3.4
+e0931 x1559 523  45.6 47.1  44.4     34.4      25.9 -1476.0 1467.0 56.6 3.2
+e0935 close 510  21.2 19.0  23.1     12.9       6.0 -1179.7  984.6 54.1 1.7
+e0935 x1555 509  22.0 18.0  23.5     13.6       6.8 -1133.8 1021.2 54.0 1.8
+e0935 x1559 510  19.8 17.2  22.0     11.5       4.7 -1183.5 1026.8 53.9 1.6
+evwap close 541  35.6 37.4  34.5     26.2      18.7 -1220.6 1269.1 55.6 2.8
+evwap x1555 540  36.9 32.1  35.4     27.2      19.7 -1229.2 1306.8 55.4 2.9
+evwap x1559 541  34.5 38.4  34.0     25.0      17.6 -1224.3 1312.4 55.3 2.7
+
+tails by period, net; official open->close | 09:35->15:55:
+IS < 2021  n 153.0 mean 49.6 med 56.3 trim 52.1 no_top5 23.7 no_top10 5.9 worst -1132.8 best 1120.5 hit 60.1 t 2.0 | n 146.0 mean 34.1 med 42.0 trim 38.1 no_top5 12.3 no_top10 -1.7 worst -1133.8 best 910.7 hit 55.5 t 1.6
+OOS 2021+  n 388.0 mean 51.6 med 39.1 trim 47.4 no_top5 36.1 no_top10 24.0 worst -1684.0 best 1539.6 hit 56.4 t 2.9 | n 363.0 mean 17.2 med 14.4 trim 18.3 no_top5 6.0 no_top10 -3.2 worst -1110.0 best 1021.2 hit 53.4 t 1.1
+all        n 541.0 mean 51.0 med 40.8 trim 48.5 no_top5 39.8 no_top10 31.0 worst -1684.0 best 1539.6 hit 57.5 t 3.5 | n 509.0 mean 22.0 med 18.0 trim 23.5 no_top5 13.6 no_top10 6.8 worst -1133.8 best 1021.2 hit 54.0 t 1.8
+
+by year, net median / mean bp (official | 09:35->15:55):
+       n  off_med  off_mean  real_med  real_mean
+day                                             
+2017  46     46.6      69.7      17.1       75.9
+2018  40     79.5     101.9     123.6       93.1
+2019  42     93.6      86.2      48.2       33.4
+2020  25    -42.5    -132.5     -80.4     -143.7
+2021  59     -0.2      -9.1       1.9      -14.7
+2022  72     60.2      71.3      34.1       34.3
+2023  50     34.1      60.2     -13.2       30.8
+2024  77     38.9      22.1     -26.1      -44.5
+2025  70     50.5      94.5      42.8       81.0
+2026  60     59.5      68.4      32.6       23.6
+
+by day dollar volume (net bp; slippage entry 09:35 + exit 15:55, median):
+low   $5M-83M  slip med 17.9  official n 181.0 mean 62.0 med 38.9 no_top5 32.5 | 09:35->15:55 mean 25.0 med 14.3 no_top5 1.4
+mid   $83M-284M  slip med 23.4  official n 180.0 mean 63.3 med 50.9 no_top5 39.3 | 09:35->15:55 mean 26.7 med 15.5 no_top5 10.1
+high  $284M-9643M  slip med 2.9  official n 180.0 mean 27.7 med 39.1 no_top5 -2.1 | 09:35->15:55 mean 15.0 med 31.2 no_top5 -8.3
+
+2026-Q4 new-program filings (forward paper log; size >= 5% and mcap >= $1B flagged):
+ticker      filed         auth         mcap panel_date     sz  qualifies
+   HTB 2026-10-05          NaN 8.328228e+08 2026-09-30    NaN      False
+  OLLI 2026-10-13 6.790000e+08 4.647649e+09 2026-09-30 0.1461       True
+   BNY 2026-10-15 1.000000e+10 9.811848e+10 2026-09-30 0.1019       True
+  AEYE 2026-10-20 1.500000e+07          NaN        NaT    NaN      False
+    GM 2026-10-20 2.000000e+10 6.763396e+10 2026-09-30 0.2957       True
+   DFH 2026-10-20 1.000000e+08          NaN        NaT    NaN      False
+  WDFC 2026-10-21 1.000000e+08 3.269916e+09 2026-09-30 0.0306      False
+  TCBI 2026-10-21 2.000000e+08          NaN        NaT    NaN      False
+  EVER 2026-10-21 5.000000e+07          NaN        NaT    NaN      False
+  MEDP 2026-10-21 1.000000e+09 1.478173e+10 2026-09-30 0.0677       True
+  UTHR 2026-10-22 2.000000e+09 2.323946e+10 2026-09-30 0.0861       True
+  GSBC 2026-10-22          NaN 8.544735e+08 2026-09-30    NaN      False
+  THRM 2026-10-22 4.000000e+08 1.047355e+09 2026-09-30 0.3819       True
+   LNN 2026-10-22 1.500000e+08 1.258908e+09 2026-09-30 0.1192       True
+  HFWA 2026-10-22 2.530000e+07 1.211919e+09 2026-09-30 0.0209      False
+  BSRR 2026-10-23          NaN 5.283881e+08 2026-09-30    NaN      False
+   SSD 2026-10-26 1.000000e+09 8.580143e+09 2026-09-30 0.1165       True
+  TRTX 2026-10-26 5.000000e+07 6.425566e+08 2026-09-30 0.0778      False
+  STAG 2026-10-27 2.500000e+08 7.338285e+09 2026-09-30 0.0341      False
+  ARLO 2026-10-27 1.000000e+08 1.450627e+09 2026-09-30 0.0689       True
+  CHDN 2026-10-28 7.500000e+08 6.247930e+09 2026-09-30 0.1200       True
+  MYRG 2026-10-28 1.000000e+08 7.790853e+09 2026-09-30 0.0128      False
+   APH 2026-10-28 4.000000e+09 2.173996e+11 2026-09-30 0.0184      False
+  TTMI 2026-10-28 1.000000e+08 1.970234e+10 2026-09-30 0.0051      False
+   OSW 2026-10-28 1.038000e+09 2.866324e+09 2026-09-30 0.3621       True
+  HRTG 2026-10-28 5.000000e+07 7.754214e+08 2026-09-30 0.0645      False
+   AMP 2026-10-29 5.500000e+09 4.052375e+10 2026-09-30 0.1357       True
+   MHK 2026-10-29 5.000000e+08 8.218669e+09 2026-09-30 0.0608       True
+  GBCI 2026-10-29 2.000000e+08 6.716333e+09 2026-09-30 0.0298      False
+   PCB 2026-10-29 5.800000e+06 3.984454e+08 2026-09-30 0.0146      False
+  BFST 2026-10-29 3.000000e+07 1.000258e+09 2026-09-30 0.0300      False
+  DXPE 2026-10-29 1.500000e+08 2.618364e+09 2026-09-30 0.0573       True
+   GTX 2026-10-29 2.500000e+08 6.756656e+09 2026-09-30 0.0370      False
+   CHD 2026-10-30 1.000000e+09 2.298031e+10 2026-09-30 0.0435      False
+  PIPR 2026-10-30 2.000000e+08 5.112289e+09 2026-09-30 0.0391      False
+   HLF 2026-11-02 2.500000e+08 1.378164e+09 2026-09-30 0.1814       True
+  JAZZ 2026-11-02 5.000000e+08 1.564247e+10 2026-09-30 0.0320      False
+  HSTM 2026-11-02 1.000000e+07 7.967888e+08 2026-09-30 0.0126      False
+  STBA 2026-11-03 1.334000e+08 1.730830e+09 2026-09-30 0.0771       True
+  ATHS 2026-11-03 4.000000e+09          NaN        NaT    NaN      False
+  PCOR 2026-11-03 3.000000e+08 6.172426e+09 2026-09-30 0.0486      False
+   NPO 2026-11-03 5.000000e+07 7.978734e+09 2026-09-30 0.0063      False
+    DT 2026-11-03 1.300000e+09 1.269008e+10 2026-09-30 0.1024       True
+   APO 2026-11-03 4.000000e+09 6.986716e+10 2026-09-30 0.0573       True
+   SWK 2026-11-04 1.000000e+09 1.421369e+10 2026-09-30 0.0704       True
+  MKSI 2026-11-04 5.000000e+08 3.007629e+10 2026-09-30 0.0166      False
+   CBL 2026-11-04 2.500000e+07 1.642751e+09 2026-09-30 0.0152      False
+   AMH 2026-11-04 5.000000e+08          NaN        NaT    NaN      False
+   VMD 2026-11-04          NaN 4.342058e+08 2026-09-30    NaN      False
+  KVYO 2026-11-04 5.000000e+08          NaN        NaT    NaN      False
+  ABNB 2026-11-05 1.200000e+10          NaN        NaT    NaN      False
+  PRMB 2026-11-05 3.000000e+08 8.855933e+09 2026-09-30 0.0339      False
+  EPAM 2026-11-05 1.800000e+09 4.093427e+09 2026-09-30 0.4397       True
+  ENOV 2026-11-05 2.000000e+08 1.193759e+09 2026-09-30 0.1675       True
+  HNST 2026-11-05 3.000000e+07 5.663617e+08 2025-09-30 0.0530      False
+  PLNT 2026-11-05 5.000000e+08          NaN        NaT    NaN      False
+  ARLO 2026-11-05 1.000000e+08 1.450627e+09 2026-09-30 0.0689       True
+   CON 2026-11-05 2.500000e+08 3.793653e+09 2026-09-30 0.0659       True
+ GLIBA 2026-11-05 1.000000e+08          NaN        NaT    NaN      False
+  ATMU 2026-11-06 3.000000e+08 4.160556e+09 2026-09-30 0.0721       True
+  ENVA 2026-11-10 5.000000e+08 5.993785e+09 2026-09-30 0.0834       True
+  SONO 2026-11-10 1.500000e+08 1.600518e+09 2026-09-30 0.0937       True
+  JBSS 2026-11-12 2.000000e+07          NaN        NaT    NaN      False
+   EYE 2026-11-12 1.000000e+08 1.503108e+09 2026-09-30 0.0665       True
+   BOC 2026-11-13 8.500000e+07 5.692945e+08 2023-09-30 0.1493      False
+   XYL 2026-11-13          NaN 2.760048e+10 2026-09-30    NaN      False
+  WCCB 2026-11-13 2.500000e+07          NaN        NaT    NaN      False
+  ONTO 2026-11-16 4.000000e+08 1.857215e+10 2026-09-30 0.0215      False
+  ARMK 2026-11-16 1.000000e+09 1.500027e+10 2026-09-30 0.0667       True
+  KROS 2026-11-16 2.000000e+07 4.819732e+08 2025-12-31 0.0415      False
+   ECG 2026-11-16 1.000000e+08 8.474044e+09 2026-09-30 0.0118      False
+   TJX 2026-11-18 3.000000e+09 1.673627e+11 2026-09-30 0.0179      False
+   MOD 2026-11-18 5.000000e+08 1.418216e+10 2026-09-30 0.0353      False
+  BBWI 2026-11-19 5.000000e+08 4.662125e+09 2026-09-30 0.1072       True
+  ESTC 2026-11-19 5.000000e+08 5.927322e+09 2026-09-30 0.0844       True
+  LCNB 2026-11-23          NaN          NaN        NaT    NaN      False
+   BHR 2026-11-24 2.000000e+07          NaN        NaT    NaN      False
+   MCB 2026-11-30 5.000000e+07 1.224405e+09 2026-09-30 0.0408      False
+  MSBI 2026-12-01 4.500000e+07 6.462208e+08 2026-09-30 0.0696      False
+ RUSHA 2026-12-01 1.500000e+08          NaN        NaT    NaN      False
+  DIOD 2026-12-02 1.000000e+08 5.039899e+09 2026-09-30 0.0198      False
+   HRB 2026-12-03 1.500000e+09 4.693966e+09 2026-09-30 0.3196       True
+   ALG 2026-12-03 1.000000e+08 2.002002e+09 2026-09-30 0.0499      False
+  MORN 2026-12-04 1.000000e+09          NaN        NaT    NaN      False
+   BRC 2026-12-08 7.264000e+08          NaN        NaT    NaN      False
+  AAON 2026-12-08 4.000000e+08 1.046007e+10 2026-09-30 0.0382      False
+    BY 2026-12-08          NaN 1.701721e+09 2026-09-30    NaN      False
+   ASO 2026-12-08 1.000000e+09 2.922926e+09 2026-09-30 0.3421       True
+  HFBL 2026-12-09          NaN          NaN        NaT    NaN      False
+  JILL 2026-12-09 2.500000e+07 4.237012e+08 2025-03-31 0.0590      False
+  BRLT 2026-12-09          NaN          NaN        NaT    NaN      False
+   AVX 2026-12-10 4.000000e+07          NaN        NaT    NaN      False
+  CIEN 2026-12-10 5.000000e+09 6.944020e+10 2026-09-30 0.0720       True
+   BHR 2026-12-14 2.000000e+07          NaN        NaT    NaN      False
+   FRD 2026-12-14          NaN          NaN        NaT    NaN      False
+  TRMB 2026-12-15 2.200000e+09 1.193414e+10 2026-09-30 0.1843       True
+  NWPX 2026-12-15 6.000000e+07 1.445002e+09 2026-09-30 0.0415      False
+   HBT 2026-12-16 3.000000e+07 1.163336e+09 2026-09-30 0.0258      False
+  SHOE 2026-12-16 5.000000e+07 4.026539e+08 2026-09-30 0.1242      False
+   ORC 2026-12-16          NaN 6.445684e+08 2024-12-31    NaN      False
+  HBCP 2026-12-16          NaN 5.393038e+08 2026-09-30    NaN      False
+  FMBH 2026-12-17          NaN 1.279286e+09 2026-09-30    NaN      False
+  ISTR 2026-12-17 5.570000e+07 4.127597e+08 2026-09-30 0.1349      False
+   ONB 2026-12-17 7.000000e+08 9.908563e+09 2026-09-30 0.0706       True
+  SBFG 2026-12-18          NaN          NaN        NaT    NaN      False
+   PFS 2026-12-18          NaN 3.083191e+09 2026-09-30    NaN      False
+  LILA 2026-12-18 2.000000e+08          NaN        NaT    NaN      False
+  CBAN 2026-12-21 1.200000e+07 4.263292e+08 2026-09-30 0.0281      False
+  KLXE 2026-12-21 5.000000e+07          NaN        NaT    NaN      False
+  BWXT 2026-12-22 5.000000e+08 1.783422e+10 2026-09-30 0.0280      False
+   BWB 2026-12-22 3.000000e+07 5.866756e+08 2026-09-30 0.0511      False
+  FISI 2026-12-22          NaN 7.679568e+08 2026-09-30    NaN      False
+  a = np.nanmax([ns["auth"](ns["doc_text"](x.id, x.cik)) for x in g.itertuples()] + [np.nan])
+  a = np.nanmax([ns["auth"](ns["doc_text"](x.id, x.cik)) for x in g.itertuples()] + [np.nan])
+  a = np.nanmax([ns["auth"](ns["doc_text"](x.id, x.cik)) for x in g.itertuples()] + [np.nan])
+  a = np.nanmax([ns["auth"](ns["doc_text"](x.id, x.cik)) for x in g.itertuples()] + [np.nan])
+  a = np.nanmax([ns["auth"](ns["doc_text"](x.id, x.cik)) for x in g.itertuples()] + [np.nan])
+  a = np.nanmax([ns["auth"](ns["doc_text"](x.id, x.cik)) for x in g.itertuples()] + [np.nan])
+  a = np.nanmax([ns["auth"](ns["doc_text"](x.id, x.cik)) for x in g.itertuples()] + [np.nan])
+  a = np.nanmax([ns["auth"](ns["doc_text"](x.id, x.cik)) for x in g.itertuples()] + [np.nan])
+  a = np.nanmax([ns["auth"](ns["doc_text"](x.id, x.cik)) for x in g.itertuples()] + [np.nan])
+  a = np.nanmax([ns["auth"](ns["doc_text"](x.id, x.cik)) for x in g.itertuples()] + [np.nan])
+  a = np.nanmax([ns["auth"](ns["doc_text"](x.id, x.cik)) for x in g.itertuples()] + [np.nan])
+  a = np.nanmax([ns["auth"](ns["doc_text"](x.id, x.cik)) for x in g.itertuples()] + [np.nan])
+  a = np.nanmax([ns["auth"](ns["doc_text"](x.id, x.cik)) for x in g.itertuples()] + [np.nan])
+  a = np.nanmax([ns["auth"](ns["doc_text"](x.id, x.cik)) for x in g.itertuples()] + [np.nan])
+  a = np.nanmax([ns["auth"](ns["doc_text"](x.id, x.cik)) for x in g.itertuples()] + [np.nan])
+  a = np.nanmax([ns["auth"](ns["doc_text"](x.id, x.cik)) for x in g.itertuples()] + [np.nan])
+  print(R.round(4).to_string(index=False))
