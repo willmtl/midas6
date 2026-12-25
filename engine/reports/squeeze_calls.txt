@@ -1,0 +1,48 @@
+events 1993, with a 30-60 DTE call 1848
+
+per config, IS | OOS
+  delta 0.25 hold  5 take none 
+    IS  n 1097 median   -88% win   7% mean -63.2% ex-top5% -76.3% top-5 share of gains  43% best +2167% | ex-GME/AMC/BBBY mean -63.6% ex-2021 mean -63.2%
+    OOS n  751 median   -92% win   8% mean -65.2% ex-top5% -77.3% top-5 share of gains  40% best +1167% | ex-GME/AMC/BBBY mean -65.3% ex-2021 mean -65.2%
+  delta 0.25 hold  5 take +100%
+    IS  n 1097 median   -88% win   7% mean -63.1% ex-top5% -76.1% top-5 share of gains  35% best +2033% | ex-GME/AMC/BBBY mean -63.4% ex-2021 mean -63.2%
+    OOS n  751 median   -91% win   8% mean -65.1% ex-top5% -77.0% top-5 share of gains  33% best  +967% | ex-GME/AMC/BBBY mean -65.2% ex-2021 mean -65.1%
+  delta 0.25 hold  5 take +300%
+    IS  n 1097 median   -88% win   7% mean -63.5% ex-top5% -76.3% top-5 share of gains  39% best +2033% | ex-GME/AMC/BBBY mean -63.9% ex-2021 mean -63.6%
+    OOS n  751 median   -92% win   8% mean -64.9% ex-top5% -77.2% top-5 share of gains  38% best  +967% | ex-GME/AMC/BBBY mean -64.9% ex-2021 mean -64.9%
+  delta 0.25 hold 10 take none 
+    IS  n 1097 median  -100% win   8% mean -61.3% ex-top5% -81.6% top-5 share of gains  40% best +3100% | ex-GME/AMC/BBBY mean -62.4% ex-2021 mean -59.1%
+    OOS n  751 median  -100% win   9% mean -64.0% ex-top5% -80.6% top-5 share of gains  33% best  +883% | ex-GME/AMC/BBBY mean -64.4% ex-2021 mean -64.0%
+  delta 0.25 hold 10 take +100%
+    IS  n 1097 median  -100% win  10% mean -62.9% ex-top5% -78.1% top-5 share of gains  25% best +2033% | ex-GME/AMC/BBBY mean -63.1% ex-2021 mean -61.9%
+    OOS n  751 median  -100% win  10% mean -62.4% ex-top5% -77.6% top-5 share of gains  23% best  +967% | ex-GME/AMC/BBBY mean -62.8% ex-2021 mean -62.4%
+  delta 0.25 hold 10 take +300%
+    IS  n 1097 median  -100% win   8% mean -63.4% ex-top5% -81.4% top-5 share of gains  28% best +2033% | ex-GME/AMC/BBBY mean -64.3% ex-2021 mean -61.5%
+    OOS n  751 median  -100% win   9% mean -63.6% ex-top5% -80.4% top-5 share of gains  28% best  +967% | ex-GME/AMC/BBBY mean -64.0% ex-2021 mean -63.6%
+  delta 0.50 hold  5 take none 
+    IS  n 1097 median   -56% win  15% mean -41.7% ex-top5% -53.4% top-5 share of gains  24% best +1140% | ex-GME/AMC/BBBY mean -42.0% ex-2021 mean -42.1%
+    OOS n  751 median   -59% win  15% mean -42.4% ex-top5% -53.1% top-5 share of gains  23% best  +559% | ex-GME/AMC/BBBY mean -42.4% ex-2021 mean -42.4%
+  delta 0.50 hold  5 take +100%
+    IS  n 1097 median   -56% win  15% mean -42.2% ex-top5% -52.9% top-5 share of gains  18% best  +736% | ex-GME/AMC/BBBY mean -42.4% ex-2021 mean -42.8%
+    OOS n  751 median   -59% win  15% mean -42.4% ex-top5% -52.9% top-5 share of gains  20% best  +509% | ex-GME/AMC/BBBY mean -42.4% ex-2021 mean -42.4%
+  delta 0.50 hold  5 take +300%
+    IS  n 1097 median   -56% win  15% mean -42.0% ex-top5% -53.4% top-5 share of gains  20% best  +736% | ex-GME/AMC/BBBY mean -42.3% ex-2021 mean -42.5%
+    OOS n  751 median   -59% win  15% mean -42.0% ex-top5% -53.1% top-5 share of gains  23% best  +509% | ex-GME/AMC/BBBY mean -42.0% ex-2021 mean -42.0%
+  delta 0.50 hold 10 take none 
+    IS  n 1097 median   -69% win  14% mean -43.6% ex-top5% -59.5% top-5 share of gains  23% best +1191% | ex-GME/AMC/BBBY mean -44.1% ex-2021 mean -42.8%
+    OOS n  751 median   -69% win  16% mean -42.1% ex-top5% -56.0% top-5 share of gains  19% best  +595% | ex-GME/AMC/BBBY mean -42.6% ex-2021 mean -42.1%
+  delta 0.50 hold 10 take +100%
+    IS  n 1097 median   -69% win  15% mean -44.1% ex-top5% -56.4% top-5 share of gains  14% best  +736% | ex-GME/AMC/BBBY mean -44.2% ex-2021 mean -44.0%
+    OOS n  751 median   -68% win  18% mean -39.7% ex-top5% -52.0% top-5 share of gains  13% best  +509% | ex-GME/AMC/BBBY mean -40.1% ex-2021 mean -39.7%
+  delta 0.50 hold 10 take +300%
+    IS  n 1097 median   -69% win  14% mean -43.9% ex-top5% -59.4% top-5 share of gains  16% best  +736% | ex-GME/AMC/BBBY mean -44.3% ex-2021 mean -43.0%
+    OOS n  751 median   -69% win  16% mean -40.1% ex-top5% -55.6% top-5 share of gains  16% best  +509% | ex-GME/AMC/BBBY mean -40.6% ex-2021 mean -40.1%
+
+spread and quotes (entry spread / mid, mid-to-mid return to the hold day, no exit quote at all -> counted -100%)
+  delta 0.25 hold  5: spread median 110%, mid-to-mid median -22% mean +5.0% (IS +6.5%, OOS +2.9%), no exit quote 0%
+  delta 0.25 hold 10: spread median 110%, mid-to-mid median -42% mean +0.6% (IS +0.3%, OOS +1.2%), no exit quote 0%
+  delta 0.50 hold  5: spread median 40%, mid-to-mid median -20% mean +0.4% (IS +1.5%, OOS -1.2%), no exit quote 0%
+  delta 0.50 hold 10: spread median 40%, mid-to-mid median -34% mean -3.5% (IS -5.7%, OOS -0.3%), no exit quote 0%
+
+walk-forward (pick by mean ex-top 5% on earlier years): 2021: delta 0.5 hold 5 take 1 -> mean -38.8% (n 168); 2022: delta 0.5 hold 5 take 1 -> mean -38.0% (n 389); 2023: delta 0.5 hold 5 take 1 -> mean -40.2% (n 209); 2024: delta 0.5 hold 5 take 1 -> mean -43.1% (n 232); 2025: delta 0.5 hold 5 take 1 -> mean -41.2% (n 237); 2026: delta 0.5 hold 5 take 1 -> mean -42.9% (n 282)
+  next-year n 1517 median   -55% win  16% mean -40.6% ex-top5% -51.0% top-5 share of gains  15% best  +736% | ex-GME/AMC/BBBY mean -40.6% ex-2021 mean -40.8%
