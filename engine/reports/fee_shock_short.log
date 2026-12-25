@@ -123,3 +123,6 @@ fee >= 200%, price >= $5:
   20 sessions plain                      all n  587 med   +0.3 win  50% ex-top5%   -6.2 p5  -65.4 worst  -274
                                          IS  n  231 med   -1.3 win  47% ex-top5%   -6.9 p5  -65.1 worst  -150
                                          OOS n  356 med   +2.8 win  53% ex-top5%   -5.4 p5  -66.1 worst  -274
+time="2026-12-25T11:33:10-05:00" level=warning msg="Found orphan containers (deck-rotation-5df245-thetaterminal-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container deck-rotation-5df245-backend-run-2d26d6aec006 Creating 
+ Container deck-rotation-5df245-backend-run-2d26d6aec006 Created

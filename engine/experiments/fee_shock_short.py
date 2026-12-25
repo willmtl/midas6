@@ -65,6 +65,8 @@ for t, b in B.items():
             for h in HS:
                 r[f'p{h}'] = -(w.close.iloc[h - 1] / o - 1) - carry.iloc[h - 1] - 2 * COST
                 r[f'hedged{h}'] = r[f'p{h}'] + (iw.iloc[h - 1] / iwo - 1) - 2 * COST
+                r[f'long{h}'] = w.close.iloc[h - 1] / o - 1 - 2 * COST   # long side, no borrow (fee_shock_long.py)
+                r[f'iwm{h}'] = iw.iloc[h - 1] / iwo - 1
             rows.append(r)
 R = pd.DataFrame(rows); R['oos'] = R.d >= '2024-01-01'
 R.to_csv('engine/reports/fee_shock_short_rows.csv', index=False)
