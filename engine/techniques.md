@@ -2,6 +2,14 @@
 Curated summary on top; the full per-technique tables (all of RESEARCH_LOG.md + engine/reports/*.md swept) below. Numbers are
 CAGR % / Sharpe / maxDD %, IS 2020-23, OOS 2024+, from the log as written. When a row repeats, the later log line is current.
 
+## MAIN STRATEGY (user decision 2026-12-25; not wired in engine/live yet)
+Idle capital to the stack, no leverage, no shorting (reports/mix_sweep.md, IS Sharpe >= 3.1 row): each overlay takes its weight x
+its activity that day, the guarded stack + swing sleeve holds the rest. Overlays: shares leg 72% (3.6% per trade, cap 20 open),
+buyback day trade 22% on trade days, bull call 4%, BTC sleeve gated 18% + BTC sleeve ungated 20% (x position), capitulation buying
+44% (x position). Full 67.3% / 2.97 / -12.5%, OOS 55.3% / 2.80, ex-2020 57.4% / 2.81, ex best 10 days 55.0%. Replaces the levered
+58.1% mix as the baseline. Caveats: the stack holds option calendars, so only its shares/ETF part can flex daily; BTC rules fitted
+on full history.
+
 ## Live now (engine/live)
 | technique | rule | numbers | file |
 |---|---|---|---|
