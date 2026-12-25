@@ -3,7 +3,7 @@ Event: a ticker's IBorrowDesk fee crosses >= 100% (previous row < 100%) with sha
 Short at the first open after the fee date if open >= $10 and 20-day median dollar volume >= $1M (grouped panel, unadjusted;
 windows spanning > 45 calendar days dropped as split gaps); 20 sessions, real fee of each held day /360 on the marked notional,
 25 bp a side; raw and long-SPY hedged, and the reverse (long the stock, short SPY). Per-event daily paths to backend/_hifee_events_<raw|SPY-hedged|long-SPY-short>.parquet, read by
-backend/sharpe3_round44b.py (SETS=hifee). EVENTS=regsho: Reg SHO joiner short lead events instead. Reg SHO names are not excluded (the fee is the signal under test).
+backend/sharpe3_round44b.py (SETS=hifee). EVENTS=regsho: Reg SHO joiner short lead events instead; EVENTS=followon: underwritten follow-on offering 8-Ks. Reg SHO names are not excluded (the fee is the signal under test).
   deck-stack exec backend -- timeout 2h python -W ignore -m engine.experiments.high_fee_short"""
 import os
 import pandas as pd
@@ -24,6 +24,15 @@ SET = os.environ.get("EVENTS", "hifee")
 if SET == "regsho":   # Reg SHO joiner lead (things_to_try): joiners >= $10, IBKR fee >= 100% and shares at entry
     R = pd.read_csv("engine/reports/regsho_lead_deep_rows.csv", parse_dates=["d"]).query("px >= 10 and fee0 >= 100 and av0 > 0")
     E, last = list(zip(R.t, R.d)), set(R.t)
+if SET == "followon":   # underwritten follow-on offering 8-Ks (EDGAR full-text search), first per ticker per 90 days
+    from engine.experiments import buyback_8k
+    f = pd.concat(buyback_8k.month(str(m), '"underwritten public offering of common stock"') for m in pd.period_range("2019-10", "2026-11", freq="M"))
+    f["t"] = f.name.str.extract(r"\(([A-Z]{1,5})[,)]")[0]
+    E, last = [], {}
+    for t, d in f.dropna().assign(d=lambda x: pd.to_datetime(x.filed)).sort_values("d")[["t", "d"]].itertuples(index=False):
+        if t not in last or (d - last[t]).days > 90:
+            E.append((t, d)); last[t] = d
+    print("follow-on events", len(E), flush=True)
 p = panel()
 p = p[p.ticker.isin(last)]
 p["dvol"] = (p.close * p.volume).groupby(p.ticker).transform(lambda v: v.shift().rolling(20, min_periods=10).median())
@@ -33,7 +42,7 @@ spy = data.bars("SPY", "2015-01-01").adj_close
 P = {"raw": [], "SPY-hedged": [], "long-SPY-short": []}
 for t, d in E:
     w = G.get(t)
-    if w is None: continue
+    if w is None or t not in F: continue
     w = w[w.index > d].iloc[:HOLD + 1]
     if w.empty or (w.index[0] - d).days > 7 or w.open.iloc[0] < 10 or not w.dvol.iloc[0] >= 1e6 or (w.index[-1] - w.index[0]).days > 45:
         continue

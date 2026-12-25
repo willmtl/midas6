@@ -4412,3 +4412,6 @@ Every mix weight lowers the Sharpe-3 reference. `engine/reports/high_fee_short.m
 BTC+ETH basis carry minus T-bill: mix OOS 3.34 at IS-picked w 2, but only with 10x notional on a 0.6%/yr-vol spread; carry negative
 after T-bill in 2025-26, and T-bill + 1% financing removes the gain (OOS 2.83 vs reference 2.82). `engine/reports/sharpe3_round47_crypto_carry.md`, log 212.
 
+### Follow-on offering short sleeve: refuted (2026-12-25)
+158 underwritten follow-ons (>= $10, 8-K full-text search): no post-offering drift, sleeve OOS -0.48, mix OOS 2.76 vs reference 2.82.
+`engine/reports/followon_short_mix.md`, log 213.

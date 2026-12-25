@@ -17928,3 +17928,6 @@ Overlay: full guarded stack+swing + shares 0.1 + buyback day trade 0.1 + noise-b
 - IS-picked w 2 gives mix OOS 3.34, but it needs 10x notional (raw vol 0.6%/yr OOS, mean +1.2%/yr); 2025+ every weight is below reference (3.48 vs w 2 1.75); at T-bill + 1% financing w 1 OOS 2.83 / 2.41 = reference.
 - [report](reports/sharpe3_round47_crypto_carry.md); `backend/sharpe3_round47.py`
 
+## (213) Underwritten follow-on offering short (>= $10) as a Sharpe-3 mix sleeve: refuted (2026-12-25)
+- 158 traded 8-K follow-ons: raw median -0.37%, sleeve OOS -0.48; SPY-hedged OOS -0.40; IS-picked mix OOS 2.76 / no-10-best 2.35 vs reference 2.82 / 2.41.
+- [report](reports/followon_short_mix.md); `engine/experiments/high_fee_short.py` EVENTS=followon, `backend/sharpe3_round44b.py` SETS=followon
