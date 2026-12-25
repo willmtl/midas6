@@ -18159,3 +18159,7 @@ Result: 27 of 60 kept a positive out-of-sample edge, coin-flip median 30 (95th p
 - Buyback authorization lead split by SI / shares, days to cover, squeeze score at filing: high-SI top third open -> close OOS median +0.50% vs +0.26% rest, but mean ex-top 5% -0.16% vs +0.22% and 5-session hold worse; days to cover and score top thirds worse. SI >= 10% OOS +1.00% (n 23) with no IS support.
 - Squeeze waves (most-shorted basket beats universe) as QQQ wheel timing: broad waves lift IS h20 (+3.7% vs +2.3%) but OOS +1.7% vs +1.6%; sharp waves flip sign OOS (n 3-23). 7-session -3% low risk no different OOS.
 - Short-side techniques and the borrow-stress dip lead (n 13-14) not tested. Report: engine/reports/squeeze_accel.md.
+## (236) polymm taker mode and fibre-speed maker: no edge (2026-12-25)
+- Fill-and-kill takes at stale Polymarket prices, 50 ms taker delay, fee curve; home and fibre speed (10 ms orders, 50/100 ms Binance head start), edge 2c/4c. 18.5 h holiday data, 1,544 windows.
+- Every run negative without the best 5% (taker -$39k to -$53k, maker at fibre speed about -$20k). Taker halves disagree (second half positive even at home speed: direction, not speed). Taker 30 s markout -0.5c/share with fibre: the quotes left when our order lands are the ones fair value gets wrong.
+- Best: maker at fibre 100 ms, -$1.6k total, median -$2.83, both halves negative. Report: `reports/polymm_taker_1.md`. Next: retest with the perpetual futures feed and January data before buying any feed.
