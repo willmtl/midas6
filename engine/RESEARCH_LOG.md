@@ -17907,3 +17907,8 @@ Overlay: full guarded stack+swing + shares 0.1 + buyback day trade 0.1 + noise-b
 - Combined AUC IS | OOS 0.755 | 0.621 vs alarm 0.514 | 0.608; OOS top-third precision 5.8% vs alarm 7.4%. Utilisation and retail imbalance flip sign IS vs OOS; only SI / float is stable (0.57 | 0.55), already known.
 - Entries: combined top third still worse than all events (time 10, stop -25%, target +30%: OOS median -2.4% vs -0.2%). Reddit mentions blocked (Arctic Shift API down, dated WSB dump gated). Report: engine/reports/squeeze_combo.md (follow-up section).
 
+
+## (209) Stock-offering (at-the-market) short paper trade started (2026-12-25)
+- Sharpe-3 round 44 lead (mix OOS 3.12, tail-driven: no-10-best 2.73) moved to a forward paper trade: `engine/experiments/atm_paper.py`, Celery `atm-paper-daily` 23:30 UTC weekdays
+- New 8-K "at-the-market offering" filings (last 4 days), backtest filter (close >= $3, dollar volume $1-10M, 90-day dedupe), IBKR fee + shares at entry, daily fee marks; short at next open if fee >= 10% and shares available, 21 sessions vs SPY, 25 bp a side
+- Test window 30 days: 4 filings pass the filter, 1 tradeable (fee 248%, 10k shares). Verdict after >= 30 closed shorts. [report](reports/atm_paper.md)

@@ -4395,3 +4395,8 @@ By year, no signal has a consistent sign (call-put 2023 +2.37 but 2021 -1.59, 20
 
 Verdict: refuted. None of the four option-implied cross-sectional signals is positive out of sample after removing the 10 best days, and
 every blend lowers the four-signal portfolio out of sample. The interim skew lead (+1.08 on the partial weekly sample) did not survive the IS years.
+
+### Stock-offering (at-the-market) short: paper trade started (2026-12-25)
+The round-44 lead (mix 3.12 OOS but 2.73 without the 10 best days) now runs as a forward paper trade (`engine/experiments/atm_paper.py`,
+Celery `atm-paper-daily`): new 8-K at-the-market offerings with the backtest filter, IBKR fee and shares recorded daily, short at the next
+open if fee >= 10%, 21 sessions vs SPY. Open; judged after >= 30 closed shorts. `engine/reports/atm_paper.md`, log 209.
