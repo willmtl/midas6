@@ -9,7 +9,7 @@ Goal "reach Sharpe 4" not met. "Raw" = plain Sharpe; "ex" = excess over bills (B
 | + shell shorts | 3.06 | - | - | no: shell shorts excluded |
 | hindsight tangency, all streams (`tangency_bound.md`) | 3.10 ex | 3.89 | 3.40 | no: upper bound only |
 | Guarded Stack + Shells + **shares** on swing entries, f 10% per trade, w10%, marked daily (`swing_universe.py`, 2026-12-24) | 3.08 (base 2.90) | 3.30 | 2.77 (base 2.65) | not yet: paper-trade first; may overlap the stack's own swing exposure |
-| ~~Guarded Stack + Shells + bull call on swing entries~~: 2.98 / OOS 2.68 was booked on the exit day; **marked daily, the best IS-picked spread is 2.30 / 2.30 / 2.32** (`bull_call_swing2.py`) | 2.30 | 2.30 | 2.32 | no: below base |
+| ~~Guarded Stack + Shells + bull call on swing entries~~: 2.98 / OOS 2.68 was booked on the exit day; **marked daily, the best IS-picked spread is 2.30 / 2.30 / 2.32** (`bull_call_swing2.py`); legs by delta, 30-180d, IV rank, sizing (2026-12-24): ceiling 2.86 / IS 3.02 / OOS 2.64, never above shares | 2.30 | 2.30 | 2.32 | no: below base |
 
 Pick for live: stack + RSI(2) carve-out (code exists). The 9-stream blend adds only +0.01 for 8 more books.
 
