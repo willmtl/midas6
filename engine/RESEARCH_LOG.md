@@ -18008,3 +18008,4 @@ Bootstrap: CAGR up 100%, Sharpe down 99% (-0.15..-0.03), DD equal. Risk: 52 open
 - 1,993 first-day alarm events (squeeze_combo), ThetaData open interest DTE <= 60 at d-5 and d (94% coverage); label log 187.
 - AUC IS | OOS: call OI / volume 0.42 | 0.52 (wrong sign IS), call OI change 0.50 | 0.49, call/put 0.38 | 0.50, IS-fit combo with alarm score 0.63 | 0.52.
 - Next-open entry, time 10 stop -25% target +30%: all -3.0% | -0.1%, call-OI top third -3.9% | -0.9%, combo top third -4.4% | +1.0% (n 206). Report: engine/reports/squeeze_gamma.md.
+- Follow-up, put delta 0.3-0.8 x expiry 0DTE / 1-3 / 5-9 days: none matches shares at 0.68-of-spread fills. Best 5-9 days at the money +5.4% without top 5 vs +27.1% shares, 2024+ -4.3% vs +4.6%. At mid the weeklies nearly match (+24.7%): the spread is the cost.
