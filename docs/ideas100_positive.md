@@ -12,3 +12,4 @@ dropped top days. Raw tables: `engine/reports/ideas100_*.md`.
 
 Near-misses (real effect, not enough at the stack level):
 - 1 open-interest wall strike: put Sharpe 1.59 vs 1.42 in both halves, beats 99th placebo; stack splice flat (2.49 vs 2.48).
+- 28 inverted, ITB while lumber PPI 3m change < 0 (25% on margin over the stack): 51.87/2.45 vs 44.90/2.36, IS 2.68 vs 2.53, OOS Sharpe ties (2.17), positive every year. `ideas100_21_36.md`.
