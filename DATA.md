@@ -23,6 +23,7 @@ Point-in-time, write-once fetch caches (safe to share between worktrees):
 | Dir | Content | Source |
 |---|---|---|
 | `bars/`, `bars1m/`, `bars5m/`, `bars5m_q/`, `m15/`, `openbar/`, `grouped/`, `diary_grouped/` | stock/ETF bars (daily, 1m, 5m, 15m, open bar, whole-market grouped days) | Polygon, EODHD before Polygon history |
+| `iv_eod/<tk>/<YYYYMMDD>` | ThetaData EOD greeks for one session (17:15 close): expirations <= 50d, 3 strikes around spot, vendor `implied_vol`, `underlying_price`; `engine.data.iv_day()`, 30d ATM IV via `atm_iv30()`. History back to 2019 | ThetaData `option_history_greeks_eod` (expiration=*, one day per call, ~2-4s) |
 | `chain_eod/`, `chain_eod_m/` | option chains, **16:15 EOD** quotes | ThetaData |
 | `chain_1550/` | option chains, **15:50** quotes (the ones to use for fills) | ThetaData |
 | `chain1m/`, `chain5m/`, `q1s/`, `chain_evt/`, `leaps/` | intraday / per-contract option quotes, event and LEAPS chains | ThetaData |
