@@ -17866,3 +17866,4 @@ a lower delta. Code: engine/experiments/ideas25/stack_park.py.
 
 ## 2026-12-25 Noise-band momentum with 0DTE puts instead of a share short (`experiments/noise_band_options.py`)
 - Puts lose: typical trade -19 bp vs -5 bp for the share short, -15.4% without top 5 trades vs +2.2%; long shares + puts below long shares alone. Time decay + spread. Calls on the long side: no gain. Next (untested): inverse ETF (PSQ / SQQQ) bought intraday. Report `reports/noise_band_options.md`.
+- Follow-up, put delta 0.3-0.8 x expiry 0DTE / 1-3 / 5-9 days: none matches shares at 0.68-of-spread fills. Best 5-9 days at the money +5.4% without top 5 vs +27.1% shares, 2024+ -4.3% vs +4.6%. At mid the weeklies nearly match (+24.7%): the spread is the cost.
