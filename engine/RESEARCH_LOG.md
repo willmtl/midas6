@@ -18034,3 +18034,15 @@ Better in 5/7 years, 2020 -9.8 (cap binds). Neighbours cap 15-30 at 3-4% hold; c
 ## (225) Short-squeeze fade (log 193), walk-forward by year over all 1,080 configs, borrow fees charged: still weak (2026-12-25)
 - Re-picked each year on earlier years: by median, next-year n 50, median +4.0%, mean -1.5%, ex-top 5% -5.0%; by mean ex-top 5%, n 63, median +4.7%, mean +2.6%, ex-top 5% +0.7%, worst -81.6%.
 - Paper setup (log 195) by year: 2020 -11%, 2022 -26%, others +10..+25%; its 2020-23 neighbours -25%..-1%. Keep paper-only. Report: engine/reports/squeeze_fade_wf.md.
+
+## 2026-12-25 — bitbo.io chart list (from its public sitemap, https://charts.bitbo.io/sitemap.xml; pages themselves are behind a Cloudflare check, not scraped)
+About 230 chart pages. Sorted for the bitbo TODO (rebuild from free data, test on top of the saved BTC sleeve):
+- ALREADY TESTED (CryptoQuant work, same metric): stock-to-flow, colored-s2f, s2fx, sf-multiple, sf-power-law, sf-rainbow, stock-to-flow-bands-price; mvrv, mvrv-bands, mvrv-crosses, net-unrealized-profit-loss, realized-price, sth-realized-price, lth-realized-price, rp-lth-sth, sth-mvrv, lth-mvrv, sopr, sth-sopr, lth-sopr, cdd, vdd-multiple, puell-multiple, hash-ribbons, nvt, supply-in-profit, sharpe-ratio, funding-rate, tether-mkt-cap-mom/yoy, price-drawdown-from-all-time-high.
+- NEW, TESTABLE WITH FREE DATA (price, Coin Metrics, FRED, alternative.me):
+  - price cycle models: ma-200w, 300w-ma, ma-200w-cycles, mayer-multiple (200d), colored-mayer-multiple, 50-200-day-ma, sma1458, pi-cycle-top-estimate, pi-cycle-bottom, golden-ratio, long-term-power-law, power-law-oscillator, power-law-rainbow, rainbow, 4y-multiple, cycle-low-multiple, never-look-back-price, 499/500-day-halving-window, price-after-halving.
+  - momentum: daily-rsi, monthly-rsi, macd, rsi-macd, ichimoku-cloud, avg-daily-returns, yearly-roi.
+  - realized-price family: realized-mayer-multiple, realized-price-momentum, 50marp, 50marp-momentum, 180-day-rp-change, 5m-2yr-rp, 10yr-realized-price, sth-rp-standard-deviation-bands, mvrv-bands-lth, supply-in-profit-ratio(-lth).
+  - holder / value models: cvdd, balanced-price, terminal, thermocap-multiple, reserve-risk, dormancy_flow, revived-supply, ancient-supply*, dormant-coins, lth-rate-of-spending, lth/sth supply change, long/short-term-holder-supply (need age data: Coin Metrics community has partial, BGeometrics 2022+).
+  - sentiment / macro: fear-greed (+ 100-day MA; alternative.me free API, 2018+), dxy, vix, fed-balance-sheet, fed-funds, us-m2, cpi, 10yr-treasury, btc-gold, equities-correlation, sp500-btc, bitcoin-dominance.
+  - flows: etf-flows-vs-new-btc, etf-holdings-vs-new-supply (2024+ only), mstr-nav-premium.
+- NOT SIGNALS (calculators, holdings pages, admin, account): cagr/loan/retirement calculators, *-holdings, mstr-btc-*, halving-dates, price-history, profile/*, admin/*, etc.

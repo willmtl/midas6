@@ -4426,3 +4426,15 @@ costs and a one-session delay, not dropping the best 5% of trades (2.73). Stop l
 Stop plateau (log 215): the combined mix holds OOS 3.15-3.21 across 7.5-15% stops; without the best 5% of trades still 2.68-2.73.
 Pooled short sleeves (log 216): adding Reg SHO, high-fee and auditor shorts to the stock offering + reverse split sleeve dilutes it (mix OOS 2.46-2.80); refuted.
 Sharpe-3 round 48 (log 217): short sleeve + noise band on the reference mix, OOS 3.28 (new best); still 2.61 without the short sleeve's best 5% of events.
+
+## 2026-12-25 — bitbo.io chart list (from its public sitemap, https://charts.bitbo.io/sitemap.xml; pages themselves are behind a Cloudflare check, not scraped)
+About 230 chart pages. Sorted for the bitbo TODO (rebuild from free data, test on top of the saved BTC sleeve):
+- ALREADY TESTED (CryptoQuant work, same metric): stock-to-flow, colored-s2f, s2fx, sf-multiple, sf-power-law, sf-rainbow, stock-to-flow-bands-price; mvrv, mvrv-bands, mvrv-crosses, net-unrealized-profit-loss, realized-price, sth-realized-price, lth-realized-price, rp-lth-sth, sth-mvrv, lth-mvrv, sopr, sth-sopr, lth-sopr, cdd, vdd-multiple, puell-multiple, hash-ribbons, nvt, supply-in-profit, sharpe-ratio, funding-rate, tether-mkt-cap-mom/yoy, price-drawdown-from-all-time-high.
+- NEW, TESTABLE WITH FREE DATA (price, Coin Metrics, FRED, alternative.me):
+  - price cycle models: ma-200w, 300w-ma, ma-200w-cycles, mayer-multiple (200d), colored-mayer-multiple, 50-200-day-ma, sma1458, pi-cycle-top-estimate, pi-cycle-bottom, golden-ratio, long-term-power-law, power-law-oscillator, power-law-rainbow, rainbow, 4y-multiple, cycle-low-multiple, never-look-back-price, 499/500-day-halving-window, price-after-halving.
+  - momentum: daily-rsi, monthly-rsi, macd, rsi-macd, ichimoku-cloud, avg-daily-returns, yearly-roi.
+  - realized-price family: realized-mayer-multiple, realized-price-momentum, 50marp, 50marp-momentum, 180-day-rp-change, 5m-2yr-rp, 10yr-realized-price, sth-rp-standard-deviation-bands, mvrv-bands-lth, supply-in-profit-ratio(-lth).
+  - holder / value models: cvdd, balanced-price, terminal, thermocap-multiple, reserve-risk, dormancy_flow, revived-supply, ancient-supply*, dormant-coins, lth-rate-of-spending, lth/sth supply change, long/short-term-holder-supply (need age data: Coin Metrics community has partial, BGeometrics 2022+).
+  - sentiment / macro: fear-greed (+ 100-day MA; alternative.me free API, 2018+), dxy, vix, fed-balance-sheet, fed-funds, us-m2, cpi, 10yr-treasury, btc-gold, equities-correlation, sp500-btc, bitcoin-dominance.
+  - flows: etf-flows-vs-new-btc, etf-holdings-vs-new-supply (2024+ only), mstr-nav-premium.
+- NOT SIGNALS (calculators, holdings pages, admin, account): cagr/loan/retirement calculators, *-holdings, mstr-btc-*, halving-dates, price-history, profile/*, admin/*, etc.
