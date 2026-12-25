@@ -18102,3 +18102,50 @@ Result: 27 of 60 kept a positive out-of-sample edge, coin-flip median 30 (95th p
 - Biggest kept, all with few events: Puell z crosses up +2 +55% (4 events, 4/4 up), power-law ratio z crosses down +2 +21% (5), 1y Sharpe z crosses down +1.5 +21% (8), exchange supply 30d change z crosses down +2 +12% (10), funding 7d z crosses up +1 +8% (10), Fear & Greed z crosses down +1 +9% (15), hash ribbon z crosses up 0 +7% (27), LTH/STH SOPR ratio MA30 > MA90 +8% (4), LTH SOPR z up -0.5 +7% (11).
 - Biggest failures: STH SOPR multiple proxy z down +0.5 -30%, realized-price Mayer -26%, active addresses -11%, drawdown -11%, MVRV z up 0 -8.5%, Mayer z up 0 -7%.
 - Compared with the decile thresholds (test_m 10/25, test_n 13/35) the z-score and MA-cross versions are no better. Threshold-cross timing on these charts is not a reliable edge beyond the saved rules.
+
+## (227) SSE Composite patterns, tradable on ASHR/FXI/MCHI: trend refuted OOS, turn of month survives on ASHR (paper candidate) (2026-12-25)
+- SSE 1997-07+ (Yahoo), IS to 2014, OOS 2015+. Buy and hold OOS: SSE +0.9%/yr, ASHR +1.1, FXI +0.2, MCHI +1.4, SPY +12.7. 16 trend / vol rules: best IS close > MA50 +14.7% Sharpe 0.91, OOS +2.1% 0.22; best-of-16 timing p IS 0.04, OOS 0.57; the trend rules run on the ETFs all trail holding.
+- Turn of month (own last session + first 3, 5 bp a side): SSE t 3.3 IS / 2.5 OOS, positive in 6/6 eras and 20/20 windows; best-of-20 p 0.006 / 0.073. ASHR 2015+ +8.1%/yr, Sharpe 0.74, DD -14% (hold +1.7 / 0.20 / -51%), mean trade +0.70%, median +0.55%, ex-top 5% +0.28%, n 144; ASHR minus SPY in window t 2.8. FXI and MCHI medians negative.
+- Dips, RSI2, big days, volume, distance from high: |t| < 1 OOS. After Lunar New Year 5d +1.7% IS / +1.3% OOS, up ~75%, n 17 / 12: weak. ~40 variants searched, so forward-test before money. Report: engine/reports/sse_patterns.md.
+
+## (228) Chinese small caps over Lunar New Year (L-3 -> F+4): survives on CSI 500 in both halves; ASHS candidate, one trade a year (2026-12-25)
+- Follow-up to 227, which called LNY weak from the SSE Composite alone. Buy 3 sessions before the last pre-holiday one, sell at the 5th session after reopening: SSE +3.4% 13/17 to 2014, +2.4% 11/12 2015+ (best of 35 windows p 0.006 all, 0.21 OOS alone).
+- CSI 500 +6.4% 10/10 (2005-14, untouched when tested) and +5.0% 11/12 (2015+), random-window p < 0.001 both; minus CSI 300 +2.4% 9/10 and +3.6% 12/12. CSI 1000 similar.
+- ETFs 2015+: ASHS +4.85% 10/12, less best 2 +2.99%, worst -8% (2020), minus SPY +3.1% t 1.8. ASHR +1.0% 8/12, FXI and MCHI no edge. ASHS trades ~$170k/day, spread not measured. Report: engine/reports/sse_lunar_new_year.md.
+
+## (229) Other yearly moments in Chinese stocks: only Lunar New Year holds in both halves; early November on the watch list (2026-12-25)
+- 8 holidays / meetings + 12 month-ends x 3 windows on CSI 500 / 300, 2005-14 vs 2015+: only Lunar New Year has p < .10 in both. Blind 8-session scan: rank corr between halves +0.01.
+- First 5 sessions of November: CSI 300 +2.9% 11/12 since 2015 (best of 12 month-ends p 0.028), +1.0% 7/10 before; ASHR +3.6% 11/12, minus SPY +2.0% t 1.7. Unconfirmed.
+- New Year, National Day, Labour Day, Qingming, Mid-Autumn, Two Sessions refuted. ASHR turn-of-month without October still +0.60% a trade, t 2.0. Report: engine/reports/china_calendar_scan.md.
+
+## (230) US vs China vs world ex-US (VEU), with and without Canada: move together, no lead-lag, rotation refuted (2026-12-25)
+- Weekly corr SPY/VEU 0.90 -> 0.80, SPY/FXI 0.70 -> 0.36 (2007-14 -> 2021-26). 22 lead-lag pairs by week / month: nothing stable in sign and size.
+- 2015+ SPY +13.1% Sharpe 0.90, VEU +7.4% 0.57, ASHR +1.7%, FXI 0.0%. Every SPY mix with VEU / FXI / ASHR has a lower Sharpe and no smaller drawdown; 32 momentum rotations all below SPY.
+- Ex-Canada proxy 70% EFA + 30% EEM: corr with VEU 0.99+, ~0.4-0.6%/yr lower (Canada did better). Lunar New Year does not carry to VEU beyond SPY. Report: engine/reports/us_china_veu.md.
+
+## (231) When does China beat the US: rare bursts, no reliable forecast; falling US yields the only lead with a stable sign (2026-12-25)
+- SSE in USD beat SPY in 3 of 12 years 2015-26; gap +3.8%/yr to 2014, -10.9%/yr after. Bursts 2005-07, 2008-09, 2014-15, 2024-25; the first three were followed by large losses vs SPY.
+- 14 month-end conditions, 70 tests: US 10y yield down over 6m same sign in both halves (ASHR minus SPY +0.78% vs -2.05% a month 2015+, t 2.7), within luck for 70 tests. China momentum worked to 2014 only. Dollar, copper, yuan, SPY weakness, long lag refuted.
+- February best month vs SPY for the SSE (t 2.0 / 1.3), not FXI: the Lunar New Year effect (228). Report: engine/reports/china_vs_us_when.md.
+
+## (232) P/E z-score against each company's own 5-year history, S&P 500: no edge (2026-12-25)
+- SEC-filed TTM EPS from filing dates, Yahoo prices, membership by month, 2013-01..2026-11. Cheapest minus most expensive fifth, hold 3m: -0.5%/yr t -0.2 (to 2019 +0.6, 2020+ -1.5); holds 1-12m |t| <= 0.2. Cheapest fifth Sharpe 0.74 vs universe 0.93.
+- 3y / 8y windows, earnings yield, one-off-proof EPS (4 x median quarter), within sector, plain P/E: |t| <= 0.9. z < -2, cheap by cause (earnings or price): |t| <= 0.7.
+- Limits: 231 of 897 members have no data, GAAP only, forward P/E untested. Use as a description, not a signal. Report: engine/reports/pe_zscore.md.
+
+## (233) When do stocks cheap vs their own P/E turn up: no exact moment, 13 triggers tested, none reliable (2026-12-25)
+- 731 events (z < -1.5 on both P/E measures, S&P 500, 2013+). Low after a median 47 sessions (middle half 6-160), same as not-cheap stocks on the same dates (46); further drop first median -13%, worst tenth -40%.
+- Excess after 126 sessions: buy at once +0.1%, cross above 200-day +1.8% t 1.5, golden cross +1.9% t 1.6 (both halves positive, best of 13, not significant), 50-day 0.0%, RSI 30 -0.5%.
+- First burst fades: new 60-day high 21d -1.6% t -3.5, beating the market over 3 months -1.3% t -2.9. Report: engine/reports/pe_reversal.md.
+
+## (234) P/E z-score at -2 / -3, and with an RSI crossover: level alone is Covid; z <= -2.5 + RSI(14) back over 30 a 1-month paper candidate (2026-12-25)
+- Buy at z <= -3, hold 12m: +20% excess, but +2.7% t 1.0 (median -2.7%) without Feb-May 2020 entries; z <= -2: +5.4% -> -0.4%.
+- z <= -2 + RSI over its 14d EMA +0.1% at 21d, over 50 -0.3%, over 30 +1.2% t 1.7. z <= -2.5 + RSI over 30 (no Covid, n 135): 21d +3.5% t 3.5, beats 66%, to 2019 +4.1 / 2020+ +3.0, ex-top 5% +2.1%, worst -36%; 63d +3.8% t 2.6; nothing reliable after. Same cross on not-cheap stocks 0.0%. Best-of-12-cells p 0.004; neighbours agree.
+- Limits: picked after seeing both halves; failed companies missing from the data. Report: engine/reports/pe_z_levels_rsi.md.
+
+### 2026-12-25 Account simulation of the 234 rule (`experiments/pe_z_rsi_book.py`)
+10% per trade, 21 sessions, 15 bp a side, idle in SPY: +17.7%/yr, Sharpe 1.03, DD -34% vs SPY +14.1 / 0.87 / -34 (2013-02+, Covid included); gain +3.2%/yr, monthly t 2.6, 10 of 14 years. Idle in cash +4.7 / 0.94 / -9.
+136 trades, mean +4.9%, win 64%, worst -28%. 30 bp a side +17.4%. Stops do not help. Executable, not proven: in-sample rule choice and survivorship remain; paper trade first.
+
+### 2026-12-25 Exits for the 234 rule within 30 calendar days (`experiments/pe_z_rsi_exits.py`)
+138 trades, 15 bp a side, vs SPY: 5 sessions +0.9%, 10 +2.0% t 3.2, 15 +2.7% t 3.8, day 30 +3.6% t 3.3 (win 66%, worst -28%). Targets +5..+15%, RSI 50-70 exits and stops -5..-12% all lower the mean; stops at -8% / -12% leave the worst trade at -28%. Edge flattens after about 20 sessions: time exit at day 30 (or 15 sessions, worst -23%).
