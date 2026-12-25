@@ -59,6 +59,7 @@ still worse than all events in every config (time 10 / stop -25% / target +30%: 
 the same). **Refuted.**
 
 Reddit mentions (WallStreetBets): **blocked, not tested.** Arctic Shift API returned 500 / redirect loops on every query
+(Retried 2026-12-25 noon: 403 without a browser user agent, 500 with one.)
 (direct and via the VPN proxy, 2026-12-25); the dated WSB dump on Hugging Face (DataDump1/wallstreetbets_reddit) is gated
 behind a login; zchengc/wsb_full has no dates. Unblock: retry Arctic Shift later, a Hugging Face token for the gated set, or
 the Pushshift academic torrents.
