@@ -22,8 +22,10 @@ def oi(t, a, b):
         if df is None or not len(df): return pd.DataFrame(columns=['date', 'expiration', 'strike', 'right', 'open_interest'])
         if 'date' not in df: df['date'] = pd.to_datetime(df['timestamp']).dt.normalize()
         return df[['date', 'expiration', 'strike', 'right', 'open_interest']]
-    return D._cached(f'studies/squeeze_oi/{t}/{a:%Y%m%d}_{b:%Y%m%d}', build).astype(
-        {'date': 'datetime64[ns]', 'expiration': 'datetime64[ns]', 'strike': float, 'open_interest': float})
+    q = D._cached(f'studies/squeeze_oi/{t}/{a:%Y%m%d}_{b:%Y%m%d}', build)
+    for k in ('date', 'expiration'):   # ThetaData timestamps are tz-aware: keep the exchange wall date
+        q[k] = pd.to_datetime(q[k]); q[k] = (q[k].dt.tz_localize(None) if q[k].dt.tz else q[k]).dt.normalize()
+    return q.astype({'strike': float, 'open_interest': float})
 
 def feats(q, day, spot, vol):
     g = q[q.date == day]
@@ -50,9 +52,7 @@ if __name__ == '__main__':
            f'base rate IS {R.y[~R.oos].mean():.1%} OOS {R.y[R.oos].mean():.1%}', '\n(a) detection, IS | OOS (events with open interest)']
     R = R[R.coi.notna()].copy(); R['coich'] = R.coich.fillna(0)
     isr = ~R.oos.values
-    W.FEATS = COLS; X = R[COLS].values; mu, sd = X[isr].mean(0), X[isr].std(0) + 1e-9
-    M = W.fit((X[isr] - mu) / sd, R.y.values[isr]) if hasattr(W, 'fit') else None
-    if M is not None: R['combo'] = W.predict(M, (X - mu) / sd)
+    W.FEATS = COLS; M = W.fit(R, isr); R['combo'] = W.score_long(R, M)   # same fit as squeeze_combo
     for k in COLS + (['combo'] if 'combo' in R else []):
         cut = R.loc[isr, k].quantile(2 / 3)
         a = [f'AUC {W.auc(g[k].values, g.y.values):.3f} top-third precision {g.y[g[k] >= cut].mean():5.1%} (n {(g[k] >= cut).sum()})'

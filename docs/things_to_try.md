@@ -637,6 +637,10 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [x] Short-squeeze way in with an earnings catalyst (hold through the report, or buy after a gap, by alarm / high short interest / control). **Refuted** (log 217): walk-forward alarm -6.6%, high short interest -1.4%. engine/reports/squeeze_earn.md
 - [x] Short-squeeze waves: hold the most-shorted basket after it starts beating the market. **Refuted** (log 219): walk-forward hedged -0.1%, raw ex-2021 -1.9%. engine/reports/squeeze_wave.md
 - [x] Short-squeeze way in on the short-interest report day (covering under way / shorts piling into a rally). **Refuted** (log 220): walk-forward -3.5% / -5.7%, below all-report control -1.7%. engine/reports/squeeze_siprint.md
+- [x] Gamma squeeze: near-the-money call open interest vs share volume on squeeze alarms. **Refuted** (log 222): call OI AUC 0.42 | 0.52, combo 0.63 -> 0.52 OOS; entries negative IS. engine/reports/squeeze_gamma.md
+- [x] Short-squeeze way in: calls bought on the alarm day, before confirmation (all 1,993 alarms). **Refuted** (log 223): mean -42% at delta 0.50, spreads 40-110% of mid, mid-to-mid ~0. engine/reports/squeeze_calls.md
+- [x] Short-squeeze way in on the Rule 201 short-sale restriction (high-SI names, 10% intraday drop). **Refuted** (log 224): hold 3 -2.3% / -2.4% vs near miss -1.3% / -1.2%; restricted names keep falling. engine/reports/squeeze_ssr.md
+- [x] Short-squeeze fade, walk-forward by year with borrow fees. **Still weak** (log 225): next-year mean ex-top 5% +0.7% (n 63) at best; loses in squeeze-wave years. Paper only. engine/reports/squeeze_fade_wf.md
 - [x] Bull call spread to reach Sharpe 3 (grid, sleeves, overlay on the stack + shells; QQQ/SPY, AAPL/MSFT/NVDA, top-5, top-10, sector ETFs + IWM; 16:15 and 15:50). **Refuted** (engine/reports/bull_call_all.md): no out-of-sample result beats the base (best 2.62 vs 2.65).
 - [x] Bull call on the stack's own entry days (pullback10 swing trades, 15:50). *Top-20 names (88 of 163 trades): best 30d expiry w10% full 2.98, OOS 2.68 vs base 2.65 on 14 OOS trades; noise-sized. Next: all ~100 names (day-only fetch, ~20 min), then paper-trade (engine/reports/bull_call_all.md).*
 - [ ] Paper-trade the shares sleeve on swing entries (pullback10, 4% rule, top 100, +20% / 21 sessions, 10% per trade, 10% of the stack): 3.08 / OOS 2.77 backtest, the bull call version fails when marked daily (engine/reports/bull_call_all.md). Check overlap with the stack's own swing exposure first.
@@ -666,3 +670,110 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [~] RUNNING since 2026-12-25 in `atm_paper.py` (src=rsplit, Celery atm-paper-daily). LEAD (log 215): add reverse-split shorts (>= $3, $1M+ dollar volume, shortable, first open > 10 days after execution, 10% close stop) to the stock-offering paper trade; measure locates, fees and stop fills ([report](../engine/reports/short_stop_mix.md))
 - [x] REFUTED (log 216) Pool all short event sleeves for breadth: mix OOS 2.46-2.80, worse than the two-leg sleeve. engine/reports/short_pool_mix.md
 - [~] LEAD (log 217) Reference + short sleeve + noise band: OOS 3.28, fragile on short-sleeve tails; verdict waits on both paper trades. engine/reports/sharpe3_round48_noise_band.md
+- [ ] Borrow-stress dip timing (robust, but hurts the wheel as leveraged overlay; idle-cash only), paper trade: when the market hard-to-borrow share z-score > 1.46 and IWM / QQQ past-20-session return is in its bottom third, add exposure / size up wheel puts for 20 sessions. Recheck monthly; widen n with sector ETFs. `engine/reports/market_borrow_stress.md`
+- [x] Long puts after the IBKR fee shock: refuted (spread eats it). `engine/reports/fee_shock_puts.md`
+- [x] Long after the fee collapses: refuted. `engine/reports/fee_collapse.md`
+
+## 100 new ideas batch (2026-12-25, engine/reports/new_ideas_2026-12-25.md)
+Keyword-checked (with synonyms) against RESEARCH_LOG, pending log, this file, techniques.md and every report: none tried yet. Baseline = full live stack; buy-only.
+
+- [ ] 1. Open-interest wall strike.
+- [ ] 2. Smile-residual strike.
+- [ ] 3. Underlying rotation by volatility risk premium rank.
+- [ ] 4. QQQ-vs-SPY skew selector.
+- [ ] 5. QQQ-vs-SPY term-slope selector.
+- [ ] 6. SMH wheel sleeve.
+- [ ] 7. IBIT wheel sleeve.
+- [ ] 8. Cash-settled mini-NDX (XND) / NDX puts instead of QQQ.
+- [ ] 9. Delta-hedged wheel put.
+- [ ] 10. SPY puts as the crash hedge for a QQQ book.
+- [ ] 11. SMH put spread as the crash hedge.
+- [ ] 12. Spot-up / vol-up warning gate.
+- [ ] 13. QQQ volatility risk premium seasonality.
+- [ ] 14. Portfolio-margin sizing.
+- [ ] 15. Hierarchical risk parity across legs and sleeves
+- [ ] 16. Constant-proportion portfolio insurance on the whole stack.
+- [ ] 17. Stack equity-curve filter.
+- [ ] 18. Leg losing-streak pause.
+- [ ] 19. Margin-requirement change events.
+- [ ] 20. Rebalancing tolerance bands for long-only sleeves.
+- [ ] 21. Home-made economic surprise index.
+- [ ] 22. GDPNow revisions
+- [ ] 23. Recession probability + Sahm rule
+- [ ] 24. Senior Loan Officer survey tightening
+- [ ] 25. Bank reserves weekly change
+- [ ] 26. Discount window / emergency lending spikes
+- [ ] 27. ACM term premium
+- [ ] 28. Lumber futures momentum -> homebuilders
+- [ ] 29. Baltic Dry Index momentum -> EEM / industrials.
+- [ ] 30. OPEC+ meeting days.
+- [ ] 31. EIA natural-gas storage (Thursday 10:30).
+- [ ] 32. Heat waves / cooling degree days
+- [ ] 33. FX volatility spike gate.
+- [ ] 34. Korea first-20-days exports -> SMH
+- [ ] 35. Japan MoF weekly foreign portfolio flows -> EWJ.
+- [ ] 36. Stock-bond correlation sign gate.
+- [ ] 37. Quarter-end window dressing.
+- [ ] 38. Bank earnings kickoff day
+- [ ] 39. European close reversal (11:30 ET)
+- [ ] 40. Friday afternoon drift
+- [ ] 41. Fed communication days other than decisions:
+- [ ] 42. MSCI index review effective dates.
+- [ ] 43. S&P 500 deletions rebound.
+- [ ] 44. IPO quiet-period end (day 25) analyst initiations.
+- [ ] 45. IPO first anniversary
+- [ ] 46. Uplisting
+- [ ] 47. Big sell-side investor conferences.
+- [ ] 48. CME Bitcoin futures weekend gap.
+- [ ] 49. Cybersecurity breach 8-K Item 1.05
+- [ ] 50. Securities class action filing
+- [ ] 51. Convertible pricing-day dip.
+- [ ] 52. Guidance raise without an EPS beat
+- [ ] 53. AI-mention intensity in earnings releases
+- [ ] 54. Director (non-CEO/CFO) resignation 8-K Item 5.02
+- [ ] 55. Insider share pledging
+- [ ] 56. Bitcoin-treasury companies' mNAV.
+- [ ] 57. Rising-star upgrades
+- [ ] 58. Founder-led companies
+- [ ] 59. Beneish M-score
+- [ ] 60. R&D-capitalised value.
+- [ ] 61. Quality minus junk
+- [ ] 62. Asset growth
+- [ ] 63. Net-net (NCAV) stocks.
+- [ ] 64. Acquirer's multiple
+- [ ] 65. Dogs of the Dow / Small Dogs.
+- [ ] 66. Analyst neglect.
+- [ ] 67. Headcount growth
+- [ ] 68. Lobbying spend
+- [ ] 69. Tax-refund season.
+- [ ] 70. Stocktwits message volume and bull ratio.
+- [ ] 71. Robinhood popularity
+- [ ] 72. App downloads / web traffic
+- [ ] 73. BDC NAV discount.
+- [ ] 74. Port of LA/Long Beach container imports
+- [ ] 75. Ichimoku cloud on QQQ
+- [ ] 76. Nasdaq-100 new highs minus new lows
+- [ ] 77. QQQ total option volume spike.
+- [ ] 78. Parabolic SAR trailing stop
+- [ ] 79. Aroon trend filter
+- [ ] 80. Efficiency-ratio allocator.
+- [ ] 81. Semiconductor billings (WSTS/SIA monthly)
+- [ ] 82. Gasoline demand (EIA weekly product supplied)
+- [ ] 83. Cocoa futures -> HSY/MDLZ
+- [ ] 84. USDA egg prices -> Cal-Maine (CALM)
+- [ ] 85. Coffee futures -> SBUX
+- [ ] 86. Cass freight shipments / truck tonnage
+- [ ] 87. ETH/BTC ratio momentum rotation.
+- [ ] 88. Kalshi CPI distribution vs option-implied CPI-day move.
+- [ ] 89. Kalshi S&P / Nasdaq daily range markets vs SPY/QQQ 0DTE options.
+- [ ] 90. Kalshi city high-temperature markets vs NOAA forecast.
+- [ ] 91. Polymarket Fed-decision odds vs fed funds futures.
+- [ ] 92. Favorite-longshot bias on Polymarket.
+- [ ] 93. Binance / Coinbase new listing announcement drift
+- [ ] 94. Weekly fund flows.
+- [ ] 95. Polymarket recorder: book imbalance as BTC 15m predictor.
+- [ ] 96. Deribit 25-delta risk reversal extremes -> IBIT call / put spread choice
+- [ ] 97. CPI component surprise.
+- [ ] 98. Semiconductor inventory days.
+- [ ] 99. GPU rental prices.
+- [ ] 100. Foreign Treasury holdings (TIC).
