@@ -22,6 +22,11 @@ class Params:
     pull_bps: float = 0.0         # >0: cancel all quotes on an asset when its pull_src mid moves this much within pull_ms
     pull_ms: int = 1000           # move window, and how long quotes stay pulled after a jump
     pull_src: str = "bn"          # "bn" spot or "bf" perpetuals (recorded from 2026-12-25)
+    take_edge: float = 0.0        # >0: taker mode, no quotes: hit the book when it is this far past fair value after the fee
+    take_size: float = 50.0       # shares per take
+    take_delay_ms: int = 50       # Polymarket's taker delay on 5m/15m crypto, added to lat_ms
+    take_fee: float = 0.0078      # $/share at p=0.5, scaled by (4p(1-p))^2; shortcut: fee curve from blog notes, check Polymarket's docs
+    take_cool_ms: int = 1000      # one take per market per this long: the recorded book never shows our own fills
 
 
 def phi(x):
@@ -222,6 +227,8 @@ class Market:
     last_q: int = 0
     mids: dict = field(default_factory=dict)  # sec -> Up mid, for markouts
     settled: bool = False
+    take: tuple = None  # pending taker order: (side, limit px, size, lands at t)
+    last_take: int = -(1 << 62)
 
 
 class Engine:
@@ -294,6 +301,8 @@ class Engine:
 
     def _quote(self, m, t):
         self.x.tick(m.meta["up"], m.book, t)
+        if m.take and t >= m.take[3]:
+            self._exec(m, t)
         if t - m.last_q < 50 or m.settled:  # throttle: at most 20 quote decisions per second per market
             return
         m.last_q = t
@@ -305,6 +314,8 @@ class Engine:
                 if self.x.resting(up, side):
                     self.x.send(up, side, None, 0, t)
             return
+        if self.prm.take_edge:
+            return self._take(m, t, fv)
         cur = {sd: (o.px, o.size) for sd in ("BUY", "SELL") if (o := self.x.resting(up, sd))}
         for side, (px, size) in quotes(self.prm, fv, m.inv, m.book, meta["tick"], cur).items():
             if size < meta["min_size"]:
@@ -314,6 +325,34 @@ class Engine:
                 continue  # a partly filled order keeps its queue place
             if (px, size) != (old or (None, 0)):
                 self.x.send(up, side, px, size, t)
+
+    def _take(self, m, t, fv):
+        """Sends a fill-and-kill order at the stale price; it lands lat_ms + take_delay_ms later."""
+        prm = self.prm
+        if m.take or t - m.last_take < prm.take_cool_ms:
+            return
+        fee = lambda p: prm.take_fee * (4 * p * (1 - p)) ** 2
+        a, b, lands = m.book.best_ask(), m.book.best_bid(), t + prm.lat_ms + prm.take_delay_ms
+        if a is not None and fv - a - fee(a) >= prm.take_edge and m.inv < prm.max_inv:
+            m.take = ("BUY", a, min(prm.take_size, prm.max_inv - m.inv), lands)
+        elif b is not None and b - fv - fee(b) >= prm.take_edge and m.inv > -prm.max_inv:
+            m.take = ("SELL", b, min(prm.take_size, prm.max_inv + m.inv), lands)
+
+    def _exec(self, m, t):
+        """Fills against the book as it is when the order lands, up to the limit price; the rest is killed."""
+        side, px, size, _ = m.take
+        m.take, m.last_take = None, t
+        lv = m.book.asks if side == "BUY" else m.book.bids
+        got = cost = 0.0
+        for p in sorted(lv, reverse=side == "SELL"):
+            if got >= size or (p > px if side == "BUY" else p < px):
+                break
+            f = min(size - got, lv[p])
+            got, cost = got + f, cost + f * p
+        if got > 0:
+            avg = cost / got
+            self._fill(m, Order(side, avg, got, t, ahead0=0.0), got, t)
+            m.cash -= self.prm.take_fee * (4 * avg * (1 - avg)) ** 2 * got + self.prm.rebate_per_share * got
 
     def _settle(self, m, payout, how):
         if m.settled:
