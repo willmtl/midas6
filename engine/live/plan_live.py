@@ -195,7 +195,7 @@ def do_open(args):
     ref = CAL.next_session(today) if CAL.is_session(today) and now.hour >= 16 else CAL.date_to_session(today, "next")
     vol5 = q.pct_change().iloc[-5:].std() * 252 ** .5
     g = .5 if vol5 > .35 else 1.
-    lines = [f"equity ${eq:,.0f}; prior close {last.date()}; QQQ 5d vol {vol5:.0%}",
+    lines = [f"equity ${eq:,.0f}; plan for the {ref.date()} session; prior close {last.date()}; QQQ 5d vol {vol5:.0%}",
              f"STACK: run the wheel, held-shares put spread, weekly double calendar (15:30) and 2%/8% put spread at {g:.0%} size"
              + ("  (GUARD ON: half size, rest in cash)" if g < 1 else "")]
     if last != CAL.previous_session(ref):

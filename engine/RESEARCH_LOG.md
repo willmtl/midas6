@@ -17973,3 +17973,10 @@ Overlay: full guarded stack+swing + shares 0.1 + buyback day trade 0.1 + noise-b
 ## (221) polymm sweep: speed helps, still no edge (2026-12-25)
 - 14 configs on 18.5 h of holiday data. Latency 300/150/20 ms: -$32.0k/-$24.5k/-$7.6k; Binance head start 0-500 ms: -$24.5k to -$1.7k. Spot pull-on-jump does nothing (redundant with requoting). 4c spread or a 120 s early stop cut losses about 40%.
 - Best case (20 ms, 300 ms head start, pull, 3c, stop 60 s): total +$652, median -$1.21, -$17.3k without the best 5%. Tail-only, no edge; infrastructure not justified. Next: perp-driven pull on recorded January data. Report: engine/reports/polymm_sweep_1.md.
+
+## 2026-12-25 Noise-band momentum, hold the close position overnight? (`experiments/noise_band_overnight.py`)
+- Shorts held overnight lose (OOS median -15.6 bp). Longs earn about QQQ's plain overnight drift (OOS median +7.0 vs +12.5 bp on any day): no signal edge. Keep closing at the bell. Report `reports/noise_band_overnight.md`.
+- Long-only (user does not short): alone OOS Sharpe 0.90 with skip-big; in the mix OOS Sharpe 2.59 at 0.3 vs 2.61 mix alone. No diversification without the short side; not worth adding long-only.
+
+## 2026-12-25 Noise-band momentum with 0DTE puts instead of a share short (`experiments/noise_band_options.py`)
+- Puts lose: typical trade -19 bp vs -5 bp for the share short, -15.4% without top 5 trades vs +2.2%; long shares + puts below long shares alone. Time decay + spread. Calls on the long side: no gain. Next (untested): inverse ETF (PSQ / SQQQ) bought intraday. Report `reports/noise_band_options.md`.
