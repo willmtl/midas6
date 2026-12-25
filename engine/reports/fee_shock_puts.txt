@@ -1,0 +1,53 @@
+events with a put quote 777 of 2864; median IV 86%; median spread 0.30-delta 44% of mid
+% of premium after 20 sessions; put = buy ask, sell bid; mid = mid to mid; stock20 = the stock long return (for reference)
+
+fee >= 100%:
+  put0.30  all n  192 med  -80.0 win  21% ex-top5%  -57.3 worst  -100 best +1358
+           IS  n  133 med  -82.9 win  20% ex-top5%  -60.2 worst  -100 best +1358
+           OOS n   59 med  -73.3 win  25% ex-top5%  -48.0 worst  -100 best  +178
+  put0.50  all n  192 med  -53.8 win  24% ex-top5%  -45.4 worst  -100 best  +845
+           IS  n  133 med  -61.9 win  22% ex-top5%  -46.6 worst  -100 best  +845
+           OOS n   59 med  -40.5 win  29% ex-top5%  -39.5 worst  -100 best   +96
+  mid0.30  all n  192 med  -53.4 win  31% ex-top5%  -27.2 worst   -99 best +1444
+           IS  n  133 med  -61.3 win  26% ex-top5%  -34.3 worst   -99 best +1444
+           OOS n   59 med  -31.6 win  41% ex-top5%   -6.7 worst   -99 best  +253
+  mid0.50  all n  192 med  -34.2 win  39% ex-top5%  -19.6 worst   -99 best  +875
+           IS  n  133 med  -40.5 win  34% ex-top5%  -24.5 worst   -99 best  +875
+           OOS n   59 med   -5.1 win  49% ex-top5%   -5.8 worst   -99 best  +156
+  stock20  all n  202 med   -1.7 win  47% ex-top5%   -5.9 worst   -74 best   +75
+           IS  n  139 med   -0.5 win  49% ex-top5%   -4.6 worst   -72 best   +56
+           OOS n   63 med   -5.3 win  41% ex-top5%   -8.1 worst   -74 best   +75
+
+fee >= 200%:
+  put0.30  all n   78 med  -64.8 win  15% ex-top5%  -53.6 worst  -100 best +1300
+           IS  n   55 med  -70.0 win  16% ex-top5%  -54.8 worst  -100 best +1300
+           OOS n   23 med  -54.2 win  13% ex-top5%  -50.8 worst  -100 best  +151
+  put0.50  all n   78 med  -44.9 win  29% ex-top5%  -37.1 worst  -100 best  +209
+           IS  n   55 med  -45.5 win  29% ex-top5%  -37.4 worst  -100 best  +209
+           OOS n   23 med  -44.4 win  30% ex-top5%  -36.1 worst  -100 best  +112
+  mid0.30  all n   78 med  -37.8 win  36% ex-top5%  -14.7 worst   -99 best +2425
+           IS  n   55 med  -42.0 win  31% ex-top5%  -19.4 worst   -99 best +2425
+           OOS n   23 med  -17.8 win  48% ex-top5%   -3.4 worst   -99 best  +814
+  mid0.50  all n   78 med  -11.1 win  44% ex-top5%   -3.1 worst   -99 best  +814
+           IS  n   55 med  -15.4 win  38% ex-top5%   -6.9 worst   -99 best  +249
+           OOS n   23 med  +10.6 win  57% ex-top5%   +6.3 worst   -95 best  +814
+  stock20  all n   82 med   -5.9 win  33% ex-top5%  -12.2 worst   -79 best   +69
+           IS  n   56 med   -4.6 win  36% ex-top5%   -7.9 worst   -47 best   +69
+           OOS n   26 med  -13.4 win  27% ex-top5%  -19.4 worst   -79 best   +33
+
+fee >= 200%, on Reg SHO list:
+  put0.30  all n   13 med  -54.2 win  23% ex-top5%  -49.2 worst  -100 best   +60
+           IS  n 4
+           OOS n    9 med  -54.2 win  11% ex-top5%  -60.7 worst  -100 best   +18
+  put0.50  all n   13 med   -6.2 win  46% ex-top5%  -28.2 worst   -96 best   +46
+           IS  n 4
+           OOS n    9 med   -6.2 win  44% ex-top5%  -37.5 worst   -96 best   +39
+  mid0.30  all n   13 med  +20.3 win  54% ex-top5%  -16.7 worst   -99 best  +119
+           IS  n 4
+           OOS n    9 med  +20.3 win  56% ex-top5%  -31.7 worst   -99 best  +119
+  mid0.50  all n   13 med  +34.8 win  54% ex-top5%   -3.1 worst   -95 best   +92
+           IS  n 4
+           OOS n    9 med  +34.8 win  56% ex-top5%  -12.7 worst   -95 best   +92
+  stock20  all n   15 med  -22.4 win  20% ex-top5%  -26.3 worst   -79 best   +33
+           IS  n 4
+           OOS n   11 med  -32.7 win  27% ex-top5%  -31.1 worst   -79 best   +33

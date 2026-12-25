@@ -30,12 +30,12 @@ def replay(paths, prm, assets=None):
     """Runs the engine; Binance events are moved bn_lead_ms earlier with a reorder heap."""
     eng = Engine(prm, SimExchange(prm.lat_ms))
     keep = lambda src, p: assets is None or (src == "mk" and p["asset"] in assets) or (
-        src == "bn" and p[0][:-4] in assets) or src not in ("mk", "bn")
+        src in ("bn", "bf") and p[0][:-4] in assets) or src not in ("mk", "bn", "bf")
     heap, seq, lead = [], 0, prm.bn_lead_ms
     for t, src, p in rows(paths):
         if not keep(src, p):
             continue
-        heapq.heappush(heap, (t - lead if src == "bn" else t, seq, src, p))
+        heapq.heappush(heap, (t - lead if src in ("bn", "bf") else t, seq, src, p))
         seq += 1
         while heap and heap[0][0] <= t - lead:
             tt, _, s, q = heapq.heappop(heap)

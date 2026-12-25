@@ -61,3 +61,7 @@ By time to expiry (s):
 - **Prices: yes, coarse.** `GET /v2/prices-history?token_id=&start=&end=&bucket_seconds=60`. 1-minute bars kept at least 7 days, 5-minute at least 60 days; ranges at most 15 days.
 - Retired: `data-api.polymarket.com/trades` (v1) and `clob.polymarket.com/prices-history`.
 - A trade-only backtest (we fill when a trade prints through our price) is possible from history now, but it can't see queue position or cancels, so it overstates fills. Use it as a quick screen; the recording gives the verdict.
+
+## Latency from here (measured 2026-12-25)
+Full HTTPS request including the TLS handshake, from this container through Cloudflare's Montreal (YUL) edge: clob.polymarket.com 190-230 ms, api.binance.com 220-250 ms, fapi.binance.com (perps) 230-260 ms. The origin server locations sit behind Cloudflare, so these are unmeasured. Measure from a VPS before choosing a region. The backtest's `lat_ms=150` is optimistic for this setup.
+- Where the servers are (DNS checked against AWS ip-ranges.json, 2026-12-25): stream.binance.com and fstream.binance.com resolve to AWS EC2 ap-northeast-1 (Tokyo) directly. api.binance.com sits behind CloudFront, and so does Polymarket's market websocket. clob.polymarket.com is behind Cloudflare. Polymarket's origin is hidden; the Reddit thread says AWS London (eu-west-2), with Tokyo to London about 70 ms on private fibre. Unverified: compare the round trip from Tokyo and London servers before renting one.
