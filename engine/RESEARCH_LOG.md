@@ -18149,3 +18149,8 @@ Result: 27 of 60 kept a positive out-of-sample edge, coin-flip median 30 (95th p
 
 ### 2026-12-25 Exits for the 234 rule within 30 calendar days (`experiments/pe_z_rsi_exits.py`)
 138 trades, 15 bp a side, vs SPY: 5 sessions +0.9%, 10 +2.0% t 3.2, 15 +2.7% t 3.8, day 30 +3.6% t 3.3 (win 66%, worst -28%). Targets +5..+15%, RSI 50-70 exits and stops -5..-12% all lower the mean; stops at -8% / -12% leave the worst trade at -28%. Edge flattens after about 20 sessions: time exit at day 30 (or 15 sessions, worst -23%).
+
+## (235) P/E z + RSI swing pushed to a 90% win rate (filters, small target, second buy): reached in both halves, paper only (2026-12-25)
+- z <= -2, RSI(14) back over 30, 1-year low within 10 sessions, 60d volatility >= 35%, half at the next close, half 8% lower, limit +4%, else day 30: win 94% (to 2019 91 / 2020+ 95), n 77, mean +3.0%, vs SPY +2.0%, worst closed -13%, worst on paper -40%.
+- Same entries held to day 30, one buy: 75% win but +7.1%. Ordinary stocks of like volatility with the +5% version: 81% vs 91%, worst -49%. So most of the win rate is the exit; the signal adds ~10 points.
+- 20 filters: fresh low, > 30% off high, 10-day drop > 10%, high volatility help; EPS growth, 1-year uptrend hurt; SPY trend, VIX, sector no help. p 0.07 for the best after shuffling. Filters picked on both halves. Report: engine/reports/pe_z_winrate.md.
