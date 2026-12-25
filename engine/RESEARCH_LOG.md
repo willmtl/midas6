@@ -17969,3 +17969,10 @@ Overlay: full guarded stack+swing + shares 0.1 + buyback day trade 0.1 + noise-b
 - 13,459 Polygon SI reports on names >= 15% SI/shares, 2020+, bought at the close on the usable day (settlement + 8 sessions); grid SI change 10/20/40%, 10-session return 0/10/25%, hold 5/10/20, stop none/-25%.
 - Walk-forward next-year median: covering -3.5% (n 149, ex-2021 -2.3%), piling -5.7% (n 85); control (all reports, same exits) -1.7%. Piling IS-best +3.8% IS -> -5.8% OOS.
 - High-SI names drift down after reports (hold 5: IS -0.7%, OOS -1.5%). Report: engine/reports/squeeze_siprint.md.
+
+### 2026-12-25 Shares leg entry in the 58.1% mix: next open vs pullback10 (`swing_wheel/combo58_shares_entry.py`, report `combo58_shares_entry.md`)
+Mix fixed (stack+sleeve 1, buyback 0.1, noise band 0.4), shares leg 2% per trade. CAGR / Sharpe / DD full | OOS:
+- pullback10 (live): 58.1 / 2.98 / -11.3 | 52.7 / 2.72
+- next open 4% only: 57.6 / 2.68 / -13.1 | 49.9 / 2.63; with the 3%-day pullback trades: 57.8 / 2.69 / -13.1 | 50.0 / 2.64
+- both entries 2%: 65.3 / 2.46 / -18.0 | 55.2 / 2.75 (pullback10 at 3%: 62.1 / 2.91 / -11.3 | 55.3 / 2.77)
+Read: next open loses on Sharpe, OOS and DD; adding it is just more exposure at a worse DD. Keep pullback10 only.
