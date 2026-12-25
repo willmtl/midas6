@@ -18035,3 +18035,123 @@ Better in 5/7 years, 2020 -9.8 (cap binds). Neighbours cap 15-30 at 3-4% hold; c
 - Re-picked each year on earlier years: by median, next-year n 50, median +4.0%, mean -1.5%, ex-top 5% -5.0%; by mean ex-top 5%, n 63, median +4.7%, mean +2.6%, ex-top 5% +0.7%, worst -81.6%.
 - Paper setup (log 195) by year: 2020 -11%, 2022 -26%, others +10..+25%; its 2020-23 neighbours -25%..-1%. Keep paper-only. Report: engine/reports/squeeze_fade_wf.md.
 - 2026-12-25 follow-up (226): borrow stress as a gate. Wheel 1.5x after dip + stress: CAGR 31.3 -> 35.5%, maxDD -9.6 -> -9.9%, Sharpe 1.83 -> 1.76 (2024+ 1.73 -> 1.81). Buyback skip-on-high-stress: high +0.27% vs mid +0.54% (IS and OOS same sign, ~1 SE). Noise band: no effect. No gate added. engine/reports/borrow_stress_gate.md.
+
+## 2026-12-25 — bitbo.io chart list (from its public sitemap, https://charts.bitbo.io/sitemap.xml; pages themselves are behind a Cloudflare check, not scraped)
+About 230 chart pages. Sorted for the bitbo TODO (rebuild from free data, test on top of the saved BTC sleeve):
+- ALREADY TESTED (CryptoQuant work, same metric): stock-to-flow, colored-s2f, s2fx, sf-multiple, sf-power-law, sf-rainbow, stock-to-flow-bands-price; mvrv, mvrv-bands, mvrv-crosses, net-unrealized-profit-loss, realized-price, sth-realized-price, lth-realized-price, rp-lth-sth, sth-mvrv, lth-mvrv, sopr, sth-sopr, lth-sopr, cdd, vdd-multiple, puell-multiple, hash-ribbons, nvt, supply-in-profit, sharpe-ratio, funding-rate, tether-mkt-cap-mom/yoy, price-drawdown-from-all-time-high.
+- NEW, TESTABLE WITH FREE DATA (price, Coin Metrics, FRED, alternative.me):
+  - price cycle models: ma-200w, 300w-ma, ma-200w-cycles, mayer-multiple (200d), colored-mayer-multiple, 50-200-day-ma, sma1458, pi-cycle-top-estimate, pi-cycle-bottom, golden-ratio, long-term-power-law, power-law-oscillator, power-law-rainbow, rainbow, 4y-multiple, cycle-low-multiple, never-look-back-price, 499/500-day-halving-window, price-after-halving.
+  - momentum: daily-rsi, monthly-rsi, macd, rsi-macd, ichimoku-cloud, avg-daily-returns, yearly-roi.
+  - realized-price family: realized-mayer-multiple, realized-price-momentum, 50marp, 50marp-momentum, 180-day-rp-change, 5m-2yr-rp, 10yr-realized-price, sth-rp-standard-deviation-bands, mvrv-bands-lth, supply-in-profit-ratio(-lth).
+  - holder / value models: cvdd, balanced-price, terminal, thermocap-multiple, reserve-risk, dormancy_flow, revived-supply, ancient-supply*, dormant-coins, lth-rate-of-spending, lth/sth supply change, long/short-term-holder-supply (need age data: Coin Metrics community has partial, BGeometrics 2022+).
+  - sentiment / macro: fear-greed (+ 100-day MA; alternative.me free API, 2018+), dxy, vix, fed-balance-sheet, fed-funds, us-m2, cpi, 10yr-treasury, btc-gold, equities-correlation, sp500-btc, bitcoin-dominance.
+  - flows: etf-flows-vs-new-btc, etf-holdings-vs-new-supply (2024+ only), mstr-nav-premium.
+- NOT SIGNALS (calculators, holdings pages, admin, account): cagr/loan/retirement calculators, *-holdings, mstr-btc-*, halving-dates, price-history, profile/*, admin/*, etc.
+
+## 2026-12-25 — More chart sites: lookintobitcoin, BGeometrics, CoinGlass, Newhedge (+ bitbo), rebuilt and tested (test_i.py, fetch_c.py)
+Chart lists from each site's public sitemap, in engine/experiments/onchain_btc/site_chart_lists/: bitbo ~230, lookintobitcoin 103, BGeometrics 215, CoinGlass on-chain 499, Newhedge 726 (mostly variants: address tiers, holdings, per-coin copies).
+Access (no scraping of protected data):
+- lookintobitcoin.com: pages open; robots.txt disallows /api (the chart data). List only.
+- charts.bgeometrics.com: robots allows all; free users get a public static JSON per chart cut to the last 4 years (paid login for full history). Same data and window as the bitcoin-data.com free API already used (2022-12+).
+- coinglass.com: pages open, chart data from its paid API. List only.
+- newhedge.io: robots allows pages but Cloudflare challenge (403); its /api/v2/metrics is disallowed. List only.
+- bitbo: Cloudflare (428); sitemap public. List only.
+New free data: alternative.me Fear & Greed API (2018-02+), Coin Metrics AdrActCnt, TxCnt, AdrBalCnt (2010+).
+Rebuilt 25 indicators; BTC Sharpe 2014-19 / 2020-23 / 2024+, saved sleeve 1.47 / 1.77 / 1.36. On top of it (AND):
+- price > 200w MA 1.47 / 1.67 / 1.36; 50d > 200d 1.36 / 1.58 / 1.06; investor tool (< 5 x 2y MA) 1.34 / 1.77 / 1.36; golden ratio (< 1.6 x 350d) 1.27 / 1.39 / 1.51; power law < 2x fair 1.30 / 1.76 / 1.36, < fair 1.29 / 1.40 / 1.42; MVRV Z < 6 1.43 / 1.87 / 1.36; MVRV Z 2y < 3 1.12 / 1.23 / 1.25; thermocap < 20 1.21 / 1.50 / 1.46; delta cap floor 1.47 / 1.77 / 1.36; realized price rising 1.32 / 1.52 / 1.18; RSI14 > 50 1.48 / 1.76 / 1.36; MACD > signal 1.65 / 1.67 / 0.99; Ichimoku above cloud 1.44 / 1.73 / 1.25; halving window 0-500d 1.20 / 1.35 / 0.93, 0-550d 1.35 / 1.52 / 0.76; Fear & Greed < 75 0.48 / 1.54 / 0.97, > 100d MA 0.83 / 1.55 / 0.75, < 25 contrarian -0.48 / 0.45; active addresses 30d > 365d 1.55 / 1.70 / 0.22; active address sentiment 1.17 / 1.53 / 1.33; non-zero addresses rising 1.42 / 1.37 / 0.19.
+- Closest: Mayer multiple 1-2.4 1.58 / 1.82 / 1.38 and Pi cycle top 1.61 / 1.82 / 1.36. Robustness (2014-16 / 2017-19 / 2020-21 / 2022-23 / 2024+): Pi top changes 12 days in 12 years (the 2017 and 2021 peaks); 1.8x hurts 2017-19 (1.41 vs 1.75), 2.2x changes nothing. Mayer < 2.4 changes 49 days, all at tops; Mayer > 1 mixed (2020-21 and 2022-23 worse); 1.1 floor -> 1.01 in 2022-23. Top exits too rare to trust (same as the earlier top-exit test).
+REFUTED: no new chart improves the saved sleeve in all periods. Now (2026-12-22): Mayer 0.70, 200w MA $68.7k, power-law fair $160k, MVRV Z -0.05, Fear & Greed 12 (extreme fear), 976 days since the 2024 halving.
+Not rebuildable free: HODL / realized-cap HODL waves, address-balance tiers, LTH/STH supply (long history), CVDD, balanced/terminal price, reserve risk, dormancy, whale shadows (need coin-age data).
+
+## 2026-12-25 — Separate BTC strategies (user: "find me multiple good bitcoin strategy"; test_j.py, fetch_d.py, strategies.csv)
+New free data: FRED public CSV (DTWEXBGS, VIXCLS, WALCL, WTREGEN, RRPONTSYD, M2SL, DGS10, T10Y2Y, DFII10, FEDFUNDS, T5YIE), yfinance gold/QQQ/ETH/SPY/TLT/oil, Coinbase Exchange public daily candles (2015-07+, Coinbase premium vs Binance), Binance public hourly klines (2017-08+).
+Standalone, 100% of a BTC budget, 10 bp per switch; CAGR / Sharpe / max DD for 2014-17 | 2018-21 | 2022-23 | 2024+; corr with the saved sleeve 2018+:
+- SAVED SLEEVE 95/1.72/-32 | 73/1.50/-34 | 40/1.62/-13 | 32/1.36/-12.
+- GOOD AND DIFFERENT: capitulation DCA (buy 1/52 weekly while NUPL < 0, sell all at NUPL > 0.6) 38/1.33/-26 | 14/1.58/-5 | 25/1.38/-10 | 7/1.12/-8, corr 0.41. Choppiness index < 50 AND 20d trend 72/1.67/-22 | 35/1.02/-30 | 31/1.36/-18 | 19/1.14/-11, corr 0.62. Funding carry (spot long + perp short while 7d funding > 0, 20 bp per switch) per $ of capital with 50% perp margin: 2018-21 8.3% / Sharpe 7.9, 2022-23 3.6% / 5.9, 2024+ 5.3% / 10.6, max DD -1%, corr 0.05 (T-bills 1.1 / 3.5 / 4.3%: excess +1 to +7%/yr; needs a crypto derivatives venue, exchange risk; CME basis via IBKR not tested -> TODO).
+- REDUNDANT (corr ~0.8 with saved, lower Sharpe): Donchian 55/20 1.40 / 1.29 / 0.70 / 0.72; Ichimoku 1.52 / 1.37 / 0.92 / 0.79; 20d trend alone; RSI14 > 50.
+- WEAK OR BROKEN: 12-month momentum (DD -77%), MACD (2022+ 0.21 / 0.31), halving window, Coinbase premium > 0 (0.94 / 0.84 / 0.41 / 1.01), Fed net liquidity rising, DXY < 50d, VIX < 20, BTC/gold > 200d, QQQ > 200d alone, hash ribbon, yearly-high breakout, days since ATH, turn of month, weekdays only.
+- SESSIONS (Binance hourly, by cost per switch; Sharpe 2017-19 / 2020-21 / 2022-23 / 2024+): at 0 bp no session beats buy-hold in every period (US 13-21 UTC 0.73 / 1.49 / 0.10 / 0.37 vs hold 0.63 / 1.59 / 0.19 / 0.35; Asia 0-8 -0.87 / 0.14 / -0.27 / 0.47; weekends 0.47 / 0.51 / -0.53 / 0.43). Only hint: last 2h of the US day (19-21 UTC) -0.02 / 2.29 / 0.66 / 1.23 at 0 bp, 0.12 in 2024+ at 2 bp, negative at 5 bp. Correction of an earlier line: sessions are not killed by costs alone; there is no consistent gross edge either, and the one hint needs < 2 bp per switch (maker or futures fills). TODO if wanted: 19-21 UTC on CME micro futures with real fills.
+BTC books on the BTC budget (Sharpe 2014-17 / 2018-21 / 2022-23 / 2024+, worst DD): saved only 1.72 / 1.50 / 1.62 / 1.36 (-34%); saved + capitulation 50/50 1.82 / 1.64 / 1.66 / 1.51 (-28%): better in all 4 periods, DD about halved after 2022; saved 60 / capitulation 40 1.82 / 1.60 / 1.67 / 1.47; saved + chop-trend 50/50 1.80 / 1.43 / 1.65 / 1.39; all three 1/3 each 1.88 / 1.52 / 1.71 / 1.49.
+In the full mix (wheel lev 0.5 + RSI2 + cluster .5; saved sleeve 0.25 with x1.5 near cost, gated QQQ > 200d): + capitulation 0 / 0.10 / 0.20 / 0.30 gated 38.1 / 2.37, 39.0 / 2.38, 39.9 / 2.38, 40.8 / 2.38 (2024+ 30.1 / 2.20 -> 32.9 / 2.29), worst DD -9.7 throughout; ungated 0.20 40.8 / 2.41 / -9.6 (2020-23 Sharpe 2.53, 2024+ 31.9 / 2.26). CANDIDATE: capitulation DCA at 0.20, not gated by QQQ (bottoms happen when QQQ is weak). Now: NUPL -0.03, the capitulation DCA has been buying weekly since 2026-12-07.
+
+- User saved (2026-12-25): BTC capitulation DCA as a technique, 20% of the account, not gated by QQQ (techniques.md row replaces the optional 0-5% capitulation sleeve). Mix 40.8 / 2.41 / -9.6.
+
+## 2026-12-25 — STH SOPR Multiples 30DMA/365DMA as its own trade (user: "looks tradable"; test_k.py)
+Real STH-SOPR (BGeometrics, multiple from 2023-10-18) and a 2014+ proxy (price / 155d avg as the STH cost; multiple corr with the real one 0.77). CAGR / Sharpe / max DD.
+- Real, 2024 | 2025-26 | 2023-10+: buy-hold 121/1.76/-26 | -29/-0.50/-66 | 18/0.58/-66; saved sleeve 107/2.46/-8 | 5/0.38/-11 | 45/1.67/-14. Multiple > 1 AND rising (vs 7d ago): 96/2.34/-15 | 12/0.83/-12 | 36/1.46/-15, in market 23%. Multiple > 1 alone 0.83 all; rising alone 0.65; < 1 contrarian 0.02.
+- As a second sleeve (real window, corr with saved 0.65): saved 50 / STH 50 Sharpe 1.73 (2025-26 0.70 vs 0.38); saved + capitulation + STH 1/3 each 1.85 vs saved + capitulation 1.84.
+- Long history (proxy, Sharpe 2014-17 / 2018-21 / 2022-23 / 2024+): > 1 AND rising 1.38 / 0.88 / 0.43 / 0.93 vs saved 1.72 / 1.50 / 1.62 / 1.36; saved 50 / proxy 50 1.62 / 1.33 / 1.09 / 1.31 (worse in every period); 70/30 1.68 / 1.43 / 1.35 / 1.37.
+Verdict: PAPER CANDIDATE, not saved. Tradable on its own in 2023-26 (Sharpe 1.46, beats holding) and it helped in the 2025-26 chop, but 3 years only and the long-history proxy says it adds nothing. Track: long when the multiple is > 1 and higher than 7 days ago. Now: multiple 0.984 (below 1) -> out.
+
+## 2026-12-25 — Threshold crosses as BTC entries (user: "buyable when it crossed 1", "others are buyable when they cross a threshold"; test_l.py, test_m.py, cross_scan.csv)
+STH SOPR multiple crossing up through 1 (30-day cooldown; buy next day). Real multiple 2023-10+: 6 crosses (2023-10-26, 2024-02-13, 2024-11-01, 2025-05-08, 2026-04-27, 2026-07-21); 30d after +16.8% (win 83%) vs +2.2% any day; 90d +17.9% vs +8.0%; 180d +29.8%, 5/5 up. Proxy 2014+ (15 crosses): 60d +27.0% vs +11.1%, 90d +29.1% (win 80%) vs +18.3%. Good entry.
+As a trade it fades: proxy, buy the cross and sell below 1, Sharpe 1.57 / 1.46 / 0.79 / 0.27 (2014-17 / 2018-21 / 2022-23 / 2024+); hold 90d 1.23 / 0.80 / 0.37 / 0.14. Real, hold 90d 2023-10+ Sharpe 1.11 vs saved 1.67. Third sleeve next to saved + capitulation: 1.75 / 1.53 / 1.31 / 1.02 vs 1.82 / 1.64 / 1.66 / 1.51 (real window 1.62 vs 1.84). Not added.
+Every long-history indicator (25), best cross threshold (IS deciles) and direction picked on 2014-19, judged on 2020-26 by the 90d return after the cross (any day 2020-26 +15.0%): 10 of 25 kept a positive edge with >= 4 events, about what luck gives (12). Held with the most events: hash ribbon crosses up 1.04 (20 events, +31% vs +15%), RSI14 crosses up 72 (18, +26%), price up 29% in 20d (10, +30%, win 90%), Puell crosses down 1.78 (6, +38%), DXY crosses up 0.99 of its 50d (21, +20%). Failed out of sample: MVRV / NUPL cross down 2.68 / 0.627, STH multiple proxy cross 0.984 (+3%), Fear & Greed cross down 37 (-1%), active addresses, exchange flows, 1y Sharpe, realized-price Mayer.
+Survivors as trades, Sharpe 2014-17 / 2018-21 / 2022-23 / 2024+ (book = saved + capitulation 1.82 / 1.64 / 1.66 / 1.51): hash ribbon hold 90d 2.18 / 1.04 / 0.43 / 0.43; RSI 72 hold 60d 1.95 / 0.99 / 1.02 / 0.46; price +29% hold 60d 1.42 / 0.91 / 0.85 / 0.49; Puell hold 60d 1.23 / 0.51 / - / 1.50. Book 2/3 + each 1/3: lower Sharpe in 2018-21 and 2022-23 for every one; only Puell 60d higher in 2024+ (1.68). REFUTED as additions: crosses mark good entries but the saved sleeve already holds those moves.
+
+## 2026-12-25 — Threshold crosses on the remaining charts of both CryptoQuant dashboards (test_n.py, cross_scan_dash.csv)
+Same method as test_m: best decile threshold and direction picked in-sample, judged out of sample by the return after the cross (buy next day). Groups by data length: long history (pick 2014-19, judge 2020-26, 90d hold); Binance taker/funding (pick 2017-21, judge 2022-26, 90d); Binance futures archive (pick 2022-23, judge 2024-26, 30d); BGeometrics (pick 2023-24, judge 2025-26, 30d).
+Result: 13 of 35 kept a positive edge with >= 4 events, fewer than luck (~18). REFUTED as a set.
+- Kept (edge vs any day out of sample, events): Puell incl. fees crosses down 1.75 +11.0% (7, win 86%; same signal as test_m Puell 1.78); USDT market cap 30d change crosses down 17% +14.9% (6, win 83%); Garman-Klass vol crosses up 0.99 +22.2% (4); ADX crosses up 28.8 +2.4% (33); taker buy ratio 30d crosses down 0.486 +15.1% (7, win 57%); taker 7d vs 90d +3.1% (13); all-account L/S crosses down 1.72 +1.4% (19, win 42%); top-trader L/S +5.8% (4); futures power +0.9% (13); STH MVRV crosses up 1.14 +1.9% (6, win 33%); CDD z +3.9% (8); supply in profit / 90d +4.1% (5); RHODL +2.9% (4).
+- Failed: Bitcoin Composite Index (-12.8%, 14 events), Bull-Bear cycle (-16.6%), investor cap / MVRV (-17.4%), adjusted MVRV z (-12.6%), NUPL z (-7.4%), +DI minus -DI, funding 7d / 30d, L/S vs 90d avg, OI 7d change, futures sentiment, STH SOPR, LTH SOPR, SOPR, LTH MVRV, LTH realized price, binary CDD, STH SOPR multiple (real, cross down), LTH/STH SOPR ratio; NVTS and STH realized-price drawdown too few events.
+- Only repeat across both scans: Puell crossing down through ~1.75-1.78 (miner revenue cooling after a spike). As a 60d trade next to the book it lowered Sharpe in 2018-21 (see test_m entry), so not added.
+- WATCH (manual entry timing, not a rule): STH SOPR multiple 0.984 on 2026-12-22; a cross back above 1 has been followed by +16.8% in 30 days on average (6 of 6 real crosses since 2023-10 positive at 180d).
+
+## 2026-12-25 — Z-score thresholds and indicator MA crossovers on all 60 indicators (test_o.py, cross_scan_z.csv; user: "try with z-index thresholds and different crossovers")
+Each indicator as a rolling z-score (365d; 180d for short histories), crosses up/down at -2, -1.5, -1, -0.5, 0, +0.5, +1, +1.5, +2; plus the indicator's own MA crossovers 7/30, 30/90, 30/365, 50/200, both directions. Best of ~26 triggers per indicator picked in-sample (>= 5 events), judged out of sample, same groups and holds as test_n.
+Result: 27 of 60 kept a positive out-of-sample edge, coin-flip median 30 (95th pct 37). No skill as a set. REFUTED.
+- Biggest kept, all with few events: Puell z crosses up +2 +55% (4 events, 4/4 up), power-law ratio z crosses down +2 +21% (5), 1y Sharpe z crosses down +1.5 +21% (8), exchange supply 30d change z crosses down +2 +12% (10), funding 7d z crosses up +1 +8% (10), Fear & Greed z crosses down +1 +9% (15), hash ribbon z crosses up 0 +7% (27), LTH/STH SOPR ratio MA30 > MA90 +8% (4), LTH SOPR z up -0.5 +7% (11).
+- Biggest failures: STH SOPR multiple proxy z down +0.5 -30%, realized-price Mayer -26%, active addresses -11%, drawdown -11%, MVRV z up 0 -8.5%, Mayer z up 0 -7%.
+- Compared with the decile thresholds (test_m 10/25, test_n 13/35) the z-score and MA-cross versions are no better. Threshold-cross timing on these charts is not a reliable edge beyond the saved rules.
+
+## (227) SSE Composite patterns, tradable on ASHR/FXI/MCHI: trend refuted OOS, turn of month survives on ASHR (paper candidate) (2026-12-25)
+- SSE 1997-07+ (Yahoo), IS to 2014, OOS 2015+. Buy and hold OOS: SSE +0.9%/yr, ASHR +1.1, FXI +0.2, MCHI +1.4, SPY +12.7. 16 trend / vol rules: best IS close > MA50 +14.7% Sharpe 0.91, OOS +2.1% 0.22; best-of-16 timing p IS 0.04, OOS 0.57; the trend rules run on the ETFs all trail holding.
+- Turn of month (own last session + first 3, 5 bp a side): SSE t 3.3 IS / 2.5 OOS, positive in 6/6 eras and 20/20 windows; best-of-20 p 0.006 / 0.073. ASHR 2015+ +8.1%/yr, Sharpe 0.74, DD -14% (hold +1.7 / 0.20 / -51%), mean trade +0.70%, median +0.55%, ex-top 5% +0.28%, n 144; ASHR minus SPY in window t 2.8. FXI and MCHI medians negative.
+- Dips, RSI2, big days, volume, distance from high: |t| < 1 OOS. After Lunar New Year 5d +1.7% IS / +1.3% OOS, up ~75%, n 17 / 12: weak. ~40 variants searched, so forward-test before money. Report: engine/reports/sse_patterns.md.
+
+## (228) Chinese small caps over Lunar New Year (L-3 -> F+4): survives on CSI 500 in both halves; ASHS candidate, one trade a year (2026-12-25)
+- Follow-up to 227, which called LNY weak from the SSE Composite alone. Buy 3 sessions before the last pre-holiday one, sell at the 5th session after reopening: SSE +3.4% 13/17 to 2014, +2.4% 11/12 2015+ (best of 35 windows p 0.006 all, 0.21 OOS alone).
+- CSI 500 +6.4% 10/10 (2005-14, untouched when tested) and +5.0% 11/12 (2015+), random-window p < 0.001 both; minus CSI 300 +2.4% 9/10 and +3.6% 12/12. CSI 1000 similar.
+- ETFs 2015+: ASHS +4.85% 10/12, less best 2 +2.99%, worst -8% (2020), minus SPY +3.1% t 1.8. ASHR +1.0% 8/12, FXI and MCHI no edge. ASHS trades ~$170k/day, spread not measured. Report: engine/reports/sse_lunar_new_year.md.
+
+## (229) Other yearly moments in Chinese stocks: only Lunar New Year holds in both halves; early November on the watch list (2026-12-25)
+- 8 holidays / meetings + 12 month-ends x 3 windows on CSI 500 / 300, 2005-14 vs 2015+: only Lunar New Year has p < .10 in both. Blind 8-session scan: rank corr between halves +0.01.
+- First 5 sessions of November: CSI 300 +2.9% 11/12 since 2015 (best of 12 month-ends p 0.028), +1.0% 7/10 before; ASHR +3.6% 11/12, minus SPY +2.0% t 1.7. Unconfirmed.
+- New Year, National Day, Labour Day, Qingming, Mid-Autumn, Two Sessions refuted. ASHR turn-of-month without October still +0.60% a trade, t 2.0. Report: engine/reports/china_calendar_scan.md.
+
+## (230) US vs China vs world ex-US (VEU), with and without Canada: move together, no lead-lag, rotation refuted (2026-12-25)
+- Weekly corr SPY/VEU 0.90 -> 0.80, SPY/FXI 0.70 -> 0.36 (2007-14 -> 2021-26). 22 lead-lag pairs by week / month: nothing stable in sign and size.
+- 2015+ SPY +13.1% Sharpe 0.90, VEU +7.4% 0.57, ASHR +1.7%, FXI 0.0%. Every SPY mix with VEU / FXI / ASHR has a lower Sharpe and no smaller drawdown; 32 momentum rotations all below SPY.
+- Ex-Canada proxy 70% EFA + 30% EEM: corr with VEU 0.99+, ~0.4-0.6%/yr lower (Canada did better). Lunar New Year does not carry to VEU beyond SPY. Report: engine/reports/us_china_veu.md.
+
+## (231) When does China beat the US: rare bursts, no reliable forecast; falling US yields the only lead with a stable sign (2026-12-25)
+- SSE in USD beat SPY in 3 of 12 years 2015-26; gap +3.8%/yr to 2014, -10.9%/yr after. Bursts 2005-07, 2008-09, 2014-15, 2024-25; the first three were followed by large losses vs SPY.
+- 14 month-end conditions, 70 tests: US 10y yield down over 6m same sign in both halves (ASHR minus SPY +0.78% vs -2.05% a month 2015+, t 2.7), within luck for 70 tests. China momentum worked to 2014 only. Dollar, copper, yuan, SPY weakness, long lag refuted.
+- February best month vs SPY for the SSE (t 2.0 / 1.3), not FXI: the Lunar New Year effect (228). Report: engine/reports/china_vs_us_when.md.
+
+## (232) P/E z-score against each company's own 5-year history, S&P 500: no edge (2026-12-25)
+- SEC-filed TTM EPS from filing dates, Yahoo prices, membership by month, 2013-01..2026-11. Cheapest minus most expensive fifth, hold 3m: -0.5%/yr t -0.2 (to 2019 +0.6, 2020+ -1.5); holds 1-12m |t| <= 0.2. Cheapest fifth Sharpe 0.74 vs universe 0.93.
+- 3y / 8y windows, earnings yield, one-off-proof EPS (4 x median quarter), within sector, plain P/E: |t| <= 0.9. z < -2, cheap by cause (earnings or price): |t| <= 0.7.
+- Limits: 231 of 897 members have no data, GAAP only, forward P/E untested. Use as a description, not a signal. Report: engine/reports/pe_zscore.md.
+
+## (233) When do stocks cheap vs their own P/E turn up: no exact moment, 13 triggers tested, none reliable (2026-12-25)
+- 731 events (z < -1.5 on both P/E measures, S&P 500, 2013+). Low after a median 47 sessions (middle half 6-160), same as not-cheap stocks on the same dates (46); further drop first median -13%, worst tenth -40%.
+- Excess after 126 sessions: buy at once +0.1%, cross above 200-day +1.8% t 1.5, golden cross +1.9% t 1.6 (both halves positive, best of 13, not significant), 50-day 0.0%, RSI 30 -0.5%.
+- First burst fades: new 60-day high 21d -1.6% t -3.5, beating the market over 3 months -1.3% t -2.9. Report: engine/reports/pe_reversal.md.
+
+## (234) P/E z-score at -2 / -3, and with an RSI crossover: level alone is Covid; z <= -2.5 + RSI(14) back over 30 a 1-month paper candidate (2026-12-25)
+- Buy at z <= -3, hold 12m: +20% excess, but +2.7% t 1.0 (median -2.7%) without Feb-May 2020 entries; z <= -2: +5.4% -> -0.4%.
+- z <= -2 + RSI over its 14d EMA +0.1% at 21d, over 50 -0.3%, over 30 +1.2% t 1.7. z <= -2.5 + RSI over 30 (no Covid, n 135): 21d +3.5% t 3.5, beats 66%, to 2019 +4.1 / 2020+ +3.0, ex-top 5% +2.1%, worst -36%; 63d +3.8% t 2.6; nothing reliable after. Same cross on not-cheap stocks 0.0%. Best-of-12-cells p 0.004; neighbours agree.
+- Limits: picked after seeing both halves; failed companies missing from the data. Report: engine/reports/pe_z_levels_rsi.md.
+
+### 2026-12-25 Account simulation of the 234 rule (`experiments/pe_z_rsi_book.py`)
+10% per trade, 21 sessions, 15 bp a side, idle in SPY: +17.7%/yr, Sharpe 1.03, DD -34% vs SPY +14.1 / 0.87 / -34 (2013-02+, Covid included); gain +3.2%/yr, monthly t 2.6, 10 of 14 years. Idle in cash +4.7 / 0.94 / -9.
+136 trades, mean +4.9%, win 64%, worst -28%. 30 bp a side +17.4%. Stops do not help. Executable, not proven: in-sample rule choice and survivorship remain; paper trade first.
+
+### 2026-12-25 Exits for the 234 rule within 30 calendar days (`experiments/pe_z_rsi_exits.py`)
+138 trades, 15 bp a side, vs SPY: 5 sessions +0.9%, 10 +2.0% t 3.2, 15 +2.7% t 3.8, day 30 +3.6% t 3.3 (win 66%, worst -28%). Targets +5..+15%, RSI 50-70 exits and stops -5..-12% all lower the mean; stops at -8% / -12% leave the worst trade at -28%. Edge flattens after about 20 sessions: time exit at day 30 (or 15 sessions, worst -23%).
+
+## (235) P/E z + RSI swing pushed to a 90% win rate (filters, small target, second buy): reached in both halves, paper only (2026-12-25)
+- z <= -2, RSI(14) back over 30, 1-year low within 10 sessions, 60d volatility >= 35%, half at the next close, half 8% lower, limit +4%, else day 30: win 94% (to 2019 91 / 2020+ 95), n 77, mean +3.0%, vs SPY +2.0%, worst closed -13%, worst on paper -40%.
+- Same entries held to day 30, one buy: 75% win but +7.1%. Ordinary stocks of like volatility with the +5% version: 81% vs 91%, worst -49%. So most of the win rate is the exit; the signal adds ~10 points.
+- 20 filters: fresh low, > 30% off high, 10-day drop > 10%, high volatility help; EPS growth, 1-year uptrend hurt; SPY trend, VIX, sector no help. p 0.07 for the best after shuffling. Filters picked on both halves. Report: engine/reports/pe_z_winrate.md.
