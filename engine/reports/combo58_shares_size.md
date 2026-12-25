@@ -30,3 +30,6 @@ shares leg 68%+ of equity at 2%, 102%+ at 3%, on top of the stack. The live advi
 3% = more leverage on the same edge: +4 points CAGR (+2.2 ex-2020), Sharpe -0.07 full (driven by the 2020 cluster; ex-2020 slightly
 up), DD unchanged. Not adopted yet; the cost is margin in a crash cluster (156% shares gross at the 2020 peak). Untested: 3% with a cap
 on total shares leg gross.
+
+Decision 2026-12-25 (user): stay at 2
+Decision 2026-12-25 (user): stay at 2% per trade for now.
