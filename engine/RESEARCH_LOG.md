@@ -17999,3 +17999,8 @@ Bootstrap: CAGR up 100%, Sharpe down 99% (-0.15..-0.03), DD equal. Risk: 52 open
 - Refuted: long after fee collapse; long puts after fee shock (spread 44% of mid); buyback-by-fee split (99% of names fee < 1.2%). High fee = avoid-long flag (fee >= 200%: 20-session median -7.6%).
 - Reports: market_borrow_stress.md, fee_shock_long.md, fee_collapse.md, fee_shock_puts.md, buyback_authsize_fee.md.
 - 2026-12-25 follow-up (221): robustness passes (cut grid 16/18 cells, all 15 ETFs, VIX-independent, placebo p < 1%), but as a wheel overlay it lowers Sharpe (1.83 -> 1.74 at 0.25x IWM) and deepens max drawdown (-9.6 -> -12.0%); the wheel is already long into those windows. Not added to the stack; idle-cash / paper only. engine/reports/market_borrow_stress.md.
+
+## (221) Gamma squeeze (near-the-money call open interest vs share volume) on the top-2% squeeze alarms: refuted (2026-12-25)
+- 1,993 first-day alarm events (squeeze_combo), ThetaData open interest DTE <= 60 at d-5 and d (94% coverage); label log 187.
+- AUC IS | OOS: call OI / volume 0.42 | 0.52 (wrong sign IS), call OI change 0.50 | 0.49, call/put 0.38 | 0.50, IS-fit combo with alarm score 0.63 | 0.52.
+- Next-open entry, time 10 stop -25% target +30%: all -3.0% | -0.1%, call-OI top third -3.9% | -0.9%, combo top third -4.4% | +1.0% (n 206). Report: engine/reports/squeeze_gamma.md.
