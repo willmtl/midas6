@@ -17982,3 +17982,8 @@ Read: next open loses on Sharpe, OOS and DD; adding it is just more exposure at 
 
 ## 2026-12-25 Noise-band momentum with 0DTE puts instead of a share short (`experiments/noise_band_options.py`)
 - Puts lose: typical trade -19 bp vs -5 bp for the share short, -15.4% without top 5 trades vs +2.2%; long shares + puts below long shares alone. Time decay + spread. Calls on the long side: no gain. Next (untested): inverse ETF (PSQ / SQQQ) bought intraday. Report `reports/noise_band_options.md`.
+
+### 2026-12-25 Luck or breadth: pullback10 vs next open shares leg in the 58.1% mix (`swing_wheel/combo58_shares_luck.py`, report `combo58_shares_luck.md`)
+Per-trade median +15.0% vs +7.7% (p25 +4.3% vs -0.1%). Drop best 20 trades: Sharpe 2.97 vs 2.76, OOS CAGR 51.2 vs 49.6.
+Bootstrap (2000): pullback10 ahead on full Sharpe 100%, OOS CAGR 99%, OOS Sharpe 98%, full CAGR only 69% (2020: next open +13.5).
+Read: Sharpe/OOS edge broad, not a few trades; full CAGR a tie driven by 2020.
