@@ -25,6 +25,7 @@ F, A = F.where(U == True), A.where(U == True)
 S = pd.DataFrame({'htb': (F >= 5).sum(1) / F.notna().sum(1), 'fee': np.log1p(F).median(1), 'avail': A.diff(5).median(1),
                   'n': F.notna().sum(1)})
 S = S[S.n >= 300]
+S.to_csv('engine/reports/market_borrow_stress_rows.csv')
 Z = (S - S.rolling(252, 120).mean().shift(1)) / S.rolling(252, 120).std().shift(1)
 rows = []
 for etf in ('QQQ', 'IWM'):
@@ -36,10 +37,9 @@ for etf in ('QQQ', 'IWM'):
             for oos in (False, True):
                 m = (z.index >= '2024-01-01') == oos
                 rows.append(dict(etf=etf, h=h, sig=k, half='OOS' if oos else 'IS', **{f'q{i + 1}': y[m & (q == i)].median() * 100 for i in range(5)},
-                                 n=int(m.sum()), corr=pd.Series(z[m]).corr(y[m], method='spearman')))
+                                 n=int(m.sum()), corr=z[m].rank().corr(y[m].rank())))
 R = pd.DataFrame(rows)
 out = [f'days {len(S)} ({S.index[0].date()} .. {S.index[-1].date()}), universe median {S.n.median():.0f} names; htb share median {S.htb.median():.1%}',
        'median % return next open -> close h sessions later, by quintile of the 252-day z-score (q1 low stress, q5 high); spearman corr',
        R.round(3).to_string(index=False)]
 print('\n'.join(out)); open('engine/reports/market_borrow_stress.txt', 'w').write('\n'.join(out) + '\n')
-S.join(Z, rsuffix='_z').to_csv('engine/reports/market_borrow_stress_rows.csv')
