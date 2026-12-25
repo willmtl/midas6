@@ -17987,3 +17987,9 @@ Read: next open loses on Sharpe, OOS and DD; adding it is just more exposure at 
 Per-trade median +15.0% vs +7.7% (p25 +4.3% vs -0.1%). Drop best 20 trades: Sharpe 2.97 vs 2.76, OOS CAGR 51.2 vs 49.6.
 Bootstrap (2000): pullback10 ahead on full Sharpe 100%, OOS CAGR 99%, OOS Sharpe 98%, full CAGR only 69% (2020: next open +13.5).
 Read: Sharpe/OOS edge broad, not a few trades; full CAGR a tie driven by 2020.
+
+### 2026-12-25 Shares leg size 2% vs 3% per trade in the 58.1% mix (`swing_wheel/combo58_shares_size.py`, report `combo58_shares_size.md`)
+3%: 62.1 / 2.91 / -11.3 vs 58.1 / 2.98 / -11.3; OOS 55.3 / 2.77 vs 52.7 / 2.72. IS-picked size 4% (no OOS peeking).
+Drop best 20 trades: still +3.2 CAGR. By year: 2020 +22.0, 2025 +8.3, others -0.1..+4.5; ex-2020 +2.2 CAGR, Sharpe 2.97 vs 2.93.
+Bootstrap: CAGR up 100%, Sharpe down 99% (-0.15..-0.03), DD equal. Risk: 52 open trades 2020-04-07 = 156% shares gross at 3%
+(102%+ for 15 days Mar-Apr 2020); advisor has no shares cap. Read: leverage, not a new edge; not adopted.
