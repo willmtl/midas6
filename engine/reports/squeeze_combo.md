@@ -59,6 +59,15 @@ still worse than all events in every config (time 10 / stop -25% / target +30%: 
 the same). **Refuted.**
 
 Reddit mentions (WallStreetBets): **blocked, not tested.** Arctic Shift API returned 500 / redirect loops on every query
+(Retried 2026-12-25 noon: 403 without a browser user agent, 500 with one.)
 (direct and via the VPN proxy, 2026-12-25); the dated WSB dump on Hugging Face (DataDump1/wallstreetbets_reddit) is gated
 behind a login; zchengc/wsb_full has no dates. Unblock: retry Arctic Shift later, a Hugging Face token for the gated set, or
 the Pushshift academic torrents.
+
+Reddit unblock path found (2026-12-25):
+- The Pushshift per-subreddit torrent (2005-06 to 2024-12, infohash 1614740ac8c94505e4ecb9d88be8bed7b6afddd4) has
+  `reddit/subreddits24/wallstreetbets_submissions.zst` at 0.55 GB. Metadata was fetched over DHT with libtorrent (pip, in the container).
+- The download was not run: a torrent client opens a listening port and uploads, which needs the user's permission.
+- The ungated Hugging Face mirror Binxk/pushshift-reddit has only whole-site monthly dumps: 974 GB for 2019-2025, too big.
+- Test once the file is on disk: daily WallStreetBets mentions per ticker (cashtags and uppercase tickers in titles and text),
+  d-4..d count and change vs 60 sessions, added to this model. OOS is 2024 only (the torrent ends 2024-12).
