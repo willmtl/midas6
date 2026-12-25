@@ -94,3 +94,45 @@ Rule update: **trade $1-5B names only** (or size > $5B at half weight).
 
 **Authorization size**: >= 10% of market cap vs 5-10%: same OOS median (+0.34%), overlay 2.55 vs 2.45. Bigger is
 slightly better, not enough to cut the 5-10% bucket.
+
+## Iteration 4: enter in extended hours right after the 8-K is accepted (the big improvement)
+
+Script `engine/experiments/buyback_authsize_ext.py`, raw `buyback_authsize_ext.txt`, rows `buyback_authsize_ext_rows.csv`.
+Acceptance time = EDGAR ACCEPTANCE-DATETIME; Polygon 5-minute bars with pre/post market (`bars5m_ext/`). Entry = open of
+the first bar starting >= acceptance + 5 min; exit = close of the usual trade session (session after the filing session);
+excess vs SPY over the same window. Cost 40 bp for extended-hours entries, 10 bp for the 09:30 open.
+
+Acceptance windows (665 events): post-market 323, pre-market 291, regular 44, after 20:00 7.
+Same events (pre + post filings with an extended-hours bar within 30 min of acceptance, n 344):
+
+| | entry | n | net median | 5%-trimmed mean | worst 5% |
+|---|---|---|---|---|---|
+| IS <=2020 | acceptance + 5 min | 76 | +1.50% | +2.04% | -5.1% |
+| IS <=2020 | next 09:30 open | 76 | +1.06% | +1.01% | -5.0% |
+| OOS 2021+ | acceptance + 5 min | 268 | **+1.12%** | +1.09% | -9.1% |
+| OOS 2021+ | acceptance + 30 min | 221 | +0.78% | +1.13% | -8.4% |
+| OOS 2021+ | next 09:30 open | 268 | +0.43% | +0.42% | -5.6% |
+
+- Median move already done at entry +0.62% OOS; move by the next open +2.54%. The 8-K is still early.
+- By year (net median, extended-hours entry): positive 9 of 10 years (2020 -1.7%); beats the open entry 8 of 10.
+- Liquidity: the entry bar trades a median $64k (25% under $17k). The edge holds in bars >= $100k (OOS net median +0.98%,
+  n 114), so it isn't a thin-bar artifact, but size per trade must stay small (limit orders, a few $10k).
+- Fill caveat: the bar open is a trade print, not our ask. 40 bp assumes a wide extended-hours spread; still unmeasured.
+- Needs automation: parse the 8-K amount within ~5 minutes of acceptance (EDGAR feed + the same regex), market cap from the panel.
+
+Verdict: **lead upgraded.** About 45 trades/yr at ~+1.1% net median vs ~85/yr at +0.4% from the open. Next step: paper log
+of live extended-hours quotes (bid/ask at acceptance + 5 min) to measure the real cost.
+
+## Iteration 5: at-the-money calls instead of stock (refuted)
+
+Script `engine/experiments/buyback_authsize_options.py`, raw `buyback_authsize_options.txt`. 539 of 678 events had a
+ThetaData 5-minute chain. Buy the at-the-money call (put-call parity strike) of the first Friday >= 4 days out at the
+09:35 ask, sell at the 15:50 bid.
+
+| | n | call ask-to-bid median | call mid-to-mid median | bid-ask spread / premium, median | stock open-to-close median |
+|---|---|---|---|---|---|
+| IS <=2020 | 151 | -21.4% | +11.1% | 35% | +0.56% |
+| OOS 2021+ | 388 | -37.2% | -0.0% | 50% | +0.49% |
+
+The spread on these mid-cap weeklies is far bigger than the ~0.5% move. Even at mid it's flat OOS (theta plus
+the 09:30-09:35 move we miss). Calls don't scale the trade; stock (extended-hours entry) stays the form.

@@ -1,11 +1,12 @@
 """Shares vs calls by true IV rank on every swing name (user, 2026-12-24: "did we test stock vs calls depending on ivr" /
 "fix the data issue and keep trying"). bull_call_ivr had IV rank on only 8 names (13 trades): the full-year 15:50 chains
-are too costly. Here IV rank comes from ThetaData's EOD greeks (data.iv_day): 30d ATM IV on one session per week over
-the year before each entry; rank = (IV on the session before entry - min) / (max - min) of those weekly samples.
+are too costly. Here IV rank comes from ThetaData's EOD greeks (data.iv_day): 30d ATM IV on one session every other week
+over the year before each entry, plus the session before entry; rank = (IV on the session before entry - min) /
+(max - min) of those samples.
 Per trade: shares (swing path) and one 45d call at delta 0.5 / 0.7 (strike nearest the target delta), held to the swing
 exit, marked daily, scaled to the shares' IS risk (k fixed on IS over all trades), f 10%, blended at w10%.
 Tables: by IV rank thirds; the hybrid (call when IV rank < cut, shares otherwise) for cuts 0.2 / 0.33 / 0.5, cut picked on IS.
-Shortcut: rank on weekly samples (52 points), not daily; the EOD IV is ThetaData's 17:15 close, not 15:50.
+Shortcut: rank on biweekly samples (~26 points), not daily (weekly fetches ran ~4s each, ~5h); the EOD IV is ThetaData's 17:15 close, not 15:50.
 Usage: QUOTE=15:50 TK=QQQ THREADS=1 python -u -m engine.experiments.bull_call.bull_call_ivrank"""
 import numpy as np
 import pandas as pd
@@ -14,10 +15,12 @@ from engine.experiments.bull_call.bull_call_swing2 import T, row, show, sess
 from engine.experiments.bull_call.bull_call_ivr import call, shares, book
 
 tr = T.copy()
-W = {}   # ticker -> weekly sample sessions needed
+cal = data.bars('QQQ').index   # full calendar: sess starts in 2020, so early-2020 entries had no year before to sample
+W = {}   # ticker -> sample sessions needed (weeks with an even ordinal: a subset of the weekly days fetched first)
 for r in tr.itertuples():
-    s = sess[(sess >= r.d_in - pd.Timedelta(days=365)) & (sess < r.d_in)]
-    W.setdefault(r.tk, set()).update(pd.Series(s, index=s).groupby(s.to_period('W')).max())
+    s = cal[(cal >= r.d_in - pd.Timedelta(days=365)) & (cal < r.d_in)]
+    wk = pd.Series(s, index=s).groupby(s.to_period('W')).max()
+    W.setdefault(r.tk, set()).update(wk[[p.ordinal % 2 == 0 for p in wk.index]].tolist() + list(s[-1:]))
 print(f"{len(tr)} trades, {len(W)} names, {sum(map(len, W.values()))} sample sessions", flush=True)
 IV = {}
 for n, (t, days) in enumerate(sorted(W.items())):
@@ -25,8 +28,11 @@ for n, (t, days) in enumerate(sorted(W.items())):
 
 
 def rank(r):
-    s = IV[r.tk]; s = s[(s.index >= r.d_in - pd.Timedelta(days=365)) & (s.index < r.d_in)]
-    if len(s) < 26:
+    s = IV[r.tk]
+    if s.empty:
+        return np.nan
+    s = s[(s.index >= r.d_in - pd.Timedelta(days=365)) & (s.index < r.d_in)]
+    if len(s) < 13 or s.index[-1] != cal[cal < r.d_in][-1]:   # need the session before entry
         return np.nan
     return (s.iloc[-1] - s.min()) / (s.max() - s.min()) if s.max() > s.min() else np.nan
 

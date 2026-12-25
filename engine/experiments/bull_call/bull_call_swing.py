@@ -24,7 +24,7 @@ TKS = set('AAPL AMZN AVGO GOOGL JPM META NFLX TSLA SBUX MS BAC WFC INTU CRM INTC
 T = pd.read_csv('engine/.cache/swing_entry.csv', parse_dates=['d_in', 'd_out'])
 T = T[(T.entry == 'pullback10') & T.rule.str.contains('4%') & (T.d_in >= '2020-01-01') & (T.d_in <= '2025-11-30')]
 T['tk'] = T.t.replace(MAP); T = (T if os.environ.get('NAMES') == 'all' else T[T.tk.isin(TKS)]).sort_values('d_in')
-calls = lambda tk, d: (lambda g: g[g.right == 'C'])(data.chain_day(tk, d))
+calls = lambda tk, d: (lambda g: g[g.right == 'C'])(data.chain_day(tk, d, max_dte=int(os.environ.get('MAXDTE', 60))))   # MAXDTE=200: long-dated chains (own cache)
 
 
 def spot(tk, d):
