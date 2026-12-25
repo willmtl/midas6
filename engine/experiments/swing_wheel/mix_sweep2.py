@@ -79,7 +79,7 @@ V12 = fit3(np.r_[V2[:n], Z], range(2 * n)); show("ideas 1 + 2 together, refit", 
 Av = A1v
 
 print("\n=== 4. stack weight by QQQ implied vol (VXN) ===")
-vxn = data.fred('VXNCLS').shift(1); vxn.index = pd.to_datetime(vxn.index); vxn = vxn.reindex(ix).ffill().to_numpy()
+vxn = D_.fred('VXNCLS').shift(1); vxn.index = pd.to_datetime(vxn.index); vxn = vxn.reindex(ix).ffill().to_numpy()
 qx = (c.pct_change().reindex(ix).fillna(0) - bill).to_numpy()
 for lo, hi in ((0, 15), (15, 20), (20, 25), (25, 30), (30, 40), (40, 999)):
     k = (vxn >= lo) & (vxn < hi)
