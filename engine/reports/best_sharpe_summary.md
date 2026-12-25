@@ -39,3 +39,5 @@ The only bull call variant, out of every universe tested, that does not lower th
 ## Tried and refuted this push (reports in engine/reports/)
 combo_all, combo_lev, btc_basis, rsi2_wide, rsi2_puts, rsi2_stocks, rsi2_short, tsy_month_end, night_day_misc,
 russell_recon_bound, tangency_bound. Paths left: paid data only (Russell membership, futures/FX tick data).
+
+- Long-only (no shorts) best, 2026-12-25: guarded stack+swing 65% + shares on swing entries 10% + RSI(2) 25%, 2.79 excess (IS 2.99, OOS 2.56); x1.5 48% CAGR / -10.9% DD. Regime-switched weights overfit. `combo_longonly_regime.md`.

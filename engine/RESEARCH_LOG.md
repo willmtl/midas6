@@ -17851,3 +17851,9 @@ a lower delta. Code: engine/experiments/ideas25/stack_park.py.
 - 1,993 first-day top-2% alarm events (IS 1,193 / OOS 800), base rate 7.5% / 5.5%; ThetaData EOD chains (95% coverage), IBorrowDesk, EODHD sentiment and insider buys; one L2 logistic fit on IS.
 - Detection AUC IS | OOS: alarm 0.514 | 0.608, combined 0.743 | 0.618; top-third precision OOS 7.4% alarm vs 6.7% combined. IS gain is overfit.
 - Hits vs misses barely differ on any input; insider buys on only 280 events. Entries: combined top third worse than all events in every config (time 10, stop -25%, target +30%: OOS median -2.1% vs -0.2%). Report: engine/reports/squeeze_combo.md.
+
+### 2026-12-25 Best long-only combo with dynamic allocation (`swing_wheel/combo_longonly_regime.py`, `combo_longonly2.py`) — report `engine/reports/combo_longonly_regime.md`
+Goal: best CAGR + Sharpe without shorting (shells, short QQQ, ATM short, L/S CEF/ETF, ETF trend, FX carry out). Excess-of-bills Sharpe.
+- Round 1, regime weights (QQQ 200d trend x 20d vol) over stack+swing / RSI(2) / CEF / QQQ / TLT / GLD / bills: OOS 2.18-2.30, all below static and below the vol5 guard alone (2.39). REFUTED: overfit.
+- Round 2: guarded stack+swing 65% + shares on swing entries 10% + RSI(2) 25%: 30.4% / 2.79 / -7.3% (IS 2.99, OOS 2.56, ex top 10 days 2.53); x1.5: 48.0% / 2.77 / -10.9% (OOS 45.1% / 2.54). Ridge: RSI(2) 15-35% all OOS 2.53-2.59. 20d vol targeting hurts (2.49).
+- Best long-only result; dynamic part that holds = vol5 > 35% guard only.
