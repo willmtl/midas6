@@ -18034,6 +18034,7 @@ Better in 5/7 years, 2020 -9.8 (cap binds). Neighbours cap 15-30 at 3-4% hold; c
 ## (225) Short-squeeze fade (log 193), walk-forward by year over all 1,080 configs, borrow fees charged: still weak (2026-12-25)
 - Re-picked each year on earlier years: by median, next-year n 50, median +4.0%, mean -1.5%, ex-top 5% -5.0%; by mean ex-top 5%, n 63, median +4.7%, mean +2.6%, ex-top 5% +0.7%, worst -81.6%.
 - Paper setup (log 195) by year: 2020 -11%, 2022 -26%, others +10..+25%; its 2020-23 neighbours -25%..-1%. Keep paper-only. Report: engine/reports/squeeze_fade_wf.md.
+- 2026-12-25 follow-up (226): borrow stress as a gate. Wheel 1.5x after dip + stress: CAGR 31.3 -> 35.5%, maxDD -9.6 -> -9.9%, Sharpe 1.83 -> 1.76 (2024+ 1.73 -> 1.81). Buyback skip-on-high-stress: high +0.27% vs mid +0.54% (IS and OOS same sign, ~1 SE). Noise band: no effect. No gate added. engine/reports/borrow_stress_gate.md.
 
 ## 2026-12-25 — bitbo.io chart list (from its public sitemap, https://charts.bitbo.io/sitemap.xml; pages themselves are behind a Cloudflare check, not scraped)
 About 230 chart pages. Sorted for the bitbo TODO (rebuild from free data, test on top of the saved BTC sleeve):
@@ -18155,6 +18156,14 @@ Result: 27 of 60 kept a positive out-of-sample edge, coin-flip median 30 (95th p
 - Same entries held to day 30, one buy: 75% win but +7.1%. Ordinary stocks of like volatility with the +5% version: 81% vs 91%, worst -49%. So most of the win rate is the exit; the signal adds ~10 points.
 - 20 filters: fresh low, > 30% off high, 10-day drop > 10%, high volatility help; EPS growth, 1-year uptrend hurt; SPY trend, VIX, sector no help. p 0.07 for the best after shuffling. Filters picked on both halves. Report: engine/reports/pe_z_winrate.md.
 
+## (236) Squeeze signals as an accelerant to our techniques: none (2026-12-25)
+- Buyback authorization lead split by SI / shares, days to cover, squeeze score at filing: high-SI top third open -> close OOS median +0.50% vs +0.26% rest, but mean ex-top 5% -0.16% vs +0.22% and 5-session hold worse; days to cover and score top thirds worse. SI >= 10% OOS +1.00% (n 23) with no IS support.
+- Squeeze waves (most-shorted basket beats universe) as QQQ wheel timing: broad waves lift IS h20 (+3.7% vs +2.3%) but OOS +1.7% vs +1.6%; sharp waves flip sign OOS (n 3-23). 7-session -3% low risk no different OOS.
+- Short-side techniques and the borrow-stress dip lead (n 13-14) not tested. Report: engine/reports/squeeze_accel.md.
+## (236) polymm taker mode and fibre-speed maker: no edge (2026-12-25)
+- Fill-and-kill takes at stale Polymarket prices, 50 ms taker delay, fee curve; home and fibre speed (10 ms orders, 50/100 ms Binance head start), edge 2c/4c. 18.5 h holiday data, 1,544 windows.
+- Every run negative without the best 5% (taker -$39k to -$53k, maker at fibre speed about -$20k). Taker halves disagree (second half positive even at home speed: direction, not speed). Taker 30 s markout -0.5c/share with fibre: the quotes left when our order lands are the ones fair value gets wrong.
+- Best: maker at fibre 100 ms, -$1.6k total, median -$2.83, both halves negative. Report: `reports/polymm_taker_1.md`. Next: retest with the perpetual futures feed and January data before buying any feed.
 ### 2026-12-25 BTC legs on the 58.1% mix (`onchain_btc/btc_mix58.py`, report `btc_mix58.md`)
 Saved BTC sleeve (gated QQQ > 200d) 20% + capitulation DCA 20%: 80.8 / 3.40 / -12.0 vs 58.1 / 2.98 / -11.3; OOS 65.8 / 2.99 vs 52.7 / 2.72.
 Realistic (+1 day lag, 30 bp per change): 74.9 / 3.20 / -11.4, OOS 60.7 / 2.84; ex-2020 62.5 / 3.05 vs 51.7 / 2.93. Corr 0.02 with the mix;
