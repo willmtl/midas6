@@ -17795,3 +17795,10 @@ Sample: every Nasdaq threshold-list joiner 2019-09..2026-11, shortable at IB (n 
 - Report `reports/vix_high_spread.md`. Threshold-sensitive: SPY 12:30 put spread settle VIX 25-30 -0.7, >28 +3.9, >30 +5.8.
   It doesn't rise smoothly with VIX. ~80% of days are 2020/2022 (one regime), month-clustered t 2-3.6, out-of-sample 16 days (exe -0.8).
   SPY/QQQ/SPXW share the days, so they are one signal, not three. Watch-list / paper only.
+
+## 2026-12-25 High IBKR borrow fee as a short signal, all US names (fee alone refuted; Reg SHO interaction holds)
+4693 events: a name's fee first reaches 50 / 100 / 200% after 30 days below; shortable, price >= $5/$10, $1M/day, 2017-2026. Short 20 sessions, real fee, IWM hedge.
+- The fee alone loses: >= $10, fee >= 100%, median -5.7% (n 890; IS -5.2, OOS -6.4). This holds at every threshold, every horizon from 5 to 40 sessions, IS and OOS.
+- The same events while on the Reg SHO threshold list: fee >= 100% median +6.9% (n 43; IS +2.9, OOS +12.2; ex-top5% +9.0; worst -28); fee >= 200% median +12.5% (n 35).
+- The lead narrows to Reg SHO list plus fee >= 100%. Still a paper-trade lead (about 20 IS trades).
+- Report: `engine/reports/fee_shock_short.md`.
