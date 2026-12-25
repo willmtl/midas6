@@ -17959,3 +17959,8 @@ Overlay: full guarded stack+swing + shares 0.1 + buyback day trade 0.1 + noise-b
 ## (218) Short-squeeze way in at the market level (most-shorted basket after it starts beating the market): refuted (2026-12-25)
 - Top-10% short interest / shares basket (median 162 names), signal basket beat universe >= 3-15% over 5/10/20 sessions, hold 5/10/20, raw and hedged.
 - Always-on hedged CAGR IS +6.8%, OOS +0.8%. Walk-forward raw n 26 median +0.7%, ex-top 5% mean -0.8%, ex-2021 median -1.9%; hedged median -0.1%. Hedged IS-best (k 10 >= 5%, hold 20) IS +5.9% -> OOS -2.8%. Report: engine/reports/squeeze_wave.md.
+
+## (219) Short-squeeze way in on the short-interest report (covering under way, or shorts piling into a rally): refuted (2026-12-25)
+- 13,459 Polygon SI reports on names >= 15% SI/shares, 2020+, bought at the close on the usable day (settlement + 8 sessions); grid SI change 10/20/40%, 10-session return 0/10/25%, hold 5/10/20, stop none/-25%.
+- Walk-forward next-year median: covering -3.5% (n 149, ex-2021 -2.3%), piling -5.7% (n 85); control (all reports, same exits) -1.7%. Piling IS-best +3.8% IS -> -5.8% OOS.
+- High-SI names drift down after reports (hold 5: IS -0.7%, OOS -1.5%). Report: engine/reports/squeeze_siprint.md.
