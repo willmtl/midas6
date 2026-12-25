@@ -17943,6 +17943,7 @@ Overlay: full guarded stack+swing + shares 0.1 + buyback day trade 0.1 + noise-b
 - Paper trade: reverse-split leg added to `engine/experiments/atm_paper.py` (src=rsplit: splits executed 10-14 days ago, close >= $3, dvol >= $1M, IBKR shares; 20 sessions, 10% close stop incl. fee). Dry run 2026-12-25: 3 liquid names, 1 shortable (BLNK, fee 8.6%).
 - Stop plateau: stock offering + reverse split mix OOS 3.19 / 3.21 / 3.19 / 3.15 at stops 7.5 / 10 / 12.5 / 15% (no-10-best 2.76-2.84); not a spike. Without the best 5% of trades still 2.68-2.73 (below reference 2.82).
 - 216 Pooled short sleeves (stock offering + reverse split stop + Reg SHO / high fee / auditor): mix OOS 2.46-2.80, below log 215 (3.21) and reference 2.82; refuted. engine/reports/short_pool_mix.md
+- Dry-run advisor for the long-only 58% strategy: `engine/live/plan_live.py` (open / nb / loop; alerts to stdout, engine/live/state/plan.log, $ALERT_WEBHOOK; no orders). Noise-band replay matches noise_band_perfect.run on 127 days 2026-05..11 (44 buys, 0 mismatches). Swing / buyback rules copied from swing_dump3.py and buyback_authsize.py; live market cap from yfinance (backtest: buyback_panel.csv).
 
 ## (216) Short-squeeze dip entry (log 199 lead) tested properly: refuted (2026-12-25)
 - The log 198 config was the best of 1,908, so its IS / OOS split is biased. Walk-forward (pick the best of 4,224 dip configs on earlier years, trade the next year, 2021-26): n 114, median -11.3%, mean ex-top 5% -6.4%.
@@ -17954,3 +17955,17 @@ Overlay: full guarded stack+swing + shares 0.1 + buyback day trade 0.1 + noise-b
 ## (218) polymm: first backtest, 18.5 h holiday recording, default params (2026-12-25)
 - 1524 windows: median -$14, both halves negative, all markets negative except xrp 5m (flat); without best 5% worse. Adverse selection: quoted edge +2c/share, 30 s markout -1.5c, 57-61% of fills against us. ~t -3 on ~500 effective windows: default params lose, more data won't change it.
 - Binance stand-in matched official resolutions 97.3% (30/1132 mismatches, near strike). Next: parameter sweep (half_spread, stop_before_end_s, bn_lead_ms, assets) picked on first half, judged on second. Report: engine/reports/polymm_backtest_1.md.
+
+## (217) Short-squeeze way in with an earnings catalyst: refuted (2026-12-25)
+- 44,651 earnings reactions 2020+ (alarm 874, high short interest 15,594, control 28,183). Entries: hold through the report, buy the reaction close or next open after a gap >= 5/10/20%; stops none/-15/-25%, hold 5/10/20.
+- Walk-forward next-year median: alarm -6.6% (n 329), high short interest -1.4% (n 777), control +1.2%. Alarm IS-best (next open after gap >= 10%, 20 sessions) +7.4% IS, -12.5% OOS.
+- High short interest gap >= 20% bought at the reaction close: +1.9% IS / +2.1% OOS, but at the next open only +0.6% / +1.1%: noise; not squeeze-specific. Report: engine/reports/squeeze_earn.md.
+
+## (219) Short-squeeze way in at the market level (most-shorted basket after it starts beating the market): refuted (2026-12-25)
+- Top-10% short interest / shares basket (median 162 names), signal basket beat universe >= 3-15% over 5/10/20 sessions, hold 5/10/20, raw and hedged.
+- Always-on hedged CAGR IS +6.8%, OOS +0.8%. Walk-forward raw n 26 median +0.7%, ex-top 5% mean -0.8%, ex-2021 median -1.9%; hedged median -0.1%. Hedged IS-best (k 10 >= 5%, hold 20) IS +5.9% -> OOS -2.8%. Report: engine/reports/squeeze_wave.md.
+
+## (220) Short-squeeze way in on the short-interest report (covering under way, or shorts piling into a rally): refuted (2026-12-25)
+- 13,459 Polygon SI reports on names >= 15% SI/shares, 2020+, bought at the close on the usable day (settlement + 8 sessions); grid SI change 10/20/40%, 10-session return 0/10/25%, hold 5/10/20, stop none/-25%.
+- Walk-forward next-year median: covering -3.5% (n 149, ex-2021 -2.3%), piling -5.7% (n 85); control (all reports, same exits) -1.7%. Piling IS-best +3.8% IS -> -5.8% OOS.
+- High-SI names drift down after reports (hold 5: IS -0.7%, OOS -1.5%). Report: engine/reports/squeeze_siprint.md.

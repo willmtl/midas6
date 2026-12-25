@@ -1,0 +1,91 @@
+days 1755, basket names/day median 162
+  always-on IS: basket CAGR +12.4%, universe +8.0%, hedged +6.8%
+  always-on OOS: basket CAGR +12.2%, universe +14.0%, hedged +0.8%
+
+== raw: per config median IS | OOS (n), sum IS | OOS
+  k  5 beat >=  3% hold  5   -0.9% |  -0.3%  (n 39 | 36)  sum -16.9% |  -8.7%
+  k  5 beat >=  3% hold 10   +1.3% |  -0.0%  (n 32 | 29)  sum +49.1% |  -5.6%
+  k  5 beat >=  3% hold 20   +5.2% |  +0.3%  (n 23 | 21)  sum +103.4% | +10.7%
+  k  5 beat >=  5% hold  5   +0.0% |  +1.6%  (n 20 | 11)  sum  -6.6% |  +7.4%
+  k  5 beat >=  5% hold 10   +3.2% |  +2.1%  (n 18 | 11)  sum +64.4% | +12.6%
+  k  5 beat >=  5% hold 20   +3.9% |  -1.3%  (n 13 | 9)  sum +76.4% |  -3.5%
+  k  5 beat >= 10% hold  5   +1.8% |  +nan%  (n 3 | nan)  sum  -6.8% |  +nan%
+  k  5 beat >= 10% hold 10   -5.3% |  +nan%  (n 3 | nan)  sum  -7.7% |  +nan%
+  k  5 beat >= 10% hold 20  -10.1% |  +nan%  (n 3 | nan)  sum -22.5% |  +nan%
+  k  5 beat >= 15% hold  5  -13.2% |  +nan%  (n 1 | nan)  sum -13.2% |  +nan%
+  k  5 beat >= 15% hold 10  -12.7% |  +nan%  (n 1 | nan)  sum -12.7% |  +nan%
+  k  5 beat >= 15% hold 20  -14.5% |  +nan%  (n 1 | nan)  sum -14.5% |  +nan%
+  k 10 beat >=  3% hold  5   +0.2% |  +0.4%  (n 50 | 39)  sum +17.0% | +14.4%
+  k 10 beat >=  3% hold 10   +2.5% |  -1.0%  (n 32 | 26)  sum +80.9% | -17.4%
+  k 10 beat >=  3% hold 20   +6.5% |  +0.2%  (n 23 | 19)  sum +137.1% | +24.8%
+  k 10 beat >=  5% hold  5   +1.3% |  -1.0%  (n 25 | 21)  sum +28.5% | -10.0%
+  k 10 beat >=  5% hold 10   +5.5% |  +1.3%  (n 17 | 16)  sum +63.7% |  -4.2%
+  k 10 beat >=  5% hold 20  +11.0% |  -3.0%  (n 12 | 14)  sum +87.0% | -16.8%
+  k 10 beat >= 10% hold  5   +1.2% |  -6.7%  (n 6 | 2)  sum  -3.5% | -13.4%
+  k 10 beat >= 10% hold 10   +1.7% |  -6.3%  (n 5 | 2)  sum  -4.6% | -12.5%
+  k 10 beat >= 10% hold 20   -6.6% |  -8.5%  (n 4 | 2)  sum  -3.4% | -17.0%
+  k 10 beat >= 15% hold  5   -5.7% |  +nan%  (n 2 | nan)  sum -11.4% |  +nan%
+  k 10 beat >= 15% hold 10   -1.2% |  +nan%  (n 2 | nan)  sum  -2.4% |  +nan%
+  k 10 beat >= 15% hold 20   -6.2% |  +nan%  (n 2 | nan)  sum -12.4% |  +nan%
+  k 20 beat >=  3% hold  5   +0.2% |  -0.8%  (n 65 | 48)  sum +50.4% | -36.4%
+  k 20 beat >=  3% hold 10   +1.5% |  -0.1%  (n 39 | 29)  sum +102.1% | -10.2%
+  k 20 beat >=  3% hold 20   +5.1% |  -1.3%  (n 23 | 18)  sum +87.7% | +11.4%
+  k 20 beat >=  5% hold  5   +0.9% |  -0.8%  (n 44 | 32)  sum +38.4% | -27.8%
+  k 20 beat >=  5% hold 10   +2.6% |  +0.5%  (n 28 | 21)  sum +94.8% |  +2.0%
+  k 20 beat >=  5% hold 20   +3.0% |  +2.2%  (n 17 | 13)  sum +80.9% | +14.6%
+  k 20 beat >= 10% hold  5   +1.4% |  -1.3%  (n 20 | 7)  sum +19.6% |  -5.9%
+  k 20 beat >= 10% hold 10   +2.8% |  -2.0%  (n 13 | 5)  sum +21.4% | -10.1%
+  k 20 beat >= 10% hold 20   -2.9% |  +4.5%  (n 9 | 4)  sum +32.6% | +13.9%
+  k 20 beat >= 15% hold  5   -1.7% |  -3.1%  (n 6 | 2)  sum -12.6% |  -6.3%
+  k 20 beat >= 15% hold 10   -4.4% |  +4.3%  (n 5 | 1)  sum -16.2% |  +4.3%
+  k 20 beat >= 15% hold 20   +0.3% |  -2.0%  (n 4 | 1)  sum  -2.8% |  -2.0%
+  positive median IS 64%, OOS 28%, both 22%
+  walk-forward: 2021: k 20 >= 5% hold 10 -> +1.8% (n 6); 2022: k 10 >= 5% hold 10 -> +1.2% (n 3); 2023: k 20 >= 3% hold 20 -> +1.9% (n 7); 2024: k 10 >= 5% hold 20 -> -7.1% (n 4); 2025: k 20 >= 5% hold 20 -> +11.3% (n 5); 2026: k 20 >= 10% hold 20 -> -4.5% (n 1)
+    next-year n  26 median  +0.7% win  54% mean  +0.7% ex-top5%  -0.8% ex-best3  -1.5% worst -16.0% best +19.5% ex-2021 median  -1.9%
+  IS-best k 10 >= 5% hold 20
+    IS  n  12 median +11.0% win  67% mean  +7.3% ex-top5%  +5.5% ex-best3  +0.8% worst -19.2% best +26.8% ex-2021 median +12.9%
+    OOS n  14 median  -3.0% win  36% mean  -1.2% ex-top5%  -2.8% ex-best3  -4.5% worst -13.5% best +19.5% ex-2021 median  -3.0%
+
+== hedged: per config median IS | OOS (n), sum IS | OOS
+  k  5 beat >=  3% hold  5   -0.8% |  -1.2%  (n 39 | 36)  sum -29.2% | -26.0%
+  k  5 beat >=  3% hold 10   -0.3% |  -1.2%  (n 32 | 29)  sum  -4.5% | -16.3%
+  k  5 beat >=  3% hold 20   +1.7% |  -0.3%  (n 23 | 21)  sum +36.4% | -13.7%
+  k  5 beat >=  5% hold  5   -0.4% |  +1.6%  (n 20 | 11)  sum -21.7% |  +2.3%
+  k  5 beat >=  5% hold 10   +0.8% |  -0.0%  (n 18 | 11)  sum +11.4% |  +5.7%
+  k  5 beat >=  5% hold 20   +0.0% |  -1.5%  (n 13 | 9)  sum +25.5% |  -5.4%
+  k  5 beat >= 10% hold  5   -2.9% |  +nan%  (n 3 | nan)  sum  -7.6% |  +nan%
+  k  5 beat >= 10% hold 10   -3.7% |  +nan%  (n 3 | nan)  sum -10.1% |  +nan%
+  k  5 beat >= 10% hold 20   -5.4% |  +nan%  (n 3 | nan)  sum -15.0% |  +nan%
+  k  5 beat >= 15% hold  5   -5.4% |  +nan%  (n 1 | nan)  sum  -5.4% |  +nan%
+  k  5 beat >= 15% hold 10   -5.4% |  +nan%  (n 1 | nan)  sum  -5.4% |  +nan%
+  k  5 beat >= 15% hold 20   -6.0% |  +nan%  (n 1 | nan)  sum  -6.0% |  +nan%
+  k 10 beat >=  3% hold  5   -0.4% |  -0.1%  (n 50 | 39)  sum -11.8% | -10.9%
+  k 10 beat >=  3% hold 10   -0.1% |  -1.6%  (n 32 | 26)  sum +27.6% | -22.7%
+  k 10 beat >=  3% hold 20   +1.7% |  -0.3%  (n 23 | 19)  sum +57.5% |  -0.9%
+  k 10 beat >=  5% hold  5   +0.3% |  -0.5%  (n 25 | 21)  sum  +8.4% | -13.2%
+  k 10 beat >=  5% hold 10   +1.5% |  -0.8%  (n 17 | 16)  sum +25.5% | -10.0%
+  k 10 beat >=  5% hold 20   +5.9% |  -2.8%  (n 12 | 14)  sum +45.4% | -19.1%
+  k 10 beat >= 10% hold  5   +0.3% |  -4.5%  (n 6 | 2)  sum  -3.5% |  -9.1%
+  k 10 beat >= 10% hold 10   -1.4% |  -4.7%  (n 5 | 2)  sum  -0.6% |  -9.4%
+  k 10 beat >= 10% hold 20   -3.5% |  -5.4%  (n 4 | 2)  sum  -0.4% | -10.8%
+  k 10 beat >= 15% hold  5   -4.1% |  +nan%  (n 2 | nan)  sum  -8.3% |  +nan%
+  k 10 beat >= 15% hold 10   -3.2% |  +nan%  (n 2 | nan)  sum  -6.4% |  +nan%
+  k 10 beat >= 15% hold 20   -5.7% |  +nan%  (n 2 | nan)  sum -11.4% |  +nan%
+  k 20 beat >=  3% hold  5   -0.5% |  -0.7%  (n 65 | 48)  sum -17.8% | -36.4%
+  k 20 beat >=  3% hold 10   +0.3% |  -0.8%  (n 39 | 29)  sum +33.6% | -19.2%
+  k 20 beat >=  3% hold 20   +1.3% |  -1.4%  (n 23 | 18)  sum +28.7% |  -7.4%
+  k 20 beat >=  5% hold  5   -0.1% |  -0.8%  (n 44 | 32)  sum  +0.1% | -25.2%
+  k 20 beat >=  5% hold 10   +0.5% |  -1.4%  (n 28 | 21)  sum +31.6% |  -7.5%
+  k 20 beat >=  5% hold 20   -0.1% |  +1.0%  (n 17 | 13)  sum +29.3% |  -1.2%
+  k 20 beat >= 10% hold  5   +0.2% |  -1.6%  (n 20 | 7)  sum  +3.3% |  -4.5%
+  k 20 beat >= 10% hold 10   +0.3% |  -1.9%  (n 13 | 5)  sum  +5.4% |  -8.1%
+  k 20 beat >= 10% hold 20   -0.5% |  +1.4%  (n 9 | 4)  sum +14.2% |  +4.8%
+  k 20 beat >= 15% hold  5   -1.1% |  -1.7%  (n 6 | 2)  sum  -7.4% |  -3.3%
+  k 20 beat >= 15% hold 10   -1.7% |  +4.1%  (n 5 | 1)  sum  -6.5% |  +4.1%
+  k 20 beat >= 15% hold 20   -1.8% |  -0.8%  (n 4 | 1)  sum  -6.9% |  -0.8%
+  positive median IS 36%, OOS 11%, both 0%
+  walk-forward: 2021: k 10 >= 3% hold 10 -> -0.3% (n 7); 2022: k 20 >= 5% hold 20 -> -0.1% (n 3); 2023: k 10 >= 3% hold 20 -> +3.2% (n 5); 2024: k 10 >= 5% hold 20 -> -3.6% (n 4); 2025: k 5 >= 5% hold 10 -> +2.6% (n 5); 2026: k 5 >= 5% hold 10 -> -2.0% (n 3)
+    next-year n  27 median  -0.1% win  44% mean  +0.2% ex-top5%  -0.3% ex-best3  -0.5% worst  -7.8% best  +7.3% ex-2021 median  -0.1%
+  IS-best k 10 >= 5% hold 20
+    IS  n  12 median  +5.9% win  67% mean  +3.8% ex-top5%  +2.7% ex-best3  +0.5% worst  -9.4% best +16.2% ex-2021 median  +6.1%
+    OOS n  14 median  -2.8% win  29% mean  -1.4% ex-top5%  -2.6% ex-best3  -3.9% worst -12.0% best +15.3% ex-2021 median  -2.8%
