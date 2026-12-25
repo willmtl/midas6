@@ -10,7 +10,7 @@ IS 2020-23, OOS 2024+. Script `engine/experiments/squeeze_ssr.py`, output `squee
 
 | buy close, no stop, median IS / OOS | hold 1 | hold 3 | hold 5 |
 |---|---|---|---|
-| Rule 201 trigger (n ~3,700 / 3,500) | -0.9% / -1.3% | -2.3% / -2.4% | see txt |
+| Rule 201 trigger (n ~3,700 / 3,500) | -0.9% / -1.3% | -2.3% / -2.4% | -1.8% / -3.1% |
 | near miss (n ~5,000 / 5,200) | -1.0% / -1.0% | -1.3% / -1.2% | -1.0% / -1.3% |
 | all name-days (sample) | -0.7% / -0.8% | -0.7% / -0.9% | -0.8% / -0.8% |
 
