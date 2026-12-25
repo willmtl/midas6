@@ -18154,3 +18154,9 @@ Result: 27 of 60 kept a positive out-of-sample edge, coin-flip median 30 (95th p
 - z <= -2, RSI(14) back over 30, 1-year low within 10 sessions, 60d volatility >= 35%, half at the next close, half 8% lower, limit +4%, else day 30: win 94% (to 2019 91 / 2020+ 95), n 77, mean +3.0%, vs SPY +2.0%, worst closed -13%, worst on paper -40%.
 - Same entries held to day 30, one buy: 75% win but +7.1%. Ordinary stocks of like volatility with the +5% version: 81% vs 91%, worst -49%. So most of the win rate is the exit; the signal adds ~10 points.
 - 20 filters: fresh low, > 30% off high, 10-day drop > 10%, high volatility help; EPS growth, 1-year uptrend hurt; SPY trend, VIX, sector no help. p 0.07 for the best after shuffling. Filters picked on both halves. Report: engine/reports/pe_z_winrate.md.
+
+### 2026-12-25 BTC legs on the 58.1% mix (`onchain_btc/btc_mix58.py`, report `btc_mix58.md`)
+Saved BTC sleeve (gated QQQ > 200d) 20% + capitulation DCA 20%: 80.8 / 3.40 / -12.0 vs 58.1 / 2.98 / -11.3; OOS 65.8 / 2.99 vs 52.7 / 2.72.
+Realistic (+1 day lag, 30 bp per change): 74.9 / 3.20 / -11.4, OOS 60.7 / 2.84; ex-2020 62.5 / 3.05 vs 51.7 / 2.93. Corr 0.02 with the mix;
+better 5/7 years, flat 2022 and 2025. Caveat: sleeve rules chosen on full BTC history. Candidate, not wired live. Data now in shared
+store `engine/.cache/onchain_btc` (cache_share.sh DIRS).
