@@ -43,3 +43,31 @@ Best long-only: guarded stack+swing 65% + shares on swing entries 10% + RSI(2) 2
 inside the stack; regime-switched weights do not survive OOS.
 Risks: x1.5 is margin on a book that already sells options; the shares sleeve stream is top-day dependent alone (ex top 10
 -0.08) and has no trades after 2025-11; stack equity is a splice of option backtests, needs the paper trade.
+
+## Round 3: every positive long-only technique (`combo_longonly3.py`, log `engine/.cache/combo_longonly3.log`)
+Added, all long-only: shares sleeve now through 2026-11 (max 53 open trades = 530% gross, mean 1.8), bull call spread
+sleeve (30d long d0.85 / short d0.2 to expiry, chains to 2025-11), buyback day trade long-only (8-K authorization >= 5% of
+market cap, cap >= $1B, buy next open / sell close, NOT hedged with SPY, 10 bp), noise-band QQQ long-only (hourly paper
+rule, 0.3 bp, skip the day after a big move). The weekly double calendar (15:30 trade) is already inside the stack.
+
+| stream | full | IS | OOS | ex top 10 days | IS corr to guarded stack |
+|---|---|---|---|---|---|
+| shares on swing entries | 0.86 | 0.86 | 1.25 | -0.00 | -0.12 |
+| bull call spread sleeve | 0.66 (DD -78%) | 0.76 | 0.55 | -0.26 | +0.38 |
+| buyback day trade long-only | 0.96 | 0.81 | 1.16 | 0.33 | -0.05 |
+| noise-band long-only | 1.55 | 2.14 | 0.89 | 1.23 | +0.15 |
+
+**Best: static guarded stack+swing 40% + shares sleeve 10% + buyback 10% + noise-band long-only 40%**
+| | CAGR | Sharpe | maxDD | IS | OOS | ex top 10 days |
+|---|---|---|---|---|---|---|
+| x1 | 25.4% | 3.10 | -4.8% | 3.33 | 2.81 | 2.92 |
+| x1.5 leverage | 39.8% | 3.08 | -7.2% | 3.31 | 2.79 | 2.89 |
+By year: 2020 3.1, 2021 1.8, 2022 4.3, 2023 4.8, 2024 0.9, 2025 3.7, 2026 3.6. Bull call spread, RSI(2), CEF got 0.
+
+Market condition, round 3 (weights per regime, or exposure scale per regime, IS fit): trend 200d, vol 20d, QQQ 10% off its
+high, QQQ 5d < -3%. Best OOS 2.79 (vol scale, QQQ off-high scale) vs static 2.81; weight switching OOS 1.67-2.63. The only
+market-condition rule kept is the vol5 > 35% guard inside the stack.
+
+Caveats: noise band OOS 0.89 and 2026 0.5 (weakest leg, 40% weight); buyback edge sits in < $284M daily volume names
+(capacity); intraday legs share no overnight capital, so the 40% noise-band slice could in practice be margin on the
+stack; not paper traded.

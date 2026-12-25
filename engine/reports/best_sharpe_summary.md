@@ -41,3 +41,4 @@ combo_all, combo_lev, btc_basis, rsi2_wide, rsi2_puts, rsi2_stocks, rsi2_short, 
 russell_recon_bound, tangency_bound. Paths left: paid data only (Russell membership, futures/FX tick data).
 
 - Long-only (no shorts) best, 2026-12-25: guarded stack+swing 65% + shares on swing entries 10% + RSI(2) 25%, 2.79 excess (IS 2.99, OOS 2.56); x1.5 48% CAGR / -10.9% DD. Regime-switched weights overfit. `combo_longonly_regime.md`.
+- Long-only round 3, 2026-12-25: guarded stack+swing 40% + shares on swing entries 10% + buyback day trade 10% + noise-band long-only 40%: 3.10 excess (IS 3.33, OOS 2.81, ex top 10 2.92); x1.5 39.8% CAGR / -7.2% DD. Static beats every regime switch.

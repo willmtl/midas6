@@ -17875,3 +17875,6 @@ Goal: best CAGR + Sharpe without shorting (shells, short QQQ, ATM short, L/S CEF
 ## 2026-12-25 Noise-band momentum, always positive? (`experiments/noise_band_positive.py`)
 - Stand-alone, no filter makes it quarter-positive. Skip-day-after-big-move: negative quarters 5 to 3 of 28, without top 5% days -11% to +20%, IS/OOS Sharpe 2.17/1.45. The own-trend gate (60 days) only trims the worst quarter; 20 days hurts.
 - As a sleeve: full mix + 0.3 skip-big has 0/28 negative quarters (mix alone: 1), worst quarter +2.0%, Sharpe 3.57/2.75. About 9% of months stay negative. Report `reports/noise_band_always_positive.md`.
+
+### 2026-12-25 Long-only combo round 3, all positive long-only techniques (`swing_wheel/combo_longonly3.py`)
+Added buyback day trade long-only, noise-band long-only, bull call spread sleeve, shares sleeve through 2026-11. Best static (IS fit): guarded stack+swing 40% + shares 10% + buyback 10% + noise-band long-only 40%: 25.4% / 3.10 / -4.8%, IS 3.33, OOS 2.81, ex top 10 days 2.92; x1.5 39.8% / 3.08 / -7.2%. Bull call, RSI(2), CEF get 0. Regime weights / scales (trend, vol, off-high, 5d drop) OOS <= 2.79: static wins. `engine/reports/combo_longonly_regime.md`.
