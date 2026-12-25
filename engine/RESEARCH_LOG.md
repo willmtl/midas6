@@ -17968,3 +17968,8 @@ Overlay: full guarded stack+swing + shares 0.1 + buyback day trade 0.1 + noise-b
 - 13,459 Polygon SI reports on names >= 15% SI/shares, 2020+, bought at the close on the usable day (settlement + 8 sessions); grid SI change 10/20/40%, 10-session return 0/10/25%, hold 5/10/20, stop none/-25%.
 - Walk-forward next-year median: covering -3.5% (n 149, ex-2021 -2.3%), piling -5.7% (n 85); control (all reports, same exits) -1.7%. Piling IS-best +3.8% IS -> -5.8% OOS.
 - High-SI names drift down after reports (hold 5: IS -0.7%, OOS -1.5%). Report: engine/reports/squeeze_siprint.md.
+
+## (221) Gamma squeeze (near-the-money call open interest vs share volume) on the top-2% squeeze alarms: refuted (2026-12-25)
+- 1,993 first-day alarm events (squeeze_combo), ThetaData open interest DTE <= 60 at d-5 and d (94% coverage); label log 187.
+- AUC IS | OOS: call OI / volume 0.42 | 0.52 (wrong sign IS), call OI change 0.50 | 0.49, call/put 0.38 | 0.50, IS-fit combo with alarm score 0.63 | 0.52.
+- Next-open entry, time 10 stop -25% target +30%: all -3.0% | -0.1%, call-OI top third -3.9% | -0.9%, combo top third -4.4% | +1.0% (n 206). Report: engine/reports/squeeze_gamma.md.
