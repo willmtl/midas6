@@ -17859,3 +17859,6 @@ a lower delta. Code: engine/experiments/ideas25/stack_park.py.
 ## 2026-12-25 Noise-band momentum, always positive? (`experiments/noise_band_positive.py`)
 - Stand-alone, no filter makes it quarter-positive. Skip-day-after-big-move: negative quarters 5 to 3 of 28, without top 5% days -11% to +20%, IS/OOS Sharpe 2.17/1.45. The own-trend gate (60 days) only trims the worst quarter; 20 days hurts.
 - As a sleeve: full mix + 0.3 skip-big has 0/28 negative quarters (mix alone: 1), worst quarter +2.0%, Sharpe 3.57/2.75. About 9% of months stay negative. Report `reports/noise_band_always_positive.md`.
+
+## 2026-12-25 Noise-band momentum, hold the close position overnight? (`experiments/noise_band_overnight.py`)
+- Shorts held overnight lose (OOS median -15.6 bp). Longs earn about QQQ's plain overnight drift (OOS median +7.0 vs +12.5 bp on any day): no signal edge. Keep closing at the bell. Report `reports/noise_band_overnight.md`.
