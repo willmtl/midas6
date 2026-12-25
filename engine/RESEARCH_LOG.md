@@ -17975,3 +17975,8 @@ Overlay: full guarded stack+swing + shares 0.1 + buyback day trade 0.1 + noise-b
 
 ## 2026-12-25 Noise-band momentum with 0DTE puts instead of a share short (`experiments/noise_band_options.py`)
 - Puts lose: typical trade -19 bp vs -5 bp for the share short, -15.4% without top 5 trades vs +2.2%; long shares + puts below long shares alone. Time decay + spread. Calls on the long side: no gain. Next (untested): inverse ETF (PSQ / SQQQ) bought intraday. Report `reports/noise_band_options.md`.
+
+## 2026-12-25 100 new things to try (`engine/reports/new_ideas_2026-12-25.md`)
+- 100 untested ideas: wheel/stack contract choice (14), stack risk (6), macro and liquidity gates (16), calendar/event timing (12), long-only single-name events (12), factors and alt data (14), technical/breadth (8), commodity alt data (4), crypto and prediction markets (10), macro/sector data (4).
+- Dedup: each idea's core term plus synonyms grepped across RESEARCH_LOG, pending log, docs/things_to_try.md, techniques.md and all engine/reports; 8 first-draft ideas dropped as already tested (after-tax wheel, Wikipedia page views, fear-and-greed composite, stablecoin depeg, stale-quote filter, combo vs legged calendar, assigned-share sale timing, holiday-week expiries).
+- None tested yet; added to docs/things_to_try.md as an unchecked list.
