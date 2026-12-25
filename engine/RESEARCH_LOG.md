@@ -18014,3 +18014,8 @@ Bootstrap: CAGR up 100%, Sharpe down 99% (-0.15..-0.03), DD equal. Risk: 52 open
 - Log 187 tried call spreads on 101 alarms, log 191 calls after confirmation. Here: first day in the top-2% alarm, buy the 30-60 DTE call nearest delta 0.50 / 0.25 at the closing ask, sell at the bid after 5 / 10 sessions or at +100% / +300%.
 - Every config loses: delta 0.50 hold 5 take +100% mean -42.2% IS / -42.4% OOS (ex-top 5% -52.9%); delta 0.25 hold 10 median -100%, mean -61% / -64%. Walk-forward next-year mean -40.6% (n 1,517).
 - Not just the spread: entry spread median 40% (delta 0.50) / 110% (delta 0.25) of mid, but mid-to-mid is still ~0 mean (delta 0.50 hold 5 +0.4%, median -20%). Report: engine/reports/squeeze_calls.md.
+
+## (224) Short-squeeze way in on the SEC Rule 201 short-sale restriction (high-SI names after a 10% intraday drop): refuted (2026-12-25)
+- SI >= 15% names 2020+: 7,297 trigger days vs 10,233 near misses (low 0.90-0.93 x prior close). Buy close / next open, hold 1/3/5, stop none/-15%.
+- Trigger buy close hold 3 median -2.3% IS / -2.4% OOS vs near miss -1.3% / -1.2%, all name-days -0.7% / -0.9%. Walk-forward next-year median -1.2%, ex-top 5% mean -2.0% (n 5,536).
+- Restricted names keep falling more than near misses: short-side fact (borrow untested), not a way in. Report: engine/reports/squeeze_ssr.md.
