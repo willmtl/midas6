@@ -4466,3 +4466,10 @@ BTC books on the BTC budget (Sharpe 2014-17 / 2018-21 / 2022-23 / 2024+, worst D
 In the full mix (wheel lev 0.5 + RSI2 + cluster .5; saved sleeve 0.25 with x1.5 near cost, gated QQQ > 200d): + capitulation 0 / 0.10 / 0.20 / 0.30 gated 38.1 / 2.37, 39.0 / 2.38, 39.9 / 2.38, 40.8 / 2.38 (2024+ 30.1 / 2.20 -> 32.9 / 2.29), worst DD -9.7 throughout; ungated 0.20 40.8 / 2.41 / -9.6 (2020-23 Sharpe 2.53, 2024+ 31.9 / 2.26). CANDIDATE: capitulation DCA at 0.20, not gated by QQQ (bottoms happen when QQQ is weak). Now: NUPL -0.03, the capitulation DCA has been buying weekly since 2026-12-07.
 
 - User saved (2026-12-25): BTC capitulation DCA as a technique, 20% of the account, not gated by QQQ (techniques.md row replaces the optional 0-5% capitulation sleeve). Mix 40.8 / 2.41 / -9.6.
+
+## 2026-12-25 — STH SOPR Multiples 30DMA/365DMA as its own trade (user: "looks tradable"; test_k.py)
+Real STH-SOPR (BGeometrics, multiple from 2023-10-18) and a 2014+ proxy (price / 155d avg as the STH cost; multiple corr with the real one 0.77). CAGR / Sharpe / max DD.
+- Real, 2024 | 2025-26 | 2023-10+: buy-hold 121/1.76/-26 | -29/-0.50/-66 | 18/0.58/-66; saved sleeve 107/2.46/-8 | 5/0.38/-11 | 45/1.67/-14. Multiple > 1 AND rising (vs 7d ago): 96/2.34/-15 | 12/0.83/-12 | 36/1.46/-15, in market 23%. Multiple > 1 alone 0.83 all; rising alone 0.65; < 1 contrarian 0.02.
+- As a second sleeve (real window, corr with saved 0.65): saved 50 / STH 50 Sharpe 1.73 (2025-26 0.70 vs 0.38); saved + capitulation + STH 1/3 each 1.85 vs saved + capitulation 1.84.
+- Long history (proxy, Sharpe 2014-17 / 2018-21 / 2022-23 / 2024+): > 1 AND rising 1.38 / 0.88 / 0.43 / 0.93 vs saved 1.72 / 1.50 / 1.62 / 1.36; saved 50 / proxy 50 1.62 / 1.33 / 1.09 / 1.31 (worse in every period); 70/30 1.68 / 1.43 / 1.35 / 1.37.
+Verdict: PAPER CANDIDATE, not saved. Tradable on its own in 2023-26 (Sharpe 1.46, beats holding) and it helped in the 2025-26 chop, but 3 years only and the long-history proxy says it adds nothing. Track: long when the multiple is > 1 and higher than 7 days ago. Now: multiple 0.984 (below 1) -> out.
