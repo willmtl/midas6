@@ -1,6 +1,6 @@
 import unittest
 
-from mm import Book, Engine, Params, SimExchange, Spot, fair_up, quotes
+from mm import Book, Engine, Market, Params, SimExchange, Spot, fair_up, quotes
 
 
 class QueueTest(unittest.TestCase):
@@ -66,6 +66,20 @@ class PullTest(unittest.TestCase):
         eng.on(30, "bn", ["btcusdt", 100.1, 100.1])    # 10 bp: pull
         self.assertIsNone(x.resting("u", "BUY"))
         self.assertEqual(eng.pull["btc"], 1030)
+
+
+class TakeTest(unittest.TestCase):
+    def test_take_fills_book_at_landing_up_to_limit(self):
+        eng = Engine(Params(take_edge=0.02, take_fee=0.0, lat_ms=10), SimExchange(10))
+        m = Market({"up": "u", "asset": "btc", "slug": "s", "start": 0, "end": 300})
+        m.book.snapshot([[0.48, 100]], [[0.50, 30], [0.51, 100]])
+        eng._take(m, 0, 0.55)
+        self.assertEqual(m.take, ("BUY", 0.50, 50.0, 60))  # 10 ms latency + 50 ms taker delay
+        m.book.update([[0.50, 20, "SELL"]])  # someone took 10 first
+        eng._exec(m, 60)
+        self.assertEqual((m.inv, round(m.cash, 6)), (20.0, -10.0))  # 0.51 is past the limit: killed
+        eng._take(m, 500, 0.55)
+        self.assertIsNone(m.take)  # cooldown
 
 
 if __name__ == "__main__":

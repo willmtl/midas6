@@ -1,0 +1,70 @@
+(1) cut grid, IWM and QQQ, median per trade (n): stress pct x dip pct, hold 10 / 20 / 40
+  IWM stress>70% dip<25%:  +1.2 (24) vs dip +1.2 |  +5.4 (16) vs dip +1.3 |  +4.8 (13) vs dip +3.5
+  IWM stress>70% dip<33%:  +2.5 (29) vs dip +0.2 |  +2.3 (19) vs dip +0.6 |  +2.6 (14) vs dip +3.9
+  IWM stress>70% dip<50%:  +1.0 (39) vs dip +1.1 |  +1.7 (26) vs dip +1.9 |  +3.7 (18) vs dip +3.6
+  IWM stress>80% dip<25%:  +2.2 (18) vs dip +1.2 |  +6.3 (12) vs dip +1.3 |  +9.1 (11) vs dip +3.5
+  IWM stress>80% dip<33%:  +2.5 (21) vs dip +0.2 |  +4.9 (13) vs dip +0.6 |  +7.5 (11) vs dip +3.9
+  IWM stress>80% dip<50%:  +2.3 (30) vs dip +1.1 |  +3.4 (19) vs dip +1.9 |  +6.1 (15) vs dip +3.6
+  IWM stress>90% dip<25%:  +3.9 (12) vs dip +1.2 |  +6.6 (8) vs dip +1.3 | +11.2 (7) vs dip +3.5
+  IWM stress>90% dip<33%:  +3.9 (12) vs dip +0.2 |  +6.6 (8) vs dip +0.6 | +11.2 (7) vs dip +3.9
+  IWM stress>90% dip<50%:  +3.5 (15) vs dip +1.1 |  +4.8 (11) vs dip +1.9 | +10.4 (8) vs dip +3.6
+  QQQ stress>70% dip<25%:  +0.5 (29) vs dip +1.4 |  +2.2 (19) vs dip +2.6 |  +2.4 (13) vs dip +4.0
+  QQQ stress>70% dip<33%:  +2.3 (34) vs dip +1.3 |  +2.9 (22) vs dip +2.0 |  +3.9 (15) vs dip +4.3
+  QQQ stress>70% dip<50%:  +1.8 (43) vs dip +1.1 |  +1.5 (26) vs dip +2.2 |  +1.4 (17) vs dip +4.4
+  QQQ stress>80% dip<25%:  +0.9 (20) vs dip +1.4 |  +6.3 (13) vs dip +2.6 |  +6.1 (10) vs dip +4.0
+  QQQ stress>80% dip<33%:  +1.6 (22) vs dip +1.3 |  +5.5 (14) vs dip +2.0 |  +5.8 (11) vs dip +4.3
+  QQQ stress>80% dip<50%:  +1.8 (30) vs dip +1.1 |  +2.6 (19) vs dip +2.2 |  +4.6 (14) vs dip +4.4
+  QQQ stress>90% dip<25%:  +2.8 (14) vs dip +1.4 |  +0.4 (9) vs dip +2.6 | +10.9 (8) vs dip +4.0
+  QQQ stress>90% dip<33%:  +2.8 (14) vs dip +1.3 |  +4.9 (9) vs dip +2.0 | +10.7 (8) vs dip +4.3
+  QQQ stress>90% dip<50%:  +3.6 (17) vs dip +1.1 |  +6.3 (11) vs dip +2.2 |  +4.8 (10) vs dip +4.4
+
+(2) other ETFs, hold 20, stress > IS 80th pct, dip < IS 33rd pct
+  IWM  dip+stress n  13 med +4.90 win  69% ex-best +4.14 | IS +3.39 OOS n 2 +9.52
+       dip alone  n  58 med +0.58 win  59% ex-best +0.56 | IS +0.20 OOS n 17 +0.90
+  QQQ  dip+stress n  14 med +5.53 win  79% ex-best +4.76 | IS +4.76 OOS n 3 +8.60
+       dip alone  n  61 med +1.98 win  67% ex-best +1.46 | IS +3.23 OOS n 20 +0.97
+  SPY  dip+stress n  15 med +4.55 win  80% ex-best +4.50 | IS +4.50 OOS n 3 +4.68
+       dip alone  n  66 med +1.72 win  61% ex-best +1.25 | IS +2.01 OOS n 20 +1.39
+  DIA  dip+stress n  13 med +4.07 win  77% ex-best +3.72 | IS +4.11 OOS n 2 +3.72
+       dip alone  n  58 med +1.93 win  67% ex-best +1.87 | IS +1.71 OOS n 18 +2.22
+  MDY  dip+stress n  15 med +5.20 win  73% ex-best +4.64 | IS +4.08 OOS n 4 +5.25
+       dip alone  n  60 med +1.77 win  67% ex-best +1.68 | IS +1.43 OOS n 19 +2.47
+  XLF  dip+stress n  16 med +4.11 win  62% ex-best +2.59 | IS +2.07 OOS n 4 +4.11
+       dip alone  n  59 med +2.39 win  63% ex-best +2.35 | IS +2.48 OOS n 17 +2.07
+  XLK  dip+stress n  16 med +4.10 win  69% ex-best +2.92 | IS +2.92 OOS n 3 +7.85
+       dip alone  n  65 med +2.31 win  65% ex-best +1.92 | IS +2.65 OOS n 25 +0.22
+  XLI  dip+stress n  14 med +3.54 win  71% ex-best +2.97 | IS +1.67 OOS n 3 +4.11
+       dip alone  n  60 med +0.70 win  53% ex-best +0.58 | IS +0.21 OOS n 20 +1.11
+  XLY  dip+stress n  17 med +2.96 win  76% ex-best +2.74 | IS +3.98 OOS n 5 +1.74
+       dip alone  n  67 med +1.42 win  66% ex-best +1.33 | IS +1.33 OOS n 24 +2.19
+  XLE  dip+stress n  18 med +4.73 win  72% ex-best +4.69 | IS +4.76 OOS n 5 +4.69
+       dip alone  n  61 med +1.13 win  59% ex-best +1.04 | IS +1.01 OOS n 18 +2.50
+  XLV  dip+stress n  15 med +1.37 win  60% ex-best +0.74 | IS +1.53 OOS n 3 -0.68
+       dip alone  n  64 med +0.40 win  55% ex-best +0.15 | IS +0.40 OOS n 20 +0.09
+  XLB  dip+stress n  14 med +4.35 win  71% ex-best +4.27 | IS +4.76 OOS n 4 +4.35
+       dip alone  n  66 med +1.50 win  58% ex-best +1.15 | IS +1.89 OOS n 22 -0.44
+  XBI  dip+stress n  15 med +4.23 win  80% ex-best +4.20 | IS +4.01 OOS n 3 +4.50
+       dip alone  n  62 med +0.64 win  53% ex-best +0.47 | IS -1.68 OOS n 19 +2.80
+  SMH  dip+stress n  15 med +5.04 win  53% ex-best +2.51 | IS +2.51 OOS n 3 +14.08
+       dip alone  n  63 med +2.03 win  67% ex-best +1.70 | IS +2.88 OOS n 19 +1.46
+  KRE  dip+stress n  17 med +2.02 win  71% ex-best +2.02 | IS +2.01 OOS n 4 +8.39
+       dip alone  n  62 med -0.23 win  48% ex-best -0.33 | IS -0.32 OOS n 21 +1.63
+
+(3) VIX control, hold 20
+  corr(stress z, VIX z) = 0.25; overlap of high days 169 of 413 stress / 471 VIX
+  IWM dip + VIX high                   n  29 med +0.91 win  62% ex-best +0.89 | IS +0.88 OOS n 10 +1.99
+  IWM dip + stress, VIX not high       n   8 med +5.40 win  62% ex-best +3.39 | IS +3.39 OOS n 1 +11.04
+  IWM dip + VIX high, stress not high  n  23 med +0.88 win  61% ex-best +0.69 | IS +0.69 OOS n 9 +1.89
+  IWM dip + both                       n   9 med +2.68 win  67% ex-best +1.87 | IS +1.07 OOS n 2 +9.52
+  QQQ dip + VIX high                   n  32 med +1.55 win  62% ex-best +1.43 | IS +1.19 OOS n 11 +1.72
+  QQQ dip + stress, VIX not high       n  10 med +4.53 win  70% ex-best +4.31 | IS +4.53 OOS n 2 +1.94
+  QQQ dip + VIX high, stress not high  n  26 med +1.55 win  62% ex-best +1.43 | IS +1.31 OOS n 10 +1.70
+  QQQ dip + both                       n   9 med +2.15 win  78% ex-best +1.40 | IS +0.64 OOS n 2 +9.52
+  SPY dip + VIX high                   n  33 med +1.31 win  67% ex-best +1.21 | IS +1.21 OOS n 13 +2.53
+  SPY dip + stress, VIX not high       n  10 med +4.38 win  60% ex-best +4.20 | IS +4.38 OOS n 2 +3.31
+  SPY dip + VIX high, stress not high  n  25 med +1.31 win  64% ex-best +0.99 | IS +1.31 OOS n 10 +1.51
+  SPY dip + both                       n  10 med +3.30 win  80% ex-best +1.91 | IS +1.91 OOS n 3 +4.68
+
+(4) placebo: stress series circularly shifted by a random 120+ session offset, 500 draws, hold 20
+  IWM: real median +4.90; placebo median +0.87, 95th pct +2.94; share of placebos >= real 0.0% (500 draws)
+  QQQ: real median +5.53; placebo median +1.51, 95th pct +4.05; share of placebos >= real 0.8% (500 draws)

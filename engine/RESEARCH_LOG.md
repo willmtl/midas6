@@ -17976,6 +17976,10 @@ Mix fixed (stack+sleeve 1, buyback 0.1, noise band 0.4), shares leg 2% per trade
 - next open 4% only: 57.6 / 2.68 / -13.1 | 49.9 / 2.63; with the 3%-day pullback trades: 57.8 / 2.69 / -13.1 | 50.0 / 2.64
 - both entries 2%: 65.3 / 2.46 / -18.0 | 55.2 / 2.75 (pullback10 at 3%: 62.1 / 2.91 / -11.3 | 55.3 / 2.77)
 Read: next open loses on Sharpe, OOS and DD; adding it is just more exposure at a worse DD. Keep pullback10 only.
+## (221) polymm sweep: speed helps, still no edge (2026-12-25)
+- 14 configs on 18.5 h of holiday data. Latency 300/150/20 ms: -$32.0k/-$24.5k/-$7.6k; Binance head start 0-500 ms: -$24.5k to -$1.7k. Spot pull-on-jump does nothing (redundant with requoting). 4c spread or a 120 s early stop cut losses about 40%.
+- Best case (20 ms, 300 ms head start, pull, 3c, stop 60 s): total +$652, median -$1.21, -$17.3k without the best 5%. Tail-only, no edge; infrastructure not justified. Next: perp-driven pull on recorded January data. Report: engine/reports/polymm_sweep_1.md.
+
 ## 2026-12-25 Noise-band momentum, hold the close position overnight? (`experiments/noise_band_overnight.py`)
 - Shorts held overnight lose (OOS median -15.6 bp). Longs earn about QQQ's plain overnight drift (OOS median +7.0 vs +12.5 bp on any day): no signal edge. Keep closing at the bell. Report `reports/noise_band_overnight.md`.
 - Long-only (user does not short): alone OOS Sharpe 0.90 with skip-big; in the mix OOS Sharpe 2.59 at 0.3 vs 2.61 mix alone. No diversification without the short side; not worth adding long-only.
@@ -17993,3 +17997,16 @@ Read: Sharpe/OOS edge broad, not a few trades; full CAGR a tie driven by 2020.
 Drop best 20 trades: still +3.2 CAGR. By year: 2020 +22.0, 2025 +8.3, others -0.1..+4.5; ex-2020 +2.2 CAGR, Sharpe 2.97 vs 2.93.
 Bootstrap: CAGR up 100%, Sharpe down 99% (-0.15..-0.03), DD equal. Risk: 52 open trades 2020-04-07 = 156% shares gross at 3%
 (102%+ for 15 days Mar-Apr 2020); advisor has no shares cap. Read: leverage, not a new edge. User decision: stay at 2%.
+(102%+ for 15 days Mar-Apr 2020); advisor has no shares cap. Read: leverage, not a new edge; not adopted.
+## (221) Market-wide borrow stress + dip as an IWM / QQQ timing signal: LEAD; other IBorrowDesk follow-ups refuted (2026-12-25)
+- Hard-to-borrow share (liquid names with IBKR fee >= 5%), z-score vs past 252 sessions; cut = IS 80th percentile (1.46).
+- Dip (ETF past 20 sessions below IS 33rd percentile) + stress, buy next open, hold 20, no overlap: IWM n 13 median +4.90% (dip alone +0.58, buy and hold +0.66), QQQ n 14 +5.53% (dip alone +1.98). Ex-2020 IWM median ~+5.8; OOS 2-3 trades, all positive. Small n: paper-trade as a wheel add-exposure / put-size-up trigger. Next-5-session QQQ drawdown is deeper in the top quintile (10th pct -4.85 vs -3.55).
+- Refuted: long after fee collapse; long puts after fee shock (spread 44% of mid); buyback-by-fee split (99% of names fee < 1.2%). High fee = avoid-long flag (fee >= 200%: 20-session median -7.6%).
+- Reports: market_borrow_stress.md, fee_shock_long.md, fee_collapse.md, fee_shock_puts.md, buyback_authsize_fee.md.
+- 2026-12-25 follow-up (221): robustness passes (cut grid 16/18 cells, all 15 ETFs, VIX-independent, placebo p < 1%), but as a wheel overlay it lowers Sharpe (1.83 -> 1.74 at 0.25x IWM) and deepens max drawdown (-9.6 -> -12.0%); the wheel is already long into those windows. Not added to the stack; idle-cash / paper only. engine/reports/market_borrow_stress.md.
+
+## (221) Gamma squeeze (near-the-money call open interest vs share volume) on the top-2% squeeze alarms: refuted (2026-12-25)
+- 1,993 first-day alarm events (squeeze_combo), ThetaData open interest DTE <= 60 at d-5 and d (94% coverage); label log 187.
+- AUC IS | OOS: call OI / volume 0.42 | 0.52 (wrong sign IS), call OI change 0.50 | 0.49, call/put 0.38 | 0.50, IS-fit combo with alarm score 0.63 | 0.52.
+- Next-open entry, time 10 stop -25% target +30%: all -3.0% | -0.1%, call-OI top third -3.9% | -0.9%, combo top third -4.4% | +1.0% (n 206). Report: engine/reports/squeeze_gamma.md.
+- Follow-up, put delta 0.3-0.8 x expiry 0DTE / 1-3 / 5-9 days: none matches shares at 0.68-of-spread fills. Best 5-9 days at the money +5.4% without top 5 vs +27.1% shares, 2024+ -4.3% vs +4.6%. At mid the weeklies nearly match (+24.7%): the spread is the cost.
