@@ -1,0 +1,47 @@
+"""High IBKR borrow fee as a short signal (backlog: does a fee >= 100% predict underperformance on any >= $10 name, outside Reg SHO?).
+Event: a ticker's IBorrowDesk fee crosses >= 100% (previous row < 100%) with shares available; at most one per ticker per 90 days.
+Short at the first open after the fee date if open >= $10 and 20-day median dollar volume >= $1M (grouped panel, unadjusted;
+windows spanning > 45 calendar days dropped as split gaps); 20 sessions, real fee of each held day /360 on the marked notional,
+25 bp a side; raw and long-SPY hedged, and the reverse (long the stock, short SPY). Per-event daily paths to backend/_hifee_events_<raw|SPY-hedged|long-SPY-short>.parquet, read by
+backend/sharpe3_round44b.py (SETS=hifee). Reg SHO names are not excluded (the fee is the signal under test).
+  deck-stack exec backend -- timeout 2h python -W ignore -m engine.experiments.high_fee_short"""
+import pandas as pd
+from engine import data
+from engine.experiments.gap_news import panel
+
+HOLD, COST, FEE = 20, .0025, 100
+B = pd.read_parquet(data.ROOT / "iborrowdesk" / "usa.parquet", columns=["ticker", "date", "fee", "available"])
+B = B.groupby(["ticker", "date"], observed=True)[["fee", "available"]].max().reset_index()   # several conids: max
+B["ticker"] = B.ticker.astype(str)
+B["cross"] = (B.fee >= FEE) & (B.available > 0) & (B.groupby("ticker").fee.shift() < FEE)
+E, last = [], {}
+for t, d in B.loc[B.cross, ["ticker", "date"]].sort_values("date").itertuples(index=False):
+    if t not in last or (d - last[t]).days > 90:
+        E.append((t, d)); last[t] = d
+print("fee crossings", len(E), flush=True)
+p = panel()
+p = p[p.ticker.isin(last)]
+p["dvol"] = (p.close * p.volume).groupby(p.ticker).transform(lambda v: v.shift().rolling(20, min_periods=10).median())
+G = {t: x.set_index("date") for t, x in p.groupby("ticker")}
+F = {t: x.set_index("date")[["fee"]] for t, x in B[B.ticker.isin(last)].groupby("ticker")}
+spy = data.bars("SPY", "2015-01-01").adj_close
+P = {"raw": [], "SPY-hedged": [], "long-SPY-short": []}
+for t, d in E:
+    w = G.get(t)
+    if w is None: continue
+    w = w[w.index > d].iloc[:HOLD + 1]
+    if w.empty or (w.index[0] - d).days > 7 or w.open.iloc[0] < 10 or not w.dvol.iloc[0] >= 1e6 or (w.index[-1] - w.index[0]).days > 45:
+        continue
+    f = F[t].reindex(F[t].index.union(w.index)).ffill().reindex(w.index).fee
+    o, c = w.open.iloc[0], w.close
+    mark = c.shift(1).fillna(o) / o
+    r = -(c / c.shift(1).fillna(o) - 1) * mark - f / 100 / 360 * pd.Series(w.index, w.index).diff().dt.days.fillna(1) * mark
+    sp = spy.reindex(w.index).ffill()
+    h = r + (sp / sp.shift(1) - 1).fillna(0) * mark
+    lg = (c / c.shift(1).fillna(o) - 1) * mark - (sp / sp.shift(1) - 1).fillna(0) * mark   # reverse: long the stock, short SPY, no fee
+    for k, x in (("raw", r), ("SPY-hedged", h), ("long-SPY-short", lg)):
+        x = x.copy(); x.iloc[0] -= COST; x.iloc[-1] -= COST
+        P[k].append(x)
+for k, L in P.items():
+    pd.concat(L, axis=1, keys=range(len(L))).to_parquet(f"_hifee_events_{k}.parquet")
+print("events traded", len(P["raw"]))

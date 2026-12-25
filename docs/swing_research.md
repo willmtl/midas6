@@ -4400,3 +4400,7 @@ every blend lowers the four-signal portfolio out of sample. The interim skew lea
 The round-44 lead (mix 3.12 OOS but 2.73 without the 10 best days) now runs as a forward paper trade (`engine/experiments/atm_paper.py`,
 Celery `atm-paper-daily`): new 8-K at-the-market offerings with the backtest filter, IBKR fee and shares recorded daily, short at the next
 open if fee >= 10%, 21 sessions vs SPY. Open; judged after >= 30 closed shorts. `engine/reports/atm_paper.md`, log 209.
+
+### High IBKR borrow fee (>= 100%) as a short signal: refuted (2026-12-25)
+807 fee crossings (>= $10, 2015-2026): short median -6.9% over 20 sessions after the real fee; the stock lags SPY (long side -2.2%) but by less than the ~8% fee.
+Every mix weight lowers the Sharpe-3 reference. `engine/reports/high_fee_short.md`, log 210.

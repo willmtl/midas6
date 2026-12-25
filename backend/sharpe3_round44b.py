@@ -43,7 +43,7 @@ def show(nm, x, w=None):
     return b
 
 
-for f, k in [(f, k) for f in ("atm", "aud", "atm+aud") for k in ("raw", "SPY-hedged")]:   # atm+aud: both event sets in one equal-notional sleeve
+for f, k in [(f, k) for f in os.environ.get("SETS", "atm,aud,atm+aud").split(",") for k in os.environ.get("KINDS", "raw,SPY-hedged").split(",")]:   # atm+aud: both event sets in one equal-notional sleeve
     ev = pd.concat([pd.read_parquet(f"_{g}_events_{k}.parquet") for g in f.split("+")], axis=1)
     ev.columns = range(ev.shape[1])
     ev.index = pd.to_datetime(ev.index)
