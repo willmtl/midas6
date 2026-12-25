@@ -17975,3 +17975,9 @@ Overlay: full guarded stack+swing + shares 0.1 + buyback day trade 0.1 + noise-b
 
 ## 2026-12-25 Noise-band momentum with 0DTE puts instead of a share short (`experiments/noise_band_options.py`)
 - Puts lose: typical trade -19 bp vs -5 bp for the share short, -15.4% without top 5 trades vs +2.2%; long shares + puts below long shares alone. Time decay + spread. Calls on the long side: no gain. Next (untested): inverse ETF (PSQ / SQQQ) bought intraday. Report `reports/noise_band_options.md`.
+
+## (221) Market-wide borrow stress + dip as an IWM / QQQ timing signal: LEAD; other IBorrowDesk follow-ups refuted (2026-12-25)
+- Hard-to-borrow share (liquid names with IBKR fee >= 5%), z-score vs past 252 sessions; cut = IS 80th percentile (1.46).
+- Dip (ETF past 20 sessions below IS 33rd percentile) + stress, buy next open, hold 20, no overlap: IWM n 13 median +4.90% (dip alone +0.58, buy and hold +0.66), QQQ n 14 +5.53% (dip alone +1.98). Ex-2020 IWM median ~+5.8; OOS 2-3 trades, all positive. Small n: paper-trade as a wheel add-exposure / put-size-up trigger. Next-5-session QQQ drawdown is deeper in the top quintile (10th pct -4.85 vs -3.55).
+- Refuted: long after fee collapse; long puts after fee shock (spread 44% of mid); buyback-by-fee split (99% of names fee < 1.2%). High fee = avoid-long flag (fee >= 200%: 20-session median -7.6%).
+- Reports: market_borrow_stress.md, fee_shock_long.md, fee_collapse.md, fee_shock_puts.md, buyback_authsize_fee.md.

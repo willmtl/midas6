@@ -666,3 +666,6 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [~] RUNNING since 2026-12-25 in `atm_paper.py` (src=rsplit, Celery atm-paper-daily). LEAD (log 215): add reverse-split shorts (>= $3, $1M+ dollar volume, shortable, first open > 10 days after execution, 10% close stop) to the stock-offering paper trade; measure locates, fees and stop fills ([report](../engine/reports/short_stop_mix.md))
 - [x] REFUTED (log 216) Pool all short event sleeves for breadth: mix OOS 2.46-2.80, worse than the two-leg sleeve. engine/reports/short_pool_mix.md
 - [~] LEAD (log 217) Reference + short sleeve + noise band: OOS 3.28, fragile on short-sleeve tails; verdict waits on both paper trades. engine/reports/sharpe3_round48_noise_band.md
+- [ ] Borrow-stress dip timing, paper trade: when the market hard-to-borrow share z-score > 1.46 and IWM / QQQ past-20-session return is in its bottom third, add exposure / size up wheel puts for 20 sessions. Recheck monthly; widen n with sector ETFs. `engine/reports/market_borrow_stress.md`
+- [x] Long puts after the IBKR fee shock: refuted (spread eats it). `engine/reports/fee_shock_puts.md`
+- [x] Long after the fee collapses: refuted. `engine/reports/fee_collapse.md`
