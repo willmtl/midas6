@@ -8,7 +8,7 @@ Sharpe here is over every session (flat days count as 0), so lower than the 1.96
 ## Stand-alone
 
 | variant | Sharpe IS / OOS | sum | without top 5% days | negative years | negative quarters | negative months | worst quarter |
-|---|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|---|---|---|
 | base | 1.59 / 1.22 | +87% | -11% | 0/7 | 5/28 | 33% | -2.2% |
 | skip day after big prior-day move (IS 80% quantile) | 2.17 / 1.45 | +99% | +20% | 0/7 | 3/28 | 24% | -2.8% |
 | own-trend 20d > 0 | 0.92 / 0.56 | +36% | -19% | 2/7 | 12/28 | 51% | -2.5% |
@@ -21,12 +21,12 @@ Base negative quarters: 2020Q4 -0.9%, 2023Q4 -1.3%, 2024Q1 -1.1%, 2025Q3 -2.1%, 
 
 ## Portfolio view (full mix + noise-band stream)
 
-| variant | Sharpe IS / OOS | without top 5% days | negative quarters | negative months | worst quarter |
-|---|---|---|---|---|---|
-| mix alone | 3.30 / 2.61 | +102% | 1/28 | 10% | -0.6% |
-| mix + 0.3 base | 3.50 / 2.73 | +117% | 0/28 | 9% | +1.0% |
-| mix + 0.3 skip-big | 3.57 / 2.75 | +122% | 0/28 | 9% | +2.0% |
-| mix + 0.5 skip-big | 3.70 / 2.80 | +133% | 0/28 | 9% | +2.6% |
+| variant | Sharpe IS / OOS | without top 5% days | negative quarters | negative months | worst quarter | best quarter | CAGR / Sharpe / max DD |
+|---|---|---|---|---|---|---|---|
+| mix alone | 3.30 / 2.61 | +102% | 1/28 | 10% | -0.6% | +28.6% | 60.0% / 3.02 / -9.7% |
+| mix + 0.3 base | 3.50 / 2.73 | +117% | 0/28 | 9% | +1.0% | +28.9% | 65.9% / 3.18 / -9.7% |
+| mix + 0.3 skip-big | 3.57 / 2.75 | +122% | 0/28 | 9% | +2.0% | +29.4% | 66.9% / 3.23 / -9.7% |
+| mix + 0.5 skip-big | 3.70 / 2.80 | +133% | 0/28 | 9% | +2.6% | +29.9% | 71.7% / 3.33 / -9.7% |
 
 ## Verdict
 - Stand-alone it cannot be made quarter-positive. The best filter, skipping the day after a big prior-day move, fixes the tail problem (without top 5% days: -11% to +20%) and cuts negative quarters from 5 to 3, but 3/28 stay negative. Adding the 60-day own-trend gate trims the worst quarter (-2.8% to -1.6%) without removing any more negative quarters. The 20-day own-trend gate hurts; side-only versions are worse.

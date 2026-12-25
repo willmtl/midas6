@@ -1,0 +1,118 @@
+long after the fee first reaches F (shortable, 30 days below before); % of entry, 20 bp a side; x = minus IWM
+
+fee >= 50%, price >= $10:
+  5 sessions long                        all n 2041 med   -0.5 win  38% ex-top5%   -2.6 p5  -17.5 worst   -75
+                                         IS  n 1191 med   -0.5 win  40% ex-top5%   -2.4 p5  -13.4 worst   -75
+                                         OOS n  850 med   -0.4 win  35% ex-top5%   -2.8 p5  -21.4 worst   -67
+  10 sessions long                       all n 2041 med   -0.4 win  42% ex-top5%   -3.5 p5  -25.9 worst   -86
+                                         IS  n 1191 med   -0.5 win  43% ex-top5%   -3.1 p5  -21.7 worst   -86
+                                         OOS n  850 med   -0.3 win  41% ex-top5%   -3.9 p5  -30.8 worst   -69
+  20 sessions long                       all n 2041 med   -0.5 win  44% ex-top5%   -5.1 p5  -36.7 worst   -83
+                                         IS  n 1191 med   -0.6 win  45% ex-top5%   -4.1 p5  -27.8 worst   -75
+                                         OOS n  850 med   -0.5 win  41% ex-top5%   -6.4 p5  -42.8 worst   -83
+  40 sessions long                       all n 2041 med   -0.7 win  44% ex-top5%   -6.7 p5  -45.8 worst   -89
+                                         IS  n 1191 med   -0.8 win  44% ex-top5%   -5.2 p5  -35.6 worst   -81
+                                         OOS n  850 med   -0.6 win  42% ex-top5%   -8.8 p5  -57.7 worst   -89
+  20 sessions minus IWM                  all n 2041 med   -1.9 win  39% ex-top5%   -5.9 p5  -38.3 worst   -96
+                                         IS  n 1191 med   -2.0 win  39% ex-top5%   -4.8 p5  -27.6 worst   -96
+                                         OOS n  850 med   -1.7 win  40% ex-top5%   -7.3 p5  -44.5 worst   -84
+  20 long, not on the Reg SHO list       all n 1717 med   -0.5 win  44% ex-top5%   -4.8 p5  -35.0 worst   -83
+                                         IS  n  903 med   -0.5 win  46% ex-top5%   -3.7 p5  -24.7 worst   -75
+                                         OOS n  814 med   -0.5 win  42% ex-top5%   -5.9 p5  -40.3 worst   -83
+  by year (20 long): 2017 97:-0.1, 2018 87:-3.1, 2019 129:+0.1, 2020 173:+0.6, 2021 248:-0.7, 2022 260:-2.4, 2023 197:-0.3, 2024 221:-0.1, 2025 296:-0.5, 2026 333:-0.9
+  by price (20 long): (10.0, 20.0] 772:-1.1, (20.0, 50.0] 988:-0.4, (50.0, 1000000000.0] 274:-0.5
+
+fee >= 50%, price >= $5:
+  5 sessions long                        all n 2733 med   -0.6 win  38% ex-top5%   -3.5 p5  -23.3 worst   -75
+                                         IS  n 1579 med   -0.6 win  40% ex-top5%   -2.9 p5  -18.0 worst   -75
+                                         OOS n 1154 med   -0.6 win  35% ex-top5%   -4.2 p5  -28.4 worst   -67
+  10 sessions long                       all n 2733 med   -0.6 win  41% ex-top5%   -4.8 p5  -32.6 worst   -86
+                                         IS  n 1579 med   -0.6 win  43% ex-top5%   -3.7 p5  -25.5 worst   -86
+                                         OOS n 1154 med   -0.7 win  38% ex-top5%   -6.2 p5  -37.3 worst   -69
+  20 sessions long                       all n 2733 med   -1.1 win  41% ex-top5%   -6.9 p5  -41.7 worst   -83
+                                         IS  n 1579 med   -1.1 win  43% ex-top5%   -5.1 p5  -32.4 worst   -75
+                                         OOS n 1154 med   -1.1 win  38% ex-top5%   -9.5 p5  -50.4 worst   -83
+  40 sessions long                       all n 2733 med   -1.5 win  41% ex-top5%   -9.5 p5  -55.1 worst   -96
+                                         IS  n 1579 med   -1.6 win  42% ex-top5%   -6.8 p5  -41.8 worst   -81
+                                         OOS n 1154 med   -1.4 win  39% ex-top5%  -13.0 p5  -65.5 worst   -96
+  20 sessions minus IWM                  all n 2733 med   -2.9 win  37% ex-top5%   -7.7 p5  -42.5 worst   -96
+                                         IS  n 1579 med   -2.8 win  37% ex-top5%   -5.7 p5  -32.0 worst   -96
+                                         OOS n 1154 med   -3.1 win  36% ex-top5%  -10.5 p5  -52.2 worst   -88
+
+fee >= 100%, price >= $10:
+  5 sessions long                        all n  890 med   -0.5 win  41% ex-top5%   -3.7 p5  -26.7 worst   -67
+                                         IS  n  507 med   -0.5 win  43% ex-top5%   -3.0 p5  -21.9 worst   -50
+                                         OOS n  383 med   -0.5 win  39% ex-top5%   -4.6 p5  -33.4 worst   -67
+  10 sessions long                       all n  890 med   -0.7 win  41% ex-top5%   -5.3 p5  -33.8 worst   -69
+                                         IS  n  507 med   -0.9 win  42% ex-top5%   -4.1 p5  -26.1 worst   -61
+                                         OOS n  383 med   -0.4 win  40% ex-top5%   -6.6 p5  -46.1 worst   -69
+  20 sessions long                       all n  890 med   -1.0 win  41% ex-top5%   -7.2 p5  -47.5 worst   -89
+                                         IS  n  507 med   -1.1 win  41% ex-top5%   -5.8 p5  -40.0 worst   -77
+                                         OOS n  383 med   -0.7 win  40% ex-top5%   -9.1 p5  -59.0 worst   -89
+  40 sessions long                       all n  890 med   -1.3 win  41% ex-top5%   -9.5 p5  -58.1 worst   -95
+                                         IS  n  507 med   -1.6 win  40% ex-top5%   -7.8 p5  -49.4 worst   -83
+                                         OOS n  383 med   -1.0 win  42% ex-top5%  -11.6 p5  -65.4 worst   -95
+  20 sessions minus IWM                  all n  890 med   -2.3 win  38% ex-top5%   -8.0 p5  -48.1 worst   -96
+                                         IS  n  507 med   -2.4 win  37% ex-top5%   -6.5 p5  -40.7 worst   -96
+                                         OOS n  383 med   -2.1 win  38% ex-top5%  -10.0 p5  -56.9 worst   -93
+  20 long, not on the Reg SHO list       all n  752 med   -0.7 win  42% ex-top5%   -6.4 p5  -46.7 worst   -89
+                                         IS  n  396 med   -1.0 win  41% ex-top5%   -5.4 p5  -38.1 worst   -72
+                                         OOS n  356 med   -0.4 win  42% ex-top5%   -7.2 p5  -51.0 worst   -89
+  by year (20 long): 2017 29:+0.5, 2018 36:-3.8, 2019 38:-1.0, 2020 85:-0.1, 2021 113:-1.0, 2022 116:-3.8, 2023 90:-0.4, 2024 93:+0.2, 2025 147:-1.0, 2026 143:-2.2
+  by price (20 long): (10.0, 20.0] 375:-3.5, (20.0, 50.0] 409:-0.6, (50.0, 1000000000.0] 105:-0.4
+
+fee >= 100%, price >= $5:
+  5 sessions long                        all n 1373 med   -0.9 win  38% ex-top5%   -5.5 p5  -32.9 worst   -92
+                                         IS  n  733 med   -0.8 win  40% ex-top5%   -4.1 p5  -25.8 worst   -73
+                                         OOS n  640 med   -1.1 win  36% ex-top5%   -7.0 p5  -39.5 worst   -92
+  10 sessions long                       all n 1373 med   -1.7 win  37% ex-top5%   -8.1 p5  -43.3 worst   -92
+                                         IS  n  733 med   -1.6 win  39% ex-top5%   -5.6 p5  -32.3 worst   -67
+                                         OOS n  640 med   -1.9 win  35% ex-top5%  -10.9 p5  -52.7 worst   -92
+  20 sessions long                       all n 1373 med   -3.6 win  35% ex-top5%  -11.4 p5  -54.1 worst   -92
+                                         IS  n  733 med   -2.6 win  37% ex-top5%   -7.7 p5  -40.6 worst   -80
+                                         OOS n  640 med   -5.2 win  33% ex-top5%  -15.5 p5  -62.2 worst   -92
+  40 sessions long                       all n 1373 med   -4.5 win  35% ex-top5%  -15.0 p5  -67.6 worst   -95
+                                         IS  n  733 med   -3.2 win  37% ex-top5%  -10.5 p5  -55.4 worst   -85
+                                         OOS n  640 med   -8.2 win  34% ex-top5%  -20.2 p5  -74.9 worst   -95
+  20 sessions minus IWM                  all n 1373 med   -4.9 win  33% ex-top5%  -12.1 p5  -55.1 worst   -96
+                                         IS  n  733 med   -3.6 win  35% ex-top5%   -8.4 p5  -42.5 worst   -96
+                                         OOS n  640 med   -6.9 win  31% ex-top5%  -16.3 p5  -62.8 worst   -93
+
+fee >= 200%, price >= $10:
+  5 sessions long                        all n  300 med   -1.6 win  36% ex-top5%   -8.0 p5  -44.0 worst   -94
+                                         IS  n  131 med   -1.8 win  35% ex-top5%   -5.9 p5  -33.8 worst   -46
+                                         OOS n  169 med   -1.2 win  37% ex-top5%   -9.4 p5  -49.6 worst   -94
+  10 sessions long                       all n  300 med   -4.2 win  34% ex-top5%  -13.0 p5  -56.0 worst   -95
+                                         IS  n  131 med   -2.7 win  37% ex-top5%   -9.8 p5  -45.3 worst   -74
+                                         OOS n  169 med   -5.5 win  32% ex-top5%  -15.1 p5  -63.9 worst   -95
+  20 sessions long                       all n  300 med   -7.6 win  29% ex-top5%  -17.0 p5  -66.9 worst   -97
+                                         IS  n  131 med   -4.9 win  32% ex-top5%  -11.9 p5  -48.1 worst   -81
+                                         OOS n  169 med  -13.0 win  27% ex-top5%  -20.4 p5  -72.4 worst   -97
+  40 sessions long                       all n  300 med   -8.7 win  30% ex-top5%  -20.6 p5  -75.2 worst   -98
+                                         IS  n  131 med   -5.0 win  32% ex-top5%  -16.0 p5  -66.8 worst   -83
+                                         OOS n  169 med  -14.2 win  29% ex-top5%  -23.3 p5  -82.5 worst   -98
+  20 sessions minus IWM                  all n  300 med   -8.6 win  27% ex-top5%  -18.1 p5  -70.8 worst  -103
+                                         IS  n  131 med   -6.8 win  27% ex-top5%  -12.9 p5  -50.7 worst   -81
+                                         OOS n  169 med  -14.3 win  27% ex-top5%  -21.8 p5  -74.0 worst  -103
+  20 long, not on the Reg SHO list       all n  237 med   -4.9 win  31% ex-top5%  -14.4 p5  -64.4 worst   -94
+                                         IS  n   94 med   -4.0 win  34% ex-top5%  -10.2 p5  -47.4 worst   -81
+                                         OOS n  143 med   -6.3 win  29% ex-top5%  -17.1 p5  -71.1 worst   -94
+  by year (20 long): 2017 7:-5.7, 2018 8:-1.0, 2019 11:-1.7, 2020 21:-4.6, 2021 19:-3.5, 2022 35:-9.3, 2023 30:-6.5, 2024 43:-10.3, 2025 61:-16.0, 2026 65:-13.9
+  by price (20 long): (10.0, 20.0] 142:-11.9, (20.0, 50.0] 126:-5.2, (50.0, 1000000000.0] 31:-0.3
+
+fee >= 200%, price >= $5:
+  5 sessions long                        all n  587 med   -5.1 win  32% ex-top5%   -9.7 p5  -44.2 worst   -94
+                                         IS  n  231 med   -3.3 win  33% ex-top5%   -6.6 p5  -32.6 worst   -54
+                                         OOS n  356 med   -7.1 win  32% ex-top5%  -11.4 p5  -47.3 worst   -94
+  10 sessions long                       all n  587 med   -9.6 win  30% ex-top5%  -14.9 p5  -54.5 worst   -95
+                                         IS  n  231 med   -5.4 win  32% ex-top5%  -10.3 p5  -43.2 worst   -74
+                                         OOS n  356 med  -14.5 win  29% ex-top5%  -17.7 p5  -56.7 worst   -95
+  20 sessions long                       all n  587 med  -17.5 win  26% ex-top5%  -20.9 p5  -66.1 worst   -97
+                                         IS  n  231 med   -8.9 win  30% ex-top5%  -13.9 p5  -51.4 worst   -81
+                                         OOS n  356 med  -24.0 win  23% ex-top5%  -25.2 p5  -69.0 worst   -97
+  40 sessions long                       all n  587 med  -22.9 win  24% ex-top5%  -27.6 p5  -77.2 worst   -98
+                                         IS  n  231 med  -15.8 win  28% ex-top5%  -20.8 p5  -69.7 worst   -83
+                                         OOS n  356 med  -28.8 win  21% ex-top5%  -31.8 p5  -82.1 worst   -98
+  20 sessions minus IWM                  all n  587 med  -17.1 win  23% ex-top5%  -21.8 p5  -67.6 worst  -103
+                                         IS  n  231 med   -9.6 win  25% ex-top5%  -14.8 p5  -51.4 worst   -81
+                                         OOS n  356 med  -23.3 win  21% ex-top5%  -26.2 p5  -71.8 worst  -103

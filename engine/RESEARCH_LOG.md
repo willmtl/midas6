@@ -17944,3 +17944,10 @@ Overlay: full guarded stack+swing + shares 0.1 + buyback day trade 0.1 + noise-b
 - Stop plateau: stock offering + reverse split mix OOS 3.19 / 3.21 / 3.19 / 3.15 at stops 7.5 / 10 / 12.5 / 15% (no-10-best 2.76-2.84); not a spike. Without the best 5% of trades still 2.68-2.73 (below reference 2.82).
 - 216 Pooled short sleeves (stock offering + reverse split stop + Reg SHO / high fee / auditor): mix OOS 2.46-2.80, below log 215 (3.21) and reference 2.82; refuted. engine/reports/short_pool_mix.md
 - Dry-run advisor for the long-only 58% strategy: `engine/live/plan_live.py` (open / nb / loop; alerts to stdout, engine/live/state/plan.log, $ALERT_WEBHOOK; no orders). Noise-band replay matches noise_band_perfect.run on 127 days 2026-05..11 (44 buys, 0 mismatches). Swing / buyback rules copied from swing_dump3.py and buyback_authsize.py; live market cap from yfinance (backtest: buyback_panel.csv).
+
+## (216) Short-squeeze dip entry (log 199 lead) tested properly: refuted (2026-12-25)
+- The log 198 config was the best of 1,908, so its IS / OOS split is biased. Walk-forward (pick the best of 4,224 dip configs on earlier years, trade the next year, 2021-26): n 114, median -11.3%, mean ex-top 5% -6.4%.
+- Neighbours flip sign (dip 3% / 6% / 7%, top-2% alarm, +15% trigger); the median tracks the target (split outcome, no edge); limit traded 1% through: IS median -1.2%. OOS bootstrap 5-95%: -5.2% to +13.0%.
+- Paper ledger: 6 signals, 2 fills (ABSI +0.6%, LTBR +3.8%, open). No lead left for a way into squeezes. Report: engine/reports/squeeze_dip_test.md.
+
+- 217 Sharpe-3 round 48: reference + stock offering/reverse split short sleeve (.8) + QQQ noise band (.2): IS 3.48 / OOS 3.28 / no-10-best 2.90; noise band survives without top 5% days (3.16) but the short sleeve without best 5% events drops to 2.61. Lead, not robust. engine/reports/sharpe3_round48_noise_band.md

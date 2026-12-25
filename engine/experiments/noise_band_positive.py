@@ -18,12 +18,12 @@ sh = lambda x: x.mean() / x.std() * 252 ** .5 if len(x) > 20 and x.std() > 0 els
 
 
 def rep(nm, r):
-    """One line: Sharpe all / IS / OOS, sum, sum without top 5% days, worst year / quarter, negative years / quarters / months share."""
+    """One line: Sharpe all / IS / OOS, sum, sum without top 5% days, worst / best quarter, negative years / quarters / months share."""
     t = r[r != 0]
     y, q, m = (r.groupby(r.index.to_period(f)).sum() for f in ('Y', 'Q', 'M'))
     cut = t.drop(t.nlargest(max(1, len(t) // 20)).index)
     return (f"{nm:<34} Sh {sh(r):+.2f} IS {sh(r[:'2023']):+.2f} OOS {sh(r['2024':]):+.2f} | sum {r.sum():+.0%} w/o top5% {cut.sum():+.0%} | "
-            f"neg years {(y < 0).sum()}/{len(y)} quarters {(q < 0).sum()}/{len(q)} months {(m < 0).mean():.0%} | worst Q {q.min():+.1%}")
+            f"neg years {(y < 0).sum()}/{len(y)} quarters {(q < 0).sum()}/{len(q)} months {(m < 0).mean():.0%} | worst Q {q.min():+.1%} best Q {q.max():+.1%}")
 
 
 F = frame(bars1('QQQ'))
