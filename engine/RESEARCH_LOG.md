@@ -17802,6 +17802,13 @@ Sample: every Nasdaq threshold-list joiner 2019-09..2026-11, shortable at IB (n 
 - Report `reports/vix_high_spread.md`. Threshold-sensitive: SPY 12:30 put spread settle VIX 25-30 -0.7, >28 +3.9, >30 +5.8.
   It doesn't rise smoothly with VIX. ~80% of days are 2020/2022 (one regime), month-clustered t 2-3.6, out-of-sample 16 days (exe -0.8).
   SPY/QQQ/SPXW share the days, so they are one signal, not three. Watch-list / paper only.
+
+## 2026-12-25 High IBKR borrow fee as a short signal, all US names (fee alone refuted; Reg SHO interaction holds)
+4693 events: a name's fee first reaches 50 / 100 / 200% after 30 days below; shortable, price >= $5/$10, $1M/day, 2017-2026. Short 20 sessions, real fee, IWM hedge.
+- The fee alone loses: >= $10, fee >= 100%, median -5.7% (n 890; IS -5.2, OOS -6.4). This holds at every threshold, every horizon from 5 to 40 sessions, IS and OOS.
+- The same events while on the Reg SHO threshold list: fee >= 100% median +6.9% (n 43; IS +2.9, OOS +12.2; ex-top5% +9.0; worst -28); fee >= 200% median +12.5% (n 35).
+- The lead narrows to Reg SHO list plus fee >= 100%. Still a paper-trade lead (about 20 IS trades).
+- Report: `engine/reports/fee_shock_short.md`.
 ## 2026-12-24 Live stack contradictions settled, best mix toward live (`experiments/stack_live_fix.py`)
 - Report `reports/stack_live_fix.md`. Per-leg recombination of the live stack (A+3D take 4x, wait), 2020-03 to 2026-12.
 - Held-shares bull put spread stays: live 46.26 / 2.34 / -10.95 vs without it 37.46 / 2.29 / -8.50; OOS Sharpe tied 2.17, CAGR -9.5.
@@ -17845,6 +17852,10 @@ a lower delta. Code: engine/experiments/ideas25/stack_park.py.
 - Every vol × edge cell (0/2/5/10 points) loses in both IS (2024–25) and OOS (2026); bigger model edge = bigger loss (adverse selection). Buying YES hits 2–8%, −32% to −82% per dollar; buying NO hits 57–85% but still loses after spread and fee.
 - Only the far-bucket NO cells (2+ sd) were positive, and only IS (+3% per dollar); OOS −4% to −6%. Dead.
 - Implication for the year-end bet in (203): a vol model beats neither the book nor the fee on short horizons; the 50–55k YES edge there stays unconfirmed. Report `reports/kalshi_btc_range.md`.
+## 2026-12-25 Free-cash-flow yield book full test: not alpha, dropped
+- Correction: the 2.65 out-of-sample Sharpe was p4 + 0.5 FCF yield (p4 alone 2.55); the book alone is about 0.1.
+- Back to 2016 (2016-19 never seen before): long/short 0.73 / 0.60 / 0.09 (2016-19 / 2020-23 / 2024+). Sector-neutral 0.08 (2016-19 -0.34). Positive FCF only -0.02. Without the 5 best months it is negative in every period.
+- The edge is a sector bet: short cash burners. The cheap side is flat, and the edge has faded since 2024. Not worth paper-trading. Report: engine/reports/fcf_full.md.
 - Follow-up: at-the-money weekly calls instead of stock on the buyback authorization day: refuted. OOS ask-to-bid median
   -37% (spread a median 50% of premium), mid-to-mid 0.0% (n 388).
 ## (207) Short-squeeze detection: volume, option skew, borrow, EODHD attention, days to cover, insider buying combined: refuted (2026-12-24)
@@ -17857,3 +17868,10 @@ Goal: best CAGR + Sharpe without shorting (shells, short QQQ, ATM short, L/S CEF
 - Round 1, regime weights (QQQ 200d trend x 20d vol) over stack+swing / RSI(2) / CEF / QQQ / TLT / GLD / bills: OOS 2.18-2.30, all below static and below the vol5 guard alone (2.39). REFUTED: overfit.
 - Round 2: guarded stack+swing 65% + shares on swing entries 10% + RSI(2) 25%: 30.4% / 2.79 / -7.3% (IS 2.99, OOS 2.56, ex top 10 days 2.53); x1.5: 48.0% / 2.77 / -10.9% (OOS 45.1% / 2.54). Ridge: RSI(2) 15-35% all OOS 2.53-2.59. 20d vol targeting hurts (2.49).
 - Best long-only result; dynamic part that holds = vol5 > 35% guard only.
+## 2026-12-25 Buyback authorization lead by market cap (`experiments/buyback_authsize_mcap.py`)
+- Open -> close net 10 bp: $2-5B median +86 bp, t 3.4, without top 5 +75, OOS median +70 (n 96). $5-50B median ~+40 but t 1.3. $1-2B and > $50B ~0 or negative.
+- 8 pre-2017 rows in buyback_authsize_exec_rows.csv had been traded on 2017-01-04 (first 1m-bar day); dropped here. Report `reports/buyback_authsize_exec.md`.
+
+## 2026-12-25 Noise-band momentum, always positive? (`experiments/noise_band_positive.py`)
+- Stand-alone, no filter makes it quarter-positive. Skip-day-after-big-move: negative quarters 5 to 3 of 28, without top 5% days -11% to +20%, IS/OOS Sharpe 2.17/1.45. The own-trend gate (60 days) only trims the worst quarter; 20 days hurts.
+- As a sleeve: full mix + 0.3 skip-big has 0/28 negative quarters (mix alone: 1), worst quarter +2.0%, Sharpe 3.57/2.75. About 9% of months stay negative. Report `reports/noise_band_always_positive.md`.
