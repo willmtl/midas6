@@ -17878,3 +17878,6 @@ Goal: best CAGR + Sharpe without shorting (shells, short QQQ, ATM short, L/S CEF
 
 ### 2026-12-25 Long-only combo round 3, all positive long-only techniques (`swing_wheel/combo_longonly3.py`)
 Added buyback day trade long-only, noise-band long-only, bull call spread sleeve, shares sleeve through 2026-11. Best static (IS fit): guarded stack+swing 40% + shares 10% + buyback 10% + noise-band long-only 40%: 25.4% / 3.10 / -4.8%, IS 3.33, OOS 2.81, ex top 10 days 2.92; x1.5 39.8% / 3.08 / -7.2%. Bull call, RSI(2), CEF get 0. Regime weights / scales (trend, vol, off-high, 5d drop) OOS <= 2.79: static wins. `engine/reports/combo_longonly_regime.md`.
+
+### 2026-12-25 Long-only combo at 50% CAGR (`swing_wheel/combo_longonly_cagr50.py`)
+Overlay: full guarded stack+swing + shares 0.1 + buyback day trade 0.1 + noise-band long-only 0.4 (intraday legs on day buying power): 54.0% / 2.96 / -11.3%, IS 57.2% / 3.24, OOS 50.1% / 2.64 / -9.3%. Round 3 mix x2: 55.7% / 3.07 / -9.5% (OOS 49.3%). Years 2021 +19%, 2024 +8%. `engine/reports/combo_longonly_regime.md`.

@@ -71,3 +71,23 @@ market-condition rule kept is the vol5 > 35% guard inside the stack.
 Caveats: noise band OOS 0.89 and 2026 0.5 (weakest leg, 40% weight); buyback edge sits in < $284M daily volume names
 (capacity); intraday legs share no overnight capital, so the 40% noise-band slice could in practice be margin on the
 stack; not paper traded.
+
+## Round 4: 50% CAGR (`combo_longonly_cagr50.py`, log `engine/.cache/combo_longonly_cagr50.log`; streams saved to
+`engine/.cache/combo_longonly3_S.parquet`, excess over bills + `bill` column)
+Borrow at bills + 0.5%. Overlay = the full guarded stack+swing (100%) with the intraday legs (buyback, noise band) on top,
+using day buying power, plus the shares sleeve on top (charged borrow); 0.5%/yr charged on every overlay weight.
+
+| | CAGR | Sharpe | maxDD | IS CAGR / Sharpe | OOS CAGR / Sharpe / DD | ex top 10 |
+|---|---|---|---|---|---|---|
+| round 3 mix x1.5 | 39.8% | 3.08 | -7.2% | 43.3% / 3.31 | 35.5% / 2.79 / -6.7% | 2.89 |
+| round 3 mix x2 | 55.7% | 3.07 | -9.5% | 60.9% / 3.29 | 49.3% / 2.77 / -8.9% | 2.88 |
+| **overlay G 1 + shares 0.1 + buyback 0.1 + noise band 0.4** | **54.0%** | 2.96 | -11.3% | 57.2% / 3.24 | **50.1%** / 2.64 / -9.3% | 2.72 |
+| overlay G 1 + shares 0.2 + buyback 0.1 + noise band 0.4 | 58.1% | 2.98 | -11.3% | 62.4% / 3.20 | 52.7% / 2.72 / -9.3% | 2.75 |
+| overlay G 1 + shares 0.3 + buyback 0.2 + noise band 1.0 | 73.4% | 3.02 | -11.8% | 81.5% / 3.21 | 63.5% / 2.77 / -10.8% | 2.85 |
+| IS-picked max IS CAGR with IS DD >= -12% (G 1.5, shares 0.3, buyback 0.2, noise band 1) | 104.7% | 3.03 | -16.9% | 115.1% / 3.29 | 92.0% / 2.72 / -14.6% | 2.82 |
+
+Overlay G 1 + shares 0.2 + buyback 0.1 + noise band 0.4 by calendar year: 2020 +88%, 2021 +19%, 2022 +92%, 2023 +50%,
+2024 +8%, 2025 +89%, 2026 +72%; worst 21 sessions -7.9%. The 50% is a CAGR, not every year: 2021 and 2024 are far below.
+Recommended: overlay G 1 + shares 0.1 + buyback 0.1 + noise band 0.4 (only 0.1 overnight leverage; >= 50% full and OOS).
+Risks: the overlay needs day margin for 0.5x intraday QQQ / small caps on top of a stack that already sells options;
+noise band is the weakest OOS leg; shares sleeve peaks at 53 open trades; not paper traded.
