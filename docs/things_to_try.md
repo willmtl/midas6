@@ -660,3 +660,4 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [x] Crypto funding carry (BTC+ETH basis, minus T-bill) as a Sharpe-3 mix sleeve: refuted, needs 5-10x leverage, negative 2025-26, gain gone at T-bill + 1% financing ([report](../engine/reports/sharpe3_round47_crypto_carry.md), log 212)
 - [x] Underwritten follow-on offering short (>= $10) as a Sharpe-3 sleeve: refuted, sleeve OOS -0.48, mix 2.76 vs 2.82 ([report](../engine/reports/followon_short_mix.md), log 213)
 - [x] Reverse-split short with real borrow as a Sharpe-3 sleeve: refuted, squeeze tail cancels the +3.4% median ([report](../engine/reports/rsplit_short_mix.md), log 214)
+- [ ] LEAD (log 215): add reverse-split shorts (>= $3, $1M+ dollar volume, shortable, first open > 10 days after execution, 10% close stop) to the stock-offering paper trade; measure locates, fees and stop fills ([report](../engine/reports/short_stop_mix.md))

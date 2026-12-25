@@ -4419,3 +4419,7 @@ after T-bill in 2025-26, and T-bill + 1% financing removes the gain (OOS 2.83 vs
 ### Reverse-split short sleeve with real borrow: refuted (2026-12-25)
 313 shortable liquid reverse splits: median +3.4% but squeezes (worst 5% -71%) cancel it; sleeve OOS ~0, mix no better than reference 2.82.
 `engine/reports/rsplit_short_mix.md`, log 214.
+
+### Short sleeves with a 10% close stop: lead, mix OOS 3.21 but tail-driven (2026-12-25)
+Stock-offering short + reverse-split short with a 10% stop: IS 3.45 / OOS 3.21 / no-10-best 2.84 vs reference 3.17 / 2.82 / 2.41; survives
+costs and a one-session delay, not dropping the best 5% of trades (2.73). Stop level picked out of three. `engine/reports/short_stop_mix.md`, log 215.

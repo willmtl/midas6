@@ -1,0 +1,252 @@
+
+== atmstop10 raw: events 817 (IS 422, OOS 395); event return median -0.13% mean 0.92% win 49% worst 5% -20.1% best 5% 34.7%; active per day median 5
+base                                         alone IS  0.85 OOS  0.68 | w 0.7: IS 3.42 OOS 3.03 no-10-best 2.63
+  fixed w 0.3                                alone IS  0.85 OOS  0.68 | w 0.3: IS 3.33 OOS 2.98 no-10-best 2.58
+  fixed w 0.5                                alone IS  0.85 OOS  0.68 | w 0.5: IS 3.39 OOS 3.03 no-10-best 2.63
+  fixed w 0.7                                alone IS  0.85 OOS  0.68 | w 0.7: IS 3.42 OOS 3.03 no-10-best 2.63
+  fixed w 1.0                                alone IS  0.85 OOS  0.68 | w 1.0: IS 3.39 OOS 2.97 no-10-best 2.57
+  extra cost 25 bp a side                    alone IS  0.68 OOS  0.49 | w 0.7: IS 3.36 OOS 2.95 no-10-best 2.55
+  extra cost 75 bp a side                    alone IS  0.34 OOS  0.11 | w 0.5: IS 3.26 OOS 2.85 no-10-best 2.44
+  enter one session later                    alone IS  0.50 OOS  0.16 | w 0.6: IS 3.32 OOS 2.84 no-10-best 2.43
+  drop 10 best events                        alone IS  0.75 OOS  0.29 | w 0.7: IS 3.38 OOS 2.87 no-10-best 2.46
+  drop best 5% events                        alone IS  0.04 OOS -0.35 | w 0.3: IS 3.20 OOS 2.78 no-10-best 2.36
+  drop 10 worst events                       alone IS  0.85 OOS  1.19 | w 0.7: IS 3.42 OOS 3.24 no-10-best 2.85
+  w .5 by year:  {2020: np.float64(4.32), 2021: np.float64(2.67), 2022: np.float64(3.2), 2023: np.float64(3.37), 2024: np.float64(1.06), 2025: np.float64(3.49), 2026: np.float64(4.36)}  reference: {2020: np.float64(4.08), 2021: np.float64(2.53), 2022: np.float64(2.89), 2023: np.float64(3.09), 2024: np.float64(1.32), 2025: np.float64(3.04), 2026: np.float64(4.03)}
+
+== atmstop10 SPY-hedged: events 817 (IS 422, OOS 395); event return median 0.64% mean 1.46% win 52% worst 5% -19.5% best 5% 32.0%; active per day median 5
+base                                         alone IS  1.23 OOS  1.09 | w 0.6: IS 3.31 OOS 3.03 no-10-best 2.64
+  fixed w 0.3                                alone IS  1.23 OOS  1.09 | w 0.3: IS 3.28 OOS 2.98 no-10-best 2.59
+  fixed w 0.5                                alone IS  1.23 OOS  1.09 | w 0.5: IS 3.31 OOS 3.03 no-10-best 2.63
+  fixed w 0.7                                alone IS  1.23 OOS  1.09 | w 0.7: IS 3.31 OOS 3.03 no-10-best 2.63
+  fixed w 1.0                                alone IS  1.23 OOS  1.09 | w 1.0: IS 3.27 OOS 2.96 no-10-best 2.58
+  extra cost 25 bp a side                    alone IS  1.02 OOS  0.87 | w 0.5: IS 3.25 OOS 2.96 no-10-best 2.56
+  extra cost 75 bp a side                    alone IS  0.58 OOS  0.42 | w 0.2: IS 3.18 OOS 2.85 no-10-best 2.44
+  enter one session later                    alone IS  0.73 OOS  0.48 | w 0.3: IS 3.20 OOS 2.86 no-10-best 2.45
+  drop 10 best events                        alone IS  1.19 OOS  0.58 | w 0.6: IS 3.30 OOS 2.84 no-10-best 2.43
+  drop best 5% events                        alone IS  0.49 OOS -0.26 | w 0.1: IS 3.17 OOS 2.80 no-10-best 2.39
+  drop 10 worst events                       alone IS  1.30 OOS  1.75 | w 0.7: IS 3.34 OOS 3.28 no-10-best 2.90
+  w .5 by year:  {2020: np.float64(4.04), 2021: np.float64(2.73), 2022: np.float64(3.16), 2023: np.float64(3.65), 2024: np.float64(1.13), 2025: np.float64(3.28), 2026: np.float64(4.39)}  reference: {2020: np.float64(4.08), 2021: np.float64(2.53), 2022: np.float64(2.89), 2023: np.float64(3.09), 2024: np.float64(1.32), 2025: np.float64(3.04), 2026: np.float64(4.03)}
+
+== atmstop20 raw: events 817 (IS 422, OOS 395); event return median 1.38% mean 1.57% win 56% worst 5% -28.0% best 5% 35.5%; active per day median 6
+base                                         alone IS  0.91 OOS  0.66 | w 0.8: IS 3.49 OOS 3.04 no-10-best 2.64
+  fixed w 0.3                                alone IS  0.91 OOS  0.66 | w 0.3: IS 3.36 OOS 2.99 no-10-best 2.59
+  fixed w 0.5                                alone IS  0.91 OOS  0.66 | w 0.5: IS 3.44 OOS 3.04 no-10-best 2.64
+  fixed w 0.7                                alone IS  0.91 OOS  0.66 | w 0.7: IS 3.48 OOS 3.05 no-10-best 2.65
+  fixed w 1.0                                alone IS  0.91 OOS  0.66 | w 1.0: IS 3.48 OOS 2.99 no-10-best 2.59
+  extra cost 25 bp a side                    alone IS  0.76 OOS  0.49 | w 0.8: IS 3.43 OOS 2.96 no-10-best 2.56
+  extra cost 75 bp a side                    alone IS  0.47 OOS  0.16 | w 0.6: IS 3.33 OOS 2.87 no-10-best 2.46
+  enter one session later                    alone IS  0.56 OOS  0.22 | w 0.7: IS 3.37 OOS 2.86 no-10-best 2.46
+  drop 10 best events                        alone IS  0.87 OOS  0.27 | w 0.8: IS 3.48 OOS 2.85 no-10-best 2.45
+  drop best 5% events                        alone IS  0.32 OOS -0.32 | w 0.5: IS 3.29 OOS 2.72 no-10-best 2.30
+  drop 10 worst events                       alone IS  1.03 OOS  1.06 | w 0.9: IS 3.55 OOS 3.25 no-10-best 2.87
+  w .5 by year:  {2020: np.float64(4.34), 2021: np.float64(2.73), 2022: np.float64(3.26), 2023: np.float64(3.49), 2024: np.float64(1.06), 2025: np.float64(3.39), 2026: np.float64(4.44)}  reference: {2020: np.float64(4.08), 2021: np.float64(2.53), 2022: np.float64(2.89), 2023: np.float64(3.09), 2024: np.float64(1.32), 2025: np.float64(3.04), 2026: np.float64(4.03)}
+
+== atmstop20 SPY-hedged: events 817 (IS 422, OOS 395); event return median 2.19% mean 2.19% win 59% worst 5% -28.0% best 5% 34.5%; active per day median 6
+base                                         alone IS  1.17 OOS  1.09 | w 0.6: IS 3.31 OOS 3.04 no-10-best 2.65
+  fixed w 0.3                                alone IS  1.17 OOS  1.09 | w 0.3: IS 3.28 OOS 2.99 no-10-best 2.60
+  fixed w 0.5                                alone IS  1.17 OOS  1.09 | w 0.5: IS 3.31 OOS 3.04 no-10-best 2.65
+  fixed w 0.7                                alone IS  1.17 OOS  1.09 | w 0.7: IS 3.31 OOS 3.04 no-10-best 2.65
+  fixed w 1.0                                alone IS  1.17 OOS  1.09 | w 1.0: IS 3.27 OOS 2.97 no-10-best 2.58
+  extra cost 25 bp a side                    alone IS  0.98 OOS  0.90 | w 0.5: IS 3.26 OOS 2.98 no-10-best 2.58
+  extra cost 75 bp a side                    alone IS  0.59 OOS  0.51 | w 0.2: IS 3.19 OOS 2.87 no-10-best 2.46
+  enter one session later                    alone IS  0.71 OOS  0.59 | w 0.3: IS 3.21 OOS 2.89 no-10-best 2.48
+  drop 10 best events                        alone IS  1.13 OOS  0.64 | w 0.6: IS 3.30 OOS 2.87 no-10-best 2.47
+  drop best 5% events                        alone IS  0.60 OOS -0.15 | w 0.3: IS 3.20 OOS 2.74 no-10-best 2.32
+  drop 10 worst events                       alone IS  1.26 OOS  1.68 | w 0.7: IS 3.34 OOS 3.29 no-10-best 2.91
+  w .5 by year:  {2020: np.float64(3.96), 2021: np.float64(2.76), 2022: np.float64(3.22), 2023: np.float64(3.83), 2024: np.float64(1.11), 2025: np.float64(3.15), 2026: np.float64(4.46)}  reference: {2020: np.float64(4.08), 2021: np.float64(2.53), 2022: np.float64(2.89), 2023: np.float64(3.09), 2024: np.float64(1.32), 2025: np.float64(3.04), 2026: np.float64(4.03)}
+
+== atmstop30 raw: events 817 (IS 422, OOS 395); event return median 2.01% mean 1.57% win 58% worst 5% -35.8% best 5% 35.6%; active per day median 6
+base                                         alone IS  0.79 OOS  0.50 | w 0.8: IS 3.44 OOS 2.96 no-10-best 2.56
+  fixed w 0.3                                alone IS  0.79 OOS  0.50 | w 0.3: IS 3.34 OOS 2.96 no-10-best 2.56
+  fixed w 0.5                                alone IS  0.79 OOS  0.50 | w 0.5: IS 3.40 OOS 3.00 no-10-best 2.59
+  fixed w 0.7                                alone IS  0.79 OOS  0.50 | w 0.7: IS 3.43 OOS 2.98 no-10-best 2.58
+  fixed w 1.0                                alone IS  0.79 OOS  0.50 | w 1.0: IS 3.41 OOS 2.88 no-10-best 2.49
+  extra cost 25 bp a side                    alone IS  0.66 OOS  0.34 | w 0.7: IS 3.38 OOS 2.91 no-10-best 2.51
+  extra cost 75 bp a side                    alone IS  0.38 OOS  0.04 | w 0.5: IS 3.29 OOS 2.85 no-10-best 2.44
+  enter one session later                    alone IS  0.48 OOS  0.22 | w 0.6: IS 3.34 OOS 2.89 no-10-best 2.48
+  drop 10 best events                        alone IS  0.76 OOS  0.13 | w 0.7: IS 3.42 OOS 2.82 no-10-best 2.42
+  drop best 5% events                        alone IS  0.23 OOS -0.41 | w 0.4: IS 3.26 OOS 2.74 no-10-best 2.32
+  drop 10 worst events                       alone IS  0.98 OOS  0.91 | w 0.9: IS 3.53 OOS 3.17 no-10-best 2.79
+  w .5 by year:  {2020: np.float64(4.31), 2021: np.float64(2.63), 2022: np.float64(3.27), 2023: np.float64(3.41), 2024: np.float64(1.11), 2025: np.float64(3.42), 2026: np.float64(4.24)}  reference: {2020: np.float64(4.08), 2021: np.float64(2.53), 2022: np.float64(2.89), 2023: np.float64(3.09), 2024: np.float64(1.32), 2025: np.float64(3.04), 2026: np.float64(4.03)}
+
+== atmstop30 SPY-hedged: events 817 (IS 422, OOS 395); event return median 2.59% mean 2.30% win 61% worst 5% -35.5% best 5% 34.5%; active per day median 6
+base                                         alone IS  1.10 OOS  0.96 | w 0.5: IS 3.28 OOS 3.00 no-10-best 2.60
+  fixed w 0.3                                alone IS  1.10 OOS  0.96 | w 0.3: IS 3.26 OOS 2.97 no-10-best 2.57
+  fixed w 0.5                                alone IS  1.10 OOS  0.96 | w 0.5: IS 3.28 OOS 3.00 no-10-best 2.60
+  fixed w 0.7                                alone IS  1.10 OOS  0.96 | w 0.7: IS 3.27 OOS 2.98 no-10-best 2.58
+  fixed w 1.0                                alone IS  1.10 OOS  0.96 | w 1.0: IS 3.22 OOS 2.88 no-10-best 2.49
+  extra cost 25 bp a side                    alone IS  0.91 OOS  0.77 | w 0.4: IS 3.24 OOS 2.94 no-10-best 2.54
+  extra cost 75 bp a side                    alone IS  0.55 OOS  0.41 | w 0.2: IS 3.18 OOS 2.86 no-10-best 2.45
+  enter one session later                    alone IS  0.70 OOS  0.65 | w 0.3: IS 3.20 OOS 2.90 no-10-best 2.50
+  drop 10 best events                        alone IS  1.06 OOS  0.54 | w 0.5: IS 3.27 OOS 2.86 no-10-best 2.45
+  drop best 5% events                        alone IS  0.56 OOS -0.21 | w 0.2: IS 3.19 OOS 2.77 no-10-best 2.35
+  drop 10 worst events                       alone IS  1.34 OOS  1.51 | w 0.7: IS 3.36 OOS 3.22 no-10-best 2.84
+  w .5 by year:  {2020: np.float64(3.97), 2021: np.float64(2.66), 2022: np.float64(3.21), 2023: np.float64(3.69), 2024: np.float64(1.17), 2025: np.float64(3.27), 2026: np.float64(4.21)}  reference: {2020: np.float64(4.08), 2021: np.float64(2.53), 2022: np.float64(2.89), 2023: np.float64(3.09), 2024: np.float64(1.32), 2025: np.float64(3.04), 2026: np.float64(4.03)}
+
+== rsplitstop10 raw: events 313 (IS 93, OOS 217); event return median -6.38% mean 2.86% win 43% worst 5% -23.3% best 5% 52.5%; active per day median 2
+base                                         alone IS  0.87 OOS  1.04 | w 0.7: IS 3.37 OOS 3.04 no-10-best 2.66
+  fixed w 0.3                                alone IS  0.87 OOS  1.04 | w 0.3: IS 3.31 OOS 3.06 no-10-best 2.67
+  fixed w 0.5                                alone IS  0.87 OOS  1.04 | w 0.5: IS 3.35 OOS 3.09 no-10-best 2.71
+  fixed w 0.7                                alone IS  0.87 OOS  1.04 | w 0.7: IS 3.37 OOS 3.04 no-10-best 2.66
+  fixed w 1.0                                alone IS  0.87 OOS  1.04 | w 1.0: IS 3.33 OOS 2.88 no-10-best 2.51
+  extra cost 25 bp a side                    alone IS  0.75 OOS  0.90 | w 0.6: IS 3.33 OOS 3.00 no-10-best 2.62
+  extra cost 75 bp a side                    alone IS  0.52 OOS  0.62 | w 0.5: IS 3.26 OOS 2.90 no-10-best 2.51
+  enter one session later                    alone IS  0.65 OOS  0.98 | w 0.6: IS 3.31 OOS 3.05 no-10-best 2.67
+  drop 10 best events                        alone IS  0.35 OOS  0.41 | w 0.4: IS 3.24 OOS 2.86 no-10-best 2.46
+  drop best 5% events                        alone IS  0.18 OOS  0.02 | w 0.3: IS 3.21 OOS 2.79 no-10-best 2.38
+  drop 10 worst events                       alone IS  1.24 OOS  1.51 | w 0.9: IS 3.50 OOS 3.26 no-10-best 2.90
+  w .5 by year:  {2020: np.float64(4.46), 2021: np.float64(2.45), 2022: np.float64(3.11), 2023: np.float64(3.41), 2024: np.float64(1.82), 2025: np.float64(3.31), 2026: np.float64(4.03)}  reference: {2020: np.float64(4.08), 2021: np.float64(2.53), 2022: np.float64(2.89), 2023: np.float64(3.09), 2024: np.float64(1.32), 2025: np.float64(3.04), 2026: np.float64(4.03)}
+
+== rsplitstop10 SPY-hedged: events 313 (IS 93, OOS 217); event return median -5.76% mean 3.27% win 44% worst 5% -22.6% best 5% 49.9%; active per day median 2
+base                                         alone IS  1.21 OOS  1.15 | w 0.7: IS 3.37 OOS 2.96 no-10-best 2.58
+  fixed w 0.3                                alone IS  1.21 OOS  1.15 | w 0.3: IS 3.31 OOS 3.02 no-10-best 2.63
+  fixed w 0.5                                alone IS  1.21 OOS  1.15 | w 0.5: IS 3.36 OOS 3.02 no-10-best 2.64
+  fixed w 0.7                                alone IS  1.21 OOS  1.15 | w 0.7: IS 3.37 OOS 2.96 no-10-best 2.58
+  fixed w 1.0                                alone IS  1.21 OOS  1.15 | w 1.0: IS 3.35 OOS 2.80 no-10-best 2.41
+  extra cost 25 bp a side                    alone IS  1.08 OOS  1.00 | w 0.6: IS 3.33 OOS 2.92 no-10-best 2.53
+  extra cost 75 bp a side                    alone IS  0.83 OOS  0.71 | w 0.5: IS 3.26 OOS 2.83 no-10-best 2.43
+  enter one session later                    alone IS  0.98 OOS  1.07 | w 0.6: IS 3.31 OOS 2.96 no-10-best 2.57
+  drop 10 best events                        alone IS  0.87 OOS  0.39 | w 0.5: IS 3.29 OOS 2.69 no-10-best 2.29
+  drop best 5% events                        alone IS  0.70 OOS -0.01 | w 0.4: IS 3.25 OOS 2.61 no-10-best 2.20
+  drop 10 worst events                       alone IS  1.45 OOS  1.68 | w 0.8: IS 3.44 OOS 3.23 no-10-best 2.86
+  w .5 by year:  {2020: np.float64(4.5), 2021: np.float64(2.49), 2022: np.float64(3.04), 2023: np.float64(3.49), 2024: np.float64(1.83), 2025: np.float64(3.19), 2026: np.float64(3.9)}  reference: {2020: np.float64(4.08), 2021: np.float64(2.53), 2022: np.float64(2.89), 2023: np.float64(3.09), 2024: np.float64(1.32), 2025: np.float64(3.04), 2026: np.float64(4.03)}
+
+== rsplitstop20 raw: events 313 (IS 93, OOS 217); event return median 1.59% mean 2.48% win 53% worst 5% -33.6% best 5% 53.2%; active per day median 3
+base                                         alone IS  0.79 OOS  0.39 | w 0.6: IS 3.34 OOS 2.69 no-10-best 2.28
+  fixed w 0.3                                alone IS  0.79 OOS  0.39 | w 0.3: IS 3.30 OOS 2.87 no-10-best 2.47
+  fixed w 0.5                                alone IS  0.79 OOS  0.39 | w 0.5: IS 3.34 OOS 2.77 no-10-best 2.36
+  fixed w 0.7                                alone IS  0.79 OOS  0.39 | w 0.7: IS 3.34 OOS 2.60 no-10-best 2.20
+  fixed w 1.0                                alone IS  0.79 OOS  0.39 | w 1.0: IS 3.30 OOS 2.32 no-10-best 1.92
+  extra cost 25 bp a side                    alone IS  0.69 OOS  0.27 | w 0.6: IS 3.31 OOS 2.63 no-10-best 2.22
+  extra cost 75 bp a side                    alone IS  0.49 OOS  0.05 | w 0.5: IS 3.26 OOS 2.61 no-10-best 2.19
+  enter one session later                    alone IS  0.74 OOS  0.32 | w 0.6: IS 3.34 OOS 2.65 no-10-best 2.24
+  drop 10 best events                        alone IS  0.36 OOS -0.12 | w 0.4: IS 3.24 OOS 2.63 no-10-best 2.22
+  drop best 5% events                        alone IS  0.23 OOS -0.43 | w 0.3: IS 3.22 OOS 2.63 no-10-best 2.21
+  drop 10 worst events                       alone IS  1.32 OOS  1.26 | w 1.0: IS 3.58 OOS 3.03 no-10-best 2.65
+  w .5 by year:  {2020: np.float64(4.57), 2021: np.float64(2.3), 2022: np.float64(3.08), 2023: np.float64(3.44), 2024: np.float64(1.73), 2025: np.float64(2.68), 2026: np.float64(3.6)}  reference: {2020: np.float64(4.08), 2021: np.float64(2.53), 2022: np.float64(2.89), 2023: np.float64(3.09), 2024: np.float64(1.32), 2025: np.float64(3.04), 2026: np.float64(4.03)}
+
+== rsplitstop20 SPY-hedged: events 313 (IS 93, OOS 217); event return median 1.93% mean 2.31% win 54% worst 5% -33.8% best 5% 50.8%; active per day median 3
+base                                         alone IS  0.77 OOS  0.39 | w 0.4: IS 3.24 OOS 2.74 no-10-best 2.33
+  fixed w 0.3                                alone IS  0.77 OOS  0.39 | w 0.3: IS 3.24 OOS 2.80 no-10-best 2.39
+  fixed w 0.5                                alone IS  0.77 OOS  0.39 | w 0.5: IS 3.24 OOS 2.66 no-10-best 2.25
+  fixed w 0.7                                alone IS  0.77 OOS  0.39 | w 0.7: IS 3.21 OOS 2.48 no-10-best 2.06
+  fixed w 1.0                                alone IS  0.77 OOS  0.39 | w 1.0: IS 3.13 OOS 2.20 no-10-best 1.78
+  extra cost 25 bp a side                    alone IS  0.67 OOS  0.28 | w 0.4: IS 3.22 OOS 2.69 no-10-best 2.28
+  extra cost 75 bp a side                    alone IS  0.46 OOS  0.06 | w 0.2: IS 3.19 OOS 2.77 no-10-best 2.35
+  enter one session later                    alone IS  0.72 OOS  0.32 | w 0.4: IS 3.23 OOS 2.70 no-10-best 2.29
+  drop 10 best events                        alone IS  0.59 OOS -0.27 | w 0.3: IS 3.21 OOS 2.61 no-10-best 2.19
+  drop best 5% events                        alone IS  0.31 OOS -0.51 | w 0.2: IS 3.18 OOS 2.65 no-10-best 2.23
+  drop 10 worst events                       alone IS  1.37 OOS  1.31 | w 0.8: IS 3.43 OOS 3.01 no-10-best 2.62
+  w .5 by year:  {2020: np.float64(4.46), 2021: np.float64(2.34), 2022: np.float64(2.88), 2023: np.float64(3.44), 2024: np.float64(1.57), 2025: np.float64(2.61), 2026: np.float64(3.49)}  reference: {2020: np.float64(4.08), 2021: np.float64(2.53), 2022: np.float64(2.89), 2023: np.float64(3.09), 2024: np.float64(1.32), 2025: np.float64(3.04), 2026: np.float64(4.03)}
+
+== rsplitstop30 raw: events 313 (IS 93, OOS 217); event return median 2.42% mean 1.94% win 56% worst 5% -42.7% best 5% 53.7%; active per day median 3
+base                                         alone IS  0.55 OOS  0.29 | w 0.5: IS 3.27 OOS 2.73 no-10-best 2.33
+  fixed w 0.3                                alone IS  0.55 OOS  0.29 | w 0.3: IS 3.26 OOS 2.85 no-10-best 2.45
+  fixed w 0.5                                alone IS  0.55 OOS  0.29 | w 0.5: IS 3.27 OOS 2.73 no-10-best 2.33
+  fixed w 0.7                                alone IS  0.55 OOS  0.29 | w 0.7: IS 3.26 OOS 2.54 no-10-best 2.15
+  fixed w 1.0                                alone IS  0.55 OOS  0.29 | w 1.0: IS 3.18 OOS 2.24 no-10-best 1.86
+  extra cost 25 bp a side                    alone IS  0.46 OOS  0.19 | w 0.4: IS 3.25 OOS 2.76 no-10-best 2.36
+  extra cost 75 bp a side                    alone IS  0.27 OOS -0.02 | w 0.3: IS 3.21 OOS 2.75 no-10-best 2.35
+  enter one session later                    alone IS  0.46 OOS  0.09 | w 0.4: IS 3.25 OOS 2.72 no-10-best 2.31
+  drop 10 best events                        alone IS  0.24 OOS -0.26 | w 0.3: IS 3.22 OOS 2.69 no-10-best 2.28
+  drop best 5% events                        alone IS -0.00 OOS -0.49 | w 0.2: IS 3.18 OOS 2.71 no-10-best 2.30
+  drop 10 worst events                       alone IS  0.92 OOS  1.15 | w 0.7: IS 3.40 OOS 3.14 no-10-best 2.76
+  w .5 by year:  {2020: np.float64(4.5), 2021: np.float64(2.22), 2022: np.float64(3.04), 2023: np.float64(3.53), 2024: np.float64(1.66), 2025: np.float64(2.74), 2026: np.float64(3.37)}  reference: {2020: np.float64(4.08), 2021: np.float64(2.53), 2022: np.float64(2.89), 2023: np.float64(3.09), 2024: np.float64(1.32), 2025: np.float64(3.04), 2026: np.float64(4.03)}
+
+== rsplitstop30 SPY-hedged: events 313 (IS 93, OOS 217); event return median 3.21% mean 2.28% win 56% worst 5% -44.2% best 5% 52.0%; active per day median 3
+base                                         alone IS  0.45 OOS  0.47 | w 0.2: IS 3.19 OOS 2.86 no-10-best 2.46
+  fixed w 0.3                                alone IS  0.45 OOS  0.47 | w 0.3: IS 3.19 OOS 2.83 no-10-best 2.43
+  fixed w 0.5                                alone IS  0.45 OOS  0.47 | w 0.5: IS 3.16 OOS 2.71 no-10-best 2.31
+  fixed w 0.7                                alone IS  0.45 OOS  0.47 | w 0.7: IS 3.11 OOS 2.54 no-10-best 2.13
+  fixed w 1.0                                alone IS  0.45 OOS  0.47 | w 1.0: IS 2.99 OOS 2.27 no-10-best 1.86
+  extra cost 25 bp a side                    alone IS  0.36 OOS  0.36 | w 0.2: IS 3.18 OOS 2.84 no-10-best 2.43
+  extra cost 75 bp a side                    alone IS  0.16 OOS  0.15 | w 0.1: IS 3.17 OOS 2.82 no-10-best 2.41
+  enter one session later                    alone IS  0.35 OOS  0.27 | w 0.2: IS 3.18 OOS 2.81 no-10-best 2.41
+  drop 10 best events                        alone IS  0.27 OOS -0.16 | w 0.1: IS 3.17 OOS 2.79 no-10-best 2.38
+  drop best 5% events                        alone IS -0.01 OOS -0.40 | w 0.1: IS 3.16 OOS 2.77 no-10-best 2.36
+  drop 10 worst events                       alone IS  1.07 OOS  1.33 | w 0.6: IS 3.32 OOS 3.11 no-10-best 2.72
+  w .5 by year:  {2020: np.float64(4.45), 2021: np.float64(2.24), 2022: np.float64(2.74), 2023: np.float64(3.57), 2024: np.float64(1.68), 2025: np.float64(2.66), 2026: np.float64(3.4)}  reference: {2020: np.float64(4.08), 2021: np.float64(2.53), 2022: np.float64(2.89), 2023: np.float64(3.09), 2024: np.float64(1.32), 2025: np.float64(3.04), 2026: np.float64(4.03)}
+
+== regshostop20 raw: events 31 (IS 8, OOS 23); event return median -10.50% mean -1.36% win 39% worst 5% -35.1% best 5% 47.1%; active per day median 1
+base                                         alone IS  0.60 OOS -0.20 | w 0.4: IS 3.25 OOS 2.59 no-10-best 2.16
+  fixed w 0.3                                alone IS  0.60 OOS -0.20 | w 0.3: IS 3.24 OOS 2.69 no-10-best 2.27
+  fixed w 0.5                                alone IS  0.60 OOS -0.20 | w 0.5: IS 3.25 OOS 2.48 no-10-best 2.04
+  fixed w 0.7                                alone IS  0.60 OOS -0.20 | w 0.7: IS 3.23 OOS 2.23 no-10-best 1.78
+  fixed w 1.0                                alone IS  0.60 OOS -0.20 | w 1.0: IS 3.14 OOS 1.87 no-10-best 1.40
+  extra cost 25 bp a side                    alone IS  0.58 OOS -0.25 | w 0.4: IS 3.24 OOS 2.57 no-10-best 2.14
+  extra cost 75 bp a side                    alone IS  0.52 OOS -0.33 | w 0.4: IS 3.23 OOS 2.54 no-10-best 2.11
+  enter one session later                    alone IS  0.43 OOS -0.58 | w 0.3: IS 3.22 OOS 2.56 no-10-best 2.13
+  drop 10 best events                        alone IS -0.49 OOS -1.49 | w 0.1: IS 3.14 OOS 2.61 no-10-best 2.19
+  drop best 5% events                        alone IS  0.60 OOS -0.60 | w 0.4: IS 3.25 OOS 2.45 no-10-best 2.01
+  drop 10 worst events                       alone IS  0.60 OOS  0.93 | w 0.4: IS 3.25 OOS 2.98 no-10-best 2.57
+  w .5 by year:  {2020: np.float64(3.98), 2021: np.float64(3.0), 2022: np.float64(2.83), 2023: np.float64(2.36), 2024: np.float64(0.86), 2025: np.float64(2.34), 2026: np.float64(4.5)}  reference: {2020: np.float64(4.08), 2021: np.float64(2.53), 2022: np.float64(2.89), 2023: np.float64(3.09), 2024: np.float64(1.32), 2025: np.float64(3.04), 2026: np.float64(4.03)}
+
+== regshostop20 SPY-hedged: events 31 (IS 8, OOS 23); event return median -10.33% mean -2.04% win 35% worst 5% -36.6% best 5% 47.9%; active per day median 1
+base                                         alone IS  0.69 OOS -0.36 | w 0.4: IS 3.25 OOS 2.55 no-10-best 2.13
+  fixed w 0.3                                alone IS  0.69 OOS -0.36 | w 0.3: IS 3.24 OOS 2.65 no-10-best 2.23
+  fixed w 0.5                                alone IS  0.69 OOS -0.36 | w 0.5: IS 3.25 OOS 2.44 no-10-best 2.02
+  fixed w 0.7                                alone IS  0.69 OOS -0.36 | w 0.7: IS 3.23 OOS 2.20 no-10-best 1.77
+  fixed w 1.0                                alone IS  0.69 OOS -0.36 | w 1.0: IS 3.15 OOS 1.85 no-10-best 1.41
+  extra cost 25 bp a side                    alone IS  0.66 OOS -0.41 | w 0.4: IS 3.25 OOS 2.53 no-10-best 2.11
+  extra cost 75 bp a side                    alone IS  0.61 OOS -0.50 | w 0.4: IS 3.23 OOS 2.50 no-10-best 2.07
+  enter one session later                    alone IS  0.52 OOS -0.80 | w 0.3: IS 3.22 OOS 2.52 no-10-best 2.10
+  drop 10 best events                        alone IS -0.34 OOS -1.59 | w 0.1: IS 3.14 OOS 2.59 no-10-best 2.16
+  drop best 5% events                        alone IS  0.69 OOS -0.83 | w 0.4: IS 3.25 OOS 2.41 no-10-best 1.98
+  drop 10 worst events                       alone IS  0.69 OOS  0.88 | w 0.4: IS 3.25 OOS 2.96 no-10-best 2.56
+  w .5 by year:  {2020: np.float64(3.99), 2021: np.float64(3.04), 2022: np.float64(2.79), 2023: np.float64(2.45), 2024: np.float64(0.81), 2025: np.float64(2.15), 2026: np.float64(4.53)}  reference: {2020: np.float64(4.08), 2021: np.float64(2.53), 2022: np.float64(2.89), 2023: np.float64(3.09), 2024: np.float64(1.32), 2025: np.float64(3.04), 2026: np.float64(4.03)}
+
+== hifeestop20 raw: events 807 (IS 398, OOS 409); event return median -8.01% mean -6.40% win 25% worst 5% -30.7% best 5% 28.1%; active per day median 6
+base                                         alone IS -1.61 OOS -3.92 | w 0.1: IS 3.12 OOS 2.60 no-10-best 2.17
+  fixed w 0.3                                alone IS -1.61 OOS -3.92 | w 0.3: IS 3.00 OOS 2.11 no-10-best 1.66
+  fixed w 0.5                                alone IS -1.61 OOS -3.92 | w 0.5: IS 2.84 OOS 1.60 no-10-best 1.13
+  fixed w 0.7                                alone IS -1.61 OOS -3.92 | w 0.7: IS 2.64 OOS 1.07 no-10-best 0.58
+  fixed w 1.0                                alone IS -1.61 OOS -3.92 | w 1.0: IS 2.31 OOS 0.33 no-10-best -0.21
+  extra cost 25 bp a side                    alone IS -1.84 OOS -4.15 | w 0.1: IS 3.11 OOS 2.58 no-10-best 2.16
+  extra cost 75 bp a side                    alone IS -2.28 OOS -4.59 | w 0.1: IS 3.08 OOS 2.55 no-10-best 2.13
+  enter one session later                    alone IS -1.76 OOS -4.11 | w 0.1: IS 3.12 OOS 2.59 no-10-best 2.17
+  drop 10 best events                        alone IS -1.79 OOS -4.99 | w 0.1: IS 3.11 OOS 2.55 no-10-best 2.12
+  drop best 5% events                        alone IS -3.02 OOS -5.93 | w 0.1: IS 3.05 OOS 2.48 no-10-best 2.04
+  drop 10 worst events                       alone IS -1.54 OOS -3.79 | w 0.1: IS 3.12 OOS 2.63 no-10-best 2.20
+  w .5 by year:  {2020: np.float64(4.15), 2021: np.float64(2.0), 2022: np.float64(2.37), 2023: np.float64(1.55), 2024: np.float64(-0.05), 2025: np.float64(2.34), 2026: np.float64(2.52)}  reference: {2020: np.float64(4.08), 2021: np.float64(2.53), 2022: np.float64(2.89), 2023: np.float64(3.09), 2024: np.float64(1.32), 2025: np.float64(3.04), 2026: np.float64(4.03)}
+
+== hifeestop20 SPY-hedged: events 807 (IS 398, OOS 409); event return median -6.87% mean -5.36% win 27% worst 5% -30.1% best 5% 28.6%; active per day median 6
+base                                         alone IS -1.72 OOS -2.99 | w 0.1: IS 3.06 OOS 2.58 no-10-best 2.16
+  fixed w 0.3                                alone IS -1.72 OOS -2.99 | w 0.3: IS 2.83 OOS 2.08 no-10-best 1.62
+  fixed w 0.5                                alone IS -1.72 OOS -2.99 | w 0.5: IS 2.58 OOS 1.57 no-10-best 1.08
+  fixed w 0.7                                alone IS -1.72 OOS -2.99 | w 0.7: IS 2.33 OOS 1.09 no-10-best 0.56
+  fixed w 1.0                                alone IS -1.72 OOS -2.99 | w 1.0: IS 1.95 OOS 0.44 no-10-best -0.13
+  extra cost 25 bp a side                    alone IS -1.98 OOS -3.21 | w 0.1: IS 3.05 OOS 2.57 no-10-best 2.14
+  extra cost 75 bp a side                    alone IS -2.48 OOS -3.64 | w 0.1: IS 3.02 OOS 2.54 no-10-best 2.11
+  enter one session later                    alone IS -1.88 OOS -3.08 | w 0.1: IS 3.05 OOS 2.58 no-10-best 2.15
+  drop 10 best events                        alone IS -2.05 OOS -3.82 | w 0.1: IS 3.05 OOS 2.53 no-10-best 2.10
+  drop best 5% events                        alone IS -3.18 OOS -4.93 | w 0.1: IS 2.99 OOS 2.45 no-10-best 2.01
+  drop 10 worst events                       alone IS -1.64 OOS -2.85 | w 0.1: IS 3.07 OOS 2.61 no-10-best 2.19
+  w .5 by year:  {2020: np.float64(3.78), 2021: np.float64(2.08), 2022: np.float64(1.91), 2023: np.float64(1.66), 2024: np.float64(0.05), 2025: np.float64(2.22), 2026: np.float64(2.34)}  reference: {2020: np.float64(4.08), 2021: np.float64(2.53), 2022: np.float64(2.89), 2023: np.float64(3.09), 2024: np.float64(1.32), 2025: np.float64(3.04), 2026: np.float64(4.03)}
+
+== atm+rsplitstop10 raw: events 1130 (IS 515, OOS 612); event return median 1.24% mean 2.17% win 54% worst 5% -31.0% best 5% 40.2%; active per day median 8
+base                                         alone IS  0.80 OOS  1.01 | w 0.8: IS 3.45 OOS 3.21 no-10-best 2.84
+  fixed w 0.3                                alone IS  0.80 OOS  1.01 | w 0.3: IS 3.34 OOS 3.08 no-10-best 2.68
+  fixed w 0.5                                alone IS  0.80 OOS  1.01 | w 0.5: IS 3.42 OOS 3.18 no-10-best 2.79
+  fixed w 0.7                                alone IS  0.80 OOS  1.01 | w 0.7: IS 3.45 OOS 3.21 no-10-best 2.84
+  fixed w 1.0                                alone IS  0.80 OOS  1.01 | w 1.0: IS 3.43 OOS 3.18 no-10-best 2.81
+  extra cost 25 bp a side                    alone IS  0.66 OOS  0.83 | w 0.7: IS 3.40 OOS 3.13 no-10-best 2.75
+  extra cost 75 bp a side                    alone IS  0.37 OOS  0.48 | w 0.5: IS 3.30 OOS 3.00 no-10-best 2.60
+  enter one session later                    alone IS  0.52 OOS  0.75 | w 0.7: IS 3.36 OOS 3.10 no-10-best 2.72
+  drop 10 best events                        alone IS  0.65 OOS  0.73 | w 0.7: IS 3.40 OOS 3.10 no-10-best 2.71
+  drop best 5% events                        alone IS  0.21 OOS -0.28 | w 0.5: IS 3.26 OOS 2.73 no-10-best 2.32
+  drop 10 worst events                       alone IS  1.18 OOS  1.22 | w 1.0: IS 3.62 OOS 3.31 no-10-best 2.95
+  w .5 by year:  {2020: np.float64(4.37), 2021: np.float64(2.55), 2022: np.float64(3.31), 2023: np.float64(3.59), 2024: np.float64(1.48), 2025: np.float64(3.56), 2026: np.float64(4.26)}  reference: {2020: np.float64(4.08), 2021: np.float64(2.53), 2022: np.float64(2.89), 2023: np.float64(3.09), 2024: np.float64(1.32), 2025: np.float64(3.04), 2026: np.float64(4.03)}
+
+== atmstop20+rsplitstop10 raw: events 1130 (IS 515, OOS 612); event return median 0.54% mean 1.93% win 52% worst 5% -27.2% best 5% 39.8%; active per day median 8
+base                                         alone IS  1.09 OOS  1.04 | w 0.9: IS 3.58 OOS 3.22 no-10-best 2.84
+  fixed w 0.3                                alone IS  1.09 OOS  1.04 | w 0.3: IS 3.39 OOS 3.08 no-10-best 2.68
+  fixed w 0.5                                alone IS  1.09 OOS  1.04 | w 0.5: IS 3.49 OOS 3.18 no-10-best 2.79
+  fixed w 0.7                                alone IS  1.09 OOS  1.04 | w 0.7: IS 3.55 OOS 3.22 no-10-best 2.84
+  fixed w 1.0                                alone IS  1.09 OOS  1.04 | w 1.0: IS 3.57 OOS 3.20 no-10-best 2.83
+  extra cost 25 bp a side                    alone IS  0.92 OOS  0.84 | w 0.8: IS 3.50 OOS 3.12 no-10-best 2.74
+  extra cost 75 bp a side                    alone IS  0.59 OOS  0.44 | w 0.7: IS 3.37 OOS 2.95 no-10-best 2.55
+  enter one session later                    alone IS  0.71 OOS  0.66 | w 0.8: IS 3.43 OOS 3.04 no-10-best 2.65
+  drop 10 best events                        alone IS  0.92 OOS  0.72 | w 0.9: IS 3.51 OOS 3.05 no-10-best 2.66
+  drop best 5% events                        alone IS  0.39 OOS -0.43 | w 0.6: IS 3.32 OOS 2.61 no-10-best 2.19
+  drop 10 worst events                       alone IS  1.18 OOS  1.38 | w 1.0: IS 3.63 OOS 3.41 no-10-best 3.05
+  w .5 by year:  {2020: np.float64(4.49), 2021: np.float64(2.68), 2022: np.float64(3.3), 2023: np.float64(3.6), 2024: np.float64(1.31), 2025: np.float64(3.52), 2026: np.float64(4.49)}  reference: {2020: np.float64(4.08), 2021: np.float64(2.53), 2022: np.float64(2.89), 2023: np.float64(3.09), 2024: np.float64(1.32), 2025: np.float64(3.04), 2026: np.float64(4.03)}

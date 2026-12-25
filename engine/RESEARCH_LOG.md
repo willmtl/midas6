@@ -17935,3 +17935,8 @@ Overlay: full guarded stack+swing + shares 0.1 + buyback day trade 0.1 + noise-b
 ## (214) Reverse-split short (real IBorrowDesk fee, >= $3) as a Sharpe-3 mix sleeve: refuted (2026-12-25)
 - 313 traded (entry > 10 days after execution): median +3.4% but worst 5% -71%; sleeve OOS -0.02 raw / 0.13 SPY-hedged; IS-picked mix OOS 2.78 / 2.37 and 2.82 / 2.41 vs reference 2.82 / 2.41.
 - [report](reports/rsplit_short_mix.md); `engine/experiments/high_fee_short.py` EVENTS=rsplit MINPX=3, `backend/sharpe3_round44b.py` SETS=rsplit
+
+## (215) Squeeze stop on short sleeves; stock offering + reverse split (10% stop): LEAD, mix OOS 3.21, tail-driven (2026-12-25)
+- Close stop at -10/20/30% of entry notional on saved event paths (`backend/short_stop.py`). Only reverse splits benefit, only at 10% (sleeve OOS -0.02 -> 1.04; mix 3.04 / 2.66); not monotone in the stop.
+- Stock offering + reverse split 10% stop, raw, IS w .8: IS 3.45 / OOS 3.21 / no-10-best 2.84; +25 bp 3.13; one session later 3.10; drop 10 best events 3.10; drop best 5% 2.73 / 2.32 (below reference 2.82 / 2.41).
+- [report](reports/short_stop_mix.md)
