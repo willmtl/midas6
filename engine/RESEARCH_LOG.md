@@ -17855,3 +17855,7 @@ a lower delta. Code: engine/experiments/ideas25/stack_park.py.
 ## 2026-12-25 Buyback authorization lead by market cap (`experiments/buyback_authsize_mcap.py`)
 - Open -> close net 10 bp: $2-5B median +86 bp, t 3.4, without top 5 +75, OOS median +70 (n 96). $5-50B median ~+40 but t 1.3. $1-2B and > $50B ~0 or negative.
 - 8 pre-2017 rows in buyback_authsize_exec_rows.csv had been traded on 2017-01-04 (first 1m-bar day); dropped here. Report `reports/buyback_authsize_exec.md`.
+
+## 2026-12-25 Noise-band momentum, always positive? (`experiments/noise_band_positive.py`)
+- Stand-alone, no filter makes it quarter-positive. Skip-day-after-big-move: negative quarters 5 to 3 of 28, without top 5% days -11% to +20%, IS/OOS Sharpe 2.17/1.45. The own-trend gate (60 days) only trims the worst quarter; 20 days hurts.
+- As a sleeve: full mix + 0.3 skip-big has 0/28 negative quarters (mix alone: 1), worst quarter +2.0%, Sharpe 3.57/2.75. About 9% of months stay negative. Report `reports/noise_band_always_positive.md`.
