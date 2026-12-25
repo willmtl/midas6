@@ -1,0 +1,23 @@
+(a) wheel stack, next 20 sessions return by stress state on the signal day
+  low   n  325 med  +1.04 win  76% ex-top5% mean  +0.72 | IS  +1.13 OOS n 222  +1.03
+  mid   n 1021 med  +1.37 win  85% ex-top5% mean  +1.56 | IS  +1.39 OOS n 417  +1.34
+  high  n  344 med  +2.04 win  85% ex-top5% mean  +3.54 | IS  +1.87 OOS n 85  +7.38
+  sizing gate on the wheel (whole period | 2024+):
+    wheel alone                      CAGR +31.3% Sharpe 1.83 maxDD  -9.6% | CAGR +28.9% Sharpe 1.73 maxDD  -9.6%
+    1.5x after QQQ dip + stress      CAGR +35.5% Sharpe 1.76 maxDD  -9.9% | CAGR +33.7% Sharpe 1.81 maxDD  -9.6%
+    2x after QQQ dip + stress        CAGR +39.6% Sharpe 1.67 maxDD -12.9% | CAGR +38.5% Sharpe 1.84 maxDD -11.5%
+    0.5x the day after low stress    CAGR +29.2% Sharpe 1.77 maxDD  -9.3% | CAGR +26.0% Sharpe 1.66 maxDD  -9.2%
+    1.5x dip + stress, 0.5x low      CAGR +33.3% Sharpe 1.70 maxDD  -9.9% | CAGR +30.7% Sharpe 1.74 maxDD  -9.3%
+
+(b) buyback authorization >= 5% of mcap, mcap >= $1B, open -> close (oc), by stress state on the filing date
+  low   n  129 med  +0.44 win  59% ex-top5% mean  +0.34 | IS  +0.48 OOS n 69  +0.18
+  mid   n  393 med  +0.54 win  59% ex-top5% mean  +0.23 | IS  +0.61 OOS n 155  +0.50
+  high  n  107 med  +0.27 win  54% ex-top5% mean  -0.39 | IS  +0.08 OOS n 44  +0.30
+
+(c) QQQ noise band intraday share trade (return per trade), by stress state of the previous session
+  long  low   n   76 med  +0.08 win  59% ex-top5% mean  +0.04 | IS  +0.11 OOS n 50  +0.04
+  long  mid   n  217 med  +0.03 win  54% ex-top5% mean  +0.05 | IS  +0.03 OOS n 85  +0.02
+  long  high  n   74 med  +0.04 win  58% ex-top5% mean  +0.14 | IS  +0.12 OOS n 22  -0.05
+  short low   n   68 med  +0.03 win  56% ex-top5% mean  +0.12 | IS  +0.01 OOS n 44  +0.07
+  short mid   n  215 med  -0.09 win  39% ex-top5% mean  -0.04 | IS  -0.10 OOS n 87  -0.07
+  short high  n   64 med  -0.19 win  44% ex-top5% mean  +0.08 | IS  -0.22 OOS n 15  -0.09
