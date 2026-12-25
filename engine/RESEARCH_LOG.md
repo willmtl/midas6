@@ -18010,7 +18010,7 @@ Bootstrap: CAGR up 100%, Sharpe down 99% (-0.15..-0.03), DD equal. Risk: 52 open
 - Reports: market_borrow_stress.md, fee_shock_long.md, fee_collapse.md, fee_shock_puts.md, buyback_authsize_fee.md.
 - 2026-12-25 follow-up (221): robustness passes (cut grid 16/18 cells, all 15 ETFs, VIX-independent, placebo p < 1%), but as a wheel overlay it lowers Sharpe (1.83 -> 1.74 at 0.25x IWM) and deepens max drawdown (-9.6 -> -12.0%); the wheel is already long into those windows. Not added to the stack; idle-cash / paper only. engine/reports/market_borrow_stress.md.
 
-## (221) Gamma squeeze (near-the-money call open interest vs share volume) on the top-2% squeeze alarms: refuted (2026-12-25)
+## (222) Gamma squeeze (near-the-money call open interest vs share volume) on the top-2% squeeze alarms: refuted (2026-12-25)
 - 1,993 first-day alarm events (squeeze_combo), ThetaData open interest DTE <= 60 at d-5 and d (94% coverage); label log 187.
 - AUC IS | OOS: call OI / volume 0.42 | 0.52 (wrong sign IS), call OI change 0.50 | 0.49, call/put 0.38 | 0.50, IS-fit combo with alarm score 0.63 | 0.52.
 - Next-open entry, time 10 stop -25% target +30%: all -3.0% | -0.1%, call-OI top third -3.9% | -0.9%, combo top third -4.4% | +1.0% (n 206). Report: engine/reports/squeeze_gamma.md.
@@ -18020,3 +18020,16 @@ Bootstrap: CAGR up 100%, Sharpe down 99% (-0.15..-0.03), DD equal. Risk: 52 open
 Cap 20 open + 4% per trade: 60.0 / 3.05 / -11.3 vs live 58.1 / 2.98 / -11.3; IS 63.7 / 3.27, OOS 55.4 / 2.78 (live 52.7 / 2.72);
 ex-2020 54.9 / 2.99 vs 51.7 / 2.93; drop best 20 trades 56.6 / 3.01 vs 56.4 / 2.97; peak shares gross 92% vs 104%.
 Better in 5/7 years, 2020 -9.8 (cap binds). Neighbours cap 15-30 at 3-4% hold; cap 10 weaker. Candidate live change, not applied.
+## (223) Short-squeeze way in with calls bought on the alarm day (before confirmation), all 1,993 alarm events: refuted (2026-12-25)
+- Log 187 tried call spreads on 101 alarms, log 191 calls after confirmation. Here: first day in the top-2% alarm, buy the 30-60 DTE call nearest delta 0.50 / 0.25 at the closing ask, sell at the bid after 5 / 10 sessions or at +100% / +300%.
+- Every config loses: delta 0.50 hold 5 take +100% mean -42.2% IS / -42.4% OOS (ex-top 5% -52.9%); delta 0.25 hold 10 median -100%, mean -61% / -64%. Walk-forward next-year mean -40.6% (n 1,517).
+- Not just the spread: entry spread median 40% (delta 0.50) / 110% (delta 0.25) of mid, but mid-to-mid is still ~0 mean (delta 0.50 hold 5 +0.4%, median -20%). Report: engine/reports/squeeze_calls.md.
+
+## (224) Short-squeeze way in on the SEC Rule 201 short-sale restriction (high-SI names after a 10% intraday drop): refuted (2026-12-25)
+- SI >= 15% names 2020+: 7,297 trigger days vs 10,233 near misses (low 0.90-0.93 x prior close). Buy close / next open, hold 1/3/5, stop none/-15%.
+- Trigger buy close hold 3 median -2.3% IS / -2.4% OOS vs near miss -1.3% / -1.2%, all name-days -0.7% / -0.9%. Walk-forward next-year median -1.2%, ex-top 5% mean -2.0% (n 5,536).
+- Restricted names keep falling more than near misses: short-side fact (borrow untested), not a way in. Report: engine/reports/squeeze_ssr.md.
+
+## (225) Short-squeeze fade (log 193), walk-forward by year over all 1,080 configs, borrow fees charged: still weak (2026-12-25)
+- Re-picked each year on earlier years: by median, next-year n 50, median +4.0%, mean -1.5%, ex-top 5% -5.0%; by mean ex-top 5%, n 63, median +4.7%, mean +2.6%, ex-top 5% +0.7%, worst -81.6%.
+- Paper setup (log 195) by year: 2020 -11%, 2022 -26%, others +10..+25%; its 2020-23 neighbours -25%..-1%. Keep paper-only. Report: engine/reports/squeeze_fade_wf.md.
