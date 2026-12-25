@@ -637,6 +637,7 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [x] Short-squeeze way in with an earnings catalyst (hold through the report, or buy after a gap, by alarm / high short interest / control). **Refuted** (log 217): walk-forward alarm -6.6%, high short interest -1.4%. engine/reports/squeeze_earn.md
 - [x] Short-squeeze waves: hold the most-shorted basket after it starts beating the market. **Refuted** (log 219): walk-forward hedged -0.1%, raw ex-2021 -1.9%. engine/reports/squeeze_wave.md
 - [x] Short-squeeze way in on the short-interest report day (covering under way / shorts piling into a rally). **Refuted** (log 220): walk-forward -3.5% / -5.7%, below all-report control -1.7%. engine/reports/squeeze_siprint.md
+- [x] Gamma squeeze: near-the-money call open interest vs share volume on squeeze alarms. **Refuted** (log 221): call OI AUC 0.42 | 0.52, combo 0.63 -> 0.52 OOS; entries negative IS. engine/reports/squeeze_gamma.md
 - [x] Bull call spread to reach Sharpe 3 (grid, sleeves, overlay on the stack + shells; QQQ/SPY, AAPL/MSFT/NVDA, top-5, top-10, sector ETFs + IWM; 16:15 and 15:50). **Refuted** (engine/reports/bull_call_all.md): no out-of-sample result beats the base (best 2.62 vs 2.65).
 - [x] Bull call on the stack's own entry days (pullback10 swing trades, 15:50). *Top-20 names (88 of 163 trades): best 30d expiry w10% full 2.98, OOS 2.68 vs base 2.65 on 14 OOS trades; noise-sized. Next: all ~100 names (day-only fetch, ~20 min), then paper-trade (engine/reports/bull_call_all.md).*
 - [ ] Paper-trade the shares sleeve on swing entries (pullback10, 4% rule, top 100, +20% / 21 sessions, 10% per trade, 10% of the stack): 3.08 / OOS 2.77 backtest, the bull call version fails when marked daily (engine/reports/bull_call_all.md). Check overlap with the stack's own swing exposure first.
@@ -666,6 +667,9 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [~] RUNNING since 2026-12-25 in `atm_paper.py` (src=rsplit, Celery atm-paper-daily). LEAD (log 215): add reverse-split shorts (>= $3, $1M+ dollar volume, shortable, first open > 10 days after execution, 10% close stop) to the stock-offering paper trade; measure locates, fees and stop fills ([report](../engine/reports/short_stop_mix.md))
 - [x] REFUTED (log 216) Pool all short event sleeves for breadth: mix OOS 2.46-2.80, worse than the two-leg sleeve. engine/reports/short_pool_mix.md
 - [~] LEAD (log 217) Reference + short sleeve + noise band: OOS 3.28, fragile on short-sleeve tails; verdict waits on both paper trades. engine/reports/sharpe3_round48_noise_band.md
+- [ ] Borrow-stress dip timing (robust, but hurts the wheel as leveraged overlay; idle-cash only), paper trade: when the market hard-to-borrow share z-score > 1.46 and IWM / QQQ past-20-session return is in its bottom third, add exposure / size up wheel puts for 20 sessions. Recheck monthly; widen n with sector ETFs. `engine/reports/market_borrow_stress.md`
+- [x] Long puts after the IBKR fee shock: refuted (spread eats it). `engine/reports/fee_shock_puts.md`
+- [x] Long after the fee collapses: refuted. `engine/reports/fee_collapse.md`
 
 ## 100 new ideas batch (2026-12-25, engine/reports/new_ideas_2026-12-25.md)
 Keyword-checked (with synonyms) against RESEARCH_LOG, pending log, this file, techniques.md and every report: none tried yet. Baseline = full live stack; buy-only.

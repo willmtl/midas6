@@ -1,12 +1,42 @@
 Noise-band momentum with options instead of a share short (user does not short, 2026-12-25).
 
-trades 340 on 281 days, 2020-03-20 to 2026-10-22; median option spread 2.1% of mid, median delta 0.50
+per trade, bp of the share notional; fills at 0.68 of the spread; "w/o top5" = sum without the 5 best trades
 
-all      short side (puts)  n 173 | share mean  +6.9 med  -5.4 w/o top5 +2.2% | opt_quote mean  -2.5 med -19.3 w/o top5 -17.4% | opt_068 mean  -1.1 med -19.0 w/o top5 -15.4% | opt_mid mean  +1.7 med -18.3 w/o top5 -10.9%
-all      long side (calls)  n 167 | share mean +18.8 med  +8.1 w/o top5 +21.6% | opt_quote mean +18.8 med  -7.5 w/o top5 +17.1% | opt_068 mean +19.9 med  -7.0 w/o top5 +18.8% | opt_mid mean +22.3 med  -5.9 w/o top5 +22.3%
-2020-23  short side (puts)  n 156 | share mean  +7.5 med  -6.1 w/o top5 +1.9% | opt_quote mean  -1.9 med -20.0 w/o top5 -16.1% | opt_068 mean  -0.5 med -19.6 w/o top5 -14.2% | opt_mid mean  +2.4 med -18.9 w/o top5 -10.0%
-2020-23  long side (calls)  n 150 | share mean +21.1 med  +9.6 w/o top5 +21.8% | opt_quote mean +20.8 med  -7.4 w/o top5 +16.8% | opt_068 mean +21.9 med  -6.7 w/o top5 +18.4% | opt_mid mean +24.4 med  -5.0 w/o top5 +21.7%
-2024+    short side (puts)  n  17 | share mean  +1.8 med  +2.4 w/o top5 -2.4% | opt_quote mean  -7.6 med  -8.7 w/o top5 -3.6% | opt_068 mean  -6.9 med  -8.6 w/o top5 -3.5% | opt_mid mean  -5.5 med  -8.3 w/o top5 -3.4%
-2024+    long side (calls)  n  17 | share mean  -1.3 med  +1.6 w/o top5 -2.4% | opt_quote mean  +1.7 med  -7.8 w/o top5 -2.2% | opt_068 mean  +2.2 med  -7.5 w/o top5 -2.2% | opt_mid mean  +3.3 med  -6.9 w/o top5 -2.1%
-
-per trade-day, same days: shares both sides sum +43.4% Sharpe/trade-day +3.75 | long shares + puts at 0.68 sum +29.4% Sharpe +2.24 | long shares only sum +31.4%
+short side: buy puts
+  0DTE     delta 0.3 n  163 (2024+  16) spread  2.8% | shares med   -5.4 w/o top5  +2.5% | option med  -28.7 mean   -9.5 w/o top5 -30.8% at mid -26.1% | 2024+ option w/o top5  -3.3% vs shares  -2.3%
+  0DTE     delta 0.4 n  153 (2024+  16) spread  2.5% | shares med   -5.4 w/o top5  +1.7% | option med  -27.1 mean   -5.7 w/o top5 -23.3% at mid -18.5% | 2024+ option w/o top5  -3.5% vs shares  -2.3%
+  0DTE     delta 0.5 n  155 (2024+  16) spread  2.1% | shares med   -3.3 w/o top5  +4.2% | option med  -18.2 mean   +0.8 w/o top5 -12.2% at mid  -7.9% | 2024+ option w/o top5  -3.2% vs shares  -2.2%
+  0DTE     delta 0.6 n  156 (2024+  15) spread  2.2% | shares med   -5.3 w/o top5  +2.1% | option med  -17.2 mean   +1.1 w/o top5 -11.1% at mid  -6.7% | 2024+ option w/o top5  -2.7% vs shares  -2.1%
+  0DTE     delta 0.7 n  154 (2024+  15) spread  2.4% | shares med   -5.4 w/o top5  +2.8% | option med  -14.7 mean   +3.1 w/o top5  -7.0% at mid  -1.7% | 2024+ option w/o top5  -2.7% vs shares  -2.1%
+  0DTE     delta 0.8 n  171 (2024+  17) spread  3.0% | shares med   -5.6 w/o top5  +1.9% | option med  -14.3 mean   +1.5 w/o top5  -8.2% at mid  -1.7% | 2024+ option w/o top5  -3.1% vs shares  -2.4%
+  1-3 DTE  delta 0.3 n  248 (2024+  33) spread  1.9% | shares med   -5.7 w/o top5 +11.9% | option med  -20.8 mean   +3.9 w/o top5  -8.2% at mid  -1.1% | 2024+ option w/o top5  -5.4% vs shares  -3.1%
+  1-3 DTE  delta 0.4 n  248 (2024+  33) spread  1.4% | shares med   -5.7 w/o top5 +11.9% | option med  -20.2 mean   +4.7 w/o top5  -5.4% at mid  -0.1% | 2024+ option w/o top5  -4.4% vs shares  -3.1%
+  1-3 DTE  delta 0.5 n  248 (2024+  33) spread  1.2% | shares med   -5.7 w/o top5 +11.9% | option med  -16.8 mean   +5.4 w/o top5  -2.6% at mid  +2.6% | 2024+ option w/o top5  -4.2% vs shares  -3.1%
+  1-3 DTE  delta 0.6 n  248 (2024+  33) spread  1.3% | shares med   -5.7 w/o top5 +11.9% | option med  -14.9 mean   +5.4 w/o top5  -1.7% at mid  +5.1% | 2024+ option w/o top5  -4.7% vs shares  -3.1%
+  1-3 DTE  delta 0.7 n  248 (2024+  33) spread  2.2% | shares med   -5.7 w/o top5 +11.9% | option med  -12.9 mean   +5.1 w/o top5  -1.9% at mid  +8.0% | 2024+ option w/o top5  -4.1% vs shares  -3.1%
+  1-3 DTE  delta 0.8 n  248 (2024+  33) spread  2.4% | shares med   -5.7 w/o top5 +11.9% | option med  -12.7 mean   +4.3 w/o top5  -3.0% at mid +10.0% | 2024+ option w/o top5  -5.4% vs shares  -3.1%
+  5-9 DTE  delta 0.3 n  430 (2024+ 197) spread  1.4% | shares med   -5.5 w/o top5 +27.1% | option med  -15.0 mean   +4.6 w/o top5  -3.0% at mid +20.8% | 2024+ option w/o top5 -10.7% vs shares  +4.6%
+  5-9 DTE  delta 0.4 n  426 (2024+ 194) spread  1.2% | shares med   -5.4 w/o top5 +27.3% | option med  -14.0 mean   +5.5 w/o top5  +3.3% at mid +23.0% | 2024+ option w/o top5  -6.2% vs shares  +4.8%
+  5-9 DTE  delta 0.5 n  430 (2024+ 197) spread  1.0% | shares med   -5.5 w/o top5 +27.1% | option med  -12.8 mean   +5.5 w/o top5  +5.4% at mid +24.7% | 2024+ option w/o top5  -4.3% vs shares  +4.6%
+  5-9 DTE  delta 0.6 n  429 (2024+ 197) spread  1.2% | shares med   -5.4 w/o top5 +27.2% | option med  -12.5 mean   +4.1 w/o top5  +0.9% at mid +25.0% | 2024+ option w/o top5  -8.8% vs shares  +4.6%
+  5-9 DTE  delta 0.7 n  430 (2024+ 197) spread  2.1% | shares med   -5.5 w/o top5 +27.1% | option med  -14.1 mean   +2.1 w/o top5  -6.5% at mid +27.2% | 2024+ option w/o top5 -14.0% vs shares  +4.6%
+  5-9 DTE  delta 0.8 n  429 (2024+ 197) spread  2.4% | shares med   -5.4 w/o top5 +27.2% | option med  -15.5 mean   +0.1 w/o top5 -13.8% at mid +28.3% | 2024+ option w/o top5 -18.9% vs shares  +4.6%
+long side: buy calls
+  0DTE     delta 0.3 n  140 (2024+  14) spread  3.5% | shares med  +10.9 w/o top5 +23.1% | option med  -14.7 mean  +24.3 w/o top5 +15.3% at mid +18.6% | 2024+ option w/o top5  -1.9% vs shares  -2.5%
+  0DTE     delta 0.4 n  133 (2024+  13) spread  2.4% | shares med   +4.6 w/o top5 +12.7% | option med  -13.7 mean  +17.4 w/o top5  +7.0% at mid  +9.7% | 2024+ option w/o top5  -1.9% vs shares  -2.5%
+  0DTE     delta 0.5 n  139 (2024+  14) spread  2.0% | shares med   +8.1 w/o top5 +18.8% | option med   -7.5 mean  +21.2 w/o top5 +15.0% at mid +18.0% | 2024+ option w/o top5  -1.8% vs shares  -2.0%
+  0DTE     delta 0.6 n  136 (2024+  13) spread  1.7% | shares med   +5.7 w/o top5 +16.5% | option med   -5.0 mean  +20.7 w/o top5 +14.7% at mid +17.8% | 2024+ option w/o top5  -2.0% vs shares  -2.3%
+  0DTE     delta 0.7 n  146 (2024+  16) spread  2.7% | shares med   +7.2 w/o top5 +18.6% | option med   -1.4 mean  +19.0 w/o top5 +15.8% at mid +20.0% | 2024+ option w/o top5  -2.2% vs shares  -2.4%
+  0DTE     delta 0.8 n  161 (2024+  17) spread  3.2% | shares med   +5.6 w/o top5 +19.3% | option med   -2.0 mean  +16.2 w/o top5 +15.2% at mid +20.6% | 2024+ option w/o top5  -2.4% vs shares  -2.4%
+  1-3 DTE  delta 0.3 n  253 (2024+  28) spread  1.9% | shares med   +8.5 w/o top5 +38.2% | option med   -3.3 mean  +16.5 w/o top5 +26.3% at mid +31.2% | 2024+ option w/o top5  -0.8% vs shares  +0.8%
+  1-3 DTE  delta 0.4 n  253 (2024+  28) spread  1.5% | shares med   +9.2 w/o top5 +38.6% | option med   -0.3 mean  +16.8 w/o top5 +28.0% at mid +33.3% | 2024+ option w/o top5  -0.5% vs shares  +0.8%
+  1-3 DTE  delta 0.5 n  251 (2024+  28) spread  1.2% | shares med   +9.2 w/o top5 +39.5% | option med   +1.7 mean  +17.4 w/o top5 +30.2% at mid +35.8% | 2024+ option w/o top5  -0.3% vs shares  +0.8%
+  1-3 DTE  delta 0.6 n  254 (2024+  28) spread  1.2% | shares med   +8.9 w/o top5 +38.4% | option med   +2.8 mean  +16.3 w/o top5 +28.5% at mid +35.8% | 2024+ option w/o top5  -0.7% vs shares  +0.8%
+  1-3 DTE  delta 0.7 n  254 (2024+  28) spread  1.8% | shares med   +8.9 w/o top5 +38.4% | option med   +4.4 mean  +15.7 w/o top5 +27.4% at mid +37.7% | 2024+ option w/o top5  -1.6% vs shares  +0.8%
+  1-3 DTE  delta 0.8 n  254 (2024+  28) spread  1.9% | shares med   +8.9 w/o top5 +38.4% | option med   +3.5 mean  +15.1 w/o top5 +26.6% at mid +38.5% | 2024+ option w/o top5  -1.1% vs shares  +0.8%
+  5-9 DTE  delta 0.3 n  409 (2024+ 183) spread  1.5% | shares med   +3.4 w/o top5 +40.9% | option med   -4.8 mean  +11.9 w/o top5 +21.0% at mid +41.3% | 2024+ option w/o top5 -10.7% vs shares  +3.9%
+  5-9 DTE  delta 0.4 n  411 (2024+ 185) spread  1.1% | shares med   +3.4 w/o top5 +41.1% | option med   -4.3 mean  +11.7 w/o top5 +22.9% at mid +40.9% | 2024+ option w/o top5  -8.0% vs shares  +4.2%
+  5-9 DTE  delta 0.5 n  411 (2024+ 186) spread  0.9% | shares med   +3.4 w/o top5 +40.9% | option med   -2.8 mean  +12.0 w/o top5 +26.0% at mid +40.4% | 2024+ option w/o top5  -5.4% vs shares  +3.8%
+  5-9 DTE  delta 0.6 n  411 (2024+ 185) spread  1.1% | shares med   +3.4 w/o top5 +41.1% | option med   -2.0 mean  +10.9 w/o top5 +22.5% at mid +42.0% | 2024+ option w/o top5  -6.4% vs shares  +4.2%
+  5-9 DTE  delta 0.7 n  413 (2024+ 187) spread  1.5% | shares med   +3.4 w/o top5 +40.9% | option med   -3.3 mean   +8.7 w/o top5 +15.1% at mid +41.8% | 2024+ option w/o top5 -11.7% vs shares  +4.0%
+  5-9 DTE  delta 0.8 n  413 (2024+ 187) spread  1.8% | shares med   +3.4 w/o top5 +40.9% | option med   -4.3 mean   +7.0 w/o top5  +9.7% at mid +44.7% | 2024+ option w/o top5 -15.3% vs shares  +4.0%
