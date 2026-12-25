@@ -3,7 +3,7 @@ Event: a ticker's IBorrowDesk fee crosses >= 100% (previous row < 100%) with sha
 Short at the first open after the fee date if open >= $10 and 20-day median dollar volume >= $1M (grouped panel, unadjusted;
 windows spanning > 45 calendar days dropped as split gaps); 20 sessions, real fee of each held day /360 on the marked notional,
 25 bp a side; raw and long-SPY hedged, and the reverse (long the stock, short SPY). Per-event daily paths to backend/_hifee_events_<raw|SPY-hedged|long-SPY-short>.parquet, read by
-backend/sharpe3_round44b.py (SETS=hifee). EVENTS=regsho: Reg SHO joiner short lead events instead; EVENTS=followon: underwritten follow-on offering 8-Ks. Reg SHO names are not excluded (the fee is the signal under test).
+backend/sharpe3_round44b.py (SETS=hifee). EVENTS=regsho: Reg SHO joiner short lead events instead; EVENTS=followon: underwritten follow-on offering 8-Ks; EVENTS=rsplit: reverse splits. MINPX: minimum entry open (default 10). Reg SHO names are not excluded (the fee is the signal under test).
   deck-stack exec backend -- timeout 2h python -W ignore -m engine.experiments.high_fee_short"""
 import os
 import pandas as pd
@@ -33,6 +33,15 @@ if SET == "followon":   # underwritten follow-on offering 8-Ks (EDGAR full-text 
         if t not in last or (d - last[t]).days > 90:
             E.append((t, d)); last[t] = d
     print("follow-on events", len(E), flush=True)
+if SET == "rsplit":   # reverse splits (Polygon feed, as reverse_split.py), short at the first open > 10 days after execution
+    sp = data._cached("splits_all", lambda: pd.DataFrame(data._polygon("/v3/reference/splits", limit=1000, **{"execution_date.gte": "2017-01-01"})))
+    etf = data._cached("etfs_all", lambda: pd.DataFrame(data._polygon("/v3/reference/tickers", type="ETF", market="stocks", active="true", limit=1000)
+                                                         + data._polygon("/v3/reference/tickers", type="ETF", market="stocks", active="false", limit=1000))).ticker
+    rs = sp[(sp.split_to < sp.split_from) & ~sp.ticker.isin(etf) & ~sp.ticker.str.contains(r"[^A-Z]")].assign(d=lambda x: pd.to_datetime(x.execution_date))
+    rs = rs[rs.d.between("2019-10-01", "2026-11-30")].drop_duplicates(["ticker", "d"])
+    E, last = list(zip(rs.ticker, rs.d + pd.Timedelta(days=10))), set(rs.ticker)   # panel() drops rows within 10 days of a split
+    print("reverse splits", len(E), flush=True)
+MINPX = float(os.environ.get("MINPX", 10))
 p = panel()
 p = p[p.ticker.isin(last)]
 p["dvol"] = (p.close * p.volume).groupby(p.ticker).transform(lambda v: v.shift().rolling(20, min_periods=10).median())
@@ -44,7 +53,7 @@ for t, d in E:
     w = G.get(t)
     if w is None or t not in F: continue
     w = w[w.index > d].iloc[:HOLD + 1]
-    if w.empty or (w.index[0] - d).days > 7 or w.open.iloc[0] < 10 or not w.dvol.iloc[0] >= 1e6 or (w.index[-1] - w.index[0]).days > 45:
+    if w.empty or (w.index[0] - d).days > 7 or w.open.iloc[0] < MINPX or not w.dvol.iloc[0] >= 1e6 or (w.index[-1] - w.index[0]).days > 45:
         continue
     f = F[t].reindex(F[t].index.union(w.index)).ffill().reindex(w.index).fee
     o, c = w.open.iloc[0], w.close

@@ -4415,3 +4415,7 @@ after T-bill in 2025-26, and T-bill + 1% financing removes the gain (OOS 2.83 vs
 ### Follow-on offering short sleeve: refuted (2026-12-25)
 158 underwritten follow-ons (>= $10, 8-K full-text search): no post-offering drift, sleeve OOS -0.48, mix OOS 2.76 vs reference 2.82.
 `engine/reports/followon_short_mix.md`, log 213.
+
+### Reverse-split short sleeve with real borrow: refuted (2026-12-25)
+313 shortable liquid reverse splits: median +3.4% but squeezes (worst 5% -71%) cancel it; sleeve OOS ~0, mix no better than reference 2.82.
+`engine/reports/rsplit_short_mix.md`, log 214.

@@ -659,3 +659,4 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [ ] Squeeze detection + WallStreetBets mention counts. **Blocked** (log 208): Arctic Shift API down 2026-12-25, dated WSB dump on Hugging Face gated. Retry Arctic Shift, get an HF token, or use the Pushshift torrents.
 - [x] Crypto funding carry (BTC+ETH basis, minus T-bill) as a Sharpe-3 mix sleeve: refuted, needs 5-10x leverage, negative 2025-26, gain gone at T-bill + 1% financing ([report](../engine/reports/sharpe3_round47_crypto_carry.md), log 212)
 - [x] Underwritten follow-on offering short (>= $10) as a Sharpe-3 sleeve: refuted, sleeve OOS -0.48, mix 2.76 vs 2.82 ([report](../engine/reports/followon_short_mix.md), log 213)
+- [x] Reverse-split short with real borrow as a Sharpe-3 sleeve: refuted, squeeze tail cancels the +3.4% median ([report](../engine/reports/rsplit_short_mix.md), log 214)
