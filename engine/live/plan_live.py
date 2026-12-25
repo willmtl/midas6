@@ -48,7 +48,7 @@ def alert(title, lines):
         f.write(txt + "\n\n")
     if os.environ.get("ALERT_WEBHOOK"):
         try:
-            urllib.request.urlopen(urllib.request.Request(os.environ["ALERT_WEBHOOK"], data=json.dumps({"text": txt}).encode(),
+            urllib.request.urlopen(urllib.request.Request(os.environ["ALERT_WEBHOOK"], data=json.dumps({"text": txt, "content": txt[:2000]}).encode(),
                                                           headers={"Content-Type": "application/json"}), timeout=10)
         except Exception as e:
             print("webhook failed:", e, flush=True)
@@ -116,21 +116,25 @@ def buybacks(since, today):
     H = H[H.ftype.str.startswith(("8-K", "EX-99"))]
     H["ticker"] = H.name.str.extract(r"\(([A-Z]{1,5})[,)]")[0]
     H = H.dropna(subset=["ticker"]).assign(filed=lambda x: pd.to_datetime(x.filed), adsh=lambda x: x.id.str.split(":").str[0])
-    first = H.groupby("adsh").filed.min()
-    out = []
-    for adsh, g in H[(H.filed >= since) & (H.filed < today)].groupby("adsh"):
-        t = g.ticker.iloc[0]
-        prior = first[first.index.isin(H[H.ticker == t].adsh) & (first < g.filed.min())]
-        if (prior > g.filed.min() - pd.Timedelta(days=90)).any():
-            continue
+    def amount(g):                                              # largest authorization $ over a filing's documents
         a = np.nan
         for x in g.itertuples():
-            fn = x.id.split(":")[1]
+            adsh, fn = x.id.split(":")
             try:
                 raw = get(f"https://www.sec.gov/Archives/edgar/data/{int(x.cik)}/{adsh.replace('-', '')}/{fn}").decode("utf-8", "ignore")
                 a = np.nanmax([a, auth(re.sub(r"\s+", " ", re.sub(r"&nbsp;|&#160;|&#xa0;", " ", re.sub(r"<[^>]+>", " ", raw))))])
             except Exception as e:
                 print("doc skip", x.id, e, flush=True)
+        return a
+
+    out = []
+    for adsh, g in H[(H.filed >= since) & (H.filed < today)].sort_values("filed").groupby("adsh", sort=False):
+        t, d = g.ticker.iloc[0], g.filed.min()
+        if t in {o[0] for o in out} or not (a := amount(g)) > 0:
+            continue
+        old = H[(H.ticker == t) & (H.adsh != adsh) & (H.filed < d) & (H.filed > d - pd.Timedelta(days=90))]
+        if any(amount(x) > 0 for _, x in old.groupby("adsh")):  # one event per ticker per 90 days
+            continue
         try:
             mc = float(yf.Ticker(t).fast_info["marketCap"] or np.nan)
         except Exception:
@@ -148,9 +152,9 @@ def skip_z():
 
 
 def swing(D, top, q):
-    """swing trades from the last 45 sessions: [(ticker, rule, signal day, trigger index j or None, bars)]"""
+    """swing trades from the last 45 sessions: [(ticker, rule, signal day, trigger index j or None, bars)]; top: {year: names}"""
     out = []
-    for t in top:
+    for t in set().union(*top.values()):
         b = D.get(t)
         if b is None or len(b) < 300:
             continue
@@ -162,6 +166,8 @@ def swing(D, top, q):
                     and q.asof(C.index[s]) < q[:C.index[s]].iloc[-20:].mean()):
                 sig.append((r[0], t, r[2].replace("4% day", "3% day"), *r[3:]))
         for d, _, k, *_ in sig:
+            if t not in top.get(d.year, top[max(top)]):        # PIT universe of the signal's year
+                continue
             s = C.index.get_loc(pd.Timestamp(d)); c = C.values
             j = next((j for j in range(s + 1, min(s + 11, len(c))) if c[j] <= .97 * c[s]), None)
             out.append((t, k, s, j, b))
@@ -170,23 +176,30 @@ def swing(D, top, q):
 
 def do_open(args):
     ib = ib_connect(args)
-    eq = equity(ib, args)
-    if ib:
-        ib.disconnect()
+    try:
+        eq = equity(ib, args)
+    finally:
+        if ib:
+            ib.disconnect()
     today = pd.Timestamp.now(tz=NY).normalize().tz_localize(None)
     try:
-        top = sorted({t.replace(".", "-") for t in pit_top()[today.year]} - {"QQQ"})
+        P = pit_top()
+        top = {y: {t.replace(".", "-") for t in P[y]} - {"QQQ"} for y in (today.year - 1, today.year) if y in P}
     except Exception as e:
         print(f"PIT list n/a ({str(e)[:60]}), ST only", flush=True)
-        top = list(ST)
-    D = daily(top + ["QQQ"])
+        top = {today.year: set(ST)}
+    D = daily(sorted(set().union(*top.values())) + ["QQQ"])
     q = D["QQQ"].Close
     last = q.index[-1]
+    now = pd.Timestamp.now(tz=NY)
+    ref = CAL.next_session(today) if CAL.is_session(today) and now.hour >= 16 else CAL.date_to_session(today, "next")
     vol5 = q.pct_change().iloc[-5:].std() * 252 ** .5
     g = .5 if vol5 > .35 else 1.
     lines = [f"equity ${eq:,.0f}; prior close {last.date()}; QQQ 5d vol {vol5:.0%}",
              f"STACK: run the wheel, held-shares put spread, weekly double calendar (15:30) and 2%/8% put spread at {g:.0%} size"
              + ("  (GUARD ON: half size, rest in cash)" if g < 1 else "")]
+    if last != CAL.previous_session(ref):
+        lines.insert(0, f"WARNING: daily data ends {last.date()}, expected {CAL.previous_session(ref).date()}: plan is stale, rerun later")
 
     z, zq = skip_z()
     lines.append(f"NOISE BAND today: {'SKIP (prior-day move z ' + f'{z:.2f} > {zq:.2f})' if z > zq else 'active'}"
@@ -211,21 +224,21 @@ def do_open(args):
                 watch.append(f"  {t} ({k}, {b.index[s].date()}): buy next open if a close <= {.97 * b.Close.iloc[s]:.2f} by "
                              f"{CAL.session_offset(b.index[s], 10).date()}")
             continue
-        start = j + 1                                           # entry session (n + 1 = today)
-        slots = [x for x in slots if x >= start]                # exit session index of each sleeve trade
+        start, t_in, t_out = j + 1, CAL.next_session(b.index[j]), CAL.session_offset(b.index[j], 21)
+        slots = [x for x in slots if x >= t_in]                 # exit session of each open sleeve trade
         sleeve = len(slots) < 5
         if j == n:
             if sleeve:
-                slots.append(j + 21)
+                slots.append(t_out)
             buy.append(f"  {t} ({k}, {b.index[s].date()}): BUY at open ${.02 * eq:,.0f} shares leg"
                        + (f" + ${.06 * g * eq:,.0f} stack sleeve" if sleeve else " (stack sleeve full)")
-                       + f"; then limit sell at +20% of the fill, time exit at the close of {CAL.session_offset(b.index[j], 21).date()}")
+                       + f"; then limit sell at +20% of the fill, time exit at the close of {t_out.date()}")
             continue
         e = o[start]
-        hit = np.flatnonzero(hi[start:] >= 1.2 * e)
+        hit = np.flatnonzero(hi[start:j + 22] >= 1.2 * e)
         x = start + hit[0] if hit.size else j + 21
         if sleeve:
-            slots.append(x)
+            slots.append(b.index[x] if x <= n else t_out)
         if x <= n:                                              # closed: target hit, or time exit passed
             continue
         line = f"  {t} (in {b.index[start].date()} at {e:.2f}, last {b.Close.iloc[-1]:.2f}, target {1.2 * e:.2f}{', sleeve' if sleeve else ''})"
@@ -247,15 +260,19 @@ def nb_state(B, now):
     H = C.iloc[:-1][C.iloc[:-1].notna().sum(axis=1) == 390].iloc[-14:]
     sig = H.div(O[H.index], axis=0).sub(1).abs().mean().values
     td = B[B.index.date == now.date()]
-    vw = ((td.average * td.volume).cumsum() / td.volume.cumsum()).values
-    c, o1 = td.close.values, td.open.values
+    mm = range(m[-1] + 1)                                       # by minute of the day: a missing bar keeps the prior one
+    vw = ((td.average * td.volume).cumsum() / td.volume.cumsum()).set_axis(m[-len(td):]).reindex(mm).ffill().values
+    c = C.iloc[-1].reindex(mm).values
     ub = (1 + sig[:len(c)]) * max(O.iloc[-1], C.iloc[-2].dropna().iloc[-1])   # prior close (half days too)
     pos, acts = 0, []
     for k in range(29, min(360, len(c)), 60):
         at = f"{(pd.Timestamp('09:31') + pd.Timedelta(minutes=k)):%H:%M}"
-        if pos and c[k] < max(ub[k], vw[k]):
+        ex, en = pos and c[k] < max(ub[k], vw[k]), c[k] > ub[k]   # run(): exit, then re-enter at the same check
+        if ex and en:
+            acts.append(f"{at} HOLD (close {c[k]:.2f} < VWAP {vw[k]:.2f} but > band {ub[k]:.2f}: exit and re-entry net out)")
+        elif ex:
             pos = 0; acts.append(f"{at} SELL (close {c[k]:.2f} < max(band {ub[k]:.2f}, VWAP {vw[k]:.2f}))")
-        elif not pos and c[k] > ub[k]:
+        elif not pos and en:
             pos = 1; acts.append(f"{at} BUY (close {c[k]:.2f} > band {ub[k]:.2f})")
     return pos, acts, c, ub, vw
 
@@ -265,12 +282,26 @@ def do_nb(args):
     if ib is None:
         raise SystemExit("noise band needs IBKR 1-minute bars")
     from ib_async import Stock, util
-    eq = equity(ib, args)
-    qqq = Stock("QQQ", "SMART", "USD"); ib.qualifyContracts(qqq)
-    B = util.df(ib.reqHistoricalData(qqq, "", "20 D", "1 min", "TRADES", True, formatDate=2)).to_pandas()
-    ib.disconnect()
+    from engine import data
     now = pd.Timestamp.now(tz=NY)
-    B = B.set_index(pd.to_datetime(B.date, utc=True).dt.tz_convert(NY)).astype({c: float for c in ("open", "close", "volume", "average")})
+    try:
+        eq = equity(ib, args)
+        qqq = Stock("QQQ", "SMART", "USD"); ib.qualifyContracts(qqq)
+
+        def ib1m(day):                                          # noise_band_paper.py: same request, same cache
+            def build():
+                ib.sleep(1)                                     # IBKR pacing
+                df = util.df(ib.reqHistoricalData(qqq, f"{day:%Y%m%d} 16:00:00 US/Eastern", "1 D", "1 min", "TRADES", True, formatDate=2))
+                df = None if df is None else df.to_pandas()
+                if df is None:
+                    return pd.DataFrame(columns=["open", "high", "low", "close", "volume", "average"])
+                return df.set_index(pd.to_datetime(df.date, utc=True).dt.tz_convert(NY))[["open", "high", "low", "close", "volume", "average"]]
+            return data._cached(f"ib1m/QQQ/TRADES/{day:%Y-%m-%d}", build, final=day.date() < now.date() or now.hour >= 17)
+
+        days = CAL.sessions_in_range(now.normalize().tz_localize(None) - pd.Timedelta(days=35), now.normalize().tz_localize(None))
+        B = pd.concat([ib1m(d) for d in days]).astype(float)
+    finally:
+        ib.disconnect()
     st = nb_state(B, now)
     if st is None:
         return alert("PLAN noise band", ["no bars today yet"])
@@ -292,7 +323,7 @@ def loop(args):
             day = CAL.date_to_session(day, "next")
         sched = [("open", day + pd.Timedelta(hours=9, minutes=20))] + [
             ("nb", day + pd.Timedelta(hours=h, seconds=30)) for h in range(10, 16)]
-        todo = [(m, t.tz_localize(NY)) for m, t in sched if t.tz_localize(NY) > now]
+        todo = [(m, t.tz_localize(NY)) for m, t in sched if now < t.tz_localize(NY) < CAL.session_close(day)]
         if not todo:
             time.sleep((day + pd.Timedelta(days=1) - now.tz_localize(None)).total_seconds() + 60); continue
         m, t = todo[0]
