@@ -32,3 +32,18 @@ trades, and OOS without the 10 best days is 2.84. Not Sharpe 3 robustly. Next: a
 10% close stop) to the stock-offering paper trade to measure real locates, fees and stop fills.
 
 Paper trade started 2026-12-25: reverse-split leg in `engine/experiments/atm_paper.py` (src=rsplit), same ledger and Celery task as the stock-offering short.
+
+## Stop-level plateau check (2026-12-25)
+Stops 5 / 7.5 / 10 / 12.5 / 15% (`STOPS=.05,.075,.1,.125,.15 short_stop.py`, sets now named in per mille, e.g. rsplitstop100):
+
+| stop | reverse split alone in mix: OOS / no-10-best | without best 5% of trades | stock offering + reverse split: OOS / no-10-best | without best 5% |
+|---|---|---|---|---|
+| 5% | 2.78 / 2.40 | 2.48 | | |
+| 7.5% | 2.93 / 2.56 | 2.66 | 3.19 / 2.81 | |
+| 10% | 3.04 / 2.66 | 2.79 | 3.21 / 2.84 | 2.73 |
+| 12.5% | 2.96 / 2.58 | 2.76 | 3.19 / 2.81 | 2.70 |
+| 15% | 2.90 / 2.51 | 2.79 | 3.15 / 2.76 | 2.68 |
+| 20% | 2.69 / 2.28 | | | |
+
+The combined mix is flat at OOS 3.15-3.21 for stops 7.5-15%, so the 10% choice is not a lucky spike; the 20% drop for the reverse split
+alone is the outlier. Tail dependence is unchanged: without the best 5% of trades every version is at or below the reference (2.82).
