@@ -17950,3 +17950,8 @@ Overlay: full guarded stack+swing + shares 0.1 + buyback day trade 0.1 + noise-b
 - Paper ledger: 6 signals, 2 fills (ABSI +0.6%, LTBR +3.8%, open). No lead left for a way into squeezes. Report: engine/reports/squeeze_dip_test.md.
 
 - 217 Sharpe-3 round 48: reference + stock offering/reverse split short sleeve (.8) + QQQ noise band (.2): IS 3.48 / OOS 3.28 / no-10-best 2.90; noise band survives without top 5% days (3.16) but the short sleeve without best 5% events drops to 2.61. Lead, not robust. engine/reports/sharpe3_round48_noise_band.md
+
+## (217) Short-squeeze way in with an earnings catalyst: refuted (2026-12-25)
+- 44,651 earnings reactions 2020+ (alarm 874, high short interest 15,594, control 28,183). Entries: hold through the report, buy the reaction close or next open after a gap >= 5/10/20%; stops none/-15/-25%, hold 5/10/20.
+- Walk-forward next-year median: alarm -6.6% (n 329), high short interest -1.4% (n 777), control +1.2%. Alarm IS-best (next open after gap >= 10%, 20 sessions) +7.4% IS, -12.5% OOS.
+- High short interest gap >= 20% bought at the reaction close: +1.9% IS / +2.1% OOS, but at the next open only +0.6% / +1.1%: noise; not squeeze-specific. Report: engine/reports/squeeze_earn.md.
