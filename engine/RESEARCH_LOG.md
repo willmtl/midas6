@@ -18001,6 +18001,7 @@ Read: Sharpe/OOS edge broad, not a few trades; full CAGR a tie driven by 2020.
 3%: 62.1 / 2.91 / -11.3 vs 58.1 / 2.98 / -11.3; OOS 55.3 / 2.77 vs 52.7 / 2.72. IS-picked size 4% (no OOS peeking).
 Drop best 20 trades: still +3.2 CAGR. By year: 2020 +22.0, 2025 +8.3, others -0.1..+4.5; ex-2020 +2.2 CAGR, Sharpe 2.97 vs 2.93.
 Bootstrap: CAGR up 100%, Sharpe down 99% (-0.15..-0.03), DD equal. Risk: 52 open trades 2020-04-07 = 156% shares gross at 3%
+(102%+ for 15 days Mar-Apr 2020); advisor has no shares cap. Read: leverage, not a new edge. User decision: stay at 2%.
 (102%+ for 15 days Mar-Apr 2020); advisor has no shares cap. Read: leverage, not a new edge; not adopted.
 ## (221) Market-wide borrow stress + dip as an IWM / QQQ timing signal: LEAD; other IBorrowDesk follow-ups refuted (2026-12-25)
 - Hard-to-borrow share (liquid names with IBKR fee >= 5%), z-score vs past 252 sessions; cut = IS 80th percentile (1.46).
@@ -18014,3 +18015,8 @@ Bootstrap: CAGR up 100%, Sharpe down 99% (-0.15..-0.03), DD equal. Risk: 52 open
 - AUC IS | OOS: call OI / volume 0.42 | 0.52 (wrong sign IS), call OI change 0.50 | 0.49, call/put 0.38 | 0.50, IS-fit combo with alarm score 0.63 | 0.52.
 - Next-open entry, time 10 stop -25% target +30%: all -3.0% | -0.1%, call-OI top third -3.9% | -0.9%, combo top third -4.4% | +1.0% (n 206). Report: engine/reports/squeeze_gamma.md.
 - Follow-up, put delta 0.3-0.8 x expiry 0DTE / 1-3 / 5-9 days: none matches shares at 0.68-of-spread fills. Best 5-9 days at the money +5.4% without top 5 vs +27.1% shares, 2024+ -4.3% vs +4.6%. At mid the weeklies nearly match (+24.7%): the spread is the cost.
+
+### 2026-12-25 Cap on open shares-leg trades in the 58.1% mix (`swing_wheel/combo58_shares_cap.py`, report `combo58_shares_cap.md`)
+Cap 20 open + 4% per trade: 60.0 / 3.05 / -11.3 vs live 58.1 / 2.98 / -11.3; IS 63.7 / 3.27, OOS 55.4 / 2.78 (live 52.7 / 2.72);
+ex-2020 54.9 / 2.99 vs 51.7 / 2.93; drop best 20 trades 56.6 / 3.01 vs 56.4 / 2.97; peak shares gross 92% vs 104%.
+Better in 5/7 years, 2020 -9.8 (cap binds). Neighbours cap 15-30 at 3-4% hold; cap 10 weaker. Candidate live change, not applied.
