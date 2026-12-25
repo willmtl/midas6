@@ -71,3 +71,7 @@ Full HTTPS request including the TLS handshake, from this container through Clou
 - Polymarket adds a taker delay: 250 ms on some up/down markets, 50 ms on the 5m/15m crypto ones. Taker fees peak at 50/50 and fund maker rebates. The backtest models neither: takers are instant and `rebate_per_share=0`. Both favour makers, so the sweep (polymm_sweep_1.md) is pessimistic on those two points.
 - Tokyo to London Binance feeds: CryptoStruct over fibre (about 69 ms one way, sold by the UTC day) and over BSO microwave (about 66 ms, 13 USDT-M perpetuals top of book, in production 2026-11, from 299 EUR per market per 24 h pass). Avelacom with AWS Direct Connect: Tokyo-London round trip 140 ms vs 210 ms over VPC peering.
 - The thread's "~$750/month costs" is the poster's total running cost; the thread does not say what the fibre feed cost.
+
+## Latency floor and a closer price source (idea, 2026-12-25, untested)
+- Tokyo-London is about 9,560 km along the great circle. Light in vacuum needs about 32 ms one way; fibre on that line needs about 48 ms. Real cables take longer paths, so about 69 ms over fibre and 66 ms over microwave is close to what exists today. Arctic cables are planned but not built.
+- Idea: use a price source closer to London instead of a faster Binance feed. Deribit (BTC/ETH perpetuals, reportedly in Equinix LD4 London) is about 1 ms away. Coinbase (AWS us-east-1) is about 30-40 ms away. Test: record a Deribit or Coinbase feed and measure how often it moves before Binance's arrival at our server, and before Polymarket's book.
