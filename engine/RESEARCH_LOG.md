@@ -18034,6 +18034,7 @@ Better in 5/7 years, 2020 -9.8 (cap binds). Neighbours cap 15-30 at 3-4% hold; c
 ## (225) Short-squeeze fade (log 193), walk-forward by year over all 1,080 configs, borrow fees charged: still weak (2026-12-25)
 - Re-picked each year on earlier years: by median, next-year n 50, median +4.0%, mean -1.5%, ex-top 5% -5.0%; by mean ex-top 5%, n 63, median +4.7%, mean +2.6%, ex-top 5% +0.7%, worst -81.6%.
 - Paper setup (log 195) by year: 2020 -11%, 2022 -26%, others +10..+25%; its 2020-23 neighbours -25%..-1%. Keep paper-only. Report: engine/reports/squeeze_fade_wf.md.
+- 2026-12-25 follow-up (226): borrow stress as a gate. Wheel 1.5x after dip + stress: CAGR 31.3 -> 35.5%, maxDD -9.6 -> -9.9%, Sharpe 1.83 -> 1.76 (2024+ 1.73 -> 1.81). Buyback skip-on-high-stress: high +0.27% vs mid +0.54% (IS and OOS same sign, ~1 SE). Noise band: no effect. No gate added. engine/reports/borrow_stress_gate.md.
 
 ## 2026-12-25 — bitbo.io chart list (from its public sitemap, https://charts.bitbo.io/sitemap.xml; pages themselves are behind a Cloudflare check, not scraped)
 About 230 chart pages. Sorted for the bitbo TODO (rebuild from free data, test on top of the saved BTC sleeve):

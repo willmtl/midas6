@@ -778,3 +778,4 @@ Keyword-checked (with synonyms) against RESEARCH_LOG, pending log, this file, te
 - [ ] 98. Semiconductor inventory days.
 - [ ] 99. GPU rental prices.
 - [ ] 100. Foreign Treasury holdings (TIC).
+- [ ] Borrow-stress gates, paper-track: skip buyback-authorization trades when stress z > IS 80th pct; 1.5x wheel puts for 20 sessions after QQQ dip + stress. `engine/reports/borrow_stress_gate.md`
