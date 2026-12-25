@@ -17815,3 +17815,7 @@ a lower delta. Code: engine/experiments/ideas25/stack_park.py.
 - Every vol × edge cell (0/2/5/10 points) loses in both IS (2024–25) and OOS (2026); bigger model edge = bigger loss (adverse selection). Buying YES hits 2–8%, −32% to −82% per dollar; buying NO hits 57–85% but still loses after spread and fee.
 - Only the far-bucket NO cells (2+ sd) were positive, and only IS (+3% per dollar); OOS −4% to −6%. Dead.
 - Implication for the year-end bet in (203): a vol model beats neither the book nor the fee on short horizons; the 50–55k YES edge there stays unconfirmed. Report `reports/kalshi_btc_range.md`.
+## 2026-12-25 Free-cash-flow yield book full test: not alpha, dropped
+- Correction: the 2.65 out-of-sample Sharpe was p4 + 0.5 FCF yield (p4 alone 2.55); the book alone is about 0.1.
+- Back to 2016 (2016-19 never seen before): long/short 0.73 / 0.60 / 0.09 (2016-19 / 2020-23 / 2024+). Sector-neutral 0.08 (2016-19 -0.34). Positive FCF only -0.02. Without the 5 best months it is negative in every period.
+- The edge is a sector bet: short cash burners. The cheap side is flat, and the edge has faded since 2024. Not worth paper-trading. Report: engine/reports/fcf_full.md.
