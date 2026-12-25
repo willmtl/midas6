@@ -69,6 +69,7 @@ def fit(E, obj, w=None):                                             # pairwise 
 
 osh = lambda e: e.mean() / e.std()
 ocg = lambda e: np.log1p(e + bill[IS].to_numpy()).sum()
+odd = lambda e: (lambda v: (v / np.maximum.accumulate(v)).min() - 1)(np.cumprod(1 + e + bill[IS].to_numpy()))
 
 
 def row(lbl, e):
@@ -82,16 +83,17 @@ print("each sleeve alone (100%):")
 for col in ALL: row(f"  {col}", ALL[col])
 print(f"  shares sleeve max open {nopen.max()} of 20; BTC sleeve max position {B['pos btc sleeve'].max():.2f}")
 row("58.1% mix (live, levered)", S.G + .2 * S.P + .1 * S.bb + .4 * S.nb - .7 * .005 / 252)
-print(f"  live mix gross: stack 1 + shares up to {.2 * 10 * .1 * (M != 0).sum(0).max():.0%} + buyback 10% + noise 40% (intraday)")
+print(f"  live mix gross: stack 1 + shares up to {.2 * .1 * (M != 0).sum(0).max():.0%} + buyback 10% + noise 40% (intraday)")
 
 for name, E in (('LONG ONLY, NO LEVERAGE', LONG), ('WITH SHORTING, GROSS <= 1', ALL)):
     print(f"\n=== {name} ===")
     row("equal weight, all sleeves", E.mean(axis=1))
     ws = fit(E, osh); ws = ws / ws.sum()                            # Sharpe is scale-free: fully invest at the best direction
     wc = fit(E, ocg)
-    thr = osh(E[IS].to_numpy() @ ws) * .9
-    wb = fit(E, lambda e: ocg(e) if osh(e) >= thr else -1e9, ws)
-    for lbl, w in (('max Sharpe (IS-picked)', ws), ('max CAGR (IS-picked)', wc), ('balanced: max CAGR, Sharpe >= 90%', wb)):
+    m = osh(E[IS].to_numpy() @ ws); W = [('max Sharpe (IS-picked)', ws), ('max CAGR (IS-picked)', wc)]
+    for p in (.9, .8, .7): W.append((f'max CAGR, IS Sharpe >= {p:.0%} of max', fit(E, lambda e, p=p: ocg(e) if osh(e) >= p * m else -1e9, ws)))
+    W.append(('max CAGR, IS max DD >= -12%', fit(E, lambda e: ocg(e) if odd(e) >= -.12 else -1e9, ws)))
+    for lbl, w in W:
         e = pd.Series(E.to_numpy() @ w, ix); row(lbl, e)
         print("    weights: " + ", ".join(f"{c} {v:.0%}" for c, v in zip(E.columns, w) if v > .005) + f"; bills {1 - w.sum():.0%}")
     print("  weights fit on 2024+ only (hindsight check of stability):")

@@ -23,7 +23,7 @@ each sleeve alone (100%):
   etf trend                         -0.4% 0.04 -43.4% | IS   6.5% 0.52 -26.1% | OOS  -8.5% -0.68 -27.4% | ex-2020  -2.0% -0.09 | ex best 10 days  -4.8% -0.32 | +12% +11% +21% -14% -11% -8% -6%
   shares sleeve max open 23 of 20; BTC sleeve max position 1.00
 58.1% mix (live, levered)           58.1% 2.98 -11.3% | IS  62.4% 3.20  -8.0% | OOS  52.7% 2.72  -9.3% | ex-2020  51.7% 2.93 | ex best 10 days  46.4% 2.75 | +111% +19% +92% +50% +8% +90% +74%
-  live mix gross: stack 1 + shares up to 1040% + buyback 10% + noise 40% (intraday)
+  live mix gross: stack 1 + shares up to 104% + buyback 10% + noise 40% (intraday)
 
 === LONG ONLY, NO LEVERAGE ===
 equal weight, all sleeves           23.2% 1.79 -13.5% | IS  30.1% 1.86 -13.5% | OOS  14.8% 1.91  -6.5% | ex-2020  17.6% 2.07 | ex best 10 days  13.1% 1.38 | +71% +14% +21% +27% +17% +19% +9%
@@ -31,8 +31,14 @@ max Sharpe (IS-picked)              18.1% 3.38  -3.0% | IS  20.5% 3.87  -2.5% | 
     weights: stack 24%, shares 16%, buyback 4%, noise long 38%, rsi2 8%, btc sleeve 6%, btc capitulation 4%; bills 0%
 max CAGR (IS-picked)                41.5% 1.06 -35.1% | IS  63.9% 1.23 -35.1% | OOS  17.2% 0.87 -28.3% | ex-2020  24.9% 1.14 | ex best 10 days   6.9% 0.38 | +243% +28% +33% +39% +28% +22% +3%
     weights: bull call 42%, btc sleeve 58%; bills -0%
-balanced: max CAGR, Sharpe >= 90%   27.9% 3.17  -5.3% | IS  31.5% 3.48  -3.9% | OOS  23.3% 2.75  -5.3% | ex-2020  24.9% 3.05 | ex best 10 days  23.4% 2.95 | +51% +13% +35% +32% +14% +28% +28%
+max CAGR, IS Sharpe >= 90% of max   27.9% 3.17  -5.3% | IS  31.5% 3.48  -3.9% | OOS  23.3% 2.75  -5.3% | ex-2020  24.9% 3.05 | ex best 10 days  23.4% 2.95 | +51% +13% +35% +32% +14% +28% +28%
     weights: stack 42%, shares 6%, buyback 8%, noise long 26%, btc sleeve 16%, btc capitulation 2%; bills 0%
+max CAGR, IS Sharpe >= 80% of max   37.5% 2.92  -7.3% | IS  42.3% 3.10  -4.9% | OOS  31.5% 2.67  -7.3% | ex-2020  32.2% 2.83 | ex best 10 days  30.6% 2.66 | +81% +17% +44% +40% +17% +39% +40%
+    weights: stack 60%, buyback 10%, noise long 6%, bull call 2%, btc sleeve 22%; bills 0%
+max CAGR, IS Sharpe >= 70% of max   40.8% 2.55  -8.6% | IS  49.2% 2.71  -6.3% | OOS  30.6% 2.36  -8.6% | ex-2020  31.6% 2.41 | ex best 10 days  31.1% 2.26 | +127% +23% +35% +41% +23% +31% +39%
+    weights: stack 60%, bull call 4%, btc sleeve 36%; bills -0%
+max CAGR, IS max DD >= -12%         38.6% 1.62 -11.9% | IS  55.9% 1.86 -11.9% | OOS  19.2% 1.28 -11.9% | ex-2020  24.1% 1.38 | ex best 10 days  21.7% 1.17 | +204% +28% +15% +46% +42% +6% +12%
+    weights: stack 16%, bull call 12%, btc sleeve 72%; bills -0%
   weights fit on 2024+ only (hindsight check of stability):
     max Sharpe: stack 19%, shares 31%, buyback 6%, noise long 8%, rsi2 15%, btc sleeve gated 2%, btc capitulation 19%
     max CAGR: stack 100%
@@ -43,11 +49,14 @@ max Sharpe (IS-picked)              13.6% 4.15  -1.6% | IS  17.0% 5.02  -1.5% | 
     weights: stack 13%, shares 9%, buyback 3%, noise long 21%, rsi2 7%, btc sleeve 3%, btc capitulation 1%, shell shorts 7%, noise short 15%, short QQQ 1%, cef long/short 15%, etf trend 3%; bills 0%
 max CAGR (IS-picked)                41.5% 1.07 -34.4% | IS  63.9% 1.24 -34.4% | OOS  17.1% 0.88 -27.9% | ex-2020  24.8% 1.14 | ex best 10 days   7.5% 0.40 | +245% +28% +32% +40% +29% +21% +3%
     weights: bull call 41%, btc sleeve 59%; bills -0%
-balanced: max CAGR, Sharpe >= 90%   21.1% 3.73  -3.1% | IS  26.3% 4.51  -2.6% | OOS  14.7% 2.71  -2.9% | ex-2020  18.7% 3.52 | ex best 10 days  18.5% 3.53 | +39% +16% +33% +19% +9% +18% +17%
+max CAGR, IS Sharpe >= 90% of max   21.1% 3.73  -3.1% | IS  26.3% 4.51  -2.6% | OOS  14.7% 2.71  -2.9% | ex-2020  18.7% 3.52 | ex best 10 days  18.5% 3.53 | +39% +16% +33% +19% +9% +18% +17%
     weights: stack 27%, shares 10%, buyback 5%, noise long 15%, btc sleeve 7%, shell shorts 13%, cef long/short 21%, etf trend 3%; bills 0%
+max CAGR, IS Sharpe >= 80% of max   26.6% 3.46  -3.9% | IS  32.9% 4.01  -3.5% | OOS  18.9% 2.69  -3.8% | ex-2020  23.1% 3.28 | ex best 10 days  23.1% 3.24 | +54% +21% +37% +25% +13% +21% +23%
+    weights: stack 36%, shares 2%, buyback 7%, btc sleeve 11%, shell shorts 17%, cef long/short 27%; bills 0%
+max CAGR, IS Sharpe >= 70% of max   31.8% 3.19  -4.5% | IS  39.0% 3.51  -4.5% | OOS  23.0% 2.73  -4.4% | ex-2020  27.4% 3.15 | ex best 10 days  26.4% 2.96 | +67% +25% +39% +32% +16% +25% +28%
+    weights: stack 42%, buyback 5%, bull call 2%, btc sleeve 18%, shell shorts 21%, cef long/short 12%; bills -0%
+max CAGR, IS max DD >= -12%         38.8% 1.64 -11.8% | IS  55.9% 1.87 -11.8% | OOS  19.5% 1.31 -11.8% | ex-2020  24.3% 1.41 | ex best 10 days  21.9% 1.19 | +203% +28% +16% +46% +41% +7% +13%
+    weights: stack 17%, bull call 12%, btc sleeve 71%; bills -0%
   weights fit on 2024+ only (hindsight check of stability):
     max Sharpe: stack 10%, shares 15%, buyback 3%, noise long 4%, rsi2 19%, btc sleeve 1%, btc capitulation 8%, shell shorts 10%, noise short 18%, short QQQ 2%, atm short 1%, fx carry 8%
     max CAGR: stack 100%
-time="2026-12-25T18:07:42-05:00" level=warning msg="Found orphan containers (deck-rotation-5df245-thetaterminal-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
- Container deck-rotation-5df245-backend-run-609ade05be81 Creating 
- Container deck-rotation-5df245-backend-run-609ade05be81 Created

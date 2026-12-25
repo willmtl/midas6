@@ -18160,3 +18160,11 @@ Saved BTC sleeve (gated QQQ > 200d) 20% + capitulation DCA 20%: 80.8 / 3.40 / -1
 Realistic (+1 day lag, 30 bp per change): 74.9 / 3.20 / -11.4, OOS 60.7 / 2.84; ex-2020 62.5 / 3.05 vs 51.7 / 2.93. Corr 0.02 with the mix;
 better 5/7 years, flat 2022 and 2025. Caveat: sleeve rules chosen on full BTC history. Candidate, not wired live. Data now in shared
 store `engine/.cache/onchain_btc` (cache_share.sh DIRS).
+
+### 2026-12-25 Best unlevered mix of every technique, long-only and with shorting (`swing_wheel/mix_unlevered.py`, report `mix_unlevered.md`)
+Each technique as a sleeve per $1 (no leverage, intraday legs use capital), weights >= 0 sum <= 1, IS 2020-23 picked, OOS 2024+.
+Stack alone 42.1 / 2.56 / -11.0 (OOS 41.1) = best OOS CAGR; mixing only trades CAGR for Sharpe. Long-only max Sharpe 18.1 / 3.38 / -3.0
+(OOS 2.79); long-only Sharpe >= 80% of max: 37.5 / 2.92 / -7.3 (OOS 31.5 / 2.67; stack 60, buyback 10, noise long 6, bull call 2,
+BTC sleeve 22). Unconstrained max CAGR (bull call + BTC sleeve) overfit: OOS 17%, DD -35%. With shorting (gross <= 1): max Sharpe
+13.6 / 4.15 / -1.6 (OOS 3.01); Sharpe >= 70%: 31.8 / 3.19 / -4.5 (OOS 23.0); gain mostly CEF long/short, dead OOS. 58.1% live mix
+(58.1 / 2.98) needs leverage. Not wired live.
