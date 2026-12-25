@@ -58,3 +58,9 @@ for lbl, sv, dc in (('as tested', L['saved sleeve, QQQ > 200d gate'], L['capitul
     row(f'  {lbl}', e, b)
     n20 = ix.year != 2020
     print(f"    ex-2020: mix {cg((base + bill)[n20]):.1%} / {shs(base[n20]):.2f} -> {cg((e + bill)[n20]):.1%} / {shs(e[n20]):.2f}")
+
+# per-$1 BTC legs for mix_unlevered.py: sleeve / 1.5 (max position 1.5 near cost) so it never exceeds its capital; realistic = +1 day lag, 30 bp
+pos = lambda sg: sg.reindex(idx).fillna(0).astype(float).shift(2).fillna(0).reindex(ix, method='ffill').fillna(0)
+pd.DataFrame({'btc sleeve gated': lag(SAVED * near * gate / 1.5, .003), 'btc sleeve': lag(SAVED * near / 1.5, .003),
+              'btc capitulation': lag(nupl_dca, .003), 'pos btc sleeve gated': pos(SAVED * near * gate / 1.5),
+              'pos btc sleeve': pos(SAVED * near / 1.5), 'pos btc capitulation': pos(nupl_dca)}).to_parquet('../../.cache/btc_legs.parquet')
