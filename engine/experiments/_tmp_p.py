@@ -1,14 +1,13 @@
-import engine.data as D, urllib.request
-for s in ['GDPNOW','RECPROUSM156N','SAHMREALTIME','DRTSCILM','WRESBAL','WLCFLPCL','THREEFYTP10','DEXJPUS','DEXUSEU','XTEXVA01KRM667S']:
-    try: f=D.fred(s); print(s, len(f), f.index[0] if hasattr(f,'index') else '', str(f.iloc[-1])[:60])
-    except Exception as e: print(s,'ERR',e)
-for u in ['https://www.newyorkfed.org/medialibrary/media/research/data_indicators/ACMTermPremium.xls',
-          'https://www.atlantafed.org/-/media/documents/cqer/researchcq/gdpnow/GDPTrackingModelDataAndForecasts.xlsx']:
-    try: b=D._get(u); print(u[-40:], len(b))
-    except Exception as e: print(u[-40:], 'ERR', e)
-try:
-    r=D._eodhd('economic-events', **{'from':'2024-01-01','to':'2024-01-31','country':'US','limit':5}); print('econ', str(r)[:400])
-except Exception as e: print('econ ERR', e)
-for t in ['BDRY','WOOD','UNG','XLU','ITB','EWJ','EEM','XRT','HSY','SBUX','CALM']:
-    try: b=D.bars(t, '2019-01-01'); print(t, len(b), b.index[0])
-    except Exception as e: print(t, 'ERR', e)
+import socket, os; socket.setdefaulttimeout(30)
+import engine.data as D, pandas as pd
+os.makedirs('engine/.cache/econ', exist_ok=True)
+p = 'engine/.cache/econ/us_events_2020_2026.parquet'
+if not os.path.exists(p):
+    out = []
+    for m in pd.date_range('2020-01-01', '2026-12-01', freq='MS'):
+        e = (m + pd.offsets.MonthEnd(0)).strftime('%Y-%m-%d')
+        r = D._eodhd('economic-events', **{'from': m.strftime('%Y-%m-%d'), 'to': e, 'country': 'US', 'limit': 1000})
+        out += r; print(m.strftime('%Y-%m'), len(r), flush=True) if m.month == 1 else None
+    pd.DataFrame(out).to_parquet(p)
+d = pd.read_parquet(p); print(len(d), d.dropna(subset=['actual', 'estimate']).type.value_counts().head(25).to_string())
+b = pd.DataFrame(D._eodhd('eod/BDRY', **{'from': '2018-01-01', 'fmt': 'json'})); b.to_parquet('engine/.cache/econ/BDRY_eod.parquet'); print('BDRY', len(b))

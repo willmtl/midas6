@@ -25,7 +25,11 @@ def px(tk, col='adj_close'):
     return d if col is None else d[col].astype(float)
 
 def fred(s):
-    import engine.data as D
+    import os, engine.data as D
+    if os.path.exists(f'{C}fred/{s}.csv'):                  # curl'd fredgraph csv (container FRED API times out)
+        f = pd.read_csv(f'{C}fred/{s}.csv', index_col=0).iloc[:, 0]
+        f.index = pd.to_datetime(f.index)
+        return pd.to_numeric(f, errors='coerce').dropna().sort_index()
     try:
         f = D.fred(s)
     except Exception:
