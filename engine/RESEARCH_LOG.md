@@ -18019,3 +18019,7 @@ Bootstrap: CAGR up 100%, Sharpe down 99% (-0.15..-0.03), DD equal. Risk: 52 open
 - SI >= 15% names 2020+: 7,297 trigger days vs 10,233 near misses (low 0.90-0.93 x prior close). Buy close / next open, hold 1/3/5, stop none/-15%.
 - Trigger buy close hold 3 median -2.3% IS / -2.4% OOS vs near miss -1.3% / -1.2%, all name-days -0.7% / -0.9%. Walk-forward next-year median -1.2%, ex-top 5% mean -2.0% (n 5,536).
 - Restricted names keep falling more than near misses: short-side fact (borrow untested), not a way in. Report: engine/reports/squeeze_ssr.md.
+
+## (225) Short-squeeze fade (log 193), walk-forward by year over all 1,080 configs, borrow fees charged: still weak (2026-12-25)
+- Re-picked each year on earlier years: by median, next-year n 50, median +4.0%, mean -1.5%, ex-top 5% -5.0%; by mean ex-top 5%, n 63, median +4.7%, mean +2.6%, ex-top 5% +0.7%, worst -81.6%.
+- Paper setup (log 195) by year: 2020 -11%, 2022 -26%, others +10..+25%; its 2020-23 neighbours -25%..-1%. Keep paper-only. Report: engine/reports/squeeze_fade_wf.md.
