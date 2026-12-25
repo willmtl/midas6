@@ -17970,6 +17970,6 @@ Overlay: full guarded stack+swing + shares 0.1 + buyback day trade 0.1 + noise-b
 - Walk-forward next-year median: covering -3.5% (n 149, ex-2021 -2.3%), piling -5.7% (n 85); control (all reports, same exits) -1.7%. Piling IS-best +3.8% IS -> -5.8% OOS.
 - High-SI names drift down after reports (hold 5: IS -0.7%, OOS -1.5%). Report: engine/reports/squeeze_siprint.md.
 
-## (289) polymm sweep: speed helps, still no edge (2026-12-25)
+## (221) polymm sweep: speed helps, still no edge (2026-12-25)
 - 14 configs on 18.5 h of holiday data. Latency 300/150/20 ms: -$32.0k/-$24.5k/-$7.6k; Binance head start 0-500 ms: -$24.5k to -$1.7k. Spot pull-on-jump does nothing (redundant with requoting). 4c spread or a 120 s early stop cut losses about 40%.
 - Best case (20 ms, 300 ms head start, pull, 3c, stop 60 s): total +$652, median -$1.21, -$17.3k without the best 5%. Tail-only, no edge; infrastructure not justified. Next: perp-driven pull on recorded January data. Report: engine/reports/polymm_sweep_1.md.
