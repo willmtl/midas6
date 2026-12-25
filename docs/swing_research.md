@@ -4438,3 +4438,18 @@ About 230 chart pages. Sorted for the bitbo TODO (rebuild from free data, test o
   - sentiment / macro: fear-greed (+ 100-day MA; alternative.me free API, 2018+), dxy, vix, fed-balance-sheet, fed-funds, us-m2, cpi, 10yr-treasury, btc-gold, equities-correlation, sp500-btc, bitcoin-dominance.
   - flows: etf-flows-vs-new-btc, etf-holdings-vs-new-supply (2024+ only), mstr-nav-premium.
 - NOT SIGNALS (calculators, holdings pages, admin, account): cagr/loan/retirement calculators, *-holdings, mstr-btc-*, halving-dates, price-history, profile/*, admin/*, etc.
+
+## 2026-12-25 — More chart sites: lookintobitcoin, BGeometrics, CoinGlass, Newhedge (+ bitbo), rebuilt and tested (test_i.py, fetch_c.py)
+Chart lists from each site's public sitemap, in engine/experiments/onchain_btc/site_chart_lists/: bitbo ~230, lookintobitcoin 103, BGeometrics 215, CoinGlass on-chain 499, Newhedge 726 (mostly variants: address tiers, holdings, per-coin copies).
+Access (no scraping of protected data):
+- lookintobitcoin.com: pages open; robots.txt disallows /api (the chart data). List only.
+- charts.bgeometrics.com: robots allows all; free users get a public static JSON per chart cut to the last 4 years (paid login for full history). Same data and window as the bitcoin-data.com free API already used (2022-12+).
+- coinglass.com: pages open, chart data from its paid API. List only.
+- newhedge.io: robots allows pages but Cloudflare challenge (403); its /api/v2/metrics is disallowed. List only.
+- bitbo: Cloudflare (428); sitemap public. List only.
+New free data: alternative.me Fear & Greed API (2018-02+), Coin Metrics AdrActCnt, TxCnt, AdrBalCnt (2010+).
+Rebuilt 25 indicators; BTC Sharpe 2014-19 / 2020-23 / 2024+, saved sleeve 1.47 / 1.77 / 1.36. On top of it (AND):
+- price > 200w MA 1.47 / 1.67 / 1.36; 50d > 200d 1.36 / 1.58 / 1.06; investor tool (< 5 x 2y MA) 1.34 / 1.77 / 1.36; golden ratio (< 1.6 x 350d) 1.27 / 1.39 / 1.51; power law < 2x fair 1.30 / 1.76 / 1.36, < fair 1.29 / 1.40 / 1.42; MVRV Z < 6 1.43 / 1.87 / 1.36; MVRV Z 2y < 3 1.12 / 1.23 / 1.25; thermocap < 20 1.21 / 1.50 / 1.46; delta cap floor 1.47 / 1.77 / 1.36; realized price rising 1.32 / 1.52 / 1.18; RSI14 > 50 1.48 / 1.76 / 1.36; MACD > signal 1.65 / 1.67 / 0.99; Ichimoku above cloud 1.44 / 1.73 / 1.25; halving window 0-500d 1.20 / 1.35 / 0.93, 0-550d 1.35 / 1.52 / 0.76; Fear & Greed < 75 0.48 / 1.54 / 0.97, > 100d MA 0.83 / 1.55 / 0.75, < 25 contrarian -0.48 / 0.45; active addresses 30d > 365d 1.55 / 1.70 / 0.22; active address sentiment 1.17 / 1.53 / 1.33; non-zero addresses rising 1.42 / 1.37 / 0.19.
+- Closest: Mayer multiple 1-2.4 1.58 / 1.82 / 1.38 and Pi cycle top 1.61 / 1.82 / 1.36. Robustness (2014-16 / 2017-19 / 2020-21 / 2022-23 / 2024+): Pi top changes 12 days in 12 years (the 2017 and 2021 peaks); 1.8x hurts 2017-19 (1.41 vs 1.75), 2.2x changes nothing. Mayer < 2.4 changes 49 days, all at tops; Mayer > 1 mixed (2020-21 and 2022-23 worse); 1.1 floor -> 1.01 in 2022-23. Top exits too rare to trust (same as the earlier top-exit test).
+REFUTED: no new chart improves the saved sleeve in all periods. Now (2026-12-22): Mayer 0.70, 200w MA $68.7k, power-law fair $160k, MVRV Z -0.05, Fear & Greed 12 (extreme fear), 976 days since the 2024 halving.
+Not rebuildable free: HODL / realized-cap HODL waves, address-balance tiers, LTH/STH supply (long history), CVDD, balanced/terminal price, reserve risk, dormancy, whale shadows (need coin-age data).
