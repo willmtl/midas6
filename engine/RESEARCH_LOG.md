@@ -18004,8 +18004,13 @@ Bootstrap: CAGR up 100%, Sharpe down 99% (-0.15..-0.03), DD equal. Risk: 52 open
 - Reports: market_borrow_stress.md, fee_shock_long.md, fee_collapse.md, fee_shock_puts.md, buyback_authsize_fee.md.
 - 2026-12-25 follow-up (221): robustness passes (cut grid 16/18 cells, all 15 ETFs, VIX-independent, placebo p < 1%), but as a wheel overlay it lowers Sharpe (1.83 -> 1.74 at 0.25x IWM) and deepens max drawdown (-9.6 -> -12.0%); the wheel is already long into those windows. Not added to the stack; idle-cash / paper only. engine/reports/market_borrow_stress.md.
 
-## (221) Gamma squeeze (near-the-money call open interest vs share volume) on the top-2% squeeze alarms: refuted (2026-12-25)
+## (222) Gamma squeeze (near-the-money call open interest vs share volume) on the top-2% squeeze alarms: refuted (2026-12-25)
 - 1,993 first-day alarm events (squeeze_combo), ThetaData open interest DTE <= 60 at d-5 and d (94% coverage); label log 187.
 - AUC IS | OOS: call OI / volume 0.42 | 0.52 (wrong sign IS), call OI change 0.50 | 0.49, call/put 0.38 | 0.50, IS-fit combo with alarm score 0.63 | 0.52.
 - Next-open entry, time 10 stop -25% target +30%: all -3.0% | -0.1%, call-OI top third -3.9% | -0.9%, combo top third -4.4% | +1.0% (n 206). Report: engine/reports/squeeze_gamma.md.
 - Follow-up, put delta 0.3-0.8 x expiry 0DTE / 1-3 / 5-9 days: none matches shares at 0.68-of-spread fills. Best 5-9 days at the money +5.4% without top 5 vs +27.1% shares, 2024+ -4.3% vs +4.6%. At mid the weeklies nearly match (+24.7%): the spread is the cost.
+
+## (223) Short-squeeze way in with calls bought on the alarm day (before confirmation), all 1,993 alarm events: refuted (2026-12-25)
+- Log 187 tried call spreads on 101 alarms, log 191 calls after confirmation. Here: first day in the top-2% alarm, buy the 30-60 DTE call nearest delta 0.50 / 0.25 at the closing ask, sell at the bid after 5 / 10 sessions or at +100% / +300%.
+- Every config loses: delta 0.50 hold 5 take +100% mean -42.2% IS / -42.4% OOS (ex-top 5% -52.9%); delta 0.25 hold 10 median -100%, mean -61% / -64%. Walk-forward next-year mean -40.6% (n 1,517).
+- Not just the spread: entry spread median 40% (delta 0.50) / 110% (delta 0.25) of mid, but mid-to-mid is still ~0 mean (delta 0.50 hold 5 +0.4%, median -20%). Report: engine/reports/squeeze_calls.md.
