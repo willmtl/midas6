@@ -18154,3 +18154,8 @@ Result: 27 of 60 kept a positive out-of-sample edge, coin-flip median 30 (95th p
 - z <= -2, RSI(14) back over 30, 1-year low within 10 sessions, 60d volatility >= 35%, half at the next close, half 8% lower, limit +4%, else day 30: win 94% (to 2019 91 / 2020+ 95), n 77, mean +3.0%, vs SPY +2.0%, worst closed -13%, worst on paper -40%.
 - Same entries held to day 30, one buy: 75% win but +7.1%. Ordinary stocks of like volatility with the +5% version: 81% vs 91%, worst -49%. So most of the win rate is the exit; the signal adds ~10 points.
 - 20 filters: fresh low, > 30% off high, 10-day drop > 10%, high volatility help; EPS growth, 1-year uptrend hurt; SPY trend, VIX, sector no help. p 0.07 for the best after shuffling. Filters picked on both halves. Report: engine/reports/pe_z_winrate.md.
+
+## (236) Squeeze signals as an accelerant to our techniques: none (2026-12-25)
+- Buyback authorization lead split by SI / shares, days to cover, squeeze score at filing: high-SI top third open -> close OOS median +0.50% vs +0.26% rest, but mean ex-top 5% -0.16% vs +0.22% and 5-session hold worse; days to cover and score top thirds worse. SI >= 10% OOS +1.00% (n 23) with no IS support.
+- Squeeze waves (most-shorted basket beats universe) as QQQ wheel timing: broad waves lift IS h20 (+3.7% vs +2.3%) but OOS +1.7% vs +1.6%; sharp waves flip sign OOS (n 3-23). 7-session -3% low risk no different OOS.
+- Short-side techniques and the borrow-stress dip lead (n 13-14) not tested. Report: engine/reports/squeeze_accel.md.
