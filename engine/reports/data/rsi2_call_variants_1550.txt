@@ -1,0 +1,83 @@
+CHAIN=1550 trades 208 tickers 4
+           hold shares  n 208  median  1.05  win  73  worst5  -26.4  best5  17.4  w/o best5  124.5  sum  141.9
+
+1. stock replacement (call at the ask, sold at the bid, spare cash in BIL), same trades as the row's n
+          delta 0.9 7d  n 208  median  0.44  win  63  worst5  -38.1  best5  14.4  w/o best5  -21.7  sum   -7.3   shares on same trades  141.9   IS  -15.3 vs   92.7  OOS   8.0 vs  49.2
+         delta 0.9 14d  n 208  median  0.31  win  62  worst5  -30.6  best5  14.1  w/o best5  -20.0  sum   -5.9   shares on same trades  141.9   IS  -13.4 vs   92.7  OOS   7.5 vs  49.2
+         delta 0.9 30d  n 208  median  0.36  win  62  worst5  -27.2  best5  14.6  w/o best5  -21.2  sum   -6.7   shares on same trades  141.9   IS  -15.3 vs   92.7  OOS   8.7 vs  49.2
+         delta 0.9 45d  n 208  median  0.26  win  60  worst5  -27.2  best5  14.0  w/o best5  -35.9  sum  -22.0   shares on same trades  141.9   IS  -27.6 vs   92.7  OOS   5.6 vs  49.2
+          delta 0.8 7d  n 208  median  0.37  win  62  worst5  -30.1  best5  13.9  w/o best5  -16.9  sum   -3.0   shares on same trades  141.9   IS   -7.7 vs   92.7  OOS   4.7 vs  49.2
+         delta 0.8 14d  n 208  median  0.29  win  60  worst5  -26.0  best5  13.4  w/o best5  -20.3  sum   -6.9   shares on same trades  141.9   IS  -11.5 vs   92.7  OOS   4.6 vs  49.2
+         delta 0.8 30d  n 208  median  0.28  win  61  worst5  -23.0  best5  12.9  w/o best5  -18.8  sum   -5.9   shares on same trades  141.9   IS  -14.1 vs   92.7  OOS   8.2 vs  49.2
+         delta 0.8 45d  n 208  median  0.27  win  60  worst5  -23.2  best5  13.2  w/o best5  -26.4  sum  -13.2   shares on same trades  141.9   IS  -18.7 vs   92.7  OOS   5.5 vs  49.2
+          delta 0.7 7d  n 208  median  0.30  win  62  worst5  -19.8  best5  12.5  w/o best5  -13.8  sum   -1.2   shares on same trades  141.9   IS   -2.9 vs   92.7  OOS   1.6 vs  49.2
+         delta 0.7 14d  n 208  median  0.20  win  59  worst5  -19.4  best5  12.3  w/o best5  -24.9  sum  -12.7   shares on same trades  141.9   IS  -11.7 vs   92.7  OOS  -0.9 vs  49.2
+         delta 0.7 30d  n 208  median  0.26  win  59  worst5  -19.3  best5  11.6  w/o best5  -18.4  sum   -6.9   shares on same trades  141.9   IS  -12.8 vs   92.7  OOS   5.9 vs  49.2
+         delta 0.7 45d  n 208  median  0.27  win  60  worst5  -19.5  best5  11.6  w/o best5  -23.9  sum  -12.2   shares on same trades  141.9   IS  -14.9 vs   92.7  OOS   2.7 vs  49.2
+          delta 0.5 7d  n 208  median  0.07  win  54  worst5   -9.8  best5  10.1  w/o best5  -14.5  sum   -4.4   shares on same trades  141.9   IS   -4.7 vs   92.7  OOS   0.3 vs  49.2
+         delta 0.5 14d  n 208  median  0.10  win  56  worst5  -11.0  best5   9.4  w/o best5  -17.2  sum   -7.9   shares on same trades  141.9   IS   -9.1 vs   92.7  OOS   1.3 vs  49.2
+         delta 0.5 30d  n 208  median  0.19  win  60  worst5  -12.4  best5   9.0  w/o best5   -8.0  sum    1.1   shares on same trades  141.9   IS   -4.3 vs   92.7  OOS   5.4 vs  49.2
+         delta 0.5 45d  n 208  median  0.20  win  62  worst5  -12.8  best5   8.6  w/o best5   -8.1  sum    0.5   shares on same trades  141.9   IS   -5.0 vs   92.7  OOS   5.5 vs  49.2
+   stock replacement only when entry implied vol / realized vol < k (cheap calls), shares otherwise
+delta 0.9 30d ivrv<0.9  on   3%  n 208  median  1.02  win  72  worst5  -26.4  best5  17.4  w/o best5  120.6  sum  138.0   IS   90.3 vs   92.7  OOS  47.7 vs  49.2
+delta 0.9 30d ivrv<1.0  on   8%  n 208  median  0.99  win  72  worst5  -25.0  best5  17.4  w/o best5  115.5  sum  132.9   IS   85.5 vs   92.7  OOS  47.4 vs  49.2
+delta 0.9 30d ivrv<1.1  on  18%  n 208  median  0.91  win  71  worst5  -25.0  best5  17.4  w/o best5  100.7  sum  118.1   IS   74.6 vs   92.7  OOS  43.5 vs  49.2
+delta 0.8 30d ivrv<0.9  on   3%  n 208  median  1.02  win  72  worst5  -26.4  best5  17.4  w/o best5  122.4  sum  139.8   IS   90.8 vs   92.7  OOS  48.9 vs  49.2
+delta 0.8 30d ivrv<1.0  on   8%  n 208  median  0.99  win  72  worst5  -24.0  best5  17.4  w/o best5  116.0  sum  133.4   IS   85.1 vs   92.7  OOS  48.3 vs  49.2
+delta 0.8 30d ivrv<1.1  on  18%  n 208  median  0.91  win  70  worst5  -24.0  best5  17.4  w/o best5  103.2  sum  120.6   IS   75.7 vs   92.7  OOS  44.9 vs  49.2
+delta 0.7 14d ivrv<0.9  on   3%  n 208  median  1.02  win  72  worst5  -26.4  best5  17.4  w/o best5  121.8  sum  139.2   IS   90.5 vs   92.7  OOS  48.8 vs  49.2
+delta 0.7 14d ivrv<1.0  on   8%  n 208  median  0.99  win  71  worst5  -23.7  best5  17.4  w/o best5  119.3  sum  136.7   IS   88.7 vs   92.7  OOS  47.9 vs  49.2
+delta 0.7 14d ivrv<1.1  on  18%  n 208  median  0.88  win  71  worst5  -23.7  best5  17.4  w/o best5  106.0  sum  123.4   IS   79.5 vs   92.7  OOS  43.9 vs  49.2
+ delta 0.5 7d ivrv<0.9  on   3%  n 208  median  1.02  win  72  worst5  -26.4  best5  17.4  w/o best5  122.0  sum  139.4   IS   89.7 vs   92.7  OOS  49.7 vs  49.2
+ delta 0.5 7d ivrv<1.0  on   8%  n 208  median  0.98  win  71  worst5  -23.7  best5  17.4  w/o best5  119.5  sum  136.9   IS   88.1 vs   92.7  OOS  48.7 vs  49.2
+ delta 0.5 7d ivrv<1.1  on  18%  n 208  median  0.85  win  70  worst5  -23.7  best5  17.4  w/o best5  103.2  sum  120.6   IS   77.1 vs   92.7  OOS  43.5 vs  49.2
+
+2. covered call only when entry implied vol / realized vol >= k (else hold), sum % touch | IS vs base | OOS vs base
+   ivrv quartiles [1.16, 1.37, 1.65]
+         t 0.20 3 k1.0  sold on  60%  n 208  median  1.09  win  76  worst5  -25.9  best5  15.0  w/o best5  127.7  sum  142.7   IS   94.9 vs   92.7  OOS  47.8 vs  49.2
+         t 0.20 3 k1.2  sold on  45%  n 208  median  1.09  win  75  worst5  -25.9  best5  15.0  w/o best5  126.2  sum  141.2   IS   94.0 vs   92.7  OOS  47.2 vs  49.2
+         t 0.20 3 k1.5  sold on  23%  n 208  median  1.06  win  75  worst5  -26.2  best5  14.7  w/o best5  125.0  sum  139.6   IS   92.9 vs   92.7  OOS  46.7 vs  49.2
+         t 0.30 5 k1.0  sold on  60%  n 208  median  1.02  win  78  worst5  -25.3  best5  14.8  w/o best5  126.7  sum  141.5   IS   94.8 vs   92.7  OOS  46.7 vs  49.2
+         t 0.30 5 k1.2  sold on  45%  n 208  median  1.05  win  76  worst5  -25.3  best5  14.8  w/o best5  127.1  sum  141.9   IS   94.8 vs   92.7  OOS  47.1 vs  49.2
+         t 0.30 5 k1.5  sold on  23%  n 208  median  1.05  win  75  worst5  -25.9  best5  14.6  w/o best5  123.9  sum  138.5   IS   92.1 vs   92.7  OOS  46.3 vs  49.2
+         t 0.50 5 k1.0  sold on  60%  n 208  median  0.79  win  83  worst5  -24.2  best5  16.9  w/o best5  117.7  sum  134.7   IS   94.9 vs   92.7  OOS  39.8 vs  49.2
+         t 0.50 5 k1.2  sold on  45%  n 208  median  0.83  win  80  worst5  -24.2  best5  16.9  w/o best5  120.5  sum  137.4   IS   95.1 vs   92.7  OOS  42.3 vs  49.2
+         t 0.50 5 k1.5  sold on  23%  n 208  median  0.86  win  77  worst5  -25.1  best5  15.6  w/o best5  119.1  sum  134.7   IS   91.4 vs   92.7  OOS  43.2 vs  49.2
+        t 0.20 14 k1.0  sold on  60%  n 208  median  0.98  win  77  worst5  -25.6  best5  15.2  w/o best5  124.7  sum  139.8   IS   92.6 vs   92.7  OOS  47.2 vs  49.2
+        t 0.20 14 k1.2  sold on  45%  n 208  median  1.02  win  76  worst5  -25.6  best5  15.2  w/o best5  124.8  sum  139.9   IS   92.0 vs   92.7  OOS  47.9 vs  49.2
+        t 0.20 14 k1.5  sold on  23%  n 208  median  1.02  win  75  worst5  -26.0  best5  15.3  w/o best5  124.1  sum  139.4   IS   91.6 vs   92.7  OOS  47.8 vs  49.2
+        t 0.30 30 k1.0  sold on  60%  n 208  median  0.93  win  78  worst5  -24.5  best5  14.8  w/o best5  118.3  sum  133.1   IS   90.5 vs   92.7  OOS  42.6 vs  49.2
+        t 0.30 30 k1.2  sold on  45%  n 208  median  0.94  win  77  worst5  -24.5  best5  14.8  w/o best5  120.7  sum  135.5   IS   90.7 vs   92.7  OOS  44.8 vs  49.2
+        t 0.30 30 k1.5  sold on  23%  n 208  median  0.99  win  75  worst5  -25.4  best5  15.0  w/o best5  121.4  sum  136.4   IS   90.0 vs   92.7  OOS  46.3 vs  49.2
+   implied-vol LEVEL filter: sell only when entry at-the-money IV < k (calm markets)
+      t 0.20 3 iv<0.15  sold on   8%  n 208  median  1.04  win  73  worst5  -26.4  best5  17.4  w/o best5  125.5  sum  142.9   IS   93.8 vs   92.7  OOS  49.1 vs  49.2
+       t 0.20 3 iv<0.2  sold on  24%  n 208  median  1.04  win  74  worst5  -26.3  best5  17.4  w/o best5  124.1  sum  141.4   IS   91.9 vs   92.7  OOS  49.5 vs  49.2
+      t 0.20 3 iv<0.25  sold on  44%  n 208  median  1.07  win  75  worst5  -26.3  best5  17.4  w/o best5  124.0  sum  141.4   IS   93.1 vs   92.7  OOS  48.3 vs  49.2
+      t 0.30 5 iv<0.15  sold on   8%  n 208  median  1.04  win  74  worst5  -26.4  best5  17.4  w/o best5  124.2  sum  141.6   IS   93.8 vs   92.7  OOS  47.9 vs  49.2
+       t 0.30 5 iv<0.2  sold on  24%  n 208  median  1.02  win  74  worst5  -26.2  best5  17.4  w/o best5  121.7  sum  139.1   IS   91.0 vs   92.7  OOS  48.1 vs  49.2
+      t 0.30 5 iv<0.25  sold on  44%  n 208  median  1.02  win  76  worst5  -26.2  best5  17.4  w/o best5  119.7  sum  137.1   IS   91.5 vs   92.7  OOS  45.6 vs  49.2
+      t 0.50 5 iv<0.15  sold on   8%  n 208  median  0.99  win  74  worst5  -26.4  best5  17.4  w/o best5  121.7  sum  139.1   IS   92.3 vs   92.7  OOS  46.8 vs  49.2
+       t 0.50 5 iv<0.2  sold on  24%  n 208  median  0.79  win  75  worst5  -25.8  best5  17.4  w/o best5  116.6  sum  134.0   IS   88.6 vs   92.7  OOS  45.4 vs  49.2
+      t 0.50 5 iv<0.25  sold on  44%  n 208  median  0.77  win  79  worst5  -25.8  best5  17.4  w/o best5  112.1  sum  129.5   IS   89.7 vs   92.7  OOS  39.7 vs  49.2
+
+4. covered call struck at the entry's 5-day mean (the exit level), touch fills
+                  m5 1  n 142  median  1.14  win  74  worst5  -23.9  best5  15.9  w/o best5   81.5  sum   97.4   shares on same trades   98.0   IS   60.7 vs   60.1  OOS  36.7 vs  37.9
+                  m5 2  n 199  median  1.08  win  77  worst5  -25.7  best5  16.3  w/o best5  123.1  sum  139.5   shares on same trades  139.8   IS   92.3 vs   90.7  OOS  47.2 vs  49.2
+                  m5 3  n 199  median  1.10  win  78  worst5  -25.6  best5  16.4  w/o best5  124.2  sum  140.7   shares on same trades  139.8   IS   92.9 vs   90.7  OOS  47.8 vs  49.2
+                  m5 5  n 208  median  1.03  win  78  worst5  -25.4  best5  16.3  w/o best5  127.5  sum  143.9   shares on same trades  141.9   IS   95.7 vs   92.7  OOS  48.2 vs  49.2
+                  m5 7  n 208  median  0.97  win  80  worst5  -25.0  best5  14.2  w/o best5  124.0  sum  138.2   shares on same trades  141.9   IS   91.5 vs   92.7  OOS  46.7 vs  49.2
+
+3. at-the-money call sold at the exit instead of selling the shares (extension vs selling at d1 | vs holding to the expiry)
+                    1d  n 208  median  0.34  win  71  worst5  -21.6  best5   9.5  w/o best5  -10.3  sum   -0.7   IS    0.2 OOS  -1.0   just hold   24.7
+         1d delta 0.30  n 208  median  0.38  win  64  worst5  -24.2  best5  15.1  w/o best5  -12.9  sum    2.2   IS    2.5 OOS  -0.3
+                    2d  n 208  median  0.37  win  73  worst5  -21.5  best5   9.5  w/o best5   -7.1  sum    2.4   IS   -0.5 OOS   2.9   just hold   34.6
+         2d delta 0.30  n 208  median  0.43  win  67  worst5  -24.2  best5  15.1  w/o best5   -8.4  sum    6.7   IS    3.1 OOS   3.6
+                    3d  n 208  median  0.41  win  70  worst5  -21.2  best5  10.0  w/o best5   -8.3  sum    1.6   IS    2.0 OOS  -0.3   just hold   37.8
+         3d delta 0.30  n 208  median  0.46  win  63  worst5  -24.2  best5  15.8  w/o best5   -9.8  sum    6.0   IS    5.2 OOS   0.9
+                    5d  n 208  median  0.60  win  69  worst5  -24.9  best5  10.3  w/o best5    5.8  sum   16.2   IS    0.3 OOS  15.9   just hold   55.3
+         5d delta 0.30  n 208  median  0.55  win  62  worst5  -28.0  best5  16.2  w/o best5    0.3  sum   16.5   IS   -0.7 OOS  17.2
+                    7d  n 208  median  0.76  win  68  worst5  -47.0  best5  12.5  w/o best5  -13.9  sum   -1.4   IS  -19.2 OOS  17.8   just hold   35.6
+         7d delta 0.30  n 208  median  0.77  win  63  worst5  -51.4  best5  20.2  w/o best5  -11.3  sum    8.9   IS  -12.1 OOS  21.0
+time="2026-12-24T11:36:22-05:00" level=warning msg="Found orphan containers (deck-rotation-5df245-thetaterminal-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container deck-rotation-5df245-backend-run-13ef263dd137 Creating 
+ Container deck-rotation-5df245-backend-run-13ef263dd137 Created

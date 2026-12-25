@@ -1,0 +1,33 @@
+names with chains and a panel row: 118
+trades: 6771 2020-01-03 2026-11-06
+
+== IS 20-23 ==
+  pb top quintile        n   582 prem 2.20% pnl mean -0.18% med +1.23% itm 31% capture -8% | book Sharpe -0.02 worst month -12.3% | no worst 5% +0.75%
+  pb quintile 4          n   835 prem 1.67% pnl mean +0.18% med +1.11% itm 25% capture +11% | book Sharpe 0.15 worst month -6.9% | no worst 5% +0.83%
+  pb bottom 2 quintiles  n  1083 prem 2.35% pnl mean -0.08% med +1.13% itm 28% capture -4% | book Sharpe -0.40 worst month -17.3% | no worst 5% +0.90%
+  shrink < -2%           n  1103 prem 1.96% pnl mean -0.28% med +1.20% itm 29% capture -15% | book Sharpe -0.03 worst month -11.3% | no worst 5% +0.64%
+  flat -2..+2%           n  1994 prem 1.82% pnl mean -0.02% med +0.98% itm 26% capture -1% | book Sharpe -0.45 worst month -17.3% | no worst 5% +0.86%
+  dilute > +2%           n   883 prem 4.07% pnl mean -0.46% med +1.61% itm 36% capture -11% | book Sharpe -0.43 worst month -9.5% | no worst 5% +0.89%
+  all                    n  4310 prem 2.43% pnl mean -0.19% med +1.14% itm 29% capture -8% | book Sharpe -0.49 worst month -17.3% | no worst 5% +0.86%
+  top - bottom2 monthly: +0.07% t +0.3 months 48
+
+== OOS 24+ ==
+  pb top quintile        n   249 prem 2.16% pnl mean +0.21% med +1.09% itm 24% capture +10% | book Sharpe 0.63 worst month -8.1% | no worst 5% +0.91%
+  pb quintile 4          n   428 prem 1.47% pnl mean +0.09% med +0.94% itm 17% capture +6% | book Sharpe 0.20 worst month -9.0% | no worst 5% +0.84%
+  pb bottom 2 quintiles  n   751 prem 2.49% pnl mean -0.08% med +1.16% itm 25% capture -3% | book Sharpe -0.11 worst month -12.9% | no worst 5% +1.07%
+  shrink < -2%           n   600 prem 1.71% pnl mean +0.38% med +1.09% itm 18% capture +22% | book Sharpe 0.96 worst month -7.6% | no worst 5% +1.02%
+  flat -2..+2%           n  1228 prem 2.01% pnl mean -0.11% med +0.96% itm 23% capture -6% | book Sharpe 0.23 worst month -9.1% | no worst 5% +0.88%
+  dilute > +2%           n   472 prem 4.89% pnl mean -0.41% med +1.57% itm 34% capture -8% | book Sharpe -0.36 worst month -18.8% | no worst 5% +0.96%
+  all                    n  2461 prem 2.58% pnl mean +0.02% med +1.09% itm 24% capture +1% | book Sharpe 0.34 worst month -8.1% | no worst 5% +1.05%
+  top - bottom2 monthly: +0.56% t +1.5 months 24
+
+by year, mean pnl % strike:
+      pb top quintile  pb quintile 4  pb bottom 2 quintiles  shrink < -2%  flat -2..+2%  dilute > +2%   all
+yr                                                                                                         
+2020            -0.90           0.52                   0.13         -1.12         -0.29          0.97 -0.43
+2021             0.99           0.49                   0.75          0.76          0.46          0.22  0.47
+2022            -0.84          -0.60                  -1.29         -0.59         -0.69         -2.20 -0.98
+2023             0.52           0.30                   0.34          0.48          0.26         -0.50  0.16
+2024             0.69          -0.06                   0.00          0.32         -0.04         -0.73 -0.06
+2025            -0.20           0.24                  -0.18          0.38         -0.23          0.01  0.04
+2026              NaN           0.23                   0.08          1.00          0.54         -2.37  0.65

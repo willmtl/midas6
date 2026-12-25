@@ -14,6 +14,8 @@ anything: most data is already on disk. Sources, API keys and tiers: [README.md]
 | Engine cache | `engine/.cache/` in **each worktree** (gitignored) | `engine/data.py` `_cached()` and `engine/experiments/*` | parquet market data (bars, option chains, OI, FRED...), study outputs; see below |
 | Legacy data | `.data/` in the project folder (gitignored, mounted at `/app/.data`) | root scripts, `backend/*` studies | JSON candles, intraday bars, TradingView exports, study results; see below |
 
+| Polymarket up/down books + Binance | `polymm/data/YYYY-MM-DD.jsonl.gz` (gitignored, ~2 GB/day) | polymm, written by `polymm/record.py` / stack service `polymm-recorder` | see polymm/README.md |
+
 ## engine/.cache (research engine)
 
 Point-in-time, write-once fetch caches (safe to share between worktrees):
@@ -21,6 +23,7 @@ Point-in-time, write-once fetch caches (safe to share between worktrees):
 | Dir | Content | Source |
 |---|---|---|
 | `bars/`, `bars1m/`, `bars5m/`, `bars5m_q/`, `m15/`, `openbar/`, `grouped/`, `diary_grouped/` | stock/ETF bars (daily, 1m, 5m, 15m, open bar, whole-market grouped days) | Polygon, EODHD before Polygon history |
+| `iv_eod/<tk>/<YYYYMMDD>` | ThetaData EOD greeks for one session (17:15 close): expirations <= 50d, 3 strikes around spot, vendor `implied_vol`, `underlying_price`; `engine.data.iv_day()`, 30d ATM IV via `atm_iv30()`. History back to 2019 | ThetaData `option_history_greeks_eod` (expiration=*, one day per call, ~2-4s) |
 | `chain_eod/`, `chain_eod_m/` | option chains, **16:15 EOD** quotes | ThetaData |
 | `chain_1550/` | option chains, **15:50** quotes (the ones to use for fills) | ThetaData |
 | `chain1m/`, `chain5m/`, `q1s/`, `chain_evt/`, `leaps/` | intraday / per-contract option quotes, event and LEAPS chains | ThetaData |
@@ -28,6 +31,12 @@ Point-in-time, write-once fetch caches (safe to share between worktrees):
 | `splits/`, `dividends/`, `earnings/`, `fred/` | corporate actions, EPS dates, macro series (file name carries the fetch date) | Polygon, EODHD, FRED |
 | `finra/`, `gdelt/` | FINRA weekly OTC volume, GDELT news tone | FINRA, GDELT |
 | `iborrowdesk/usa.parquet` | stock borrow fee %, rebate %, shares available (IB), `engine.data.borrow()` | IBorrowDesk export, project `.data/iborrowdesk-export-*.zip` (usa, canada, europe, asia, mexico) |
+| `ib1m/QQQ/{TRADES,BID_ASK}/<day>.parquet` | QQQ regular-session 1m bars from IBKR: trades (with average price) and BID_ASK (open = time-average bid, close = time-average ask) | IBKR read-only API, `engine/experiments/noise_band_paper.py` |
+| `expirations/`, `regsho/`, `sec_ftd/`, `edgar/` | option expiration lists, Reg SHO threshold lists, SEC fails-to-deliver, EDGAR filings | ThetaData, Nasdaq, SEC |
+| `crypto1h/` | crypto 1h bars (BTC ETH SOL ADA AVAX BNB DOGE XRP, `<SYM>-USD.CC_<fetch date>`), 2020-10 → | EODHD (`intraday_data.fetch_1h`) |
+| `kalshi/` | Kalshi daily BTC range (KXBTC 5 pm ET): settled event list, `markets/<event>` (strikes, result), `candles/<event>` (hourly yes bid/ask, buckets within 6% of spot), 2024-06 → | Kalshi public API (`experiments/kalshi_btc_range.py`) |
+| `deribit/` | BTC DVOL (30-day implied vol index), hourly, 2024-05 → | Deribit public API |
+| `backend/<name>/` | backend study panels (were `backend/_<name>/`): `alt` EODHD earnings/insider/sentiment, `bb` buyback/share-count panels, `intraday` EODHD 1m, `chain_SPY`, `0dte`, `flow`, `eflow`, `straddle`, `iv_month`, `iv_wk` option pulls; scripts run from `/app` read `engine/.cache/backend/<name>/` | EODHD, ThetaData, SEC (`backend/sharpe3_*_fetch.py`, `buyback_explore_prep.py`) |
 
 Everything else (top-level `*.csv`/`*.pkl`/`*.parquet`, `studies/`, `paper/`, `tv/`, `tools/`, `pydeps/`) is study
 output or scratch, rewritten in place by its script: worktree-local, never shared.
@@ -40,7 +49,7 @@ output or scratch, rewritten in place by its script: worktree-local, never share
 | `bars1m/`, `bars5m/` | ~5,200 tickers, one file per day | 2020 → | 1.0G, 0.7G |
 | `m15/`, `openbar/` | 510 tickers per year | | 0.5G |
 | `grouped/` | whole US market, one file per day | 2017-01 → 2026-12 | 0.8G |
-| `chain_1550/` | AAPL AMZN AVGO BRK.B COST GOOGL IWM JNJ JPM META MSFT NFLX NVDA QQQ SPY TSLA V VXX WMT XLE XLF XLK XLV (2020-25) | 2020-01 → 2026-12 | 1.0G |
+| `chain_1550/` | AAPL AMZN AVGO BRK.B COST GOOGL IWM JNJ JPM META MSFT NFLX NVDA QQQ SPY TSLA V VXX WMT XLE XLF XLK XLV (2020-25); all ~78 pullback10 swing names (ADBE BA BAC CRM ... WFC, see the folder): single days only (`days/YYYYMMDD`, swing entry/exit/expiry/take-profit days and random placebo days 2020-25, bull_call_swing / bull_call_swing2 / bull_call_ivr) | 2020-01 → 2026-12 | 1.0G |
 | `chain_eod/` | 210 names, per ticker-year | 2020 → | 2.2G |
 | `chain_eod_m/` | 200 names, monthly, ~12 DTE | 2020 → | 0.2G |
 | `chain5m/` | 140 names | 2020-03 → 2026-12 | 2.2G |

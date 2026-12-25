@@ -1,4 +1,4 @@
-"""Does trade-signed option flow before earnings predict the earnings reaction? Reads backend/_eflow/ (earn_flow_fetch.py).
+"""Does trade-signed option flow before earnings predict the earnings reaction? Reads engine/.cache/backend/eflow/ (earn_flow_fetch.py).
 Signal (fixed before looking): net signed premium = (call buys - call sells) - (put buys - put sells) in $ premium, over total signed premium,
 on days E-4..E-1 plus day E up to 15:45 ("5d"), and day E up to 15:45 alone ("1d"); "30" = expiries <= 30 days only.
 Trade: at close(E), long the stock if the signal is above the IS (2020-2023) top-tercile cut, short below the bottom-tercile cut; exit close(E+1).

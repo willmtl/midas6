@@ -8,8 +8,19 @@ Goal "reach Sharpe 4" not met. "Raw" = plain Sharpe; "ex" = excess over bills (B
 | stack alone "A+3D take 4x, wait" | 2.36 raw (44.90 / -10.98); 2.18 ex | 2.41 ex | 1.91 ex | live baseline |
 | + shell shorts | 3.06 | - | - | no: shell shorts excluded |
 | hindsight tangency, all streams (`tangency_bound.md`) | 3.10 ex | 3.89 | 3.40 | no: upper bound only |
+| Guarded Stack + Shells + **shares** on swing entries, f 10% per trade, w10%, marked daily (`swing_universe.py`, 2026-12-24) | 3.08 (base 2.90) | 3.30 | 2.77 (base 2.65) | not yet: paper-trade first; may overlap the stack's own swing exposure |
+| ~~Guarded Stack + Shells + bull call on swing entries~~: 2.98 / OOS 2.68 was booked on the exit day; **marked daily, the best IS-picked spread is 2.30 / 2.30 / 2.32** (`bull_call_swing2.py`); legs by delta, 30-180d, IV rank, sizing (2026-12-24): ceiling 2.86 / IS 3.02 / OOS 2.64, never above shares | 2.30 | 2.30 | 2.32 | no: below base |
 
 Pick for live: stack + RSI(2) carve-out (code exists). The 9-stream blend adds only +0.01 for 8 more books.
+
+## Bull call on swing entries (2026-12-24, `engine/reports/bull_call_all.md`)
+The only bull call variant, out of every universe tested, that does not lower the stack out of sample.
+**Superseded (round 2, daily marks):** every bull call variant falls to 1.9-2.3 once marked daily; the same entries in shares give 3.08 / IS 3.30 / OOS 2.77. Calls work per trade when IV is cheap vs realized vol (median +82% vs +0.7% when rich) but lose to shares at equal risk. Details: engine/reports/bull_call_all.md, rounds 2 and IV study.
+- Signal: pullback10 swing entry (4% rule). Stock 20-40% below its 252d high; RSI(14) 2nd dip below 35 in the last 10 sessions (lower close, RSI not lower); RSI crosses back above 35 on a +4% day. Then enter on the first close >= 3% below the signal close within 10 sessions.
+- Spread at the 15:50 quote on the entry day: buy the ~ATM call, sell the +5% (or +10%) call, expiry nearest 30 calendar days, long at the ask / short at the bid. Hold to expiry.
+- Size: 10% of sleeve equity per trade; the sleeve is 10% of the account, the rest in Guarded Stack + Shells. At 20% the OOS result falls below base.
+- Result on 88 of 163 trades (28 names): blend 2.98 / IS 3.19 / OOS 2.68 vs base 2.90 / 3.08 / 2.65. Still +17-27% per trade without the 5 biggest wins.
+- Caveats: only 14-16 OOS trades; the variant was picked after seeing the table; P&L booked on the exit day (no daily marks). Next: all ~100 names, daily marks, then paper trade.
 
 ## RSI(2) carve-out
 - What: a 16th sleeve inside the same account, taking money out of the wheel's cash. Not extra leverage.
@@ -28,3 +39,7 @@ Pick for live: stack + RSI(2) carve-out (code exists). The 9-stream blend adds o
 ## Tried and refuted this push (reports in engine/reports/)
 combo_all, combo_lev, btc_basis, rsi2_wide, rsi2_puts, rsi2_stocks, rsi2_short, tsy_month_end, night_day_misc,
 russell_recon_bound, tangency_bound. Paths left: paid data only (Russell membership, futures/FX tick data).
+
+- Long-only (no shorts) best, 2026-12-25: guarded stack+swing 65% + shares on swing entries 10% + RSI(2) 25%, 2.79 excess (IS 2.99, OOS 2.56); x1.5 48% CAGR / -10.9% DD. Regime-switched weights overfit. `combo_longonly_regime.md`.
+- Long-only round 3, 2026-12-25: guarded stack+swing 40% + shares on swing entries 10% + buyback day trade 10% + noise-band long-only 40%: 3.10 excess (IS 3.33, OOS 2.81, ex top 10 2.92); x1.5 39.8% CAGR / -7.2% DD. Static beats every regime switch.
+- 50% CAGR long-only, 2026-12-25: guarded stack+swing 100% + shares 0.1 + buyback 0.1 + noise-band long-only 0.4 overlay: 54.0% CAGR / 2.96 / -11.3% (OOS 50.1% / 2.64).

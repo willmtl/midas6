@@ -1,0 +1,20 @@
+/app/sharpe3_round38.py:17: UserWarning: pandas only supports SQLAlchemy connectable (engine/connection) or database string URI or sqlite3 DBAPI2 connection. Other DBAPI2 objects are not tested. Please consider using SQLAlchemy.
+  px = pd.read_sql(f"select ticker, date, close from core_candle where date >= '2018-01-01' and ticker in {tuple(E)}", connection)
+/app/sharpe3_round38.py:25: Pandas4Warning: Series.dt.weekday is deprecated and will be removed in a future version. Use Series.dt.day_of_week instead.
+  recon = dec & (d >= d.where(dec).groupby(d.dt.year).transform(lambda s: s[(s.dt.weekday == 4) & s.dt.day.between(8, 14)].min() + pd.Timedelta(days=3))) \
+/app/sharpe3_round38.py:26: Pandas4Warning: Series.dt.weekday is deprecated and will be removed in a future version. Use Series.dt.day_of_week instead.
+  & (d <= d.where(dec).groupby(d.dt.year).transform(lambda s: s[(s.dt.weekday == 4) & s.dt.day.between(15, 21)].min()))
+recon days IS 15 OOS 30; blackout share mean 0.56
+reconstitution window    p4 inside IS 4.71 OOS -0.26 | outside IS 2.92 OOS 2.60
+blackout share >= 5/7    p4 inside IS 3.09 OOS 2.11 | outside IS 2.82 OOS 3.21
+blackout share <= 2/7    p4 inside IS 2.84 OOS 3.07 | outside IS 3.05 OOS 2.23
+share [0.00,0.29) days IS 322 OOS 434: p4 IS 2.82 OOS 2.95
+share [0.29,0.71) days IS 21 OOS 51: p4 IS 3.93 OOS 6.26
+share [0.71,1.01) days IS 372 OOS 510: p4 IS 3.09 OOS 2.11
+turbulence (reference)   + turb + .5 EY IS 3.22 OOS 2.88 no-10-best 2.47
+recon x0.5               + turb + .5 EY IS 3.18 OOS 2.91 no-10-best 2.50
+blackout>=5/7 x0.5       + turb + .5 EY IS 3.09 OOS 2.96 no-10-best 2.52
+recon x1.5               + turb + .5 EY IS 3.24 OOS 2.83 no-10-best 2.42
+blackout>=5/7 x1.5       + turb + .5 EY IS 3.12 OOS 2.68 no-10-best 2.25
+size 1.25 - .5*share     + turb + .5 EY IS 3.18 OOS 2.95 no-10-best 2.53
+size .75 + .5*share      + turb + .5 EY IS 3.10 OOS 2.70 no-10-best 2.26

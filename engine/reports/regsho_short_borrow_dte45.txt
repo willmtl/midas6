@@ -1,0 +1,44 @@
+events 329 -> with 20 sessions of bars 329; % of P&L on entry notional, after borrow and 20 bp a side
+IB row in the 7 days before entry: 71%; available > 0: 71%; entry fee median 76.1% p90 683%; fee went >= 2x entry fee while held: 14%
+gross short (no costs) all n 329 med  +16.1 win  68% mean  +12.5 ex-top5%   +9.4 p5  -52.3 worst  -537 best  +93
+entry fee bucket (plain):
+    <=1% n  10 med   -9.6 win  30% mean   -4.4 ex-top5%   -9.6 p5  -30.3 worst   -31 best  +42
+   1-10% n  57 med   +2.6 win  56% mean   +3.8 ex-top5%   +2.5 p5  -20.9 worst   -80 best  +41
+  10-50% n  41 med   -2.2 win  46% mean   -8.6 ex-top5%  -11.6 p5  -60.5 worst  -209 best  +53
+    >50% n 124 med   +5.8 win  57% mean   -0.1 ex-top5%   -3.6 p5  -64.8 worst  -180 best  +78
+
+shortable at IB on entry (available > 0), n 232:
+  plain     all n 232 med   +2.3 win  54% mean   -0.8 ex-top5%   -3.9 p5  -60.3 worst  -209 best  +78
+            IS  n  79 med   +0.1 win  52% mean   -1.7 ex-top5%   -3.5 p5  -40.5 worst  -180 best  +53
+            OOS n 153 med   +3.0 win  55% mean   -0.4 ex-top5%   -3.6 p5  -62.5 worst  -209 best  +78
+  stop0.15  all n 232 med  -12.7 win  36% mean   -3.7 ex-top5%   -6.6 p5  -27.9 worst  -136 best  +74
+            IS  n  79 med   -3.7 win  38% mean   -1.9 ex-top5%   -3.8 p5  -21.3 worst   -37 best  +53
+            OOS n 153 med  -15.5 win  35% mean   -4.6 ex-top5%   -7.7 p5  -32.0 worst  -136 best  +74
+  stop0.25  all n 232 med   -3.8 win  42% mean   -6.0 ex-top5%   -9.0 p5  -45.5 worst  -140 best  +74
+            IS  n  79 med   -1.9 win  43% mean   -2.3 ex-top5%   -4.2 p5  -31.9 worst   -37 best  +53
+            OOS n 153 med   -8.5 win  41% mean   -7.9 ex-top5%  -11.1 p5  -50.0 worst  -140 best  +74
+  stop0.40  all n 232 med   -1.3 win  47% mean   -4.7 ex-top5%   -7.8 p5  -49.8 worst  -140 best  +78
+            IS  n  79 med   -1.1 win  47% mean   -1.4 ex-top5%   -3.3 p5  -45.4 worst   -48 best  +53
+            OOS n 153 med   -2.2 win  48% mean   -6.5 ex-top5%   -9.8 p5  -60.1 worst  -140 best  +78
+  path: high reached +25% at some point in 35%, +40% in 21%, +100% in 8%
+
+call hedge (price >= $10, optionable, quotes found), n 34; plain on the same events:
+  plain     all n  34 med   +4.2 win  59% mean   +5.8 ex-top5%   +4.8 p5  -17.0 worst   -60 best  +38
+            OOS n  16 med  +10.4 win  69% mean   +6.6 ex-top5%   +4.4 p5  -29.0 worst   -60 best  +38
+  call1.10  all n  34 med   -4.2 win  38% mean   -1.4 ex-top5%   -2.2 p5  -18.3 worst   -28 best  +26  premium med 10.6% max loss med -20.8%
+            IS  n  18 med   -4.7 win  33% mean   -2.8 ex-top5%   -4.2 p5  -18.2 worst   -19 best  +21
+            OOS n  16 med   -3.9 win  44% mean   +0.2 ex-top5%   -1.5 p5  -20.0 worst   -28 best  +26
+  call1.15  all n  34 med   -4.2 win  41% mean   -0.7 ex-top5%   -1.6 p5  -19.1 worst   -33 best  +29  premium med 9.4% max loss med -25.0%
+            IS  n  18 med   -4.5 win  39% mean   -1.8 ex-top5%   -3.1 p5  -14.2 worst   -20 best  +21
+            OOS n  16 med   -3.5 win  44% mean   +0.4 ex-top5%   -1.5 p5  -22.3 worst   -33 best  +29
+  call1.25  all n  34 med   -3.6 win  44% mean   -0.1 ex-top5%   -1.0 p5  -20.9 worst   -38 best  +29  premium med 8.0% max loss med -32.0%
+            IS  n  18 med   -4.5 win  44% mean   -1.5 ex-top5%   -2.9 p5  -14.9 worst   -25 best  +23
+            OOS n  16 med   -1.7 win  44% mean   +1.4 ex-top5%   -0.4 p5  -23.7 worst   -38 best  +29
+long put 1.00x spot instead of the short (% of premium), n 37; premium med 15.5% of spot; short stock on the same events: med +4.2%
+  all n  37 med  -30.2 win  38% mean  -18.2 ex-top5%  -21.6 p5 -100.0 worst  -100 best +106
+  IS  n  20 med  -44.7 win  35% mean  -31.3 ex-top5%  -36.5 p5 -100.0 worst  -100 best  +67
+  OOS n  17 med  -19.3 win  41% mean   -2.7 ex-top5%   -9.5 p5 -100.0 worst  -100 best +106
+long put 0.90x spot instead of the short (% of premium), n 37; premium med 11.1% of spot; short stock on the same events: med +4.2%
+  all n  37 med  -46.7 win  30% mean  -31.4 ex-top5%  -35.3 p5 -100.0 worst  -100 best +107
+  IS  n  20 med  -67.0 win  25% mean  -44.8 ex-top5%  -50.9 p5 -100.0 worst  -100 best  +71
+  OOS n  17 med  -30.0 win  35% mean  -15.6 ex-top5%  -23.3 p5 -100.0 worst  -100 best +107

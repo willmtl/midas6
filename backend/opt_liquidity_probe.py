@@ -4,7 +4,7 @@ expirations, list every strike with OI>0 (calls+puts), and flag the ATM strike. 
 Run: MSYS_NO_PATHCONV=1 docker exec rotation-backend-1 python -u /app/opt_liquidity_probe.py"""
 import os, datetime as dt, warnings
 warnings.filterwarnings("ignore")
-from engine.theta_rest import ThetaClient  # through the shared Theta Terminal: a direct login kicks its session
+from engine.theta_rest import ThetaClient
 
 c = ThetaClient(api_key=os.environ["THETADATA_API_KEY"])
 PICKS = {"FATE": 2.65, "INSP": 61.69, "GNK": 26.20, "MSEX": 58.80}

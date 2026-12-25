@@ -1,0 +1,16 @@
+events 678
+trades 539
+
+== IS <=2020 ==
+  prem_ask_bid  n  151 mean -16.49% med -21.43% hit 29% | no top5% -21.27%
+  prem_mid      n  151 mean +15.42% med +11.11% hit 62% | no top5% +9.39%
+  stk_ask_bid   n  151 mean -0.80% med -0.47% hit 29% | no top5% -0.95%
+  spread        n  151 mean +49.22% med +35.29% hit 100% | no top5% +43.24%
+  oc            n  151 mean +0.55% med +0.56% hit 61% | no top5% +0.28%
+
+== OOS 2021+ ==
+  prem_ask_bid  n  388 mean -31.57% med -37.20% hit 18% | no top5% -37.96%
+  prem_mid      n  388 mean +6.00% med -0.00% hit 49% | no top5% -1.36%
+  stk_ask_bid   n  388 mean -1.96% med -1.47% hit 18% | no top5% -2.22%
+  spread        n  388 mean +66.58% med +50.00% hit 100% | no top5% +60.21%
+  oc            n  388 mean +0.65% med +0.49% hit 59% | no top5% +0.20%

@@ -220,7 +220,7 @@ def borrow():
 # ---- options (ThetaData) ----
 
 def _theta():
-    from engine.theta_rest import ThetaClient  # through the shared Theta Terminal: a direct login kicks its session
+    from thetadata import ThetaClient
     return ThetaClient(api_key=os.environ["THETADATA_API_KEY"])
 
 
@@ -299,6 +299,24 @@ def chain_eod(tk, year, max_dte=60):
                       "bid": float, "ask": float})              # empty years are stored with object columns
 
 
+def chain_win(tk, start, end, max_dte=130):
+    """chain_eod for one window (ISO dates, past only), longer expiries: one call per trade instead of a ticker-year."""
+    cols = ["date", "expiration", "strike", "right", "bid", "ask", "close", "volume"]
+    def build():
+        out = []
+        for sym, a, b in _segments(tk, start, end):
+            df = _theta_call(lambda c: _chain_frame(c.option_history_eod(
+                symbol=sym.replace(".", ""), expiration="*", max_dte=max_dte,
+                start_date=dt.date.fromisoformat(a), end_date=dt.date.fromisoformat(b))), f"chain_win {sym} {a}")
+            if df is not None:
+                df["date"] = pd.to_datetime(df["created" if "created" in df else "timestamp"]).dt.tz_localize(None).dt.normalize()
+                out.append(df[cols])
+        return pd.concat(out, ignore_index=True) if out else pd.DataFrame(columns=cols)
+    df = _cached(f"chain_win/{tk}/{start.replace('-', '')}_{end.replace('-', '')}_dte{max_dte}", build)
+    return df.astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]", "strike": float,
+                      "bid": float, "ask": float})              # empty years are stored with object columns
+
+
 def chain_day(tk, d, hhmm="15:50", max_dte=60):
     """chain_at for one session d (Timestamp): the NBBO at hhmm of every expiration <= max_dte, cached per day."""
     def fetch(d):
@@ -340,6 +358,33 @@ def chain_at(tk, year, hhmm="15:50", max_dte=60):
             return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=["date", "expiration", "strike", "right", "bid", "ask"])
     df = _cached(_year_key(f"chain_{hhmm.replace(':', '')}", tk, year) + (f"_dte{max_dte}" if max_dte != 60 else ""), build)
     return df.astype({"date": "datetime64[ns]", "expiration": "datetime64[ns]", "strike": float, "bid": float, "ask": float})   # some cached days hold None -> object dtype
+
+
+def iv_day(tk, d, max_dte=50):
+    """ThetaData's own EOD IV (greeks EOD, 17:15 close) of the strikes near the money, every expiration <= max_dte, on one
+    session d (expiration=* allows one day per call, ~2s). Write-once per day."""
+    d = pd.Timestamp(d)
+    cols = ["date", "expiration", "strike", "right", "implied_vol", "underlying_price"]
+    def build():
+        sym = _segments(tk, d.date(), d.date())[0][0].replace(".", "")
+        df = _theta_call(lambda c: _chain_frame(c.option_history_greeks_eod(symbol=sym, expiration="*", start_date=d.date(),
+                         end_date=d.date(), max_dte=max_dte, strike_range=3)), f"iv_day {sym} {d:%Y-%m-%d}")
+        return pd.DataFrame(columns=cols) if df is None else df.assign(date=d)[cols]
+    return _cached(f"iv_eod/{tk}/{d:%Y%m%d}", build)
+
+
+def atm_iv30(tk, days):
+    """30d ATM IV on each session in `days` from iv_day: the expiration nearest 30 calendar days (20-50), mean call/put IV
+    at the strike nearest the underlying."""
+    g = pd.concat([iv_day(tk, d) for d in days] or [pd.DataFrame(columns=["date"])], ignore_index=True)
+    if g.empty:
+        return pd.Series(dtype=float)
+    g = g.astype({"strike": float, "implied_vol": float, "underlying_price": float})
+    g = g[(g.implied_vol > 0) & (g.implied_vol < 5)].assign(dte=(pd.to_datetime(g.expiration) - pd.to_datetime(g.date)).dt.days)
+    g = g[g.dte.between(20, 50)].assign(e30=lambda x: (x.dte - 30).abs(), gap=lambda x: (x.strike - x.underlying_price).abs())
+    g = g[g.e30 == g.groupby("date").e30.transform("min")]
+    g = g[g.gap == g.groupby("date").gap.transform("min")]
+    return g.groupby("date").implied_vol.mean()
 
 
 def open_interest(tk, year, max_dte=60):
