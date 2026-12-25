@@ -1,0 +1,14 @@
+# Positive results from the 100-ideas batch (2026-12-25)
+
+Ideas: `engine/reports/new_ideas_2026-12-25.md`. Harness: `engine/experiments/ideas100/` (h.py: stack gates / sleeves;
+puts.py: weekly put cycles). Baseline: live stack 44.90 CAGR / 2.36 Sharpe / -10.98 max DD daily (weekly 48.12 / 2.48 /
+-10.44). Positive = higher CAGR and higher Sharpe than the stack, in both IS (2020-23) and OOS (2024+), surviving
+dropped top days. Raw tables: `engine/reports/ideas100_*.md`.
+
+| # | idea | result (CAGR / Sharpe / max DD) | vs stack | IS / OOS Sharpe | notes |
+|---|---|---|---|---|---|
+| 6 | SMH 0.20-delta weekly put, 25% extra on margin, only while SMH > 200-day | 51.49 / 2.56 / -10.98 (weekly) | 48.12 / 2.48 | 2.55 / 2.56 vs 2.43 / 2.54 | all 4 gates tried beat the stack; same risk via 1.07x stack gives no Sharpe gain; needs margin |
+| 8 | NDX / XND index puts instead of QQQ (60/40 tax) | after-tax 33.69 vs 28.51 | +5.2 CAGR after tax | same | tax measurement only; XND liquidity unchecked |
+
+Near-misses (real effect, not enough at the stack level):
+- 1 open-interest wall strike: put Sharpe 1.59 vs 1.42 in both halves, beats 99th placebo; stack splice flat (2.49 vs 2.48).
