@@ -2,30 +2,30 @@ events 1993 (IS 1193, OOS 800), with options 95%, base rate IS 7.5% OOS 5.5%
 
 (a) detection, IS | OOS
   score  AUC 0.514 top-third precision  8.5% (n 398) | AUC 0.608 top-third precision  7.4% (n 312)
-  combo  AUC 0.743 top-third precision 14.6% (n 398) | AUC 0.618 top-third precision  6.7% (n 193)
-  weights: score -0.11, ldtc -0.15, lrv -0.22, svs5 -0.00, ret5 -0.34, brk -0.27, lcpv +0.01, skew -0.08, atm +0.59, atm_ch -0.14, loptv +0.13, lfee -0.04, lav -0.06, lnews -0.19, newsch +0.09, sent -0.12, lins +0.03, nins +0.07, opt_na +0.06, svs5_na +0.00, fee_na +0.09
-  hit / miss medians (IS | OOS): ldtc +2.05/+2.13 | +1.89/+2.00; lrv +0.55/+0.55 | +0.42/+0.44; svs5 +0.49/+0.49 | +0.51/+0.50; lcpv +0.35/+0.52 | +0.63/+0.64; skew -0.03/-0.01 | +0.05/+0.03; atm +1.38/+1.00 | +1.13/+0.98; atm_ch +0.19/+0.04 | +0.03/+0.01; loptv +0.05/+0.04 | +0.12/+0.06; lfee +0.40/+0.48 | +0.49/+0.42; lav +13.65/+13.59 | +13.91/+13.91; lnews +0.00/+0.69 | +0.69/+0.69; newsch +0.00/+0.00 | -0.08/-0.08; sent +0.00/+0.17 | +0.05/+0.61; lins +0.00/+0.00 | +0.00/+0.00; nins +0.00/+0.00 | +0.00/+0.00
+  combo  AUC 0.755 top-third precision 15.1% (n 398) | AUC 0.621 top-third precision  5.8% (n 208)
+  weights: score -0.11, ldtc -0.15, lrv -0.21, svs5 -0.01, ret5 -0.34, brk -0.29, lcpv +0.01, skew -0.07, atm +0.58, atm_ch -0.14, loptv +0.10, lfee -0.03, lav -0.02, lnews -0.23, newsch +0.10, sent -0.11, lins +0.03, nins +0.07, lflt +0.06, lsif +0.30, lturn -0.13, util +0.20, rshare +0.04, rimb -0.04, opt_na +0.06, svs5_na +0.00, fee_na +0.09
+  hit / miss medians (IS | OOS): ldtc +2.05/+2.13 | +1.89/+2.00; lrv +0.55/+0.55 | +0.42/+0.44; svs5 +0.49/+0.49 | +0.51/+0.50; lcpv +0.35/+0.52 | +0.63/+0.64; skew -0.03/-0.01 | +0.05/+0.03; atm +1.38/+1.00 | +1.13/+0.98; atm_ch +0.19/+0.04 | +0.03/+0.01; loptv +0.05/+0.04 | +0.12/+0.06; lfee +0.40/+0.48 | +0.49/+0.42; lav +13.65/+13.59 | +13.91/+13.91; lnews +0.00/+0.69 | +0.69/+0.69; newsch +0.00/+0.00 | -0.08/-0.08; sent +0.00/+0.17 | +0.05/+0.61; lins +0.00/+0.00 | +0.00/+0.00; nins +0.00/+0.00 | +0.00/+0.00; lflt +17.65/+17.83 | +18.15/+18.37; lsif -1.66/-1.85 | -1.44/-1.57; lturn -3.55/-3.56 | -2.79/-3.07; util +0.95/+0.92 | +0.92/+0.94; rshare +0.08/+0.09 | +0.12/+0.10; rimb -0.02/+0.00 | +0.02/+0.00
 
 (b) buy the next open, per config: median IS | OOS (n)
-  time  5 stop -15% target none  all:  -1.9% |  -1.0% (n 1188/789)  combo top third:  -4.2% |  -2.5% (n 396/191)
-  time  5 stop -15% target +30%  all:  -1.9% |  -1.0% (n 1188/790)  combo top third:  -4.2% |  -2.5% (n 396/191)
-  time  5 stop -15% target +60%  all:  -1.9% |  -1.0% (n 1188/789)  combo top third:  -4.2% |  -2.5% (n 396/191)
-  time  5 stop -25% target none  all:  -1.6% |  -0.7% (n 1188/789)  combo top third:  -1.8% |  -0.8% (n 396/191)
-  time  5 stop -25% target +30%  all:  -1.5% |  -0.6% (n 1188/790)  combo top third:  -1.6% |  -0.8% (n 396/191)
-  time  5 stop -25% target +60%  all:  -1.6% |  -0.7% (n 1188/789)  combo top third:  -1.8% |  -0.8% (n 396/191)
-  time 10 stop -15% target none  all:  -6.3% |  -2.1% (n 1188/789)  combo top third: -11.3% |  -7.1% (n 396/191)
-  time 10 stop -15% target +30%  all:  -5.7% |  -1.8% (n 1188/790)  combo top third:  -9.6% |  -6.9% (n 396/191)
-  time 10 stop -15% target +60%  all:  -6.3% |  -2.1% (n 1188/789)  combo top third: -11.3% |  -7.1% (n 396/191)
-  time 10 stop -25% target none  all:  -3.5% |  -0.4% (n 1188/789)  combo top third:  -4.1% |  -2.8% (n 396/191)
-  time 10 stop -25% target +30%  all:  -3.1% |  -0.2% (n 1188/790)  combo top third:  -3.6% |  -2.1% (n 396/191)
-  time 10 stop -25% target +60%  all:  -3.5% |  -0.4% (n 1188/789)  combo top third:  -4.1% |  -2.8% (n 396/191)
-  time 20 stop -15% target none  all: -15.2% | -12.4% (n 1188/788)  combo top third: -15.2% | -15.2% (n 396/191)
-  time 20 stop -15% target +30%  all: -15.2% |  -6.5% (n 1188/789)  combo top third: -15.2% | -15.2% (n 396/191)
-  time 20 stop -15% target +60%  all: -15.2% | -11.9% (n 1188/788)  combo top third: -15.2% | -15.2% (n 396/191)
-  time 20 stop -25% target none  all:  -5.9% |  -1.4% (n 1188/788)  combo top third:  -7.6% |  -7.7% (n 396/191)
-  time 20 stop -25% target +30%  all:  -4.5% |  -0.0% (n 1188/789)  combo top third:  -5.6% |  -3.2% (n 396/191)
-  time 20 stop -25% target +60%  all:  -5.7% |  -1.1% (n 1188/788)  combo top third:  -7.5% |  -7.7% (n 396/191)
+  time  5 stop -15% target none  all:  -1.9% |  -1.0% (n 1188/789)  combo top third:  -4.3% |  -2.3% (n 396/206)
+  time  5 stop -15% target +30%  all:  -1.9% |  -1.0% (n 1188/790)  combo top third:  -4.2% |  -2.3% (n 396/206)
+  time  5 stop -15% target +60%  all:  -1.9% |  -1.0% (n 1188/789)  combo top third:  -4.3% |  -2.3% (n 396/206)
+  time  5 stop -25% target none  all:  -1.6% |  -0.7% (n 1188/789)  combo top third:  -2.2% |  -1.5% (n 396/206)
+  time  5 stop -25% target +30%  all:  -1.5% |  -0.6% (n 1188/790)  combo top third:  -2.1% |  -1.5% (n 396/206)
+  time  5 stop -25% target +60%  all:  -1.6% |  -0.7% (n 1188/789)  combo top third:  -2.2% |  -1.5% (n 396/206)
+  time 10 stop -15% target none  all:  -6.3% |  -2.1% (n 1188/789)  combo top third: -14.2% |  -7.4% (n 396/206)
+  time 10 stop -15% target +30%  all:  -5.7% |  -1.8% (n 1188/790)  combo top third: -11.1% |  -6.8% (n 396/206)
+  time 10 stop -15% target +60%  all:  -6.3% |  -2.1% (n 1188/789)  combo top third: -14.2% |  -7.4% (n 396/206)
+  time 10 stop -25% target none  all:  -3.5% |  -0.4% (n 1188/789)  combo top third:  -4.0% |  -2.8% (n 396/206)
+  time 10 stop -25% target +30%  all:  -3.1% |  -0.2% (n 1188/790)  combo top third:  -3.4% |  -2.4% (n 396/206)
+  time 10 stop -25% target +60%  all:  -3.5% |  -0.4% (n 1188/789)  combo top third:  -4.0% |  -2.8% (n 396/206)
+  time 20 stop -15% target none  all: -15.2% | -12.4% (n 1188/788)  combo top third: -15.2% | -15.2% (n 396/206)
+  time 20 stop -15% target +30%  all: -15.2% |  -6.5% (n 1188/789)  combo top third: -15.2% | -15.2% (n 396/206)
+  time 20 stop -15% target +60%  all: -15.2% | -11.9% (n 1188/788)  combo top third: -15.2% | -15.2% (n 396/206)
+  time 20 stop -25% target none  all:  -5.9% |  -1.4% (n 1188/788)  combo top third:  -7.6% |  -6.7% (n 396/206)
+  time 20 stop -25% target +30%  all:  -4.5% |  -0.0% (n 1188/789)  combo top third:  -5.4% |  -1.4% (n 396/206)
+  time 20 stop -25% target +60%  all:  -5.7% |  -1.1% (n 1188/788)  combo top third:  -7.5% |  -6.7% (n 396/206)
   all time 10 stop -25% target +30% IS           n 1188 (24.8/mo) median  -3.1% win  43% mean ex-top5%  -3.3% mean ex-worst5%  -0.1% worst  -47.5% 1%  -27.8% best +121.7% | median ex-GME/AMC/BBBY  -2.9% ex-2021  -2.6% | fee median 0.6%
   all time 10 stop -25% target +30% OOS          n  790 (22.7/mo) median  -0.2% win  49% mean ex-top5%  -0.8% mean ex-worst5%  +2.5% worst  -71.1% 1%  -27.3% best +132.2% | median ex-GME/AMC/BBBY  -0.2% ex-2021  -0.2% | fee median 0.5%
-  combo top third time 10 stop -25% target +30% IS           n  396 ( 8.6/mo) median  -3.6% win  43% mean ex-top5%  -3.2% mean ex-worst5%  -0.0% worst  -47.5% 1%  -40.0% best +37.3% | median ex-GME/AMC/BBBY  -3.2% ex-2021  -2.6% | fee median 0.6%
-  combo top third time 10 stop -25% target +30% OOS          n  191 ( 5.5/mo) median  -2.1% win  45% mean ex-top5%  -4.0% mean ex-worst5%  +0.5% worst  -71.1% 1%  -50.4% best +132.2% | median ex-GME/AMC/BBBY  -2.1% ex-2021  -2.1% | fee median 0.6%
+  combo top third time 10 stop -25% target +30% IS           n  396 ( 8.6/mo) median  -3.4% win  44% mean ex-top5%  -3.0% mean ex-worst5%  +0.2% worst  -47.5% 1%  -40.0% best +37.3% | median ex-GME/AMC/BBBY  -3.0% ex-2021  -2.8% | fee median 0.6%
+  combo top third time 10 stop -25% target +30% OOS          n  206 ( 6.0/mo) median  -2.4% win  46% mean ex-top5%  -3.8% mean ex-worst5%  +0.4% worst  -71.1% 1%  -48.6% best +132.2% | median ex-GME/AMC/BBBY  -2.4% ex-2021  -2.4% | fee median 0.6%

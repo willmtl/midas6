@@ -19,6 +19,9 @@ class Params:
     bn_lead_ms: int = 0           # backtest only: deliver Binance this much earlier (a faster feed)
     vol_halflife_s: float = 300.0
     rebate_per_share: float = 0.0  # maker rebate; Polymarket pays it from taker fees, unknown in advance
+    pull_bps: float = 0.0         # >0: cancel all quotes on an asset when its pull_src mid moves this much within pull_ms
+    pull_ms: int = 1000           # move window, and how long quotes stay pulled after a jump
+    pull_src: str = "bn"          # "bn" spot or "bf" perpetuals (recorded from 2026-12-25)
 
 
 def phi(x):
@@ -227,8 +230,11 @@ class Engine:
     def __init__(self, prm, exch):
         self.prm, self.x = prm, exch
         self.mk, self.spot, self.fills, self.windows = {}, {}, [], []
+        self.ref, self.pull = {}, {}  # asset -> (t, mid) at window start; asset -> pulled until t
 
     def on(self, t, src, p):
+        if src == self.prm.pull_src and self.prm.pull_bps:
+            self._jump(t, p[0][:-4], (p[1] + p[2]) / 2)
         if src == "mk":
             if p["up"] not in self.mk:
                 self.mk[p["up"]] = Market(p)
@@ -262,6 +268,20 @@ class Engine:
                 if m.meta["slug"] == p["slug"]:
                     self._settle(m, 1.0 if p["up_won"] else 0.0, "official")
 
+    def _jump(self, t, asset, mid):
+        """shortcut: move measured from the start of a tumbling pull_ms window, not a sliding one."""
+        ref = self.ref.get(asset)
+        if ref is None or t - ref[0] > self.prm.pull_ms:
+            self.ref[asset] = ref = (t, mid)
+        if abs(mid / ref[1] - 1) * 1e4 < self.prm.pull_bps:
+            return
+        self.ref[asset], self.pull[asset] = (t, mid), t + self.prm.pull_ms
+        for m in self.mk.values():
+            if m.meta["asset"] == asset and not m.settled:
+                for side in ("BUY", "SELL"):
+                    if self.x.resting(m.meta["up"], side):
+                        self.x.send(m.meta["up"], side, None, 0, t)
+
     def _fill(self, m, o, f, t):
         sgn = 1 if o.side == "BUY" else -1
         m.inv += sgn * f
@@ -280,7 +300,7 @@ class Engine:
         now, meta, up = t / 1000, m.meta, m.meta["up"]
         s = self.spot.get(meta["asset"])
         fv = fair_up(s, meta["start"], meta["end"], now) if s and now >= meta["start"] else None
-        if fv is None or now > meta["end"] - self.prm.stop_before_end_s:
+        if fv is None or now > meta["end"] - self.prm.stop_before_end_s or t < self.pull.get(meta["asset"], 0):
             for side in ("BUY", "SELL"):
                 if self.x.resting(up, side):
                     self.x.send(up, side, None, 0, t)

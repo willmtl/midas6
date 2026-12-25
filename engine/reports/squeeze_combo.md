@@ -38,3 +38,36 @@ time 10 / stop -25% / target +30%:
 ## Takeaway
 Six data families on top of the alarm add nothing out of sample. The detection ceiling is the alarm (~7% precision at
 2% of name-days); the way in remains unsolved apart from the dip-entry paper test (log 199).
+
+## Follow-up (log 208, 2026-12-25): float size, borrow utilisation, retail order flow; Reddit blocked
+Added to the same model and rerun (`squeeze_combo.txt` now holds this run):
+- Float (squeeze_float: 10-K cover public float, from its filing date; 60% of events): log float shares, SI / float, daily share turnover of the float.
+- Borrow utilisation proxy (no utilisation history exists for us): SI shares / (SI shares + IBorrowDesk available); 52% of events.
+- Retail order flow (Boehmer-Jones-Zhang-Zhang on Polygon trades, d-4..d, 100% of events): off-exchange sub-penny prints
+  above / below the half cent = retail buys / sells -> retail share of volume and retail buy-sell imbalance. Cached per ticker-day
+  under engine/.cache/studies/squeeze_retail (shared via cache_share.sh).
+
+| score | IS AUC | IS top-third precision | OOS AUC | OOS top-third precision |
+|---|---|---|---|---|
+| alarm alone | 0.514 | 8.5% | 0.608 | 7.4% |
+| combined, all inputs | 0.755 | 15.1% | 0.621 | 5.8% |
+
+Single-input AUC IS | OOS: float size 0.47 | 0.44, SI / float 0.57 | 0.55 (the only stable one, already known from squeeze_classic),
+float turnover 0.51 | 0.56, utilisation 0.54 | 0.45 (flips), retail share 0.50 | 0.57, retail imbalance 0.43 | 0.58 (flips).
+Hit / miss medians: retail share 8% vs 9% IS, 12% vs 10% OOS; retail imbalance about 0 in both. Entries: combined top third
+still worse than all events in every config (time 10 / stop -25% / target +30%: OOS median -2.4% vs -0.2%, ex-GME/AMC/BBBY
+the same). **Refuted.**
+
+Reddit mentions (WallStreetBets): **blocked, not tested.** Arctic Shift API returned 500 / redirect loops on every query
+(Retried 2026-12-25 noon: 403 without a browser user agent, 500 with one.)
+(direct and via the VPN proxy, 2026-12-25); the dated WSB dump on Hugging Face (DataDump1/wallstreetbets_reddit) is gated
+behind a login; zchengc/wsb_full has no dates. Unblock: retry Arctic Shift later, a Hugging Face token for the gated set, or
+the Pushshift academic torrents.
+
+Reddit unblock path found (2026-12-25):
+- The Pushshift per-subreddit torrent (2005-06 to 2024-12, infohash 1614740ac8c94505e4ecb9d88be8bed7b6afddd4) has
+  `reddit/subreddits24/wallstreetbets_submissions.zst` at 0.55 GB. Metadata was fetched over DHT with libtorrent (pip, in the container).
+- The download was not run: a torrent client opens a listening port and uploads, which needs the user's permission.
+- The ungated Hugging Face mirror Binxk/pushshift-reddit has only whole-site monthly dumps: 974 GB for 2019-2025, too big.
+- Test once the file is on disk: daily WallStreetBets mentions per ticker (cashtags and uppercase tickers in titles and text),
+  d-4..d count and change vs 60 sessions, added to this model. OOS is 2024 only (the torrent ends 2024-12).

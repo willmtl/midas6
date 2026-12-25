@@ -22,3 +22,16 @@ Used Polygon 1-minute bars (`orb_news.bars_1m`, shared `bars1m/` store) instead 
 December: HRB 12-03 (32%), ASO 12-08 (34%), CIEN 12-10 (7.2%), TRMB 12-15 (18%), ONB 12-17 (7.1%). MORN 12-04 ($1B) has no panel
 market cap; it probably qualifies (~8%). Oct-Nov: OLLI, BNY, THRM, LNN, OSW, AMP, MHK, DXPE, ARLO, CON, ARMK, BBWI, ESTC and more (see raw).
 Paper-test these on the next session: MOO fill vs official open, MOC vs official close.
+
+## By market cap (2026-12-25, `experiments/buyback_authsize_mcap.py`, raw `buyback_authsize_mcap.txt`)
+Official open -> close, net 10 bp vs SPY, bp. 8 rows dropped: pre-2017 filings the exec script had mapped to 2017-01-04 (first 1m-bar day), n 533.
+
+| market cap | n | median | mean | t | mean without top 5 | worst | OOS median (n) |
+|---|---|---|---|---|---|---|---|
+| $1-2B | 68 | -3.9 | +38.8 | 0.7 | -37.3 | -935 | -3.2 (50) |
+| $2-5B | 137 | +85.9 | +116.7 | 3.4 | +74.9 | -1684 | +70.0 (96) |
+| $5-10B | 115 | +40.8 | +39.2 | 1.3 | +10.6 | -1247 | +25.1 (83) |
+| $10-50B | 163 | +37.0 | +29.3 | 1.3 | +9.2 | -1133 | +39.2 (122) |
+| > $50B | 50 | -24.4 | -6.9 | -0.2 | -49.7 | -461 | +3.6 (37) |
+
+The edge is concentrated in $2-5B (in-sample median +128, OOS +70). $5-50B is positive but weak (t 1.3); $1-2B and > $50B are nothing.
