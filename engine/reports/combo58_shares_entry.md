@@ -18,5 +18,5 @@ Columns: CAGR / excess Sharpe / maxDD, full 2020-03..2026-11 | IS 2020-23 | OOS 
 Leg alone (10% per trade): pullback10 Sharpe IS 0.86 / OOS 1.25; next open IS 0.61 / OOS 0.65 (worst day -42% vs -17%).
 
 Read: swapping to next open costs Sharpe (2.98 -> 2.68), OOS CAGR (52.7 -> 49.9) and DD (-11.3 -> -13.1); its IS CAGR edge
-(+1.4) comes from the 2020 rebound and does not survive OOS. Adding next open on top of pullback10 raises CAGR only by adding
+(+1.4) does not survive OOS. Adding next open on top of pullback10 raises CAGR only by adding
 exposure: at the same OOS result (55%), pullback10 at 3% keeps DD -11.3% and Sharpe 2.91 vs -18.0% / 2.46. Keep pullback10 only.

@@ -17976,3 +17976,9 @@ Mix fixed (stack+sleeve 1, buyback 0.1, noise band 0.4), shares leg 2% per trade
 - next open 4% only: 57.6 / 2.68 / -13.1 | 49.9 / 2.63; with the 3%-day pullback trades: 57.8 / 2.69 / -13.1 | 50.0 / 2.64
 - both entries 2%: 65.3 / 2.46 / -18.0 | 55.2 / 2.75 (pullback10 at 3%: 62.1 / 2.91 / -11.3 | 55.3 / 2.77)
 Read: next open loses on Sharpe, OOS and DD; adding it is just more exposure at a worse DD. Keep pullback10 only.
+## 2026-12-25 Noise-band momentum, hold the close position overnight? (`experiments/noise_band_overnight.py`)
+- Shorts held overnight lose (OOS median -15.6 bp). Longs earn about QQQ's plain overnight drift (OOS median +7.0 vs +12.5 bp on any day): no signal edge. Keep closing at the bell. Report `reports/noise_band_overnight.md`.
+- Long-only (user does not short): alone OOS Sharpe 0.90 with skip-big; in the mix OOS Sharpe 2.59 at 0.3 vs 2.61 mix alone. No diversification without the short side; not worth adding long-only.
+
+## 2026-12-25 Noise-band momentum with 0DTE puts instead of a share short (`experiments/noise_band_options.py`)
+- Puts lose: typical trade -19 bp vs -5 bp for the share short, -15.4% without top 5 trades vs +2.2%; long shares + puts below long shares alone. Time decay + spread. Calls on the long side: no gain. Next (untested): inverse ETF (PSQ / SQQQ) bought intraday. Report `reports/noise_band_options.md`.

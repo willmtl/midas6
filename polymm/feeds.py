@@ -6,6 +6,7 @@ Every event is a tuple (t_ms, src, payload) with t_ms = local receive time:
   ("pc", [up, [[price, size, side]]])  level updates (absolute size; side BUY = bid), Up-token terms
   ("tr", [up, price, size, side, exch_ts])  trade in Up-token terms; side = taker side (SELL hits bids)
   ("bn", [sym, bid, ask])  Binance best bid/ask, only when it changes
+  ("bf", [sym, bid, ask])  same for Binance USD-M perpetuals (usually lead spot)
   ("res", {"slug", "up_won"})  official resolution, read from gamma after the window closes
 """
 import asyncio
@@ -18,6 +19,7 @@ from ws import WS
 GAMMA = "https://gamma-api.polymarket.com/events?slug="
 PM_WS = "wss://ws-subscriptions-clob.polymarket.com/ws/market"
 BN_WS = "wss://stream.binance.com:9443/stream?streams="
+BF_WS = "wss://fstream.binance.com/stream?streams="
 ASSETS = {"btc": "btcusdt", "eth": "ethusdt", "sol": "solusdt", "xrp": "xrpusdt"}
 DURS = {"5m": 300, "15m": 900}  # shortcut: hourly markets use a different slug scheme, not covered
 
@@ -107,8 +109,8 @@ async def _pm_conn(ids, tok, q, stop):
         w.close()
 
 
-async def _bn(q, stop):
-    url = BN_WS + "/".join(f"{s}@bookTicker" for s in ASSETS.values())
+async def _bn(q, stop, base=BN_WS, src="bn"):
+    url = base + "/".join(f"{s}@bookTicker" for s in ASSETS.values())
     while not stop.is_set():
         try:
             w = await WS.connect(url)
@@ -118,9 +120,9 @@ async def _bn(q, stop):
                 v = (d["b"], d["a"])
                 if last.get(d["s"]) != v:
                     last[d["s"]] = v
-                    await q.put((now_ms(), "bn", [d["s"].lower(), float(v[0]), float(v[1])]))
+                    await q.put((now_ms(), src, [d["s"].lower(), float(v[0]), float(v[1])]))
         except (OSError, ConnectionError, asyncio.TimeoutError, asyncio.IncompleteReadError) as e:
-            print("binance reconnect:", e, flush=True)
+            print(src, "reconnect:", e, flush=True)
             await asyncio.sleep(2)
 
 
@@ -181,4 +183,4 @@ async def _pm_loop(ids, tok, q, stop):
 
 def start(q, stop, assets=tuple(ASSETS), durs=tuple(DURS)):
     """Starts all feeds writing into asyncio.Queue q; returns the tasks."""
-    return [asyncio.create_task(_bn(q, stop)), asyncio.create_task(_markets(q, stop, assets, durs))]
+    return [asyncio.create_task(_bn(q, stop)), asyncio.create_task(_bn(q, stop, BF_WS, "bf")), asyncio.create_task(_markets(q, stop, assets, durs))]

@@ -3,7 +3,7 @@
 Base = paper rule, hourly checks, 0.3 bp a side. Filters, parameters fixed from IS 2020-23 only:
   skip-big: skip the day after a prior-day |QQQ close-to-close| z-score (60-day std) above its IS 80% quantile (noise_band_skipbig.md);
   own-trend: trade only while the unfiltered rule's trailing 20 / 60-day sum is > 0 (strategy momentum);
-  long-only / short-only; and the portfolio view: full mix + 0.3 x stream, share of positive months / quarters / years.
+  long-only / short-only (also long-only + skip-big, the user does not short); and the portfolio view: full mix + 0.3 x stream, share of positive months / quarters / years.
   deck-stack exec backend -- env PYTHONPATH=/app python -W ignore engine/experiments/_run_cached.py engine/experiments/noise_band_positive.py"""
 import numpy as np
 import pandas as pd
@@ -41,10 +41,13 @@ for n in (20, 60):
     out.append(rep(f'skip-big + own-trend {n}d', pr.where(on & ~big, 0)))
 for side in ('long', 'short'):
     out.append(rep(f'{side} only', run(F, freq=60, side=side, cost=.3e-4).set_axis(pr.index)))
+lo = run(F, freq=60, side='long', cost=.3e-4).set_axis(pr.index)
+out.append(rep('long only + skip-big', lo.where(~big, 0)))
 out.append('\nby year, base | skip-big: ' + ' '.join(f"{y} {g.sum():+.1%}|{pr.where(~big, 0)[str(y)].sum():+.1%}" for y, g in pr.groupby(pr.index.year)))
 out.append('negative quarters, base: ' + ' '.join(f"{p} {v:+.1%}" for p, v in pr.groupby(pr.index.to_period('Q')).sum().items() if v < 0))
 out.append('\nportfolio view (mix period):')
-for nm, x in (('mix alone', None), ('mix + 0.3 base', pr), ('mix + 0.3 skip-big', pr.where(~big, 0)), ('mix + 0.5 skip-big', pr.where(~big, 0))):
+for nm, x in (('mix alone', None), ('mix + 0.3 base', pr), ('mix + 0.3 skip-big', pr.where(~big, 0)), ('mix + 0.5 skip-big', pr.where(~big, 0)),
+                ('mix + 0.3 long only', lo), ('mix + 0.3 long skip-big', lo.where(~big, 0)), ('mix + 0.5 long skip-big', lo.where(~big, 0))):
     w = .5 if '0.5' in nm else .3
     m = mix(extra=w * x.reindex(sess).fillna(0)) if x is not None else M0
     out.append(rep(nm, m[P]) + f" | {fmt(m[P])}")
