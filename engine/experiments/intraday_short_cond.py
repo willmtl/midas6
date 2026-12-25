@@ -14,7 +14,7 @@ import pandas as pd
 from engine import data, vol
 from engine.indicators import dmi
 from engine.experiments.intraday import frame
-from engine.experiments.short_leg_carry import greeks, stats
+from engine.experiments.short_leg_carry import close_px, greeks, quotes, stats
 
 ENTRIES = ('11:00', '12:30', '14:00')
 SPREADS = {'condor': [('P', .20, -1), ('P', .05, 1), ('C', .20, -1), ('C', .05, 1)],
@@ -30,10 +30,9 @@ def spread(x0, x1, legs, S1):
     for k, d, s in legs:
         y = x0[(x0[k + 'b'] > 0) & ((x0.index - x0.S.iloc[0]) * (1 if k == 'C' else -1) >= 0)] if d < .5 else x0
         kk = y.index[np.argmin(np.abs(np.abs(y[k + 'd']) - d))]
-        if kk not in x1.index:
-            return None
         ks.setdefault(k, []).append(kk)
-        b0, a0, b1, a1 = x0.at[kk, k + 'b'], x0.at[kk, k + 'a'], x1.at[kk, k + 'b'], x1.at[kk, k + 'a']
+        b0, a0 = x0.at[kk, k + 'b'], x0.at[kk, k + 'a']
+        b1, a1 = close_px(x1, kk, k, x1.attrs['S'])
         exe += ((b0 - a1) if s < 0 else (b1 - a0)) - 2 * COMM
         mid += -s * ((b0 + a0) / 2 - (b1 + a1) / 2)
         sett += -s * ((b0 if s < 0 else a0) - max(0.0, (S1 - kk) if k == 'C' else (kk - S1))) - COMM
@@ -59,7 +58,8 @@ def run(tk, vix, adx):
         S = g.groupby('t').S.first()
         if '09:35' not in S or '15:55' not in S:
             continue
-        x1 = g[g.t == '15:55'].set_index('strike')
+        x1 = quotes(tk, d, d, '15:55')
+        x1.attrs['S'] = S['15:55']
         try:
             b = data.bars_5m('SPY' if tk == 'SPXW' else tk, d.date()).close
             S1 = b.iloc[-1] * (S['15:55'] / b.iloc[-2] if tk == 'SPXW' else 1)

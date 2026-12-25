@@ -1,0 +1,535 @@
+AXDX 2020-06-29 iv 1.12 rank 0.88 rv 1.05
+no iv PIE 2020-10-09
+  chain_eod ESGE 2019-01-01: No data found for: option_history_eod(2019-01-01,2019-01-31,ESGE,*,*,both,60,Non
+  chain_eod ESGE 2019-02-01: No data found for: option_history_eod(2019-02-01,2019-02-28,ESGE,*,*,both,60,Non
+  chain_eod ESGE 2019-03-01: No data found for: option_history_eod(2019-03-01,2019-03-31,ESGE,*,*,both,60,Non
+  chain_eod ESGE 2019-04-01: No data found for: option_history_eod(2019-04-01,2019-04-30,ESGE,*,*,both,60,Non
+  chain_eod ESGE 2019-05-01: No data found for: option_history_eod(2019-05-01,2019-05-31,ESGE,*,*,both,60,Non
+  chain_eod ESGE 2019-06-01: No data found for: option_history_eod(2019-06-01,2019-06-30,ESGE,*,*,both,60,Non
+  chain_eod ESGE 2019-07-01: No data found for: option_history_eod(2019-07-01,2019-07-31,ESGE,*,*,both,60,Non
+  chain_eod ESGE 2019-08-01: No data found for: option_history_eod(2019-08-01,2019-08-31,ESGE,*,*,both,60,Non
+  chain_eod ESGE 2019-09-01: No data found for: option_history_eod(2019-09-01,2019-09-30,ESGE,*,*,both,60,Non
+  chain_eod ESGE 2019-10-01: No data found for: option_history_eod(2019-10-01,2019-10-31,ESGE,*,*,both,60,Non
+  chain_eod ESGE 2019-11-01: No data found for: option_history_eod(2019-11-01,2019-11-30,ESGE,*,*,both,60,Non
+  chain_eod ESGE 2019-12-01: No data found for: option_history_eod(2019-12-01,2019-12-31,ESGE,*,*,both,60,Non
+  chain_eod ESGE 2020-01-01: No data found for: option_history_eod(2020-01-01,2020-01-31,ESGE,*,*,both,60,Non
+  chain_eod ESGE 2020-02-01: No data found for: option_history_eod(2020-02-01,2020-02-29,ESGE,*,*,both,60,Non
+  chain_eod ESGE 2020-04-01: No data found for: option_history_eod(2020-04-01,2020-04-30,ESGE,*,*,both,60,Non
+ESGE 2020-10-16 iv 0.22 rank nan rv 0.15
+SFIX 2020-10-30 iv 0.65 rank 0.27 rv 0.52
+QABA 2020-11-23 iv 0.43 rank 0.48 rv 0.61
+  chain_eod RIDE 2019-01-01: No data found for: option_history_eod(2019-01-01,2019-01-31,RIDE,*,*,both,60,Non
+  chain_eod RIDE 2019-02-01: No data found for: option_history_eod(2019-02-01,2019-02-28,RIDE,*,*,both,60,Non
+  chain_eod RIDE 2019-03-01: No data found for: option_history_eod(2019-03-01,2019-03-31,RIDE,*,*,both,60,Non
+  chain_eod RIDE 2019-04-01: No data found for: option_history_eod(2019-04-01,2019-04-30,RIDE,*,*,both,60,Non
+  chain_eod RIDE 2019-05-01: No data found for: option_history_eod(2019-05-01,2019-05-31,RIDE,*,*,both,60,Non
+  chain_eod RIDE 2019-06-01: No data found for: option_history_eod(2019-06-01,2019-06-30,RIDE,*,*,both,60,Non
+  chain_eod RIDE 2019-07-01: No data found for: option_history_eod(2019-07-01,2019-07-31,RIDE,*,*,both,60,Non
+  chain_eod RIDE 2019-08-01: No data found for: option_history_eod(2019-08-01,2019-08-31,RIDE,*,*,both,60,Non
+  chain_eod RIDE 2019-09-01: No data found for: option_history_eod(2019-09-01,2019-09-30,RIDE,*,*,both,60,Non
+  chain_eod RIDE 2019-10-01: No data found for: option_history_eod(2019-10-01,2019-10-31,RIDE,*,*,both,60,Non
+  chain_eod RIDE 2019-11-01: No data found for: option_history_eod(2019-11-01,2019-11-30,RIDE,*,*,both,60,Non
+  chain_eod RIDE 2019-12-01: No data found for: option_history_eod(2019-12-01,2019-12-31,RIDE,*,*,both,60,Non
+  chain_eod RIDE 2020-01-01: No data found for: option_history_eod(2020-01-01,2020-01-31,RIDE,*,*,both,60,Non
+  chain_eod RIDE 2020-02-01: No data found for: option_history_eod(2020-02-01,2020-02-29,RIDE,*,*,both,60,Non
+  chain_eod RIDE 2020-03-01: No data found for: option_history_eod(2020-03-01,2020-03-31,RIDE,*,*,both,60,Non
+  chain_eod RIDE 2020-04-01: No data found for: option_history_eod(2020-04-01,2020-04-30,RIDE,*,*,both,60,Non
+  chain_eod RIDE 2020-05-01: No data found for: option_history_eod(2020-05-01,2020-05-31,RIDE,*,*,both,60,Non
+  chain_eod RIDE 2020-06-01: No data found for: option_history_eod(2020-06-01,2020-06-30,RIDE,*,*,both,60,Non
+  chain_eod RIDE 2020-07-01: No data found for: option_history_eod(2020-07-01,2020-07-31,RIDE,*,*,both,60,Non
+  chain_eod RIDE 2020-08-01: No data found for: option_history_eod(2020-08-01,2020-08-31,RIDE,*,*,both,60,Non
+  chain_eod RIDE 2020-09-01: No data found for: option_history_eod(2020-09-01,2020-09-30,RIDE,*,*,both,60,Non
+RIDE 2020-11-24 iv 1.33 rank nan rv 1.58
+  chain_eod AMTX 2020-01-01: No data found for: option_history_eod(2020-01-01,2020-01-31,AMTX,*,*,both,60,Non
+  chain_eod AMTX 2020-02-01: No data found for: option_history_eod(2020-02-01,2020-02-29,AMTX,*,*,both,60,Non
+  chain_eod AMTX 2020-03-01: No data found for: option_history_eod(2020-03-01,2020-03-31,AMTX,*,*,both,60,Non
+  chain_eod AMTX 2020-04-01: No data found for: option_history_eod(2020-04-01,2020-04-30,AMTX,*,*,both,60,Non
+  chain_eod AMTX 2020-05-01: No data found for: option_history_eod(2020-05-01,2020-05-31,AMTX,*,*,both,60,Non
+  chain_eod AMTX 2020-06-01: No data found for: option_history_eod(2020-06-01,2020-06-30,AMTX,*,*,both,60,Non
+  chain_eod AMTX 2020-07-01: No data found for: option_history_eod(2020-07-01,2020-07-31,AMTX,*,*,both,60,Non
+  chain_eod AMTX 2020-08-01: No data found for: option_history_eod(2020-08-01,2020-08-31,AMTX,*,*,both,60,Non
+  chain_eod AMTX 2020-09-01: No data found for: option_history_eod(2020-09-01,2020-09-30,AMTX,*,*,both,60,Non
+  chain_eod AMTX 2020-10-01: No data found for: option_history_eod(2020-10-01,2020-10-31,AMTX,*,*,both,60,Non
+AMTX 2021-03-23 iv 1.28 rank 0.01 rv 2.16
+  chain_eod BFI 2020-01-01: No data found for: option_history_eod(2020-01-01,2020-01-31,BFI,*,*,both,60,None
+  chain_eod BFI 2020-02-01: No data found for: option_history_eod(2020-02-01,2020-02-29,BFI,*,*,both,60,None
+  chain_eod BFI 2020-03-01: No data found for: option_history_eod(2020-03-01,2020-03-31,BFI,*,*,both,60,None
+  chain_eod BFI 2020-04-01: No data found for: option_history_eod(2020-04-01,2020-04-30,BFI,*,*,both,60,None
+  chain_eod BFI 2020-05-01: No data found for: option_history_eod(2020-05-01,2020-05-31,BFI,*,*,both,60,None
+  chain_eod BFI 2020-06-01: No data found for: option_history_eod(2020-06-01,2020-06-30,BFI,*,*,both,60,None
+  chain_eod BFI 2020-07-01: No data found for: option_history_eod(2020-07-01,2020-07-31,BFI,*,*,both,60,None
+  chain_eod BFI 2020-08-01: No data found for: option_history_eod(2020-08-01,2020-08-31,BFI,*,*,both,60,None
+  chain_eod BFI 2020-09-01: No data found for: option_history_eod(2020-09-01,2020-09-30,BFI,*,*,both,60,None
+  chain_eod BFI 2020-10-01: No data found for: option_history_eod(2020-10-01,2020-10-31,BFI,*,*,both,60,None
+  chain_eod BFI 2020-11-01: No data found for: option_history_eod(2020-11-01,2020-11-30,BFI,*,*,both,60,None
+  chain_eod BFI 2020-12-01: No data found for: option_history_eod(2020-12-01,2020-12-31,BFI,*,*,both,60,None
+BFI 2021-03-23 iv 0.48 rank nan rv 0.56
+  chain_eod EOSE 2020-01-01: No data found for: option_history_eod(2020-01-01,2020-01-31,EOSE,*,*,both,60,Non
+  chain_eod EOSE 2020-02-01: No data found for: option_history_eod(2020-02-01,2020-02-29,EOSE,*,*,both,60,Non
+  chain_eod EOSE 2020-03-01: No data found for: option_history_eod(2020-03-01,2020-03-31,EOSE,*,*,both,60,Non
+  chain_eod EOSE 2020-04-01: No data found for: option_history_eod(2020-04-01,2020-04-30,EOSE,*,*,both,60,Non
+  chain_eod EOSE 2020-05-01: No data found for: option_history_eod(2020-05-01,2020-05-31,EOSE,*,*,both,60,Non
+  chain_eod EOSE 2020-06-01: No data found for: option_history_eod(2020-06-01,2020-06-30,EOSE,*,*,both,60,Non
+  chain_eod EOSE 2020-07-01: No data found for: option_history_eod(2020-07-01,2020-07-31,EOSE,*,*,both,60,Non
+  chain_eod EOSE 2020-08-01: No data found for: option_history_eod(2020-08-01,2020-08-31,EOSE,*,*,both,60,Non
+  chain_eod EOSE 2020-09-01: No data found for: option_history_eod(2020-09-01,2020-09-30,EOSE,*,*,both,60,Non
+  chain_eod EOSE 2020-10-01: No data found for: option_history_eod(2020-10-01,2020-10-31,EOSE,*,*,both,60,Non
+EOSE 2021-05-26 iv 0.74 rank 0.03 rv 0.89
+  chain_eod FUV 2020-01-01: No data found for: option_history_eod(2020-01-01,2020-01-31,FUV,*,*,both,60,None
+  chain_eod FUV 2020-02-01: No data found for: option_history_eod(2020-02-01,2020-02-29,FUV,*,*,both,60,None
+  chain_eod FUV 2020-03-01: No data found for: option_history_eod(2020-03-01,2020-03-31,FUV,*,*,both,60,None
+  chain_eod FUV 2020-04-01: No data found for: option_history_eod(2020-04-01,2020-04-30,FUV,*,*,both,60,None
+  chain_eod FUV 2020-05-01: No data found for: option_history_eod(2020-05-01,2020-05-31,FUV,*,*,both,60,None
+  chain_eod FUV 2020-06-01: No data found for: option_history_eod(2020-06-01,2020-06-30,FUV,*,*,both,60,None
+FUV 2021-07-06 iv 1.19 rank 0.25 rv 1.16
+no iv PIE 2021-07-09
+  chain_eod INMD 2020-01-01: No data found for: option_history_eod(2020-01-01,2020-01-31,INMD,*,*,both,60,Non
+INMD 2021-08-11 iv 0.47 rank 0.12 rv 0.39
+  chain_eod ATCX 2020-01-01: No data found for: option_history_eod(2020-01-01,2020-01-31,ATCX,*,*,both,60,Non
+  chain_eod ATCX 2020-02-01: No data found for: option_history_eod(2020-02-01,2020-02-29,ATCX,*,*,both,60,Non
+  chain_eod ATCX 2020-03-01: No data found for: option_history_eod(2020-03-01,2020-03-31,ATCX,*,*,both,60,Non
+  chain_eod ATCX 2020-04-01: No data found for: option_history_eod(2020-04-01,2020-04-30,ATCX,*,*,both,60,Non
+  chain_eod ATCX 2020-05-01: No data found for: option_history_eod(2020-05-01,2020-05-31,ATCX,*,*,both,60,Non
+  chain_eod ATCX 2020-06-01: No data found for: option_history_eod(2020-06-01,2020-06-30,ATCX,*,*,both,60,Non
+  chain_eod ATCX 2020-07-01: No data found for: option_history_eod(2020-07-01,2020-07-31,ATCX,*,*,both,60,Non
+  chain_eod ATCX 2020-08-01: No data found for: option_history_eod(2020-08-01,2020-08-31,ATCX,*,*,both,60,Non
+  chain_eod ATCX 2020-09-01: No data found for: option_history_eod(2020-09-01,2020-09-30,ATCX,*,*,both,60,Non
+  chain_eod ATCX 2020-10-01: No data found for: option_history_eod(2020-10-01,2020-10-31,ATCX,*,*,both,60,Non
+  chain_eod ATCX 2020-11-01: No data found for: option_history_eod(2020-11-01,2020-11-30,ATCX,*,*,both,60,Non
+  chain_eod ATCX 2020-12-01: No data found for: option_history_eod(2020-12-01,2020-12-31,ATCX,*,*,both,60,Non
+  chain_eod ATCX 2021-01-01: No data found for: option_history_eod(2021-01-01,2021-01-31,ATCX,*,*,both,60,Non
+  chain_eod ATCX 2021-02-01: No data found for: option_history_eod(2021-02-01,2021-02-28,ATCX,*,*,both,60,Non
+  chain_eod ATCX 2021-03-01: No data found for: option_history_eod(2021-03-01,2021-03-31,ATCX,*,*,both,60,Non
+  chain_eod ATCX 2021-04-01: No data found for: option_history_eod(2021-04-01,2021-04-30,ATCX,*,*,both,60,Non
+  chain_eod ATCX 2021-05-01: No data found for: option_history_eod(2021-05-01,2021-05-31,ATCX,*,*,both,60,Non
+  chain_eod ATCX 2021-06-01: No data found for: option_history_eod(2021-06-01,2021-06-30,ATCX,*,*,both,60,Non
+ATCX 2021-08-11 iv 0.70 rank nan rv 1.37
+  chain_eod SKIN 2020-01-01: No data found for: option_history_eod(2020-01-01,2020-01-31,SKIN,*,*,both,60,Non
+  chain_eod SKIN 2020-02-01: No data found for: option_history_eod(2020-02-01,2020-02-29,SKIN,*,*,both,60,Non
+  chain_eod SKIN 2020-03-01: No data found for: option_history_eod(2020-03-01,2020-03-31,SKIN,*,*,both,60,Non
+  chain_eod SKIN 2020-04-01: No data found for: option_history_eod(2020-04-01,2020-04-30,SKIN,*,*,both,60,Non
+  chain_eod SKIN 2020-05-01: No data found for: option_history_eod(2020-05-01,2020-05-31,SKIN,*,*,both,60,Non
+  chain_eod SKIN 2020-06-01: No data found for: option_history_eod(2020-06-01,2020-06-30,SKIN,*,*,both,60,Non
+  chain_eod SKIN 2020-07-01: No data found for: option_history_eod(2020-07-01,2020-07-31,SKIN,*,*,both,60,Non
+  chain_eod SKIN 2020-08-01: No data found for: option_history_eod(2020-08-01,2020-08-31,SKIN,*,*,both,60,Non
+  chain_eod SKIN 2020-09-01: No data found for: option_history_eod(2020-09-01,2020-09-30,SKIN,*,*,both,60,Non
+  chain_eod SKIN 2020-10-01: No data found for: option_history_eod(2020-10-01,2020-10-31,SKIN,*,*,both,60,Non
+  chain_eod SKIN 2020-11-01: No data found for: option_history_eod(2020-11-01,2020-11-30,SKIN,*,*,both,60,Non
+  chain_eod SKIN 2020-12-01: No data found for: option_history_eod(2020-12-01,2020-12-31,SKIN,*,*,both,60,Non
+  chain_eod SKIN 2021-01-01: No data found for: option_history_eod(2021-01-01,2021-01-31,SKIN,*,*,both,60,Non
+  chain_eod SKIN 2021-02-01: No data found for: option_history_eod(2021-02-01,2021-02-28,SKIN,*,*,both,60,Non
+  chain_eod SKIN 2021-03-01: No data found for: option_history_eod(2021-03-01,2021-03-31,SKIN,*,*,both,60,Non
+  chain_eod SKIN 2021-04-01: No data found for: option_history_eod(2021-04-01,2021-04-30,SKIN,*,*,both,60,Non
+SKIN 2021-08-17 iv 0.62 rank 0.93 rv 0.63
+  chain_eod GRID 2020-01-01: No data found for: option_history_eod(2020-01-01,2020-01-31,GRID,*,*,both,60,Non
+  chain_eod GRID 2020-02-01: No data found for: option_history_eod(2020-02-01,2020-02-29,GRID,*,*,both,60,Non
+  chain_eod GRID 2020-03-01: No data found for: option_history_eod(2020-03-01,2020-03-31,GRID,*,*,both,60,Non
+  chain_eod GRID 2020-04-01: No data found for: option_history_eod(2020-04-01,2020-04-30,GRID,*,*,both,60,Non
+  chain_eod GRID 2020-05-01: No data found for: option_history_eod(2020-05-01,2020-05-31,GRID,*,*,both,60,Non
+  chain_eod GRID 2020-06-01: No data found for: option_history_eod(2020-06-01,2020-06-30,GRID,*,*,both,60,Non
+  chain_eod GRID 2020-07-01: No data found for: option_history_eod(2020-07-01,2020-07-31,GRID,*,*,both,60,Non
+  chain_eod GRID 2020-08-01: No data found for: option_history_eod(2020-08-01,2020-08-31,GRID,*,*,both,60,Non
+  chain_eod GRID 2020-09-01: No data found for: option_history_eod(2020-09-01,2020-09-30,GRID,*,*,both,60,Non
+  chain_eod GRID 2020-10-01: No data found for: option_history_eod(2020-10-01,2020-10-31,GRID,*,*,both,60,Non
+  chain_eod GRID 2020-11-01: No data found for: option_history_eod(2020-11-01,2020-11-30,GRID,*,*,both,60,Non
+  chain_eod GRID 2020-12-01: No data found for: option_history_eod(2020-12-01,2020-12-31,GRID,*,*,both,60,Non
+  chain_eod GRID 2021-01-01: No data found for: option_history_eod(2021-01-01,2021-01-31,GRID,*,*,both,60,Non
+  chain_eod GRID 2021-02-01: No data found for: option_history_eod(2021-02-01,2021-02-28,GRID,*,*,both,60,Non
+  chain_eod GRID 2021-03-01: No data found for: option_history_eod(2021-03-01,2021-03-31,GRID,*,*,both,60,Non
+  chain_eod GRID 2021-04-01: No data found for: option_history_eod(2021-04-01,2021-04-30,GRID,*,*,both,60,Non
+  chain_eod GRID 2021-05-01: No data found for: option_history_eod(2021-05-01,2021-05-31,GRID,*,*,both,60,Non
+  chain_eod GRID 2021-06-01: No data found for: option_history_eod(2021-06-01,2021-06-30,GRID,*,*,both,60,Non
+GRID 2021-08-18 iv 0.18 rank nan rv 0.13
+  chain_eod PFI 2020-01-01: No data found for: option_history_eod(2020-01-01,2020-01-31,PFI,*,*,both,60,None
+  chain_eod PFI 2020-02-01: No data found for: option_history_eod(2020-02-01,2020-02-29,PFI,*,*,both,60,None
+  chain_eod PFI 2020-03-01: No data found for: option_history_eod(2020-03-01,2020-03-31,PFI,*,*,both,60,None
+  chain_eod PFI 2020-04-01: No data found for: option_history_eod(2020-04-01,2020-04-30,PFI,*,*,both,60,None
+  chain_eod PFI 2020-05-01: No data found for: option_history_eod(2020-05-01,2020-05-31,PFI,*,*,both,60,None
+  chain_eod PFI 2020-06-01: No data found for: option_history_eod(2020-06-01,2020-06-30,PFI,*,*,both,60,None
+  chain_eod PFI 2020-07-01: No data found for: option_history_eod(2020-07-01,2020-07-31,PFI,*,*,both,60,None
+  chain_eod PFI 2020-08-01: No data found for: option_history_eod(2020-08-01,2020-08-31,PFI,*,*,both,60,None
+  chain_eod PFI 2020-09-01: No data found for: option_history_eod(2020-09-01,2020-09-30,PFI,*,*,both,60,None
+  chain_eod PFI 2020-10-01: No data found for: option_history_eod(2020-10-01,2020-10-31,PFI,*,*,both,60,None
+  chain_eod PFI 2020-11-01: No data found for: option_history_eod(2020-11-01,2020-11-30,PFI,*,*,both,60,None
+  chain_eod PFI 2020-12-01: No data found for: option_history_eod(2020-12-01,2020-12-31,PFI,*,*,both,60,None
+  chain_eod PFI 2021-01-01: No data found for: option_history_eod(2021-01-01,2021-01-31,PFI,*,*,both,60,None
+  chain_eod PFI 2021-02-01: No data found for: option_history_eod(2021-02-01,2021-02-28,PFI,*,*,both,60,None
+  chain_eod PFI 2021-03-01: No data found for: option_history_eod(2021-03-01,2021-03-31,PFI,*,*,both,60,None
+  chain_eod PFI 2021-04-01: No data found for: option_history_eod(2021-04-01,2021-04-30,PFI,*,*,both,60,None
+  chain_eod PFI 2021-05-01: No data found for: option_history_eod(2021-05-01,2021-05-31,PFI,*,*,both,60,None
+  chain_eod PFI 2021-06-01: No data found for: option_history_eod(2021-06-01,2021-06-30,PFI,*,*,both,60,None
+  chain_eod PFI 2021-07-01: No data found for: option_history_eod(2021-07-01,2021-07-31,PFI,*,*,both,60,None
+PFI 2021-11-04 iv 0.25 rank nan rv 0.17
+  chain_eod HUMA 2020-01-01: No data found for: option_history_eod(2020-01-01,2020-01-31,HUMA,*,*,both,60,Non
+  chain_eod HUMA 2020-02-01: No data found for: option_history_eod(2020-02-01,2020-02-29,HUMA,*,*,both,60,Non
+  chain_eod HUMA 2020-03-01: No data found for: option_history_eod(2020-03-01,2020-03-31,HUMA,*,*,both,60,Non
+  chain_eod HUMA 2020-04-01: No data found for: option_history_eod(2020-04-01,2020-04-30,HUMA,*,*,both,60,Non
+  chain_eod HUMA 2020-05-01: No data found for: option_history_eod(2020-05-01,2020-05-31,HUMA,*,*,both,60,Non
+  chain_eod HUMA 2020-06-01: No data found for: option_history_eod(2020-06-01,2020-06-30,HUMA,*,*,both,60,Non
+  chain_eod HUMA 2020-07-01: No data found for: option_history_eod(2020-07-01,2020-07-31,HUMA,*,*,both,60,Non
+  chain_eod HUMA 2020-08-01: No data found for: option_history_eod(2020-08-01,2020-08-31,HUMA,*,*,both,60,Non
+  chain_eod HUMA 2020-09-01: No data found for: option_history_eod(2020-09-01,2020-09-30,HUMA,*,*,both,60,Non
+  chain_eod HUMA 2020-10-01: No data found for: option_history_eod(2020-10-01,2020-10-31,HUMA,*,*,both,60,Non
+  chain_eod HUMA 2020-11-01: No data found for: option_history_eod(2020-11-01,2020-11-30,HUMA,*,*,both,60,Non
+  chain_eod HUMA 2020-12-01: No data found for: option_history_eod(2020-12-01,2020-12-31,HUMA,*,*,both,60,Non
+  chain_eod HUMA 2021-01-01: No data found for: option_history_eod(2021-01-01,2021-01-31,HUMA,*,*,both,60,Non
+  chain_eod HUMA 2021-02-01: No data found for: option_history_eod(2021-02-01,2021-02-28,HUMA,*,*,both,60,Non
+  chain_eod HUMA 2021-03-01: No data found for: option_history_eod(2021-03-01,2021-03-31,HUMA,*,*,both,60,Non
+  chain_eod HUMA 2021-04-01: No data found for: option_history_eod(2021-04-01,2021-04-30,HUMA,*,*,both,60,Non
+  chain_eod HUMA 2021-05-01: No data found for: option_history_eod(2021-05-01,2021-05-31,HUMA,*,*,both,60,Non
+  chain_eod HUMA 2021-06-01: No data found for: option_history_eod(2021-06-01,2021-06-30,HUMA,*,*,both,60,Non
+  chain_eod HUMA 2021-07-01: No data found for: option_history_eod(2021-07-01,2021-07-31,HUMA,*,*,both,60,Non
+HUMA 2021-11-04 iv 0.87 rank nan rv 0.82
+  chain_eod SDVY 2020-01-01: No data found for: option_history_eod(2020-01-01,2020-01-31,SDVY,*,*,both,60,Non
+  chain_eod SDVY 2020-02-01: No data found for: option_history_eod(2020-02-01,2020-02-29,SDVY,*,*,both,60,Non
+  chain_eod SDVY 2020-03-01: No data found for: option_history_eod(2020-03-01,2020-03-31,SDVY,*,*,both,60,Non
+  chain_eod SDVY 2020-04-01: No data found for: option_history_eod(2020-04-01,2020-04-30,SDVY,*,*,both,60,Non
+  chain_eod SDVY 2020-05-01: No data found for: option_history_eod(2020-05-01,2020-05-31,SDVY,*,*,both,60,Non
+  chain_eod SDVY 2020-06-01: No data found for: option_history_eod(2020-06-01,2020-06-30,SDVY,*,*,both,60,Non
+  chain_eod SDVY 2020-07-01: No data found for: option_history_eod(2020-07-01,2020-07-31,SDVY,*,*,both,60,Non
+  chain_eod SDVY 2020-08-01: No data found for: option_history_eod(2020-08-01,2020-08-31,SDVY,*,*,both,60,Non
+  chain_eod SDVY 2020-09-01: No data found for: option_history_eod(2020-09-01,2020-09-30,SDVY,*,*,both,60,Non
+  chain_eod SDVY 2020-10-01: No data found for: option_history_eod(2020-10-01,2020-10-31,SDVY,*,*,both,60,Non
+  chain_eod SDVY 2020-11-01: No data found for: option_history_eod(2020-11-01,2020-11-30,SDVY,*,*,both,60,Non
+  chain_eod SDVY 2020-12-01: No data found for: option_history_eod(2020-12-01,2020-12-31,SDVY,*,*,both,60,Non
+  chain_eod SDVY 2021-01-01: No data found for: option_history_eod(2021-01-01,2021-01-31,SDVY,*,*,both,60,Non
+  chain_eod SDVY 2021-02-01: No data found for: option_history_eod(2021-02-01,2021-02-28,SDVY,*,*,both,60,Non
+  chain_eod SDVY 2021-03-01: No data found for: option_history_eod(2021-03-01,2021-03-31,SDVY,*,*,both,60,Non
+  chain_eod SDVY 2021-04-01: No data found for: option_history_eod(2021-04-01,2021-04-30,SDVY,*,*,both,60,Non
+  chain_eod SDVY 2021-05-01: No data found for: option_history_eod(2021-05-01,2021-05-31,SDVY,*,*,both,60,Non
+  chain_eod SDVY 2021-06-01: No data found for: option_history_eod(2021-06-01,2021-06-30,SDVY,*,*,both,60,Non
+  chain_eod SDVY 2021-07-01: No data found for: option_history_eod(2021-07-01,2021-07-31,SDVY,*,*,both,60,Non
+  chain_eod SDVY 2021-08-01: No data found for: option_history_eod(2021-08-01,2021-08-31,SDVY,*,*,both,60,Non
+SDVY 2021-11-09 iv 0.19 rank nan rv 0.24
+  chain_eod EVGO 2020-01-01: No data found for: option_history_eod(2020-01-01,2020-01-31,EVGO,*,*,both,60,Non
+  chain_eod EVGO 2020-02-01: No data found for: option_history_eod(2020-02-01,2020-02-29,EVGO,*,*,both,60,Non
+  chain_eod EVGO 2020-03-01: No data found for: option_history_eod(2020-03-01,2020-03-31,EVGO,*,*,both,60,Non
+  chain_eod EVGO 2020-04-01: No data found for: option_history_eod(2020-04-01,2020-04-30,EVGO,*,*,both,60,Non
+  chain_eod EVGO 2020-05-01: No data found for: option_history_eod(2020-05-01,2020-05-31,EVGO,*,*,both,60,Non
+  chain_eod EVGO 2020-06-01: No data found for: option_history_eod(2020-06-01,2020-06-30,EVGO,*,*,both,60,Non
+  chain_eod EVGO 2020-07-01: No data found for: option_history_eod(2020-07-01,2020-07-31,EVGO,*,*,both,60,Non
+  chain_eod EVGO 2020-08-01: No data found for: option_history_eod(2020-08-01,2020-08-31,EVGO,*,*,both,60,Non
+  chain_eod EVGO 2020-09-01: No data found for: option_history_eod(2020-09-01,2020-09-30,EVGO,*,*,both,60,Non
+  chain_eod EVGO 2020-10-01: No data found for: option_history_eod(2020-10-01,2020-10-31,EVGO,*,*,both,60,Non
+  chain_eod EVGO 2020-11-01: No data found for: option_history_eod(2020-11-01,2020-11-30,EVGO,*,*,both,60,Non
+  chain_eod EVGO 2020-12-01: No data found for: option_history_eod(2020-12-01,2020-12-31,EVGO,*,*,both,60,Non
+  chain_eod EVGO 2021-01-01: No data found for: option_history_eod(2021-01-01,2021-01-31,EVGO,*,*,both,60,Non
+  chain_eod EVGO 2021-02-01: No data found for: option_history_eod(2021-02-01,2021-02-28,EVGO,*,*,both,60,Non
+  chain_eod EVGO 2021-03-01: No data found for: option_history_eod(2021-03-01,2021-03-31,EVGO,*,*,both,60,Non
+  chain_eod EVGO 2021-04-01: No data found for: option_history_eod(2021-04-01,2021-04-30,EVGO,*,*,both,60,Non
+  chain_eod EVGO 2021-05-01: No data found for: option_history_eod(2021-05-01,2021-05-31,EVGO,*,*,both,60,Non
+  chain_eod EVGO 2021-06-01: No data found for: option_history_eod(2021-06-01,2021-06-30,EVGO,*,*,both,60,Non
+EVGO 2021-11-17 iv 1.10 rank 0.93 rv 1.56
+  chain_eod NCTY 2020-11-01: No data found for: option_history_eod(2020-11-01,2020-11-30,NCTY,*,*,both,60,Non
+  chain_eod NCTY 2020-12-01: No data found for: option_history_eod(2020-12-01,2020-12-31,NCTY,*,*,both,60,Non
+  chain_eod NCTY 2021-01-01: No data found for: option_history_eod(2021-01-01,2021-01-31,NCTY,*,*,both,60,Non
+NCTY 2021-11-22 iv 1.34 rank 0.36 rv 0.82
+BYND 2022-03-30 iv 0.71 rank 0.81 rv 0.91
+ICPT 2022-04-05 iv 0.85 rank 0.22 rv 0.56
+BBBY 2022-08-16 iv 3.14 rank 1.00 rv 2.07
+SAVA 2022-08-26 iv 1.25 rank 0.08 rv 1.11
+  chain_eod FEMS 2021-01-01: No data found for: option_history_eod(2021-01-01,2021-01-31,FEMS,*,*,both,60,Non
+  chain_eod FEMS 2021-02-01: No data found for: option_history_eod(2021-02-01,2021-02-28,FEMS,*,*,both,60,Non
+  chain_eod FEMS 2021-03-01: No data found for: option_history_eod(2021-03-01,2021-03-31,FEMS,*,*,both,60,Non
+  chain_eod FEMS 2021-04-01: No data found for: option_history_eod(2021-04-01,2021-04-30,FEMS,*,*,both,60,Non
+  chain_eod FEMS 2021-05-01: No data found for: option_history_eod(2021-05-01,2021-05-31,FEMS,*,*,both,60,Non
+  chain_eod FEMS 2021-06-01: No data found for: option_history_eod(2021-06-01,2021-06-30,FEMS,*,*,both,60,Non
+  chain_eod FEMS 2021-07-01: No data found for: option_history_eod(2021-07-01,2021-07-31,FEMS,*,*,both,60,Non
+  chain_eod FEMS 2021-08-01: No data found for: option_history_eod(2021-08-01,2021-08-31,FEMS,*,*,both,60,Non
+  chain_eod FEMS 2021-09-01: No data found for: option_history_eod(2021-09-01,2021-09-30,FEMS,*,*,both,60,Non
+  chain_eod FEMS 2021-10-01: No data found for: option_history_eod(2021-10-01,2021-10-31,FEMS,*,*,both,60,Non
+  chain_eod FEMS 2021-11-01: No data found for: option_history_eod(2021-11-01,2021-11-30,FEMS,*,*,both,60,Non
+  chain_eod FEMS 2021-12-01: No data found for: option_history_eod(2021-12-01,2021-12-31,FEMS,*,*,both,60,Non
+  chain_eod FEMS 2022-01-01: No data found for: option_history_eod(2022-01-01,2022-01-31,FEMS,*,*,both,60,Non
+no iv FEMS 2022-11-09
+QABA 2022-11-09 iv 0.26 rank 0.22 rv 0.28
+BYND 2022-11-18 iv 1.12 rank 0.71 rv 1.09
+no iv FEM 2022-11-21
+  chain_eod NAAS 2022-01-01: No data found for: option_history_eod(2022-01-01,2022-01-31,NAAS,*,*,both,60,Non
+  chain_eod NAAS 2022-02-01: No data found for: option_history_eod(2022-02-01,2022-02-28,NAAS,*,*,both,60,Non
+  chain_eod NAAS 2022-03-01: No data found for: option_history_eod(2022-03-01,2022-03-31,NAAS,*,*,both,60,Non
+  chain_eod NAAS 2022-04-01: No data found for: option_history_eod(2022-04-01,2022-04-30,NAAS,*,*,both,60,Non
+  chain_eod NAAS 2022-05-01: No data found for: option_history_eod(2022-05-01,2022-05-31,NAAS,*,*,both,60,Non
+NAAS 2023-04-10 iv 1.28 rank 0.65 rv 1.70
+  chain_eod IRON 2022-01-01: No data found for: option_history_eod(2022-01-01,2022-01-31,IRON,*,*,both,60,Non
+  chain_eod IRON 2022-02-01: No data found for: option_history_eod(2022-02-01,2022-02-28,IRON,*,*,both,60,Non
+  chain_eod IRON 2022-03-01: No data found for: option_history_eod(2022-03-01,2022-03-31,IRON,*,*,both,60,Non
+  chain_eod IRON 2022-04-01: No data found for: option_history_eod(2022-04-01,2022-04-30,IRON,*,*,both,60,Non
+  chain_eod IRON 2022-05-01: No data found for: option_history_eod(2022-05-01,2022-05-31,IRON,*,*,both,60,Non
+  chain_eod IRON 2022-06-01: No data found for: option_history_eod(2022-06-01,2022-06-30,IRON,*,*,both,60,Non
+  chain_eod IRON 2022-07-01: No data found for: option_history_eod(2022-07-01,2022-07-31,IRON,*,*,both,60,Non
+  chain_eod IRON 2022-08-01: No data found for: option_history_eod(2022-08-01,2022-08-31,IRON,*,*,both,60,Non
+  chain_eod IRON 2022-09-01: No data found for: option_history_eod(2022-09-01,2022-09-30,IRON,*,*,both,60,Non
+  chain_eod IRON 2022-10-01: No data found for: option_history_eod(2022-10-01,2022-10-31,IRON,*,*,both,60,Non
+  chain_eod IRON 2022-11-01: No data found for: option_history_eod(2022-11-01,2022-11-30,IRON,*,*,both,60,Non
+  chain_eod IRON 2022-12-01: No data found for: option_history_eod(2022-12-01,2022-12-31,IRON,*,*,both,60,Non
+  chain_eod IRON 2023-01-01: No data found for: option_history_eod(2023-01-01,2023-01-31,IRON,*,*,both,60,Non
+  chain_eod IRON 2023-02-01: No data found for: option_history_eod(2023-02-01,2023-02-28,IRON,*,*,both,60,Non
+  chain_eod IRON 2023-03-01: No data found for: option_history_eod(2023-03-01,2023-03-31,IRON,*,*,both,60,Non
+  chain_eod IRON 2023-04-01: No data found for: option_history_eod(2023-04-01,2023-04-30,IRON,*,*,both,60,Non
+IRON 2023-08-22 iv 0.68 rank 0.08 rv 0.32
+TUR 2023-08-28 iv 0.34 rank 0.13 rv 0.36
+ORTX 2023-10-16 iv 0.25 rank 0.02 rv 2.89
+VERX 2023-11-20 iv 0.44 rank 0.13 rv 0.88
+  chain_eod TSLZ 2023-01-01: No data found for: option_history_eod(2023-01-01,2023-01-31,TSLZ,*,*,both,60,Non
+  chain_eod TSLZ 2023-02-01: No data found for: option_history_eod(2023-02-01,2023-02-28,TSLZ,*,*,both,60,Non
+  chain_eod TSLZ 2023-03-01: No data found for: option_history_eod(2023-03-01,2023-03-31,TSLZ,*,*,both,60,Non
+  chain_eod TSLZ 2023-04-01: No data found for: option_history_eod(2023-04-01,2023-04-30,TSLZ,*,*,both,60,Non
+  chain_eod TSLZ 2023-05-01: No data found for: option_history_eod(2023-05-01,2023-05-31,TSLZ,*,*,both,60,Non
+  chain_eod TSLZ 2023-06-01: No data found for: option_history_eod(2023-06-01,2023-06-30,TSLZ,*,*,both,60,Non
+  chain_eod TSLZ 2023-07-01: No data found for: option_history_eod(2023-07-01,2023-07-31,TSLZ,*,*,both,60,Non
+  chain_eod TSLZ 2023-08-01: No data found for: option_history_eod(2023-08-01,2023-08-31,TSLZ,*,*,both,60,Non
+  chain_eod TSLZ 2023-09-01: No data found for: option_history_eod(2023-09-01,2023-09-30,TSLZ,*,*,both,60,Non
+  chain_eod TSLZ 2023-10-01: No data found for: option_history_eod(2023-10-01,2023-10-31,TSLZ,*,*,both,60,Non
+TSLZ 2024-08-07 iv 1.17 rank 0.86 rv 1.34
+  chain_eod GPIX 2023-01-01: No data found for: option_history_eod(2023-01-01,2023-01-31,GPIX,*,*,both,60,Non
+  chain_eod GPIX 2023-02-01: No data found for: option_history_eod(2023-02-01,2023-02-28,GPIX,*,*,both,60,Non
+  chain_eod GPIX 2023-03-01: No data found for: option_history_eod(2023-03-01,2023-03-31,GPIX,*,*,both,60,Non
+  chain_eod GPIX 2023-04-01: No data found for: option_history_eod(2023-04-01,2023-04-30,GPIX,*,*,both,60,Non
+  chain_eod GPIX 2023-05-01: No data found for: option_history_eod(2023-05-01,2023-05-31,GPIX,*,*,both,60,Non
+  chain_eod GPIX 2023-06-01: No data found for: option_history_eod(2023-06-01,2023-06-30,GPIX,*,*,both,60,Non
+  chain_eod GPIX 2023-07-01: No data found for: option_history_eod(2023-07-01,2023-07-31,GPIX,*,*,both,60,Non
+  chain_eod GPIX 2023-08-01: No data found for: option_history_eod(2023-08-01,2023-08-31,GPIX,*,*,both,60,Non
+  chain_eod GPIX 2023-09-01: No data found for: option_history_eod(2023-09-01,2023-09-30,GPIX,*,*,both,60,Non
+  chain_eod GPIX 2023-10-01: No data found for: option_history_eod(2023-10-01,2023-10-31,GPIX,*,*,both,60,Non
+  chain_eod GPIX 2023-11-01: No data found for: option_history_eod(2023-11-01,2023-11-30,GPIX,*,*,both,60,Non
+  chain_eod GPIX 2023-12-01: No data found for: option_history_eod(2023-12-01,2023-12-31,GPIX,*,*,both,60,Non
+  chain_eod GPIX 2024-01-01: No data found for: option_history_eod(2024-01-01,2024-01-31,GPIX,*,*,both,60,Non
+no iv GPIX 2024-09-04
+JANX 2024-10-25 iv 1.47 rank 0.94 rv 0.61
+CONL 2024-11-18 iv 1.84 rank 0.90 rv 2.89
+TSL 2024-11-18 iv 0.87 rank 0.46 rv 3.08
+SQQQ 2024-11-22 iv 0.50 rank 0.41 rv 5.51
+  chain_eod MSTX 2023-01-01: No data found for: option_history_eod(2023-01-01,2023-01-31,MSTX,*,*,both,60,Non
+  chain_eod MSTX 2023-02-01: No data found for: option_history_eod(2023-02-01,2023-02-28,MSTX,*,*,both,60,Non
+  chain_eod MSTX 2023-03-01: No data found for: option_history_eod(2023-03-01,2023-03-31,MSTX,*,*,both,60,Non
+  chain_eod MSTX 2023-04-01: No data found for: option_history_eod(2023-04-01,2023-04-30,MSTX,*,*,both,60,Non
+  chain_eod MSTX 2023-05-01: No data found for: option_history_eod(2023-05-01,2023-05-31,MSTX,*,*,both,60,Non
+  chain_eod MSTX 2023-06-01: No data found for: option_history_eod(2023-06-01,2023-06-30,MSTX,*,*,both,60,Non
+  chain_eod MSTX 2023-07-01: No data found for: option_history_eod(2023-07-01,2023-07-31,MSTX,*,*,both,60,Non
+  chain_eod MSTX 2023-08-01: No data found for: option_history_eod(2023-08-01,2023-08-31,MSTX,*,*,both,60,Non
+  chain_eod MSTX 2023-09-01: No data found for: option_history_eod(2023-09-01,2023-09-30,MSTX,*,*,both,60,Non
+  chain_eod MSTX 2023-10-01: No data found for: option_history_eod(2023-10-01,2023-10-31,MSTX,*,*,both,60,Non
+  chain_eod MSTX 2023-11-01: No data found for: option_history_eod(2023-11-01,2023-11-30,MSTX,*,*,both,60,Non
+  chain_eod MSTX 2023-12-01: No data found for: option_history_eod(2023-12-01,2023-12-31,MSTX,*,*,both,60,Non
+  chain_eod MSTX 2024-01-01: No data found for: option_history_eod(2024-01-01,2024-01-31,MSTX,*,*,both,60,Non
+  chain_eod MSTX 2024-02-01: No data found for: option_history_eod(2024-02-01,2024-02-29,MSTX,*,*,both,60,Non
+  chain_eod MSTX 2024-03-01: No data found for: option_history_eod(2024-03-01,2024-03-31,MSTX,*,*,both,60,Non
+  chain_eod MSTX 2024-04-01: No data found for: option_history_eod(2024-04-01,2024-04-30,MSTX,*,*,both,60,Non
+  chain_eod MSTX 2024-05-01: No data found for: option_history_eod(2024-05-01,2024-05-31,MSTX,*,*,both,60,Non
+  chain_eod MSTX 2024-06-01: No data found for: option_history_eod(2024-06-01,2024-06-30,MSTX,*,*,both,60,Non
+  chain_eod MSTX 2024-07-01: No data found for: option_history_eod(2024-07-01,2024-07-31,MSTX,*,*,both,60,Non
+MSTX 2024-11-25 iv 3.23 rank 0.97 rv 2.76
+  chain_eod CRWV 2024-01-01: No data found for: option_history_eod(2024-01-01,2024-01-31,CRWV,*,*,both,60,Non
+  chain_eod CRWV 2024-02-01: No data found for: option_history_eod(2024-02-01,2024-02-29,CRWV,*,*,both,60,Non
+  chain_eod CRWV 2024-03-01: No data found for: option_history_eod(2024-03-01,2024-03-31,CRWV,*,*,both,60,Non
+  chain_eod CRWV 2024-04-01: No data found for: option_history_eod(2024-04-01,2024-04-30,CRWV,*,*,both,60,Non
+  chain_eod CRWV 2024-05-01: No data found for: option_history_eod(2024-05-01,2024-05-31,CRWV,*,*,both,60,Non
+  chain_eod CRWV 2024-06-01: No data found for: option_history_eod(2024-06-01,2024-06-30,CRWV,*,*,both,60,Non
+  chain_eod CRWV 2024-07-01: No data found for: option_history_eod(2024-07-01,2024-07-31,CRWV,*,*,both,60,Non
+  chain_eod CRWV 2024-08-01: No data found for: option_history_eod(2024-08-01,2024-08-31,CRWV,*,*,both,60,Non
+  chain_eod CRWV 2024-09-01: No data found for: option_history_eod(2024-09-01,2024-09-30,CRWV,*,*,both,60,Non
+  chain_eod CRWV 2024-10-01: No data found for: option_history_eod(2024-10-01,2024-10-31,CRWV,*,*,both,60,Non
+  chain_eod CRWV 2024-11-01: No data found for: option_history_eod(2024-11-01,2024-11-30,CRWV,*,*,both,60,Non
+  chain_eod CRWV 2024-12-01: No data found for: option_history_eod(2024-12-01,2024-12-31,CRWV,*,*,both,60,Non
+  chain_eod CRWV 2025-01-01: No data found for: option_history_eod(2025-01-01,2025-01-31,CRWV,*,*,both,60,Non
+  chain_eod CRWV 2025-02-01: No data found for: option_history_eod(2025-02-01,2025-02-28,CRWV,*,*,both,60,Non
+  chain_eod CRWV 2025-03-01: No data found for: option_history_eod(2025-03-01,2025-03-31,CRWV,*,*,both,60,Non
+CRWV 2025-08-14 iv 1.09 rank 0.35 rv 1.28
+GTX 2025-08-20 iv 0.29 rank 0.13 rv 0.37
+QUBT 2025-10-09 iv 1.16 rank 0.31 rv 1.43
+  chain_eod ETHZ 2024-01-01: No data found for: option_history_eod(2024-01-01,2024-01-31,ETHZ,*,*,both,60,Non
+  chain_eod ETHZ 2024-02-01: No data found for: option_history_eod(2024-02-01,2024-02-29,ETHZ,*,*,both,60,Non
+  chain_eod ETHZ 2024-03-01: No data found for: option_history_eod(2024-03-01,2024-03-31,ETHZ,*,*,both,60,Non
+  chain_eod ETHZ 2024-04-01: No data found for: option_history_eod(2024-04-01,2024-04-30,ETHZ,*,*,both,60,Non
+  chain_eod ETHZ 2024-05-01: No data found for: option_history_eod(2024-05-01,2024-05-31,ETHZ,*,*,both,60,Non
+  chain_eod ETHZ 2024-06-01: No data found for: option_history_eod(2024-06-01,2024-06-30,ETHZ,*,*,both,60,Non
+  chain_eod ETHZ 2024-07-01: No data found for: option_history_eod(2024-07-01,2024-07-31,ETHZ,*,*,both,60,Non
+  chain_eod ETHZ 2024-08-01: No data found for: option_history_eod(2024-08-01,2024-08-31,ETHZ,*,*,both,60,Non
+  chain_eod ETHZ 2024-09-01: No data found for: option_history_eod(2024-09-01,2024-09-30,ETHZ,*,*,both,60,Non
+  chain_eod ETHZ 2024-10-01: No data found for: option_history_eod(2024-10-01,2024-10-31,ETHZ,*,*,both,60,Non
+  chain_eod ETHZ 2024-11-01: No data found for: option_history_eod(2024-11-01,2024-11-30,ETHZ,*,*,both,60,Non
+  chain_eod ETHZ 2024-12-01: No data found for: option_history_eod(2024-12-01,2024-12-31,ETHZ,*,*,both,60,Non
+  chain_eod ETHZ 2025-01-01: No data found for: option_history_eod(2025-01-01,2025-01-31,ETHZ,*,*,both,60,Non
+  chain_eod ETHZ 2025-02-01: No data found for: option_history_eod(2025-02-01,2025-02-28,ETHZ,*,*,both,60,Non
+  chain_eod ETHZ 2025-03-01: No data found for: option_history_eod(2025-03-01,2025-03-31,ETHZ,*,*,both,60,Non
+  chain_eod ETHZ 2025-04-01: No data found for: option_history_eod(2025-04-01,2025-04-30,ETHZ,*,*,both,60,Non
+  chain_eod ETHZ 2025-05-01: No data found for: option_history_eod(2025-05-01,2025-05-31,ETHZ,*,*,both,60,Non
+  chain_eod ETHZ 2025-06-01: No data found for: option_history_eod(2025-06-01,2025-06-30,ETHZ,*,*,both,60,Non
+  chain_eod ETHZ 2025-07-01: No data found for: option_history_eod(2025-07-01,2025-07-31,ETHZ,*,*,both,60,Non
+ETHZ 2025-10-28 iv 1.25 rank nan rv 8.15
+  chain_eod SOFX 2024-01-01: No data found for: option_history_eod(2024-01-01,2024-01-31,SOFX,*,*,both,60,Non
+  chain_eod SOFX 2024-02-01: No data found for: option_history_eod(2024-02-01,2024-02-29,SOFX,*,*,both,60,Non
+  chain_eod SOFX 2024-03-01: No data found for: option_history_eod(2024-03-01,2024-03-31,SOFX,*,*,both,60,Non
+  chain_eod SOFX 2024-04-01: No data found for: option_history_eod(2024-04-01,2024-04-30,SOFX,*,*,both,60,Non
+  chain_eod SOFX 2024-05-01: No data found for: option_history_eod(2024-05-01,2024-05-31,SOFX,*,*,both,60,Non
+  chain_eod SOFX 2024-06-01: No data found for: option_history_eod(2024-06-01,2024-06-30,SOFX,*,*,both,60,Non
+  chain_eod SOFX 2024-07-01: No data found for: option_history_eod(2024-07-01,2024-07-31,SOFX,*,*,both,60,Non
+  chain_eod SOFX 2024-08-01: No data found for: option_history_eod(2024-08-01,2024-08-31,SOFX,*,*,both,60,Non
+  chain_eod SOFX 2024-09-01: No data found for: option_history_eod(2024-09-01,2024-09-30,SOFX,*,*,both,60,Non
+  chain_eod SOFX 2024-10-01: No data found for: option_history_eod(2024-10-01,2024-10-31,SOFX,*,*,both,60,Non
+  chain_eod SOFX 2024-11-01: No data found for: option_history_eod(2024-11-01,2024-11-30,SOFX,*,*,both,60,Non
+  chain_eod SOFX 2024-12-01: No data found for: option_history_eod(2024-12-01,2024-12-31,SOFX,*,*,both,60,Non
+  chain_eod SOFX 2025-01-01: No data found for: option_history_eod(2025-01-01,2025-01-31,SOFX,*,*,both,60,Non
+SOFX 2025-10-29 iv 1.27 rank 0.58 rv 1.21
+AMZU 2025-11-07 iv 0.64 rank 0.59 rv 0.82
+TSLQ 2025-11-14 iv 1.09 rank 0.31 rv 4.10
+  chain_eod AVL 2024-01-01: No data found for: option_history_eod(2024-01-01,2024-01-31,AVL,*,*,both,60,None
+  chain_eod AVL 2024-02-01: No data found for: option_history_eod(2024-02-01,2024-02-29,AVL,*,*,both,60,None
+  chain_eod AVL 2024-03-01: No data found for: option_history_eod(2024-03-01,2024-03-31,AVL,*,*,both,60,None
+  chain_eod AVL 2024-04-01: No data found for: option_history_eod(2024-04-01,2024-04-30,AVL,*,*,both,60,None
+  chain_eod AVL 2024-05-01: No data found for: option_history_eod(2024-05-01,2024-05-31,AVL,*,*,both,60,None
+  chain_eod AVL 2024-06-01: No data found for: option_history_eod(2024-06-01,2024-06-30,AVL,*,*,both,60,None
+  chain_eod AVL 2024-07-01: No data found for: option_history_eod(2024-07-01,2024-07-31,AVL,*,*,both,60,None
+  chain_eod AVL 2024-08-01: No data found for: option_history_eod(2024-08-01,2024-08-31,AVL,*,*,both,60,None
+  chain_eod AVL 2024-09-01: No data found for: option_history_eod(2024-09-01,2024-09-30,AVL,*,*,both,60,None
+  chain_eod AVL 2024-10-01: No data found for: option_history_eod(2024-10-01,2024-10-31,AVL,*,*,both,60,None
+  chain_eod AVL 2024-11-01: No data found for: option_history_eod(2024-11-01,2024-11-30,AVL,*,*,both,60,None
+  chain_eod AVL 2024-12-01: No data found for: option_history_eod(2024-12-01,2024-12-31,AVL,*,*,both,60,None
+  chain_eod AVL 2025-01-01: No data found for: option_history_eod(2025-01-01,2025-01-31,AVL,*,*,both,60,None
+  chain_eod AVL 2025-02-01: No data found for: option_history_eod(2025-02-01,2025-02-28,AVL,*,*,both,60,None
+  chain_eod AVL 2025-03-01: No data found for: option_history_eod(2025-03-01,2025-03-31,AVL,*,*,both,60,None
+  chain_eod AVL 2025-04-01: No data found for: option_history_eod(2025-04-01,2025-04-30,AVL,*,*,both,60,None
+  chain_eod AVL 2025-05-01: No data found for: option_history_eod(2025-05-01,2025-05-31,AVL,*,*,both,60,None
+AVL 2025-12-01 iv 0.98 rank 0.78 rv 1.02
+KC 2026-03-25 iv 0.74 rank 0.26 rv 0.97
+TSLQ 2026-03-27 iv 0.92 rank 0.24 rv 0.71
+MSFD 2026-03-30 iv 0.37 rank nan rv 0.69
+  chain_eod NCIQ 2025-01-01: No data found for: option_history_eod(2025-01-01,2025-01-31,NCIQ,*,*,both,60,Non
+  chain_eod NCIQ 2025-02-01: No data found for: option_history_eod(2025-02-01,2025-02-28,NCIQ,*,*,both,60,Non
+  chain_eod NCIQ 2025-03-01: No data found for: option_history_eod(2025-03-01,2025-03-31,NCIQ,*,*,both,60,Non
+  chain_eod NCIQ 2025-04-01: No data found for: option_history_eod(2025-04-01,2025-04-30,NCIQ,*,*,both,60,Non
+  chain_eod NCIQ 2025-05-01: No data found for: option_history_eod(2025-05-01,2025-05-31,NCIQ,*,*,both,60,Non
+  chain_eod NCIQ 2025-06-01: No data found for: option_history_eod(2025-06-01,2025-06-30,NCIQ,*,*,both,60,Non
+  chain_eod NCIQ 2025-07-01: No data found for: option_history_eod(2025-07-01,2025-07-31,NCIQ,*,*,both,60,Non
+  chain_eod NCIQ 2025-08-01: No data found for: option_history_eod(2025-08-01,2025-08-31,NCIQ,*,*,both,60,Non
+  chain_eod NCIQ 2025-09-01: No data found for: option_history_eod(2025-09-01,2025-09-30,NCIQ,*,*,both,60,Non
+  chain_eod NCIQ 2025-10-01: No data found for: option_history_eod(2025-10-01,2025-10-31,NCIQ,*,*,both,60,Non
+  chain_eod NCIQ 2025-11-01: No data found for: option_history_eod(2025-11-01,2025-11-30,NCIQ,*,*,both,60,Non
+  chain_eod NCIQ 2025-12-01: No data found for: option_history_eod(2025-12-01,2025-12-31,NCIQ,*,*,both,60,Non
+  chain_eod NCIQ 2026-01-01: No data found for: option_history_eod(2026-01-01,2026-01-31,NCIQ,*,*,both,60,Non
+  chain_eod NCIQ 2026-02-01: No data found for: option_history_eod(2026-02-01,2026-02-28,NCIQ,*,*,both,60,Non
+NCIQ 2026-05-07 iv 0.43 rank nan rv 0.45
+BABX 2026-05-14 iv 0.83 rank 0.43 rv 1.00
+MSFU 2026-08-05 iv 0.59 rank 0.66 rv 1.06
+  chain_eod SMCL 2025-01-01: No data found for: option_history_eod(2025-01-01,2025-01-31,SMCL,*,*,both,60,Non
+  chain_eod SMCL 2025-02-01: No data found for: option_history_eod(2025-02-01,2025-02-28,SMCL,*,*,both,60,Non
+  chain_eod SMCL 2025-03-01: No data found for: option_history_eod(2025-03-01,2025-03-31,SMCL,*,*,both,60,Non
+  chain_eod SMCL 2025-04-01: No data found for: option_history_eod(2025-04-01,2025-04-30,SMCL,*,*,both,60,Non
+  chain_eod SMCL 2025-05-01: No data found for: option_history_eod(2025-05-01,2025-05-31,SMCL,*,*,both,60,Non
+  chain_eod SMCL 2025-06-01: No data found for: option_history_eod(2025-06-01,2025-06-30,SMCL,*,*,both,60,Non
+  chain_eod SMCL 2025-07-01: No data found for: option_history_eod(2025-07-01,2025-07-31,SMCL,*,*,both,60,Non
+  chain_eod SMCL 2025-08-01: No data found for: option_history_eod(2025-08-01,2025-08-31,SMCL,*,*,both,60,Non
+  chain_eod SMCL 2025-09-01: No data found for: option_history_eod(2025-09-01,2025-09-30,SMCL,*,*,both,60,Non
+  chain_eod SMCL 2025-10-01: No data found for: option_history_eod(2025-10-01,2025-10-31,SMCL,*,*,both,60,Non
+SMCL 2026-08-12 iv 1.52 rank 0.46 rv 2.17
+BYND 2026-08-21 iv 1.18 rank 0.17 rv 11.75
+  chain_eod PLTU 2025-01-01: No data found for: option_history_eod(2025-01-01,2025-01-31,PLTU,*,*,both,60,Non
+  chain_eod PLTU 2025-02-01: No data found for: option_history_eod(2025-02-01,2025-02-28,PLTU,*,*,both,60,Non
+  chain_eod PLTU 2025-03-01: No data found for: option_history_eod(2025-03-01,2025-03-31,PLTU,*,*,both,60,Non
+  chain_eod PLTU 2025-04-01: No data found for: option_history_eod(2025-04-01,2025-04-30,PLTU,*,*,both,60,Non
+  chain_eod PLTU 2025-05-01: No data found for: option_history_eod(2025-05-01,2025-05-31,PLTU,*,*,both,60,Non
+  chain_eod PLTU 2025-06-01: No data found for: option_history_eod(2025-06-01,2025-06-30,PLTU,*,*,both,60,Non
+  chain_eod PLTU 2025-07-01: No data found for: option_history_eod(2025-07-01,2025-07-31,PLTU,*,*,both,60,Non
+  chain_eod PLTU 2025-08-01: No data found for: option_history_eod(2025-08-01,2025-08-31,PLTU,*,*,both,60,Non
+  chain_eod PLTU 2025-09-01: No data found for: option_history_eod(2025-09-01,2025-09-30,PLTU,*,*,both,60,Non
+  chain_eod PLTU 2025-10-01: No data found for: option_history_eod(2025-10-01,2025-10-31,PLTU,*,*,both,60,Non
+  chain_eod PLTU 2025-11-01: No data found for: option_history_eod(2025-11-01,2025-11-30,PLTU,*,*,both,60,Non
+PLTU 2026-08-26 iv 0.92 rank 0.09 rv 1.90
+  chain_eod ORCX 2025-01-01: No data found for: option_history_eod(2025-01-01,2025-01-31,ORCX,*,*,both,60,Non
+  chain_eod ORCX 2025-02-01: No data found for: option_history_eod(2025-02-01,2025-02-28,ORCX,*,*,both,60,Non
+  chain_eod ORCX 2025-03-01: No data found for: option_history_eod(2025-03-01,2025-03-31,ORCX,*,*,both,60,Non
+  chain_eod ORCX 2025-04-01: No data found for: option_history_eod(2025-04-01,2025-04-30,ORCX,*,*,both,60,Non
+  chain_eod ORCX 2025-05-01: No data found for: option_history_eod(2025-05-01,2025-05-31,ORCX,*,*,both,60,Non
+  chain_eod ORCX 2025-06-01: No data found for: option_history_eod(2025-06-01,2025-06-30,ORCX,*,*,both,60,Non
+  chain_eod ORCX 2025-07-01: No data found for: option_history_eod(2025-07-01,2025-07-31,ORCX,*,*,both,60,Non
+  chain_eod ORCX 2025-08-01: No data found for: option_history_eod(2025-08-01,2025-08-31,ORCX,*,*,both,60,Non
+ORCX 2026-09-11 iv 0.97 rank 0.20 rv 0.95
+  chain_eod ASST 2025-01-01: No data found for: option_history_eod(2025-01-01,2025-01-31,ASST,*,*,both,60,Non
+  chain_eod ASST 2025-02-01: No data found for: option_history_eod(2025-02-01,2025-02-28,ASST,*,*,both,60,Non
+  chain_eod ASST 2025-03-01: No data found for: option_history_eod(2025-03-01,2025-03-31,ASST,*,*,both,60,Non
+  chain_eod ASST 2025-04-01: No data found for: option_history_eod(2025-04-01,2025-04-30,ASST,*,*,both,60,Non
+ASST 2026-10-22 iv 1.02 rank 0.40 rv 0.82
+TSLL 2026-10-30 iv 0.84 rank 0.34 rv 0.70
+events with long-put quotes 60, IV found 55, IV rank (>= 60 days history) 44
+entry IV median 87% (p10 27%, p90 134%); IV rank median 0.36; 20-day realized vol median 97%; IV/RV median 0.86 (IV below RV in 62%)
+
+30-day options, split by IV rank at 0.5 (low / high):
+  plain     low  n  27 med   +1.1 win  56% ex-top5%   +1.4 worst   -60 best  +42
+            high n  13 med  +16.7 win  69% ex-top5%   +9.1 worst   -16 best  +33
+            low IS / OOS med -1.3 (n 12) / +6.9 (n 15)
+  put1.00   low  n  29 med  -53.1 win  24% ex-top5%  -40.7 worst  -100 best +244
+            high n  15 med  -19.3 win  47% ex-top5%   -4.7 worst   -97 best +106
+            low IS / OOS med -63.6 (n 14) / -45.7 (n 15)
+  put0.90   low  n  29 med  -76.6 win  17% ex-top5%  -54.6 worst  -100 best +308
+            high n  15 med  -21.3 win  47% ex-top5%  -11.7 worst  -100 best +107
+            low IS / OOS med -76.7 (n 14) / -76.6 (n 15)
+  call1.15  low  n  27 med   -4.7 win  30% ex-top5%   -4.7 worst   -30 best  +35
+            high n  13 med   +1.4 win  54% ex-top5%   -0.2 worst   -19 best  +25
+            low IS / OOS med -3.9 (n 12) / -5.0 (n 15)
+  call1.25  low  n  27 med   -4.2 win  33% ex-top5%   -5.5 worst   -36 best  +36
+            high n  13 med   +3.3 win  54% ex-top5%   +1.5 worst   -17 best  +26
+            low IS / OOS med -7.1 (n 12) / -2.8 (n 15)
+  call1.40  low  n  27 med   -2.3 win  33% ex-top5%   -5.1 worst   -48 best  +39
+            high n  13 med   +5.9 win  54% ex-top5%   +3.2 worst   -17 best  +28
+            low IS / OOS med -3.5 (n 12) / -1.3 (n 15)
+
+30-day options, split by IV/RV at 1.0 (low / high):
+  plain     low  n  30 med   +8.4 win  60% ex-top5%   +6.1 worst   -60 best  +38
+            high n  18 med   +5.2 win  67% ex-top5%   +2.2 worst   -30 best  +42
+            low IS / OOS med +0.0 (n 13) / +10.8 (n 17)
+  put1.00   low  n  34 med  -20.5 win  44% ex-top5%   -9.6 worst  -100 best +155
+            high n  21 med  -53.1 win  24% ex-top5%  -42.2 worst  -100 best +244
+            low IS / OOS med -44.1 (n 15) / -8.8 (n 19)
+  put0.90   low  n  34 med  -63.9 win  38% ex-top5%  -25.2 worst  -100 best +137
+            high n  21 med  -76.6 win  14% ex-top5%  -61.4 worst  -100 best +308
+            low IS / OOS med -71.4 (n 15) / -46.7 (n 19)
+  call1.15  low  n  30 med   -2.8 win  43% ex-top5%   -0.0 worst   -30 best  +31
+            high n  18 med   -3.6 win  33% ex-top5%   -5.4 worst   -25 best  +35
+            low IS / OOS med -2.6 (n 13) / -4.3 (n 17)
+  call1.25  low  n  30 med   -3.4 win  43% ex-top5%   -0.4 worst   -36 best  +32
+            high n  18 med   -1.5 win  44% ex-top5%   -4.6 worst   -26 best  +36
+            low IS / OOS med -4.4 (n 13) / -2.5 (n 17)
+  call1.40  low  n  30 med   -1.1 win  43% ex-top5%   +0.2 worst   -48 best  +31
+            high n  18 med   -0.7 win  44% ex-top5%   -3.5 worst   -30 best  +39
+            low IS / OOS med -2.3 (n 13) / -0.8 (n 17)
+
+45-day options, split by IV rank at 0.5 (low / high):
+  plain     low  n  27 med   +1.1 win  56% ex-top5%   +1.4 worst   -60 best  +42
+            high n  13 med  +16.7 win  69% ex-top5%   +9.1 worst   -16 best  +33
+            low IS / OOS med -1.3 (n 12) / +6.9 (n 15)
+  put1.00   low  n  19 med  -38.5 win  32% ex-top5%  -37.6 worst  -100 best  +77
+            high n  10 med  +10.4 win  50% ex-top5%   +2.3 worst   -63 best +106
+            low IS / OOS med -39.0 (n 10) / -38.5 (n 9)
+  put0.90   low  n  19 med  -62.5 win  21% ex-top5%  -52.2 worst  -100 best  +90
+            high n  10 med   +8.2 win  50% ex-top5%   -7.1 worst  -100 best +107
+            low IS / OOS med -67.0 (n 10) / -44.0 (n 9)
+  call1.10  low  n  19 med   -4.1 win  32% ex-top5%   -5.3 worst   -28 best  +26
+            high n  10 med   +7.8 win  60% ex-top5%   +2.4 worst   -18 best  +23
+            low IS / OOS med -3.7 (n 10) / -4.1 (n 9)
+  call1.15  low  n  19 med   -4.1 win  37% ex-top5%   -5.1 worst   -33 best  +29
+            high n  10 med   +9.5 win  60% ex-top5%   +3.6 worst   -12 best  +25
+            low IS / OOS med -3.0 (n 10) / -4.1 (n 9)
+  call1.25  low  n  19 med   -3.3 win  42% ex-top5%   -4.7 worst   -38 best  +29
+            high n  10 med  +10.7 win  60% ex-top5%   +4.8 worst   -12 best  +26
+            low IS / OOS med -2.0 (n 10) / -3.3 (n 9)
+
+45-day options, split by IV/RV at 1.0 (low / high):
+  plain     low  n  30 med   +8.4 win  60% ex-top5%   +6.1 worst   -60 best  +38
+            high n  18 med   +5.2 win  67% ex-top5%   +2.2 worst   -30 best  +42
+            low IS / OOS med +0.0 (n 13) / +10.8 (n 17)
+  put1.00   low  n  25 med  -21.7 win  48% ex-top5%  -10.0 worst  -100 best +106
+            high n  11 med  -36.7 win  18% ex-top5%  -45.8 worst  -100 best  +20
+            low IS / OOS med -35.8 (n 12) / +17.3 (n 13)
+  put0.90   low  n  25 med  -46.7 win  40% ex-top5%  -24.7 worst  -100 best +107
+            high n  11 med  -44.0 win   9% ex-top5%  -59.6 worst  -100 best  +20
+            low IS / OOS med -60.0 (n 12) / -30.0 (n 13)
+  call1.10  low  n  22 med   -2.2 win  50% ex-top5%   -0.1 worst   -28 best  +26
+            high n  11 med   -4.1 win  18% ex-top5%   -6.5 worst   -19 best   +7
+            low IS / OOS med -2.2 (n 10) / -0.2 (n 12)
+  call1.15  low  n  22 med   -2.0 win  50% ex-top5%   +0.2 worst   -33 best  +29
+            high n  11 med   -4.1 win  27% ex-top5%   -5.7 worst   -20 best   +8
+            low IS / OOS med -2.0 (n 10) / +0.4 (n 12)
+  call1.25  low  n  22 med   -1.6 win  50% ex-top5%   +0.9 worst   -38 best  +29
+            high n  11 med   -3.3 win  36% ex-top5%   -5.2 worst   -25 best   +9
+            low IS / OOS med -2.0 (n 10) / +1.5 (n 12)

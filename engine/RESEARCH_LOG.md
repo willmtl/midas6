@@ -17648,6 +17648,27 @@ sign between IS and OOS, as the VXN proxy did. Backlog 5 closed.
 ## (199) Short-squeeze dip entry: forward paper test started (2026-12-24)
 - Log 198's lone survivor (buy 5% under the open the day after a top-0.5% alarm name rises >= 25% in 3 sessions; stop -25%, target +30%, 10 sessions) is likely chance, but it is the only long entry positive in both halves, so its signals are logged forward to paper/squeeze_dip.jsonl by the daily squeeze-fade paper job. Judge at >= 30 signals by forward median. First run: 3 signals. Report: engine/reports/squeeze_entry4.md.
 
+## Sharpe-3 round 31 final: weekly implied-volatility signals, full 2020-2026 sample (2026-12-25) — refuted
+
+Fetch finished: `backend/_iv_wk`, 208 dates, top 200 stocks by dollar volume. Every 5th trading day from 2025-10 on, every 10th before
+(thinned because of ThetaData session contention; signals are carried forward daily with a max age). Direct ThetaData login (THETA_DIRECT=1),
+single fetcher enforced by a file lock, 25-minute stall watchdog. Test: `IV_DIR=_iv_wk IV_AGE=21|10 python sharpe3_iv.py` (long-short decile books, 25 bp).
+
+Signal alone (IS 2020-03..2022 / OOS 2023+, no-10-best OOS), IV_AGE 21:
+
+| signal | IS | OOS | no-10-best OOS | corr with p4 | p4 + .5 z OOS |
+|---|---|---|---|---|---|
+| call-put IV spread | -0.64 | 0.04 | -0.61 | 0.19 | 2.37 |
+| put skew | -0.19 | 0.37 | -0.19 | 0.02 | 2.49 |
+| IV premium over realized | 0.12 | 0.08 | -0.61 | 0.08 | 2.43 |
+| term structure (far - near) | 0.53 | -0.27 | -0.95 | -0.12 | 2.45 |
+
+Four-signal portfolio alone: IS 2.95 / OOS 2.53 / no-10-best 2.10. IS-picked weight is 0 for three signals; term gets 0.75 on IS (3.14) and
+falls to OOS 2.38 / no-10-best 1.93. IV_AGE 10 is worse (call-put IS -0.96, term OOS -0.61; IV premium k .25 gives OOS 2.50 vs 2.53).
+By year, no signal has a consistent sign (call-put 2023 +2.37 but 2021 -1.59, 2025 -1.75).
+
+Verdict: refuted. None of the four option-implied cross-sectional signals is positive out of sample after removing the 10 best days, and
+every blend lowers the four-signal portfolio out of sample. The interim skew lead (+1.08 on the partial weekly sample) did not survive the IS years.
 ## 2026-12-24 XBI options rerun with full 2024 data (`smallcap_xbi_stack.md`, `smallcap_dcal_xbi.md`)
 Theta Terminal session dead ("Invalid session ID"); fetched XBI 2024-08..12 chains with the thetadata Python library
 directly (main now uses the library only; Terminal removed). XBI full stack 23.20% / 1.09 / -24.47% (was 21.87% / 1.05);
@@ -17700,6 +17721,13 @@ live 20.01 vs hold 10.44. Confirmed: timed covered calls beat holding shares on 
 - Precision (+50% in 10 sessions): best stacks 4.7% IS / 1.2% OOS (all three), 7.0% / 6.3% (alarm + fee), vs the alarm alone 7.6% / 6.7%. No gain.
 - Entries (log 196 grid): 0 of 558 configs positive in both halves; IS-best all-three early +15%: IS +5.0% (n36), OOS -14.5% (n42). Report: engine/reports/squeeze_classic.md.
 
+## 2026-12-24 Reg SHO options: implied volatility and IV rank (refuted)
+On the 60 long-put events of the Reg SHO short study, ATM IV comes from the EOD chain (parity spot, nearest 30 days) and IV rank from the prior 252 sessions.
+- Entry IV median 87%, IV rank median 0.36, IV/RV median 0.86 (IV below realized in 62%). The options are not overpriced against the name's own history.
+- Low IV rank (< 0.5) is the worst bucket: 30-day ATM put -53%, call hedge -4.7%, plain short only +1.1%.
+- High IV rank looks good: 30-day put -19%, 45-day put +10%, plain short +16.7%. But the puts are IS +33/+48 and OOS -28/-21 on n 4-8. The call hedge is IS +0.6 and OOS +1.4, -2.8 without its best trade.
+- IV/RV < 1 halves the put loss but is still negative in IS.
+- Report: `engine/reports/regsho_iv_rank.md`.
 ## 2026-12-24 Wheel's weak-day call timing on the RSI(2) dip-buy sleeve; cheap-implied-vol stock replacement (refuted)
 
 engine/experiments/rsi2_weakday_call.py: call sold only on weak days (EMA50, residual DD score, red day) on held sleeve days.
@@ -17724,20 +17752,205 @@ Up-beta minus down-beta vs SPY, trailing 252d, flagship small-cap panel, monthly
 - Index blackout timing on SPY/QQQ (`backend/buyback_blackout.py`): quintiles not monotonic, placebo p 0.28-0.98 in-sample.
 - No tradable buyback edge; the shrinker book's exposure = USMV. Panel `_bb/buyback_panel.csv` rebuilt with START=2009. Report: engine/reports/buyback_tradable_search.md.
 - 45k–55k pair: Deribit 1JAN27 smile gives 73.0% vs market 68%; 55k–60k rich (7.1% vs 10%). Edge ~5 points before spread, within model error; ~27% chance of losing the full $0.68. Report: engine/reports/btc_range_vs_options_iv.md. Kalshi book: pair fills at 0.667 (~+3¢ after fee); only 50k–55k YES at 0.27 keeps an edge (~+4.3¢); no buy-all arbitrage (asks sum 1.006).
+- Follow-up 9 (2026-12-24, "do it all": `bull_call_swing2.py`, `bull_call_ivr.py`, `swing_universe.py`): all ~100 names (153 trades,
+  round 1 booked on exit day: 3.07 / OOS 2.69). Round 2 marks the sleeve daily over 48 variants (30/45/60d, ATM or 5% ITM, +5/+10%,
+  expiry / swing / take profit): all 1.9-2.3, IS pick 45d ATM +5% expiry 2.30 / OOS 2.32 vs base 2.90 / 2.65. Gates (earnings,
+  IV/RV, QQQ vol) don't reach base; all three 2.84 on 7 trades. Placebo on random days: median -69% vs +42% real, so the signal is
+  real. Shares on the same entries, daily: 3.08 / IS 3.30 / OOS 2.77 (positive). Top 300: ranks 101-300 +9.4%/trade 77% win (vs
+  +12.0% 84%), blend 2.87; top 300 at fixed f 2.71. IV study: calls when IV/RV is low +69%/trade median +82% vs +0.7% when high,
+  but at equal risk (k 0.19) calls 2.76 vs shares 3.08 and the hybrid 2.90; IV rank on full-chain names only 13 trades; QQQ IV
+  cooling: no hybrid beats all-shares IS. Take-profit trigger bug (50/75% of width, not of max profit) fixed; rerun in
+  engine/.cache/bull_call_tp.log. Verdict: bull call does not reach Sharpe 3; shares on swing entries do. Paper-trade shares.
+  (engine/reports/bull_call_all.md)
 
 ## (204) polymm: Polymarket up/down market-making research build (2026-12-24)
 - New folder polymm/ (stdlib Python): recorder (gamma discovery, CLOB market channel, Binance bookTicker, official resolutions), fair value P(Up) from Binance 60 s TWAPs + EWMA vol, Avellaneda-Stoikov style quoter with requote threshold and optional step-ahead, FIFO queue paper exchange (cancels assumed behind us, latency param, Binance lead param), backtest report (window tails/halves, markouts 5/30/60 s, queue-ahead and time-to-expiry splits), live runner (paper; --live real orders untested, needs scanned py-clob-client). Compose service polymm-recorder.
 - Smoke backtest on 12 min of data: 12 windows, total +$96 from one window, -$9 without the best 5%; 30 s markout median negative. Not a verdict: needs 2-4 weeks of recording. Report: engine/reports/polymm_build.md.
 
+
+## 2026-12-24 Noise-band momentum paper trade on real IBKR QQQ quotes: cost ~0.25 bp a side, tails unchanged
+- New `engine/experiments/noise_band_paper.py`: replays the hourly paper rules on IBKR 1m bars and prices each fill at that minute's bid/ask (BID_ASK bars). Backfilled 2026-06-01..12-24; extends a day per run.
+- Replication vs Polygon on 127 overlap days: correlation 1.000, 0 days off by > 5 bp.
+- Half spread median 0.22 bp (p90 0.42); fill vs 1m open mean -0.11 bp. Real quotes: sum 11.0%, Sharpe 2.08 (1 bp backtest charge: 1.68); without top 5 days -0.5%.
+- Also: `engine/live/overlays_live.py` now appends every combo order (mid, natural, fill) to overlays_fills.csv, for the weekly calendar fill-vs-mid paper trade (needs the IBKR paper gateway; the live TWS API is read-only).
+- Report: engine/reports/noise_band_paper.md.
+## 2026-12-24 Short-option follow-ups: overnight single leg, buying intraday straddles, new 0DTE intraday conditions, all refuted (lead: VIX > 30)
+- Report `engine/reports/short_option_followups.md`; scripts `engine/experiments/short_leg_carry.py`, `intraday_short_cond.py`.
+- Overnight single short leg / straddle / strangle (SPY, QQQ): only unhedged SPY short put .25 positive both halves
+  (+1.2 bp, t 1.9, worst -312 bp); hedged ~0, so it is market drift. Straddle executable -1.1 bp vs mid +1.2.
+- Long straddle 09:45 -> 15:55: SPY -4.5 bp (t -3.8), QQQ -7.0 (t -4.4); short side also negative executable.
+- 0DTE midday short spreads under rv/iv, trend, opening-range, VIX, ADX conditions: executable negative on all days;
+  t >= 3 in 16 of 1,476 rows vs t <= -3 in 107. Only cluster VIX > 30 (SPXW trend spread 12:30 +7.1% of risk, t 5.4,
+  n 56) but ~80% of those days are 2020/2022: lead only, paper-trade next high-VIX spell.
+- Bias found: `intraday.frame` drops strikes with a bid-0 side, hiding big-move losers at the close mark (fake
+  Sharpe 5-6 before fix). `qqq_overnight_condor.py` shares it; refuted verdict unchanged.
 ## 2026-12-24 Buyback follow-through (track record) and opportunistic announcements: refuted
 8-K new-program announcements (1,309) split by prior share retirement and by the 63-session move before the filing. Proven
 buyers lag talkers in-sample; the after-a-fall subset is SPY-like 2021+ (Sharpe 0.78 vs 0.75) and matches the after-a-rise
 group in-sample. No edge. Report `engine/reports/buyback_followthrough.md`.
 
+## 2026-12-24 Buyback authorization size: day-after open-to-close drift (LEAD, paper trade)
+1,325 new-program 8-Ks with the dollar authorization parsed from the text and point-in-time market cap. Multi-day drift after the
+reaction: none. Open to close of the session after the filing, vs SPY: authorization >= 5% of market cap IS med +0.35% net of 10 bp
+(n 209), OOS 2021+ med +0.21% net, mean +0.45%, t 3.0 (n 633); < 5% control about 0; big beats small in every gap bucket; $1B+
+market cap carries it (OOS $1-5B med +0.50%, > $5B +0.30%). Candidate: market-on-open/market-on-close, >= 5% and >= $1B. Report
+`engine/reports/buyback_authsize.md`.
 ## (205) polymm: Polymarket historical data check (2026-12-24)
 - No historical order book anywhere: CLOB `/book` and WebSocket are current-state only; no bulk download; third parties (Goldsky, Dune, Allium) carry on-chain trades, not books. A queue-aware maker backtest needs our own recording (polymm-recorder).
 - Available now: `data-api.polymarket.com/v2/trades?condition=<id>` (on-chain fills, 1 s block timestamps, cursor pages, 3-year window; `start`/`end` ignored without `user`); `v2/prices-history?token_id=&start=&end=&bucket_seconds=` (1-min kept >= 7 days, 5-min >= 60 days, ranges <= 15 days). v1 data-api and CLOB `prices-history` return "retired". polymm code uses neither. Report: engine/reports/polymm_build.md.
+## 2026-12-24 Buyback authorization trade, iterations 2-4: extended-hours entry doubles the edge
+Big new buyback authorization (>= 5% of market cap, $1B+), excess vs SPY. Refuted: 20-session hold by SPY regime (bull
+OOS median -0.60%), later intraday entries (09:45 kills it), stops, earnings-only filter in the stack overlay (2.57 vs
+2.59). Helps: market cap $1-5B (5%-trimmed mean +0.72% IS / +0.64% OOS vs +0.36/+0.27% over $5B); stack overlay w 0.25
+Sharpe 2.36 -> 2.59 (2.64 with $1-5B only). Big one: enter in extended hours 5 min after the 8-K acceptance, exit next
+session close: OOS net 40 bp median +1.12% (n 268) vs +0.43% from the open, IS +1.50%; 9/10 years positive. Entry bars
+thin (median $64k); fills unmeasured: paper log next. Report `engine/reports/buyback_authsize.md`.
 
-## (206) polymm: first backtest, 18.5 h holiday recording, default params (2026-12-25)
+## 2026-12-24 Reg SHO short lead, deeper look: the fee sorts it (new lead)
+Sample: every Nasdaq threshold-list joiner 2019-09..2026-11, shortable at IB (n 944); 20-session short with real borrow, 20 bp a side.
+- The breakout + optionable >= $10 lead (n 53, +4.4%) is refuted on the wider >= $10 breakout set: n 307, median +0.7, IS -1.2, OOS +4.8.
+- Holding 5-40 sessions and the IWM hedge do not change it.
+- The squeeze flag (shares available falling) flips sign between IS and OOS.
+- Entry IBKR fee sorts it monotonically. Joiners >= $10 with fee >= 100%, IWM-hedged: n 63, median +11.0, ex-top5% +7.8, IS +6.3 (n 17) / OOS +11.4 (n 46), worst -93.
+- Below $10, squeezes eat it (ex-top5% near 0).
+- Lead: paper trade with small size. Threshold chosen post hoc; weight in 2025-26.
+- Report: `engine/reports/regsho_lead_deep.md`.
+## 2026-12-24 Noise-band momentum: best days cannot be picked in advance (refuted)
+- 9 features known by 10:00 (gap, 10:00 move, band width, VIX, rv5/rv60, prior day rule return / QQQ move, FOMC/CPI/payrolls, weekday), quintiles cut on IS 2020-23.
+- Top-10% days hold 243% of the sum; they are unscheduled news trend days (2025-04-09 +8.6%). Strongest marker: a big 10:00 move, 2x enrichment IS, 1.4x OOS.
+- 14 single-feature filters: IS-best (after a losing day) 2.27 IS / 1.16 OOS vs no filter 1.59 / 1.22. Take every signal. Report: engine/reports/noise_band_topdays.md.
+## 2026-12-24 VIX>30 midday 0DTE spread lead: not confirmed (`experiments/vix_high_spread.py`)
+- Report `reports/vix_high_spread.md`. Threshold-sensitive: SPY 12:30 put spread settle VIX 25-30 -0.7, >28 +3.9, >30 +5.8.
+  It doesn't rise smoothly with VIX. ~80% of days are 2020/2022 (one regime), month-clustered t 2-3.6, out-of-sample 16 days (exe -0.8).
+  SPY/QQQ/SPXW share the days, so they are one signal, not three. Watch-list / paper only.
+
+## 2026-12-25 High IBKR borrow fee as a short signal, all US names (fee alone refuted; Reg SHO interaction holds)
+4693 events: a name's fee first reaches 50 / 100 / 200% after 30 days below; shortable, price >= $5/$10, $1M/day, 2017-2026. Short 20 sessions, real fee, IWM hedge.
+- The fee alone loses: >= $10, fee >= 100%, median -5.7% (n 890; IS -5.2, OOS -6.4). This holds at every threshold, every horizon from 5 to 40 sessions, IS and OOS.
+- The same events while on the Reg SHO threshold list: fee >= 100% median +6.9% (n 43; IS +2.9, OOS +12.2; ex-top5% +9.0; worst -28); fee >= 200% median +12.5% (n 35).
+- The lead narrows to Reg SHO list plus fee >= 100%. Still a paper-trade lead (about 20 IS trades).
+- Report: `engine/reports/fee_shock_short.md`.
+## 2026-12-24 Live stack contradictions settled, best mix toward live (`experiments/stack_live_fix.py`)
+- Report `reports/stack_live_fix.md`. Per-leg recombination of the live stack (A+3D take 4x, wait), 2020-03 to 2026-12.
+- Held-shares bull put spread stays: live 46.26 / 2.34 / -10.95 vs without it 37.46 / 2.29 / -8.50; OOS Sharpe tied 2.17, CAGR -9.5.
+- Calendars only when the prior VIX > 13: 46.31 / 2.35 / -10.91 (gate off on 5% of sessions, neutral here); added to overlays_live.py (FRED VIXCLS).
+- New `backend/swing_sleeve_live.py` (print-only 4% pullback sleeve signals); overlays TARGETS: shells/flagship out, sleeve and BTC in.
+- Blocked: live TWS has no API market data (Error 10089); calendar paper trade needs a paper session (gateway credentials or port 7497).
+
+
+## 2026-12-24 Noise-band momentum tails: survives as a mix diversifier at the real cost (`experiments/noise_band_tails.py`)
+- Report `reports/noise_band_tails.md`. Live IBKR half spread 0.22 bp. Paper rule at 0.3 bp: median day -2.7 bp, -12% without its top 5% of days, but positive every year (OOS Sharpe 1.69).
+  Mix +0.3 (1x hourly): 3.02 -> 3.18 (OOS 2.61 -> 2.73), still 3.06 / 2.65 without its top 20 days. Vol-target at 1 bp doesn't survive. Crash-hedge sleeve; rerun the paper check monthly.
+
+## 2026-12-24 Buyback authorization lead: execution realism (`experiments/buyback_authsize_exec.py`)
+- Official open -> close (market-on-open / market-on-close) net 10 bp: mean +51 median +41 t 3.5, OOS without top 10 +24. Entry at 09:35 costs median 15 / mean 29 bp and kills it (OOS t 1.1); 09:31 is as good as the open.
+- Edge sits in names with < $284M daily dollar volume. Dec 2026 paper candidates HRB, ASO, CIEN, TRMB, ONB. Report `reports/buyback_authsize_exec.md`.
+
+## 2026-12-24 Weekly QQQ double calendar fills from trade prints (`experiments/calendar_fill_prints.py`)
+- ThetaData prints vs NBBO on the calendar's own legs, 155 cycles 2023-2026, 1.05M prints. Fill cost near the close (0 = mid, 1 = natural): median 0.68 per cycle (middle half 0.52-0.84), 77% of cycles under the 0.85 break-even; combo prints ~0.52, single-leg ~0.96.
+- Marginal: +1.7 CAGR, -0.03 Sharpe at 0.68. Keep only if combo orders reach ~0.5; next is the live IBKR combo paper test. Report `reports/calendar_fill_prints.md`.
+## 2026-12-24 Parked ideas 4 and 25 inside the full stack (engine/reports/ideas25_park.md)
+In-the-money covered call (0.60 / 0.70 delta after assignment) replacing the live 0.50 call: stack Sharpe 2.23 / 2.21 vs
+2.34, CAGR -4 to -5 points, IS and OOS both worse: refuted. Conformal put strike (5 / 7.5 / 10 / 12.5 / 15% band of the
+5-day z-score, trailing 3y): full-period Sharpe 1.73 / 2.28 / 2.36 / 2.22 / 2.26 vs 2.34, IS worse at every setting
+(<= 2.40 vs 2.48), OOS better at 3 of 4 reasonable settings (2.37-2.42 vs 2.24), CAGR -2 to -5 points. Lone peak at 10%:
+not adopted, watch item (recheck OOS mid-2027). Fixed 0.15-delta put: 1.82 Sharpe (OOS 1.57), so conformal is not just
+a lower delta. Code: engine/experiments/ideas25/stack_park.py.
+## 2026-12-24 Noise-band momentum: skip the day after a big move, best filter so far (hindsight caveat)
+- Skip the day when the prior-day QQQ move is in the IS top 20% (band units), skipped days held flat. Sharpe 1.43 to 2.00 (IS 1.59 to 2.27, OOS 1.22 to 1.64). OOS without the top 5 days 10.6% to 18.9%. Skipped days mean -6.5 bp. Placebo p 0.000. Better in 5 of 6 years. SPY improves too; IWM does not.
+- Not volatility timing: vol-target sizing alone gives 1.45, and the flag correlates 0.11 with vol rank.
+- Found after seeing OOS, so paper-trade it live first. Report: engine/reports/noise_band_skipbig.md.
+
+- 2026-12-24 bull call follow-up 10: calls by delta 0.30-0.95 (risk-matched) score 2.74-2.76 blend vs shares 3.08; dynamic delta by IV/RV or drawdown picks shares in every IS bucket. engine/reports/bull_call_all.md.
+- 2026-12-24 bull call follow-up 11: true IV rank (ThetaData EOD greeks, new iv_eod cache) on 155 of 158 swing trades. Pullbacks fire at high IV (median rank 0.92). Calls lose 0.4 IS at high IV rank; low IV rank (10 trades) ties shares; best hybrid (call d0.7 if rank < 0.20) 3.085 vs shares 3.082, OOS equal. engine/reports/bull_call_all.md.
+- 2026-12-24 bull call follow-up 12: bull call spreads with delta legs (54 variants: 30/45/60d, long d0.5-0.85, short d0.2-0.3, swing/expiry/tp50 exits), risk-matched: 2.62-2.77 blend; best 30d d0.85/d0.2 to expiry 2.77 / IS 2.90 / OOS 2.61 vs shares on the same trades 3.06 / 3.29 / 2.74. Earlier take-profit rerun (% strikes) best 2.22. No bull call reaches 3. engine/reports/bull_call_all.md.
+- 2026-12-24 bull call follow-up 13: delta spreads at 90/120/180d expiry (36 variants) 2.63-2.75 blend; best 90d d0.85/d0.2 swing exit 2.75 / IS 2.85 / OOS 2.63 vs shares same trades 3.08. Bull call ceiling 2.77 across all families; goal Sharpe 3 not reached. engine/reports/bull_call_all.md.
+- 2026-12-24 bull call follow-up 14: sleeve size grid (0.5-4x shares' risk) and 50/50 shares + spread: best spread 2.86 at the smallest size (below base 2.90), mix 2.99 vs shares 3.08. engine/reports/bull_call_all.md.
+
+## (206) Kalshi daily BTC range buckets vs lognormal (DVOL / 7-day realized vol): loses everywhere (2026-12-24)
+- 874 daily KXBTC 5 pm ET events (2024-06 → 2026-12), buckets within 6% of spot, hourly candle asks/bids, taker fee 0.07·P·(1−P); entries 24/12/6/3/1 h before the close.
+- Model is calibrated to outcomes; market mid overprices the 0–2% buckets (4.5% vs 0.4% won), but that's the spread, not something you can capture.
+- Every vol × edge cell (0/2/5/10 points) loses in both IS (2024–25) and OOS (2026); bigger model edge = bigger loss (adverse selection). Buying YES hits 2–8%, −32% to −82% per dollar; buying NO hits 57–85% but still loses after spread and fee.
+- Only the far-bucket NO cells (2+ sd) were positive, and only IS (+3% per dollar); OOS −4% to −6%. Dead.
+- Implication for the year-end bet in (203): a vol model beats neither the book nor the fee on short horizons; the 50–55k YES edge there stays unconfirmed. Report `reports/kalshi_btc_range.md`.
+## 2026-12-25 Free-cash-flow yield book full test: not alpha, dropped
+- Correction: the 2.65 out-of-sample Sharpe was p4 + 0.5 FCF yield (p4 alone 2.55); the book alone is about 0.1.
+- Back to 2016 (2016-19 never seen before): long/short 0.73 / 0.60 / 0.09 (2016-19 / 2020-23 / 2024+). Sector-neutral 0.08 (2016-19 -0.34). Positive FCF only -0.02. Without the 5 best months it is negative in every period.
+- The edge is a sector bet: short cash burners. The cheap side is flat, and the edge has faded since 2024. Not worth paper-trading. Report: engine/reports/fcf_full.md.
+- Follow-up: at-the-money weekly calls instead of stock on the buyback authorization day: refuted. OOS ask-to-bid median
+  -37% (spread a median 50% of premium), mid-to-mid 0.0% (n 388).
+## (207) Short-squeeze detection: volume, option skew, borrow, EODHD attention, days to cover, insider buying combined: refuted (2026-12-24)
+- 1,993 first-day top-2% alarm events (IS 1,193 / OOS 800), base rate 7.5% / 5.5%; ThetaData EOD chains (95% coverage), IBorrowDesk, EODHD sentiment and insider buys; one L2 logistic fit on IS.
+- Detection AUC IS | OOS: alarm 0.514 | 0.608, combined 0.743 | 0.618; top-third precision OOS 7.4% alarm vs 6.7% combined. IS gain is overfit.
+- Hits vs misses barely differ on any input; insider buys on only 280 events. Entries: combined top third worse than all events in every config (time 10, stop -25%, target +30%: OOS median -2.1% vs -0.2%). Report: engine/reports/squeeze_combo.md.
+
+### 2026-12-25 Best long-only combo with dynamic allocation (`swing_wheel/combo_longonly_regime.py`, `combo_longonly2.py`) — report `engine/reports/combo_longonly_regime.md`
+Goal: best CAGR + Sharpe without shorting (shells, short QQQ, ATM short, L/S CEF/ETF, ETF trend, FX carry out). Excess-of-bills Sharpe.
+- Round 1, regime weights (QQQ 200d trend x 20d vol) over stack+swing / RSI(2) / CEF / QQQ / TLT / GLD / bills: OOS 2.18-2.30, all below static and below the vol5 guard alone (2.39). REFUTED: overfit.
+- Round 2: guarded stack+swing 65% + shares on swing entries 10% + RSI(2) 25%: 30.4% / 2.79 / -7.3% (IS 2.99, OOS 2.56, ex top 10 days 2.53); x1.5: 48.0% / 2.77 / -10.9% (OOS 45.1% / 2.54). Ridge: RSI(2) 15-35% all OOS 2.53-2.59. 20d vol targeting hurts (2.49).
+- Best long-only result; dynamic part that holds = vol5 > 35% guard only.
+## 2026-12-25 Buyback authorization lead by market cap (`experiments/buyback_authsize_mcap.py`)
+- Open -> close net 10 bp: $2-5B median +86 bp, t 3.4, without top 5 +75, OOS median +70 (n 96). $5-50B median ~+40 but t 1.3. $1-2B and > $50B ~0 or negative.
+- 8 pre-2017 rows in buyback_authsize_exec_rows.csv had been traded on 2017-01-04 (first 1m-bar day); dropped here. Report `reports/buyback_authsize_exec.md`.
+
+## 2026-12-25 Noise-band momentum, always positive? (`experiments/noise_band_positive.py`)
+- Stand-alone, no filter makes it quarter-positive. Skip-day-after-big-move: negative quarters 5 to 3 of 28, without top 5% days -11% to +20%, IS/OOS Sharpe 2.17/1.45. The own-trend gate (60 days) only trims the worst quarter; 20 days hurts.
+- As a sleeve: full mix + 0.3 skip-big has 0/28 negative quarters (mix alone: 1), worst quarter +2.0%, Sharpe 3.57/2.75. About 9% of months stay negative. Report `reports/noise_band_always_positive.md`.
+
+### 2026-12-25 Long-only combo round 3, all positive long-only techniques (`swing_wheel/combo_longonly3.py`)
+Added buyback day trade long-only, noise-band long-only, bull call spread sleeve, shares sleeve through 2026-11. Best static (IS fit): guarded stack+swing 40% + shares 10% + buyback 10% + noise-band long-only 40%: 25.4% / 3.10 / -4.8%, IS 3.33, OOS 2.81, ex top 10 days 2.92; x1.5 39.8% / 3.08 / -7.2%. Bull call, RSI(2), CEF get 0. Regime weights / scales (trend, vol, off-high, 5d drop) OOS <= 2.79: static wins. `engine/reports/combo_longonly_regime.md`.
+
+### 2026-12-25 Long-only combo at 50% CAGR (`swing_wheel/combo_longonly_cagr50.py`)
+Overlay: full guarded stack+swing + shares 0.1 + buyback day trade 0.1 + noise-band long-only 0.4 (intraday legs on day buying power): 54.0% / 2.96 / -11.3%, IS 57.2% / 3.24, OOS 50.1% / 2.64 / -9.3%. Round 3 mix x2: 55.7% / 3.07 / -9.5% (OOS 49.3%). Years 2021 +19%, 2024 +8%. `engine/reports/combo_longonly_regime.md`.
+## (208) Short-squeeze detection + float size, borrow utilisation proxy, retail order flow: refuted; Reddit blocked (2026-12-25)
+- Same 1,993 events as (207); added 10-K float (60% coverage), SI / (SI + IBorrowDesk available) as utilisation proxy (52%), and Boehmer-Jones-Zhang-Zhang retail buy / sell volume from Polygon trades d-4..d (100%).
+- Combined AUC IS | OOS 0.755 | 0.621 vs alarm 0.514 | 0.608; OOS top-third precision 5.8% vs alarm 7.4%. Utilisation and retail imbalance flip sign IS vs OOS; only SI / float is stable (0.57 | 0.55), already known.
+- Entries: combined top third still worse than all events (time 10, stop -25%, target +30%: OOS median -2.4% vs -0.2%). Reddit mentions blocked (Arctic Shift API down, dated WSB dump gated). Report: engine/reports/squeeze_combo.md (follow-up section).
+
+
+## (209) Stock-offering (at-the-market) short paper trade started (2026-12-25)
+- Sharpe-3 round 44 lead (mix OOS 3.12, tail-driven: no-10-best 2.73) moved to a forward paper trade: `engine/experiments/atm_paper.py`, Celery `atm-paper-daily` 23:30 UTC weekdays Rerun on the corrected reference 3.17 / 2.82 / 2.41: raw w .7 OOS 3.06 / no-10-best 2.67; without the best 5% of trades 2.81 / 2.40 (= reference).
+- New 8-K "at-the-market offering" filings (last 4 days), backtest filter (close >= $3, dollar volume $1-10M, 90-day dedupe), IBKR fee + shares at entry, daily fee marks; short at next open if fee >= 10% and shares available, 21 sessions vs SPY, 25 bp a side
+- Test window 30 days: 4 filings pass the filter, 1 tradeable (fee 248%, 10k shares). Verdict after >= 30 closed shorts. [report](reports/atm_paper.md)
+
+## (210) High IBKR borrow fee (>= 100%) as a short signal: refuted (2026-12-25)
+- `engine/experiments/high_fee_short.py`: IBorrowDesk fee first crossing >= 100% with shares, >= $10, $1M+ dollar volume, 90-day dedupe; 807 trades 2015-2026 (IS 398 / OOS 409); short 20 sessions at the real daily fee, 25 bp a side
+- Short median -6.9% (SPY-hedged -5.7%), win 29-31%, sleeve Sharpe IS -1.07 / OOS -1.99; reverse (long stock, short SPY) median -2.2%, IS -2.23 / OOS -0.86
+- Mix (`sharpe3_round44b.py` SETS=hifee): every weight lowers the reference (best IS-picked w .1: OOS 2.68 / no-10-best 2.27 vs corrected reference 2.82 / 2.41). The fee prices the lag and more. [report](reports/high_fee_short.md)
+
+## (211) Reg SHO joiner short as a Sharpe-3 mix sleeve: refuted (2026-12-25)
+- Joiners >= $10, IBKR fee >= 100% + shares at entry, 20-session short; 31 events with clean panel windows (IS 8 / OOS 23)
+- Raw median +2.7%, win 52%, sleeve Sharpe IS 0.63 / OOS 0.14; IS-picked w .4: mix OOS 2.68 / no-10-best 2.26 vs corrected reference 2.82 / 2.41; drop 10 best: sleeve OOS -0.72
+- [report](reports/regsho_short_mix.md); `engine/experiments/high_fee_short.py` EVENTS=regsho, `backend/sharpe3_round44b.py` SETS=regsho
+
+## (212) Sharpe-3 round 47: crypto funding carry (BTC+ETH basis) as a mix sleeve: refuted (2026-12-25)
+- Carry minus T-bill alone IS 6.55 / OOS 1.87 / no-10-best 1.17, corr with mix -0.04; by year 2025 -0.6, 2026 -2.2.
+- IS-picked w 2 gives mix OOS 3.34, but it needs 10x notional (raw vol 0.6%/yr OOS, mean +1.2%/yr); 2025+ every weight is below reference (3.48 vs w 2 1.75); at T-bill + 1% financing w 1 OOS 2.83 / 2.41 = reference.
+- [report](reports/sharpe3_round47_crypto_carry.md); `backend/sharpe3_round47.py`
+
+## (213) Underwritten follow-on offering short (>= $10) as a Sharpe-3 mix sleeve: refuted (2026-12-25)
+- 158 traded 8-K follow-ons: raw median -0.37%, sleeve OOS -0.48; SPY-hedged OOS -0.40; IS-picked mix OOS 2.76 / no-10-best 2.35 vs reference 2.82 / 2.41.
+- [report](reports/followon_short_mix.md); `engine/experiments/high_fee_short.py` EVENTS=followon, `backend/sharpe3_round44b.py` SETS=followon
+
+## (214) Reverse-split short (real IBorrowDesk fee, >= $3) as a Sharpe-3 mix sleeve: refuted (2026-12-25)
+- 313 traded (entry > 10 days after execution): median +3.4% but worst 5% -71%; sleeve OOS -0.02 raw / 0.13 SPY-hedged; IS-picked mix OOS 2.78 / 2.37 and 2.82 / 2.41 vs reference 2.82 / 2.41.
+- [report](reports/rsplit_short_mix.md); `engine/experiments/high_fee_short.py` EVENTS=rsplit MINPX=3, `backend/sharpe3_round44b.py` SETS=rsplit
+
+## (215) Squeeze stop on short sleeves; stock offering + reverse split (10% stop): LEAD, mix OOS 3.21, tail-driven (2026-12-25)
+- Close stop at -10/20/30% of entry notional on saved event paths (`backend/short_stop.py`). Only reverse splits benefit, only at 10% (sleeve OOS -0.02 -> 1.04; mix 3.04 / 2.66); not monotone in the stop.
+- Stock offering + reverse split 10% stop, raw, IS w .8: IS 3.45 / OOS 3.21 / no-10-best 2.84; +25 bp 3.13; one session later 3.10; drop 10 best events 3.10; drop best 5% 2.73 / 2.32 (below reference 2.82 / 2.41).
+- [report](reports/short_stop_mix.md)
+- Paper trade: reverse-split leg added to `engine/experiments/atm_paper.py` (src=rsplit: splits executed 10-14 days ago, close >= $3, dvol >= $1M, IBKR shares; 20 sessions, 10% close stop incl. fee). Dry run 2026-12-25: 3 liquid names, 1 shortable (BLNK, fee 8.6%).
+- Stop plateau: stock offering + reverse split mix OOS 3.19 / 3.21 / 3.19 / 3.15 at stops 7.5 / 10 / 12.5 / 15% (no-10-best 2.76-2.84); not a spike. Without the best 5% of trades still 2.68-2.73 (below reference 2.82).
+- 216 Pooled short sleeves (stock offering + reverse split stop + Reg SHO / high fee / auditor): mix OOS 2.46-2.80, below log 215 (3.21) and reference 2.82; refuted. engine/reports/short_pool_mix.md
+
+## (216) Short-squeeze dip entry (log 199 lead) tested properly: refuted (2026-12-25)
+- The log 198 config was the best of 1,908, so its IS / OOS split is biased. Walk-forward (pick the best of 4,224 dip configs on earlier years, trade the next year, 2021-26): n 114, median -11.3%, mean ex-top 5% -6.4%.
+- Neighbours flip sign (dip 3% / 6% / 7%, top-2% alarm, +15% trigger); the median tracks the target (split outcome, no edge); limit traded 1% through: IS median -1.2%. OOS bootstrap 5-95%: -5.2% to +13.0%.
+- Paper ledger: 6 signals, 2 fills (ABSI +0.6%, LTBR +3.8%, open). No lead left for a way into squeezes. Report: engine/reports/squeeze_dip_test.md.
+
+- 217 Sharpe-3 round 48: reference + stock offering/reverse split short sleeve (.8) + QQQ noise band (.2): IS 3.48 / OOS 3.28 / no-10-best 2.90; noise band survives without top 5% days (3.16) but the short sleeve without best 5% events drops to 2.61. Lead, not robust. engine/reports/sharpe3_round48_noise_band.md
+
+## (218) polymm: first backtest, 18.5 h holiday recording, default params (2026-12-25)
 - 1524 windows: median -$14, both halves negative, all markets negative except xrp 5m (flat); without best 5% worse. Adverse selection: quoted edge +2c/share, 30 s markout -1.5c, 57-61% of fills against us. ~t -3 on ~500 effective windows: default params lose, more data won't change it.
 - Binance stand-in matched official resolutions 97.3% (30/1132 mismatches, near strike). Next: parameter sweep (half_spread, stop_before_end_s, bn_lead_ms, assets) picked on first half, judged on second. Report: engine/reports/polymm_backtest_1.md.
