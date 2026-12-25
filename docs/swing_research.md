@@ -4399,11 +4399,16 @@ every blend lowers the four-signal portfolio out of sample. The interim skew lea
 ### Stock-offering (at-the-market) short: paper trade started (2026-12-25)
 The round-44 lead (mix 3.12 OOS but 2.73 without the 10 best days) now runs as a forward paper trade (`engine/experiments/atm_paper.py`,
 Celery `atm-paper-daily`): new 8-K at-the-market offerings with the backtest filter, IBKR fee and shares recorded daily, short at the next
-open if fee >= 10%, 21 sessions vs SPY. Open; judged after >= 30 closed shorts. `engine/reports/atm_paper.md`, log 209.
+open if fee >= 10%, 21 sessions vs SPY. Open; judged after >= 30 closed shorts. `engine/reports/atm_paper.md`, log 209. Rerun on the corrected reference 3.17 / 2.82 / 2.41: raw w .7 OOS 3.06 / no-10-best 2.67; without the best 5% of trades 2.81 / 2.40 (= reference).
 
 ### High IBKR borrow fee (>= 100%) as a short signal: refuted (2026-12-25)
 807 fee crossings (>= $10, 2015-2026): short median -6.9% over 20 sessions after the real fee; the stock lags SPY (long side -2.2%) but by less than the ~8% fee.
 Every mix weight lowers the Sharpe-3 reference. `engine/reports/high_fee_short.md`, log 210.
 
 ### Reg SHO joiner short as a Sharpe-3 mix sleeve: refuted (2026-12-25)
-31 clean events (fee >= 100%, >= $10): sleeve Sharpe OOS 0.14, every weight lowers the mix (best 2.84 vs 2.88). `engine/reports/regsho_short_mix.md`, log 211.
+31 clean events (fee >= 100%, >= $10): sleeve Sharpe OOS 0.14, every weight lowers the mix (IS-picked w .4: OOS 2.68 vs corrected reference 2.82). `engine/reports/regsho_short_mix.md`, log 211.
+
+### Sharpe-3 round 47: crypto funding carry sleeve: refuted (2026-12-25)
+BTC+ETH basis carry minus T-bill: mix OOS 3.34 at IS-picked w 2, but only with 10x notional on a 0.6%/yr-vol spread; carry negative
+after T-bill in 2025-26, and T-bill + 1% financing removes the gain (OOS 2.83 vs reference 2.82). `engine/reports/sharpe3_round47_crypto_carry.md`, log 212.
+

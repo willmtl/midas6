@@ -2,6 +2,9 @@
 
 Lead: Sharpe-3 round 44 (`sharpe3_round44_short_sleeves.md`): adding the at-the-market offering short (fee >= 10%, SPY-hedged,
 21 sessions) lifts the mix OOS 2.88 to 3.12, but only 2.73 without the 10 best days and 2.85 without the best 5% of trades.
+Rerun on the corrected reference (2026-12-25, `core_candle_calendar_bug.md`: 3.17 / 2.82 / 2.41): raw short, IS-picked w .7:
+IS 3.37 / OOS 3.06 / no-10-best 2.67; SPY-hedged w .5: 3.25 / 3.04 / 2.65; +75 bp a side 2.92 / 2.51; one session later 2.97 / 2.56;
+without the best 5% of trades 2.81 / 2.40 (= reference, so the gain is all tail); 2024 1.28 vs reference 1.32.
 The backtest assumes borrow is located at the IBorrowDesk fee and fills at the open; the paper trade measures that forward.
 
 ## Setup (`engine/experiments/atm_paper.py`, Celery `atm-paper-daily`, 23:30 UTC weekdays)

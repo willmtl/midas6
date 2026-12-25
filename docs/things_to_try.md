@@ -657,3 +657,4 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [x] Short-squeeze detection combining volume, option skew / IV, borrow, EODHD news attention, days to cover and insider buying in one model. **Refuted** (log 207).
 - [x] Squeeze detection + float size, borrow utilisation proxy (SI / (SI + available)) and retail order flow (Boehmer-Jones-Zhang-Zhang, Polygon trades). **Refuted** (log 208).
 - [ ] Squeeze detection + WallStreetBets mention counts. **Blocked** (log 208): Arctic Shift API down 2026-12-25, dated WSB dump on Hugging Face gated. Retry Arctic Shift, get an HF token, or use the Pushshift torrents.
+- [x] Crypto funding carry (BTC+ETH basis, minus T-bill) as a Sharpe-3 mix sleeve: refuted, needs 5-10x leverage, negative 2025-26, gain gone at T-bill + 1% financing ([report](../engine/reports/sharpe3_round47_crypto_carry.md), log 212)

@@ -6,7 +6,7 @@ Script `engine/experiments/high_fee_short.py`; mix check `backend/sharpe3_round4
 ## Setup
 - IBorrowDesk 2015-07..2026-12: a ticker's fee crosses >= 100% (previous row < 100%) with shares available; one event per ticker per 90 days: 14,031 crossings.
 - Short at the first open after the fee date if open >= $10 and 20-day median dollar volume >= $1M; 20 sessions; real fee of each held day /360 on the marked notional; 25 bp a side. 807 trades (IS <= 2022: 398, OOS 2023+: 409). Reg SHO names not excluded.
-- Sleeve scaled to 10% IS vol and added to the turbulence-gated four-signal portfolio + .5 earnings yield (reference IS 3.22 / OOS 2.88 / no-10-best 2.47).
+- Sleeve scaled to 10% IS vol and added to the turbulence-gated four-signal portfolio + .5 earnings yield (reference, corrected 2026-12-25 for the `core_candle` calendar bug: IS 3.17 / OOS 2.82 / no-10-best 2.41; raw short best weight w .1: 3.14 / 2.68 / 2.27, fixed w .3: OOS 2.36).
 
 ## Results (per-trade % of entry notional)
 | side | median | mean | win | worst 5% | best 5% | sleeve Sharpe IS / OOS | mix at w .3: IS / OOS / no-10-best |

@@ -17909,16 +17909,22 @@ Overlay: full guarded stack+swing + shares 0.1 + buyback day trade 0.1 + noise-b
 
 
 ## (209) Stock-offering (at-the-market) short paper trade started (2026-12-25)
-- Sharpe-3 round 44 lead (mix OOS 3.12, tail-driven: no-10-best 2.73) moved to a forward paper trade: `engine/experiments/atm_paper.py`, Celery `atm-paper-daily` 23:30 UTC weekdays
+- Sharpe-3 round 44 lead (mix OOS 3.12, tail-driven: no-10-best 2.73) moved to a forward paper trade: `engine/experiments/atm_paper.py`, Celery `atm-paper-daily` 23:30 UTC weekdays Rerun on the corrected reference 3.17 / 2.82 / 2.41: raw w .7 OOS 3.06 / no-10-best 2.67; without the best 5% of trades 2.81 / 2.40 (= reference).
 - New 8-K "at-the-market offering" filings (last 4 days), backtest filter (close >= $3, dollar volume $1-10M, 90-day dedupe), IBKR fee + shares at entry, daily fee marks; short at next open if fee >= 10% and shares available, 21 sessions vs SPY, 25 bp a side
 - Test window 30 days: 4 filings pass the filter, 1 tradeable (fee 248%, 10k shares). Verdict after >= 30 closed shorts. [report](reports/atm_paper.md)
 
 ## (210) High IBKR borrow fee (>= 100%) as a short signal: refuted (2026-12-25)
 - `engine/experiments/high_fee_short.py`: IBorrowDesk fee first crossing >= 100% with shares, >= $10, $1M+ dollar volume, 90-day dedupe; 807 trades 2015-2026 (IS 398 / OOS 409); short 20 sessions at the real daily fee, 25 bp a side
 - Short median -6.9% (SPY-hedged -5.7%), win 29-31%, sleeve Sharpe IS -1.07 / OOS -1.99; reverse (long stock, short SPY) median -2.2%, IS -2.23 / OOS -0.86
-- Mix (`sharpe3_round44b.py` SETS=hifee): every weight lowers the reference (best OOS 2.79 / no-10-best 2.38 vs 2.88 / 2.47). The fee prices the lag and more. [report](reports/high_fee_short.md)
+- Mix (`sharpe3_round44b.py` SETS=hifee): every weight lowers the reference (best IS-picked w .1: OOS 2.68 / no-10-best 2.27 vs corrected reference 2.82 / 2.41). The fee prices the lag and more. [report](reports/high_fee_short.md)
 
 ## (211) Reg SHO joiner short as a Sharpe-3 mix sleeve: refuted (2026-12-25)
 - Joiners >= $10, IBKR fee >= 100% + shares at entry, 20-session short; 31 events with clean panel windows (IS 8 / OOS 23)
-- Raw median +2.7%, win 52%, sleeve Sharpe IS 0.63 / OOS 0.14; best mix OOS 2.84 / no-10-best 2.43 vs reference 2.88 / 2.47; drop 10 best: sleeve OOS -0.72
+- Raw median +2.7%, win 52%, sleeve Sharpe IS 0.63 / OOS 0.14; IS-picked w .4: mix OOS 2.68 / no-10-best 2.26 vs corrected reference 2.82 / 2.41; drop 10 best: sleeve OOS -0.72
 - [report](reports/regsho_short_mix.md); `engine/experiments/high_fee_short.py` EVENTS=regsho, `backend/sharpe3_round44b.py` SETS=regsho
+
+## (212) Sharpe-3 round 47: crypto funding carry (BTC+ETH basis) as a mix sleeve: refuted (2026-12-25)
+- Carry minus T-bill alone IS 6.55 / OOS 1.87 / no-10-best 1.17, corr with mix -0.04; by year 2025 -0.6, 2026 -2.2.
+- IS-picked w 2 gives mix OOS 3.34, but it needs 10x notional (raw vol 0.6%/yr OOS, mean +1.2%/yr); 2025+ every weight is below reference (3.48 vs w 2 1.75); at T-bill + 1% financing w 1 OOS 2.83 / 2.41 = reference.
+- [report](reports/sharpe3_round47_crypto_carry.md); `backend/sharpe3_round47.py`
+
