@@ -1,5 +1,8 @@
 # Long-only 58% CAGR strategy: guarded stack + three overlays (2026-12-25)
 
+> Superseded 2026-12-25 as the main strategy by the unlevered idle-capital-to-stack mix (engine/reports/mix_sweep.md,
+> engine/techniques.md "MAIN STRATEGY"): 67.3% / 2.97 with no margin vs 58.1% / 2.98 levered here.
+
 Backtest 2020-03-03 .. 2026-12-24. Weights are fractions of account equity. Sharpe = excess of bills. Research lives in
 `engine/reports/combo_longonly_regime.md` (rounds 1-4); script `engine/experiments/swing_wheel/combo_longonly_cagr50.py`;
 daily streams `engine/.cache/combo_longonly3_S.parquet` (excess over bills, plus a `bill` column). No short positions anywhere.
