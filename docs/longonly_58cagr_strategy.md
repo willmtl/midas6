@@ -115,6 +115,10 @@ trades need volatility and pullbacks. Choppy years (2020, 2022, 2025) earn the m
 3. **At the close:** buyback names exit market-on-close; any noise-band position is flat. New swing signals: buy 2% of
    equity each in the shares leg, plus the stack's own sleeve if a slot is free.
 
+Dry-run advisor: `engine/live/plan_live.py` computes these steps and alerts them (stdout, `engine/live/state/plan.log`,
+`$ALERT_WEBHOOK`); it places no orders. `open` before the open, `nb` after each hourly check, `loop` runs both every
+session. The stack itself still runs through `engine/live` (wheel / overlays) at the size the `open` alert gives.
+
 ## 7. What could make it worse than the backtest
 
 - **Margin:** on a busy day you hold up to 50% extra intraday exposure on top of a stack that sells options. The broker has

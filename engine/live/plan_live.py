@@ -1,0 +1,314 @@
+"""Dry-run advisor for the long-only 58% CAGR strategy (docs/longonly_58cagr_strategy.md): computes each day's actions and
+alerts them; it places NO orders (IBKR read-only, used only for net liquidation and QQQ 1-minute bars).
+  open  (before 09:30 ET): stack size from the guard (QQQ 5d realized vol > 35% at the prior close -> 50%), buyback day trades
+        (new 8-K buyback authorization >= 5% of market cap, cap >= $1B, filed since the prior session: market-on-open buy,
+        market-on-close sell, 10% of equity split equally), swing trades (pullback10 entries of the 4% rule and the filtered
+        3%-day variant: shares leg 2% of equity each, no slot cap; the stack's sleeve 6% each while fewer than 5 are open,
+        halved by the guard; exit +20% limit, else at the close of the 21st session), noise-band skip day
+  nb    (just after each hourly check, 10:00 .. 15:00 ET): noise-band QQQ long only, 40% of equity, band 1 sigma 14 days,
+        exit below max(band, VWAP), flat at the close
+  loop  open at 09:20, nb at each check + 30 s, every session
+Alerts: printed, appended to engine/live/state/plan.log, and POSTed to $ALERT_WEBHOOK (Slack / Discord / generic) when set.
+  deck-stack exec backend -- sh -c 'pip install -q --target /tmp/ib -r engine/live/requirements.txt;
+    PYTHONPATH=/app:/app/backend:/tmp/ib python engine/live/plan_live.py open|nb|loop [--equity 100000]'
+Needs TWS / IB Gateway on host.docker.internal:7496 (read-only API) unless --equity is given; nb always needs it."""
+import argparse
+import json
+import math
+import os
+import pathlib
+import re
+import sys
+import time
+import urllib.parse
+import urllib.request
+import numpy as np
+import pandas as pd
+import yfinance as yf
+import exchange_calendars as xc
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "backend"))
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
+from swing_scanner import ST, scan, pit_top  # noqa: E402
+
+NY = "America/New_York"
+LOG = pathlib.Path(__file__).parent / "state/plan.log"
+UA = {"User-Agent": "rotation-research william@webisoft.com"}   # SEC fair access: contact in UA, <10 req/s
+QS = ('"new share repurchase program"', '"new stock repurchase program"', '"new share repurchase authorization"',
+      '"new stock repurchase authorization"')                    # buyback_authsize.py
+AMT = re.compile(r"\$\s?(\d[\d,]*(?:\.\d+)?)\s*(million|billion)", re.I)
+CAL = xc.get_calendar("XNYS")
+
+
+def alert(title, lines):
+    txt = f"[{pd.Timestamp.now(tz=NY):%Y-%m-%d %H:%M} ET] {title}\n" + "\n".join(lines)
+    print(txt, flush=True)
+    LOG.parent.mkdir(exist_ok=True)
+    with LOG.open("a") as f:
+        f.write(txt + "\n\n")
+    if os.environ.get("ALERT_WEBHOOK"):
+        try:
+            urllib.request.urlopen(urllib.request.Request(os.environ["ALERT_WEBHOOK"], data=json.dumps({"text": txt}).encode(),
+                                                          headers={"Content-Type": "application/json"}), timeout=10)
+        except Exception as e:
+            print("webhook failed:", e, flush=True)
+
+
+def ib_connect(args):
+    try:
+        from ib_async import IB
+        ib = IB(); ib.connect(args.host, args.port, clientId=args.client, readonly=True, timeout=15)
+        return ib
+    except Exception as e:
+        print("IBKR n/a:", e, flush=True)
+
+
+def equity(ib, args):
+    if args.equity:
+        return args.equity
+    if ib is None:
+        raise SystemExit("no IBKR connection: pass --equity")
+    return next(float(v.value) for v in ib.accountSummary() if v.tag == "NetLiquidation")
+
+
+def daily(tickers, period="2y"):
+    """{ticker: OHLCV} of completed sessions only (today's partial row dropped before the close)"""
+    px = yf.download(tickers, period=period, auto_adjust=True, progress=False, group_by="ticker", threads=True)
+    now = pd.Timestamp.now(tz=NY)
+    cut = now.normalize().tz_localize(None) if now.hour < 16 else now.normalize().tz_localize(None) + pd.Timedelta(days=1)
+    return {t: px[t].dropna(subset=["Close"]).loc[lambda x: x.index < cut] for t in tickers if t in px.columns.get_level_values(0)}
+
+
+def get(url):                                                   # asr_initial_delivery.py: retry 5xx
+    time.sleep(.12)
+    for k in range(6):
+        try: return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60).read()
+        except Exception as e:
+            if k == 5 or getattr(e, "code", 500) < 500: raise
+            time.sleep(3 ** k)
+
+
+def auth(txt):                                                  # buyback_authsize.py: the largest $ amount in a buyback sentence
+    v = []
+    for s in re.split(r"(?<=[.;])\s+(?=[A-Z])", txt):
+        if re.search(r"repurchas|buy ?back", s, re.I) and re.search(r"authoriz|approv|program", s, re.I):
+            v += [float(n.replace(",", "")) * (1e9 if u.lower() == "billion" else 1e6) for n, u in AMT.findall(s)]
+    return max(v) if v else np.nan
+
+
+def buybacks(since, today):
+    """new buyback 8-Ks filed in [since, today): [(ticker, auth $, mcap $, size)], one per ticker per 90 days"""
+    H = []
+    for q in QS:
+        k = 0
+        while True:
+            h = json.loads(get("https://efts.sec.gov/LATEST/search-index?" + urllib.parse.urlencode(dict(
+                q=q, forms="8-K", dateRange="custom", startdt=str((today - pd.Timedelta(days=95)).date()), enddt=str(today.date()),
+                **{"from": k}))))["hits"]
+            H += [dict(id=x["_id"], cik=x["_source"]["ciks"][0], name=x["_source"]["display_names"][0], filed=x["_source"]["file_date"],
+                       ftype=x["_source"].get("file_type", "")) for x in h["hits"]]
+            k += 100
+            if k >= min(h["total"]["value"], 10000) or not h["hits"]:
+                break
+    if not H:
+        return []
+    H = pd.DataFrame(H).drop_duplicates("id")
+    H = H[H.ftype.str.startswith(("8-K", "EX-99"))]
+    H["ticker"] = H.name.str.extract(r"\(([A-Z]{1,5})[,)]")[0]
+    H = H.dropna(subset=["ticker"]).assign(filed=lambda x: pd.to_datetime(x.filed), adsh=lambda x: x.id.str.split(":").str[0])
+    first = H.groupby("adsh").filed.min()
+    out = []
+    for adsh, g in H[(H.filed >= since) & (H.filed < today)].groupby("adsh"):
+        t = g.ticker.iloc[0]
+        prior = first[first.index.isin(H[H.ticker == t].adsh) & (first < g.filed.min())]
+        if (prior > g.filed.min() - pd.Timedelta(days=90)).any():
+            continue
+        a = np.nan
+        for x in g.itertuples():
+            fn = x.id.split(":")[1]
+            try:
+                raw = get(f"https://www.sec.gov/Archives/edgar/data/{int(x.cik)}/{adsh.replace('-', '')}/{fn}").decode("utf-8", "ignore")
+                a = np.nanmax([a, auth(re.sub(r"\s+", " ", re.sub(r"&nbsp;|&#160;|&#xa0;", " ", re.sub(r"<[^>]+>", " ", raw))))])
+            except Exception as e:
+                print("doc skip", x.id, e, flush=True)
+        try:
+            mc = float(yf.Ticker(t).fast_info["marketCap"] or np.nan)
+        except Exception:
+            mc = np.nan
+        if a > 0 and mc >= 1e9 and .05 <= a / mc < 1:
+            out.append((t, a, mc, a / mc))
+    return out
+
+
+def skip_z():
+    """(z of the last completed session's QQQ move, skip threshold): z = |log return| / its 60d std, threshold the 2020-23 q80"""
+    lr = np.log(daily(["QQQ"], "10y")["QQQ"].Close).diff()
+    z = lr.abs() / lr.rolling(60).std()
+    return z.iloc[-1], z["2020":"2023"].quantile(.8)
+
+
+def swing(D, top, q):
+    """swing trades from the last 45 sessions: [(ticker, rule, signal day, trigger index j or None, bars)]"""
+    out = []
+    for t in top:
+        b = D.get(t)
+        if b is None or len(b) < 300:
+            continue
+        C, h, v = b.Close, b.High.values, b.Volume.values
+        sig = [r for r in scan(t, C, 45) if r[2].startswith("BUY") and "4% day" in r[2]]
+        for r in scan(t, C, 45, day=.03):                       # swing_dump3.py filters
+            s = C.index.get_loc(pd.Timestamp(r[0]))
+            if (r[2].startswith("BUY") and "% day" in r[2] and r[5] < .04 and v[s] >= 1.3 * v[s - 50:s].mean() and C.iloc[s] > h[s - 1]
+                    and q.asof(C.index[s]) < q[:C.index[s]].iloc[-20:].mean()):
+                sig.append((r[0], t, r[2].replace("4% day", "3% day"), *r[3:]))
+        for d, _, k, *_ in sig:
+            s = C.index.get_loc(pd.Timestamp(d)); c = C.values
+            j = next((j for j in range(s + 1, min(s + 11, len(c))) if c[j] <= .97 * c[s]), None)
+            out.append((t, k, s, j, b))
+    return out
+
+
+def do_open(args):
+    ib = ib_connect(args)
+    eq = equity(ib, args)
+    if ib:
+        ib.disconnect()
+    today = pd.Timestamp.now(tz=NY).normalize().tz_localize(None)
+    try:
+        top = sorted({t.replace(".", "-") for t in pit_top()[today.year]} - {"QQQ"})
+    except Exception as e:
+        print(f"PIT list n/a ({str(e)[:60]}), ST only", flush=True)
+        top = list(ST)
+    D = daily(top + ["QQQ"])
+    q = D["QQQ"].Close
+    last = q.index[-1]
+    vol5 = q.pct_change().iloc[-5:].std() * 252 ** .5
+    g = .5 if vol5 > .35 else 1.
+    lines = [f"equity ${eq:,.0f}; prior close {last.date()}; QQQ 5d vol {vol5:.0%}",
+             f"STACK: run the wheel, held-shares put spread, weekly double calendar (15:30) and 2%/8% put spread at {g:.0%} size"
+             + ("  (GUARD ON: half size, rest in cash)" if g < 1 else "")]
+
+    z, zq = skip_z()
+    lines.append(f"NOISE BAND today: {'SKIP (prior-day move z ' + f'{z:.2f} > {zq:.2f})' if z > zq else 'active'}"
+                 f"; checks 10:00 .. 15:00 ET, 40% of equity = ${.4 * eq:,.0f}")
+
+    try:
+        bb = buybacks(pd.Timestamp(last), today)
+    except Exception as e:
+        bb = None; lines.append(f"BUYBACK scan FAILED ({str(e)[:80]}): check EDGAR by hand")
+    if bb:
+        lines.append(f"BUYBACK day trades ({len(bb)}): BUY market-on-open, SELL market-on-close, ${.1 * eq / len(bb):,.0f} each")
+        lines += [f"  {t}: authorization ${a / 1e6:,.0f}M = {sz:.1%} of ${mc / 1e9:,.1f}B cap" for t, a, mc, sz in bb]
+    elif bb is not None:
+        lines.append("BUYBACK: no qualifying new authorization")
+
+    T = sorted(swing(D, top, q), key=lambda x: (x[4].index[x[3]] if x[3] is not None else pd.Timestamp.max, x[0]))
+    buy, hold, sell, watch, slots = [], [], [], [], []
+    for t, k, s, j, b in T:
+        n, o, hi = len(b) - 1, b.Open.values, b.High.values      # n = last completed session
+        if j is None:
+            if s + 10 > n:
+                watch.append(f"  {t} ({k}, {b.index[s].date()}): buy next open if a close <= {.97 * b.Close.iloc[s]:.2f} by "
+                             f"{CAL.session_offset(b.index[s], 10).date()}")
+            continue
+        start = j + 1                                           # entry session (n + 1 = today)
+        slots = [x for x in slots if x >= start]                # exit session index of each sleeve trade
+        sleeve = len(slots) < 5
+        if j == n:
+            if sleeve:
+                slots.append(j + 21)
+            buy.append(f"  {t} ({k}, {b.index[s].date()}): BUY at open ${.02 * eq:,.0f} shares leg"
+                       + (f" + ${.06 * g * eq:,.0f} stack sleeve" if sleeve else " (stack sleeve full)")
+                       + f"; then limit sell at +20% of the fill, time exit at the close of {CAL.session_offset(b.index[j], 21).date()}")
+            continue
+        e = o[start]
+        hit = np.flatnonzero(hi[start:] >= 1.2 * e)
+        x = start + hit[0] if hit.size else j + 21
+        if sleeve:
+            slots.append(x)
+        if x <= n:                                              # closed: target hit, or time exit passed
+            continue
+        line = f"  {t} (in {b.index[start].date()} at {e:.2f}, last {b.Close.iloc[-1]:.2f}, target {1.2 * e:.2f}{', sleeve' if sleeve else ''})"
+        (sell if x == n + 1 else hold).append(line + (": SELL market-on-close today (21st session)" if x == n + 1 else ""))
+    lines += ["SWING buys:"] + (buy or ["  none"]) + ["SWING exits today:"] + (sell or ["  none"])
+    lines += ["SWING open (keep the +20% limit sells working):"] + (hold or ["  none"]) + ["SWING watching:"] + (watch or ["  none"])
+    alert("PLAN open (dry run, no orders placed)", lines)
+
+
+def nb_state(B, now):
+    """noise_band_perfect.run (freq 60, exit 'paper', long only) replayed on today's completed 1m bars B (NY index, open /
+    close / volume / average): (position, actions, closes, band, VWAP), or None before today's first bar"""
+    B = B[B.index + pd.Timedelta(minutes=1) <= now].between_time("09:30", "15:59")   # completed bars only
+    m = B.index.hour * 60 + B.index.minute - 570
+    C = pd.DataFrame({"d": B.index.date, "m": m, "x": B.close.values}).pivot(index="d", columns="m", values="x").ffill(axis=1)
+    if C.index[-1] != now.date():
+        return None
+    O = pd.Series(B.open.values, B.index).groupby(B.index.date).first()
+    H = C.iloc[:-1][C.iloc[:-1].notna().sum(axis=1) == 390].iloc[-14:]
+    sig = H.div(O[H.index], axis=0).sub(1).abs().mean().values
+    td = B[B.index.date == now.date()]
+    vw = ((td.average * td.volume).cumsum() / td.volume.cumsum()).values
+    c, o1 = td.close.values, td.open.values
+    ub = (1 + sig[:len(c)]) * max(O.iloc[-1], C.iloc[-2].dropna().iloc[-1])   # prior close (half days too)
+    pos, acts = 0, []
+    for k in range(29, min(360, len(c)), 60):
+        at = f"{(pd.Timestamp('09:31') + pd.Timedelta(minutes=k)):%H:%M}"
+        if pos and c[k] < max(ub[k], vw[k]):
+            pos = 0; acts.append(f"{at} SELL (close {c[k]:.2f} < max(band {ub[k]:.2f}, VWAP {vw[k]:.2f}))")
+        elif not pos and c[k] > ub[k]:
+            pos = 1; acts.append(f"{at} BUY (close {c[k]:.2f} > band {ub[k]:.2f})")
+    return pos, acts, c, ub, vw
+
+
+def do_nb(args):
+    ib = ib_connect(args)
+    if ib is None:
+        raise SystemExit("noise band needs IBKR 1-minute bars")
+    from ib_async import Stock, util
+    eq = equity(ib, args)
+    qqq = Stock("QQQ", "SMART", "USD"); ib.qualifyContracts(qqq)
+    B = util.df(ib.reqHistoricalData(qqq, "", "20 D", "1 min", "TRADES", True, formatDate=2)).to_pandas()
+    ib.disconnect()
+    now = pd.Timestamp.now(tz=NY)
+    B = B.set_index(pd.to_datetime(B.date, utc=True).dt.tz_convert(NY)).astype({c: float for c in ("open", "close", "volume", "average")})
+    st = nb_state(B, now)
+    if st is None:
+        return alert("PLAN noise band", ["no bars today yet"])
+    pos, acts, c, ub, vw = st
+    z, zq = skip_z()
+    if z > zq:
+        return alert("PLAN noise band (dry run)", [f"SKIP today: prior-day QQQ move z {z:.2f} > {zq:.2f}; stay flat"])
+    k = len(c) - 1
+    head = (f"NOW: {'LONG' if pos else 'FLAT'} QQQ {math.floor(.4 * eq / c[-1]) if pos else 0} shares (40% of ${eq:,.0f}); "
+            f"last {c[-1]:.2f}, band {ub[k]:.2f}, VWAP {vw[k]:.2f}" + ("; exit market-on-close if still long after 15:00" if pos else ""))
+    alert("PLAN noise band (dry run)", [head] + (acts or ["no signal yet today"]))
+
+
+def loop(args):
+    while True:
+        now = pd.Timestamp.now(tz=NY)
+        day = now.normalize().tz_localize(None)
+        if not CAL.is_session(day):
+            day = CAL.date_to_session(day, "next")
+        sched = [("open", day + pd.Timedelta(hours=9, minutes=20))] + [
+            ("nb", day + pd.Timedelta(hours=h, seconds=30)) for h in range(10, 16)]
+        todo = [(m, t.tz_localize(NY)) for m, t in sched if t.tz_localize(NY) > now]
+        if not todo:
+            time.sleep((day + pd.Timedelta(days=1) - now.tz_localize(None)).total_seconds() + 60); continue
+        m, t = todo[0]
+        time.sleep(max(0, (t - pd.Timestamp.now(tz=NY)).total_seconds()))
+        try:
+            (do_open if m == "open" else do_nb)(args)
+        except (Exception, SystemExit) as e:
+            alert(f"PLAN {m} failed", [repr(e)[:300]])
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("mode", choices=("open", "nb", "loop"))
+    ap.add_argument("--equity", type=float, help="account equity; default IBKR net liquidation")
+    ap.add_argument("--host", default="host.docker.internal")
+    ap.add_argument("--port", type=int, default=7496)
+    ap.add_argument("--client", type=int, default=78)
+    a = ap.parse_args()
+    {"open": do_open, "nb": do_nb, "loop": loop}[a.mode](a)
