@@ -1,0 +1,15 @@
+noise band columns ['r', 'side', 'bh', 'rv'] 2020-01-24 2026-11-30
+reference IS 3.17 OOS 2.82 no-10-best 2.41; noise band alone IS 0.52 OOS 1.05, corr with ref 0.03, with short sleeve 0.01
+noise band only                                      w short 0.0 noise 0.3: IS 3.19 OOS 2.93 no-10-best 2.54 2025+ 3.52 by year {2020: 4.01, 2021: 2.57, 2022: 3.0, 2023: 3.33, 2024: 1.45, 2025: 3.05, 2026: 4.14}
+  same w, short sleeve without best 5% events        w short 0.0 noise 0.3: IS 3.19 OOS 2.93 no-10-best 2.54 2025+ 3.52 by year {2020: 4.01, 2021: 2.57, 2022: 3.0, 2023: 3.33, 2024: 1.45, 2025: 3.05, 2026: 4.14}
+  same w, noise band without top 5% days             w short 0.0 noise 0.3: IS 2.77 OOS 2.73 no-10-best 2.31 2025+ 3.28 by year {2020: 3.53, 2021: 2.46, 2022: 2.36, 2023: 3.21, 2024: 1.29, 2025: 2.84, 2026: 3.83}
+  same w, both tails removed                         w short 0.0 noise 0.3: IS 2.77 OOS 2.73 no-10-best 2.31 2025+ 3.28 by year {2020: 3.53, 2021: 2.46, 2022: 2.36, 2023: 3.21, 2024: 1.29, 2025: 2.84, 2026: 3.83}
+  fixed                                              w short 0.0 noise 0.3: IS 3.19 OOS 2.93 no-10-best 2.54 2025+ 3.52 by year {2020: 4.01, 2021: 2.57, 2022: 3.0, 2023: 3.33, 2024: 1.45, 2025: 3.05, 2026: 4.14}
+  fixed                                              w short 0.0 noise 0.5: IS 3.17 OOS 2.97 no-10-best 2.59 2025+ 3.50 by year {2020: 3.92, 2021: 2.58, 2022: 3.03, 2023: 3.45, 2024: 1.52, 2025: 3.02, 2026: 4.16}
+short sleeve + noise band                            w short 0.8 noise 0.2: IS 3.48 OOS 3.28 no-10-best 2.90 2025+ 3.93 by year {2020: 4.37, 2021: 2.49, 2022: 3.56, 2023: 3.91, 2024: 1.57, 2025: 3.69, 2026: 4.18}
+  same w, short sleeve without best 5% events        w short 0.8 noise 0.2: IS 3.24 OOS 2.61 no-10-best 2.19 2025+ 3.13 by year {2020: 3.96, 2021: 2.46, 2022: 3.31, 2023: 3.59, 2024: 0.92, 2025: 3.05, 2026: 3.2}
+  same w, noise band without top 5% days             w short 0.8 noise 0.2: IS 3.20 OOS 3.16 no-10-best 2.78 2025+ 3.78 by year {2020: 4.03, 2021: 2.43, 2022: 3.14, 2023: 3.84, 2024: 1.48, 2025: 3.52, 2026: 4.05}
+  same w, both tails removed                         w short 0.8 noise 0.2: IS 2.97 OOS 2.49 no-10-best 2.07 2025+ 2.97 by year {2020: 3.62, 2021: 2.4, 2022: 2.89, 2023: 3.51, 2024: 0.83, 2025: 2.88, 2026: 3.06}
+  fixed                                              w short 0.8 noise 0.3: IS 3.48 OOS 3.31 no-10-best 2.93 2025+ 3.93 by year {2020: 4.33, 2021: 2.5, 2022: 3.58, 2023: 3.99, 2024: 1.61, 2025: 3.68, 2026: 4.19}
+  fixed                                              w short 0.8 noise 0.5: IS 3.45 OOS 3.33 no-10-best 2.95 2025+ 3.89 by year {2020: 4.23, 2021: 2.52, 2022: 3.6, 2023: 4.11, 2024: 1.67, 2025: 3.63, 2026: 4.18}
+IS-picked on both tails removed                      w short 0.5 noise 0.0: IS 3.26 OOS 2.73 no-10-best 2.32 2025+ 3.36 by year {2020: 4.1, 2021: 2.54, 2022: 3.14, 2023: 3.38, 2024: 1.04, 2025: 3.15, 2026: 3.59}

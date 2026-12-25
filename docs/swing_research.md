@@ -4425,3 +4425,4 @@ Stock-offering short + reverse-split short with a 10% stop: IS 3.45 / OOS 3.21 /
 costs and a one-session delay, not dropping the best 5% of trades (2.73). Stop level picked out of three. `engine/reports/short_stop_mix.md`, log 215.
 Stop plateau (log 215): the combined mix holds OOS 3.15-3.21 across 7.5-15% stops; without the best 5% of trades still 2.68-2.73.
 Pooled short sleeves (log 216): adding Reg SHO, high-fee and auditor shorts to the stock offering + reverse split sleeve dilutes it (mix OOS 2.46-2.80); refuted.
+Sharpe-3 round 48 (log 217): short sleeve + noise band on the reference mix, OOS 3.28 (new best); still 2.61 without the short sleeve's best 5% of events.
