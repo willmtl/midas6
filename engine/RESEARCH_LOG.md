@@ -18768,3 +18768,11 @@ Can the four leads that beat the stack only on margin add CAGR and Sharpe to the
 - 386 covered calls on open swing trades: killed (all thresholds lose, OOS -0.6/-0.03 at 70%).
 - 387 settlement-day bills: realism cut -0.1 IS / -0.3 OOS CAGR, -0.01 OOS Sharpe.
 - Report: engine/reports/ideas100d_382_387_capital.md (raw engine/reports/ideas100d_382_387_raw.txt); script engine/experiments/ideas100d/n382_387_capital.py
+
+## Oil on the main strategy and oil timing: gates, sleeves, futures-curve, short-oil-now all refuted (2026-12-26)
+User: "explore oil more", "oil price could change our strategy or gate some of them", "we should probably be short oil rn".
+Reports `engine/reports/oil_gate.md`, `engine/reports/oil_timing.md`. Scripts are in `engine/experiments/oil/` (oil_gate, oil_gate2, oil_timing).
+- Gates on adopted main (66.0 / 2.91, OOS 56.8 / 2.65): 8 oil conditions (WTI 20d/63d moves, OVX, USO-USL curve proxy). Stack x0.5 on any of them fails. The best pass is overlays x0 while WTI 63d > +25%: 67.9 / 2.98, OOS 62.8 / 2.83, bootstrap 68%. With fixed weights the whole gain is 2026 (overlays -7.4% on gated days); 2020-23 it gave up +1 to +5%/yr. Placebo is beaten OOS only (96%), IS 42%. The threshold band is patchy. Watch only.
+- Sleeves (XLE, USO, XLE down wheel, XLE/USO only in backwardation) all lower CAGR, corr +0.02 to +0.14. SCO (buy-only short oil) 5%: 60.3 / 2.72, the worst.
+- Futures-curve timing (hold USO/XLE only in backwardation, 2008+): timed Sharpe below hold OOS in every cell. XLE in deep backwardation keeps Sharpe 0.43 vs 0.46 with DD -15% vs -66%: less risk, not edge.
+- Short oil now (WTI 252d > +40% and 63d < 0, as on 2026-12-22): n 16 since 1986, fwd 63d median +6.4%, down 44%. 2010+ n 5 median -8.9%. SCO 63d after the 6 events since 2008: -18, +13, +27, -29, +50, -27%. No short signal.
