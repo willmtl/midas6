@@ -18230,3 +18230,10 @@ leg 2%/trade instead of 3.6%: -1.7 CAGR points (65.6 / 2.93, OOS 54.2).
 ## (237) polymm: who wins on BTC/ETH up/down, 24 h of public trades (2026-12-26)
 - 764 windows, 7,644 wallets. Top earners are market-making bots: +$3k to +$11.5k a day each, thousands of 10-40 share fills near 0.50, 400-690 windows each, win 58-68% of windows, few fills in the last 60 s. One late favourite buyer +$3.3k (median price 0.92); the biggest loser does the same thing (-$11.2k).
 - Market making pays for someone at our size; our simulated maker loses, so the gap is fair value/speed. Fees not included; maker or taker unknown. Report: `reports/polymm_wallets_1.md`.
+
+## 2026-12-26 EV/EBITDA in every stock-picking technique (reports/ev_ebitda.md)
+D&A fetched from SEC XBRL (1780 current tickers, `engine/.cache/edgar/da`); EBITDA/EV point in time. Factor book: p4 + .5 EBITDA/EV
+track OOS 2.59 vs FCF yield 2.67 and FCF yield on the same (survivor) names 2.62; monthly gain median -0.17 pp OOS, negative
+without the top 5 months: no gain. Main strategy: shares leg and bull call filters lose OOS; buyback day trade without
+EBITDA <= 0 + expensive tercile 69.2 / 3.05 / -12.3 (OOS 56.1 / 2.87) vs 67.3 / 2.97 (OOS 55.3 / 2.80), but per trade the OOS
+edge shows in the mean only (median and trimmed mean disagree) and 60% of trades have no data. Weak lead, not adopted.

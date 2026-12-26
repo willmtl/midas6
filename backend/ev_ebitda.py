@@ -9,10 +9,10 @@ import json, os
 import pandas as pd
 
 src = open("ey_explore.py").read()
-DA_MERGE = '''fr["period_end"] = pd.to_datetime(fr["period_end"])
+DA_MERGE = '''fr["period_end"] = pd.to_datetime(fr["period_end"]).astype("datetime64[ns]")
 _da = [pd.DataFrame([(t[:-5], k, v[0]) for k, v in json.load(open(f"engine/.cache/edgar/da/{t}")).items()], columns=["ticker", "period_end", "da"])
        for t in os.listdir("engine/.cache/edgar/da") if t.endswith(".json")]
-_da = pd.concat(_da).assign(period_end=lambda x: pd.to_datetime(x.period_end)).sort_values("period_end")
+_da = pd.concat(_da).astype({"ticker": fr.ticker.dtype}).assign(period_end=lambda x: pd.to_datetime(x.period_end).astype("datetime64[ns]")).sort_values("period_end")
 fr = pd.merge_asof(fr.sort_values("period_end"), _da, on="period_end", by="ticker", tolerance=pd.Timedelta(days=10), direction="nearest")
 '''
 for a, b in ((('fr = fr.sort_values(["ticker", "period_end"])\n'), DA_MERGE + 'fr = fr.sort_values(["ticker", "period_end"])\n'),
