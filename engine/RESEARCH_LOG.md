@@ -18409,7 +18409,7 @@ blowout near-miss (2 episodes; spread now 15th pct, not cheap); main strategy re
 - Binance TWAP vs Chainlink: +6.4 bp basis; with start-basis correction it calls the winner 374/380 at 30 s, 377/380 at 10 s before the end. Little edge left for a better price source.
 - Polymarket geoblock from our connection: CA-QC, close-only, no new positions via frontend or API. Live trading blocked here. Report: `reports/polymm_possibilities_1.md`.
 
-## (241) US dollar effect on every technique (2026-12-26)
+## (245) US dollar effect on every technique (2026-12-26)
 - User: "check the dollar index and check it effect it has on everyone of our strategies".
 - Script `experiments/dollar_effect.py`. Report `reports/dollar_effect.md`, full output in `.txt`. UUP (DXY futures ETF) for
   regimes and gate, FRED DTWEXBGS as a same-day cross-check; streams as `rates_effect` (main mix_sweep weights, stack, every sleeve).
