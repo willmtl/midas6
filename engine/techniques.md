@@ -46,6 +46,7 @@ on full history.
 - Momentum sleeve (beta-hedged top 3 by 252-day momentum): refuted when perfected (out-of-sample 0.32 alone, lowers the mix). `reports/momentum_sleeve_perfect.md`
 
 ## Open contradictions in the log (check before relying)
+- Bills bug (2026-12-26, reports/rates_effect.md): the mix scripts' `bill` is BIL's unadjusted close change (~0%/yr), so their "excess" Sharpes are on total return. Main strategy on real excess over DTB3: 2.81 / IS 3.00 / OOS 2.54 (not 2.97 / 3.10 / 2.80); CAGR unchanged (the stack accrues DTB3 on its cash). Rate regimes: no gate helps OOS.
 - RSI(2): `rsi2_carveout.md` says not worth 15 ETF positions; it was added to live anyway at the user's choice.
 - Settled 2026-12-24 (stack_live_fix.md): held bull put A stays (dropping it costs ~9 CAGR, Sharpe tied OOS); live-stack figure 46.31 / 2.35 / -10.91, OOS 43.4 / 2.17 (VIX>13 gate in live code since 2026-12-24).
 - stack_gate.md, stack_leg_grid.md predate the bug fixes; stack_vix13_check.md "not adopted" is overridden later.
