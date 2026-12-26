@@ -18323,3 +18323,7 @@ Report: `reports/bond_value.md`.
 ## (243) Wheel, put spread and 4% swing on the cheapest sector (2026-12-26)
 - Cheapest sector of 6 with chains (mostly XLE/XLV), monthly: wheel 8.35% CAGR / Sharpe 0.58, + put spread 8.33 / 0.53, vs QQQ 29.09 / 1.53 and 28.90 / 1.93. Refuted.
 - 4% swing, 261 trades: cheapest 3 sectors mean 8.6% vs 6.9% rest (more +20% wins), but 2024+ 2.6% vs 4.6%; cheapest 1 worse. No edge. Report: `reports/cheap_sector_wheel.md`.
+
+## 2026-12-26 Goal round 2: weight bound 2, wider shares universe (`reports/goal_round2.md`)
+- Top-300 shares universe (alone or merged, cap 20 or 30): CAGR 57.7-62.6 vs 67.3. Refuted; the main list's 97 names are better.
+- Overlays x0.5 while QQQ < 200d with weight bound 2: full 67.5 / 2.99, OOS 57.3 / 2.84 (main 67.3 / 2.97, 55.3 / 2.80), IS CAGR 75.9 vs 77.4; shares 6.4% per trade above the 200-day. Lead, round 3 checks neighbours.

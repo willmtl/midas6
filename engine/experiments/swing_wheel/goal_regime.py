@@ -32,13 +32,13 @@ def evp(w, G, mult=None, cost=2e-4):
 objp = lambda e: ocg(e) if sha(e) >= 3.1 else -1e9 + sha(e)
 
 
-def fitw(G, mult=None, w=W0):
+def fitw(G, mult=None, w=W0, hi=1):
     f = lambda v: objp(evp(v, G, mult)[IS]); best = f(w)
     while True:
         moved = False
         for i in range(len(w)):
             for d in (.02, -.02):
-                v = w.copy(); v[i] = min(max(v[i] + d, 0), 1)
+                v = w.copy(); v[i] = min(max(v[i] + d, 0), hi)
                 if v[i] != w[i] and f(v) > best + 1e-9: w, best, moved = v, f(v), True
         if not moved: return w, best
 
