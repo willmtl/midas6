@@ -1,0 +1,37 @@
+time="2026-12-26T01:26:34-05:00" level=warning msg="Found orphan containers (deck-rotation-5df245-thetaterminal-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container deck-rotation-5df245-backend-run-c9b12d0984b2 Creating 
+ Container deck-rotation-5df245-backend-run-c9b12d0984b2 Created 
+Traceback (most recent call last):
+  File "/app/engine/experiments/swing_wheel/goal_short_buyback.py", line 10, in <module>
+    exec(rs[rs.index('src = open'):rs.index('sec = pd.read_csv')])
+  File "<string>", line 2, in <module>
+  File "<string>", line 8, in <module>
+  File "<string>", line 13, in <module>
+  File "<string>", line 13, in <module>
+  File "<string>", line 9, in <module>
+  File "<string>", line 20, in <module>
+  File "<string>", line 8, in <module>
+  File "<string>", line 8, in <module>
+  File "<string>", line 8, in <module>
+  File "<string>", line 10, in <module>
+  File "/usr/local/lib/python3.12/site-packages/pandas/io/parquet.py", line 760, in read_parquet
+    return impl.read(
+           ^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pandas/io/parquet.py", line 296, in read
+    pa_table = self.api.parquet.read_table(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pyarrow/parquet/core.py", line 1936, in read_table
+    dataset = ParquetDataset(
+              ^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pyarrow/parquet/core.py", line 1504, in __init__
+    self._dataset = ds.dataset(path_or_paths, filesystem=filesystem,
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pyarrow/dataset.py", line 793, in dataset
+    return _filesystem_dataset(source, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pyarrow/dataset.py", line 474, in _filesystem_dataset
+    fs, paths_or_selector = _ensure_single_source(source, filesystem)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pyarrow/dataset.py", line 439, in _ensure_single_source
+    raise FileNotFoundError(path)
+FileNotFoundError: engine/.cache/combo_longonly3_S.parquet
