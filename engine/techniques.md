@@ -10,6 +10,8 @@ BTC sleeve ungated 20% (x position), capitulation buying 44% (x position). Full 
 57.4% / 2.84, ex best 10 days Sharpe 2.73. Robust for thresholds 1.02-1.06. Replaced the 2026-12-25 mix (67.3% / 2.97 / -12.5%,
 reports/mix_sweep.md). Caveats: the stack holds option calendars, so only its shares/ETF part can flex daily; BTC rules fitted on
 full history and their signals are not automated yet (plan_live prints targets only).
+Margin version (user: support both, no margin first; `plan_live.py open --gross 1.25`): stack 100% + overlays on top, gross <= 1.25,
+weights shares 5.3%/trade, buyback 32%, bull call 8%, BTC 24/24/48%: 89.0% / 2.99 / -15.8%, OOS 70.7% / 2.85 (reports/goal_margin.md).
 
 ## Live now (engine/live)
 | technique | rule | numbers | file |

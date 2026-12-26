@@ -187,3 +187,15 @@ UUP by year: 2020 -7.0%, 2021 +5.6%, 2022 +7.8%, 2023 -3.6%, 2024 +7.7%, 2025 -8
   fx carry                   falling: IS -0.87 -1.97 OOS  0.52 -0.38 | flat: IS -0.07 -0.97 OOS -0.58 -1.55 | rising: IS -0.38 -1.14 OOS  0.60 -0.03
   short VXX                  falling: IS  0.72  0.05 OOS -0.85 -2.65 | flat: IS  0.28 -0.12 OOS -0.28 -1.31 | rising: IS  0.88  0.25 OOS -0.43 -1.01
   etf trend                  falling: IS  1.09  0.25 OOS -2.09 -3.08 | flat: IS  0.66  0.11 OOS -0.51 -1.47 | rising: IS -0.13 -0.96 OOS -0.70 -1.46
+
+=== leverage on falling-dollar days vs constant leverage at the same average exposure (main mix, margin DTB3 + 1.5%) ===
+  1x (main mix)                      full  67.4% Sh 2.81 DD -12.7% | IS  77.4% 3.00 | OOS  55.3% 2.54 DD -12.7% | ex best 10 Sh 2.54
+  1.25x on falling-dollar days       full  73.8% Sh 2.82 DD -13.4% | IS  82.4% 2.97 | OOS  63.3% 2.61 DD -13.4% | ex best 10 Sh 2.55
+    constant 1.06x (same exposure)   full  72.2% Sh 2.80 DD -13.6% | IS  83.3% 3.00 | OOS  58.9% 2.53 DD -13.6% | ex best 10 Sh 2.53
+    1.25x on rising-dollar days      full  74.6% Sh 2.76 DD -15.3% | IS  88.5% 2.99 | OOS  58.2% 2.44 DD -15.3% | ex best 10 Sh 2.49
+  1.5x on falling-dollar days        full  80.3% Sh 2.80 DD -14.0% | IS  87.4% 2.91 | OOS  71.6% 2.64 DD -14.0% | ex best 10 Sh 2.53
+    constant 1.13x (same exposure)   full  77.2% Sh 2.80 DD -14.4% | IS  89.4% 2.99 | OOS  62.7% 2.53 DD -14.4% | ex best 10 Sh 2.53
+    1.5x on rising-dollar days       full  82.0% Sh 2.70 DD -17.8% | IS 100.1% 2.96 | OOS  61.1% 2.34 DD -17.8% | ex best 10 Sh 2.43
+  2.0x on falling-dollar days        full  93.9% Sh 2.72 DD -15.6% | IS  97.6% 2.78 | OOS  89.2% 2.65 DD -15.4% | ex best 10 Sh 2.45
+    constant 1.25x (same exposure)   full  87.5% Sh 2.79 DD -16.0% | IS 102.1% 2.98 | OOS  70.3% 2.52 DD -16.0% | ex best 10 Sh 2.52
+    2.0x on rising-dollar days       full  97.3% Sh 2.57 DD -22.7% | IS 124.8% 2.87 | OOS  66.7% 2.14 DD -22.7% | ex best 10 Sh 2.28

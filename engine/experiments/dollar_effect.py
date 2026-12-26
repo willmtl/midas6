@@ -79,3 +79,20 @@ for c in E:
     e = E[c]
     cell = lambda m: f"{shr(e[m]):5.2f} {shr(e[m].drop(e[m].nlargest(5).index)):5.2f}"
     print(f"  {c[:26]:26s} " + " | ".join(f"{k}: IS {cell(IS & (g == k))} OOS {cell(~IS & (g == k))}" for k in g.cat.categories))
+
+# User 2026-12-26: "we could use more leverage if its going down no?" Leverage L on falling-dollar days (UUP 63d < -2%, prior
+# close) vs constant leverage with the same average exposure. Borrowed part pays DTB3 + 1.5% (IBKR-like); E is already over DTB3.
+print("\n=== leverage on falling-dollar days vs constant leverage at the same average exposure (main mix, margin DTB3 + 1.5%) ===")
+rf = dtb3.sort_index().shift().reindex(ix, method='ffill') / 100 / 252
+fall = (REG['UUP 63d change'] == 'falling').to_numpy()
+lev = lambda L: E['MAIN MIX'] * L - np.maximum(L - 1, 0) * .015 / 252 + rf
+dd = lambda r: ((1 + r).cumprod() / (1 + r).cumprod().cummax() - 1).min()
+ex10 = lambda r: shr(r.drop(r.nlargest(10).index) - rf)
+row = lambda lbl, r: print(f"  {lbl:34s} full {cagr(r):6.1%} Sh {shr(r - rf):4.2f} DD {dd(r):6.1%} | IS {cagr(r[IS]):6.1%} {shr(r[IS] - rf[IS]):4.2f}"
+                           f" | OOS {cagr(r[~IS]):6.1%} {shr(r[~IS] - rf[~IS]):4.2f} DD {dd(r[~IS]):6.1%} | ex best 10 Sh {ex10(r):4.2f}")
+row("1x (main mix)", lev(1.))
+for L in (1.25, 1.5, 2.):
+    m = 1 + (L - 1) * fall.mean()
+    row(f"{L}x on falling-dollar days", lev(pd.Series(np.where(fall, L, 1.), ix)))
+    row(f"  constant {m:.2f}x (same exposure)", lev(m))
+    row(f"  {L}x on rising-dollar days", lev(pd.Series(np.where((REG['UUP 63d change'] == 'rising').to_numpy(), L, 1.), ix)))
