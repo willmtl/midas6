@@ -18476,6 +18476,8 @@ blowout near-miss (2 episodes; spread now 15th pct, not cheap); main strategy re
 - Portfolio DD throttle refuted (knife-edge, -10% to -20%). Buyback cap 12% per name: 67.7 / 2.99 / -11.3 (-1.5 CAGR).
 - Equal CAGR: buyback cap 12% + GLD 10% sleeve at 1.10x gross = 69.2 / 3.01 / -10.5, OOS 58.6 / -10.5. Needs 10% margin; gain mostly one episode.
 
+## 2026-12-26 100 new ideas, batch b, skewed to the main strategy's own legs, sleeve income, allocation and drawdown (`reports/new_ideas_2026-12-26b.md`): 9 sections, untested; test-first list of 10 at the end.
+
 ## 2026-12-26 Goal round 8: Sharpe 3+ without leverage or margin
 Report engine/reports/goal_round8.md. Bigger shares leg refuted once its capital use is counted (x1.5 69.3/2.99). GLD sleeve
 must be funded from equity (earlier test was margin). Lever = refit Sharpe floor: IS floor 3.3 + GLD 10% funded = 56.1% CAGR,
@@ -18484,8 +18486,63 @@ Sharpe 3.17, OOS 3.00, ex10 2.92, DD -8.9% (main 69.2 / 2.99). Lower-risk point 
 ## 2026-12-26 Drawdown goal round 2, fixed rules, no grid (reports/goal_dd2.md)
 - Buyback cap 12%/name 67.7 / -11.3; BTC vol target 60% 67.5 / -12.4; BTC sleeves <= 20% together 61.1 / -12.9; all three 58.7 / 3.06 / -10.7.
 - No rule cuts DD without cutting CAGR at 1.0x; stack-only episodes untouched. Equal CAGR + lower DD needs light margin (round 1, 1.10x).
+
+## 2026-12-26 Drawdown goal round 3, equal-CAGR candidate robustness (reports/goal_dd3.md)
+- Buyback cap 12%/name + GLD 10% at x1.10 gross: 69.2 / 3.01 / -10.5 vs main 69.2 / 2.99 / -13.0; OOS 58.6 / -10.5. Holds at 3% borrow spread and with best 10 days removed.
+- DD cut is one episode (2024-03); other drawdowns unchanged. Needs 10% margin. Not wired into plan_live.
 - follow-up (226) market-cap weighting: equal-weight count stays best (IWM/QQQ/SPY +4.90/+5.53/+4.55, placebo 0-0.3%); market cap +3.02/+3.04/+2.85 (placebo 3-19%), sqrt cap in between, dollar volume fails. Hard-to-borrow names are small, so cap weighting empties the signal. Report: engine/reports/market_borrow_stress.md
-## (248) Goal: the dollar as an indicator for the main strategy (2026-12-26)
+
+## 2026-12-26 SPX box vs IBKR margin, live (reports/box_rate.md)
+- Box mid 4.76% (3m) / 4.97% (6m) / 5.21% (1y) vs IBKR 5.64% (<$100k) / 5.14% ($100k-1M) / 4.64% ($1M+). Box helps only the first $100k, 0.4-0.9 pt. Recheck on a normal day.
+## (249) Short interest (FINRA, 2018-26): % of market shorted, sector, stock, squeeze: avoid signals only
+- Cap-weighted % of the market shorted: median 1.41%, now 1.95% (z +0.59). Dip + high z = dip alone on IWM/QQQ/SPY (+1.11/+1.41/+1.52 vs +0.86/+1.62/+1.52, placebo 17-79%). IBorrowDesk borrow stress still better (+3.39/+4.16, placebo 2-6%). engine/reports/market_short_interest.md
+- 2026-12-26 Sector short interest (FINRA, cap-weighted, SIC sectors, 2018-26): own-sector short interest high + sector SPDR dip = dip alone (pooled median +1.48 vs +1.48, n 239 vs 615); only industrials (n 16, +4.56, placebo 0.3%) and energy (n 10, all out-of-sample) pass, about chance for 22 tests. Monthly rotation: sectors with short covering lag the equal-weight basket by -0.70%/month median (in-sample -0.66, out-of-sample -0.93, beats 33% of months, placebo 100%); sectors with short build-up are about flat (+0.17, ex-top-5% +0.02, placebo 19%). Verdict: no buy edge; short covering is an avoid signal only. Report engine/reports/sector_short_interest.md
+- Stock level: top % shorted quintile -0.70 next 20 / -2.08 next 60 vs universe (IS/OOS same, shuffle band +-0.04); 20%+ shorted -1.70. Buy side thin (ex top quintile +0.09/month). Buyback authorizations: high short interest +0.65 vs low +0.17 (p 0.04). engine/reports/stock_short_interest.md
+- Squeeze setups (short interest + borrow + price): -2.19 median 20 sessions, every year negative, placebo p 1.00. engine/reports/squeeze_short_interest.md
+- Market short-interest dynamics (change, daily short-sale volume): job died before output; not concluded.
+## 2026-12-26 Ideas 100c: baseline and lead rechecks on the rerun stack (reports/ideas100c_00_baseline_rechecks.md)
+- Rerun main at main weights, with corrected bills (combo_longonly3_S was stale, bills ~0): 60.3 / 2.66 / -12.4 (IS 70.5 / 2.93, OOS 48.1 / 2.29, ex-top10 49.9 / 2.39); the earlier 63.2 used stale bills.
+- IBIT 0.20-delta weekly covered call on the BTC sleeve: 60.9 / 2.68, OOS +1.1 CAGR / +0.05 Sharpe, ex-top10 +0.5 / +0.02, IS a tie (no IBIT options). OOS-only lead.
+- CALM 12% on egg price 3m > +20%: OOS +1.3 / +0.08, but use 110% (margin); refit with no margin worse. Fails.
+
+## 2026-12-26 Ideas 100c 20, 17, 40: BTC sleeve calls and idle capital (reports/ideas100c_20_17_40_crypto.md)
+- 20 capitulation-sleeve covered call: 1 call since IBIT options (+133 bp); no effect, untestable.
+- 17 call delta by DVOL: median +23 bp/call vs +48 at fixed 0.20; OOS -0.3 vs fixed 0.20; gentler 0.15/0.20/0.25 also worse. Refuted.
+- 40 idle BTC slice to T-bills / GLD / spot BTC + call: 34.7 / 43.0 / 45.3 CAGR vs 60.3. The stack is the best home. Refuted.
+
+## 2026-12-26 Ideas 100c 32: GLD calls instead of GLD shares (reports/ideas100c_32_gld_calls.md)
+- Monthly 0.30-delta, 45-60 DTE GLD calls (60 DTE max on disk): leg median IS -66%, OOS -33%.
+- 1.5% of equity: IS -9.8 CAGR / -0.51 Sharpe, OOS +10.8 (2024-25 gold rally). The GLD > 200-day gate does the same.
+- GLD shares 10% funded: -7.4 IS CAGR. Refuted.
+
+## 2026-12-26 Ideas 100c 58: drawdown attribution (reports/ideas100c_58_dd_attribution.md)
+- Rerun main top 10 drawdowns: the stack owns > 40% of the loss in 8 of 10 (2024-03/04 -12.4%: stack 62%); buyback in 1 (2022-10/11). Kill test passed. Drawdown fixes belong in the stack.
+
+## 2026-12-26 Ideas 100c 53: combined 12% per-name cap (reports/ideas100c_53_name_cap.md)
+- Buyback names and open shares trades never overlap, so it equals the buyback-only cap: 59.2 / 2.66 / -11.7, IS -0.5, OOS -1.8 CAGR. Refuted.
+
+## 2026-12-26 Ideas 100c 67 and 3: put-sale rules inside the live stack (reports/ideas100c_67_03_stack_variants.md)
+- 67, 0.12-delta put after VIX/VIX3M > 1.05: only 6 sales changed. Stack 38.1 / 1.81 vs 37.0 / 1.75; main 60.6 / 2.67 PASS, + overlays x0.5 lead 60.9 / 2.71 PASS (IS +0.0 / +0.06, OOS +1.1 / +0.05).
+- 67 at threshold 1.00 (36 sales): OOS stack 19.2% vs 31.0%, main 56.7 / 2.57 FAIL. Knife-edge, not adopted.
+- 3, same-strike roll-out (7 rolls): IS -5.4 CAGR / -0.13 Sharpe from changing the wheel's later path. Refuted.
+
+## 2026-12-26 Ideas 100c 76, 77: USDA egg price, APHIS bird flu. BLOCKED (reports/ideas100c_76_77_egg_data_blocked.md)
+- MARS API needs a free key (403); Market News public pages time out; the daily PDF has no history. The APHIS site gives 403, and the Tableau CSV export covers only the last 4 months. Needs a MARS key or a manual APHIS export.
+## (248) Bills fix: mix sweep, main strategy and RSI(2) re-scored on real excess (2026-12-26)
+- User: "do it all" (next steps after (244)). Report `reports/bills_fix_rescore.md`; scripts `swing_wheel/bills_fix_rescore.py`,
+  `swing_wheel/rsi2_main_check.py`; `mix_sweep.txt` rerun.
+- Fix: `combo_longonly3.py` / `combo_longonly2.py` bill = FRED DTB3 (prior day), not BIL's raw close (~0%/yr). Parquet rebuilt; only
+  `bill` and the stack column moved (stack -0.19 total = the bills it now pays). Stale-parquet asserts in `combo58_shares_entry.py`,
+  `btc_mix58.py`.
+- (244) itself double-subtracted bills on streams already excess (RSI(2), CEF from `combo_is_fit.py`); rerun. RSI(2) OOS excess
+  Sharpe is 1.12, not -0.05. Rate verdict unchanged: no gate. Same double subtraction removed from `dollar_effect.py` (245), rerun.
+- Main strategy (overlays x0.5 after VIX/VIX3M > 1.05, weights .86 .24 0 .04 0 0 .20 .20 .44): 69.8% / 2.85 / -12.9%, IS 79.4% / 3.02,
+  OOS 58.2% / 2.61, ex best 10 2.58 (was reported 69.2 / 2.99, OOS 57.4 / 2.84). Plain main mix 67.9 / 2.83, OOS 55.9 / 2.57,
+  ex10 2.56. The gate still wins on every line, bootstrap 72%. Kept, no refit (3.0 floor refit = same weights within 0.04).
+- IS Sharpe >= 3.1 floor now cuts CAGR about 3 points for +0.06 Sharpe; the old floor sat on inflated Sharpes.
+- RSI(2): in the main strategy every slice size lowers OOS CAGR (carve-out funding -0.8 to -3.9 points, Sharpe +0.01 to +0.06,
+  ex best 10 flat, bootstrap 0%). Weight stays 0; the live carve-out costs CAGR for a small Sharpe gain.
+## (250) Goal: the dollar as an indicator for the main strategy (2026-12-26)
 - Report engine/reports/goal_dollar.md, scripts engine/experiments/swing_wheel/goal_dollar.py, goal_dollar_placebo.py.
 - Candidate: halve (or zero) the BTC legs while UUP 63d change > +2% (prior close). After main's bill fix: main 66.0% / Sharpe 2.91 /
   DD -11.9% -> 68.8% / 2.93 / -11.7% (x0.5) or 67.3% / 2.95 / -10.1% (x0); OOS Sharpe 2.65 -> 2.71 / 2.75; bootstrap 67% / 63%.
@@ -18495,4 +18552,35 @@ Sharpe 3.17, OOS 3.00, ex10 2.92, DD -8.9% (main 69.2 / 2.99). Lower-risk point 
   Random cuts on 38% of days beat main on all three 16% (x0) / 43% (x0.5) of the time. p ~ 0.04 before counting the ~30 variants tried.
 - Fragile: only the 63-day lookback, thresholds 0-2%; costs 2020 and 2023; OOS not clean. Mostly risk reduction.
 - Failed: cut all overlays, cut stack, UUP hedge sleeve 5-30%, leverage on falling dollar (245).
+- Status: candidate, not adopted; paper-follow; user decision needed for plan_live.
+
+## 2026-12-26 Ideas 100c 2, 5, 7, 9, 13, 14, 16: put-leg rules inside the live stack (reports/ideas100c_02_05_07_09_13_14_16_stack_variants.md)
+- Baseline (rerun main): 60.3 / 2.66 / -12.4; IS 70.5 / 2.93; OOS 48.1 / 2.29; without the top 10 days 49.9 / 2.39.
+- Refuted: earnings-week half size (OOS -4.1 CAGR), pullback delta (IS -2.2), wide-spread Friday moved to Monday (IS -6.9; 10% gate also fails),
+  delta by stack share (IS -1.0, OOS -1.8), re-buy after a volatility crush (-1.2 / -1.0), staged take-profit (-1.9 / -0.5).
+- Asymmetric double calendar: call side 0.10 fails OOS; call side 0.125 passes (61.4 / 2.70; IS +1.9, OOS +0.1, ex-top10 +1.0) but is fragile:
+  -0.8% without its 10 best diff days, drawdown slightly worse, second setting tried. Marginal lead, paper only.
+
+## 2026-12-26 Ideas 100c 18, 19, 21, 23, 24: IBIT covered-call variants (reports/ideas100c_18_19_21_23_24_ibit_calls.md)
+- OOS only (IBIT options from 2024-11). Comparator: covered-call lead (idea 47) 60.9 / 2.68, OOS 49.3 / 2.34.
+- Refuted vs the lead: skip calls near a breakout (OOS -1.1; breakout-Friday calls were the best, 32 calls, median +48 bp), monthly 0.15-delta
+  (OOS -0.4), one leg only (-0.7 / -0.5), only when IV rich to DVOL (2 calls, OOS -0.9). Friday-sold weekly beats Monday-sold by a median 11 bp a week.
+- Keep the lead as it was: weekly 0.20-delta call on both sleeve legs.
+
+## 2026-12-26 Ideas 100c 4, 6, 8, 11: wheel execution measurements (reports/ideas100c_04_06_08_11_execution.md)
+- Limit ladder: conservative-fill gain median +0.15 bp of strike (OOS 0), under the 0.5 bp line. Killed.
+- Put-call parity switch: fires on 26 of 97 sales, median -2.2 bp; synthetic never pays. Refuted.
+- Expiry pin: 3 cases in 6.8 years. Killed. Ex-dividend early assignment: 0 at risk. Killed.
+
+## 2026-12-26 Ideas 100c 1, 10, 12, 15, 30, 31: overlays on the live stack (reports/ideas100c_01_10_12_15_30_31_overlays.md)
+- Second put after a midweek dip: main "passes" at every trigger, but the control (same capital cut from the stack, no put) passes as well
+  or better; the put itself adds IS +0.4 to +1.1%, OOS -0.8 to +0.1%, and peak capital use is 134% (margin). Refuted; the gain is the stack cut.
+- Covered strangle while assigned: worst -1.63% of equity (kill 0.5%), main 54.5 / 2.52, use 148%. Killed.
+- Top-10 skip while assigned (10 trades, fragile): IS -0.6, OOS -0.6. Refuted. Take-profit cash to shares (13 events): IS -0.1. Refuted.
+- 0.10-delta put at bull-call entries: x0.1 and x0.3 both slightly negative. Refuted. VIX/VIX3M-gated hedge: 17 hedges, almost all gain in 2020,
+  OOS -0.2. Refuted.
+
+## 2026-12-26 Ideas 100c 22, 25, 26, 27, 28, 29: BLOCKED (reports/ideas100c_22_25_26_27_28_29_blocked.md)
+- 22: no IBIT intraday chains (flat files are a 7-day window). 25: no ETHA chains, no ETH sleeve. 26, 27: GLD sleeve not in main (needed margin).
+  28, 29: no CALM chains, and the CALM sleeve needs margin (110% use).
 - Status: weak candidate, not adopted; paper-follow; user decision needed for plan_live.

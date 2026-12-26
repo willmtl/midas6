@@ -1,0 +1,25 @@
+2018-07-03 .. 2026-12-24, names/day median 2176; medians: cap-weighted % shorted 1.41%, median % shorted (equal weight) 3.02%, IBorrowDesk htb share 8.89%
+latest: cap-weighted % shorted 1.95% (z +0.59), median % shorted (equal weight) 4.95% (z +0.96), IBorrowDesk htb share nan% (z +nan)
+corr of z with IBorrowDesk z: cap-weighted % shorted 0.15, median % shorted (equal weight) -0.02, IBorrowDesk htb share 1.00
+
+IWM: dip alone n 51 med +0.86; all-days next-20 median +0.94
+  cap-weighted % shorted           high dip+z n 22 med +1.11 IS +2.27 OOS n 14 +0.88 | placebo >= real 16.7% | high quintile next 20 IS +4.11 OOS +1.42
+  cap-weighted % shorted           low  dip+z n 12 med +2.04 IS +0.68 OOS n 1 +3.40 | placebo >= real 20.3% | low quintile next 20 IS +1.71 OOS +0.77
+  median % shorted (equal weight)  high dip+z n 23 med +0.90 IS +0.32 OOS n 13 +0.90 | placebo >= real 26.7% | high quintile next 20 IS +0.92 OOS +1.87
+  median % shorted (equal weight)  low  dip+z n 10 med -3.93 IS -3.93 OOS n 0  +nan | placebo >= real 99.7% | low quintile next 20 IS +1.47 OOS +4.12
+  IBorrowDesk htb share            high dip+z n 13 med +3.39 IS +3.09 OOS n 2 +9.52 | placebo >= real  5.7% | high quintile next 20 IS +4.06 OOS +3.02
+  IBorrowDesk htb share            low  dip+z n 17 med +0.90 IS -0.47 OOS n 6 +0.96 | placebo >= real 43.7% | low quintile next 20 IS +0.10 OOS +0.53
+QQQ: dip alone n 50 med +1.62; all-days next-20 median +2.08
+  cap-weighted % shorted           high dip+z n 23 med +1.41 IS +1.29 OOS n 15 +1.41 | placebo >= real 79.0% | high quintile next 20 IS +4.21 OOS +1.08
+  cap-weighted % shorted           low  dip+z n 13 med +2.13 IS +2.13 OOS n 0  +nan | placebo >= real 35.0% | low quintile next 20 IS +3.16 OOS +1.90
+  median % shorted (equal weight)  high dip+z n 26 med +1.51 IS +2.82 OOS n 16 +0.83 | placebo >= real 64.7% | high quintile next 20 IS +2.86 OOS +1.75
+  median % shorted (equal weight)  low  dip+z n 11 med +1.63 IS +1.63 OOS n 0  +nan | placebo >= real 48.3% | low quintile next 20 IS +2.77 OOS +1.91
+  IBorrowDesk htb share            high dip+z n 14 med +5.15 IS +4.42 OOS n 3 +8.60 | placebo >= real  3.3% | high quintile next 20 IS +4.25 OOS +3.98
+  IBorrowDesk htb share            low  dip+z n 14 med +1.19 IS +2.12 OOS n 6 -1.66 | placebo >= real 62.0% | low quintile next 20 IS +1.41 OOS +2.51
+SPY: dip alone n 57 med +1.52; all-days next-20 median +1.73
+  cap-weighted % shorted           high dip+z n 27 med +1.52 IS +0.13 OOS n 18 +1.73 | placebo >= real 55.0% | high quintile next 20 IS +4.19 OOS +1.20
+  cap-weighted % shorted           low  dip+z n 14 med +0.98 IS +0.98 OOS n 0  +nan | placebo >= real 61.0% | low quintile next 20 IS +2.21 OOS +2.83
+  median % shorted (equal weight)  high dip+z n 25 med +1.52 IS +0.13 OOS n 16 +1.99 | placebo >= real 48.3% | high quintile next 20 IS +2.16 OOS +1.75
+  median % shorted (equal weight)  low  dip+z n 11 med -0.82 IS -0.82 OOS n 0  +nan | placebo >= real 92.3% | low quintile next 20 IS +1.79 OOS +3.15
+  IBorrowDesk htb share            high dip+z n 16 med +4.16 IS +4.11 OOS n 3 +4.68 | placebo >= real  2.3% | high quintile next 20 IS +3.70 OOS +3.15
+  IBorrowDesk htb share            low  dip+z n 16 med +0.28 IS +0.17 OOS n 6 +1.09 | placebo >= real 78.3% | low quintile next 20 IS +1.51 OOS +1.97

@@ -6,8 +6,9 @@ CAGR % / Sharpe / maxDD %, IS 2020-23, OOS 2024+, from the log as written. When 
 Idle capital to the stack, no leverage, no shorting (reports/goal_round6.md): each overlay takes its weight x its activity that
 day, the guarded stack + swing sleeve holds the rest; on days after a close with VIX/VIX3M > 1.05 every overlay is at half size.
 Overlays: shares leg 86% (4.3% per trade, cap 20 open), buyback day trade 24% on trade days, bull call 4%, BTC sleeve gated 20% +
-BTC sleeve ungated 20% (x position), capitulation buying 44% (x position). Full 69.2% / 2.99 / -13.0%, IS 79.0% / 3.10, OOS
-57.4% / 2.84, ex best 10 days Sharpe 2.73. Robust for thresholds 1.02-1.06. Replaced the 2026-12-25 mix (67.3% / 2.97 / -12.5%,
+BTC sleeve ungated 20% (x position), capitulation buying 44% (x position). On real excess over bills (bills fix 2026-12-26,
+reports/bills_fix_rescore.md): full 69.8% / 2.85 / -12.9%, IS 79.4% / 3.02, OOS 58.2% / 2.61, ex best 10 days Sharpe 2.58; plain
+mix 67.9% / 2.83, OOS 55.9% / 2.57 (first reported 69.2% / 2.99, OOS 57.4% / 2.84 on near-zero bills). Robust for thresholds 1.02-1.06. Replaced the 2026-12-25 mix (67.3% / 2.97 / -12.5%,
 reports/mix_sweep.md). Caveats: the stack holds option calendars, so only its shares/ETF part can flex daily; BTC rules fitted on
 full history and their signals are not automated yet (plan_live prints targets only).
 Margin version (user: support both, no margin first; `plan_live.py open --gross 1.25`): stack 100% + overlays on top, gross <= 1.25,
@@ -49,7 +50,7 @@ weights shares 5.3%/trade, buyback 32%, bull call 8%, BTC 24/24/48%: 89.0% / 2.9
 - Momentum sleeve (beta-hedged top 3 by 252-day momentum): refuted when perfected (out-of-sample 0.32 alone, lowers the mix). `reports/momentum_sleeve_perfect.md`
 
 ## Open contradictions in the log (check before relying)
-- Bills bug (2026-12-26, reports/rates_effect.md): the mix scripts' `bill` is BIL's unadjusted close change (~0%/yr), so their "excess" Sharpes are on total return. Main strategy on real excess over DTB3: 2.81 / IS 3.00 / OOS 2.54 (not 2.97 / 3.10 / 2.80); CAGR unchanged (the stack accrues DTB3 on its cash). Rate regimes: no gate helps OOS.
+- Bills bug (2026-12-26, reports/rates_effect.md, fixed in reports/bills_fix_rescore.md): the mix scripts' `bill` was BIL's unadjusted close change (~0%/yr); now FRED DTB3. Sharpes in mix reports dated before 2026-12-26 are about 0.1-0.25 too high (main strategy 2.85 / OOS 2.61 on real excess); CAGRs stand. Reports built on combo_longonly3_S other than mix_sweep / rates / dollar are not rerun. Rate regimes: no gate helps OOS. RSI(2) OOS excess Sharpe 1.12 alone, but any slice in the main strategy lowers OOS CAGR.
 - RSI(2): `rsi2_carveout.md` says not worth 15 ETF positions; it was added to live anyway at the user's choice.
 - Settled 2026-12-24 (stack_live_fix.md): held bull put A stays (dropping it costs ~9 CAGR, Sharpe tied OOS); live-stack figure 46.31 / 2.35 / -10.91, OOS 43.4 / 2.17 (VIX>13 gate in live code since 2026-12-24).
 - stack_gate.md, stack_leg_grid.md predate the bug fixes; stack_vix13_check.md "not adopted" is overridden later.
