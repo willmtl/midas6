@@ -66,3 +66,5 @@ for lab, R in (("wheel", W), ("wheel + put spread", WS)):
     print(f"all pool stocks, equal       {lab:12s} {st(allp)}")
     print(f"QQQ                          {lab:12s} {st(R['QQQ'][idx])}")
     for s in top: print(f"   {s:5s} top-beta {st(top[s].dropna())}")
+# ❌ 2026-12-26 refuted (engine/reports/top_beta_sector.md): top-beta each sector wheel 11.26 / 1.08, + spread 9.43 / 1.10; cheapest
+# sector top-beta 5.43 / 0.45; QQQ same window 23.35 / 1.40, 23.29 / 1.81. Edge over plain pool only 2024+.
