@@ -18396,3 +18396,9 @@ blowout near-miss (2 episodes; spread now 15th pct, not cheap); main strategy re
 - Gate test: no gate helps OOS. The buyback day trade with a curve gate goes OOS 0.98 -> 0.10. RSI(2) earns about bills OOS
   (-0.05) either way.
 - Verdict: no rate gate. Fix the bills series before the next mix comparison.
+
+## 2026-12-26 Margin versions of the main model (reports/goal_margin.md)
+- Overlays uncut (no pro-rata cut): 69.4 / 2.99 / -13.0, same as main (overlays exceed equity on 0.2% of days).
+- Stack 100% beside overlays, gross <= 1.5, borrow at bills + 1.5%: 108.3 / 3.00 / -17.8, OOS 83.8 / 2.90, ex10 2.74, bootstrap 61%.
+  Gross <= 2: 128.7 / 3.01 / -20.0, OOS 97.5 / 2.92. Whole model x1.5: 115.8 / 2.96 / -19.2.
+- Verdict: margin buys CAGR for drawdown at flat Sharpe; candidate only if user accepts margin; main stays unlevered.
