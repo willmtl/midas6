@@ -29,6 +29,15 @@ def rows(paths):
 def replay(paths, prm, assets=None):
     """Runs the engine; Binance events are moved bn_lead_ms earlier with a reorder heap."""
     eng = Engine(prm, SimExchange(prm.lat_ms))
+    if prm.oracle_s:
+        for path in paths:
+            with gzip.open(path, "rt") as f:
+                try:
+                    for line in f:
+                        if '"res"' in line and (r := json.loads(line))[1] == "res":
+                            eng.oracle[r[2]["slug"]] = r[2]["up_won"]
+                except (EOFError, ValueError):  # file still being written
+                    pass
     keep = lambda src, p: assets is None or (src == "mk" and p["asset"] in assets) or (
         src in ("bn", "bf") and p[0][:-4] in assets) or src not in ("mk", "bn", "bf")
     heap, seq, lead = [], 0, prm.bn_lead_ms
