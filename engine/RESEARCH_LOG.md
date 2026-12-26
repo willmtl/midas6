@@ -18408,3 +18408,31 @@ blowout near-miss (2 episodes; spread now 15th pct, not cheap); main strategy re
 - Chainlink Data Streams key: self-serve, paid, from $150/month per feed; sources unnamed (aggregators, liquidity-weighted). Mempool has no early price (resolution tx 22 s after end, outcome only).
 - Binance TWAP vs Chainlink: +6.4 bp basis; with start-basis correction it calls the winner 374/380 at 30 s, 377/380 at 10 s before the end. Little edge left for a better price source.
 - Polymarket geoblock from our connection: CA-QC, close-only, no new positions via frontend or API. Live trading blocked here. Report: `reports/polymm_possibilities_1.md`.
+
+## 2026-12-26 Polymarket market structure: favourites, category calibration, late momentum, earnings (`reports/ideas100b_92_81_86_87_polymarket_markets.md`)
+- Buying 90-98c favourites in the last 48 h: refuted. n 1,501, hit 92.2% vs 95.9c paid, edge -3.65c; 2024 n 244 +0.13c, 2025+ n 1,257 -4.39c; every price band negative.
+- Category calibration, 10-40c YES: lead for sports only, with a caveat. No category qualifies on 2024. Sports 2025 +7.3c (n 194, ex best 10 events +1.2%), 2026 +9.0c (n 255, +15.1%). But the sample was picked by final volume, which favours upsets. Needs an unbiased sports sample before trusting it.
+- Late momentum (15c+ move in the last 72 h): refuted. Continuing edge -1.6c, reversing -0.4c, both negative per event ex best 10.
+- Earnings markets: refuted. P(beat) is well calibrated but does not give a usable stock direction (2025 +0.39% vs -0.47%, 2026 -0.47% vs -0.88%). Cheaper-side debit spread median -79% / -75% (n 16 / 21).
+
+## 2026-12-26 Kalshi CPI and NYC temperature (`reports/ideas100b_25-88-90_26-82_kalshi.md`)
+- Kalshi CPI mean beats consensus (median abs error 0.060 vs 0.100, 62 releases). The Kalshi mean minus consensus predicts the surprise (corr +0.27, sign 0.73).
+- Buy TLT before CPI when Kalshi is below consensus: refuted. TLT median -0.11% (n 22), IS -0.18% vs -0.17% other days; OOS mean ex best 2 -0.51%. The QQQ version moves the wrong way.
+- Straddle vs iron fly picked by Kalshi sd / implied move: refuted. Picked median -38.7% (OOS -42.5%) vs always straddle -32.2% and always iron fly +0.5% (IS +11.0%, OOS -13.6%). A high ratio gives worse straddle returns.
+- NYC high-temp markets priced alone: refuted, every OOS band negative after the fee. NOAA forecast version blocked: no forecast cache.
+- Blocked-pending: Kalshi S&P / Nasdaq daily range vs 0DTE (12-25 #89), Kalshi year-end range vs options (12-26 #84), Chicago / Miami / Austin temperature. KXINX / KXNASDAQ100 / other cities are not in kalshi_hist yet.
+
+## 2026-12-26 Polymarket odds as market signals: recession, election, tariffs, uncertainty, Fed (`reports/ideas100b_79_80_83_85_91_polymarket_signals.md`)
+- Recession odds +10 pts in 20 days -> stack at 50%: refuted. Only 2 episodes (2025-03, 2025-04), and the stack made +3.3% / +7.8% in them. Main OOS 55.3 -> 53.8.
+- Trump election-odds swings -> sector ETFs: refuted. Only 3 days had a swing of 4+ pts (|daily change| p99 5 pts); corr(odds change, next-day excess) -0.04..+0.17. The sector repricing happened on election night itself.
+- Tariff escalation days -> stack off for 5 sessions: refuted. 29 days. QQQ next 5 days median -236 bp in H1 but +49 bp in H2; the stack held up (H2 +79 bp). Main OOS 55.3 -> 48.0, Sharpe 2.80 -> 2.59.
+- Prediction-market uncertainty index, top tercile -> stack at 50%: refuted. Main 67.3 -> 60.9 CAGR, OOS 43.7. In H2 the top tercile was the best stack tercile.
+- Polymarket Fed odds vs rates: refuted. Polymarket lags the 3-month bill by a day (corr +0.24 at t-1, +0.03 same day). Only 3 dovish shifts of 5+ bp. Fed funds futures and the 2-year yield are not cached (partly blocked).
+
+## 2026-12-26 Binance new-listing drift, spot buy-only (`reports/ideas100b_93_binance_listings.md`)
+- Refuted. 355 listings 2017-12..2026-12, survivors only. Buying at the first hour close after the announcement: medians IS 1h -1.3% / 24h -5.7% / 7d -12.6%, OOS -0.3% / -4.8% / -14.2%, hit 27-42%. Every year's 7d median is negative.
+- Fetched binance_listings/klines1h.parquet and polymarket_hist/earnings_prices.parquet (fetch_pm_listing_extra.py), published to the shared store.
+
+## 2026-12-26 Deribit 25-delta risk reversal -> IBIT call vs put debit spread (`reports/ideas100b_96_deribit_risk_reversal.md`)
+- Refuted. Risk reversal terciles (494 days, 2024-11..2026-12) do not rank BTC: calls-richest tercile next 5 days median +40 bp in H1 but -54 bp in H2.
+- The H1 pick was the bear put spread in every tercile, so the rule is just always the bear put spread (H2 median -84%, ex best 3 mean -8.2%). Bull call spreads had a median of -100% in every tercile.

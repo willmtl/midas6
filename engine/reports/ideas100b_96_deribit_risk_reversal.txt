@@ -1,0 +1,25 @@
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+RR days 494 (2024-11-21..2026-12-25); median -3.21 vol pts, p10 -8.76, p90 +2.18
+  BTC next 5d by RR tercile (T1 = puts richest, T3 = calls richest), bp
+    H1 T1 n 120 med    -1.9 mean   -27.8 hit 50% | T2 n  68 med   -13.7 mean  -110.0 hit 44% | T3 n  44 med    39.6 mean    60.2 hit 59%
+    H2 T1 n  94 med  -107.4 mean  -125.4 hit 44% | T2 n  52 med   -51.2 mean  -150.7 hit 37% | T3 n  83 med   -54.0 mean    -2.4 hit 47%
+  BTC next 20d by RR tercile (T1 = puts richest, T3 = calls richest), bp
+    H1 T1 n 120 med   -71.0 mean   -21.1 hit 45% | T2 n  68 med  -238.6 mean  -219.2 hit 37% | T3 n  44 med    36.3 mean   173.1 hit 52%
+    H2 T1 n  91 med   -37.5 mean  -398.5 hit 48% | T2 n  52 med  -567.0 mean  -603.3 hit 37% | T3 n  83 med   -92.7 mean    14.9 hit 42%
+
+IBIT Fridays with an RR tercile and both spreads: 92 (2025-01-03..2026-11-13)
+  T1 bull call H1: n  25 med  -100.0% mean   -25.2% hit 24% ex best 3 mean   -57.2%
+  T1 bull call H2: n  12 med  -100.0% mean   -52.5% hit 17% ex best 3 mean   -96.2%
+  T1 bear put  H1: n  25 med   -35.4% mean    +4.6% hit 40% ex best 3 mean   -17.3%
+  T1 bear put  H2: n  12 med   -80.7% mean   -12.6% hit 25% ex best 3 mean   -76.1%
+  T2 bull call H1: n   9 med  -100.0% mean   -51.9% hit 11% ex best 3 mean   -97.3%
+  T2 bull call H2: n  13 med   -81.3% mean   -12.9% hit 31% ex best 3 mean   -67.4%
+  T2 bear put  H1: n   9 med   -13.8% mean    -1.2% hit 44% ex best 3 mean   -61.3%
+  T2 bear put  H2: n  13 med  -100.0% mean    +4.4% hit 38% ex best 3 mean   -46.2%
+  T3 bull call H1: n  12 med  -100.0% mean   -38.6% hit 25% ex best 3 mean  -100.0%
+  T3 bull call H2: n  21 med  -100.0% mean   -11.7% hit 33% ex best 3 mean   -46.2%
+  T3 bear put  H1: n  12 med   -63.0% mean    +0.4% hit 42% ex best 3 mean   -50.2%
+  T3 bear put  H2: n  21 med    -8.8% mean   +14.0% hit 43% ex best 3 mean   -11.5%
+  H1 pick per tercile: T1 bear put, T2 bear put, T3 bear put
+  rule H1 (in-sample pick): n  46 med   -45.0% mean    +2.4% hit 41% ex best 3 mean    -9.5% | always bull call n  46 med  -100.0% mean   -34.0% hit 22% ex best 3 mean   -51.8% | always bear put n  46 med   -45.0% mean    +2.4% hit 41% ex best 3 mean    -9.5%
+  rule H2 (test): n  46 med   -84.4% mean    +4.4% hit 37% ex best 3 mean    -8.2% | always bull call n  46 med  -100.0% mean   -22.7% hit 28% ex best 3 mean   -37.9% | always bear put n  46 med   -84.4% mean    +4.4% hit 37% ex best 3 mean    -8.2%
