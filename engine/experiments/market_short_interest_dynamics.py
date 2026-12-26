@@ -82,48 +82,52 @@ SV = pd.concat([fac[fac.index < '2018-08-01'], cn]).sort_index()
 SV = SV[(SV > .1) & (SV < .9)]
 
 # ---------- consolidated short interest, market-cap weighted, matched-name changes ----------
-P = json.load(urllib.request.urlopen(urllib.request.Request(API.replace('/data/', '/partitions/'), headers={'Accept': 'application/json'}), timeout=60))
-dates = sorted(p['partitions'][0] for p in P['availablePartitions'])
-print('settlement dates', len(dates), dates[0], dates[-1], flush=True)
-SI = pd.concat([finra(d).assign(date=pd.Timestamp(d)) for d in dates])
-SI = SI.groupby(['date', 'symbolCode']).currentShortPositionQuantity.sum().unstack().astype(float)
-SI.index = SI.index + pd.offsets.BDay(8)
+RCSV = Path('engine/reports/market_short_interest_dynamics_reports.csv')   # heavy step (~all-ticker pivot); REBUILD=1 redoes it
+if RCSV.exists() and not os.environ.get('REBUILD'):
+    R = pd.read_csv(RCSV, index_col=0, parse_dates=True)
+else:
+    P = json.load(urllib.request.urlopen(urllib.request.Request(API.replace('/data/', '/partitions/'), headers={'Accept': 'application/json'}), timeout=60))
+    dates = sorted(p['partitions'][0] for p in P['availablePartitions'])
+    print('settlement dates', len(dates), dates[0], dates[-1], flush=True)
+    SI = pd.concat([finra(d).assign(date=pd.Timestamp(d)) for d in dates])
+    SI = SI.groupby(['date', 'symbolCode']).currentShortPositionQuantity.sum().unstack().astype(float)
+    SI.index = SI.index + pd.offsets.BDay(8)
 
-G = sorted(p.stem for p in Path('engine/.cache/grouped').glob('*.parquet'))
-g = pd.concat([pd.read_parquet(f'engine/.cache/grouped/{d}.parquet', columns=['ticker', 'open', 'close', 'volume']).assign(date=pd.Timestamp(d)) for d in G])
-C = g.pivot_table(index='date', columns='ticker', values='close').astype(float)
-DV = (C * g.pivot_table(index='date', columns='ticker', values='volume')).rolling(20, 10).mean()
-U = ((C >= 5) & (DV >= 5e6)).shift(1) == True
-cols = sorted(set(C.columns) & set(SI.columns))
-U = U[cols]
-cmap = json.load(open('engine/.cache/sec_ticker_cik.json'))
-SH = {}
-for n, t in enumerate(U.columns[U.any()]):
-    if n % 1000 == 0: print('shares', n, len(SH), flush=True)
-    try:
-        c = cik_of(t, cmap)
-        v = shares_out(c) if c else None
-    except Exception: v = None
-    if v is not None and len(v): SH[t] = v.set_axis(v.index + pd.Timedelta(days=10))
-SO = pd.DataFrame({t: v[~v.index.duplicated()].reindex(v.index.union(C.index)).ffill().reindex(C.index) for t, v in SH.items()}).reindex(columns=cols).astype(float)
-px = C.shift(1)[cols]
-# report effective dates = first trading day on/after settlement + 8 business days
-eff = [C.index[C.index.searchsorted(e)] for e in SI.index if e <= C.index[-1]]
-Sk = SI.reindex(columns=cols).iloc[:len(eff)].set_axis(eff); Sk = Sk[~Sk.index.duplicated(keep='last')]
-rows = []
-for k in range(len(Sk)):
-    e = Sk.index[k]; p = px.loc[e]; so = SO.loc[e]; u = U.loc[e]
-    mc = (so * p).where(lambda x: (x >= 5e7) & (x <= 5e12)).where(u)
-    s0 = Sk.iloc[k]; ok = mc.notna() & (s0 / so < 1) & s0.notna()
-    r = {'date': e, 'cap-weighted % shorted': (s0 * p)[ok].sum() / mc[ok].sum(), 'names': int(ok.sum())}
-    for lag in (1, 2):
-        if k >= lag:
-            sp = Sk.iloc[k - lag]; m = ok & sp.notna() & (sp / so < 1)
-            r[f'change over {lag} report{"s" if lag > 1 else ""}'] = ((s0 - sp) * p)[m].sum() / (sp * p)[m].sum()
-    rows.append(r)
-R = pd.DataFrame(rows).set_index('date')
-R = R[R.names >= 300]
-R.to_csv('engine/reports/market_short_interest_dynamics_reports.csv')
+    G = sorted(p.stem for p in Path('engine/.cache/grouped').glob('*.parquet'))
+    g = pd.concat([pd.read_parquet(f'engine/.cache/grouped/{d}.parquet', columns=['ticker', 'open', 'close', 'volume']).assign(date=pd.Timestamp(d)) for d in G])
+    C = g.pivot_table(index='date', columns='ticker', values='close').astype(float)
+    DV = (C * g.pivot_table(index='date', columns='ticker', values='volume')).rolling(20, 10).mean()
+    U = ((C >= 5) & (DV >= 5e6)).shift(1) == True
+    cols = sorted(set(C.columns) & set(SI.columns))
+    U = U[cols]
+    cmap = json.load(open('engine/.cache/sec_ticker_cik.json'))
+    SH = {}
+    for n, t in enumerate(U.columns[U.any()]):
+        if n % 1000 == 0: print('shares', n, len(SH), flush=True)
+        try:
+            c = cik_of(t, cmap)
+            v = shares_out(c) if c else None
+        except Exception: v = None
+        if v is not None and len(v): SH[t] = v.set_axis(v.index + pd.Timedelta(days=10))
+    SO = pd.DataFrame({t: v[~v.index.duplicated()].reindex(v.index.union(C.index)).ffill().reindex(C.index) for t, v in SH.items()}).reindex(columns=cols).astype(float)
+    px = C.shift(1)[cols]
+    # report effective dates = first trading day on/after settlement + 8 business days
+    eff = [C.index[C.index.searchsorted(e)] for e in SI.index if e <= C.index[-1]]
+    Sk = SI.reindex(columns=cols).iloc[:len(eff)].set_axis(eff); Sk = Sk[~Sk.index.duplicated(keep='last')]
+    rows = []
+    for k in range(len(Sk)):
+        e = Sk.index[k]; p = px.loc[e]; so = SO.loc[e]; u = U.loc[e]
+        mc = (so * p).where(lambda x: (x >= 5e7) & (x <= 5e12)).where(u)
+        s0 = Sk.iloc[k]; ok = mc.notna() & (s0 / so < 1) & s0.notna()
+        r = {'date': e, 'cap-weighted % shorted': (s0 * p)[ok].sum() / mc[ok].sum(), 'names': int(ok.sum())}
+        for lag in (1, 2):
+            if k >= lag:
+                sp = Sk.iloc[k - lag]; m = ok & sp.notna() & (sp / so < 1)
+                r[f'change over {lag} report{"s" if lag > 1 else ""}'] = ((s0 - sp) * p)[m].sum() / (sp * p)[m].sum()
+        rows.append(r)
+    R = pd.DataFrame(rows).set_index('date')
+    R = R[R.names >= 300]
+    R.to_csv('engine/reports/market_short_interest_dynamics_reports.csv')
 print('reports', len(R), R.index[0].date(), R.index[-1].date(), flush=True)
 
 # ---------- ETF prices (long history for the short-volume test) ----------
