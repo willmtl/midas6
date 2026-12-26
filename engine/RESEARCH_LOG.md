@@ -18475,3 +18475,9 @@ blowout near-miss (2 episodes; spread now 15th pct, not cheap); main strategy re
 - Main max DD -13.0% = 2024-03/04: stack -5.5%, buyback day trades -3.8% (267 of 373 trade days = 24% in ONE name), BTC -3.2%.
 - Portfolio DD throttle refuted (knife-edge, -10% to -20%). Buyback cap 12% per name: 67.7 / 2.99 / -11.3 (-1.5 CAGR).
 - Equal CAGR: buyback cap 12% + GLD 10% sleeve at 1.10x gross = 69.2 / 3.01 / -10.5, OOS 58.6 / -10.5. Needs 10% margin; gain mostly one episode.
+
+## 2026-12-26 Goal round 8: Sharpe 3+ without leverage or margin
+Report engine/reports/goal_round8.md. Bigger shares leg refuted once its capital use is counted (x1.5 69.3/2.99). GLD sleeve
+must be funded from equity (earlier test was margin). Lever = refit Sharpe floor: IS floor 3.3 + GLD 10% funded = 56.1% CAGR,
+Sharpe 3.17, OOS 3.00, ex10 2.92, DD -8.9% (main 69.2 / 2.99). Lower-risk point on the same frontier, not a new edge.
+
