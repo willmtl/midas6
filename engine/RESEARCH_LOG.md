@@ -18492,6 +18492,9 @@ Sharpe 3.17, OOS 3.00, ex10 2.92, DD -8.9% (main 69.2 / 2.99). Lower-risk point 
 - DD cut is one episode (2024-03); other drawdowns unchanged. Needs 10% margin. Not wired into plan_live.
 - follow-up (226) market-cap weighting: equal-weight count stays best (IWM/QQQ/SPY +4.90/+5.53/+4.55, placebo 0-0.3%); market cap +3.02/+3.04/+2.85 (placebo 3-19%), sqrt cap in between, dollar volume fails. Hard-to-borrow names are small, so cap weighting empties the signal. Report: engine/reports/market_borrow_stress.md
 
+## 2026-12-26 Goal round 9: noise-band sleeve inside main (real bills)
+Report engine/reports/goal_round9.md. On DTB3 bills main = 69.8% / 2.85 (round 8 figures ~0.14 too high). QQQ noise-band
+sleeve (short side via PSQ, capital counted) gets weight 0 at main return in every cost / side variant: refuted.
 ## 2026-12-26 SPX box vs IBKR margin, live (reports/box_rate.md)
 - Box mid 4.76% (3m) / 4.97% (6m) / 5.21% (1y) vs IBKR 5.64% (<$100k) / 5.14% ($100k-1M) / 4.64% ($1M+). Box helps only the first $100k, 0.4-0.9 pt. Recheck on a normal day.
 ## (249) Short interest (FINRA, 2018-26): % of market shorted, sector, stock, squeeze: avoid signals only
@@ -18583,6 +18586,7 @@ Sharpe 3.17, OOS 3.00, ex10 2.92, DD -8.9% (main 69.2 / 2.99). Lower-risk point 
 ## 2026-12-26 Ideas 100c 22, 25, 26, 27, 28, 29: BLOCKED (reports/ideas100c_22_25_26_27_28_29_blocked.md)
 - 22: no IBIT intraday chains (flat files are a 7-day window). 25: no ETHA chains, no ETH sleeve. 26, 27: GLD sleeve not in main (needed margin).
   28, 29: no CALM chains, and the CALM sleeve needs margin (110% use).
+- Status: weak candidate, not adopted; paper-follow; user decision needed for plan_live.
 
 
 ## 2026-12-26 Ideas 100c 57: lower put delta after a bad main-strategy week (reports/ideas100c_57_badweek_delta.md)
