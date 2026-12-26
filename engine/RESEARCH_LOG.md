@@ -18635,3 +18635,8 @@ Report engine/reports/goal_round10.md. Targets 40-80%: at main weights +0.01 Sha
 - Main (adopted VIX/VIX3M gate): full Sharpe 2.85, DSR 1.000 at every N (hurdle 1.48 at N 10000). OOS 2024+ 2.61: 0.998 / 0.974 / 0.881 / 0.736.
 - Stack only OOS 2.12: 0.980 / 0.866 / 0.636 / 0.420. Plain mix OOS 0.997 / 0.968 / 0.864 / 0.709.
 - Verdict: passes on the full sample; 2024+ alone is too short to prove the edge after whole-repo search. No live change.
+
+## 2026-12-26 Goal round 12: per-overlay daily sizing (refuted)
+- Inverse vol (clip .25-2) and overlay momentum (126d Sharpe, k .25-1) per overlay, on top of the VIX gate; real bills.
+- Inverse vol 60-66% / 2.64-2.85, OOS down to 2.2-2.5. Momentum lifts CAGR to 75% at Sharpe 2.58; keep-return refit 70-71 / 2.69-2.75.
+- Report: engine/reports/goal_round12.md
