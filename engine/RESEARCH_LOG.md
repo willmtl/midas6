@@ -18396,3 +18396,15 @@ blowout near-miss (2 episodes; spread now 15th pct, not cheap); main strategy re
 - Gate test: no gate helps OOS. The buyback day trade with a curve gate goes OOS 0.98 -> 0.10. RSI(2) earns about bills OOS
   (-0.05) either way.
 - Verdict: no rate gate. Fix the bills series before the next mix comparison.
+
+## (245) US dollar effect on every technique (2026-12-26)
+- User: "check the dollar index and check it effect it has on everyone of our strategies".
+- Script `experiments/dollar_effect.py`. Report `reports/dollar_effect.md`, full output in `.txt`. UUP (DXY futures ETF) for
+  regimes and gate, FRED DTWEXBGS as a same-day cross-check; streams as `rates_effect` (main mix_sweep weights, stack, every sleeve).
+- Same day: main strategy -37 bp per +1% UUP day (t -6.9; IS -49, OOS -16); every long stream negative, shorts and FX carry positive.
+  A dollar spike is a risk-off day, already covered by the VIX/VIX3M gate.
+- Regimes: main strategy Sharpe 2.4-3.5 in every UUP 63d / 20d / 200d bucket; its best bucket flips IS (rising 3.49) to OOS
+  (falling 4.15). Stack flat 2.3-2.4.
+- Gate: none for the main strategy or stack (no IS bucket < 0); where it fires it breaks OOS (shares leg OOS 0.48 -> -1.89).
+- Verdict: no dollar gate. Lead: BTC sleeves weaker while the dollar rises in both halves (BTC sleeve 63d rising IS 1.10 / OOS
+  -0.66 vs falling 2.15 / 1.49; ex-5 near 0); test x0.5 while UUP 63d > +2% as a pre-set rule.

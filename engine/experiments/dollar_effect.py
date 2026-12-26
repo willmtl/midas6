@@ -72,3 +72,10 @@ for name in ('UUP 63d change', 'UUP 20d change'):
         eg = e.where(g != k, 0.)
         print(f"    {c[:26]:26s} skip {k:8s} IS {shr(e[IS]):5.2f} -> {shr(eg[IS]):5.2f} | OOS {shr(e[~IS]):5.2f} -> {shr(eg[~IS]):5.2f}, "
               f"ex best 10 {shr(e[~IS].drop(e[~IS].nlargest(10).index)):5.2f} -> {shr(eg[~IS].drop(eg[~IS].nlargest(10).index)):5.2f} ({((g == k) & ~IS).mean() / (~IS).mean():.0%} of OOS days)")
+
+print("\n=== UUP 63d change, Sharpe / ex5 split IS | OOS (does a bucket effect repeat out of sample?) ===")
+g = REG['UUP 63d change']
+for c in E:
+    e = E[c]
+    cell = lambda m: f"{shr(e[m]):5.2f} {shr(e[m].drop(e[m].nlargest(5).index)):5.2f}"
+    print(f"  {c[:26]:26s} " + " | ".join(f"{k}: IS {cell(IS & (g == k))} OOS {cell(~IS & (g == k))}" for k in g.cat.categories))
