@@ -18295,3 +18295,24 @@ the wrong way (expensive +0.81% median vs cheap +0.28%), reverse gate IS-only (O
 - The 44 open-interest pin is BLOCKED (needs Deribit historical open interest, paid).
 - All the rest are REFUTED: 32-46, 49, 50, 52.
 - Reports: `reports/ideas100b_32_40_cross.md`, `_41_45_51_deribit.md`, `_46_52_crypto.md`.
+
+## (243) SEC XBRL fundamentals: 12-25 ideas 55-67, 73, 98 and 12-26 ideas 23, 53-68 (2026-12-26)
+- Data: SEC XBRL frames (not point-in-time: +45 days quarters, +90 days fiscal years; restated values), current ticker list
+  (survivorship), DEF 14A pledge hits, MSTR companyfacts, SEC submissions (filing dates, point-in-time) for 2,076 universe CIKs.
+  Market caps with cap / 60-day median dollar volume >= 3000 dropped (ADR / multi-class share-count errors).
+- No idea is POSITIVE. Nothing gets weight in the main strategy (unlevered idle-capital-to-stack mix stays 67.3% / 2.97 / -12.5%);
+  even a plain QQQ shares overlay gets 0 weight there.
+- NEAR-MISS (standalone stock-picking tilts, excess vs equal-weight top 1000):
+  - 12-26 #63 R&D jump long: +0.42%/mo t 2.7 (IS +0.32, OOS +0.83); half is a Nasdaq tilt (alpha +0.32 t 1.1).
+  - 12-26 #60 days-sales-outstanding jump: flagged names OUTPERFORM (+0.38%/mo t 2.4), so refuted as avoid; long leg alpha +0.48 t 2.1.
+  - 12-26 #66 diluted-vs-basic gap: refuted as avoid; largest-gap quintile long +0.26%/mo t 2.6, ex best 10 months +0.10, OOS t 0.7.
+  - 12-26 #64 low net operating assets: +0.17%/mo t 1.6, ex best 10 months +0.03.
+  - 12-25 #56 MSTR mNAV switch (<= 1.5 MSTR else BTC): 43.8% / 0.80 / -65% vs MSTR 31.4% / 0.72; 45 months, stale holdings.
+- REFUTED: 12-25 #55 pledging, 59 Beneish, 60 R&D-capitalised value, 61 quality minus junk, 62 asset growth, 63 net-net,
+  64 acquirer's multiple, 73 BDC NAV discount (thin), 98 semis inventory days; 12-26 #23 bottom-up Nasdaq-100 earnings growth
+  (IS works, OOS reverses), 53 billings, 54 RPO acceleration, 55 SBC-adjusted FCF yield, 56 operating leverage,
+  57 tax-rate drop, 58 goodwill impairment, 59 interest coverage, 61 capex harvest, 62 gross-margin stability,
+  65 cash-based profitability, 67 late 10-Q, 68 fundamentally weighted Nasdaq-100 (lower drawdown only).
+- BLOCKED: 12-25 #66 analyst neglect (no coverage data), #67 headcount growth (employee tag not in frames).
+- Reports: `reports/ideas100_sec_factors.md`, `ideas100_sec_events.md`, `ideas100_sec_blocked_66_67.md`,
+  `ideas100b_sec_factors.md`, `_fetched.md`, `_mix.md`, `_macro.md`, `_late10q.md`. Scripts `experiments/ideas100b/sec_*.py`.

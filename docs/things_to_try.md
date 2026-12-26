@@ -732,25 +732,25 @@ Keyword-checked (with synonyms) against RESEARCH_LOG, pending log, this file, te
 - [ ] 52. Guidance raise without an EPS beat
 - [ ] 53. AI-mention intensity in earnings releases
 - [ ] 54. Director (non-CEO/CFO) resignation 8-K Item 5.02
-- [ ] 55. Insider share pledging
-- [ ] 56. Bitcoin-treasury companies' mNAV.
+- [x] 55. Insider share pledging REFUTED (log 243): flagged -0.08%/mo, removal gain 0. `engine/reports/ideas100_sec_events.md`
+- [x] 56. Bitcoin-treasury companies' mNAV. NEAR-MISS (log 243): mNAV<=1.5 MSTR else BTC 43.8%/0.80/-65% vs MSTR 31.4%/0.72; 45 months, stale XBRL holdings; needs weekly 8-K holdings. `engine/reports/ideas100_sec_events.md`
 - [ ] 57. Rising-star upgrades
 - [ ] 58. Founder-led companies
-- [ ] 59. Beneish M-score
-- [ ] 60. R&D-capitalised value.
-- [ ] 61. Quality minus junk
-- [ ] 62. Asset growth
-- [ ] 63. Net-net (NCAV) stocks.
-- [ ] 64. Acquirer's multiple
+- [x] 59. Beneish M-score REFUTED (log 243): flagged names do not lag. `engine/reports/ideas100_sec_factors.md`
+- [x] 60. R&D-capitalised value. REFUTED (log 243): +0.05%/mo, OOS -0.29. `engine/reports/ideas100_sec_factors.md`
+- [x] 61. Quality minus junk REFUTED (log 243): -0.01%/mo, OOS -0.42. `engine/reports/ideas100_sec_factors.md`
+- [x] 62. Asset growth REFUTED (log 243): +0.09%/mo t 0.8, ex best 10 months -0.12. `engine/reports/ideas100_sec_factors.md`
+- [x] 63. Net-net (NCAV) stocks. REFUTED (log 243): median month -0.05%, DD -72.7%. `engine/reports/ideas100_sec_factors.md`
+- [x] 64. Acquirer's multiple REFUTED (log 243): -0.13%/mo. `engine/reports/ideas100_sec_factors.md`
 - [ ] 65. Dogs of the Dow / Small Dogs.
-- [ ] 66. Analyst neglect.
-- [ ] 67. Headcount growth
+- [ ] 66. Analyst neglect. *Blocked: no analyst-coverage history.* `engine/reports/ideas100_sec_blocked_66_67.md`
+- [ ] 67. Headcount growth *Blocked: employee count not in XBRL frames; needs per-company companyfacts / 10-K text.* `engine/reports/ideas100_sec_blocked_66_67.md`
 - [ ] 68. Lobbying spend
 - [ ] 69. Tax-refund season.
 - [ ] 70. Stocktwits message volume and bull ratio.
 - [ ] 71. Robinhood popularity
 - [ ] 72. App downloads / web traffic
-- [ ] 73. BDC NAV discount.
+- [x] 73. BDC NAV discount. REFUTED (log 243, thin data): cheapest tercile -0.21%/mo. `engine/reports/ideas100_sec_events.md`
 - [ ] 74. Port of LA/Long Beach container imports
 - [ ] 75. Ichimoku cloud on QQQ
 - [ ] 76. Nasdaq-100 new highs minus new lows
@@ -775,7 +775,7 @@ Keyword-checked (with synonyms) against RESEARCH_LOG, pending log, this file, te
 - [ ] 95. Polymarket recorder: book imbalance as BTC 15m predictor.
 - [ ] 96. Deribit 25-delta risk reversal extremes -> IBIT call / put spread choice
 - [ ] 97. CPI component surprise.
-- [ ] 98. Semiconductor inventory days.
+- [x] 98. Semiconductor inventory days. REFUTED (log 243): SMH when inventory days fall 10.0%/0.60 vs hold 27.8%/0.97. `engine/reports/ideas100_sec_events.md`
 - [ ] 99. GPU rental prices.
 - [ ] 100. Foreign Treasury holdings (TIC).
 - [ ] Borrow-stress gates, paper-track: skip buyback-authorization trades when stress z > IS 80th pct; 1.5x wheel puts for 20 sessions after QQQ dip + stress. `engine/reports/borrow_stress_gate.md`
@@ -806,7 +806,7 @@ Keyword-checked against engine/RESEARCH_LOG.md, docs/things_to_try.md, engine/te
 - [ ] 20. Money-market fund asset surge.
 - [ ] 21. QQQ creations and redemptions.
 - [ ] 22. Bank credit growth regime (H.8).
-- [ ] 23. Bottom-up Nasdaq-100 earnings growth.
+- [x] 23. Bottom-up Nasdaq-100 earnings growth. REFUTED (log 243): IS works, OOS reverses; QQQ-when-rising 10.1%/0.84 vs QQQ 18.9%/1.00. `engine/reports/ideas100b_sec_macro.md`
 - [ ] 24. Withheld-tax nowcast.
 - [ ] 25. Liquidity-drain days.
 - [ ] 26. Exponentiated-gradient online weights.
@@ -836,22 +836,22 @@ Keyword-checked against engine/RESEARCH_LOG.md, docs/things_to_try.md, engine/te
 - [ ] 50. Bitcoin miner equities lead.
 - [ ] 51. Far-out-of-the-money call open interest as froth exit.
 - [ ] 52. BTC on US CPI days.
-- [ ] 53. Billings growth minus revenue growth.
-- [ ] 54. Remaining performance obligation acceleration.
-- [ ] 55. Stock-compensation-adjusted free-cash-flow yield.
-- [ ] 56. Operating leverage.
-- [ ] 57. Effective tax rate drop as an avoid filter.
-- [ ] 58. Goodwill impairment kitchen sink.
-- [ ] 59. Interest coverage in rising-rate regimes.
-- [ ] 60. Days-sales-outstanding jump as an avoid filter.
-- [ ] 61. Capex-to-depreciation harvest.
-- [ ] 62. Gross-margin stability.
-- [ ] 63. R&D jump.
-- [ ] 64. Net operating assets.
-- [ ] 65. Cash-based operating profitability.
-- [ ] 66. Diluted-vs-basic share gap.
-- [ ] 67. Late 10-Q vs own history.
-- [ ] 68. Fundamentally weighted Nasdaq-100.
+- [x] 53. Billings growth minus revenue growth. REFUTED (log 243): +0.14%/mo, ex best 10 -0.30. `engine/reports/ideas100b_sec_fetched.md`
+- [x] 54. Remaining performance obligation acceleration. REFUTED (log 243): +0.10%/mo, ex best 10 -0.44. `engine/reports/ideas100b_sec_fetched.md`
+- [x] 55. Stock-compensation-adjusted free-cash-flow yield. REFUTED (log 243): -0.02%/mo. `engine/reports/ideas100b_sec_fetched.md`
+- [x] 56. Operating leverage. REFUTED (log 243): -0.02%/mo, gated +0.07. `engine/reports/ideas100b_sec_factors.md`
+- [x] 57. Effective tax rate drop as an avoid filter. REFUTED (log 243). `engine/reports/ideas100b_sec_factors.md`
+- [x] 58. Goodwill impairment kitchen sink. REFUTED (log 243): median -0.22%, drop 10 best -3.48%. `engine/reports/ideas100b_sec_fetched.md`
+- [x] 59. Interest coverage in rising-rate regimes. REFUTED (log 243): IS +0.23 / OOS -0.31 flip. `engine/reports/ideas100b_sec_factors.md`
+- [x] 60. Days-sales-outstanding jump as an avoid filter. REFUTED as avoid; long leg NEAR-MISS (log 243): flagged +0.38%/mo t 2.4, 0 weight in main. `engine/reports/ideas100b_sec_factors.md`
+- [x] 61. Capex-to-depreciation harvest. REFUTED (log 243): median -0.43%/mo. `engine/reports/ideas100b_sec_fetched.md`
+- [x] 62. Gross-margin stability. REFUTED (log 243). `engine/reports/ideas100b_sec_factors.md`
+- [x] 63. R&D jump. NEAR-MISS (log 243): +0.42%/mo t 2.7 (OOS +0.83), half Nasdaq tilt, 0 weight in main. `engine/reports/ideas100b_sec_factors.md`
+- [x] 64. Net operating assets. NEAR-MISS weak (log 243): +0.17%/mo t 1.6, ex best 10 months +0.03, 0 weight in main. `engine/reports/ideas100b_sec_factors.md`
+- [x] 65. Cash-based operating profitability. REFUTED (log 243). `engine/reports/ideas100b_sec_factors.md`
+- [x] 66. Diluted-vs-basic share gap. REFUTED as avoid; largest-gap long leg NEAR-MISS (log 243): +0.26%/mo t 2.6, 0 weight in main. `engine/reports/ideas100b_sec_fetched.md`
+- [x] 67. Late 10-Q vs own history. REFUTED (log 243): late filers -0.35% vs on-time -0.10% over 60 sessions. `engine/reports/ideas100b_sec_late10q.md`
+- [x] 68. Fundamentally weighted Nasdaq-100. REFUTED on return (log 243): revenue-weighted 16.1%/1.09/-24% vs cap 17.3%/1.02/-32%. `engine/reports/ideas100b_sec_macro.md`
 - [ ] 69. Dow Jones Industrial Average additions and deletions.
 - [ ] 70. Product-launch keynotes.
 - [ ] 71. Social Security payment Wednesdays.
