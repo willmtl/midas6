@@ -1,0 +1,40 @@
+names per sector (median/day): comm 13, discretionary 111, energy 32, financials 127, health 145, industrials 65, materials 66, other 4, realestate 54, staples 29, tech 123, unknown 2260, utilities 44
+htb share medians: comm 0.0%, discretionary 2.7%, energy 2.9%, financials 7.6%, health 4.5%, industrials 1.8%, materials 1.6%, other 0.0%, realestate 1.9%, staples 3.3%, tech 3.3%, unknown 10.4%, utilities 2.3%, whole universe 8.7%
+corr of sector z with whole-universe z: tech 0.19, financials 0.52, energy -0.02, health 0.18, industrials 0.09, discretionary 0.22, materials 0.12, utilities 0.15, realestate 0.11, sector-balanced 0.37
+
+tech (XLK)
+  own-sector z    dip alone n  65 med +2.31 | dip+stress n 19 med +2.90 IS +4.98 OOS n 5 -0.77 | placebo >= real 20.3%
+  whole-universe z dip alone n  65 med +2.31 | dip+stress n 16 med +4.10 IS +2.92 OOS n 3 +7.85 | placebo >= real 11.7%
+financials (XLF)
+  own-sector z    dip alone n  59 med +2.35 | dip+stress n 18 med +3.28 IS +3.28 OOS n 3 +3.28 | placebo >= real 13.7%
+  whole-universe z dip alone n  59 med +2.35 | dip+stress n 16 med +4.11 IS +2.07 OOS n 4 +4.11 | placebo >= real  8.7%
+energy (XLE)
+  own-sector z    dip alone n  60 med +1.76 | dip+stress n 20 med +2.26 IS +2.26 OOS n 6 +2.34 | placebo >= real 34.3%
+  whole-universe z dip alone n  60 med +1.76 | dip+stress n 18 med +4.73 IS +4.76 OOS n 5 +4.69 | placebo >= real  4.0%
+health (XLV)
+  own-sector z    dip alone n  63 med +0.43 | dip+stress n 28 med +0.62 IS +1.47 OOS n 7 -0.24 | placebo >= real 52.3%
+  whole-universe z dip alone n  63 med +0.43 | dip+stress n 15 med +1.37 IS +1.53 OOS n 3 -0.68 | placebo >= real 33.3%
+industrials (XLI)
+  own-sector z    dip alone n  60 med +0.98 | dip+stress n 17 med +0.86 IS +0.58 OOS n 4 +0.99 | placebo >= real 69.0%
+  whole-universe z dip alone n  60 med +0.98 | dip+stress n 14 med +3.72 IS +1.67 OOS n 3 +5.98 | placebo >= real  5.3%
+discretionary (XLY)
+  own-sector z    dip alone n  67 med +1.42 | dip+stress n 16 med +0.79 IS +1.32 OOS n 5 -0.13 | placebo >= real 75.0%
+  whole-universe z dip alone n  67 med +1.42 | dip+stress n 17 med +2.96 IS +3.98 OOS n 5 +1.74 | placebo >= real 12.7%
+materials (XLB)
+  own-sector z    dip alone n  64 med +1.50 | dip+stress n 24 med +1.94 IS +1.05 OOS n 11 +2.72 | placebo >= real 39.3%
+  whole-universe z dip alone n  64 med +1.50 | dip+stress n 13 med +4.43 IS +5.62 OOS n 4 +4.35 | placebo >= real  2.0%
+utilities (XLU)
+  own-sector z    dip alone n  61 med +1.38 | dip+stress n 21 med +0.99 IS +0.83 OOS n 7 +2.15 | placebo >= real 60.7%
+  whole-universe z dip alone n  61 med +1.38 | dip+stress n 15 med +1.79 IS +1.33 OOS n 4 +2.43 | placebo >= real 28.3%
+realestate (XLRE)
+  own-sector z    dip alone n  63 med +0.52 | dip+stress n 21 med +1.34 IS +1.86 OOS n 6 +0.64 | placebo >= real 34.7%
+  whole-universe z dip alone n  63 med +0.52 | dip+stress n 19 med +1.55 IS +0.76 OOS n 4 +2.93 | placebo >= real 36.0%
+
+pooled sector ETFs: own-sector z n 184 med +1.40 ex-top5% +1.13 distinct entry dates 170 | whole-universe z n 143 med +2.57 ex-top5% +2.06 distinct dates 67
+
+IWM whole universe   dip alone n  58 med +0.71 | dip+stress n 13 med +4.90 IS +3.39 OOS n 2 +9.52 | placebo >= real  0.3%
+IWM sector-balanced  dip alone n  58 med +0.71 | dip+stress n 15 med +3.08 IS +3.08 OOS n 2 +5.70 | placebo >= real  2.0%
+QQQ whole universe   dip alone n  60 med +1.75 | dip+stress n 14 med +5.53 IS +4.76 OOS n 3 +8.60 | placebo >= real  0.7%
+QQQ sector-balanced  dip alone n  60 med +1.75 | dip+stress n 12 med +2.89 IS +3.80 OOS n 2 -1.92 | placebo >= real 20.3%
+SPY whole universe   dip alone n  64 med +1.39 | dip+stress n 15 med +4.55 IS +4.50 OOS n 3 +4.68 | placebo >= real  0.3%
+SPY sector-balanced  dip alone n  64 med +1.39 | dip+stress n 16 med +4.15 IS +4.80 OOS n 4 +2.02 | placebo >= real  0.0%
