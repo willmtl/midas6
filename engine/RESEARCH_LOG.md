@@ -18487,3 +18487,32 @@ Sharpe 3.17, OOS 3.00, ex10 2.92, DD -8.9% (main 69.2 / 2.99). Lower-risk point 
 - Buyback cap 12%/name 67.7 / -11.3; BTC vol target 60% 67.5 / -12.4; BTC sleeves <= 20% together 61.1 / -12.9; all three 58.7 / 3.06 / -10.7.
 - No rule cuts DD without cutting CAGR at 1.0x; stack-only episodes untouched. Equal CAGR + lower DD needs light margin (round 1, 1.10x).
 - follow-up (226) market-cap weighting: equal-weight count stays best (IWM/QQQ/SPY +4.90/+5.53/+4.55, placebo 0-0.3%); market cap +3.02/+3.04/+2.85 (placebo 3-19%), sqrt cap in between, dollar volume fails. Hard-to-borrow names are small, so cap weighting empties the signal. Report: engine/reports/market_borrow_stress.md
+
+## 2026-12-26 Ideas 100c: baseline and lead rechecks on the rerun stack (reports/ideas100c_00_baseline_rechecks.md)
+- Rerun main at main weights, with corrected bills (combo_longonly3_S was stale, bills ~0): 60.3 / 2.66 / -12.4 (IS 70.5 / 2.93, OOS 48.1 / 2.29, ex-top10 49.9 / 2.39); the earlier 63.2 used stale bills.
+- IBIT 0.20-delta weekly covered call on the BTC sleeve: 60.9 / 2.68, OOS +1.1 CAGR / +0.05 Sharpe, ex-top10 +0.5 / +0.02, IS a tie (no IBIT options). OOS-only lead.
+- CALM 12% on egg price 3m > +20%: OOS +1.3 / +0.08, but use 110% (margin); refit with no margin worse. Fails.
+
+## 2026-12-26 Ideas 100c 20, 17, 40: BTC sleeve calls and idle capital (reports/ideas100c_20_17_40_crypto.md)
+- 20 capitulation-sleeve covered call: 1 call since IBIT options (+133 bp); no effect, untestable.
+- 17 call delta by DVOL: median +23 bp/call vs +48 at fixed 0.20; OOS -0.3 vs fixed 0.20; gentler 0.15/0.20/0.25 also worse. Refuted.
+- 40 idle BTC slice to T-bills / GLD / spot BTC + call: 34.7 / 43.0 / 45.3 CAGR vs 60.3. The stack is the best home. Refuted.
+
+## 2026-12-26 Ideas 100c 32: GLD calls instead of GLD shares (reports/ideas100c_32_gld_calls.md)
+- Monthly 0.30-delta, 45-60 DTE GLD calls (60 DTE max on disk): leg median IS -66%, OOS -33%.
+- 1.5% of equity: IS -9.8 CAGR / -0.51 Sharpe, OOS +10.8 (2024-25 gold rally). The GLD > 200-day gate does the same.
+- GLD shares 10% funded: -7.4 IS CAGR. Refuted.
+
+## 2026-12-26 Ideas 100c 58: drawdown attribution (reports/ideas100c_58_dd_attribution.md)
+- Rerun main top 10 drawdowns: the stack owns > 40% of the loss in 8 of 10 (2024-03/04 -12.4%: stack 62%); buyback in 1 (2022-10/11). Kill test passed. Drawdown fixes belong in the stack.
+
+## 2026-12-26 Ideas 100c 53: combined 12% per-name cap (reports/ideas100c_53_name_cap.md)
+- Buyback names and open shares trades never overlap, so it equals the buyback-only cap: 59.2 / 2.66 / -11.7, IS -0.5, OOS -1.8 CAGR. Refuted.
+
+## 2026-12-26 Ideas 100c 67 and 3: put-sale rules inside the live stack (reports/ideas100c_67_03_stack_variants.md)
+- 67, 0.12-delta put after VIX/VIX3M > 1.05: only 6 sales changed. Stack 38.1 / 1.81 vs 37.0 / 1.75; main 60.6 / 2.67 PASS, + overlays x0.5 lead 60.9 / 2.71 PASS (IS +0.0 / +0.06, OOS +1.1 / +0.05).
+- 67 at threshold 1.00 (36 sales): OOS stack 19.2% vs 31.0%, main 56.7 / 2.57 FAIL. Knife-edge, not adopted.
+- 3, same-strike roll-out (7 rolls): IS -5.4 CAGR / -0.13 Sharpe from changing the wheel's later path. Refuted.
+
+## 2026-12-26 Ideas 100c 76, 77: USDA egg price, APHIS bird flu. BLOCKED (reports/ideas100c_76_77_egg_data_blocked.md)
+- MARS API needs a free key (403); Market News public pages time out; the daily PDF has no history. The APHIS site gives 403, and the Tableau CSV export covers only the last 4 months. Needs a MARS key or a manual APHIS export.
