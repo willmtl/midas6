@@ -18167,3 +18167,8 @@ Result: 27 of 60 kept a positive out-of-sample edge, coin-flip median 30 (95th p
 - 15,762 of its 12-25 fills lined up with our recording: almost only BTC 5m, 20-share clips, about 885 shares per window, ends nearly flat (median net 17), direction a coin flip.
 - Both maker (3,372 matched fills) and taker (8,512); both have small positive edge vs our fair value (+0.4/+0.6c) and +0.5c 30 s markout, where our simulated maker gets -1.5c. Taker edge below the 1.25c fee: his fair value is better than ours or he has a rebate tier.
 - +$11.5k on 405 windows before fees, median +$7.20. Can't mirror live (no wallet in the feed); copy the style instead. Report: `reports/polymm_copycat_1.md`.
+
+## (239) polymm: five money-making possibilities tested, correct fee (2026-12-26)
+- Taker at fibre speed loses in every form (-$4k to -$23k / 18.5 h); last-seconds taking worst per share (-4.6c to -13c markout).
+- Jump-only taking (>= 5/10 bp Binance moves): +$0.4-0.5k, positive markout, negative without best 5%; small lead.
+- Oracle upper bound: knowing the outcome 60 s early = +$40k (+$18.8k without best 5%, both halves positive); 10 s early = nothing. Money is in reading the Chainlink settlement stream 10-60 s ahead. Rebates too small alone. `polymm_taker_1.md` fee curve was wrong; superseded by `reports/polymm_possibilities_1.md`.
