@@ -18347,3 +18347,9 @@ blowout near-miss (2 episodes; spread now 15th pct, not cheap); main strategy re
 
 ## 2026-12-26 Goal round 5: gates refit for max IS Sharpe at the main's IS CAGR, refuted (`reports/goal_round5.md`)
 - Downtrend overlay cut: IS Sharpe 3.14-3.17, but OOS 50.7-52.8 / 2.66-2.75 vs 55.3 / 2.80. Vol target: lower Sharpe even IS. Rounds 1-5 trade CAGR for Sharpe, never both OOS.
+
+## 2026-12-26 Goal rounds 6-7: overlays x0.5 while VIX/VIX3M > 1.05 beats the main strategy (`reports/goal_round6.md`)
+- Prior-close VIX/VIX3M > 1.05 (2.7% of days): overlays x0.5, refit. 69.2 / 2.99 / -13.0, IS 79.0 / 3.10, OOS 57.4 / 2.84, ex best 10 2.73 (main 67.3 / 2.97 / -12.5, 77.4 / 3.10, 55.3 / 2.80, 2.71). Bootstrap 68%.
+- Thresholds 1.02-1.06 x multiplier 0-0.75: 13 of 16 cells pass. 1.00 and >= 1.08 fail. Stack gates fail.
+- Episodes: +0.076 log total, +0.054 without the best (April 2025); most of the gain is the larger shares leg (0.86) the gate allows. DD 0.5 worse.
+- New main candidate, weights .86 .24 0 .04 0 0 .20 .20 .44. Not wired live.
