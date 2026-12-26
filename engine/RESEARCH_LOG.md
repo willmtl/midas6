@@ -18623,3 +18623,9 @@ Report engine/reports/goal_round10.md. Targets 40-80%: at main weights +0.01 Sha
 - 55 QQQ beta budget <= 1.0: 60.7 / 2.68 / -11.6, OOS +0.7 / +0.05, IS flat (never fires in IS), -5.1% without its 10 best diff days.
   Watch item, not a positive.
 - Status: weak candidate, not adopted; paper-follow; user decision needed for plan_live.
+
+## 2026-12-26 Goal round 11: stack-level VIX moves (refuted)
+- Low-VIX swap of 25-50% of the stack into QQQ (VIX<13/15/17) and stack cut x0.5/x0.75 after VIX/VIX3M > 1.0/1.05; real bills.
+- Best 70.2% / 2.86 vs main 69.8 / 2.85; keep-return refits 2.85-2.86; main-objective refits 2.91-2.92 at 66-67%.
+- Stack is weak only at VIX 13-15 (Sharpe -0.30), where QQQ is flat too; stack Sharpe rises with VIX (4.1 above 30), so cutting it on spikes costs return.
+- Report: engine/reports/goal_round11.md
