@@ -1,8 +1,9 @@
 """Entry round 2 on 4% day swing signals (variants fixed before running, backend/swing_dump.py ENTRY 'round 2'): per trade, IS 2017-23 |
 OOS 2024+: n, mean, median, big win (>= +15%) share, big loss (<= -10%) share, mean without the 5 best trades, worst, mean dip held.
-Data: OUT=engine/.cache/swing_entry2.csv python swing_dump.py (in the backend container). Usage: python engine/experiments/swing_wheel/swing_entry2.py"""
+Data: OUT=engine/.cache/swing_entry2.csv python swing_dump.py (in the backend container). Usage: [RULE='RSI first'] [CSV=engine/.cache/swing_capit.csv RULE=new] python engine/experiments/swing_wheel/swing_entry2.py"""
+import os
 import pandas as pd
-T = pd.read_csv('engine/.cache/swing_entry2.csv', parse_dates=['d_in']); T = T[T.rule.str.contains('4%')]
+T = pd.read_csv(os.environ.get('CSV', 'engine/.cache/swing_entry2.csv'), parse_dates=['d_in']); T = T[T.rule.str.contains(os.environ.get('RULE', '4%'))]   # RULE='RSI first': the 50%-down rule
 T['dip'] = T.path.map(lambda p: min(map(float, p.split())) - 1)
 def row(g):
     r = g.r.sort_values()
