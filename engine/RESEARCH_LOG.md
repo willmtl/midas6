@@ -18235,3 +18235,7 @@ leg 2%/trade instead of 3.6%: -1.7 CAGR points (65.6 / 2.93, OOS 54.2).
 - Main weights stay fixed. Each lead gets an IS-picked weight that must not cut IS Sharpe. Overlays are cut pro rata whenever use goes above equity.
 - Crypto rotation at 2%: OOS 55.8 / 2.79 vs main 55.3 / 2.80. Bootstrap wins on only 42% of paths; one episode = 49% of the gain. Rejected.
 - SMH put, CALM eggs, ITB lumber: weight 0. CALM's earlier lift needed 116% peak use. All rejected; main unchanged.
+## (238) polymm: reverse-engineering top wallet 0x9efda3d6 (2026-12-26)
+- 15,762 of its 12-25 fills lined up with our recording: almost only BTC 5m, 20-share clips, about 885 shares per window, ends nearly flat (median net 17), direction a coin flip.
+- Both maker (3,372 matched fills) and taker (8,512); both have small positive edge vs our fair value (+0.4/+0.6c) and +0.5c 30 s markout, where our simulated maker gets -1.5c. Taker edge below the 1.25c fee: his fair value is better than ours or he has a rebate tier.
+- +$11.5k on 405 windows before fees, median +$7.20. Can't mirror live (no wallet in the feed); copy the style instead. Report: `reports/polymm_copycat_1.md`.
