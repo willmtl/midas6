@@ -1,0 +1,9 @@
+shares leg 4% entry                         | full CAGR Sharpe DD | IS CAGR DD | OOS CAGR DD | top-5 DD avg | goal
+main model as run (swing_entry.csv)         |  69.8% 2.85 -12.9% |  79.4%  -8.3% |  58.2% -12.9% |  -9.0% | no
+pullback10 (live) (126 trades)              |  69.5% 2.83 -12.9% |  78.7%  -8.9% |  58.3% -12.9% |  -9.3% | no
+gap2 only (57 trades)                       |  66.1% 2.72 -12.4% |  75.9% -10.5% |  54.3% -12.4% |  -9.6% | no
+gap2 else pullback10 (130 trades)           |  69.1% 2.84 -12.9% |  80.1%  -8.9% |  55.9% -12.9% |  -9.3% | no
+pullback5_15 (120 trades)                   |  69.7% 2.84 -12.8% |  79.4%  -8.3% |  58.0% -12.8% |  -9.0% | no
+pullback2_10 (142 trades)                   |  68.7% 2.81 -12.7% |  78.2%  -8.6% |  57.2% -12.7% |  -9.2% | no
+next open (k0) (191 trades)                 |  64.9% 2.70 -12.2% |  75.2%  -9.5% |  52.5% -12.2% |  -9.5% | no
+pullback10 + capitulation reversal pullback10 (262 trades)|  65.8% 2.61 -14.6% |  73.8% -14.6% |  55.9% -14.2% | -11.6% | no

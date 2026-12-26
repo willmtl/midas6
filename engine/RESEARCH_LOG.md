@@ -18666,6 +18666,13 @@ Report engine/reports/goal_round10.md. Targets 40-80%: at main weights +0.01 Sha
 - Stack is weak only at VIX 13-15 (Sharpe -0.30), where QQQ is flat too; stack Sharpe rises with VIX (4.1 above 30), so cutting it on spikes costs return.
 - Report: engine/reports/goal_round11.md
 
+## 2026-12-26: Entry round 2: more pullback / beaten-down entries (`engine/experiments/swing_wheel/swing_entry2.py`, `goal_entry2.py`)
+- 4% day signal, 8 new entries fixed before running. Pullback depth 2/3/5% forms a plateau (OOS mean 10.5/11.9/12.1). Gap-down 2% open: IS 15.0 mean,
+  71% big wins, but OOS 8.0 (n 20). Breakout entries worse. Main model: no entry beats live pullback10 (69.5/2.83/-12.9); gap-down-else-pullback has IS 80.1 but OOS 55.9.
+- 50%-down rule: pullback entries no better OOS than next open; 16-24% big losses.
+- NEW capitulation reversal rule (20-40% off high, -10% in 5 sessions, +3% day) + pullback10: IS 9.3 / OOS 6.2 per trade, but added to the shares leg
+  65.8/2.61/-14.6 (refuted as add-on). NEW 50-day reclaim: ~1% per trade, refuted.
+- Cache: engine/.cache/swing_entry2.csv, swing_capit.csv, swing_reclaim50.csv. Report: engine/reports/swing_entry2.md
 ## 2026-12-26 Deflated Sharpe of the main strategy (reports/dsr_main.md)
 - From the kairoship "20 quant concepts" post (card 2). Null = noise trials, N = 10 / 100 / 1191 (log entries) / 10000.
 - Main (adopted VIX/VIX3M gate): full Sharpe 2.85, DSR 1.000 at every N (hurdle 1.48 at N 10000). OOS 2024+ 2.61: 0.998 / 0.974 / 0.881 / 0.736.
