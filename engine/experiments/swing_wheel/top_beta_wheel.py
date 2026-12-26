@@ -49,9 +49,9 @@ for tk in sorted({t for v in POOL.values() for t in v}) + ["QQQ"]:
 
 px = pd.DataFrame(CL).pct_change()
 beta = (px.rolling(126).cov(px.QQQ).div(px.QQQ.rolling(126).var(), axis=0)).resample('ME').last()
-idx = W['QQQ'].index["2020-10":]
+idx = W['QQQ'].index[W['QQQ'].index >= '2020-10-01']
 mon = (idx.to_period('M').to_timestamp('M') - pd.offsets.MonthEnd(1))
-pick = {s: beta[[t for t in v if t in W]].idxmax(axis=1) for s, v in POOL.items() if any(t in W for t in v)}
+pick = {s: beta[[t for t in v if t in W]].dropna(how='all').idxmax(axis=1) for s, v in POOL.items() if any(t in W for t in v)}
 print("\nmost-picked:", {s: p[p.index >= mon[0]].value_counts().head(3).to_dict() for s, p in pick.items()})
 z = pd.read_csv('engine/.cache/sector_spec_z.csv', index_col=0, parse_dates=True)[list(pick)].idxmin(axis=1)
 print(f"{'':34s} CAGR / Sharpe / DD   full | 2020-23 | 2024+")
