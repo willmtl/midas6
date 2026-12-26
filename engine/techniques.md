@@ -2,13 +2,14 @@
 Curated summary on top; the full per-technique tables (all of RESEARCH_LOG.md + engine/reports/*.md swept) below. Numbers are
 CAGR % / Sharpe / maxDD %, IS 2020-23, OOS 2024+, from the log as written. When a row repeats, the later log line is current.
 
-## MAIN STRATEGY (user decision 2026-12-25; not wired in engine/live yet)
-Idle capital to the stack, no leverage, no shorting (reports/mix_sweep.md, IS Sharpe >= 3.1 row): each overlay takes its weight x
-its activity that day, the guarded stack + swing sleeve holds the rest. Overlays: shares leg 72% (3.6% per trade, cap 20 open),
-buyback day trade 22% on trade days, bull call 4%, BTC sleeve gated 18% + BTC sleeve ungated 20% (x position), capitulation buying
-44% (x position). Full 67.3% / 2.97 / -12.5%, OOS 55.3% / 2.80, ex-2020 57.4% / 2.81, ex best 10 days 55.0%. Replaces the levered
-58.1% mix as the baseline. Caveats: the stack holds option calendars, so only its shares/ETF part can flex daily; BTC rules fitted
-on full history.
+## MAIN STRATEGY (user decision 2026-12-26; dry-run advisor engine/live/plan_live.py open)
+Idle capital to the stack, no leverage, no shorting (reports/goal_round6.md): each overlay takes its weight x its activity that
+day, the guarded stack + swing sleeve holds the rest; on days after a close with VIX/VIX3M > 1.05 every overlay is at half size.
+Overlays: shares leg 86% (4.3% per trade, cap 20 open), buyback day trade 24% on trade days, bull call 4%, BTC sleeve gated 20% +
+BTC sleeve ungated 20% (x position), capitulation buying 44% (x position). Full 69.2% / 2.99 / -13.0%, IS 79.0% / 3.10, OOS
+57.4% / 2.84, ex best 10 days Sharpe 2.73. Robust for thresholds 1.02-1.06. Replaced the 2026-12-25 mix (67.3% / 2.97 / -12.5%,
+reports/mix_sweep.md). Caveats: the stack holds option calendars, so only its shares/ETF part can flex daily; BTC rules fitted on
+full history and their signals are not automated yet (plan_live prints targets only).
 
 ## Live now (engine/live)
 | technique | rule | numbers | file |
