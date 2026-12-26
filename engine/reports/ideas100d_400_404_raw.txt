@@ -1,0 +1,89 @@
+### n400_404_sleeves.py (SEC=400,401,402,404)
+quiet evaluator vs EB: max abs diff 0.0e+00
+== 400 pullback swing trades on 20 sector / country ETFs (sleeve funded from the stack)
+  drawdown bands as stocks: 52 trades (IS 44, OOS 8), 14 ETFs, episodes (distinct signal weeks) 28; mean +8.16%, median +8.82%, win 73%; top 5 KRE 2020-04-02 +23.4%, KRE 2025-04-11 +21.4%, XLY 2020-04-02 +21.2%, KRE 2020-03-19 +20.6%, XLK 2020-03-19 +20.4%
+    by ETF: {'FXI': {'size': 9, 'mean': 0.055}, 'ITB': {'size': 6, 'mean': 0.065}, 'KRE': {'size': 6, 'mean': 0.156}, 'EEM': {'size': 4, 'mean': 0.067}, 'SMH': {'size': 4, 'mean': 0.092}, 'XLY': {'size': 4, 'mean': 0.045}, 'XLK': {'size': 4, 'mean': 0.077}, 'XLF': {'size': 3, 'mean': 0.081}}
+    by year: {2020: {'size': 14, 'mean': 0.162}, 2021: {'size': 5, 'mean': -0.053}, 2022: {'size': 21, 'mean': 0.063}, 2023: {'size': 4, 'mean': 0.067}, 2024: {'size': 1, 'mean': 0.065}, 2025: {'size': 5, 'mean': 0.118}, 2026: {'size': 2, 'mean': -0.001}}
+    leg alone (excess over bills) Sharpe IS 0.95 OOS 0.75; max open 12; corr with shares leg -0.16, with stack 0.26
+  SUM 400 drawdown bands as  w 0.36 (max use 105%)     full 60.8% / 2.66 / -12.4% | IS +1.0 / -0.01 | OOS -0.1 / +0.00 | ex-top10 +0.1 / -0.01 | diff sum +2.22% w/o 10 best diff days -3.13% | changed days 416 | fail
+  SUM 400 drawdown bands as  w 0.72 (max use 120%)     full 61.5% / 2.65 / -12.4% | IS +2.3 / -0.03 | OOS -0.1 / +0.00 | ex-top10 -0.1 / -0.03 | diff sum +5.36% w/o 10 best diff days -6.47% | changed days 416 | fail
+  SUM 400 drawdown bands as  w 1.44 (max use 163%)     full 63.3% / 2.60 / -12.4% | IS +5.5 / -0.12 | OOS +0.1 / +0.01 | ex-top10 -0.4 / -0.09 | diff sum +13.82% w/o 10 best diff days -13.14% | changed days 415 | fail
+    w .72 diff without its 10 best diff days -6.47%; without the 10 best trades:   SUM 400   minus 10 best trades                       full 60.1% / 2.64 / -12.4% | IS -0.1 / -0.04 | OOS -0.3 / -0.01 | ex-top10 -0.5 / -0.03 | diff sum -0.80% w/o 10 best diff days -7.29% | changed days 394 | fail
+  drawdown bands halved: 80 trades (IS 68, OOS 12), 19 ETFs, episodes (distinct signal weeks) 34; mean +7.13%, median +8.02%, win 72%; top 5 KRE 2020-04-02 +23.4%, KRE 2025-04-11 +21.4%, XLV 2020-03-19 +21.3%, XLY 2020-04-02 +21.2%, KRE 2020-03-19 +20.6%
+    by ETF: {'FXI': {'size': 11, 'mean': 0.056}, 'XLK': {'size': 8, 'mean': 0.092}, 'XLF': {'size': 7, 'mean': 0.004}, 'XLY': {'size': 7, 'mean': 0.04}, 'ITB': {'size': 7, 'mean': 0.048}, 'EEM': {'size': 6, 'mean': 0.043}, 'SMH': {'size': 6, 'mean': 0.066}, 'KRE': {'size': 6, 'mean': 0.156}}
+    by year: {2020: {'size': 28, 'mean': 0.117}, 2021: {'size': 6, 'mean': -0.046}, 2022: {'size': 29, 'mean': 0.045}, 2023: {'size': 5, 'mean': 0.066}, 2024: {'size': 1, 'mean': 0.065}, 2025: {'size': 8, 'mean': 0.129}, 2026: {'size': 3, 'mean': -0.016}}
+    leg alone (excess over bills) Sharpe IS 0.53 OOS 0.91; max open 20; corr with shares leg -0.28, with stack 0.29
+  SUM 400 drawdown bands hal w 0.36 (max use 113%)     full 60.6% / 2.63 / -12.4% | IS +0.4 / -0.06 | OOS -0.0 / +0.00 | ex-top10 -0.6 / -0.05 | diff sum +1.34% w/o 10 best diff days -7.96% | changed days 516 | fail
+  SUM 400 drawdown bands hal w 0.72 (max use 149%)     full 61.2% / 2.56 / -14.8% | IS +1.5 / -0.18 | OOS +0.1 / +0.01 | ex-top10 -1.7 / -0.13 | diff sum +4.78% w/o 10 best diff days -17.10% | changed days 516 | fail
+  SUM 400 drawdown bands hal w 1.44 (max use 221%)     full 63.0% / 2.36 / -20.4% | IS +4.0 / -0.49 | OOS +1.2 / +0.04 | ex-top10 -3.6 / -0.32 | diff sum +15.08% w/o 10 best diff days -32.75% | changed days 516 | fail
+    w .72 diff without its 10 best diff days -17.10%; without the 10 best trades:   SUM 400   minus 10 best trades                       full 60.3% / 2.56 / -14.7% | IS +0.1 / -0.17 | OOS -0.1 / +0.00 | ex-top10 -1.7 / -0.12 | diff sum +0.73% w/o 10 best diff days -16.89% | changed days 516 | fail
+  SUM 400 halved bands, +10% target w .72 (80 tr)      full 60.9% / 2.58 / -14.5% | IS +1.1 / -0.14 | OOS +0.0 / +0.00 | ex-top10 -1.5 / -0.10 | diff sum +3.39% w/o 10 best diff days -14.41% | changed days 448 | fail
+  SUM 400 halved, day 2.0% pb 2.0% w .72 (88 tr)       full 60.6% / 2.54 / -15.5% | IS +0.6 / -0.20 | OOS -0.2 / -0.00 | ex-top10 -2.1 / -0.15 | diff sum +2.12% w/o 10 best diff days -19.12% | changed days 595 | fail
+  SUM 400 halved, day 3.0% pb 2.0% w .72 (71 tr)       full 61.1% / 2.56 / -15.0% | IS +1.1 / -0.18 | OOS +0.3 / +0.02 | ex-top10 -1.7 / -0.13 | diff sum +4.15% w/o 10 best diff days -16.90% | changed days 480 | fail
+  SUM 400 halved, day 2.5% pb 1.5% w .72 (86 tr)       full 60.9% / 2.55 / -14.8% | IS +1.0 / -0.20 | OOS +0.1 / +0.01 | ex-top10 -1.9 / -0.14 | diff sum +3.54% w/o 10 best diff days -18.38% | changed days 548 | fail
+  SUM 400 halved, day 2.5% pb 3.0% w .72 (66 tr)       full 61.3% / 2.56 / -15.0% | IS +2.0 / -0.17 | OOS -0.2 / -0.01 | ex-top10 -1.7 / -0.13 | diff sum +5.12% w/o 10 best diff days -16.92% | changed days 427 | fail
+== 401 buyback day trade, $1-5B names
+  all rows 1325; mcap buckets (sz >= .05): <300M: 0, 300M-1B: 185, 1-5B: 308, 5-20B: 251, >20B: 119
+  main's buyback events 513 (IS 245, OOS 268); $1-5B 236 (IS 127, OOS 109) -> already in the main at full size
+    $1-5B: mean +0.72% median +0.43% win 54%; IS mean +0.90%, OOS +0.50%
+    >= $5B: mean +0.07% median +0.13% win 53%; IS mean -0.32%, OOS +0.35%
+  SUM 401 $1-5B at 0.5x                                full 58.1% / 2.62 / -11.7% | IS -3.6 / -0.08 | OOS -0.8 / +0.01 | ex-top10 -2.1 / -0.05 | diff sum -9.89% w/o 10 best diff days -17.17% | changed days 352 | fail
+  SUM 401 $1-5B with 20 bp more cost                   full 58.6% / 2.60 / -12.5% | IS -1.9 / -0.06 | OOS -1.6 / -0.06 | ex-top10 -1.6 / -0.06 | diff sum -7.43% w/o 10 best diff days -7.43% | changed days 197 | fail
+  SUM 401 $1-5B at 0.5x and 20 bp more cost            full 57.2% / 2.59 / -11.7% | IS -4.5 / -0.11 | OOS -1.5 / -0.02 | ex-top10 -2.9 / -0.08 | diff sum -13.61% w/o 10 best diff days -20.68% | changed days 352 | fail
+  SUM 401 $1-5B dropped                                full 55.8% / 2.53 / -11.6% | IS -7.1 / -0.21 | OOS -1.6 / -0.01 | ex-top10 -4.5 / -0.14 | diff sum -19.84% w/o 10 best diff days -34.40% | changed days 352 | fail
+== 402 PSQ 15:30 -> next open after a failed QQQ rally (open > +1% vs prior close, 15:30 below the open)
+  sessions with 5m bars 1701
+  open > +1.00% and below open at 15:30: 73 days (IS 41, OOS 32); PSQ 15:30 -> next open mean +0.135%, median +0.018%, win 51%; IS mean +0.233%, OOS +0.009%
+    control: all days QQQ opened > +1% (any 15:30): 172 days, PSQ mean +0.021%; all days: -0.091%
+  SUM 402 gap > 1.00%, w 0.1 (max use 108%)            full 60.1% / 2.66 / -12.4% | IS +0.2 / +0.01 | OOS -0.7 / -0.03 | ex-top10 -0.2 / -0.00 | diff sum -1.02% w/o 10 best diff days -3.53% | changed days 145 | fail
+  SUM 402 gap > 1.00%, w 0.2 (max use 118%)            full 59.9% / 2.66 / -12.5% | IS +0.4 / +0.02 | OOS -1.5 / -0.05 | ex-top10 -0.4 / -0.01 | diff sum -2.03% w/o 10 best diff days -7.05% | changed days 145 | fail
+  open > +0.75% and below open at 15:30: 120 days (IS 66, OOS 54); PSQ 15:30 -> next open mean +0.056%, median -0.122%, win 46%; IS mean +0.151%, OOS -0.059%
+  SUM 402 gap > 0.75%, w 0.1 (max use 108%)            full 60.1% / 2.66 / -12.2% | IS +0.3 / +0.02 | OOS -0.7 / -0.02 | ex-top10 -0.2 / +0.00 | diff sum -0.93% w/o 10 best diff days -3.82% | changed days 234 | fail
+  SUM 402 gap > 0.75%, w 0.2 (max use 118%)            full 59.9% / 2.66 / -12.1% | IS +0.5 / +0.03 | OOS -1.5 / -0.04 | ex-top10 -0.3 / -0.00 | diff sum -1.87% w/o 10 best diff days -7.65% | changed days 234 | fail
+  open > +1.50% and below open at 15:30: 27 days (IS 13, OOS 14); PSQ 15:30 -> next open mean +0.227%, median +0.149%, win 56%; IS mean +0.436%, OOS +0.034%
+  SUM 402 gap > 1.50%, w 0.1 (max use 108%)            full 60.2% / 2.66 / -12.4% | IS +0.0 / +0.00 | OOS -0.4 / -0.01 | ex-top10 -0.2 / -0.00 | diff sum -0.82% w/o 10 best diff days -2.13% | changed days 54 | fail
+  SUM 402 gap > 1.50%, w 0.2 (max use 118%)            full 60.0% / 2.65 / -12.4% | IS +0.0 / +0.01 | OOS -0.8 / -0.03 | ex-top10 -0.3 / -0.01 | diff sum -1.63% w/o 10 best diff days -4.23% | changed days 54 | fail
+== 404 SGOV total return (BIL before SGOV) vs DTB3 on idle cash, 1 bp per resize
+  2020: DTB3 bills +0.11%, ETF total return +0.18% (SGOV), daily std ETF 0.16%
+  2021: DTB3 bills +0.05%, ETF total return +0.04% (SGOV), daily std ETF 0.10%
+  2022: DTB3 bills +2.03%, ETF total return +1.58% (SGOV), daily std ETF 0.21%
+  2023: DTB3 bills +5.16%, ETF total return +5.12% (SGOV), daily std ETF 0.26%
+  2024: DTB3 bills +5.10%, ETF total return +5.27% (SGOV), daily std ETF 0.24%
+  2025: DTB3 bills +4.12%, ETF total return +4.24% (SGOV), daily std ETF 0.20%
+  2026: DTB3 bills +3.78%, ETF total return +3.56% (SGOV), daily std ETF 0.18%
+  idle cash: mean 75%
+  SUM 404 SGOV / BIL total return on idle cash         full 59.9% / 2.65 / -12.4% | IS -0.5 / -0.01 | OOS -0.3 / -0.01 | ex-top10 -0.4 / -0.01 | diff sum -1.70% w/o 10 best diff days -2.06% | changed days 1712 | fail
+  SUM 404 all capital in SGOV / BIL (upper bound)      full 60.3% / 2.66 / -12.4% | IS -0.2 / -0.01 | OOS +0.0 / +0.00 | ex-top10 -0.1 / -0.00 | diff sum -0.34% w/o 10 best diff days -0.78% | changed days 1712 | fail
+
+### n400_404_sleeves.py SEC=400 rerun with the gross-capped variant
+  gross capped at 100%: the ETF sleeve is cut to the capital the main leaves free each day (10 bp per unit resized)
+  SUM 400 capped bands as stocks w 0.36 (max use 100%, cut days 3) full 60.8% / 2.66 / -12.4% | IS +1.0 / -0.01 | OOS -0.0 / +0.00 | ex-top10 +0.1 / -0.01 | diff sum +2.27% w/o 10 best diff days -3.08% | changed days 416 | fail
+  SUM 400 capped bands as stocks w 0.72 (max use 100%, cut days 21) full 60.9% / 2.65 / -12.4% | IS +1.1 / -0.03 | OOS -0.1 / +0.01 | ex-top10 -0.1 / -0.03 | diff sum +2.69% w/o 10 best diff days -6.14% | changed days 416 | fail
+  SUM 400 capped bands as stocks w 1.44 (max use 100%, cut days 51) full 60.4% / 2.61 / -12.4% | IS +0.3 / -0.10 | OOS -0.2 / +0.00 | ex-top10 -0.7 / -0.07 | diff sum +0.79% w/o 10 best diff days -11.01% | changed days 415 | fail
+  SUM 400 capped bands halved w 0.36 (max use 100%, cut days 20) full 60.2% / 2.63 / -12.4% | IS -0.3 / -0.06 | OOS +0.0 / +0.01 | ex-top10 -0.5 / -0.04 | diff sum -0.37% w/o 10 best diff days -6.39% | changed days 516 | fail
+  SUM 400 capped bands halved w 0.72 (max use 100%, cut days 33) full 59.9% / 2.61 / -12.4% | IS -0.9 / -0.10 | OOS +0.1 / +0.01 | ex-top10 -0.8 / -0.06 | diff sum -1.64% w/o 10 best diff days -10.76% | changed days 516 | fail
+  SUM 400 capped bands halved w 1.44 (max use 100%, cut days 60) full 58.7% / 2.52 / -14.1% | IS -3.0 / -0.24 | OOS -0.2 / +0.00 | ex-top10 -2.1 / -0.16 | diff sum -6.43% w/o 10 best diff days -20.93% | changed days 516 | fail
+
+### n403_ndx.py
+membership changes parsed since 2018: 97 rows, 89 additions; by year {2018: 9, 2019: 7, 2020: 12, 2021: 8, 2022: 10, 2023: 10, 2024: 7, 2025: 9, 2026: 17}
+added names 85, no bars 6 (ANT, CCEP, FER, HONA, MDLN, VSNT); signals already in the shares leg 2; new trades 11 (IS 9, OOS 2), names 9, mean +10.98%, median +15.15%, win 91%
+   t       d_in      d_out         r
+ANSS 2020-03-17 2020-04-14  0.202511
+ CDW 2020-03-17 2020-04-09  0.198241
+ EXC 2020-03-19 2020-04-09  0.187083
+ CDW 2020-04-02 2020-04-09  0.226596
+CSGP 2020-04-02 2020-04-09  0.194294
+ EXC 2020-04-06 2020-05-05  0.051290
+CRWD 2021-12-17 2022-01-18 -0.119067
+DDOG 2022-01-26 2022-02-07  0.151501
+ GFS 2023-11-10 2023-12-11  0.083594
+ MDB 2024-04-11 2024-05-09  0.001949
+ALNY 2026-03-04 2026-04-01  0.029856
+rebuilt shares leg vs harness: O max abs diff 0.0e+00, A 1.5e-01
+merged: taken 131 (new taken 5, old trades bumped 0)
+max use 98%
+403 shares leg + new Nasdaq-100 members (main weights + fixed)  60.4% 2.66 -12.2% | IS  70.5% 2.92 -11.6% | OOS  48.2% 2.30 -12.2% | ex-2020  52.4% 2.51 | ex best 10 days  49.9% 2.40 | +131% +23% +71% +82% +35% +81% +33%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR +0.0 Sharpe -0.00 | OOS CAGR +0.1 Sharpe +0.01 | ex-top10 CAGR +0.0 Sharpe +0.00 | FAIL (IS)
+    top-5 drawdowns -12.2%, -11.6%, -8.9%, -8.5%, -8.4%
+  SUM 403 shares leg + new Nasdaq-100 members          full 60.4% / 2.66 / -12.2% | IS +0.0 / -0.00 | OOS +0.1 / +0.01 | ex-top10 +0.0 / +0.00 | diff sum +0.18% w/o 10 best diff days -1.95% | changed days 97 | fail

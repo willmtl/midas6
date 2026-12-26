@@ -419,11 +419,11 @@ Caveats: 12-25 #6, #28, #84, #87 beat the stack only on margin; `ideas100_rejudg
 | 397 | 2026-12-27 | 397 | Bull call leg follows the shares-leg count | tested-refuted | ideas100d_388_399_mix.md | bull call x1.5 when book empty / x0.5 when full: IS -2.1/-0.05 OOS -1.5/-0.03; bull call earns most when the book is full (reverse of the hypothesis); killed |
 | 398 | 2026-12-27 | 398 | Dollar gate for the BTC legs inside the main | tested-refuted | ideas100d_388_399_mix.md | BTC legs x0.5 when UUP 63d > 2%: IS -1.8/+0.01 OOS +0.1/+0.03; > 1% IS -3.8; > 3% IS -1.8/-0.02; killed |
 | 399 | 2026-12-27 | 399 | Main-strategy weights at IS Sharpe >= 3.0 instead of >= 3.1 | tested-refuted | ideas100d_388_399_mix.md | main bar 3.1 is on the frontier: lower bars add CAGR but cut Sharpe (bar 3.0 IS +6.1/-0.07 OOS +2.0/-0.02), higher bars cut CAGR (3.2 IS -7.0/+0.07 OOS -4.6/-0.03); no bar beats both; weights kept |
-| 400 | 2026-12-27 | 400 | Pullback swing trades on sector and country ETFs | untested | new_ideas_2026-12-27.md | |
-| 401 | 2026-12-27 | 401 | Buyback day trade extended to mid-caps $1-5B at half size | untested | new_ideas_2026-12-27.md | |
-| 402 | 2026-12-27 | 402 | Inverse-ETF day trade after a failed QQQ rally | untested | new_ideas_2026-12-27.md | |
-| 403 | 2026-12-27 | 403 | Pullback swing trades on the 4% day of a newly added Nasdaq-100 name | untested | new_ideas_2026-12-27.md | |
-| 404 | 2026-12-27 | 404 | Treasury-bill ETF vs cash for the idle part | untested | new_ideas_2026-12-27.md | |
+| 400 | 2026-12-27 | 400 | Pullback swing trades on sector and country ETFs | tested-refuted | ideas100d_400_404_sleeves.md | IS +1.0 / -0.01, OOS -0.1, Sharpe falls in every variant; 8 OOS trades |
+| 401 | 2026-12-27 | 401 | Buyback day trade extended to mid-caps $1-5B at half size | already-in (variant refuted) | ideas100d_400_404_sleeves.md | $1-5B names already at full size and carry the leg; half size IS -3.6 / -0.08 |
+| 402 | 2026-12-27 | 402 | Inverse-ETF day trade after a failed QQQ rally | tested-refuted | ideas100d_400_404_sleeves.md | 73 days; IS +0.2 / +0.01, OOS -0.7 / -0.03; edge decays |
+| 403 | 2026-12-27 | 403 | Pullback swing trades on the 4% day of a newly added Nasdaq-100 name | tested-refuted | ideas100d_400_404_sleeves.md | no-op: 11 new trades, 5 taken; IS +0.0, OOS +0.1 |
+| 404 | 2026-12-27 | 404 | Treasury-bill ETF vs cash for the idle part | realism-cut | ideas100d_400_404_sleeves.md | SGOV vs T-bill rate on idle cash: about -0.4 CAGR points, Sharpe -0.01 |
 | 405 | 2026-12-27 | 405 | Stack resize no-trade band | untested | new_ideas_2026-12-27.md | |
 | 406 | 2026-12-27 | 406 | Weekly stack sizing on Friday only | untested | new_ideas_2026-12-27.md | |
 | 407 | 2026-12-27 | 407 | Swing entries at 15:50 vs the next open | untested | new_ideas_2026-12-27.md | |

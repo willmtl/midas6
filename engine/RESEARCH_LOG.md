@@ -18792,3 +18792,12 @@ Reports `engine/reports/oil_gate.md`, `engine/reports/oil_timing.md`. Scripts ar
 - Sleeves (XLE, USO, XLE down wheel, XLE/USO only in backwardation) all lower CAGR, corr +0.02 to +0.14. SCO (buy-only short oil) 5%: 60.3 / 2.72, the worst.
 - Futures-curve timing (hold USO/XLE only in backwardation, 2008+): timed Sharpe below hold OOS in every cell. XLE in deep backwardation keeps Sharpe 0.43 vs 0.46 with DD -15% vs -66%: less risk, not edge.
 - Short oil now (WTI 252d > +40% and 63d < 0, as on 2026-12-22): n 16 since 1986, fwd 63d median +6.4%, down 44%. 2010+ n 5 median -8.9%. SCO 63d after the 6 events since 2008: -18, +13, +27, -29, +50, -27%. No short signal.
+
+## 2026-12-27 Ideas 400-404: new buy-only sleeves
+
+Report: `engine/reports/ideas100d_400_404_sleeves.md`. No positives.
+- 400, pullback swing trades on sector and country ETFs: refuted. Weight 0.36 gives IS +1.0 / -0.01 and OOS -0.1. Sharpe falls in every variant, gross-capped ones included, and there are only 8 OOS trades.
+- 401, buyback day trade on $1-5B names at half size: these names are already in the main at full size and carry the leg (+0.72% vs +0.07% per event). Half size: IS -3.6 / -0.08 (refuted).
+- 402, inverse Nasdaq ETF after a failed QQQ rally: refuted. Weight 0.1 gives IS +0.2 and OOS -0.7; the edge decays to +0.009% per day out of sample.
+- 403, shares-leg swing rules on names newly added to the Nasdaq-100: no-op. 11 new trades, only 5 taken under the cap; IS +0.0, OOS +0.1. New shared cache `ndx_hist/`.
+- 404, SGOV instead of the T-bill rate on idle cash: realism cut of about 0.4 CAGR points (IS -0.5, OOS -0.3).
