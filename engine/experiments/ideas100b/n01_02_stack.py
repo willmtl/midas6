@@ -142,6 +142,7 @@ if MODE == 'run':
         DG['wheel'] = [float(v) for v in (eq.iloc[0], eq.iloc[-1])]
         return eq, log
 
+    wrap.__wrapped__ = _wheel                  # wheel_ideas_batch6 rebuilds from inspect.getsource(WH.wheel)
     WH.wheel = wrap
     s = open('engine/experiments/stack_iter_check.py').read()
     s = s[:s.index('W20 = []')]
@@ -170,7 +171,7 @@ else:                                                     # MODE=report
          if os.path.exists(f'{OD}n0102_stack_{v}.csv')}
     DGS = {v: json.load(open(f'{OD}n0102_diag_{v}.json')) for v in V}
     E0 = pd.read_csv(C + 'stack_equity.csv', index_col=0, parse_dates=True)[K]
-    R = {v: e.pct_change().dropna() for v, e in V.items()}
+    RV = {v: e.pct_change().dropna() for v, e in V.items()}
 
     def stx(r):
         e = (1 + r).cumprod()
@@ -191,22 +192,24 @@ else:                                                     # MODE=report
         print(s)
 
     print("== stack alone ('A+3D take 4x, wait', all-in), full CAGR / Sharpe / DD | IS 2020-23 | OOS 2024+")
-    rc = E0.pct_change().dropna().reindex(R['base'].index)
-    print(f"check: rerun base vs stack_equity.csv: max |daily return diff| {(R['base'] - rc).abs().max():.2e}, last {V['base'].index[-1]:%Y-%m-%d} vs {E0.index[-1]:%Y-%m-%d}")
+    rc = E0.pct_change().dropna().reindex(RV['base'].index)
+    print(f"check: rerun base vs stack_equity.csv: max |daily return diff| {(RV['base'] - rc).abs().max():.2e}, last {V['base'].index[-1]:%Y-%m-%d} vs {E0.index[-1]:%Y-%m-%d}")
     srow('stack_equity.csv (logged live stack)', E0.pct_change().dropna())
     for v in V:
-        srow(NAMES[v], R[v], None if v == 'base' else R['base'])
-    print("\nCAGR by year (stack): " + " | ".join(f"{NAMES[v]}: " + " ".join(f"{y}:{((1 + g).prod() - 1) * 100:.1f}" for y, g in R[v].groupby(R[v].index.year)) for v in V))
-    print("\nput sales per variant (wheel): count, DTE used, entry weekday (0=Mon), 11:00 fills / Friday sales without an 11:00 chain, assigned-Friday round trips")
+        srow(NAMES[v], RV[v], None if v == 'base' else RV['base'])
+    print("\nCAGR by year (stack): " + " | ".join(f"{NAMES[v]}: " + " ".join(f"{y}:{((1 + g).prod() - 1) * 100:.1f}" for y, g in RV[v].groupby(RV[v].index.year)) for v in V))
+    print("\nput sales per variant (wheel): count, DTE used, entry weekday (0=Mon), 11:00 fills / Friday sales without an 11:00 chain (both summed over the two wheel runs), assigned-Friday round trips")
     for v, g in DGS.items():
-        adj = g.get('adj', [])
+        adj = list({a[0]: a for a in g.get('adj', [])}.values())   # wheel() runs twice per stack (held-spread import + stack)
         print(f"  {NAMES[v]:40s} n {g['n_puts']} | DTE {g['dte']} | entry wd {g['entry_wd']} | 11:00 {g['t11']} fallback {g['t11_fallback']}"
               f" | assigned-Friday buybacks {len(adj)} sum ${sum(a[5] for a in adj):,.0f}")
         for a in adj:
             print(f"      {a[0]} K {a[1]:.0f} sold 11:00 {a[2]:.2f} bought 15:50 {a[3]:.2f} x{a[4]}: {a[5]:+,.0f} ({a[5] / a[6] * 100:+.2f}% of wheel equity)")
 
     # main strategy: swap the stack stream inside S.G
+    X0102 = dict(V=V, RV=RV, E0=E0, NAMES=NAMES, wk=wk)
     exec(open('engine/experiments/ideas100b/mixh.py').read())
+    V, RV, E0, NAMES, wk = (X0102[k] for k in ('V', 'RV', 'E0', 'NAMES', 'wk'))
     ns = {}
     exec(open('engine/experiments/swing_wheel/swing_sleeve.py').read().split('print(')[0].rsplit('\n', 1)[0], ns)
     Rs, Ns = ns['sleeve'](ns['T'][ns['T'].entry == 'pullback10'], 5)
@@ -219,18 +222,17 @@ else:                                                     # MODE=report
     cc = gg * (1 - .3 * Ns)
     print("\n== main strategy (unlevered idle-capital-to-stack mix)")
     w0 = main()
-    srb = R['base'].reindex(ix).fillna(0)
+    srb = RV['base'].reindex(ix).fillna(0)
 
     def wkm(e):
         w = wk(pd.Series(e, ix) + bill); return f"worst week {w.min() * 100:.2f} ({w.idxmin():%Y-%m-%d})"
     print(f"    MAIN {wkm(ev(w0))}")
+    print("    (stack_equity.csv predates the 2026-12-23 15:50 bug-fix reruns; the rerun live stack below is the like-for-like baseline)")
     for v in V:
-        if v == 'base':
-            continue
-        Gv = G0 + cc * (R[v].reindex(ix).fillna(0) - srb)
+        Gx = G0 + cc * (RV[v].reindex(ix).fillna(0) - sr0)
         print(f"\n-- {NAMES[v]}")
-        setG(Gv)
-        row("  stack stream alone", Gv)
+        setG(Gx)
+        row("  stack stream alone", Gx)
         e = pd.Series(ev(w0), ix); row("  main weights", e); print(f"    {wkm(e)}")
         w, nt = fitw([w0]); e = pd.Series(ev(w), ix); row("  refit" + nt, e); print(f"    {wkm(e)}")
         print("    refit overlays: " + ", ".join(f"{c} {x:.0%}" for c, x in zip(O.columns, w) if x > .005)

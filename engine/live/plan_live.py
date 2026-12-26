@@ -4,7 +4,8 @@ NO orders (IBKR read-only, used only for net liquidation and QQQ 1-minute bars).
   open  (before 09:30 ET): backwardation gate (FRED VIXCLS / VXVCLS at the prior close > 1.05 -> overlays x0.5); buyback day trades
         (new 8-K buyback authorization >= 5% of market cap, cap >= $1B, filed since the prior session: market-on-open buy,
         market-on-close sell, 24% of equity split equally); swing trades (pullback10 entries of the 4% rule and the filtered
-        3%-day variant: shares leg 4.3% of equity each, cap 20 open, plus a 30d 0.85/0.20-delta bull call spread from a 4% budget;
+        3%-day variant: shares leg 4.3% of equity each, cap 20 open, plus a 30d 0.85/0.20-delta bull call spread from a 4% budget
+        (--gross 1.25, needs margin: 5.3% / 32% buyback / 8% bull call / BTC 24-24-48%, stack 100% capped at 125% gross);
         the stack's sleeve 6% each while fewer than 5 are open, halved by the guard; exit +20% limit, else at the close of the
         21st session); BTC sleeve targets (signals manual, techniques.md); the stack takes the rest, at 50% when QQQ 5d realized
         vol > 35% at the prior close
@@ -177,6 +178,11 @@ def swing(D, top, q):
     return out
 
 
+# overlay weights by max gross exposure (reports/goal_round6.md no margin; reports/goal_margin.md 1.25 = stack 100% + overlays on top):
+# shares leg per trade (weight / 20 slots), buyback, bull call budget, BTC sleeve gated, BTC sleeve, capitulation buying
+WEIGHTS = {1.0: (.043, .24, .04, .20, .20, .44), 1.25: (.053, .32, .08, .24, .24, .48)}
+
+
 def vix_ratio(before):
     """(date, VIX / VIX3M) at the last FRED close before `before` (VIXCLS / VXVCLS, the backtest's source), None when FRED fails"""
     try:
@@ -213,6 +219,7 @@ def do_open(args):
     r = (D["^VIX"].Close / D["^VIX3M"].Close).dropna()          # same CBOE closes as FRED, without its one-day lag
     vr = (r.index[-1], float(r.iloc[-1])) if len(r) else vix_ratio(ref)
     m = .5 if vr is None or vr[1] > 1.05 else 1.               # FRED down: half size, the safe side
+    sh, bw, bc, b1, b2, b3 = WEIGHTS[args.gross]
     lines = [f"equity ${eq:,.0f}; plan for the {ref.date()} session; prior close {last.date()}; QQQ 5d vol {vol5:.0%}",
              (f"GATE: VIX/VIX3M {vr[1]:.3f} at {vr[0].date()}" if vr else "GATE: VIX/VIX3M n/a (FRED failed)")
              + (": BACKWARDATION, overlays at HALF size" if m < 1 else ": overlays full size")]
@@ -230,7 +237,7 @@ def do_open(args):
     except Exception as e:
         bb = None; lines.append(f"BUYBACK scan FAILED ({str(e)[:80]}): check EDGAR by hand")
     if bb:
-        lines.append(f"BUYBACK day trades ({len(bb)}): BUY market-on-open, SELL market-on-close, ${.24 * m * eq / len(bb):,.0f} each")
+        lines.append(f"BUYBACK day trades ({len(bb)}): BUY market-on-open, SELL market-on-close, ${bw * m * eq / len(bb):,.0f} each")
         lines += [f"  {t}: authorization ${a / 1e6:,.0f}M = {sz:.1%} of ${mc / 1e9:,.1f}B cap" for t, a, mc, sz in bb]
     elif bb is not None:
         lines.append("BUYBACK: no qualifying new authorization")
@@ -254,7 +261,7 @@ def do_open(args):
             if leg:
                 legs.append(t_out)
             buy.append(f"  {t} ({k}, {b.index[s].date()}): BUY at open "
-                       + (f"${.043 * m * eq:,.0f} shares leg + bull call spread (30d, 0.85/0.20 delta, to expiry)" if leg else "(shares leg full)")
+                       + (f"${sh * m * eq:,.0f} shares leg + bull call spread (30d, 0.85/0.20 delta, to expiry)" if leg else "(shares leg full)")
                        + (f" + ${.06 * g * eq:,.0f} stack sleeve" if sleeve else " (stack sleeve full)")
                        + f"; then limit sell at +20% of the fill, time exit at the close of {t_out.date()}")
             continue
@@ -272,15 +279,17 @@ def do_open(args):
     lines += ["SWING buys:"] + (buy or ["  none"]) + ["SWING exits today:"] + (sell or ["  none"])
     lines += ["SWING open (keep the +20% limit sells working):"] + (hold or ["  none"]) + ["SWING watching:"] + (watch or ["  none"])
     nleg = sum(x >= ref for x in legs)
-    u = m * (.043 * nleg + .04 + (.24 if bb else 0))
+    u = m * (sh * nleg + bc + (bw if bb else 0))
     i = next(i for i, l in enumerate(lines) if l.startswith("GATE")) + 1
     lines.insert(i + lines[i].startswith("WARNING: FRED"),                         # right below the gate lines
-        f"OVERLAYS today: shares leg {nleg} open x {.043 * m:.2%}, bull call budget {.04 * m:.0%}"
-        + (f", buyback {.24 * m:.0%}" if bb else "") + f" = {u:.0%}; BTC targets x position (signals manual, techniques.md): "
-        f"sleeve gated {.2 * m:.0%}, sleeve {.2 * m:.0%}, capitulation buying {.44 * m:.0%}\n"
-        f"STACK: wheel, held-shares put spread, weekly double calendar (15:30), 2%/8% put spread on the rest "
-        f"(1 - {u:.0%} - BTC held) at {g:.0%} size" + ("  (GUARD ON: half size, rest in bills)" if g < 1 else "")
-        + "; above 100% overlays are cut pro rata, never margin")
+        f"OVERLAYS today: shares leg {nleg} open x {sh * m:.2%}, bull call budget {bc * m:.0%}"
+        + (f", buyback {bw * m:.0%}" if bb else "") + f" = {u:.0%}; BTC targets x position (signals manual, techniques.md): "
+        f"sleeve gated {b1 * m:.0%}, sleeve {b2 * m:.0%}, capitulation buying {b3 * m:.0%}\n"
+        f"STACK: wheel, held-shares put spread, weekly double calendar (15:30), 2%/8% put spread on "
+        + (f"(1 - {u:.0%} - BTC held) at {g:.0%} size" if args.gross == 1 else
+           f"min(100%, {args.gross:.0%} - {u:.0%} - BTC held) at {g:.0%} size, MARGIN: borrows what exceeds equity")
+        + ("  (GUARD ON: half size, rest in bills)" if g < 1 else "")
+        + f"; overlays above {args.gross:.0%} of equity are cut pro rata")
     alert("PLAN open (dry run, no orders placed)", lines)
 
 
@@ -372,6 +381,8 @@ def loop(args):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=("open", "nb", "loop"))
+    ap.add_argument("--gross", type=float, default=1.0, choices=sorted(WEIGHTS),
+                    help="max gross exposure: 1.0 = main model, no margin; 1.25 = stack 100%% + overlays on top (needs margin)")
     ap.add_argument("--equity", type=float, help="account equity; default IBKR net liquidation")
     ap.add_argument("--host", default="host.docker.internal")
     ap.add_argument("--port", type=int, default=7496)
