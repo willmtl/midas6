@@ -18486,10 +18486,13 @@ Sharpe 3.17, OOS 3.00, ex10 2.92, DD -8.9% (main 69.2 / 2.99). Lower-risk point 
 - No rule cuts DD without cutting CAGR at 1.0x; stack-only episodes untouched. Equal CAGR + lower DD needs light margin (round 1, 1.10x).
 - follow-up (226) market-cap weighting: equal-weight count stays best (IWM/QQQ/SPY +4.90/+5.53/+4.55, placebo 0-0.3%); market cap +3.02/+3.04/+2.85 (placebo 3-19%), sqrt cap in between, dollar volume fails. Hard-to-borrow names are small, so cap weighting empties the signal. Report: engine/reports/market_borrow_stress.md
 ## (248) Goal: the dollar as an indicator for the main strategy (2026-12-26)
-- Report engine/reports/goal_dollar.md, script engine/experiments/swing_wheel/goal_dollar.py.
-- Candidate: halve (or zero) the BTC legs while UUP 63d change > +2% (prior close). Main 69.2% / Sharpe 2.99 / DD -13.0% ->
-  71.0% / 3.01 / -12.2% (x0.5) or 69.6% / 3.03 / -10.8% (x0); OOS Sharpe 2.84 -> 2.90 / 2.96; bootstrap 67% / 59%. Not strict (IS CAGR
-  lower for x0). BTC's own trend and QQQ trend as controls fail; dollar rule passes inside BTC / QQQ uptrends.
+- Report engine/reports/goal_dollar.md, scripts engine/experiments/swing_wheel/goal_dollar.py, goal_dollar_placebo.py.
+- Candidate: halve (or zero) the BTC legs while UUP 63d change > +2% (prior close). After main's bill fix: main 66.0% / Sharpe 2.91 /
+  DD -11.9% -> 68.8% / 2.93 / -11.7% (x0.5) or 67.3% / 2.95 / -10.1% (x0); OOS Sharpe 2.65 -> 2.71 / 2.75; bootstrap 67% / 63%.
+  Not strict (IS CAGR lower). BTC's own trend and QQQ trend as controls fail; dollar rule passes inside BTC / QQQ uptrends.
+- Coincidence check (user: "could be a coincidence"): 200 circular shifts of the on/off mask, fixed main weights. Real beats the
+  shifted masks on full Sharpe, OOS Sharpe and ex10 together in 96.5% (x0) / 95.5% (x0.5); alone OOS only 86-88%, IS 63-77%.
+  Random cuts on 38% of days beat main on all three 16% (x0) / 43% (x0.5) of the time. p ~ 0.04 before counting the ~30 variants tried.
 - Fragile: only the 63-day lookback, thresholds 0-2%; costs 2020 and 2023; OOS not clean. Mostly risk reduction.
 - Failed: cut all overlays, cut stack, UUP hedge sleeve 5-30%, leverage on falling dollar (245).
-- Status: candidate, not adopted; paper-follow; user decision needed for plan_live.
+- Status: weak candidate, not adopted; paper-follow; user decision needed for plan_live.
