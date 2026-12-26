@@ -1,12 +1,19 @@
-# Box-spread borrowing rate, XSP (2026-12-26)
+# SPX box spread vs IBKR margin, live rates (2026-12-26, quotes of 2026-12-24 12:50, half day)
+Script `experiments/box/box_rate.py` (ThetaData SPX quotes, every 100-pt strike pair >= 500 wide within 15% of the forward).
 
-Script `engine/experiments/box_rate.py`, output `box_rate.txt`. Cached XSP EOD chain, last day 2026-12-11, expiries 20-56 days
-(cache holds <= 60 DTE only). Every short box with K1 < 0.9 spot and K2 > 1.1 spot.
+| borrow via | rate |
+|---|---|
+| SPX box, Mar 2027 (85 d), mid | 4.76% (sell at bid 6.31%) |
+| SPX box, Jun 2027 (175 d), mid | 4.97% (bid 5.70%) |
+| SPX box, Dec 2027 (358 d), mid | 5.21% (bid 5.67%) |
+| IBKR Pro margin, first $100k (BM + 1.5%) | 5.64% |
+| IBKR Pro margin, $100k-1M (BM + 1.0%) | 5.14% |
+| IBKR Pro margin, $1M+ (BM + 0.5%, "loans start at 4.64%") | 4.64% |
+| reference: 3m / 6m / 1y T-bill, SOFR, Fed funds (FRED) | 4.34 / 4.49 / 4.52, 4.19, 4.14 |
 
-- At mid: implied rate 4.3-4.5% (median per expiry, 49-56 days: 4.50%, 4.29%).
-- At the touch (all 4 legs crossing the spread): 28-36% at best. On a 1-2 month box, the four half-spreads are a big fraction of
-  the interest, so short boxes only pay with a patient combo limit order near mid.
-- The spread cost is paid once per box: cost per year ~ (legs' spread paid) / width / years. A 1-year box with wide strikes
-  turns the same spread into ~0.1-0.3%/yr.
+IBKR: benchmark = Fed funds 4.14 (site headline: cash 3.64% = BM - 0.5, loans from 4.64%); tier table loads by JavaScript, tiers
+derived from IBKR's published BM + spread schedule. Box rates are annual compounding, at mid; a combo limit near mid is assumed.
 
-Not measured: long-dated boxes (no >60 DTE XSP/SPX quotes cached); real combo fill rates. Not used: leverage is off by user choice.
+Verdict: a short box beats IBKR margin only on the first $100k tier, by about 0.9 pt (3-month box) to 0.4 pt (1-year box). Against the
+$100k-1M tier it saves 0.4 pt at 3 months and nothing at 1 year; above $1M IBKR is cheaper. Box rates sit 0.4-0.7 pt over bills today
+(year-end funding, half-day quotes): recheck on a normal day before acting.

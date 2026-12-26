@@ -55,3 +55,25 @@ While the main strategy holds its BTC sleeve, also sell a 0.20-delta weekly IBIT
 - Main strategy with it: 68.7 / 3.02 / -12.5 vs 67.3 / 2.97. OOS 58.2 / 2.92 vs 55.3 / 2.80; without the top 10 days, 56.3 vs 55.0.
 - Caveats: only 30 calls, all out of sample; no daily mark; assumes IBIT tracks spot BTC. Paper-trade before live.
 - Report: `engine/reports/ideas100b_46_52_crypto.md`.
+
+## Recheck on the rerun live stack (2026-12-26, `engine/reports/ideas100c_00_baseline_rechecks.md`)
+
+New baseline: the main strategy with the rerun live stack at the main weights is 60.3 / 2.66 / -12.4 (IS 70.5 / 2.93, OOS 48.1 / 2.29,
+without the top 10 days 49.9 / 2.39). That uses corrected T-bill returns; the earlier 63.2 / 2.77 figure used a stale combo cache with bills near 0.
+- **IBIT weekly covered call on the BTC sleeve:** still positive, but only out of sample.
+  - Main strategy with the call: 60.9 / 2.68 / -12.4.
+  - OOS 49.3 / 2.34 (+1.1 CAGR / +0.05 Sharpe vs baseline); without the top 10 days +0.5 / +0.02.
+  - IS is a tie (no IBIT options before 2024-11).
+  - Calls: 19 per leg at the main weights; median +48 bp, 95% winners. Paper-trade lead.
+- **Cal-Maine 12% when the BLS egg price is up more than 20% over 3 months:** does not survive without margin.
+  - With the sleeve: 60.9 / 2.70 / -11.6; OOS +1.3 / +0.08; IS -0.1 CAGR.
+  - Peak capital use is 110% (104% at 6%), so it needs margin.
+  - Refit at no margin: worse everywhere.
+- **New ideas from this round:**
+  - None passes robustly. The VIX/VIX3M-gated 0.12-delta put passes at the 1.05 threshold, but on only 6 trades, and it breaks at 1.00.
+  - Details: `engine/reports/ideas100c_67_03_stack_variants.md`.
+
+## Ideas 100c batch 1-31 (2026-12-26, `engine/reports/ideas100c_02_05_07_09_13_14_16_stack_variants.md`)
+- Asymmetric double calendar, call side 0.125 delta: 61.4 / 2.70 / -12.8 vs 60.3 / 2.66 / -12.4; IS +1.9 / +0.05, OOS +0.1 / +0.00,
+  without the top 10 days +1.0 / +0.04. Marginal and fragile (-0.8% without its 10 best diff days, drawdown worse, second setting tried).
+  Paper-trade only, do not switch live.

@@ -1,0 +1,91 @@
+reports 214 (2018-01-10 .. 2026-11-25), name-reports 465417, names/report median 2179
+% shorted quantiles 20/50/80/95: [1.36, 3.14, 7.58, 15.72]; days to cover 50/95: [3.6, 11.9]
+Excess = name return minus the report-date universe median (entry next open after publication, 2 bp a side). Portfolio = EW quintile minus EW universe per report.
+
+== % of shares shorted quintiles (0 = lowest) ==
+ next 20 Q0 n  93168 med  +0.23 ex-top5%  -0.16 win  51% | IS med  +0.16 OOS  +0.39 | port-uni med +0.26 >0  51% IS -0.09 OOS +0.49
+ next 20 Q1 n  93045 med  +0.24 ex-top5%  -0.15 win  52% | IS med  +0.22 OOS  +0.28 | port-uni med +0.22 >0  57% IS +0.18 OOS +0.34
+ next 20 Q2 n  93038 med  +0.04 ex-top5%  -0.38 win  50% | IS med  +0.05 OOS  +0.03 | port-uni med +0.04 >0  54% IS +0.02 OOS +0.05
+ next 20 Q3 n  93045 med  -0.17 ex-top5%  -0.68 win  49% | IS med  -0.09 OOS  -0.28 | port-uni med +0.00 >0  50% IS +0.06 OOS -0.04
+ next 20 Q4 n  93121 med  -0.70 ex-top5%  -1.39 win  47% | IS med  -0.63 OOS  -0.81 | port-uni med -0.37 >0  44% IS -0.18 OOS -0.75
+   universe ex top quintile     minus universe: med +0.09 mean +0.01 >0  56% IS +0.05 OOS +0.19
+   least-shorted quintile only  minus universe: med +0.26 mean -0.06 >0  51% IS -0.09 OOS +0.49
+   shuffle (200): Q0 real +0.23 placebo 5/50/95% [-0.04  0.    0.04] | Q4 real -0.70 placebo 5/50/95% [-0.04  0.    0.04]
+ next 60 Q0 n  91118 med  +0.58 ex-top5%  -0.15 win  52% | IS med  +0.41 OOS  +0.97 | port-uni med -0.01 >0  50% IS +0.08 OOS -0.30
+ next 60 Q1 n  91044 med  +0.71 ex-top5%  -0.05 win  52% | IS med  +0.74 OOS  +0.66 | port-uni med +0.52 >0  59% IS +0.65 OOS +0.20
+ next 60 Q2 n  91031 med  +0.20 ex-top5%  -0.62 win  51% | IS med  +0.19 OOS  +0.21 | port-uni med +0.28 >0  57% IS +0.31 OOS +0.22
+ next 60 Q3 n  91041 med  -0.36 ex-top5%  -1.30 win  49% | IS med  -0.27 OOS  -0.57 | port-uni med +0.06 >0  51% IS +0.20 OOS -0.32
+ next 60 Q4 n  90993 med  -2.08 ex-top5%  -3.41 win  46% | IS med  -1.94 OOS  -2.33 | port-uni med -1.08 >0  44% IS -1.06 OOS -1.21
+   universe ex top quintile     minus universe: med +0.27 mean +0.05 >0  56% IS +0.27 OOS +0.30
+   least-shorted quintile only  minus universe: med -0.01 mean -0.22 >0  50% IS +0.08 OOS -0.30
+   shuffle (200): Q0 real +0.58 placebo 5/50/95% [-0.07  0.    0.08] | Q4 real -2.08 placebo 5/50/95% [-0.09  0.    0.07]
+
+== days to cover quintiles (0 = lowest) ==
+ next 20 Q0 n  93168 med  +0.00 ex-top5%  -0.46 win  50% | IS med  -0.02 OOS  +0.07 | port-uni med -0.08 >0  47% IS -0.09 OOS -0.06
+ next 20 Q1 n  93045 med  +0.23 ex-top5%  -0.21 win  51% | IS med  +0.24 OOS  +0.21 | port-uni med +0.28 >0  63% IS +0.31 OOS +0.19
+ next 20 Q2 n  93038 med  +0.07 ex-top5%  -0.37 win  50% | IS med  +0.07 OOS  +0.10 | port-uni med +0.02 >0  54% IS +0.03 OOS +0.02
+ next 20 Q3 n  93045 med  -0.08 ex-top5%  -0.57 win  50% | IS med  -0.03 OOS  -0.17 | port-uni med -0.06 >0  48% IS -0.01 OOS -0.13
+ next 20 Q4 n  93121 med  -0.28 ex-top5%  -0.81 win  49% | IS med  -0.30 OOS  -0.24 | port-uni med -0.16 >0  45% IS -0.12 OOS -0.22
+   universe ex top quintile     minus universe: med +0.04 mean +0.02 >0  55% IS +0.03 OOS +0.06
+   least-shorted quintile only  minus universe: med -0.08 mean -0.13 >0  47% IS -0.09 OOS -0.06
+   shuffle (200): Q0 real +0.00 placebo 5/50/95% [-0.04  0.    0.05] | Q4 real -0.28 placebo 5/50/95% [-0.04  0.    0.04]
+ next 60 Q0 n  91077 med  -0.01 ex-top5%  -0.89 win  50% | IS med  -0.04 OOS  +0.06 | port-uni med +0.11 >0  51% IS +0.07 OOS +0.33
+ next 60 Q1 n  91046 med  +0.61 ex-top5%  -0.18 win  52% | IS med  +0.63 OOS  +0.59 | port-uni med +0.52 >0  68% IS +0.58 OOS +0.31
+ next 60 Q2 n  91049 med  +0.24 ex-top5%  -0.63 win  51% | IS med  +0.21 OOS  +0.31 | port-uni med +0.29 >0  61% IS +0.23 OOS +0.42
+ next 60 Q3 n  91013 med  -0.20 ex-top5%  -1.11 win  49% | IS med  -0.06 OOS  -0.49 | port-uni med -0.20 >0  47% IS +0.06 OOS -0.54
+ next 60 Q4 n  91042 med  -0.78 ex-top5%  -1.77 win  48% | IS med  -0.94 OOS  -0.50 | port-uni med -0.53 >0  41% IS -0.62 OOS -0.04
+   universe ex top quintile     minus universe: med +0.13 mean +0.12 >0  59% IS +0.15 OOS +0.01
+   least-shorted quintile only  minus universe: med +0.11 mean -0.27 >0  51% IS +0.07 OOS +0.33
+   shuffle (200): Q0 real -0.01 placebo 5/50/95% [-0.09 -0.    0.08] | Q4 real -0.78 placebo 5/50/95% [-0.07  0.    0.09]
+
+== change in short shares vs previous report quintiles (0 = lowest) ==
+ next 20 Q0 n  92710 med  +0.01 ex-top5%  -0.44 win  50% | IS med  -0.00 OOS  +0.05 | port-uni med -0.01 >0  49% IS +0.00 OOS -0.05
+ next 20 Q1 n  92593 med  +0.07 ex-top5%  -0.42 win  50% | IS med  +0.07 OOS  +0.07 | port-uni med +0.08 >0  55% IS +0.07 OOS +0.11
+ next 20 Q2 n  92588 med  -0.01 ex-top5%  -0.50 win  50% | IS med  +0.02 OOS  -0.12 | port-uni med +0.01 >0  51% IS +0.01 OOS +0.01
+ next 20 Q3 n  92593 med  +0.01 ex-top5%  -0.48 win  50% | IS med  +0.04 OOS  -0.02 | port-uni med +0.03 >0  54% IS +0.05 OOS -0.04
+ next 20 Q4 n  92666 med  -0.06 ex-top5%  -0.53 win  50% | IS med  -0.11 OOS  +0.02 | port-uni med -0.15 >0  43% IS -0.13 OOS -0.19
+   universe ex top quintile     minus universe: med +0.04 mean +0.04 >0  57% IS +0.03 OOS +0.05
+   least-shorted quintile only  minus universe: med -0.01 mean -0.10 >0  49% IS +0.00 OOS -0.05
+   shuffle (200): Q0 real +0.01 placebo 5/50/95% [-0.04  0.    0.04] | Q4 real -0.06 placebo 5/50/95% [-0.05 -0.    0.04]
+ next 60 Q0 n  90679 med  +0.13 ex-top5%  -0.71 win  50% | IS med  +0.08 OOS  +0.24 | port-uni med +0.03 >0  51% IS +0.03 OOS +0.02
+ next 60 Q1 n  90579 med  +0.05 ex-top5%  -0.83 win  50% | IS med  +0.00 OOS  +0.15 | port-uni med +0.14 >0  57% IS +0.08 OOS +0.16
+ next 60 Q2 n  90559 med  -0.03 ex-top5%  -0.96 win  50% | IS med  +0.04 OOS  -0.22 | port-uni med +0.17 >0  54% IS +0.19 OOS +0.05
+ next 60 Q3 n  90562 med  +0.05 ex-top5%  -0.85 win  50% | IS med  +0.13 OOS  -0.11 | port-uni med -0.17 >0  46% IS +0.01 OOS -0.61
+ next 60 Q4 n  90585 med  -0.19 ex-top5%  -1.04 win  49% | IS med  -0.26 OOS  -0.06 | port-uni med -0.31 >0  44% IS -0.31 OOS -0.27
+   universe ex top quintile     minus universe: med +0.08 mean +0.08 >0  56% IS +0.08 OOS +0.07
+   least-shorted quintile only  minus universe: med +0.03 mean -0.11 >0  51% IS +0.03 OOS +0.02
+   shuffle (200): Q0 real +0.13 placebo 5/50/95% [-0.07  0.    0.08] | Q4 real -0.19 placebo 5/50/95% [-0.09  0.    0.08]
+
+== absolute % shorted buckets, next 20 excess ==
+   0%-  2% all n 152135 med  +0.24 ex-top5%  -0.15 win  52% | IS  +0.19 OOS  +0.39 | 60: n 150453 med  +0.67 ex-top5%  -0.05 win  52%
+   2%-  5% all n 159444 med  +0.04 ex-top5%  -0.40 win  50% | IS  +0.04 OOS  +0.05 | 60: n 156108 med  +0.17 ex-top5%  -0.65 win  51%
+   5%- 10% all n  93068 med  -0.29 ex-top5%  -0.84 win  49% | IS  -0.28 OOS  -0.32 | 60: n  89975 med  -0.87 ex-top5%  -1.91 win  48%
+  10%- 20% all n  49003 med  -0.59 ex-top5%  -1.30 win  48% | IS  -0.52 OOS  -0.68 | 60: n  47344 med  -1.78 ex-top5%  -3.09 win  47%
+  20%-100% all n  11767 med  -1.70 ex-top5%  -2.63 win  45% | IS  -1.54 OOS  -2.00 | 60: n  11347 med  -4.70 ex-top5%  -6.35 win  43%
+ crowded + rising (pct Q4 & chg Q4)   20: n  14070 med  -0.90 ex-top5%  -1.60 win  47% IS  -0.78 OOS  -1.10 | 60: n  13683 med  -2.72 ex-top5%  -4.02 win  45%
+ low + falling (pct Q0 & chg Q0)      20: n  29050 med  +0.19 ex-top5%  -0.22 win  51% IS  +0.14 OOS  +0.35 | 60: n  28433 med  +0.48 ex-top5%  -0.25 win  52%
+
+== buyback authorization lead (size >= 5%, mcap >= $1B, day-after open->close, 2 bp a side): 665 events, % shorted known 609 ==
+ all n    665 med  +0.41 ex-top5%  +0.27 win  57% | IS +0.42 OOS +0.31
+ % shorted < median (3.5%)    n    304 med  +0.17 ex-top5%  +0.08 win  54% | IS  +0.24 (n 184) OOS  +0.17 (n 120)
+ % shorted >= median          n    305 med  +0.65 ex-top5%  +0.45 win  59% | IS  +0.79 (n 157) OOS  +0.44 (n 148)
+ % shorted < 2%               n    166 med  +0.15 ex-top5%  +0.08 win  55% | IS  +0.36 (n 105) OOS  +0.10 (n 61)
+ % shorted 2-5%               n    245 med  +0.27 ex-top5%  +0.18 win  56% | IS  +0.25 (n 141) OOS  +0.40 (n 104)
+ % shorted >= 5%              n    198 med  +0.73 ex-top5%  +0.52 win  59% | IS  +0.84 (n 95) OOS  +0.45 (n 103)
+ short interest falling       n    306 med  +0.17 ex-top5%  +0.00 win  53% | IS  +0.41 (n 173) OOS  -0.02 (n 133)
+ short interest rising        n    302 med  +0.46 ex-top5%  +0.41 win  61% | IS  +0.41 (n 167) OOS  +0.66 (n 135)
+ rising > 10%                 n     99 med  +0.65 ex-top5%  +0.42 win  62% | IS  +0.56 (n 60) OOS  +0.65 (n 39)
+ days to cover < 3            n    202 med  +0.13 ex-top5%  +0.05 win  53% | IS  +0.17 (n 114) OOS  +0.13 (n 88)
+ days to cover >= 3           n    407 med  +0.45 ex-top5%  +0.36 win  58% | IS  +0.46 (n 227) OOS  +0.45 (n 180)
+ unknown                      n     56 med  +0.52 ex-top5%  +0.39 win  61% | IS  +0.52 (n 56) OOS   +nan (n 0)
+ shuffle high-low % shorted: diff of medians +0.47, two-sided p 0.04
+ shuffle rising-falling: diff of medians +0.29, two-sided p 0.14
+
+== wheel stack (QQQ) by QQQ short-interest change, next 20 sessions: 161 reports 2020-03-11 .. 2026-11-11 ==
+ all                          wheel n    161 med  +1.34 ex-top5%  +1.27 win  83% IS +1.57 OOS +1.07 | QQQ med +1.88
+ QQQ short interest falling   wheel n     79 med  +1.36 ex-top5%  +1.34 win  86% IS +1.36 OOS +1.28 | QQQ med +3.12
+ rising                       wheel n     82 med  +1.31 ex-top5%  +1.25 win  79% IS +1.82 OOS +1.02 | QQQ med +1.22
+ rising > 10%                 wheel n     23 med  +1.82 ex-top5%  +1.59 win  87% IS +2.00 OOS +1.19 | QQQ med +1.12
+ top tercile change           wheel n     54 med  +1.26 ex-top5%  +1.23 win  72% IS +1.83 OOS +0.75 | QQQ med +0.82
+ bottom tercile change        wheel n     54 med  +1.35 ex-top5%  +1.21 win  83% IS +1.37 OOS +1.08 | QQQ med +1.79
+ shuffle rising-falling: diff -0.05, two-sided p 0.79
