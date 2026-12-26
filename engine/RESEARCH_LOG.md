@@ -18180,3 +18180,8 @@ Last cached day 2026-12-11, 20-56 DTE: implied rate at mid 4.3-4.5%; at the touc
 boxes not measurable (cache <= 60 DTE). Leverage off; reference only.
 Follow-up IV rank < 20% / < 10%: shares leg still 2 trades; IBIT 8 / 4-5 of 15 episodes, BTC sleeve +7-10% vs +13.0% on shares;
 mix 3.02 / 3.03-3.04 vs 3.03 (tie, 4-5 episodes, threshold picked after the fact). Still refuted.
+
+### 2026-12-26 Calls as leverage on every technique (`swing_wheel/call_leverage.py`, report `call_leverage.md`)
+Shares leg + 3 BTC legs on equal-delta calls (delta 0.50/0.70/0.85 x 30-60/90-150/250-500 DTE), premium as capital, rest to stack.
+All 9 variants: mix 67.0-69.4 CAGR / Sharpe 2.61-2.68 vs 69.1 / 3.03 (BTC legs as IBIT shares); refit at IS Sharpe 3.1 gives
+56.5-57.9 CAGR. Shares-leg tails ex top5 worse IS and OOS everywhere; IBIT calls -11% to +2% vs +13% shares. Refuted.
