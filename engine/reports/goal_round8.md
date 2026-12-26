@@ -7,7 +7,7 @@ No margin everywhere: overlay capital use above equity is cut pro rata; GLD is f
 
 ## 1. The two leads from goal_rotation.md, re-checked for hidden margin
 - Bigger shares leg (4% rule + 3%-day swing): goal_rotation_shares.py clipped the leg's capital use at 1 while scaling its
-  returns x1.5. With use counted honestly: x1.25 70.0/3.00, x1.5 69.3/2.99, x2 67.9/3.00. Gain gone: **refuted**.
+  returns x1.5. With use counted honestly: x1.25 69.2/3.00, x1.5 69.3/2.99, x2 67.9/3.00. Gain gone: **refuted**.
 - GLD sleeve: goal_rotation.py added it on top of a fully used account (= margin). Funded from equity: 10% gives Sharpe 3.02
   but CAGR 62.9% (OOS 2.91, ex10 2.76). Sharpe up, CAGR down.
 
@@ -23,7 +23,7 @@ floor trades CAGR for Sharpe (shares x1, weights refit, VIX gate):
 | 3.4 | 54.2 / 3.20 / -9.5 | 58.6 / 3.40 | 48.7 / 2.94 | 2.96 | 49.8 / 3.22, 3.01, 2.98, -7.7 |
 | 3.6 | 40.3 / 3.26 / -7.3 | 44.2 / 3.60 | 35.5 / 2.85 | 3.04 | 37.5 / 3.27, 2.92, 3.05, -6.2 |
 
-Floor 3.3 weights: shares .70, buyback .16, bull call 0, ... (full list in the .txt). GLD 20% is worse than 10% at every floor.
+Floor 3.3 weights (main column order): .70 .16 0 .02 0 0 .12 .14 .40 (main .86 .24 0 .04 0 0 .20 .20 .44). GLD 20% is worse than 10% at every floor.
 
 ## Verdict
 - **Goal reached**: floor 3.3 + GLD 10% funded from equity = 56.1% CAGR, full Sharpe 3.17, OOS Sharpe 3.00, ex best 10 days 2.92,
