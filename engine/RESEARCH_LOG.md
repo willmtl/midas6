@@ -18243,3 +18243,18 @@ leg 2%/trade instead of 3.6%: -1.7 CAGR points (65.6 / 2.93, OOS 54.2).
 ## (238) Sector rotation on each GICS sector's own valuation metrics (2026-12-26)
 - Each of the 11 SPDR sectors gets its usual metrics (Financials P/B+P/E, Real Estate P/OCF as a P/FFO proxy, Energy EV/EBIT+P/OCF+P/FCF, Technology P/S+P/E, ...); z vs own history, hold the cheapest K next month. 2010-04..2026-10, point-in-time, 10bp.
 - No edge: best cheapest 4 +2.3%/yr vs equal-weight, t 1.70, +0.9% without its 5 best months, DD -31% vs -23%, Sharpe 0.94 vs SPY 0.96. IC +0.027 t 1.06 (uniform P/E+P/B +0.010). Report: `reports/sector_value_rotation.md`.
+
+## (239) 100-ideas blocked macro ideas, unblocked by the free-data fetch (2026-12-26)
+- Ideas 65 Dogs of the Dow, 69 tax-refund weeks, 74 port imports, 77 QQQ option volume spike, 82 gasoline demand, 94 ICI equity flows and 100 TIC foreign Treasury buying are all REFUTED: they flip between halves or lower the stack.
+- 97 CPI surprise is a weak lead only: core CPI below consensus is followed by VNQ +1.90% median over the next 5 days in-sample (n 11) and +1.02% out of sample (n 12). Too few events for a sleeve. Report: `reports/ideas100_unblocked_macro.md`.
+
+## (240) New ideas 15-31: stack timing and allocation inside the main strategy (2026-12-26)
+- No idea is positive against the main strategy (67.3 / 2.97, OOS 55.3 / 2.80). Gates that cut the stack lower CAGR and raise OOS Sharpe about 0.04 even when they never fire, so a gain that size is not evidence.
+- Near-misses, none adopted:
+  - 17 jump-variation gate: 53.1 / 2.98, OOS 45.9 / 2.82.
+  - 18 initial-claims rise: 57.9 / 3.04, OOS 52.3 / 2.97, but only 10 episodes.
+  - 25 day after corporate-tax date: 67.6 / 3.00, but only at 2 bp per change.
+  - 29 CVaR-constrained weights: 55.6 / 3.06, a defensive point on the same frontier.
+- Refuted: 15, 16, 19, 20, 22, 24, 26, 27, 28, 30 and 31.
+- Blocked: 21 (no QQQ shares-outstanding history) and 23 (needs SEC companyfacts for Nasdaq-100 members).
+- Reports: `reports/ideas100b_15_16_rn_moments.md`, `_17_jump_variation.md`, `_18_22_macro.md`, `_21_23_blocked.md`, `_24_25_treasury.md`, `_26_31_alloc.md`.
