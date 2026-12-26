@@ -345,19 +345,19 @@ Caveats: 12-25 #6, #28, #84, #87 beat the stack only on margin; `ideas100_rejudg
 | 323 | 2026-12-26b | 98 | IBIT open-interest call wall | tested-refuted | ideas100c_72_78_100_signals.md | -0.2 OOS vs the covered-call lead, 19 calls |
 | 324 | 2026-12-26b | 99 | QQQ open-interest wall for the assigned-shares call | fragile positive | ideas100c_93_99_wheel_variants.md | 61.6 / 2.72, +1.7/+0.08, +0.8/+0.03, +1.2/+0.06; -5.7% without 10 best diff days |
 | 325 | 2026-12-26b | 100 | Real-yield gate for GLD | tested-refuted | ideas100c_72_78_100_signals.md | 58.4 / 2.64, -2.9 IS CAGR |
-| 326 | 2026-12-27 | 326 | Sigma trigger instead of a flat 4% | untested | new_ideas_2026-12-27.md | |
-| 327 | 2026-12-27 | 327 | ATR-scaled pullback depth | untested | new_ideas_2026-12-27.md | |
-| 328 | 2026-12-27 | 328 | Volume-confirmed 4% day | untested | new_ideas_2026-12-27.md | |
-| 329 | 2026-12-27 | 329 | Close-location filter on the signal day | untested | new_ideas_2026-12-27.md | |
-| 330 | 2026-12-27 | 330 | QQQ-relative signal | untested | new_ideas_2026-12-27.md | |
-| 331 | 2026-12-27 | 331 | Strength on a red QQQ day gets a bigger slot | untested | new_ideas_2026-12-27.md | |
-| 332 | 2026-12-27 | 332 | Gap-built vs intraday-built 4% days | untested | new_ideas_2026-12-27.md | |
-| 333 | 2026-12-27 | 333 | Earnings-gap signals vs news-free signals | untested | new_ideas_2026-12-27.md | |
-| 334 | 2026-12-27 | 334 | Base position: 4% day near the 52-week low vs near the high | untested | new_ideas_2026-12-27.md | |
-| 335 | 2026-12-27 | 335 | Breadth of the day: lone 4% day vs thrust day | untested | new_ideas_2026-12-27.md | |
-| 336 | 2026-12-27 | 336 | Second-day hold before arming | untested | new_ideas_2026-12-27.md | |
-| 337 | 2026-12-27 | 337 | Quiet pullback in single names | untested | new_ideas_2026-12-27.md | |
-| 338 | 2026-12-27 | 338 | Pullback speed split | untested | new_ideas_2026-12-27.md | |
+| 326 | 2026-12-27 | 326 | Sigma trigger instead of a flat 4% | tested-fragile | ideas100d_326_338_signals.md | sigma 1.75 sd: +0.9/+0.6/+0.7 CAGR vs rebuilt base, fails IS Sharpe vs baseline, 40 trades changed; paper only |
+| 327 | 2026-12-27 | 327 | ATR-scaled pullback depth | tested-refuted | ideas100d_326_338_signals.md | ATR pullback ties at 0.75, worse at 1.0/1.25 |
+| 328 | 2026-12-27 | 328 | Volume-confirmed 4% day | tested-refuted | ideas100d_326_338_signals.md | volume filter no better than random removal |
+| 329 | 2026-12-27 | 329 | Close-location filter on the signal day | tested-refuted | ideas100d_326_338_signals.md | close-location filter -1.0 IS CAGR, random-like |
+| 330 | 2026-12-27 | 330 | QQQ-relative signal | tested-refuted | ideas100d_326_338_signals.md | -2.0 OOS CAGR |
+| 331 | 2026-12-27 | 331 | Strength on a red QQQ day gets a bigger slot | tested-refuted | ideas100d_326_338_signals.md | 11 trades, the red-QQQ ones are weaker |
+| 332 | 2026-12-27 | 332 | Gap-built vs intraday-built 4% days | tested-refuted | ideas100d_326_338_signals.md | no stable side; 17 gap-built trades |
+| 333 | 2026-12-27 | 333 | Earnings-gap signals vs news-free signals | tested-refuted | ideas100d_326_338_signals.md | 8 earnings-day trades, worst cohort |
+| 334 | 2026-12-27 | 334 | Base position: 4% day near the 52-week low vs near the high | tested-refuted | ideas100d_326_338_signals.md | 125 of 162 in the bottom third; top third 1 trade |
+| 335 | 2026-12-27 | 335 | Breadth of the day: lone 4% day vs thrust day | tested-refuted | ideas100d_326_338_signals.md | lone 1.25x weak trades; thrust 1.25x Sharpe -0.12 IS, 112% capital |
+| 336 | 2026-12-27 | 336 | Second-day hold before arming | tested-refuted | ideas100d_326_338_signals.md | kept and removed same quality |
+| 337 | 2026-12-27 | 337 | Quiet pullback in single names | tested-refuted | ideas100d_326_338_signals.md | -3.1 IS CAGR |
+| 338 | 2026-12-27 | 338 | Pullback speed split | tested-refuted | ideas100d_326_338_signals.md | fast pullbacks are the best OOS; slow fail OOS |
 | 339 | 2026-12-27 | 339 | Insider purchase in the last 90 days | untested | new_ideas_2026-12-27.md | |
 | 340 | 2026-12-27 | 340 | Big buyback authorization in the last 90 days | untested | new_ideas_2026-12-27.md | |
 | 341 | 2026-12-27 | 341 | Off-exchange short-volume ratio on the pullback days | untested | new_ideas_2026-12-27.md | |

@@ -1,0 +1,272 @@
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+row                                full CAGR / Sharpe / DD | IS | OOS | ex-2020 | ex best 10 days of the mix | CAGR by year [2020, 2021, 2022, 2023, 2024, 2025, 2026]
+RERUN MAIN (main weights w0)        60.3% 2.66 -12.4% | IS  70.5% 2.93 -11.6% | OOS  48.1% 2.29 -12.4% | ex-2020  52.3% 2.50 | ex best 10 days  49.9% 2.39 | +131% +23% +72% +82% +35% +81% +34%
+RERUN MAIN refit (IS Sharpe >= w0's)  61.1% 2.66 -12.6% | IS  72.0% 2.93 -11.9% | OOS  48.0% 2.27 -12.6% | ex-2020  52.1% 2.48 | ex best 10 days  50.3% 2.39 | +142% +24% +71% +80% +36% +78% +34%
+    w0: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 12%, btc sleeve 18%, btc capitulation 40%; IS Sharpe floor 2.926
+    refit: shares 72%, buyback 20%, bull call 4%, btc sleeve gated 16%, btc sleeve 18%, btc capitulation 36%
+
+overlays' use at w0: median 24%, max 98%; columns with weight: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 12%, btc sleeve 18%, btc capitulation 40%
+  baseline top-5 drawdowns: 2024-03-04 -12.4%, 2020-09-01 -11.6%, 2020-03-03 -8.9%, 2025-04-02 -8.5%, 2022-01-13 -8.1%
+VIX/VIX3M > 1.05 (prior close) on 2.6% of days, 17 episodes
+
+buyback rebuild vs harness stream: max abs diff 2.21e-02 on 367 days, corr 0.999; days with trades: rebuild 372, harness 373
+             re         h    n
+2020-03-03  0.0 -0.022105  0.0
+
+shares rebuild from swing_feat vs harness column: max abs diff O 1.51e-02, corr 0.9862; 127 of 170 trades taken (2020+)
+  rebuilt-base main: 60.0 / 2.64 | vs harness base IS -0.7/-0.05, OOS +0.0/+0.01, ex-top10 -0.6/-0.03
+live shares-leg trades 2020+: n 162, mean +11.65%, median +15.16%, hit 83%, mean w/o best 10 +10.92%
+
+=== 326: sigma trigger (ret >= 2.0 x 60-day sd and >= 2.5%) vs flat 4% ===
+  sigma set: 158 trades (142 2020+), of which 11 are 2.5-4% days; live set 180 (162 2020+)
+  new (2.5-4% sigma days) 2020+: n 9, mean +9.69%, median +11.65%, hit 89%, mean w/o best 10 +nan% | dropped live trades 2020+: n 29, mean +8.05%, median +11.49%, hit 69%, mean w/o best 10 +1.72%
+  326 sigma 2.0 sd & 2.5%                                     60.2 / 2.64 / -12.4 | vs base IS +0.2/-0.01, OOS -0.5/-0.02, ex-top10 -0.5/-0.02 | diff w/o its 10 best days -6.7% | peak use 98% | fail
+                                                             vs rebuilt base: IS +0.9/+0.04, OOS -0.5/-0.03, ex-top10 +0.1/+0.01
+  326 sigma 1.75 sd & 2.5%                                    60.8 / 2.66 / -12.4 | vs base IS +0.2/-0.02, OOS +0.6/+0.03, ex-top10 +0.1/+0.00 | diff w/o its 10 best days -6.1% | peak use 98% | fail
+                                                             vs rebuilt base: IS +0.9/+0.03, OOS +0.6/+0.02, ex-top10 +0.7/+0.03
+  326 sigma 2.25 sd & 2.5%                                    59.6 / 2.62 / -12.2 | vs base IS -0.5/-0.04, OOS -1.1/-0.05, ex-top10 -1.2/-0.05 | diff w/o its 10 best days -10.7% | peak use 98% | fail
+                                                             vs rebuilt base: IS +0.2/+0.01, OOS -1.1/-0.06, ex-top10 -0.7/-0.02
+  CONTROL flat 4.63% same count (158)                         59.9 / 2.63 / -12.4 | vs base IS -0.6/-0.05, OOS -0.3/-0.02, ex-top10 -0.8/-0.04 | diff w/o its 10 best days -7.8% | peak use 98% | fail
+                                                             vs rebuilt base: IS +0.0/+0.00, OOS -0.3/-0.03, ex-top10 -0.2/-0.01
+
+=== 327: ATR-scaled pullback (close <= signal close - k x ATR14) vs fixed 3% ===
+  atr0.75 2020+: n 143, mean +10.88%, median +13.59%, hit 85%, mean w/o best 10 +10.09%; median arm speed 2 vs pb3 2
+  327 atr0.75                                                 60.1 / 2.64 / -12.4 | vs base IS -0.4/-0.04, OOS -0.0/+0.00, ex-top10 -0.4/-0.02 | diff w/o its 10 best days -7.8% | peak use 98% | fail
+                                                             vs rebuilt base: IS +0.2/+0.01, OOS -0.1/-0.01, ex-top10 +0.1/+0.00
+  atr1.0 2020+: n 122, mean +11.12%, median +13.84%, hit 83%, mean w/o best 10 +10.16%; median arm speed 3 vs pb3 2
+  327 atr1.0                                                  59.9 / 2.64 / -12.2 | vs base IS -0.9/-0.05, OOS +0.0/+0.01, ex-top10 -0.7/-0.03 | diff w/o its 10 best days -10.4% | peak use 98% | fail
+                                                             vs rebuilt base: IS -0.2/+0.00, OOS -0.0/-0.00, ex-top10 -0.2/-0.00
+  atr1.25 2020+: n 107, mean +11.13%, median +13.71%, hit 82%, mean w/o best 10 +10.06%; median arm speed 3 vs pb3 2
+  327 atr1.25                                                 59.3 / 2.61 / -12.2 | vs base IS -0.7/-0.05, OOS -1.4/-0.05, ex-top10 -1.3/-0.05 | diff w/o its 10 best days -13.6% | peak use 84% | fail
+                                                             vs rebuilt base: IS +0.0/+0.01, OOS -1.4/-0.06, ex-top10 -0.7/-0.03
+
+=== 328: volume >= 1.5 x 50-day average on the signal day ===
+
+ 328 volume-confirmed: removes 60 of 162 trades 2020+; removed: n 60, mean +8.01%, median +9.89%, hit 72%, mean w/o best 10 +5.41% | kept: n 102, mean +13.79%, median +18.20%, hit 90%, mean w/o best 10 +12.91%
+  328 volume-confirmed                                        59.0 / 2.58 / -12.4 | vs base IS -1.9/-0.10, OOS -0.6/-0.06, ex-top10 -2.0/-0.09 | diff w/o its 10 best days -17.9% | peak use 98% | fail
+                                                             vs rebuilt base: IS -1.3/-0.04, OOS -0.6/-0.07, ex-top10 -1.5/-0.07
+  CONTROL 328 volume-confirmed                               20-seed median vs base IS -1.5/-0.08, OOS -0.6/-0.03, ex-top10 -1.2/-0.06 | seeds passing 1/20
+
+ 328b volume >= 1.25x: removes 31 of 162 trades 2020+; removed: n 31, mean +5.76%, median +6.91%, hit 58%, mean w/o best 10 -0.77% | kept: n 131, mean +13.05%, median +18.16%, hit 89%, mean w/o best 10 +12.25%
+  328b volume >= 1.25x                                        59.6 / 2.61 / -12.4 | vs base IS -1.3/-0.06, OOS -0.1/-0.03, ex-top10 -1.4/-0.06 | diff w/o its 10 best days -12.3% | peak use 98% | fail
+                                                             vs rebuilt base: IS -0.7/-0.01, OOS -0.2/-0.04, ex-top10 -0.9/-0.03
+
+ 328c volume >= 2.0x: removes 119 of 162 trades 2020+; removed: n 119, mean +11.14%, median +13.84%, hit 82%, mean w/o best 10 +10.20% | kept: n 43, mean +13.06%, median +17.36%, hit 88%, mean w/o best 10 +10.53%
+  328c volume >= 2.0x                                         57.8 / 2.56 / -12.4 | vs base IS -3.7/-0.13, OOS -1.1/-0.07, ex-top10 -2.6/-0.12 | diff w/o its 10 best days -27.6% | peak use 80% | fail
+                                                             vs rebuilt base: IS -3.1/-0.08, OOS -1.1/-0.08, ex-top10 -2.0/-0.09
+
+=== 329: close location >= 0.75 on the signal day ===
+
+ 329 close location >= 0.75: removes 32 of 162 trades 2020+; removed: n 32, mean +7.35%, median +8.17%, hit 75%, mean w/o best 10 +1.80% | kept: n 130, mean +12.71%, median +18.77%, hit 85%, mean w/o best 10 +11.88%
+  329 close location >= 0.75                                  59.5 / 2.63 / -12.2 | vs base IS -1.0/-0.05, OOS -0.6/-0.02, ex-top10 -1.0/-0.04 | diff w/o its 10 best days -11.6% | peak use 98% | fail
+                                                             vs rebuilt base: IS -0.3/+0.00, OOS -0.6/-0.03, ex-top10 -0.5/-0.01
+  CONTROL 329 close location >= 0.75                         20-seed median vs base IS -1.2/-0.07, OOS -0.2/-0.01, ex-top10 -0.9/-0.04 | seeds passing 0/20
+
+ 329b close location >= 0.6: removes 7 of 162 trades 2020+; removed: n 7, mean +7.54%, median +3.50%, hit 71%, mean w/o best 10 +nan% | kept: n 155, mean +11.84%, median +15.29%, hit 84%, mean w/o best 10 +11.09%
+  329b close location >= 0.6                                  59.7 / 2.63 / -12.4 | vs base IS -0.7/-0.05, OOS -0.6/-0.02, ex-top10 -0.8/-0.04 | diff w/o its 10 best days -8.8% | peak use 98% | fail
+                                                             vs rebuilt base: IS -0.1/+0.00, OOS -0.6/-0.03, ex-top10 -0.3/-0.01
+
+=== 330: QQQ-relative signal (ret - beta60 x QQQ ret >= 4%) ===
+  idiosyncratic set 78 trades (68 2020+), overlap with live 77
+  330 idiosyncratic >= 4%                                     59.3 / 2.61 / -12.4 | vs base IS -0.2/-0.03, OOS -2.0/-0.08, ex-top10 -1.3/-0.06 | diff w/o its 10 best days -24.0% | peak use 83% | fail
+                                                             vs rebuilt base: IS +0.5/+0.02, OOS -2.0/-0.09, ex-top10 -0.8/-0.03
+  CONTROL raw >= 8.60% same count                             58.5 / 2.55 / -12.2 | vs base IS -2.9/-0.15, OOS -0.5/-0.06, ex-top10 -2.4/-0.13 | diff w/o its 10 best days -20.9% | peak use 98% | fail
+                                                             vs rebuilt base: IS -2.3/-0.10, OOS -0.5/-0.07, ex-top10 -1.9/-0.10
+
+ 330b live set, idiosyncratic part >= 4%: removes 94 of 162 trades 2020+; removed: n 94, mean +11.88%, median +15.62%, hit 85%, mean w/o best 10 +10.73% | kept: n 68, mean +11.34%, median +14.45%, hit 81%, mean w/o best 10 +9.61%
+  330b live set, idiosyncratic part >= 4%                     59.3 / 2.61 / -12.4 | vs base IS -0.2/-0.03, OOS -2.0/-0.08, ex-top10 -1.3/-0.06 | diff w/o its 10 best days -24.0% | peak use 83% | fail
+                                                             vs rebuilt base: IS +0.5/+0.02, OOS -2.0/-0.09, ex-top10 -0.8/-0.03
+  CONTROL 330b live set, idiosyncratic part >= 4%            20-seed median vs base IS -1.2/-0.05, OOS -1.6/-0.07, ex-top10 -1.5/-0.06 | seeds passing 0/20
+
+=== 331: QQQ red on the signal day -> 1.5x slot ===
+
+ 331 red-QQQ 1.5x: resizes 11 of 162 trades 2020+ (x1: 151, x1.5: 11)
+   x1: n 151, mean +12.16%, median +15.96%, hit 85%, mean w/o best 10 +11.41%
+   x1.5: n 11, mean +4.70%, median +1.88%, hit 64%, mean w/o best 10 -12.04%
+  331 red-QQQ 1.5x                                            60.2 / 2.64 / -12.5 | vs base IS -0.4/-0.04, OOS +0.1/+0.01, ex-top10 -0.4/-0.02 | diff w/o its 10 best days -6.6% | peak use 98% | fail
+                                                             vs rebuilt base: IS +0.3/+0.01, OOS +0.0/+0.00, ex-top10 +0.2/+0.01
+  CONTROL 331 red-QQQ 1.5x                                   20-seed median vs base IS -0.6/-0.06, OOS +0.1/+0.01, ex-top10 -0.6/-0.03 | seeds passing 0/20
+
+=== 332: gap-built (gap share >= 70%) vs intraday-built (<= 30%) ===
+   gap-built IS: n 14, mean +8.49%, median +8.66%, hit 71%, mean w/o best 10 -2.55% | gap-built OOS: n 3, mean +11.52%, median +20.00%, hit 67%, mean w/o best 10 +nan%
+   intraday-built IS: n 35, mean +7.31%, median +11.70%, hit 74%, mean w/o best 10 +2.21% | intraday-built OOS: n 35, mean +12.34%, median +13.98%, hit 83%, mean w/o best 10 +8.72%
+   mixed IS: n 68, mean +14.38%, median +20.00%, hit 91%, mean w/o best 10 +13.16% | mixed OOS: n 7, mean +9.80%, median +10.52%, hit 86%, mean w/o best 10 +nan%
+
+ 332a drop gap-built: removes 17 of 162 trades 2020+; removed: n 17, mean +9.02%, median +10.02%, hit 71%, mean w/o best 10 -1.33% | kept: n 145, mean +11.96%, median +15.96%, hit 85%, mean w/o best 10 +11.16%
+  332a drop gap-built                                         59.6 / 2.62 / -12.4 | vs base IS -1.0/-0.06, OOS -0.5/-0.01, ex-top10 -1.0/-0.04 | diff w/o its 10 best days -10.5% | peak use 98% | fail
+                                                             vs rebuilt base: IS -0.3/-0.01, OOS -0.5/-0.03, ex-top10 -0.5/-0.01
+
+ 332b drop intraday-built: removes 70 of 162 trades 2020+; removed: n 70, mean +9.83%, median +13.24%, hit 79%, mean w/o best 10 +7.89% | kept: n 92, mean +13.04%, median +20.00%, hit 87%, mean w/o best 10 +12.01%
+  332b drop intraday-built                                    59.2 / 2.60 / -12.4 | vs base IS -1.2/-0.08, OOS -1.2/-0.05, ex-top10 -1.6/-0.07 | diff w/o its 10 best days -18.2% | peak use 88% | fail
+                                                             vs rebuilt base: IS -0.5/-0.02, OOS -1.2/-0.06, ex-top10 -1.0/-0.04
+
+ 332c gap-built 1.25x: resizes 17 of 162 trades 2020+ (x1: 145, x1.25: 17)
+   x1: n 145, mean +11.96%, median +15.96%, hit 85%, mean w/o best 10 +11.16%
+   x1.25: n 17, mean +9.02%, median +10.02%, hit 71%, mean w/o best 10 -1.33%
+  332c gap-built 1.25x                                        60.1 / 2.64 / -12.4 | vs base IS -0.6/-0.06, OOS +0.1/+0.02, ex-top10 -0.5/-0.03 | diff w/o its 10 best days -6.9% | peak use 98% | fail
+                                                             vs rebuilt base: IS +0.1/-0.00, OOS +0.1/+0.01, ex-top10 +0.1/-0.00
+
+ 332d intraday-built 1.25x: resizes 70 of 162 trades 2020+ (x1: 92, x1.25: 70)
+   x1: n 92, mean +13.04%, median +20.00%, hit 87%, mean w/o best 10 +12.01%
+   x1.25: n 70, mean +9.83%, median +13.24%, hit 79%, mean w/o best 10 +7.89%
+  332d intraday-built 1.25x                                   60.2 / 2.63 / -12.4 | vs base IS -0.5/-0.06, OOS +0.3/+0.01, ex-top10 -0.4/-0.03 | diff w/o its 10 best days -7.1% | peak use 114% | fail
+                                                             vs rebuilt base: IS +0.2/-0.00, OOS +0.3/-0.00, ex-top10 +0.1/-0.00
+
+=== 333: earnings within 1 session of the signal day: 1.25x, news-free 0.75x ===
+  names without earnings history: 1 (FB_old); earnings-day signals 26 of 177 covered (8 2020+)
+   earnings: n 8, mean +1.46%, median +1.91%, hit 62%, mean w/o best 10 +nan% | news-free: n 151, mean +12.09%, median +15.96%, hit 84%, mean w/o best 10 +11.34%
+
+ 333 earnings 1.25x / news-free 0.75x: resizes 159 of 162 trades 2020+ (x0.75: 151, x1: 3, x1.25: 8)
+   x0.75: n 151, mean +12.09%, median +15.96%, hit 84%, mean w/o best 10 +11.34%
+   x1: n 3, mean +16.70%, median +20.00%, hit 100%, mean w/o best 10 +nan%
+   x1.25: n 8, mean +1.46%, median +1.91%, hit 62%, mean w/o best 10 +nan%
+  333 earnings 1.25x / news-free 0.75x                        59.0 / 2.63 / -12.5 | vs base IS -1.9/-0.05, OOS -0.7/-0.02, ex-top10 -1.1/-0.04 | diff w/o its 10 best days -13.1% | peak use 82% | fail
+                                                             vs rebuilt base: IS -1.2/+0.01, OOS -0.7/-0.03, ex-top10 -0.5/-0.01
+
+ 333b earnings 1.25x only: resizes 8 of 162 trades 2020+ (x1: 154, x1.25: 8)
+   x1: n 154, mean +12.18%, median +16.66%, hit 84%, mean w/o best 10 +11.45%
+   x1.25: n 8, mean +1.46%, median +1.91%, hit 62%, mean w/o best 10 +nan%
+  333b earnings 1.25x only                                    59.9 / 2.63 / -12.5 | vs base IS -0.8/-0.06, OOS +0.0/+0.01, ex-top10 -0.6/-0.03 | diff w/o its 10 best days -7.6% | peak use 98% | fail
+                                                             vs rebuilt base: IS -0.1/-0.01, OOS -0.0/-0.00, ex-top10 -0.1/-0.00
+  CONTROL 333b earnings 1.25x only                           20-seed median vs base IS -0.6/-0.05, OOS +0.1/+0.01, ex-top10 -0.5/-0.03 | seeds passing 0/20
+
+=== 334: 252-day range position: top third vs bottom third ===
+   top third IS: n 1, mean +20.00%, median +20.00%, hit 100%, mean w/o best 10 +nan% | top third OOS: 0 trades
+   middle IS: n 18, mean +12.48%, median +15.29%, hit 94%, mean w/o best 10 +4.23% | middle OOS: n 18, mean +13.63%, median +20.00%, hit 83%, mean w/o best 10 +4.39%
+   bottom third IS: n 98, mean +11.30%, median +16.01%, hit 82%, mean w/o best 10 +10.15% | bottom third OOS: n 27, mean +10.73%, median +11.32%, hit 81%, mean w/o best 10 +5.25%
+
+ 334a drop bottom third: removes 125 of 162 trades 2020+; removed: n 125, mean +11.18%, median +13.98%, hit 82%, mean w/o best 10 +10.25% | kept: n 37, mean +13.24%, median +20.00%, hit 89%, mean w/o best 10 +10.35%
+  334a drop bottom third                                      57.9 / 2.55 / -12.4 | vs base IS -3.6/-0.14, OOS -1.0/-0.06, ex-top10 -2.6/-0.12 | diff w/o its 10 best days -32.0% | peak use 80% | fail
+                                                             vs rebuilt base: IS -3.0/-0.09, OOS -1.0/-0.07, ex-top10 -2.1/-0.09
+  CONTROL 334a drop bottom third                             20-seed median vs base IS -2.9/-0.10, OOS -2.1/-0.09, ex-top10 -2.5/-0.11 | seeds passing 0/20
+
+ 334b drop top third: removes 1 of 162 trades 2020+; removed: n 1, mean +20.00%, median +20.00%, hit 100%, mean w/o best 10 +nan% | kept: n 161, mean +11.60%, median +15.04%, hit 83%, mean w/o best 10 +10.86%
+  334b drop top third                                         59.9 / 2.63 / -12.4 | vs base IS -0.9/-0.06, OOS +0.0/+0.01, ex-top10 -0.7/-0.03 | diff w/o its 10 best days -7.8% | peak use 98% | fail
+                                                             vs rebuilt base: IS -0.2/-0.01, OOS +0.0/+0.00, ex-top10 -0.1/-0.00
+  CONTROL 334b drop top third                                20-seed median vs base IS -0.7/-0.05, OOS +0.0/+0.01, ex-top10 -0.6/-0.03 | seeds passing 0/20
+
+=== 335: breadth of the day: lone (<= 2 same-day signals) vs thrust (>= 10) ===
+  same-day live signals per trade: median 5, max 44; lone 45, >= 10 84, >= 5 89 (2020+)
+   lone <= 2 IS: n 26, mean +4.71%, median +4.81%, hit 65%, mean w/o best 10 -4.87% | lone <= 2 OOS: n 19, mean +6.51%, median +5.63%, hit 58%, mean w/o best 10 -3.56%
+   3-9 IS: n 32, mean +11.83%, median +13.01%, hit 91%, mean w/o best 10 +8.06% | 3-9 OOS: n 1, mean +0.80%, median +0.80%, hit 100%, mean w/o best 10 +nan%
+   thrust >= 10 IS: n 59, mean +14.43%, median +20.00%, hit 88%, mean w/o best 10 +13.02% | thrust >= 10 OOS: n 25, mean +16.42%, median +19.01%, hit 100%, mean w/o best 10 +13.12%
+   thrust >= 5 IS: n 64, mean +14.51%, median +20.00%, hit 89%, mean w/o best 10 +13.24% | thrust >= 5 OOS: n 25, mean +16.42%, median +19.01%, hit 100%, mean w/o best 10 +13.12%
+
+ 335a lone 1.25x: resizes 45 of 162 trades 2020+ (x1: 117, x1.25: 45)
+   x1: n 117, mean +14.03%, median +18.16%, hit 91%, mean w/o best 10 +13.22%
+   x1.25: n 45, mean +5.47%, median +4.97%, hit 62%, mean w/o best 10 +1.31%
+  335a lone 1.25x                                             60.3 / 2.65 / -12.5 | vs base IS -0.5/-0.05, OOS +0.4/+0.03, ex-top10 -0.2/-0.02 | diff w/o its 10 best days -6.8% | peak use 102% | fail
+                                                             vs rebuilt base: IS +0.2/+0.00, OOS +0.4/+0.02, ex-top10 +0.3/+0.01
+  CONTROL 335a lone 1.25x                                    20-seed median vs base IS -0.4/-0.06, OOS +0.3/+0.02, ex-top10 -0.5/-0.03 | seeds passing 0/20
+
+ 335b thrust (>= 5) 1.25x: resizes 89 of 162 trades 2020+ (x1: 73, x1.25: 89)
+   x1: n 73, mean +7.51%, median +8.60%, hit 73%, mean w/o best 10 +5.51%
+   x1.25: n 89, mean +15.05%, median +20.00%, hit 92%, mean w/o best 10 +14.08%
+  335b thrust (>= 5) 1.25x                                    60.3 / 2.59 / -12.4 | vs base IS -0.3/-0.12, OOS +0.3/+0.01, ex-top10 -1.1/-0.07 | diff w/o its 10 best days -11.1% | peak use 112% | fail
+                                                             vs rebuilt base: IS +0.3/-0.07, OOS +0.3/-0.00, ex-top10 -0.6/-0.05
+  CONTROL 335b thrust (>= 5) 1.25x                           20-seed median vs base IS -0.2/-0.08, OOS +0.4/+0.02, ex-top10 -0.5/-0.04 | seeds passing 0/20
+
+=== 336: day+1 close >= signal-day midpoint before arming ===
+
+ 336 second-day hold: removes 79 of 162 trades 2020+; removed: n 79, mean +11.91%, median +13.98%, hit 86%, mean w/o best 10 +10.69% | kept: n 83, mean +11.41%, median +19.01%, hit 81%, mean w/o best 10 +9.89%
+  336 second-day hold                                         59.8 / 2.62 / -12.4 | vs base IS -0.6/-0.05, OOS -0.5/-0.03, ex-top10 -1.0/-0.05 | diff w/o its 10 best days -27.0% | peak use 98% | fail
+                                                             vs rebuilt base: IS +0.1/+0.01, OOS -0.5/-0.04, ex-top10 -0.4/-0.02
+  CONTROL 336 second-day hold                                20-seed median vs base IS -0.8/-0.05, OOS -1.0/-0.05, ex-top10 -1.3/-0.05 | seeds passing 0/20
+
+=== 337: quiet pullback (mean pullback volume < 0.7 x signal-day volume) ===
+
+ 337 quiet pullback < 0.7x: removes 113 of 162 trades 2020+; removed: n 113, mean +11.72%, median +15.04%, hit 82%, mean w/o best 10 +10.74% | kept: n 49, mean +11.49%, median +15.96%, hit 86%, mean w/o best 10 +9.03%
+  337 quiet pullback < 0.7x                                   58.0 / 2.54 / -12.4 | vs base IS -3.1/-0.15, OOS -1.5/-0.09, ex-top10 -3.1/-0.14 | diff w/o its 10 best days -39.0% | peak use 84% | fail
+                                                             vs rebuilt base: IS -2.4/-0.10, OOS -1.5/-0.10, ex-top10 -2.6/-0.11
+  CONTROL 337 quiet pullback < 0.7x                          20-seed median vs base IS -2.5/-0.09, OOS -1.7/-0.07, ex-top10 -2.1/-0.09 | seeds passing 0/20
+
+ 337b quiet pullback < 0.5x: removes 153 of 162 trades 2020+; removed: n 153, mean +12.18%, median +17.57%, hit 85%, mean w/o best 10 +11.44% | kept: n 9, mean +2.75%, median +4.97%, hit 56%, mean w/o best 10 +nan%
+  337b quiet pullback < 0.5x                                  56.1 / 2.44 / -12.4 | vs base IS -5.3/-0.26, OOS -3.2/-0.16, ex-top10 -5.2/-0.24 | diff w/o its 10 best days -50.3% | peak use 80% | fail
+                                                             vs rebuilt base: IS -4.6/-0.21, OOS -3.2/-0.17, ex-top10 -4.6/-0.21
+
+=== 338: pullback speed: fast (<= 2 sessions) 0.5x, slow (>= 5) 1.25x ===
+   fast <= 2 IS: n 64, mean +11.07%, median +13.70%, hit 86%, mean w/o best 10 +9.36% | fast <= 2 OOS: n 32, mean +14.20%, median +16.91%, hit 94%, mean w/o best 10 +10.93%
+   3-4 IS: n 15, mean +10.03%, median +18.16%, hit 73%, mean w/o best 10 -7.55% | 3-4 OOS: n 5, mean +8.32%, median +7.30%, hit 60%, mean w/o best 10 +nan%
+   slow >= 5 IS: n 38, mean +12.99%, median +20.00%, hit 84%, mean w/o best 10 +10.06% | slow >= 5 OOS: n 8, mean +4.89%, median +4.31%, hit 50%, mean w/o best 10 +nan%
+
+ 338 speed sizing: resizes 142 of 162 trades 2020+ (x0.5: 96, x1: 20, x1.25: 46)
+   x0.5: n 96, mean +12.11%, median +14.11%, hit 89%, mean w/o best 10 +11.00%
+   x1: n 20, mean +9.60%, median +17.86%, hit 70%, mean w/o best 10 -0.62%
+   x1.25: n 46, mean +11.58%, median +20.00%, hit 78%, mean w/o best 10 +8.91%
+  338 speed sizing                                            59.4 / 2.66 / -12.5 | vs base IS -1.1/-0.00, OOS -0.8/-0.01, ex-top10 -0.4/-0.00 | diff w/o its 10 best days -19.2% | peak use 83% | fail
+                                                             vs rebuilt base: IS -0.4/+0.05, OOS -0.8/-0.02, ex-top10 +0.1/+0.02
+
+ 338b fast 0.5x only: resizes 96 of 162 trades 2020+ (x0.5: 96, x1: 66)
+   x0.5: n 96, mean +12.11%, median +14.11%, hit 89%, mean w/o best 10 +11.00%
+   x1: n 66, mean +10.98%, median +19.08%, hit 76%, mean w/o best 10 +9.16%
+  338b fast 0.5x only                                         59.1 / 2.64 / -12.4 | vs base IS -1.5/-0.02, OOS -0.9/-0.02, ex-top10 -0.7/-0.02 | diff w/o its 10 best days -20.6% | peak use 83% | fail
+                                                             vs rebuilt base: IS -0.9/+0.04, OOS -0.9/-0.03, ex-top10 -0.2/+0.01
+  CONTROL 338b fast 0.5x only                                20-seed median vs base IS -2.0/-0.05, OOS -1.0/-0.03, ex-top10 -1.2/-0.04 | seeds passing 0/20
+
+#### n326x.py
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+row                                full CAGR / Sharpe / DD | IS | OOS | ex-2020 | ex best 10 days of the mix | CAGR by year [2020, 2021, 2022, 2023, 2024, 2025, 2026]
+RERUN MAIN (main weights w0)        60.3% 2.66 -12.4% | IS  70.5% 2.93 -11.6% | OOS  48.1% 2.29 -12.4% | ex-2020  52.3% 2.50 | ex best 10 days  49.9% 2.39 | +131% +23% +72% +82% +35% +81% +34%
+RERUN MAIN refit (IS Sharpe >= w0's)  61.1% 2.66 -12.6% | IS  72.0% 2.93 -11.9% | OOS  48.0% 2.27 -12.6% | ex-2020  52.1% 2.48 | ex best 10 days  50.3% 2.39 | +142% +24% +71% +80% +36% +78% +34%
+    w0: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 12%, btc sleeve 18%, btc capitulation 40%; IS Sharpe floor 2.926
+    refit: shares 72%, buyback 20%, bull call 4%, btc sleeve gated 16%, btc sleeve 18%, btc capitulation 36%
+
+overlays' use at w0: median 24%, max 98%; columns with weight: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 12%, btc sleeve 18%, btc capitulation 40%
+  baseline top-5 drawdowns: 2024-03-04 -12.4%, 2020-09-01 -11.6%, 2020-03-03 -8.9%, 2025-04-02 -8.5%, 2022-01-13 -8.1%
+VIX/VIX3M > 1.05 (prior close) on 2.6% of days, 17 episodes
+
+buyback rebuild vs harness stream: max abs diff 2.21e-02 on 367 days, corr 0.999; days with trades: rebuild 372, harness 373
+             re         h    n
+2020-03-03  0.0 -0.022105  0.0
+
+shares rebuild from swing_feat vs harness column: max abs diff O 1.51e-02, corr 0.9862; 127 of 170 trades taken (2020+)
+  rebuilt-base main: 60.0 / 2.64 | vs harness base IS -0.7/-0.05, OOS +0.0/+0.01, ex-top10 -0.6/-0.03
+
+== sigma 1.5 sd: set 256 (218 2020+); added 2.5-4%/non-base 56 2020+, dropped live 0 2020+
+  added: n 56, mean +3.49%, median +2.99%, hit 70%, mean w/o best 10 +0.49% | dropped: 0 trades
+   2020: added 2 dropped 0
+   2021: added 7 dropped 0
+   2022: added 23 dropped 0
+   2023: added 5 dropped 0
+   2024: added 3 dropped 0
+   2025: added 7 dropped 0
+   2026: added 9 dropped 0
+  326 sigma 1.5                                               59.6 / 2.63 / -12.4 | vs base IS -0.9/-0.06, OOS -0.7/+0.01, ex-top10 -0.8/-0.03 | diff w/o its 10 best days -14.8% | peak use 105% | fail
+                                                             vs rebuilt base: IS -0.2/-0.01, OOS -0.7/-0.01, ex-top10 -0.2/-0.00
+  326 add-only sigma 1.5                                      59.6 / 2.63 / -12.4 | vs base IS -0.9/-0.06, OOS -0.7/+0.01, ex-top10 -0.8/-0.03 | diff w/o its 10 best days -14.8% | peak use 105% | fail
+                                                             vs rebuilt base: IS -0.2/-0.01, OOS -0.7/-0.01, ex-top10 -0.2/-0.00
+  326 drop-only sigma 1.5                                     60.0 / 2.64 / -12.4 | vs base IS -0.7/-0.05, OOS +0.0/+0.01, ex-top10 -0.6/-0.03 | diff w/o its 10 best days -7.3% | peak use 98% | fail
+                                                             vs rebuilt base: IS +0.0/+0.00, OOS +0.0/+0.00, ex-top10 +0.0/+0.00
+
+== sigma 1.75 sd: set 201 (174 2020+); added 2.5-4%/non-base 26 2020+, dropped live 14 2020+
+  added: n 26, mean +7.06%, median +6.45%, hit 85%, mean w/o best 10 +1.70% | dropped: n 14, mean +8.89%, median +20.00%, hit 64%, mean w/o best 10 -11.14%
+   2020: added 1 dropped 5
+   2021: added 3 dropped 0
+   2022: added 11 dropped 5
+   2023: added 4 dropped 2
+   2024: added 2 dropped 0
+   2025: added 2 dropped 2
+   2026: added 3 dropped 0
+  326 sigma 1.75                                              60.8 / 2.66 / -12.4 | vs base IS +0.2/-0.02, OOS +0.6/+0.03, ex-top10 +0.1/+0.00 | diff w/o its 10 best days -6.1% | peak use 98% | fail
+                                                             vs rebuilt base: IS +0.9/+0.03, OOS +0.6/+0.02, ex-top10 +0.7/+0.03
+  326 add-only sigma 1.75                                     60.6 / 2.66 / -12.4 | vs base IS -0.2/-0.04, OOS +0.8/+0.05, ex-top10 +0.1/-0.00 | diff w/o its 10 best days -7.4% | peak use 98% | fail
+                                                             vs rebuilt base: IS +0.5/+0.01, OOS +0.8/+0.04, ex-top10 +0.6/+0.02
+  326 drop-only sigma 1.75                                    60.1 / 2.64 / -12.4 | vs base IS -0.3/-0.03, OOS -0.1/-0.01, ex-top10 -0.5/-0.02 | diff w/o its 10 best days -6.4% | peak use 98% | fail
+                                                             vs rebuilt base: IS +0.4/+0.02, OOS -0.2/-0.02, ex-top10 +0.0/+0.00
+
+== sigma 2.0 sd: set 158 (142 2020+); added 2.5-4%/non-base 9 2020+, dropped live 29 2020+
+  added: n 9, mean +9.69%, median +11.65%, hit 89%, mean w/o best 10 +nan% | dropped: n 29, mean +8.05%, median +11.49%, hit 69%, mean w/o best 10 +1.72%
+   2020: added 0 dropped 5
+   2021: added 1 dropped 0
+   2022: added 4 dropped 14
+   2023: added 1 dropped 4
+   2024: added 1 dropped 0
+   2025: added 1 dropped 3
+   2026: added 1 dropped 3
+  326 sigma 2.0                                               60.2 / 2.64 / -12.4 | vs base IS +0.2/-0.01, OOS -0.5/-0.02, ex-top10 -0.5/-0.02 | diff w/o its 10 best days -6.7% | peak use 98% | fail
+                                                             vs rebuilt base: IS +0.9/+0.04, OOS -0.5/-0.03, ex-top10 +0.1/+0.01
+  326 add-only sigma 2.0                                      60.5 / 2.66 / -12.4 | vs base IS -0.2/-0.03, OOS +0.5/+0.03, ex-top10 -0.1/-0.01 | diff w/o its 10 best days -5.8% | peak use 98% | fail
+                                                             vs rebuilt base: IS +0.5/+0.02, OOS +0.5/+0.02, ex-top10 +0.5/+0.02
+  326 drop-only sigma 2.0                                     59.7 / 2.62 / -12.4 | vs base IS -0.3/-0.03, OOS -1.0/-0.05, ex-top10 -1.0/-0.04 | diff w/o its 10 best days -8.8% | peak use 98% | fail
+                                                             vs rebuilt base: IS +0.4/+0.02, OOS -1.0/-0.06, ex-top10 -0.4/-0.01
+  CONTROL drop random live, count of drop-only 1.75          20-seed median vs base IS -0.9/-0.06, OOS +0.2/+0.01, ex-top10 -0.7/-0.04 | seeds passing 0/20

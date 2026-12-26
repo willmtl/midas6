@@ -88,3 +88,9 @@ Deltas vs baseline 60.3 / 2.66 / -12.4, as IS / OOS / without top 10 days (CAGR 
   best diff days. Use as a strike tie-break on paper. Report: `engine/reports/ideas100c_93_99_wheel_variants.md`.
 - **Repo stress trim (idea 92):** overlays x0.5 while SOFR - IORB > 5 bp: 61.4 / 2.70; +1.6/+0.06, +0.3/+0.02, +1.0/+0.04 (10 bp and 15 bp
   pass smaller). The IS gain is the 4 days of 2020-03 only. Monitor as a second crash flag. Report: `engine/reports/ideas100c_72_78_100_signals.md`.
+
+## Ideas 100d batch 326-374 (2026-12-27): fragile only, paper
+Deltas vs baseline 60.3 / 2.66 / -12.4, as IS / OOS / without top 10 days (CAGR / Sharpe). No margin.
+- **Sigma trigger for the shares leg (idea 326):** signal day return >= 1.75 x 60-day sd and >= 2.5% instead of a flat 4%: 60.8 / 2.66 / -12.4;
+  +0.2/-0.02, +0.6/+0.03, +0.1/+0.00 vs baseline (+0.9/+0.03, +0.6/+0.02, +0.7/+0.03 vs the like-for-like rebuilt base). 40 trades changed,
+  -6.1% without its 10 best diff days, 1.5 / 2.25 sd negative. Fragile; paper only. Report: `engine/reports/ideas100d_326_338_signals.md`.
