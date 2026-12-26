@@ -30,3 +30,14 @@ unless "home". `polymm_taker_1.md` used a wrong fee curve; these numbers replace
 - Blocked: needs CLOB API credentials (Polymarket wallet) and, for Chainlink, a Data Streams key from app.chain.link
   ("Username"). Price/free tier of that key not checked. Next: record it beside Binance and measure how much better it
   predicts the outcome 10-60 s before the end than our Binance fair value.
+
+## Mempool: does it carry the settlement price? (2026-12-26)
+- Public RPCs do show pending transactions (publicnode and drpc, Ethereum and Polygon, websocket and filter);
+  cloudflare-eth "Method not supported", polygon-rpc.com 401.
+- Market btc-updown-5m 01:45-01:50 UTC 12-26: `resolutionSource` https://data.chain.link/streams/btc-usd-twap-60s-streams,
+  `resolvedBy` 0x0A0a0A0A8B00C51b7D810501b03F230028C04a87 (proxy contract on Polygon).
+- Its resolution transactions land 22 s and 28 s after the window end, as ERC-4337 bundles (`handleOps`, 0x765e827f),
+  batching many markets. They carry only the outcome (payout vector), no BTC price and no Chainlink report.
+- Verdict: the mempool shows the result a few seconds before it is on-chain, but already ~20 s after the window closed
+  and after the book is at 0/1. No early price there. Only routes to the price before the end: Data Streams key, or
+  rebuilding the exchange median ourselves.
