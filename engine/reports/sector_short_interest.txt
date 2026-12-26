@@ -1,0 +1,86 @@
+2018-07-03 .. 2026-12-24 (z valid); names per sector (median/day): tech 294, financials 313, energy 77, health 411, industrials 220, discretionary 282, staples 94, materials 175, utilities 96, realestate 147, comm 32
+% shorted medians: tech 1.26%, financials 1.07%, energy 1.27%, health 1.80%, industrials 1.81%, discretionary 1.65%, staples 1.33%, materials 1.73%, utilities 1.04%, realestate 2.71%, comm 1.21%, whole market 1.41%
+latest: tech 1.98% (z -0.12), financials 1.15% (z +0.85), energy 1.44% (z -0.67), health 2.53% (z +0.21), industrials 1.78% (z +0.08), discretionary 2.47% (z +0.84), staples 2.48% (z +0.25), materials 2.35% (z +1.88), utilities 2.62% (z +0.83), realestate 3.82% (z +1.07), comm 0.69% (z -1.08), whole market 1.95% (z +0.59)
+corr of sector z with whole-market z: tech 0.77, financials 0.52, energy 0.18, health 0.58, industrials 0.45, discretionary 0.56, staples 0.60, materials 0.16, utilities 0.35, realestate 0.47, comm 0.08
+sectors tested (>= 20 names): tech, financials, energy, health, industrials, discretionary, staples, materials, utilities, realestate, comm
+
+== 1. own-sector z + sector ETF dip, hold 20 ==
+tech (XLK)
+  dip alone n  54 med +1.82 ex-top5% +1.70 IS +2.53 OOS -1.07
+  own-sector z high   n 26 med -1.99 ex-top5% -2.64 IS +0.50 OOS n 15 -2.42 | placebo >= real 100.0%
+  whole-market z high n 29 med +0.50 ex-top5% +0.22 IS +2.29 OOS n 19 -1.55 | placebo >= real 89.0%
+  own-sector z low    n 14 med +2.63 ex-top5% +1.70 IS +2.63 OOS n 0   nan | placebo >= real 20.3%
+  whole-market z low  n 14 med +2.34 ex-top5% +2.29 IS +2.29 OOS n 1 +2.55 | placebo >= real 32.0%
+financials (XLF)
+  dip alone n  52 med +2.33 ex-top5% +2.29 IS +2.35 OOS +2.31
+  own-sector z high   n 21 med +2.31 ex-top5% +2.07 IS +2.54 OOS n 8 +2.19 | placebo >= real 53.7%
+  whole-market z high n 24 med +2.19 ex-top5% +1.55 IS +1.53 OOS n 16 +2.19 | placebo >= real 82.0%
+  own-sector z low    n 12 med +2.65 ex-top5% +2.60 IS +1.13 OOS n 4 +5.25 | placebo >= real 32.3%
+  whole-market z low  n 12 med +2.29 ex-top5% +2.28 IS +2.29 OOS n 0   nan | placebo >= real 51.3%
+energy (XLE)
+  dip alone n  53 med +2.19 ex-top5% +1.39 IS +1.09 OOS +2.54
+  own-sector z high   n 10 med +4.71 ex-top5% +4.34 IS -0.25 OOS n 4 +5.73 | placebo >= real  2.0%
+  whole-market z high n 24 med +2.32 ex-top5% +2.15 IS +2.11 OOS n 15 +2.54 | placebo >= real 36.7%
+  own-sector z low    n 18 med +0.04 ex-top5% -0.08 IS -1.18 OOS n 4 +2.08 | placebo >= real 76.3%
+  whole-market z low  n 14 med +3.60 ex-top5% +3.48 IS +3.60 OOS n 2 +0.64 | placebo >= real 12.3%
+health (XLV)
+  dip alone n  57 med +0.10 ex-top5% -0.40 IS +0.15 OOS -0.81
+  own-sector z high   n 28 med -0.14 ex-top5% -1.22 IS +0.75 OOS n 18 -1.22 | placebo >= real 71.0%
+  whole-market z high n 27 med -1.41 ex-top5% -1.67 IS -2.11 OOS n 18 -0.81 | placebo >= real 96.7%
+  own-sector z low    n 11 med +0.10 ex-top5% -0.51 IS +0.10 OOS n 0   nan | placebo >= real 49.0%
+  whole-market z low  n 14 med +1.28 ex-top5% +0.75 IS +1.81 OOS n 1 -4.31 | placebo >= real 24.3%
+industrials (XLI)
+  dip alone n  54 med +0.27 ex-top5% -0.24 IS -0.26 OOS +1.11
+  own-sector z high   n 16 med +4.56 ex-top5% +4.11 IS +6.26 OOS n 8 +2.75 | placebo >= real  0.3%
+  whole-market z high n 26 med +1.11 ex-top5% +0.84 IS +1.29 OOS n 17 +1.11 | placebo >= real 26.0%
+  own-sector z low    n 12 med -0.96 ex-top5% -1.25 IS -1.25 OOS n 1 +3.11 | placebo >= real 81.0%
+  whole-market z low  n 15 med +3.43 ex-top5% +2.82 IS +2.82 OOS n 1 +5.16 | placebo >= real  8.3%
+discretionary (XLY)
+  dip alone n  62 med +1.46 ex-top5% +1.31 IS +1.38 OOS +1.93
+  own-sector z high   n 29 med +1.81 ex-top5% +1.74 IS +0.42 OOS n 19 +3.46 | placebo >= real 29.7%
+  whole-market z high n 29 med +1.27 ex-top5% +0.77 IS -0.45 OOS n 20 +1.93 | placebo >= real 73.3%
+  own-sector z low    n 10 med +0.18 ex-top5% -0.28 IS +0.64 OOS n 1 -10.03 | placebo >= real 81.7%
+  whole-market z low  n 16 med +3.62 ex-top5% +3.46 IS +3.46 OOS n 1 +3.92 | placebo >= real  5.0%
+staples (XLP)
+  dip alone n  57 med +1.51 ex-top5% +1.43 IS +1.58 OOS +1.32
+  own-sector z high   n 31 med +1.37 ex-top5% +1.27 IS +1.55 OOS n 19 +1.27 | placebo >= real 69.3%
+  whole-market z high n 31 med +1.05 ex-top5% +0.83 IS +0.76 OOS n 19 +1.27 | placebo >= real 85.7%
+  own-sector z low    n  9 med +0.91 ex-top5% +0.74 IS +0.91 OOS n 0   nan | placebo >= real 74.0%
+  whole-market z low  n 11 med +4.36 ex-top5% +3.61 IS +4.36 OOS n 0   nan | placebo >= real  0.7%
+materials (XLB)
+  dip alone n  57 med +1.66 ex-top5% +1.24 IS +1.97 OOS +0.65
+  own-sector z high   n 27 med +1.27 ex-top5% +1.15 IS +3.16 OOS n 14 +1.21 | placebo >= real 63.3%
+  whole-market z high n 28 med +1.02 ex-top5% -0.44 IS +2.52 OOS n 18 -0.44 | placebo >= real 80.7%
+  own-sector z low    n 15 med +2.33 ex-top5% +1.11 IS +6.01 OOS n 5 -1.05 | placebo >= real 32.7%
+  whole-market z low  n 15 med +1.66 ex-top5% +1.46 IS +3.07 OOS n 1 +1.15 | placebo >= real 51.3%
+utilities (XLU)
+  dip alone n  56 med +1.65 ex-top5% +1.38 IS +1.45 OOS +2.40
+  own-sector z high   n 16 med +1.97 ex-top5% +1.79 IS +1.54 OOS n 6 +2.43 | placebo >= real 38.0%
+  whole-market z high n 27 med +1.60 ex-top5% +1.36 IS +1.28 OOS n 18 +2.40 | placebo >= real 40.0%
+  own-sector z low    n 13 med +1.49 ex-top5% +0.37 IS +1.49 OOS n 4 +1.64 | placebo >= real 44.0%
+  whole-market z low  n 13 med +4.79 ex-top5% +3.06 IS +4.79 OOS n 2 +1.42 | placebo >= real  0.3%
+realestate (XLRE)
+  dip alone n  57 med +1.41 ex-top5% +0.49 IS +0.52 OOS +1.74
+  own-sector z high   n 23 med +0.08 ex-top5% -0.41 IS -0.57 OOS n 15 +1.85 | placebo >= real 80.7%
+  whole-market z high n 26 med +0.80 ex-top5% +0.44 IS -0.11 OOS n 16 +1.88 | placebo >= real 54.0%
+  own-sector z low    n 12 med -0.18 ex-top5% -0.29 IS +0.94 OOS n 2 -2.29 | placebo >= real 77.7%
+  whole-market z low  n 18 med +0.97 ex-top5% +0.52 IS +0.97 OOS n 2 -0.46 | placebo >= real 56.3%
+comm (XLC)
+  dip alone n  56 med +2.19 ex-top5% +1.64 IS +1.74 OOS +3.19
+  own-sector z high   n 12 med +4.14 ex-top5% +3.88 IS +4.41 OOS n 3 -0.47 | placebo >= real 12.3%
+  whole-market z high n 26 med +1.34 ex-top5% +1.06 IS -0.44 OOS n 18 +2.34 | placebo >= real 62.7%
+  own-sector z low    n 15 med +0.92 ex-top5% +0.12 IS -0.69 OOS n 6 +1.88 | placebo >= real 71.3%
+  whole-market z low  n 13 med +0.50 ex-top5% +0.31 IS +0.31 OOS n 1 +4.70 | placebo >= real 66.7%
+
+pooled own    high: n 239 distinct dates 206 med +1.48 ex-top5% +1.27 IS n 110 +1.71 OOS n 129 +1.31 hit 61%
+pooled own    low : n 141 distinct dates 123 med +0.91 ex-top5% +0.21 IS n 114 +0.60 OOS n 27 +2.33 hit 55%
+pooled market high: n 297 distinct dates 205 med +1.11 ex-top5% +0.83 IS n 103 +0.83 OOS n 194 +1.27 hit 57%
+pooled market low : n 155 distinct dates  75 med +2.29 ex-top5% +2.22 IS n 143 +2.29 OOS n 12 +2.42 hit 66%
+pooled dip        : n 615 distinct dates 451 med +1.48 ex-top5% +1.13 IS n 395 +1.42 OOS n 220 +1.56 hit 59%
+
+== 2. monthly rotation: hold 3 sector SPDRs by 1-month change in % shorted, vs equal-weight all sectors ==
+months 99, sectors per month median 11; equal-weight basket monthly median +1.55 IS +1.55 OOS +1.61
+rose most (short build-up)  : months 99 excess med +0.17 ex-top5% +0.02 IS n 65 +0.17 OOS n 34 +0.08 beat 54% | cum +164% vs EW +65% | placebo >= real 19.0%
+   most-picked: XLE 44%, XLB 32%, XLF 31%, XLC 30%, XLU 28%, XLV 25%, XLRE 24%, XLK 23%, XLY 21%, XLP 20%, XLI 19%
+fell most (short covering)  : months 99 excess med -0.70 ex-top5% -0.79 IS n 65 -0.66 OOS n 34 -0.93 beat 33% | cum -15% vs EW +65% | placebo >= real 100.0%
+   most-picked: XLI 36%, XLF 33%, XLE 31%, XLY 31%, XLB 29%, XLC 27%, XLK 25%, XLV 24%, XLU 23%, XLP 20%, XLRE 18%
