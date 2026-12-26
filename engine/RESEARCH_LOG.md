@@ -18373,3 +18373,5 @@ blowout near-miss (2 episodes; spread now 15th pct, not cheap); main strategy re
 - Thresholds 1.02-1.06 x multiplier 0-0.75: 13 of 16 cells pass. 1.00 and >= 1.08 fail. Stack gates fail.
 - Episodes: +0.076 log total, +0.054 without the best (April 2025); most of the gain is the larger shares leg (0.86) the gate allows. DD 0.5 worse.
 - New main candidate, weights .86 .24 0 .04 0 0 .20 .20 .44. Not wired live.
+
+- 2026-12-26 Ideas 52 (guidance raise 8-K, n 429) and 54 (director resignation, n 700) rerun: both refuted, stocks lag matched controls 5-63d in both halves. `engine/reports/ideas100_49_60.md`
