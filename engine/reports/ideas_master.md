@@ -12,9 +12,9 @@ Built 2026-12-27. Every idea in the five idea lists gets one global number, in l
 
 N = 325 ideas before this round (not 326): the 12-24 list has 25 ideas; its "Suggested first pass" and the 12-26b "Test first (ranked)" lists are summaries of ideas already counted and get no numbers.
 
-Status legend: **tested-refuted** (tested, no gain, or measurement-only with no rule); **weak lead** (some gain but fails one of IS/OOS, n, or the no-margin main rejudge; watch or paper-follow); **positive** (passed; may still be paper-trade only); **blocked** (data missing or untestable now); **pending (batch running)** (12-26b 68-100, being tested by another agent at the time of writing; update from its reports); **untested** (new 12-27 ideas). All report files are in `engine/reports/`.
+Status legend: **tested-refuted** (tested, no gain, or measurement-only with no rule); **weak lead** (some gain but fails one of IS/OOS, n, or the no-margin main rejudge; watch or paper-follow); **positive** (passed; may still be paper-trade only); **fragile positive** (passes IS, OOS and without the top 10 days but on few episodes or a few big days; paper-trade only); **blocked** (data missing or untestable now); **pending (batch running)** (12-26b 68-100, being tested by another agent at the time of writing; update from its reports); **untested** (new 12-27 ideas). All report files are in `engine/reports/`.
 
-Counts 1-325: tested-refuted 231, blocked 33, pending (batch running) 33, weak lead 25, positive 3; 326-425: untested 100.
+Counts 1-325: tested-refuted 255 (incl. 1 too few trades), blocked 38, weak lead 25, fragile positive 4, positive 3; 326-425: untested 100.
 
 Caveats: 12-25 #6, #28, #84, #87 beat the stack only on margin; `ideas100_rejudge.md` (no margin, main strategy) gave them weight 0, so read "weak lead" there as "refuted unless margin is allowed". 12-25 #8 is positive as a tax measurement only. 12-25 #90/#91 were tested only in proxy form (full versions blocked).
 
@@ -312,39 +312,39 @@ Caveats: 12-25 #6, #28, #84, #87 beat the stack only on margin; `ideas100_rejudg
 | 290 | 2026-12-26b | 65 | VIX futures front-spread gate | tested-refuted | ideas100c_54_65_risk_rules.md | fires 16% of days, -5.4 IS CAGR |
 | 291 | 2026-12-26b | 66 | BTC concentration cap | tested-refuted | ideas100c_41_52_allocation.md | binds 24 IS days, -1.1 IS CAGR |
 | 292 | 2026-12-26b | 67 | Put delta cut on the VIX/VIX3M gate | weak lead | ideas100c_67_03_stack_variants.md | main 60.6 / 2.67 passes on 6 trades; breaks at 1.00 |
-| 293 | 2026-12-26b | 68 | CALM exit at the egg-price peak | pending (batch running) | ideas100c_68_75_sleeve_rules.md (partial) / batch running |  |
-| 294 | 2026-12-26b | 69 | CALM through the ex-dividend date | pending (batch running) | ideas100c_68_75_sleeve_rules.md (partial) / batch running |  |
-| 295 | 2026-12-26b | 70 | Capitulation exit on DVOL normalising | pending (batch running) | ideas100c_68_75_sleeve_rules.md (partial) / batch running |  |
-| 296 | 2026-12-26b | 71 | Oversold mega-caps instead of QQQ in the RSI(2) sleeve | pending (batch running) | ideas100c_68_75_sleeve_rules.md (partial) / batch running |  |
-| 297 | 2026-12-26b | 72 | Noise band on SPY and IWM too | pending (batch running) | ideas100c_68_75_sleeve_rules.md (partial) / batch running |  |
-| 298 | 2026-12-26b | 73 | RSI(2) dip buy on IBIT in a BTC uptrend | pending (batch running) | ideas100c_68_75_sleeve_rules.md (partial) / batch running |  |
-| 299 | 2026-12-26b | 74 | Vital Farms (VITL) as the second egg name | pending (batch running) | ideas100c_68_75_sleeve_rules.md (partial) / batch running |  |
-| 300 | 2026-12-26b | 75 | Buyback cap overflow to the next name | pending (batch running) | ideas100c_68_75_sleeve_rules.md (partial) / batch running |  |
-| 301 | 2026-12-26b | 76 | USDA AMS daily wholesale egg price | pending (batch running) | batch running |  |
-| 302 | 2026-12-26b | 77 | HPAI detections in commercial table-egg layers | pending (batch running) | batch running |  |
-| 303 | 2026-12-26b | 78 | Table-egg layer flock count | pending (batch running) | batch running |  |
-| 304 | 2026-12-26b | 79 | Wikipedia pageviews for "avian influenza" | pending (batch running) | batch running |  |
-| 305 | 2026-12-26b | 80 | Egg price minus feed cost | pending (batch running) | batch running |  |
-| 306 | 2026-12-26b | 81 | Egg template across BLS average prices | pending (batch running) | batch running |  |
-| 307 | 2026-12-26b | 82 | Lumber-PPI inverted ITB slice, unlevered | pending (batch running) | batch running |  |
-| 308 | 2026-12-26b | 83 | CALM reported price per dozen vs BLS | pending (batch running) | batch running |  |
-| 309 | 2026-12-26b | 84 | Buyback execution filter | pending (batch running) | batch running |  |
-| 310 | 2026-12-26b | 85 | Reg SHO threshold exclusion | pending (batch running) | batch running |  |
-| 311 | 2026-12-26b | 86 | Dividend-cut exclusion | pending (batch running) | batch running |  |
-| 312 | 2026-12-26b | 87 | QQQ quoted spread at 15:45 as a risk signal | pending (batch running) | batch running |  |
-| 313 | 2026-12-26b | 88 | Crash-breadth washout | pending (batch running) | batch running |  |
-| 314 | 2026-12-26b | 89 | New 52-week lows spike as a shares-leg size-up | pending (batch running) | batch running |  |
-| 315 | 2026-12-26b | 90 | MSTR / COIN borrow fee as BTC froth gate | pending (batch running) | batch running |  |
-| 316 | 2026-12-26b | 91 | Treasury auction tails | pending (batch running) | batch running |  |
-| 317 | 2026-12-26b | 92 | Repo stress | pending (batch running) | batch running |  |
-| 318 | 2026-12-26b | 93 | T-bill-aware put delta | pending (batch running) | batch running |  |
-| 319 | 2026-12-26b | 94 | GLD covered-call delta by gold implied volatility | pending (batch running) | batch running |  |
-| 320 | 2026-12-26b | 95 | Wikipedia "Bitcoin" pageviews as a froth exit | pending (batch running) | batch running |  |
-| 321 | 2026-12-26b | 96 | Wikipedia "stock market crash" pageviews | pending (batch running) | batch running |  |
-| 322 | 2026-12-26b | 97 | Cboe SKEW index for tail-put timing | pending (batch running) | batch running |  |
-| 323 | 2026-12-26b | 98 | IBIT open-interest call wall | pending (batch running) | batch running |  |
-| 324 | 2026-12-26b | 99 | QQQ open-interest wall for the assigned-shares call | pending (batch running) | batch running |  |
-| 325 | 2026-12-26b | 100 | Real-yield gate for GLD | pending (batch running) | batch running |  |
+| 293 | 2026-12-26b | 68 | CALM exit at the egg-price peak | tested-refuted | ideas100c_68_75_sleeve_rules.md | 68a/68b = the 45c CALM reference (IS -0.1) |
+| 294 | 2026-12-26b | 69 | CALM through the ex-dividend date | fragile positive | ideas100c_68_75_sleeve_rules.md | 61.1 / 2.71, +0.0/+0.01, +1.6/+0.10, +0.9/+0.05; 3 ex-dates only; kept inside 74c |
+| 295 | 2026-12-26b | 70 | Capitulation exit on DVOL normalising | tested-refuted | ideas100c_68_75_sleeve_rules.md | 56.4 / 2.61, IS -4.4 CAGR (exits 2022-07) |
+| 296 | 2026-12-26b | 71 | Oversold mega-caps instead of QQQ in the RSI(2) sleeve | tested-refuted | ideas100c_68_75_sleeve_rules.md | 57.9 / 2.59, -3.1/-1.6/-2.4 CAGR |
+| 297 | 2026-12-26b | 72 | Noise band on SPY and IWM too | tested-refuted | ideas100c_72_78_100_signals.md | 30% sleeve about -10 CAGR; IWM negative at 0 cost |
+| 298 | 2026-12-26b | 73 | RSI(2) dip buy on IBIT in a BTC uptrend | tested-refuted | ideas100c_68_75_sleeve_rules.md | 59.0 / 2.59, -2.1/-0.4/-1.3 CAGR |
+| 299 | 2026-12-26b | 74 | Vital Farms (VITL) as the second egg name | fragile positive | ideas100c_68_75_sleeve_rules.md | 74c 62.5 / 2.75, +0.3/+0.01, +4.2/+0.20, +2.1/+0.09; 6 episodes |
+| 300 | 2026-12-26b | 75 | Buyback cap overflow to the next name | tested-refuted | ideas100c_68_75_sleeve_rules.md | vs cap control -0.4/-0.4/-0.2 CAGR |
+| 301 | 2026-12-26b | 76 | USDA AMS daily wholesale egg price | blocked | ideas100c_76_77_egg_data_blocked.md | USDA AMS daily history not available |
+| 302 | 2026-12-26b | 77 | HPAI detections in commercial table-egg layers | blocked | ideas100c_76_77_egg_data_blocked.md | HPAI detection history not available |
+| 303 | 2026-12-26b | 78 | Table-egg layer flock count | blocked | ideas100c_72_78_100_signals.md | NASS QuickStats needs an API key |
+| 304 | 2026-12-26b | 79 | Wikipedia pageviews for "avian influenza" | tested-refuted | ideas100c_72_78_100_signals.md | -2.4 IS CAGR; 3 of 6 spikes had an egg move |
+| 305 | 2026-12-26b | 80 | Egg price minus feed cost | tested-refuted | ideas100c_72_78_100_signals.md | same as the 45c reference |
+| 306 | 2026-12-26b | 81 | Egg template across BLS average prices | tested-refuted | ideas100c_72_78_100_signals.md | no pair passes Bonferroni |
+| 307 | 2026-12-26b | 82 | Lumber-PPI inverted ITB slice, unlevered | tested-refuted | ideas100c_72_78_100_signals.md | 60.2 / 2.66, OOS -0.4 |
+| 308 | 2026-12-26b | 83 | CALM reported price per dozen vs BLS | blocked | ideas100c_72_78_100_signals.md | price per dozen not in XBRL facts |
+| 309 | 2026-12-26b | 84 | Buyback execution filter | tested-refuted | ideas100c_72_78_100_signals.md | OOS -3.0 / -0.10 |
+| 310 | 2026-12-26b | 85 | Reg SHO threshold exclusion | tested-refuted | ideas100c_72_78_100_signals.md | 0 trades excluded |
+| 311 | 2026-12-26b | 86 | Dividend-cut exclusion | tested-refuted | ideas100c_72_78_100_signals.md | 1 trade excluded (a winner) |
+| 312 | 2026-12-26b | 87 | QQQ quoted spread at 15:45 as a risk signal | blocked | ideas100c_72_78_100_signals.md | parked: IBKR bid/ask only since 2026-05-04 |
+| 313 | 2026-12-26b | 88 | Crash-breadth washout | tested-refuted | ideas100c_72_78_100_signals.md | fails vs the VIX/VIX3M reference |
+| 314 | 2026-12-26b | 89 | New 52-week lows spike as a shares-leg size-up | tested-refuted | ideas100c_72_78_100_signals.md | needs 129% capital; Sharpe -0.12 IS |
+| 315 | 2026-12-26b | 90 | MSTR / COIN borrow fee as BTC froth gate | tested-refuted | ideas100c_72_78_100_signals.md | -2.2 IS CAGR |
+| 316 | 2026-12-26b | 91 | Treasury auction tails | tested-refuted | ideas100c_72_78_100_signals.md | -1.2 CAGR IS and OOS |
+| 317 | 2026-12-26b | 92 | Repo stress | fragile positive | ideas100c_72_78_100_signals.md | 61.4 / 2.70, +1.6/+0.06, +0.3/+0.02, +1.0/+0.04; IS gain = 2020-03 only |
+| 318 | 2026-12-26b | 93 | T-bill-aware put delta | tested-refuted | ideas100c_93_99_wheel_variants.md | never fires at 0.5x; 0.25x -0.2 IS |
+| 319 | 2026-12-26b | 94 | GLD covered-call delta by gold implied volatility | blocked | ideas100c_72_78_100_signals.md | needs a GLD sleeve (-4.3 IS CAGR) |
+| 320 | 2026-12-26b | 95 | Wikipedia "Bitcoin" pageviews as a froth exit | tested-refuted | ideas100c_72_78_100_signals.md | -2.6 IS CAGR |
+| 321 | 2026-12-26b | 96 | Wikipedia "stock market crash" pageviews | tested-refuted | ideas100c_72_78_100_signals.md | fails OOS / vs the VIX/VIX3M reference |
+| 322 | 2026-12-26b | 97 | Cboe SKEW index for tail-put timing | tested-refuted | ideas100c_72_78_100_signals.md | puts lose 4-6.5% of equity |
+| 323 | 2026-12-26b | 98 | IBIT open-interest call wall | tested-refuted | ideas100c_72_78_100_signals.md | -0.2 OOS vs the covered-call lead, 19 calls |
+| 324 | 2026-12-26b | 99 | QQQ open-interest wall for the assigned-shares call | fragile positive | ideas100c_93_99_wheel_variants.md | 61.6 / 2.72, +1.7/+0.08, +0.8/+0.03, +1.2/+0.06; -5.7% without 10 best diff days |
+| 325 | 2026-12-26b | 100 | Real-yield gate for GLD | tested-refuted | ideas100c_72_78_100_signals.md | 58.4 / 2.64, -2.9 IS CAGR |
 | 326 | 2026-12-27 | 326 | Sigma trigger instead of a flat 4% | untested | new_ideas_2026-12-27.md | |
 | 327 | 2026-12-27 | 327 | ATR-scaled pullback depth | untested | new_ideas_2026-12-27.md | |
 | 328 | 2026-12-27 | 328 | Volume-confirmed 4% day | untested | new_ideas_2026-12-27.md | |
