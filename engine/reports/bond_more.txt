@@ -1,0 +1,87 @@
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+A. ETF total returns, switch = hold when cheap signal >= 60th pct of trailing 10y, else bills
+  TLT 2003-02-28..2026-12-31, now pct 59 (signal 0.76, 2026-12-22)
+   IS <=2014: fwd 12m excess by pct tercile (cheap last): med  -2.2 win  38% n39 | med  +6.7 win  70% n43 | med  +6.7 win  77% n61
+    always hold              CAGR  5.51 Sharpe(xs)  0.36 maxDD  -21.8 CAGR ex-6-best -0.05
+    switch (on 55%)          CAGR  5.97 Sharpe(xs)  0.49 maxDD  -12.3 CAGR ex-6-best  1.48
+    bills                    CAGR  1.38 Sharpe(xs)   nan maxDD    0.0 CAGR ex-6-best  1.17
+   OOS 2015+: fwd 12m excess by pct tercile (cheap last): med  -3.6 win  34% n96 | med  -5.0 win  30% n43 | med -16.4 win   0% n5
+    always hold              CAGR -0.91 Sharpe(xs) -0.16 maxDD  -47.6 CAGR ex-6-best -5.14
+    switch (on 6%)           CAGR  0.54 Sharpe(xs) -0.38 maxDD  -17.4 CAGR ex-6-best -0.19
+    bills                    CAGR  2.16 Sharpe(xs)   nan maxDD    0.0 CAGR ex-6-best  1.94
+  IEF 2003-02-28..2026-12-31, now pct 59 (signal 0.76, 2026-12-22)
+   IS <=2014: fwd 12m excess by pct tercile (cheap last): med  -2.2 win  38% n39 | med  +4.3 win  74% n43 | med  +6.6 win  69% n61
+    always hold              CAGR  3.75 Sharpe(xs)  0.38 maxDD  -10.1 CAGR ex-6-best  1.32
+    switch (on 55%)          CAGR  3.74 Sharpe(xs)  0.44 maxDD   -7.3 CAGR ex-6-best  1.47
+    bills                    CAGR  1.38 Sharpe(xs)   nan maxDD    0.0 CAGR ex-6-best  1.17
+   OOS 2015+: fwd 12m excess by pct tercile (cheap last): med  -1.6 win  41% n96 | med  -3.8 win  33% n43 | med  -6.8 win   0% n5
+    always hold              CAGR  1.05 Sharpe(xs) -0.14 maxDD  -23.2 CAGR ex-6-best -0.91
+    switch (on 6%)           CAGR  1.27 Sharpe(xs) -0.39 maxDD   -8.3 CAGR ex-6-best  0.81
+    bills                    CAGR  2.16 Sharpe(xs)   nan maxDD    0.0 CAGR ex-6-best  1.94
+  TIP 2004-01-31..2026-12-31, now pct 99 (signal 2.87, 2026-12-22)
+   IS <=2014: fwd 12m excess by pct tercile (cheap last): med  +3.9 win  62% n78 | med  +8.8 win 100% n5 | med +17.2 win 100% n2
+    always hold              CAGR  3.27 Sharpe(xs)  0.31 maxDD  -11.9 CAGR ex-6-best  0.84
+    switch (on 2%)           CAGR  2.07 Sharpe(xs)  0.34 maxDD    0.0 CAGR ex-6-best  1.26
+    bills                    CAGR  1.41 Sharpe(xs)   nan maxDD    0.0 CAGR ex-6-best  1.18
+   OOS 2015+: fwd 12m excess by pct tercile (cheap last): med  +1.5 win  62% n50 | med  +0.3 win  54% n28 | med  +0.1 win  41% n66
+    always hold              CAGR  2.21 Sharpe(xs)  0.03 maxDD  -13.9 CAGR ex-6-best  0.64
+    switch (on 47%)          CAGR  1.42 Sharpe(xs) -0.18 maxDD   -6.7 CAGR ex-6-best  0.01
+    bills                    CAGR  2.16 Sharpe(xs)   nan maxDD    0.0 CAGR ex-6-best  1.94
+  LQD 2003-02-28..2026-12-31, now pct 15 (signal 1.60, 2026-12-12)
+   IS <=2014: fwd 12m excess by pct tercile (cheap last): med  -3.2 win  12% n26 | med  +1.1 win  59% n66 | med  +6.6 win  76% n51
+    always hold              CAGR  3.85 Sharpe(xs)  0.34 maxDD  -17.7 CAGR ex-6-best  1.15
+    switch (on 41%)          CAGR  3.85 Sharpe(xs)  0.38 maxDD  -15.1 CAGR ex-6-best  1.15
+    bills                    CAGR  1.38 Sharpe(xs)   nan maxDD    0.0 CAGR ex-6-best  1.17
+   OOS 2015+: fwd 12m excess by pct tercile (cheap last): med  +0.7 win  47% n107 | med  +0.8 win  64% n25 | med  +5.9 win 100% n12
+    always hold              CAGR  2.38 Sharpe(xs)  0.07 maxDD  -23.3 CAGR ex-6-best -0.37
+    switch (on 10%)          CAGR  3.67 Sharpe(xs)  0.66 maxDD   -1.2 CAGR ex-6-best  2.17
+    bills                    CAGR  2.16 Sharpe(xs)   nan maxDD    0.0 CAGR ex-6-best  1.94
+  HYG 2007-05-31..2026-12-31, now pct 15 (signal 1.60, 2026-12-12)
+   IS <=2014: fwd 12m excess by pct tercile (cheap last): med  -2.9 win  33% n3 | med  +5.7 win  78% n45 | med +11.1 win  77% n44
+    always hold              CAGR  5.70 Sharpe(xs)  0.43 maxDD  -30.3 CAGR ex-6-best -1.49
+    switch (on 53%)          CAGR  5.07 Sharpe(xs)  0.40 maxDD  -29.8 CAGR ex-6-best -2.07
+    bills                    CAGR  0.57 Sharpe(xs)   nan maxDD    0.0 CAGR ex-6-best  0.30
+   OOS 2015+: fwd 12m excess by pct tercile (cheap last): med  +2.7 win  64% n107 | med  +4.4 win  68% n25 | med +12.9 win 100% n12
+    always hold              CAGR  4.07 Sharpe(xs)  0.30 maxDD  -15.3 CAGR ex-6-best  1.55
+    switch (on 10%)          CAGR  3.17 Sharpe(xs)  0.34 maxDD   -7.3 CAGR ex-6-best  1.35
+    bills                    CAGR  2.16 Sharpe(xs)   nan maxDD    0.0 CAGR ex-6-best  1.94
+
+B. Main strategy + bond sleeve (overlay, refit; 2020-04+)
+row                                full CAGR / Sharpe / DD | IS | OOS | ex-2020 | ex best 10 days of the mix | CAGR by year [2020, 2021, 2022, 2023, 2024, 2025, 2026]
+stack alone                         42.1% 2.56 -11.0% | IS  42.9% 2.70  -7.0% | OOS  41.1% 2.40  -9.3% | ex-2020  38.2% 2.45 | ex best 10 days  34.3% 2.29 | +73% +15% +60% +34% +4% +62% +67%
+MAIN (max CAGR, IS Sharpe >= 3.1)   67.3% 2.97 -12.5% | IS  77.4% 3.10  -9.4% | OOS  55.3% 2.80 -12.5% | ex-2020  57.4% 2.81 | ex best 10 days  55.0% 2.71 | +159% +26% +70% +90% +36% +70% +62%
+  TLT: corr to stack -0.01, cheap-gate on 11% of days
++TLT always                         67.3% 2.97 -12.5% | IS  77.4% 3.10  -9.4% | OOS  55.3% 2.80 -12.5% | ex-2020  57.4% 2.81 | ex best 10 days  55.0% 2.71 | +159% +26% +70% +90% +36% +70% +62%
+    overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44%; max use 98%
+    same, 5 bp per stack change     66.3% 2.94 -12.6% | IS  76.4% 3.07  -9.4% | OOS  54.3% 2.76 -12.6% | ex-2020  56.4% 2.77 | ex best 10 days  54.1% 2.68 | +157% +25% +69% +89% +35% +69% +61%
++TLT when cheap                     67.3% 2.97 -12.5% | IS  77.4% 3.10  -9.4% | OOS  55.3% 2.80 -12.5% | ex-2020  57.4% 2.81 | ex best 10 days  55.0% 2.71 | +159% +26% +70% +90% +36% +70% +62%
+    overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44%; max use 98%
+    same, 5 bp per stack change     66.3% 2.94 -12.6% | IS  76.4% 3.07  -9.4% | OOS  54.3% 2.76 -12.6% | ex-2020  56.4% 2.77 | ex best 10 days  54.1% 2.68 | +157% +25% +69% +89% +35% +69% +61%
+  IEF: corr to stack +0.02, cheap-gate on 11% of days
++IEF always                         67.3% 2.97 -12.5% | IS  77.4% 3.10  -9.4% | OOS  55.3% 2.80 -12.5% | ex-2020  57.4% 2.81 | ex best 10 days  55.0% 2.71 | +159% +26% +70% +90% +36% +70% +62%
+    overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44%; max use 98%
+    same, 5 bp per stack change     66.3% 2.94 -12.6% | IS  76.4% 3.07  -9.4% | OOS  54.3% 2.76 -12.6% | ex-2020  56.4% 2.77 | ex best 10 days  54.1% 2.68 | +157% +25% +69% +89% +35% +69% +61%
++IEF when cheap                     67.3% 2.97 -12.5% | IS  77.4% 3.10  -9.4% | OOS  55.3% 2.80 -12.5% | ex-2020  57.4% 2.81 | ex best 10 days  55.0% 2.71 | +159% +26% +70% +90% +36% +70% +62%
+    overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44%; max use 98%
+    same, 5 bp per stack change     66.3% 2.94 -12.6% | IS  76.4% 3.07  -9.4% | OOS  54.3% 2.76 -12.6% | ex-2020  56.4% 2.77 | ex best 10 days  54.1% 2.68 | +157% +25% +69% +89% +35% +69% +61%
+  TIP: corr to stack +0.06, cheap-gate on 64% of days
++TIP always                         67.3% 2.97 -12.5% | IS  77.4% 3.10  -9.4% | OOS  55.3% 2.80 -12.5% | ex-2020  57.4% 2.81 | ex best 10 days  55.0% 2.71 | +159% +26% +70% +90% +36% +70% +62%
+    overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44%; max use 98%
+    same, 5 bp per stack change     66.3% 2.94 -12.6% | IS  76.4% 3.07  -9.4% | OOS  54.3% 2.76 -12.6% | ex-2020  56.4% 2.77 | ex best 10 days  54.1% 2.68 | +157% +25% +69% +89% +35% +69% +61%
++TIP when cheap                     67.3% 2.97 -12.5% | IS  77.4% 3.10  -9.4% | OOS  55.3% 2.80 -12.5% | ex-2020  57.4% 2.81 | ex best 10 days  55.0% 2.71 | +159% +26% +70% +90% +36% +70% +62%
+    overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44%; max use 98%
+    same, 5 bp per stack change     66.3% 2.94 -12.6% | IS  76.4% 3.07  -9.4% | OOS  54.3% 2.76 -12.6% | ex-2020  56.4% 2.77 | ex best 10 days  54.1% 2.68 | +157% +25% +69% +89% +35% +69% +61%
+  LQD: corr to stack +0.15, cheap-gate on 6% of days
++LQD always                         67.3% 2.97 -12.5% | IS  77.4% 3.10  -9.4% | OOS  55.3% 2.80 -12.5% | ex-2020  57.4% 2.81 | ex best 10 days  55.0% 2.71 | +159% +26% +70% +90% +36% +70% +62%
+    overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44%; max use 98%
+    same, 5 bp per stack change     66.3% 2.94 -12.6% | IS  76.4% 3.07  -9.4% | OOS  54.3% 2.76 -12.6% | ex-2020  56.4% 2.77 | ex best 10 days  54.1% 2.68 | +157% +25% +69% +89% +35% +69% +61%
++LQD when cheap                     67.3% 2.97 -12.5% | IS  77.4% 3.10  -9.4% | OOS  55.3% 2.80 -12.5% | ex-2020  57.4% 2.81 | ex best 10 days  55.0% 2.71 | +159% +26% +70% +90% +36% +70% +62%
+    overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44%; max use 98%
+    same, 5 bp per stack change     66.3% 2.94 -12.6% | IS  76.4% 3.07  -9.4% | OOS  54.3% 2.76 -12.6% | ex-2020  56.4% 2.77 | ex best 10 days  54.1% 2.68 | +157% +25% +69% +89% +35% +69% +61%
+  HYG: corr to stack +0.32, cheap-gate on 6% of days
++HYG always                         67.3% 2.97 -12.5% | IS  77.4% 3.10  -9.4% | OOS  55.3% 2.80 -12.5% | ex-2020  57.4% 2.81 | ex best 10 days  55.0% 2.71 | +159% +26% +70% +90% +36% +70% +62%
+    overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44%; max use 98%
+    same, 5 bp per stack change     66.3% 2.94 -12.6% | IS  76.4% 3.07  -9.4% | OOS  54.3% 2.76 -12.6% | ex-2020  56.4% 2.77 | ex best 10 days  54.1% 2.68 | +157% +25% +69% +89% +35% +69% +61%
++HYG when cheap                     67.3% 2.97 -12.5% | IS  77.4% 3.10  -9.4% | OOS  55.3% 2.80 -12.5% | ex-2020  57.4% 2.81 | ex best 10 days  55.0% 2.71 | +159% +26% +70% +90% +36% +70% +62%
+    overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44%; max use 98%
+    same, 5 bp per stack change     66.3% 2.94 -12.6% | IS  76.4% 3.07  -9.4% | OOS  54.3% 2.76 -12.6% | ex-2020  56.4% 2.77 | ex best 10 days  54.1% 2.68 | +157% +25% +69% +89% +35% +69% +61%
