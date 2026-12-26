@@ -18307,6 +18307,9 @@ the wrong way (expensive +0.81% median vs cheap +0.28%), reverse gate IS-only (O
 - All the rest are REFUTED: 32-46, 49, 50, 52.
 - Reports: `reports/ideas100b_32_40_cross.md`, `_41_45_51_deribit.md`, `_46_52_crypto.md`.
 
+## 2026-12-26 Main strategy switched by condition, low-parameter: nothing passes (`reports/goal_regime.md`)
+- Tested: stack guard level by condition, overlay multiplier while stressed, per-leg trend switch. Weights refit each time, no margin on any day.
+- The IS fit turns the guard off (IS 84.4 / 3.10), but OOS Sharpe falls to 2.67 vs 2.80. Overlays x0.5 below 200d: Sharpe +0.01-0.02 everywhere, CAGR -1.0. Main unchanged.
 ## 2026-12-26: buy bonds while they are cheap? 10y value timing 1962-2026: refuted (`engine/experiments/bond_value.py`)
 Synthetic 10y total return from FRED DGS10 (corr 0.955 with IEF daily). Point-in-time switch, hold the 10y when the
 signal is in the top 40% of its trailing 10 years, else bills (CAGR / excess Sharpe / max DD), OOS 2000-26: always 10y
@@ -18326,3 +18329,14 @@ median -16.4% (n 5, win 0%). IEF 1.05 vs switch 1.27, both below bills. TIP on r
 refit: 0% weight everywhere, 67.3 / 2.97 / -12.5 unchanged. Verdict: Treasuries and TIPS refuted; credit after a spread
 blowout near-miss (2 episodes; spread now 15th pct, not cheap); main strategy refuted. Report: `reports/bond_more.md`.
 
+
+## (243) Wheel, put spread and 4% swing on the cheapest sector (2026-12-26)
+- Cheapest sector of 6 with chains (mostly XLE/XLV), monthly: wheel 8.35% CAGR / Sharpe 0.58, + put spread 8.33 / 0.53, vs QQQ 29.09 / 1.53 and 28.90 / 1.93. Refuted.
+- 4% swing, 261 trades: cheapest 3 sectors mean 8.6% vs 6.9% rest (more +20% wins), but 2024+ 2.6% vs 4.6%; cheapest 1 worse. No edge. Report: `reports/cheap_sector_wheel.md`.
+
+## 2026-12-26 Goal round 2: weight bound 2, wider shares universe (`reports/goal_round2.md`)
+- Top-300 shares universe (alone or merged, cap 20 or 30): CAGR 57.7-62.6 vs 67.3. Refuted; the main list's 97 names are better.
+- Overlays x0.5 while QQQ < 200d with weight bound 2: full 67.5 / 2.99, OOS 57.3 / 2.84 (main 67.3 / 2.97, 55.3 / 2.80), IS CAGR 75.9 vs 77.4; shares 6.4% per trade above the 200-day. Lead, round 3 checks neighbours.
+
+## 2026-12-26 Goal round 3: smaller overlays in a QQQ downtrend, neighbour grid (`reports/goal_round3.md`)
+- Multiplier 0.25/0.5/0.75 x trend 150/200/250 days, refit at bound 2: 3 of 9 pass full + OOS, at most +1.1 CAGR and +0.02 Sharpe, bootstrap 36-57%, max DD worse (-13.3 to -14.2). Noise-level; not adopted.

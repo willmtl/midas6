@@ -53,3 +53,4 @@ for lab, R in (("wheel", W), ("wheel + put spread", WS)):
     x = rot - R['QQQ'][ok]
     print(f"  cheapest vs QQQ daily: corr {rot.corr(R['QQQ'][ok]):.2f}, months it beat QQQ "
           f"{100 * ((1 + x).groupby(x.index.to_period('M')).prod() > 1).mean():.0f}%")
+# ❌ 2026-12-26 refuted (engine/reports/cheap_sector_wheel.md): cheapest sector wheel 8.35 / 0.58, + spread 8.33 / 0.53 vs QQQ 29.09 / 1.53, 28.90 / 1.93.
