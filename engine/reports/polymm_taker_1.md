@@ -1,5 +1,7 @@
 # polymm taker mode and fibre-speed maker, first test (2026-12-25)
 
+> Superseded: this report used a wrong fee curve. Correct fee 0.05 x p(1-p); see `polymm_possibilities_1.md`.
+
 Data: same 18.5 h holiday snapshot as polymm_sweep_1.md (1,544 windows, BTC/ETH/SOL/XRP 5m and 15m).
 Taker mode (`--take_edge`): when the book is this far past our fair value after the fee, send a fill-and-kill
 order at that price. It lands after `lat_ms` + Polymarket's 50 ms taker delay and fills only against the book

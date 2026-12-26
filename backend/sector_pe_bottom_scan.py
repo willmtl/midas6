@@ -133,7 +133,8 @@ snap_path = f"{DATA_IN}/fundamentals/all_fundamentals.json"
 snap = json.load(open(snap_path))["tickers"] if os.path.exists(snap_path) else {}
 
 fr = pd.DataFrame(list(FinancialReport.objects.filter(ticker__in=tickers, avail_date__lte=today, shares_outstanding__gt=0).values(
-    "ticker", "period_end", "avail_date", "shares_outstanding", "total_equity", "net_income", "revenue")))
+    "ticker", "period_end", "avail_date", "shares_outstanding", "total_equity", "net_income", "revenue",
+    "operating_income", "total_debt", "cash_and_equivalents", "free_cash_flow", "operating_cash_flow")))
 fr["period_end"], fr["avail_date"] = pd.to_datetime(fr.period_end), pd.to_datetime(fr.avail_date)
 fr = fr[fr.period_end >= START - pd.DateOffset(years=2)].sort_values(["ticker", "period_end"]).drop_duplicates(["ticker", "period_end"], keep="last")
 from pit_fundamentals import repaired_avail_dates   # raw avail_date can be <= period_end (look-ahead)
@@ -159,6 +160,7 @@ close_m = monthly_close(tickers)
 close_m = close_m[close_m.notna().sum(axis=1) >= 0.5 * close_m.notna().sum(axis=1).max()]
 midx = close_m.index
 mcap, earn, book, sales = {}, {}, {}, {}
+ev, ebit, fcf, ocf = {}, {}, {}, {}  # sector-specific metrics (sector_value_rotation.py); no D&A field: EBIT for EBITDA, OCF for FFO
 SPLITS = price_basis.load_splits()
 for tk, q in fr[fr.ticker.isin(close_m.columns)].groupby("ticker"):
     q = q.set_index("period_end")
@@ -174,6 +176,11 @@ for tk, q in fr[fr.ticker.isin(close_m.columns)].groupby("ticker"):
     m = close_m[tk] * f.sh
     ok = m.notna() & f.e.notna() & f.b.notna()  # a name enters every aggregate together or not at all
     mcap[tk], earn[tk], book[tk], sales[tk] = m.where(ok), f.e.where(ok), f.b.where(ok), f.s.where(ok & (f.s > 0))
+    x = pd.DataFrame({k: q[c].astype(float).rolling(4).sum().where(span) for k, c in
+                      (("ebit", "operating_income"), ("fcf", "free_cash_flow"), ("ocf", "operating_cash_flow"))})
+    x["nd"] = q.total_debt.astype(float).fillna(0) - q.cash_and_equivalents.astype(float).fillna(0)
+    x = x.set_index(q.avail_date.dt.to_period(PER).dt.end_time.dt.normalize()).groupby(level=0).last().reindex(midx, method="ffill")
+    ev[tk], ebit[tk], fcf[tk], ocf[tk] = (m + x.nd).where(ok), x.ebit.where(ok), x.fcf.where(ok), x.ocf.where(ok)
 mcap, earn, book, sales = pd.DataFrame(mcap), pd.DataFrame(earn), pd.DataFrame(book), pd.DataFrame(sales)
 # drop names whose mcap or P/E on the snapshot month is >2x off yfinance: foreign-currency reports, unadjusted shares
 # shortcut: only the ~565 snapshot names are checked; small caps outside it pass unchecked
@@ -188,6 +195,7 @@ if snap:
 pb_last = (mcap.ffill().iloc[-1] / book.ffill().iloc[-1]).where(book.ffill().iloc[-1] > 0)
 bad = sorted(set(bad) | set(pb_last.index[pb_last < 0.15]))
 mcap, earn, book, sales = mcap.drop(columns=bad), earn.drop(columns=bad), book.drop(columns=bad), sales.drop(columns=bad)
+ev, ebit, fcf, ocf = (pd.DataFrame(d).reindex(columns=mcap.columns) for d in (ev, ebit, fcf, ocf))
 print(f"names {mcap.shape[1]} of {len(tickers)}  dropped vs yfinance {len(bad)}: {' '.join(bad)}  months {len(midx)}  newest {midx[-1].date()}", flush=True)
 
 rows = []
@@ -215,15 +223,22 @@ for sec in ETF:
     ms, sa = mcap[cols].where(sales[cols].notna()), sales[cols]  # P/S over names reporting revenue (banks often don't)
     S = sa.where(on).sum(axis=1, min_count=1)
     ps = (ms.where(on).sum(axis=1) / S).where((S > 0) & (sa.where(on).notna().sum(axis=1) >= MIN_N))
-    if CHAIN:  # roster changes make the aggregate jump: chain each month's change over names held at both ends
-        same = on & mcap[cols].notna() & mcap[cols].shift(1).notna()
-        def chain(num, den, raw):
-            ratio = lambda k: num.shift(k).where(same).sum(axis=1) / den.shift(k).where(same).sum(axis=1)
-            r = np.log(ratio(0) / ratio(1)).where((ratio(0) > 0) & (ratio(1) > 0) & raw.notna() & raw.shift(1).notna())
-            c = np.exp(r.fillna(0).cumsum()).where(raw.notna())
-            return c * (raw / c).dropna().iloc[-1] if raw.notna().any() else raw  # level = today's real multiple
+    # roster changes make the aggregate jump: chain each month's change over names held at both ends
+    same = on & mcap[cols].notna() & mcap[cols].shift(1).notna()
+    def chain(num, den, raw):
+        ratio = lambda k: num.shift(k).where(same).sum(axis=1) / den.shift(k).where(same).sum(axis=1)
+        r = np.log(ratio(0) / ratio(1)).where((ratio(0) > 0) & (ratio(1) > 0) & raw.notna() & raw.shift(1).notna())
+        c = np.exp(r.fillna(0).cumsum()).where(raw.notna())
+        return c * (raw / c).dropna().iloc[-1] if raw.notna().any() else raw  # level = today's real multiple
+    if CHAIN:
         pe, pb, ps = chain(mcap[cols], earn[cols], pe), chain(mcap[cols], book[cols], pb), chain(ms, sa, ps)
-    rows.append(pd.DataFrame(dict(sector=sec, etf=ETF[sec], n=n, pe=pe, fpe=pe / (1 + g), pb=pb, ps=ps, eps_g=100 * g,
+    def mult(num, den):  # cap-weighted multiple over the names reporting den, as P/S
+        nm, d = num[cols].where(den[cols].notna()), den[cols]
+        D = d.where(on).sum(axis=1, min_count=1)
+        raw = (nm.where(on).sum(axis=1) / D).where((D > 0) & (d.where(on).notna().sum(axis=1) >= MIN_N))
+        return chain(nm, d, raw) if CHAIN else raw
+    rows.append(pd.DataFrame(dict(sector=sec, etf=ETF[sec], n=n, pe=pe, fpe=pe / (1 + g), pb=pb, ps=ps, ev_ebit=mult(ev, ebit),
+                                  p_fcf=mult(mcap, fcf), p_ocf=mult(mcap, ocf), eps_g=100 * g,
                                   px12=100 * np.expm1(lpx), px_sh=px_sh), index=midx))
 df = pd.concat(rows).rename_axis("month").reset_index()
 
@@ -232,7 +247,7 @@ def ez(s):  # expanding z of the log multiple vs the sector's own past only
     mu, sd = ls.shift().expanding(P(MIN_HIST)).mean(), ls.shift().expanding(P(MIN_HIST)).std()
     return (ls - mu) / sd
 
-for k in ("pe", "fpe", "pb", "ps"):
+for k in ("pe", "fpe", "pb", "ps", "ev_ebit", "p_fcf", "p_ocf"):
     df[f"z_{k}"] = df.groupby("sector")[k].transform(ez)
 # loss-making themes (cannabis, biotech, solar...) have no P/E: average whichever multiples exist, n_z says how many
 # ❌ REFUTED 2026-12-13 P/S z in comp_z (PS=1; z_ps still in the csv): all +6.3%/yr t 1.12 -> +0.6% t 0.09, themes +7.1% t 1.30

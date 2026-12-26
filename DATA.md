@@ -38,6 +38,12 @@ Point-in-time, write-once fetch caches (safe to share between worktrees):
 | `onchain_btc/` | BTC on-chain + Binance inputs of the saved BTC sleeve (cm_btc, cm_usdt, bn_klines, bn_funding, bn_metrics parquet), fetched 2026-12-25 to 12-24; copy into `engine/experiments/onchain_btc/` to run its scripts | Coin Metrics community API, Binance (`onchain_btc/fetch_a.py`, `fetch_bnm.py`; fetch_bnm needs `mkdir bnm`) |
 | `kalshi/` | Kalshi daily BTC range (KXBTC 5 pm ET): settled event list, `markets/<event>` (strikes, result), `candles/<event>` (hourly yes bid/ask, buckets within 6% of spot), 2024-06 → | Kalshi public API (`experiments/kalshi_btc_range.py`) |
 | `deribit/` | BTC DVOL (30-day implied vol index), hourly, 2024-05 → | Deribit public API |
+| `treasury/` | `dts_deposits_withdrawals.parquet` Daily Treasury Statement deposits/withdrawals 2005-10 → (category names change over time; individual refunds = "Taxes - Individual Tax Refunds (EFT)" from 2023-02); `tic_monthly.parquet` TIC net foreign purchases (s1 1977-2023-01, SLT 2023-02 →) | Fiscal Data API, Treasury TIC (`experiments/ideas100/fetch/`) |
+| `eia/` | EIA weekly petroleum: gasoline product supplied (WGFUPUS2), gasoline stocks (WGTSTUS1), crude stocks incl. SPR (WCRSTUS1), refinery utilisation (WPULEUS3), 1990 → | EIA HTML history pages (xls returns 403) |
+| `ici/ici_flows.parquet` | ICI fund flows: monthly mutual funds 2007 →, ETFs 2014 →; weekly gappy (Wayback snapshots) | ici.org |
+| `ports/port_teu_monthly.parquet` | Port of Los Angeles 2015 → and Long Beach 1996 → monthly TEUs (loaded/empty imports/exports) | port sites, Wayback |
+| `dow/` | Dow Jones Industrial Average changes 1896 → and membership at every change since 1999 (with tickers) | Wikipedia |
+| `lobbying/` | Senate LDA filings (> \$500k first, 2015 →) and client x quarter spend; fetch in progress via `lda_fetch.sh` | lda.gov API |
 | `backend/<name>/` | backend study panels (were `backend/_<name>/`): `alt` EODHD earnings/insider/sentiment, `bb` buyback/share-count panels, `intraday` EODHD 1m, `chain_SPY`, `0dte`, `flow`, `eflow`, `straddle`, `iv_month`, `iv_wk` option pulls; scripts run from `/app` read `engine/.cache/backend/<name>/` | EODHD, ThetaData, SEC (`backend/sharpe3_*_fetch.py`, `buyback_explore_prep.py`) |
 
 Everything else (top-level `*.csv`/`*.pkl`/`*.parquet`, `studies/`, `paper/`, `tv/`, `tools/`, `pydeps/`) is study

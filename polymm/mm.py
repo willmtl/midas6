@@ -27,6 +27,7 @@ class Params:
     take_delay_ms: int = 50       # Polymarket's taker delay on 5m/15m crypto, added to lat_ms
     take_fee: float = 0.05        # Polymarket fee rate: $/share = take_fee * p * (1 - p) (docs.polymarket.com/trading/fees, BTC 5m/15m)
     take_cool_ms: int = 1000      # one take per market per this long: the recorded book never shows our own fills
+    take_and_quote: int = 0       # 1: keep quoting in taker mode too (what wallet 0x9efda3d6 does)
     take_last_s: float = 0.0      # >0: take only this close to the window end
     oracle_s: float = 0.0         # backtest only: fair value = official outcome in the last this many seconds (upper bound for reading Chainlink)
 
@@ -323,7 +324,9 @@ class Engine:
         if self.prm.take_edge:  # with pull_bps set, a jump is the signal to take, not to stand aside
             if (self.prm.pull_bps and not pulled) or (self.prm.take_last_s and meta["end"] - now > self.prm.take_last_s):
                 return
-            return self._take(m, t, fv)
+            self._take(m, t, fv)
+            if not self.prm.take_and_quote:
+                return
         cur = {sd: (o.px, o.size) for sd in ("BUY", "SELL") if (o := self.x.resting(up, sd))}
         for side, (px, size) in quotes(self.prm, fv, m.inv, m.book, meta["tick"], cur).items():
             if size < meta["min_size"]:

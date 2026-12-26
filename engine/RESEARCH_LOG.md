@@ -18236,3 +18236,51 @@ Point-in-time DCF (SEC companyfacts TTM FCF, 10y fade to 3%, discount 10%) as a 
 leg, buyback day trade). Main mix 67.5 / 2.98, OOS 55.3; shares VP >= 1 66.0 / 2.91, OOS 54.2; buyback VP >= 1 66.2 / 2.95, OOS
 55.0; both 64.8 / 2.88. Per trade: cheap shares trades median +15.3% vs +13.1% expensive, but no-DCF trades +20.0%; buyback runs
 the wrong way (expensive +0.81% median vs cheap +0.28%), reverse gate IS-only (OOS 50.5). Untested: index-level DCF gate on QQQ.
+
+## 2026-12-26 100-ideas leads re-judged, no margin on any day (`reports/ideas100_rejudge.md`)
+- Main weights stay fixed. Each lead gets an IS-picked weight that must not cut IS Sharpe. Overlays are cut pro rata whenever use goes above equity.
+- Crypto rotation at 2%: OOS 55.8 / 2.79 vs main 55.3 / 2.80. Bootstrap wins on only 42% of paths; one episode = 49% of the gain. Rejected.
+- SMH put, CALM eggs, ITB lumber: weight 0. CALM's earlier lift needed 116% peak use. All rejected; main unchanged.
+## (238) polymm: reverse-engineering top wallet 0x9efda3d6 (2026-12-26)
+- 15,762 of its 12-25 fills lined up with our recording: almost only BTC 5m, 20-share clips, about 885 shares per window, ends nearly flat (median net 17), direction a coin flip.
+- Both maker (3,372 matched fills) and taker (8,512); both have small positive edge vs our fair value (+0.4/+0.6c) and +0.5c 30 s markout, where our simulated maker gets -1.5c. Taker edge below the 1.25c fee: his fair value is better than ours or he has a rebate tier.
+- +$11.5k on 405 windows before fees, median +$7.20. Can't mirror live (no wallet in the feed); copy the style instead. Report: `reports/polymm_copycat_1.md`.
+
+## (238) Sector rotation on each GICS sector's own valuation metrics (2026-12-26)
+- Each of the 11 SPDR sectors gets its usual metrics (Financials P/B+P/E, Real Estate P/OCF as a P/FFO proxy, Energy EV/EBIT+P/OCF+P/FCF, Technology P/S+P/E, ...); z vs own history, hold the cheapest K next month. 2010-04..2026-10, point-in-time, 10bp.
+- No edge: best cheapest 4 +2.3%/yr vs equal-weight, t 1.70, +0.9% without its 5 best months, DD -31% vs -23%, Sharpe 0.94 vs SPY 0.96. IC +0.027 t 1.06 (uniform P/E+P/B +0.010). Report: `reports/sector_value_rotation.md`.
+
+## (239) 100-ideas blocked macro ideas, unblocked by the free-data fetch (2026-12-26)
+- Ideas 65 Dogs of the Dow, 69 tax-refund weeks, 74 port imports, 77 QQQ option volume spike, 82 gasoline demand, 94 ICI equity flows and 100 TIC foreign Treasury buying are all REFUTED: they flip between halves or lower the stack.
+- 97 CPI surprise is a weak lead only: core CPI below consensus is followed by VNQ +1.90% median over the next 5 days in-sample (n 11) and +1.02% out of sample (n 12). Too few events for a sleeve. Report: `reports/ideas100_unblocked_macro.md`.
+
+## (240) New ideas 15-31: stack timing and allocation inside the main strategy (2026-12-26)
+- No idea is positive against the main strategy (67.3 / 2.97, OOS 55.3 / 2.80). Gates that cut the stack lower CAGR and raise OOS Sharpe about 0.04 even when they never fire, so a gain that size is not evidence.
+- Near-misses, none adopted:
+  - 17 jump-variation gate: 53.1 / 2.98, OOS 45.9 / 2.82.
+  - 18 initial-claims rise: 57.9 / 3.04, OOS 52.3 / 2.97, but only 10 episodes.
+  - 25 day after corporate-tax date: 67.6 / 3.00, but only at 2 bp per change.
+  - 29 CVaR-constrained weights: 55.6 / 3.06, a defensive point on the same frontier.
+- Refuted: 15, 16, 19, 20, 22, 24, 26, 27, 28, 30 and 31.
+- Blocked: 21 (no QQQ shares-outstanding history) and 23 (needs SEC companyfacts for Nasdaq-100 members).
+- Reports: `reports/ideas100b_15_16_rn_moments.md`, `_17_jump_variation.md`, `_18_22_macro.md`, `_21_23_blocked.md`, `_24_25_treasury.md`, `_26_31_alloc.md`.
+## (239) polymm: five money-making possibilities tested, correct fee (2026-12-26)
+- Taker at fibre speed loses in every form (-$4k to -$23k / 18.5 h); last-seconds taking worst per share (-4.6c to -13c markout).
+- Jump-only taking (>= 5/10 bp Binance moves): +$0.4-0.5k, positive markout, negative without best 5%; small lead.
+- Oracle upper bound: knowing the outcome 60 s early = +$40k (+$18.8k without best 5%, both halves positive); 10 s early = nothing. Money is in reading the Chainlink settlement stream 10-60 s ahead. Rebates too small alone. `polymm_taker_1.md` fee curve was wrong; superseded by `reports/polymm_possibilities_1.md`.
+
+## (241) New ideas 2 and 5-14: option legs (2026-12-26)
+- No idea is positive.
+- 2 implied-volatility spike entry: REFUTED. Side lead: selling the Friday put at 11:00 gives 11.79% / 1.93 vs 15:50 at 9.30% / 1.52 (OOS 0.63 vs 0.54). 2020-heavy.
+- 5 basket of puts across names: NEAR-MISS. 8.97% / 1.32 vs QQQ 8.21% / 1.23; OOS is better, IS is worse.
+- Refuted:
+  - 6 ratio put calendar: it loses in crashes.
+  - 7 call calendar.
+  - 8 bull call strikes by skew.
+  - 9 bull call reset at 0.80 delta.
+  - 10 FOMC-week put handling.
+  - 11 expiry-week vanna drift.
+  - 12 TQQQ put: about half the credit per unit of tail risk.
+  - 13 noise-band exit on assigned shares: locks in losses and gets reassigned.
+  - 14 cross-underlying double calendar.
+- Reports: `reports/ideas100b_02..14_*.md`. Leads 1 (expiry picker) and 2 (11:00 entry) still need a test inside the stack.
