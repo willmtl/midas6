@@ -18402,3 +18402,7 @@ blowout near-miss (2 episodes; spread now 15th pct, not cheap); main strategy re
 - Stack 100% beside overlays, gross <= 1.5, borrow at bills + 1.5%: 108.3 / 3.00 / -17.8, OOS 83.8 / 2.90, ex10 2.74, bootstrap 61%.
   Gross <= 2: 128.7 / 3.01 / -20.0, OOS 97.5 / 2.92. Whole model x1.5: 115.8 / 2.96 / -19.2.
 - Verdict: margin buys CAGR for drawdown at flat Sharpe; candidate only if user accepts margin; main stays unlevered.
+## (240) polymm: settlement price access and Binance accuracy (2026-12-26)
+- Chainlink Data Streams key: self-serve, paid, from $150/month per feed; sources unnamed (aggregators, liquidity-weighted). Mempool has no early price (resolution tx 22 s after end, outcome only).
+- Binance TWAP vs Chainlink: +6.4 bp basis; with start-basis correction it calls the winner 374/380 at 30 s, 377/380 at 10 s before the end. Little edge left for a better price source.
+- Polymarket geoblock from our connection: CA-QC, close-only, no new positions via frontend or API. Live trading blocked here. Report: `reports/polymm_possibilities_1.md`.
