@@ -18817,3 +18817,17 @@ Report: `engine/reports/ideas100d_405_414_exec.md` (raw `ideas100d_405_414_raw.t
 - 412, IBIT at 15:50 vs the close: 15:50 is cheaper by 3.4 bp (noise 13 bp), +0.14 points a year; no change needed.
 - 413, calendar fills at 0.68 of the spread: **REALISM CUT** IS -2.4 / -0.08, OOS -5.5 / -0.24, ex-top10 -3.7 / -0.16; the calendar weight needs a refit or the IBKR combo paper test.
 - 414, doubled costs on VIX/VIX3M > 1.05 gate days: IS -0.1, OOS -0.1; robust.
+
+## 2026-12-27 Ideas 415-425: robustness of the main
+Report engine/reports/ideas100d_415_425_robust.md; script engine/experiments/ideas100d/n415_425_robust.py. The baseline is the main at w0: 60.3 / 2.66, IS 70.5 / 2.93, OOS 48.1 / 2.29.
+- 415, without 2020: main 52.3 / 2.50 vs the stack alone 32.5 / 1.88. Refit with 2020 out of the window, with no margin allowed on any day, returns w0 (0 weights move > 25%). Robust. The fit check counted no-margin only inside the fit window; the first run's shares 1.00 came from that hole.
+- 416, fit on 2022-25 and test on 2020-21: the refit from w0 stays at w0. A from-scratch fit gives 2020-21 Sharpe 2.52 vs w0 2.63 vs the stack alone 2.09. Robust.
+- 417, 4-week block bootstrap with 5,000 draws, 5th percentile: Sharpe main 1.95 vs stack alone 1.63, CAGR 44.0% vs 26.9%. The main beats the stack on Sharpe in 90.8% of draws and on CAGR in 100%. Robust; the Sharpe edge is not certain.
+- 418, shares-leg survivorship: the live universe is already point-in-time by dollar volume. Regenerated on a point-in-time top 100 by market cap vs the regenerated control: -0.6 points full (IS -1.8 / -0.04, OOS +0.4 / -0.01). Within 5 points, no re-base. Vs the baseline: -2.5 points, mostly the regeneration gap (149 of 171 trades match).
+- 419, buyback with market cap = prior close x last SEC cover-page shares: 510 events vs 513 (28 dropped, 25 added). IS +5.7 / +0.15, OOS -0.3; without the 10 best difference days -1.5%. No cut; the gain is not adopted.
+- 420, one-session lag on entries, each vs its control: shares OOS -1.9 / -0.08; buyback day-2 IS -6.4 / -0.22, OOS -15.1 / -0.63 (day-1 open to close +0.47% mean, day-2 -0.06%); BTC legs IS -6.2 / -0.21, OOS -5.9 / -0.26; all three IS -12.2, OOS -22.3 / -0.97. FLAG: the main depends on on-time entries.
+- 421, 2x every spread and fee: main 54.0 / 2.43 (IS -6.3 / -0.21, OOS -6.3 / -0.27). It stays above the stack alone at 2x: IS +27.1 / +0.57, OOS +11.9 / +0.45. Cost-robust vs the stack; FLAG: the cut to the main is 6 points.
+- 422, by year and VIX tercile: the main beats the stack alone in every year (smallest gap 2026 +5.8, 2021 +7.9) and every VIX tercile (low VIX +12.4 / +0.66). Robust.
+- 423, each overlay without its 10 best trades: shares -0.7 / -0.01, buyback IS -3.5 / OOS -4.1, bull call IS -5.7, BTC sleeve gated IS -9.5 / OOS -3.3, BTC sleeve IS -14.6 / OOS -4.9, BTC capitulation (only 3 episodes) IS -4.7 / OOS -3.5. All still beat the stack alone. FLAG: the BTC legs rest on few episodes.
+- 424, IBKR paper fills: blocked, because there are no paper fills on disk (TWS is the live account with a read-only API).
+- 425, weights +-20%: every one-at-a-time move and 100% of 200 joint draws stay within 0.1 Sharpe (p5-p95 2.64-2.67). Robust. Peak use goes above 1 in 41% of joint draws (w0 sits at 0.98).

@@ -434,14 +434,14 @@ Caveats: 12-25 #6, #28, #84, #87 beat the stack only on margin; `ideas100_rejudg
 | 412 | 2026-12-27 | 412 | IBIT trades at 15:50 vs MOC | tested-no-change | ideas100d_405_414_exec.md | 15:50 cheaper than close by 3.4 bp (n 57, noise 13 bp): +0.14 pts/yr, noise-sized |
 | 413 | 2026-12-27 | 413 | Calendar fill at 0.5 of the spread vs 0.68 from prints | realism-cut | ideas100d_405_414_exec.md | REALISM CUT: 0.68 fills IS -2.4 / -0.08, OOS -5.5 / -0.24, ex-top10 -3.7 / -0.16; calendar weight needs refit / combo paper test |
 | 414 | 2026-12-27 | 414 | Overlay entry timing on gate days | tested-robust | ideas100d_405_414_exec.md | 45 gate days; all costs doubled there IS -0.1, OOS -0.1; doubled every day IS -6.3, OOS -6.3 |
-| 415 | 2026-12-27 | 415 | Main without 2020 | untested | new_ideas_2026-12-27.md | |
-| 416 | 2026-12-27 | 416 | Main with weights fit on 2022-25 and tested on 2020-21 | untested | new_ideas_2026-12-27.md | |
-| 417 | 2026-12-27 | 417 | Block bootstrap of the main's weekly returns | untested | new_ideas_2026-12-27.md | |
-| 418 | 2026-12-27 | 418 | Shares-leg survivorship check | untested | new_ideas_2026-12-27.md | |
-| 419 | 2026-12-27 | 419 | Buyback trade with point-in-time market cap only | untested | new_ideas_2026-12-27.md | |
-| 420 | 2026-12-27 | 420 | Main with a one-day lag on every signal | untested | new_ideas_2026-12-27.md | |
-| 421 | 2026-12-27 | 421 | Main with 2x costs | untested | new_ideas_2026-12-27.md | |
-| 422 | 2026-12-27 | 422 | Main by calendar year and by VIX regime | untested | new_ideas_2026-12-27.md | |
-| 423 | 2026-12-27 | 423 | Main with the top 10 trades of each overlay removed | untested | new_ideas_2026-12-27.md | |
-| 424 | 2026-12-27 | 424 | Main with real IBKR fills from paper trading | untested | new_ideas_2026-12-27.md | |
-| 425 | 2026-12-27 | 425 | Main vs its neighbours on every weight | untested | new_ideas_2026-12-27.md | |
+| 415 | 2026-12-27 | 415 | Main without 2020 | tested-robust | ideas100d_415_425_robust.md | ex-2020 main 52.3 / 2.50 vs stack 32.5 / 1.88; refit without 2020 (no margin any day) = w0 |
+| 416 | 2026-12-27 | 416 | Main with weights fit on 2022-25 and tested on 2020-21 | tested-robust | ideas100d_415_425_robust.md | 2022-25 fit from w0 = w0; scratch fit 2020-21 Sharpe 2.52 vs w0 2.63 vs stack 2.09 |
+| 417 | 2026-12-27 | 417 | Block bootstrap of the main's weekly returns | tested-robust | ideas100d_415_425_robust.md | p5 Sharpe 1.95 vs stack 1.63, p5 CAGR 44.0% vs 26.9%; main > stack Sharpe in 90.8% of draws |
+| 418 | 2026-12-27 | 418 | Shares-leg survivorship check | tested-robust | ideas100d_415_425_robust.md | cap top-100 universe vs regenerated control -0.6 points (IS -1.8, OOS +0.4); no re-base |
+| 419 | 2026-12-27 | 419 | Buyback trade with point-in-time market cap only | tested-robust | ideas100d_415_425_robust.md | PIT cap: IS +5.7 / +0.15, OOS -0.3; w/o 10 best diff days negative; not adopted |
+| 420 | 2026-12-27 | 420 | Main with a one-day lag on every signal | tested-FLAG | ideas100d_415_425_robust.md | one-session lag all three: IS -12.2, OOS -22.3 / -0.97; buyback OOS -15.1, BTC -6; entries must be on time |
+| 421 | 2026-12-27 | 421 | Main with 2x costs | tested-FLAG | ideas100d_415_425_robust.md | 2x costs: main 54.0 / 2.43 (-6.3 IS and OOS); still beats stack alone 2x IS +27.1, OOS +11.9 |
+| 422 | 2026-12-27 | 422 | Main by calendar year and by VIX regime | tested-robust | ideas100d_415_425_robust.md | main > stack every year (min +5.8 2026) and every VIX tercile |
+| 423 | 2026-12-27 | 423 | Main with the top 10 trades of each overlay removed | tested-FLAG | ideas100d_415_425_robust.md | w/o 10 best: BTC sleeve IS -14.6, BTC gated -9.5, bull call -5.7, buyback -3.5; all still > stack |
+| 424 | 2026-12-27 | 424 | Main with real IBKR fills from paper trading | blocked | ideas100d_415_425_robust.md | no IBKR paper fills on disk (TWS = live account, read-only API) |
+| 425 | 2026-12-27 | 425 | Main vs its neighbours on every weight | tested-robust | ideas100d_415_425_robust.md | +-20% weights: 100% within 0.1 Sharpe; peak use > 1 in 41% of joint draws |
