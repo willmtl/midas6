@@ -1,0 +1,6 @@
+import time; t=time.time()
+exec(open('engine/experiments/ideas100c/bh.py').read())
+print('load', time.time()-t)
+print(list(O0.columns)); print(w0)
+base_rows()
+print('gg<1 days', (_gg<1).sum(), 'N mean', _Ns.mean())
