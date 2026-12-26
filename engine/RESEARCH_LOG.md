@@ -18230,3 +18230,7 @@ leg 2%/trade instead of 3.6%: -1.7 CAGR points (65.6 / 2.93, OOS 54.2).
 ## (237) polymm: who wins on BTC/ETH up/down, 24 h of public trades (2026-12-26)
 - 764 windows, 7,644 wallets. Top earners are market-making bots: +$3k to +$11.5k a day each, thousands of 10-40 share fills near 0.50, 400-690 windows each, win 58-68% of windows, few fills in the last 60 s. One late favourite buyer +$3.3k (median price 0.92); the biggest loser does the same thing (-$11.2k).
 - Market making pays for someone at our size; our simulated maker loses, so the gap is fair value/speed. Fees not included; maker or taker unknown. Report: `reports/polymm_wallets_1.md`.
+
+## (238) Sector rotation on each GICS sector's own valuation metrics (2026-12-26)
+- Each of the 11 SPDR sectors gets its usual metrics (Financials P/B+P/E, Real Estate P/OCF as a P/FFO proxy, Energy EV/EBIT+P/OCF+P/FCF, Technology P/S+P/E, ...); z vs own history, hold the cheapest K next month. 2010-04..2026-10, point-in-time, 10bp.
+- No edge: best cheapest 4 +2.3%/yr vs equal-weight, t 1.70, +0.9% without its 5 best months, DD -31% vs -23%, Sharpe 0.94 vs SPY 0.96. IC +0.027 t 1.06 (uniform P/E+P/B +0.010). Report: `reports/sector_value_rotation.md`.
