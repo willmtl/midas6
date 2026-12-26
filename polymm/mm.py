@@ -25,8 +25,10 @@ class Params:
     take_edge: float = 0.0        # >0: taker mode, no quotes: hit the book when it is this far past fair value after the fee
     take_size: float = 50.0       # shares per take
     take_delay_ms: int = 50       # Polymarket's taker delay on 5m/15m crypto, added to lat_ms
-    take_fee: float = 0.0078      # $/share at p=0.5, scaled by (4p(1-p))^2; shortcut: fee curve from blog notes, check Polymarket's docs
+    take_fee: float = 0.05        # Polymarket fee rate: $/share = take_fee * p * (1 - p) (docs.polymarket.com/trading/fees, BTC 5m/15m)
     take_cool_ms: int = 1000      # one take per market per this long: the recorded book never shows our own fills
+    take_last_s: float = 0.0      # >0: take only this close to the window end
+    oracle_s: float = 0.0         # backtest only: fair value = official outcome in the last this many seconds (upper bound for reading Chainlink)
 
 
 def phi(x):
@@ -238,6 +240,7 @@ class Engine:
         self.prm, self.x = prm, exch
         self.mk, self.spot, self.fills, self.windows = {}, {}, [], []
         self.ref, self.pull = {}, {}  # asset -> (t, mid) at window start; asset -> pulled until t
+        self.oracle = {}  # slug -> up_won, filled by the backtest when oracle_s is set
 
     def on(self, t, src, p):
         if src == self.prm.pull_src and self.prm.pull_bps:
@@ -309,12 +312,17 @@ class Engine:
         now, meta, up = t / 1000, m.meta, m.meta["up"]
         s = self.spot.get(meta["asset"])
         fv = fair_up(s, meta["start"], meta["end"], now) if s and now >= meta["start"] else None
-        if fv is None or now > meta["end"] - self.prm.stop_before_end_s or t < self.pull.get(meta["asset"], 0):
+        if fv is not None and meta["end"] - now < self.prm.oracle_s and meta["slug"] in self.oracle:
+            fv = float(self.oracle[meta["slug"]])
+        pulled = t < self.pull.get(meta["asset"], 0)
+        if fv is None or now > meta["end"] - self.prm.stop_before_end_s or (pulled and not self.prm.take_edge):
             for side in ("BUY", "SELL"):
                 if self.x.resting(up, side):
                     self.x.send(up, side, None, 0, t)
             return
-        if self.prm.take_edge:
+        if self.prm.take_edge:  # with pull_bps set, a jump is the signal to take, not to stand aside
+            if (self.prm.pull_bps and not pulled) or (self.prm.take_last_s and meta["end"] - now > self.prm.take_last_s):
+                return
             return self._take(m, t, fv)
         cur = {sd: (o.px, o.size) for sd in ("BUY", "SELL") if (o := self.x.resting(up, sd))}
         for side, (px, size) in quotes(self.prm, fv, m.inv, m.book, meta["tick"], cur).items():
@@ -331,7 +339,7 @@ class Engine:
         prm = self.prm
         if m.take or t - m.last_take < prm.take_cool_ms:
             return
-        fee = lambda p: prm.take_fee * (4 * p * (1 - p)) ** 2
+        fee = lambda p: prm.take_fee * p * (1 - p)
         a, b, lands = m.book.best_ask(), m.book.best_bid(), t + prm.lat_ms + prm.take_delay_ms
         if a is not None and fv - a - fee(a) >= prm.take_edge and m.inv < prm.max_inv:
             m.take = ("BUY", a, min(prm.take_size, prm.max_inv - m.inv), lands)
@@ -352,7 +360,7 @@ class Engine:
         if got > 0:
             avg = cost / got
             self._fill(m, Order(side, avg, got, t, ahead0=0.0), got, t)
-            m.cash -= self.prm.take_fee * (4 * avg * (1 - avg)) ** 2 * got + self.prm.rebate_per_share * got
+            m.cash -= self.prm.take_fee * avg * (1 - avg) * got + self.prm.rebate_per_share * got
 
     def _settle(self, m, payout, how):
         if m.settled:
