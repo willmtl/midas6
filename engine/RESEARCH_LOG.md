@@ -18310,3 +18310,16 @@ the wrong way (expensive +0.81% median vs cheap +0.28%), reverse gate IS-only (O
 ## 2026-12-26 Main strategy switched by condition, low-parameter: nothing passes (`reports/goal_regime.md`)
 - Tested: stack guard level by condition, overlay multiplier while stressed, per-leg trend switch. Weights refit each time, no margin on any day.
 - The IS fit turns the guard off (IS 84.4 / 3.10), but OOS Sharpe falls to 2.67 vs 2.80. Overlays x0.5 below 200d: Sharpe +0.01-0.02 everywhere, CAGR -1.0. Main unchanged.
+## 2026-12-26: buy bonds while they are cheap? 10y value timing 1962-2026: refuted (`engine/experiments/bond_value.py`)
+Synthetic 10y total return from FRED DGS10 (corr 0.955 with IEF daily). Point-in-time switch, hold the 10y when the
+signal is in the top 40% of its trailing 10 years, else bills (CAGR / excess Sharpe / max DD), OOS 2000-26: always 10y
+3.71 / 0.26 / -26.2; 10y minus 5y mean 2.90 / 0.21; real yield (10y minus CPI) 1.81 / -0.03; real yield vs its 10y mean
+2.71 / 0.18; 10y minus 3m bill 3.40 / 0.30 / -10.2 (2010-26 2.47 / 0.30 / -5.0 vs always 10y 2.08 / 0.11, ex-6-best
+1.22 vs bills 1.36). Years after the 10y closed >= 1pp above its 5y mean: 3 of 10 positive (wins 1970, 1982; 1969
+-11.5, 1980 -11.9, 2024 -6.3). Full-sample quintile Q5 +7.4% median for real yield and term spread is look-ahead and
+~2 episodes. Now: 10y 5.02%, 82nd pct vs 5y-mean history but term spread 34th pct: no buy signal. Keep bills.
+Report: `reports/bond_value.md`.
+
+## (243) Wheel, put spread and 4% swing on the cheapest sector (2026-12-26)
+- Cheapest sector of 6 with chains (mostly XLE/XLV), monthly: wheel 8.35% CAGR / Sharpe 0.58, + put spread 8.33 / 0.53, vs QQQ 29.09 / 1.53 and 28.90 / 1.93. Refuted.
+- 4% swing, 261 trades: cheapest 3 sectors mean 8.6% vs 6.9% rest (more +20% wins), but 2024+ 2.6% vs 4.6%; cheapest 1 worse. No edge. Report: `reports/cheap_sector_wheel.md`.

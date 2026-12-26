@@ -22,3 +22,11 @@ unless "home". `polymm_taker_1.md` used a wrong fee curve; these numbers replace
 - Jump taking (hit the book only right after a >= 5 or 10 bp Binance move) is the only small positive, +$0.4-0.5k, positive markout, but it goes negative without the best 5% of windows and is tiny (8-38k shares). Lead, not an edge yet: needs more days.
 - Knowing the Chainlink outcome 60 s early would be worth +$40k in 18.5 h, still +$18.8k without the best 5%, positive in both halves. At 10 s early there is nothing left to take: the book is already at 0/1. So the money is in reading the settlement price stream (Chainlink BTC/USD, 60 s TWAP) better than Binance spot does, 10-60 s before the end. Whether Chainlink Data Streams can be read in time (and for free) is not checked.
 - Rewards and rebates (possibility 5): rebate at most ~0.25c/share, the fibre-speed maker needs ~0.64c to break even on the median window. Not enough alone.
+
+## How to read the settlement price (2026-12-26)
+- The old public price socket (`wss://ws-live-data.polymarket.com`) now answers "Price topics moved to PolyBolt".
+- PolyBolt `wss://ws-live-v2.polymarket.com/ws` streams `price.crypto` (provider `chainlink`/`binance`/`pyth`) and
+  `price.crypto.twap` (`{"symbol":"btcusd","window_seconds":60,"provider":"chainlink"}`), the settlement number itself.
+- Blocked: needs CLOB API credentials (Polymarket wallet) and, for Chainlink, a Data Streams key from app.chain.link
+  ("Username"). Price/free tier of that key not checked. Next: record it beside Binance and measure how much better it
+  predicts the outcome 10-60 s before the end than our Binance fair value.
