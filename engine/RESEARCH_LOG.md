@@ -18376,7 +18376,9 @@ blowout near-miss (2 episodes; spread now 15th pct, not cheap); main strategy re
 
 ## 2026-12-26 Classic growth / cyclical / safety rotation (`reports/goal_rotation.md`)
 - Wheel + put spread on the phase's sector (QQQ / XLF+XLI / XLP+XLV, gauges XLY/XLP, HYG/IEF, CPER/GLD vs 200d): 6.64 / 0.62 vs QQQ 28.90 / 1.93, refuted. QQQ made +212% in "safety" days.
-- Overlay gate, idle collateral in phase ETF, TLT/GLD hedge sleeve: pending rerun.
+- Overlay gate on safety days: all fail (safety x0 75.6 / 2.85 but OOS 2.52); adds nothing on top of the VIX/VIX3M candidate.
+- Idle collateral in phase ETF: all fail Sharpe; rotation loses to plain QQQ at every f. TLT hedge fails.
+- GLD sleeve passes, but constant GLD beats safety-gated GLD: 10% always 69.6 / 3.00, OOS 58.5 / 2.87, boot 76%. Lead (gold bull OOS).
 
 - 2026-12-26 Ideas 52 (guidance raise 8-K, n 429) and 54 (director resignation, n 700) rerun: both refuted, stocks lag matched controls 5-63d in both halves. `engine/reports/ideas100_49_60.md`
 ## (244) Short- and long-term rate effect on every technique (2026-12-26)
