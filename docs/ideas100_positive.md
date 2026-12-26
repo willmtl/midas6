@@ -77,3 +77,14 @@ without the top 10 days 49.9 / 2.39). That uses corrected T-bill returns; the ea
 - Asymmetric double calendar, call side 0.125 delta: 61.4 / 2.70 / -12.8 vs 60.3 / 2.66 / -12.4; IS +1.9 / +0.05, OOS +0.1 / +0.00,
   without the top 10 days +1.0 / +0.04. Marginal and fragile (-0.8% without its 10 best diff days, drawdown worse, second setting tried).
   Paper-trade only, do not switch live.
+
+## Ideas 100c batch 68-100 (2026-12-26): all fragile, paper or monitor only
+Deltas vs baseline 60.3 / 2.66 / -12.4, as IS / OOS / without top 10 days (CAGR / Sharpe). No margin (peak use <= 100%).
+- **CALM + Vital Farms (VITL) 6% each while the egg gate is on, CALM out over its ex-dividend day (ideas 74 / 74c):** 62.5 / 2.75 / -11.6;
+  +0.3/+0.01, +4.2/+0.20, +2.1/+0.09. Only 6 episodes; one VITL earnings run (2024-02..05) is most of the gain; +1.05% without the 10 best diff days.
+  Report: `engine/reports/ideas100c_68_75_sleeve_rules.md`.
+- **Wheel call at the QQQ open-interest wall (idea 99):** sell the strike with the largest prior-day call OI (at least 2x median) within
+  0.15 delta of the target: 61.6 / 2.72 / -12.4; +1.7/+0.08, +0.8/+0.03, +1.2/+0.06; nearby settings pass too, but -5.7% without the 10
+  best diff days. Use as a strike tie-break on paper. Report: `engine/reports/ideas100c_93_99_wheel_variants.md`.
+- **Repo stress trim (idea 92):** overlays x0.5 while SOFR - IORB > 5 bp: 61.4 / 2.70; +1.6/+0.06, +0.3/+0.02, +1.0/+0.04 (10 bp and 15 bp
+  pass smaller). The IS gain is the 4 days of 2020-03 only. Monitor as a second crash flag. Report: `engine/reports/ideas100c_72_78_100_signals.md`.

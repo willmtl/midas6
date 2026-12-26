@@ -35,6 +35,19 @@ if 'fred' in what:
         except Exception as e:
             print(f'fred {s}: FAILED {e}')
 
+if 'fred2' in what:   # same list via fredgraph.csv with the research UA (data.fred's UA timed out on 2026-12-26), raw csv as P.fred reads
+    import re as _re
+    src = open(__file__).read(); blk = src[src.index("if 'fred' in what:"):src.index("if 'fred2' in what:")]
+    for s in _re.findall(r"'([A-Z0-9]{4,})'", blk):
+        f = C / f'fred/{s}.csv'
+        if f.exists():
+            continue
+        try:
+            b = get(f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={s}'); f.write_bytes(b); n_ = len(b.splitlines()) - 1; print(f"fred2 {s}: {n_} rows")
+        except Exception as e:
+            print(f'fred2 {s}: FAILED {e}')
+        time.sleep(.5)
+
 if 'wiki' in what:
     (C / 'wiki/views').mkdir(parents=True, exist_ok=True)
     for a in ['Avian_influenza', 'Bitcoin', 'Stock_market_crash', 'Influenza_A_virus_subtype_H5N1']:

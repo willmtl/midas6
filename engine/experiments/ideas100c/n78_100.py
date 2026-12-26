@@ -146,7 +146,7 @@ if '80' in SEC:
 # ---------------------------------------------------------------- 81
 if '81' in SEC:
     print("\n=== 81: BLS average-price template scan ===")
-    from scipy import stats as sst
+    from statistics import NormalDist
     PAIRS = [('APU0000708111', 'CALM', 'eggs (reference, not counted)'), ('APU0000706111', 'PPC', 'whole chicken'), ('APU0000706111', 'SAFM', 'whole chicken'),
              ('APU0000FF1101', 'PPC', 'chicken breast'), ('APU0000FF1101', 'TSN', 'chicken breast'), ('APU0000704111', 'HRL', 'bacon'),
              ('APU0000703112', 'TSN', 'ground beef'), ('APU0000717311', 'SJM', 'coffee'), ('APU0000711211', 'FDP', 'bananas'),
@@ -163,7 +163,7 @@ if '81' in SEC:
         tst = a_.mean() / a_.std() * len(a_) ** .5 if len(a_) > 20 else np.nan
         res.append((s_, tk, nm, on.mean(), trades(on), len(a_), a_.mean() * 1e4 if len(a_) else np.nan, tst, b_.mean() * 1e4 if len(b_) else np.nan, len(b_)))
     R81 = pd.DataFrame(res, columns=['series', 'tk', 'item', 'on', 'entries', 'n_IS', 'IS_bp_day', 't_IS', 'OOS_bp_day', 'n_OOS'])
-    ntest = int((R81.tk != 'CALM').sum()); zc = sst.norm.ppf(1 - .05 / ntest / 2) if ntest else np.nan
+    ntest = int((R81.tk != 'CALM').sum()); zc = NormalDist().inv_cdf(1 - .05 / ntest / 2) if ntest else np.nan
     print(R81.round(2).to_string()); print(f"  tests {ntest}, Bonferroni two-sided 5% |t| > {zc:.2f} (daily t overstates: days in an episode are not independent)")
     surv = R81[(R81.tk != 'CALM') & (R81.t_IS > zc)]
     print("  survivors: " + (", ".join(f"{a} {b}" for a, b in zip(surv.item, surv.tk)) or 'none'))

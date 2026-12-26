@@ -18675,3 +18675,14 @@ Report engine/reports/goal_round10.md. Targets 40-80%: at main weights +0.01 Sha
 - Timing sweep (all Fridays): 09:35..12:00 all beat 15:50 by +3-8 bp median; sums without best 10 cycles -1.1..+0.9%; 12:00 steadiest by year.
 - Splice into the covered-call lead: jump rule 60.9 / 2.68 (= lead); best 10:00 every Friday 61.0 / 2.69 (+0.4 OOS CAGR, 19 changed calls). Execution note only: sell midday, not 15:50, if the lead is paper-traded.
 - Report: engine/reports/ideas100c_22_ibit_call_timing.md; script engine/experiments/ideas100c/n22_ibit_timing.py
+
+## 2026-12-26 Ideas 68-100 (batch c) on the main strategy, no margin (fragile positives 74/74c, 92, 99; rest killed or blocked)
+- Baseline 60.3 / 2.66 / -12.4 (IS 70.5 / 2.93, OOS 48.1 / 2.29, without top 10 days 49.9 / 2.39); deltas are IS / OOS / without top 10 (CAGR / Sharpe).
+- 68-75 sleeve rules (CALM sleeve capped at free capital): CALM + Vital Farms 6% each passes +0.2/+0.01, +4.0/+0.19, +2.0/+0.09 (best with CALM out over ex-dividend: +0.3/+0.01, +4.2/+0.20, +2.1/+0.09), but only 6 episodes and one VITL earnings run is most of it: fragile. Egg-peak exit, DVOL capitulation exit, mega-cap RSI(2), IBIT RSI(2) dip, buyback cap overflow killed.
+- 72 noise band SPY / IWM (long-only, short side as inverse ETF), 30% sleeve: all about -10 CAGR vs baseline; IWM negative at 0 cost; SPY long-only OOS Sharpe 0.04 at 0.3 bp/side. Killed.
+- 79-82, 84-86, 88-91, 95-97, 100 killed (avian-flu / Bitcoin / crash pageviews, egg/feed ratio, BLS price scan, lumber -> ITB, dei share count, Reg SHO, dividend cuts, washout, new-low size-up (needs 129% capital), borrow-fee jump, auction tail, SKEW put timer, real-yield GLD gate).
+- 92 repo stress (SOFR - IORB > 5 bp -> overlays x0.5): 61.4 / 2.70, +1.6/+0.06, +0.3/+0.02, +1.0/+0.04; 10 and 15 bp also pass; IS gain is the 4 days of 2020-03 only, -2.5% without its 10 best diff days: fragile, monitor.
+- 99 wheel call at the QQQ open-interest wall (within 0.15 delta, wall 2x median): 61.6 / 2.72, +1.7/+0.08, +0.8/+0.03, +1.2/+0.06, neighbours pass, -5.7% without 10 best diff days: fragile, strike tie-break on paper. 93 bill-yield sizing and 99 wide band killed.
+- 98 IBIT call at the open-interest wall: wall is further OTM, -0.2 OOS CAGR vs the covered-call lead (19 calls): killed.
+- Blocked: 78 (NASS API key), 83 (CALM price per dozen not in XBRL), 87 (IBKR bid/ask only since 2026-05), 94 (needs a GLD sleeve). 76/77 blocked earlier.
+- Reports: engine/reports/ideas100c_68_75_sleeve_rules.md, ideas100c_72_78_100_signals.md, ideas100c_93_99_wheel_variants.md (raw: ideas100c_68_75_raw.txt, ideas100c_72_78_100_raw.txt, ideas100c_97_skew_raw.txt); scripts engine/experiments/ideas100c/n68_75*.py, n72_noise.py, n78_100.py, n93_99_stack.py, n97_skew.py, n98_ibit_wall.py
