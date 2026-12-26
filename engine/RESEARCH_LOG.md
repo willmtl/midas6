@@ -18650,3 +18650,4 @@ Report engine/reports/goal_round10.md. Targets 40-80%: at main weights +0.01 Sha
 - Dollar rule (BTC legs off, UUP 63d > +2%): Sharpe 2.95 vs 2.85 from less risk, difference Sharpe -0.30: drop.
 - Noise band 0.3 on adopted main: Sharpe 2.71 (overlays cut pro rata to fund it): drop. Buyback MOO->MOC per trade: DSR 0.83 at N 100,
   0.42 without top 10: paper-only. Borrow-stress dip skipped (n 13-14).
+- Follow-up: group correlation 0.58-0.74, same sign 65% of months (92% in SPY moves > 5%); best-worst gap still 4.0%/month, 15.1%/year median: rotation fails on predictability, not on a small gap.

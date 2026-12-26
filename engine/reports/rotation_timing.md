@@ -39,3 +39,9 @@ Rules:
 
 ## Verdict
 None of these signals tells you which group to buy. For return, hold growth. For a smoother ride, hold all three equally, or add safety as a fixed share. The 10-month trend rule is the only one that matches equal weight (same CAGR, drawdown -37% vs -47%), but its edge is one crash, and the placebo says that is not skill. This matches goal_rotation (classic gauges on the stack): refuted.
+
+## Do the groups just move together? (follow-up, same data, 2006-2026 monthly)
+- Correlation: growth / cyclical 0.74, growth / safety 0.58, cyclical / safety 0.66. All three have the same sign in 65% of months, and in 92% of months when SPY moves more than 5%.
+- SPY down > 5% (n 24): growth -8.5%, cyclical -9.3%, safety -4.2%. Safety falls about half as much: it is lower beta, not a hedge.
+- The gap is still large: best minus worst group is 4.0% per month (median) and 15.1% per year (median).
+- So rotation fails because the gap can't be predicted (hit rate is at chance), not because it is small.
