@@ -18258,3 +18258,7 @@ leg 2%/trade instead of 3.6%: -1.7 CAGR points (65.6 / 2.93, OOS 54.2).
 - Refuted: 15, 16, 19, 20, 22, 24, 26, 27, 28, 30 and 31.
 - Blocked: 21 (no QQQ shares-outstanding history) and 23 (needs SEC companyfacts for Nasdaq-100 members).
 - Reports: `reports/ideas100b_15_16_rn_moments.md`, `_17_jump_variation.md`, `_18_22_macro.md`, `_21_23_blocked.md`, `_24_25_treasury.md`, `_26_31_alloc.md`.
+## (239) polymm: five money-making possibilities tested, correct fee (2026-12-26)
+- Taker at fibre speed loses in every form (-$4k to -$23k / 18.5 h); last-seconds taking worst per share (-4.6c to -13c markout).
+- Jump-only taking (>= 5/10 bp Binance moves): +$0.4-0.5k, positive markout, negative without best 5%; small lead.
+- Oracle upper bound: knowing the outcome 60 s early = +$40k (+$18.8k without best 5%, both halves positive); 10 s early = nothing. Money is in reading the Chainlink settlement stream 10-60 s ahead. Rebates too small alone. `polymm_taker_1.md` fee curve was wrong; superseded by `reports/polymm_possibilities_1.md`.
