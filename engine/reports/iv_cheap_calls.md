@@ -21,3 +21,13 @@ Verdict: refuted. IV/RV < 1 is not a "cheap" signal for our entries: it fires on
 both IS and OOS. IV rank < 30% almost never fires on the swing entry (it buys pullbacks, when IV is up). On IBIT it fires on 9 of
 15 episodes and halves the return (calls lose to the spread and theta in the quiet periods). The combined rule is too rare to matter.
 Refitting the weights does not recover Sharpe or CAGR. Calls stay out of every technique.
+
+## Follow-up: IV rank < 20% and < 10% (user ask, picked after the 30% result; output `iv_cheap_calls_rank.txt`)
+
+| rule (delta 0.50 / 0.70) | shares leg | IBIT episodes on calls | BTC sleeve 2024+ (calls vs IBIT shares) | mix, same weights |
+|---|---|---|---|---|
+| IV rank < 20% | 2 trades (same as 30%) | 8 of 15 | +7.1% / +9.0% vs +13.0% | 69.4 / 3.02, OOS 2.92-2.93 |
+| IV rank < 10% | 2 trades | 4-5 of 15 | +8.4% / +10.2% vs +13.0% | 69.4 / 3.03-3.04, OOS 2.96 |
+
+Baseline 69.1 / 3.03, OOS 2.95. At 10%, the mix ties: the calls earn less on the BTC sleeves, but they free capital for the
+stack. That is 4-5 episodes, and the threshold was picked after seeing the 30% result. This is noise, not an edge. Still refuted.

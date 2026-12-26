@@ -18178,3 +18178,5 @@ Both: tie. Refuted.
 ### 2026-12-26 Box-spread rate on XSP (`box_rate.py`, report `box_rate.md`)
 Last cached day 2026-12-11, 20-56 DTE: implied rate at mid 4.3-4.5%; at the touch 28%+ (spread dominates short boxes). Long
 boxes not measurable (cache <= 60 DTE). Leverage off; reference only.
+Follow-up IV rank < 20% / < 10%: shares leg still 2 trades; IBIT 8 / 4-5 of 15 episodes, BTC sleeve +7-10% vs +13.0% on shares;
+mix 3.02 / 3.03-3.04 vs 3.03 (tie, 4-5 episodes, threshold picked after the fact). Still refuted.

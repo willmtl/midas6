@@ -30,7 +30,8 @@ def cheap(tk, d):
     return iv / rv, ivr
 
 
-RULES = {'IV/RV < 1': lambda x: x[0] < 1, 'IV rank < 30%': lambda x: x[1] < .3, 'both': lambda x: x[0] < 1 and x[1] < .3}
+RULES = {'IV/RV < 1': lambda x: x[0] < 1, 'IV rank < 30%': lambda x: x[1] < .3, 'IV rank < 20%': lambda x: x[1] < .2,
+         'IV rank < 10%': lambda x: x[1] < .1, 'both': lambda x: x[0] < 1 and x[1] < .3}
 CH = {i: cheap(r.t, r.d_in) for i, r in TK.iterrows()}
 print("shares leg trades with each rule (of %d): " % len(TK) + ", ".join(f"{n} {sum(f(x) for x in CH.values())}" for n, f in RULES.items()))
 
