@@ -1,51 +1,64 @@
 # Goal: the dollar as an indicator for the main strategy (2026-12-26)
 
-User goal: "find a way to use the dollar as indicator to make our strategy better". Script
-`engine/experiments/swing_wheel/goal_dollar.py`, raw output `goal_dollar.txt`.
+User goal: "find a way to use the dollar as indicator to make our strategy better". Follow-up: "could be a coincidence".
+Scripts `engine/experiments/swing_wheel/goal_dollar.py` (raw `goal_dollar.txt`) and `goal_dollar_placebo.py` (raw
+`goal_dollar_placebo.txt`). Numbers below are after main's bill fix (BIL bills now earn DTB3; first run had bills ~0%, same verdict).
 
 Setup: baseline = adopted main (goal_round6: overlays x0.5 after VIX / VIX3M > 1.05). Dollar = UUP (ETF on the ICE DXY futures),
 change over N days known at the prior close. Each candidate refits the 9 overlay weights (max IS CAGR at IS Sharpe >= 3.1, no margin).
 Goal = full and OOS CAGR and Sharpe and Sharpe without the best 10 days all >= main; strict = also IS; bootstrap = paired block
 bootstrap P(better CAGR and Sharpe). IS 2020-23, OOS 2024+.
 
-Baseline: full 69.2% / Sharpe 2.99 / DD -13.0% | IS 79.0% / 3.10 | OOS 57.4% / 2.84 | ex best 10 Sharpe 2.73.
+Baseline: full 66.0% / Sharpe 2.91 / DD -11.9% | IS 73.5% / 3.10 | OOS 56.8% / 2.65 | ex best 10 Sharpe 2.65.
 
-## Candidates
+## Candidates (weights refit)
 
 | candidate | full CAGR / Sharpe / DD | IS | OOS | ex10 | goal / strict / boot |
 |---|---|---|---|---|---|
-| BTC legs x0 while UUP 63d > +2% | 69.6% / 3.03 / -10.8% | 78.4 / 3.10 | 58.8 / 2.96 | 2.78 | YES / no / 59% |
-| BTC legs x0.5 while UUP 63d > +2% | 71.0% / 3.01 / -12.2% | 81.0 / 3.10 | 58.9 / 2.90 | 2.76 | YES / no / 67% |
-| BTC legs x1.5 while UUP 63d < -2% | 70.7% / 3.01 / -12.3% | 78.9 / 3.10 | 60.7 / 2.89 | 2.76 | YES / no / 59% |
-| all overlays x0 while UUP 63d > +2% | 55.3% / 3.02 / -8.7% | 57.4 / 3.10 | 52.5 / 2.92 | 2.78 | no |
-| stack cut on rising dollar (20d / 63d, x0 / x0.5) | all worse | | | | no |
-| UUP hedge sleeve 5-30% | all worse | | | | no |
+| BTC legs x0 while UUP 63d > +2% | 67.3% / 2.95 / -10.1% | 74.5 / 3.10 | 58.4 / 2.75 | 2.70 | YES / no / 63% |
+| BTC legs x0.5 while UUP 63d > +2% | 68.8% / 2.93 / -11.7% | 77.0 / 3.10 | 58.8 / 2.71 | 2.68 | YES / no / 67% |
+| BTC legs x1.5 while UUP 63d < -2% | 68.2% / 2.93 / -11.6% | 75.5 / 3.10 | 59.2 / 2.69 | 2.67 | YES / YES / 62% |
+| all overlays x0.5 while UUP 63d > +2% | 64.7% / 2.93 / -10.6% | 70.3 / 3.10 | 57.7 / 2.70 | 2.68 | no |
+| stack x0.5 while UUP 20d > +1% | 49.7% / 2.96 / -8.1% | 52.9 / 3.10 | 45.8 / 2.78 | 2.71 | no (CAGR) |
+| UUP hedge sleeve 5-30% | 63.3-50.3% / 2.90-2.72 | | | | no, all worse |
 
 BTC legs = btc sleeve gated, btc sleeve, btc capitulation.
 
-## Robustness
-- Passes only at the 63-day lookback with thresholds 0-2% (63d > 0% x0.5 passes strict, bootstrap 51%). 42-day and 126-day
-  lookbacks and 3-4% thresholds all fail: narrow band.
-- Fixed main weights (no refit): x0 = 68.2% / 3.07, OOS 58.9% / 2.98, ex10 2.83; x0.5 = 68.8% / 3.07, OOS 58.2% / 2.93, ex10 2.82.
-  Mostly a risk reducer: Sharpe +0.08, CAGR flat to -1 pt.
-- By year (x0 vs main, fixed weights): 2020 135 vs 160, 2021 31 vs 26, 2022 82 vs 72, 2023 78 vs 93, 2024 36.5 vs 37.9,
-  2025 77 vs 74, 2026 66 vs 62.5. Wins 4 of 7 years; costs 2020 and 2023 (BTC rallies while the dollar was up).
-- Tails: of main minus x0 daily differences, 10 biggest gains given up +29.8%, 10 biggest losses avoided +18.6%.
+## Robustness band (BTC legs, weights refit)
 
-## Controls (is it just BTC's or stocks' own trend?)
-| cut BTC legs while | x0 | x0.5 |
-|---|---|---|
-| BTC 63d < 0 | 62.1% / 3.01, no | 66.3% / 3.00, no |
-| QQQ 63d < 0 | 57.4% / 2.99, no | 63.6% / 2.99, no |
-| QQQ < 200d | 64.6% / 3.01, no | 67.7% / 3.00, no |
-| UUP 63d > +2% and BTC 63d >= 0 | 70.8% / 3.02, YES, boot 63% | 71.3% / 3.00, YES, boot 62% |
-| UUP 63d > +2% and QQQ 63d >= 0 | 80.3% / 3.00, YES strict, boot 56% | 74.2% / 3.00, YES strict, boot 63% |
+Passes only at the 63-day lookback, thresholds 0-2% (63d > 0% x0.5 strict, boot 56%; 63d > 1% x0.5 boot 58%). 42d and 126d
+lookbacks and 3-4% thresholds all fail. Narrow band.
 
-The trend controls fail; the dollar rule still passes when BTC or QQQ is in an uptrend, so the dollar adds information beyond them.
+Fixed main weights (no refit): x0 full 65.3% / 2.98, IS 3.14, OOS 58.1% / 2.76, ex10 2.73, DD -9.9%; x0.5 65.7% / 2.98, OOS 2.72.
+Mostly a risk reducer: Sharpe +0.07, CAGR flat.
+
+## By year (fixed main weights, CAGR main / x0.5 / x0)
+
+2020 140.6 / 130.6 / 120.9 | 2021 24.9 / 27.0 / 29.0 | 2022 68.6 / 73.5 / 78.6 | 2023 88.5 / 82.0 / 75.4 | 2024 34.6 / 34.0 / 33.4 |
+2025 73.8 / 75.1 / 76.3 | 2026 65.2 / 66.8 / 68.3. Daily difference main - x0: 10 biggest gains given up +26.1%, 10 biggest losses
+avoided +17.0%. Helps 4 years, hurts 3 (2020, 2023 big; 2024 small).
+
+## Controls: BTC's own trend or the stock trend instead of the dollar (weights refit)
+
+BTC 63d < 0, QQQ 63d < 0, QQQ < 200d: all fail (full Sharpe 2.89-2.91, OOS 2.62-2.66). The dollar rule restricted to BTC 63d >= 0
+still passes (2.94, OOS 2.72); restricted to QQQ 63d >= 0 passes strict (77.2% / 2.93, IS 91.4%, OOS 60.4% / 2.72, boot 63%).
+So it is not BTC's or QQQ's trend in disguise.
+
+## Placebo: is it a coincidence? (fixed main weights, 200 circular shifts of the on/off mask, offset >= 126 days)
+
+Same share of days on and same streak lengths, link to the dollar removed.
+
+| rule | real full / IS / OOS Sharpe, ex10, DD | placebo median | placebos >= real (full, IS, OOS, ex10, DD) | placebos beating real on full + OOS + ex10 | placebos beating main on full + OOS + ex10 |
+|---|---|---|---|---|---|
+| x0 | 2.98 / 3.14 / 2.76, 2.73, -9.9% | 2.84 / 3.00 / 2.61, 2.58, -11.9% | 7%, 24%, 14%, 6%, 13% | 3.5% | 15.5% |
+| x0.5 | 2.98 / 3.17 / 2.72, 2.73, -10.9% | 2.93 / 3.14 / 2.66, 2.68, -11.9% | 19%, 37%, 12%, 15%, 22% | 4.5% | 42.5% |
+
+Reading: the real dollar timing beats ~96% of random timings jointly, but each metric alone is 6-37%, and the 63d / +2% setting was
+picked after looking at several lookbacks and thresholds (and after the dollar_effect study saw both halves), so ~4% is weaker than it
+looks. Random BTC cuts on 38% of days often help too (x0.5: 43% of placebos beat main), meaning part of the gain is just less BTC.
 
 ## Verdict
-Candidate, not adopted: **halve the BTC legs while UUP's 63-day change > +2%** (x0.5; x0 is the more defensive variant).
-Passes the goal (Sharpe 2.99 -> 3.01-3.03, DD -13.0% -> -10.8/-12.2%, OOS Sharpe 2.84 -> 2.90-2.96), bootstrap 59-67%, not
-explained by BTC or QQQ trend. Caveats: OOS not clean (the BTC lead came from dollar_effect, which looked at both halves); only the
-63-day lookback works; mainly lowers risk rather than raising CAGR; bootstrap far from decisive. Leverage, cutting stocks, cutting all
-overlays and a UUP hedge sleeve all fail. Paper-follow before adopting; needs the user's decision to go into plan_live.
+
+Candidate, not adopted. Rule: BTC legs x0 (or x0.5) while UUP 63-day change > +2% at the prior close. Better than random timing
+(placebo p ~0.04) and not explained by BTC or QQQ trend, but fragile (one lookback), hurts 2020 and 2023, mostly cuts risk, and the OOS
+read is not clean. Paper-follow; adopting needs the user's decision (not wired into plan_live).

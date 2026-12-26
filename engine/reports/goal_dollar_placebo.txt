@@ -1,0 +1,22 @@
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+VIX / VIX3M > 0.95 on 20% of days, > 1.0 7%, > 1.05 3%; missing 0%
+main: 0.679 2.828 0.778 3.018 0.559 2.566 2.559  (full CAGR, Sharpe, IS CAGR, Sharpe, OOS CAGR, Sharpe, ex best 10 Sharpe)
+candidate                                 | full CAGR Sharpe DD | IS CAGR Sharpe | OOS CAGR Sharpe | ex10 | goal | strict | boot | weights
+
+baseline (adopted main) weights [0.76 0.2  0.   0.02 0.   0.   0.16 0.18 0.44]: 0.660 2.912 0.735 3.101 0.568 2.653 2.653, DD -11.9%
+UUP 63d > +2% on 38% of days, < -2% 25%; 20d > +1% 37%
+main (fixed weights): full / IS / OOS Sharpe, ex10, DD [ 2.912  3.101  2.653  2.653 -0.119]
+  (0s)
+
+BTC legs x0 while UUP 63d > +2%: real [ 2.982  3.144  2.763  2.733 -0.099]
+  placebo median [ 2.838  3.002  2.609  2.577 -0.119], 90th pct [ 2.966  3.209  2.782  2.712 -0.098]
+  share of placebos >= real: full Sharpe 7.0%, IS 23.5%, OOS 13.5%, ex10 6.0%, DD 13.0%
+  placebos beating real on full Sharpe, OOS Sharpe and ex10 together: 3.5%
+  placebos beating main on full Sharpe, OOS Sharpe and ex10 together: 15.5%
+  (0s)
+
+BTC legs x0.5 while UUP 63d > +2%: real [ 2.98   3.167  2.724  2.731 -0.109]
+  placebo median [ 2.931  3.143  2.661  2.677 -0.119], 90th pct [ 2.996  3.234  2.731  2.745 -0.107]
+  share of placebos >= real: full Sharpe 18.5%, IS 37.0%, OOS 12.0%, ex10 15.0%, DD 21.5%
+  placebos beating real on full Sharpe, OOS Sharpe and ex10 together: 4.5%
+  placebos beating main on full Sharpe, OOS Sharpe and ex10 together: 42.5%

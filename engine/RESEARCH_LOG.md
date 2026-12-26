@@ -18492,6 +18492,8 @@ Sharpe 3.17, OOS 3.00, ex10 2.92, DD -8.9% (main 69.2 / 2.99). Lower-risk point 
 - DD cut is one episode (2024-03); other drawdowns unchanged. Needs 10% margin. Not wired into plan_live.
 - follow-up (226) market-cap weighting: equal-weight count stays best (IWM/QQQ/SPY +4.90/+5.53/+4.55, placebo 0-0.3%); market cap +3.02/+3.04/+2.85 (placebo 3-19%), sqrt cap in between, dollar volume fails. Hard-to-borrow names are small, so cap weighting empties the signal. Report: engine/reports/market_borrow_stress.md
 
+## 2026-12-26 SPX box vs IBKR margin, live (reports/box_rate.md)
+- Box mid 4.76% (3m) / 4.97% (6m) / 5.21% (1y) vs IBKR 5.64% (<$100k) / 5.14% ($100k-1M) / 4.64% ($1M+). Box helps only the first $100k, 0.4-0.9 pt. Recheck on a normal day.
 ## (249) Short interest (FINRA, 2018-26): % of market shorted, sector, stock, squeeze: avoid signals only
 - Cap-weighted % of the market shorted: median 1.41%, now 1.95% (z +0.59). Dip + high z = dip alone on IWM/QQQ/SPY (+1.11/+1.41/+1.52 vs +0.86/+1.62/+1.52, placebo 17-79%). IBorrowDesk borrow stress still better (+3.39/+4.16, placebo 2-6%). engine/reports/market_short_interest.md
 - 2026-12-26 Sector short interest (FINRA, cap-weighted, SIC sectors, 2018-26): own-sector short interest high + sector SPDR dip = dip alone (pooled median +1.48 vs +1.48, n 239 vs 615); only industrials (n 16, +4.56, placebo 0.3%) and energy (n 10, all out-of-sample) pass, about chance for 22 tests. Monthly rotation: sectors with short covering lag the equal-weight basket by -0.70%/month median (in-sample -0.66, out-of-sample -0.93, beats 33% of months, placebo 100%); sectors with short build-up are about flat (+0.17, ex-top-5% +0.02, placebo 19%). Verdict: no buy edge; short covering is an avoid signal only. Report engine/reports/sector_short_interest.md
@@ -18540,11 +18542,14 @@ Sharpe 3.17, OOS 3.00, ex10 2.92, DD -8.9% (main 69.2 / 2.99). Lower-risk point 
 - IS Sharpe >= 3.1 floor now cuts CAGR about 3 points for +0.06 Sharpe; the old floor sat on inflated Sharpes.
 - RSI(2): in the main strategy every slice size lowers OOS CAGR (carve-out funding -0.8 to -3.9 points, Sharpe +0.01 to +0.06,
   ex best 10 flat, bootstrap 0%). Weight stays 0; the live carve-out costs CAGR for a small Sharpe gain.
-## (248) Goal: the dollar as an indicator for the main strategy (2026-12-26)
-- Report engine/reports/goal_dollar.md, script engine/experiments/swing_wheel/goal_dollar.py.
-- Candidate: halve (or zero) the BTC legs while UUP 63d change > +2% (prior close). Main 69.2% / Sharpe 2.99 / DD -13.0% ->
-  71.0% / 3.01 / -12.2% (x0.5) or 69.6% / 3.03 / -10.8% (x0); OOS Sharpe 2.84 -> 2.90 / 2.96; bootstrap 67% / 59%. Not strict (IS CAGR
-  lower for x0). BTC's own trend and QQQ trend as controls fail; dollar rule passes inside BTC / QQQ uptrends.
+## (250) Goal: the dollar as an indicator for the main strategy (2026-12-26)
+- Report engine/reports/goal_dollar.md, scripts engine/experiments/swing_wheel/goal_dollar.py, goal_dollar_placebo.py.
+- Candidate: halve (or zero) the BTC legs while UUP 63d change > +2% (prior close). After main's bill fix: main 66.0% / Sharpe 2.91 /
+  DD -11.9% -> 68.8% / 2.93 / -11.7% (x0.5) or 67.3% / 2.95 / -10.1% (x0); OOS Sharpe 2.65 -> 2.71 / 2.75; bootstrap 67% / 63%.
+  Not strict (IS CAGR lower). BTC's own trend and QQQ trend as controls fail; dollar rule passes inside BTC / QQQ uptrends.
+- Coincidence check (user: "could be a coincidence"): 200 circular shifts of the on/off mask, fixed main weights. Real beats the
+  shifted masks on full Sharpe, OOS Sharpe and ex10 together in 96.5% (x0) / 95.5% (x0.5); alone OOS only 86-88%, IS 63-77%.
+  Random cuts on 38% of days beat main on all three 16% (x0) / 43% (x0.5) of the time. p ~ 0.04 before counting the ~30 variants tried.
 - Fragile: only the 63-day lookback, thresholds 0-2%; costs 2020 and 2023; OOS not clean. Mostly risk reduction.
 - Failed: cut all overlays, cut stack, UUP hedge sleeve 5-30%, leverage on falling dollar (245).
 - Status: candidate, not adopted; paper-follow; user decision needed for plan_live.
@@ -18611,3 +18616,4 @@ Sharpe 3.17, OOS 3.00, ex10 2.92, DD -8.9% (main 69.2 / 2.99). Lower-risk point 
 - 60 BTC -15% stop: 0 stops in 94 episodes (moot). 61 buyback max 2 per name per month: never binds (moot).
 - 55 QQQ beta budget <= 1.0: 60.7 / 2.68 / -11.6, OOS +0.7 / +0.05, IS flat (never fires in IS), -5.1% without its 10 best diff days.
   Watch item, not a positive.
+- Status: weak candidate, not adopted; paper-follow; user decision needed for plan_live.
