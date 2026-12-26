@@ -18463,3 +18463,8 @@ blowout near-miss (2 episodes; spread now 15th pct, not cheap); main strategy re
 ## (247) Wheel, put spread and 4% swing on the highest-beta stock of each sector (2026-12-26)
 - Frozen 2019 N-PORT pools with chains, highest trailing beta per sector monthly, 2020-10..2026: equal-weight wheel 11.26% / Sharpe 1.08, + put spread 9.43 / 1.10; cheapest sector's top-beta 5.43 / 0.45; QQQ wheel 23.35 / 1.40, + spread 23.29 / 1.81. Beats plain pool only 2024+.
 - 4% swing, 261 trades: top 10% beta in sector mean 5.3% vs 7.8% rest, bad tail 5.7% vs 1.3%, halves flip (n 35). Refuted. Report: `reports/top_beta_sector.md`.
+
+## 2026-12-26 Drawdown goal round 1 (reports/goal_dd.md)
+- Main max DD -13.0% = 2024-03/04: stack -5.5%, buyback day trades -3.8% (267 of 373 trade days = 24% in ONE name), BTC -3.2%.
+- Portfolio DD throttle refuted (knife-edge, -10% to -20%). Buyback cap 12% per name: 67.7 / 2.99 / -11.3 (-1.5 CAGR).
+- Equal CAGR: buyback cap 12% + GLD 10% sleeve at 1.10x gross = 69.2 / 3.01 / -10.5, OOS 58.6 / -10.5. Needs 10% margin; gain mostly one episode.
