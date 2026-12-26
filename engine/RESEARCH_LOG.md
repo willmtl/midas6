@@ -18479,3 +18479,7 @@ blowout near-miss (2 episodes; spread now 15th pct, not cheap); main strategy re
 ## 2026-12-26 Drawdown goal round 2, fixed rules, no grid (reports/goal_dd2.md)
 - Buyback cap 12%/name 67.7 / -11.3; BTC vol target 60% 67.5 / -12.4; BTC sleeves <= 20% together 61.1 / -12.9; all three 58.7 / 3.06 / -10.7.
 - No rule cuts DD without cutting CAGR at 1.0x; stack-only episodes untouched. Equal CAGR + lower DD needs light margin (round 1, 1.10x).
+
+## 2026-12-26 Drawdown goal round 3, equal-CAGR candidate robustness (reports/goal_dd3.md)
+- Buyback cap 12%/name + GLD 10% at x1.10 gross: 69.2 / 3.01 / -10.5 vs main 69.2 / 2.99 / -13.0; OOS 58.6 / -10.5. Holds at 3% borrow spread and with best 10 days removed.
+- DD cut is one episode (2024-03); other drawdowns unchanged. Needs 10% margin. Not wired into plan_live.
