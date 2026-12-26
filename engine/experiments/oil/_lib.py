@@ -2,11 +2,11 @@
 import glob
 import numpy as np
 import pandas as pd
-from scipy.optimize import brentq
-from scipy.stats import norm
+from math import erf
 from engine import data
 
 FEE = 0.0065   # $0.65 per contract per leg, per share
+ncdf = lambda x: .5 * (1 + erf(x / 2 ** .5))
 
 
 def chains(tk, y0=2020, y1=2026):
@@ -42,12 +42,15 @@ def spot(c):
 
 def put_delta(px, S, K, T, r=0.):
     """Black-Scholes put delta from the option's mid (IV solved first); nan if price is outside no-arbitrage bounds."""
-    f = lambda v: K * np.exp(-r * T) * norm.cdf(-(np.log(S / K) + (r - v * v / 2) * T) / (v * T ** .5)) - S * norm.cdf(-(np.log(S / K) + (r + v * v / 2) * T) / (v * T ** .5)) - px
-    try:
-        v = brentq(f, 1e-3, 5.)
-    except ValueError:
+    d1 = lambda v: (np.log(S / K) + (r + v * v / 2) * T) / (v * T ** .5)
+    f = lambda v: K * np.exp(-r * T) * ncdf(-d1(v) + v * T ** .5) - S * ncdf(-d1(v)) - px
+    lo, hi = 1e-3, 5.
+    if not f(lo) < 0 < f(hi):
         return np.nan
-    return -norm.cdf(-(np.log(S / K) + (r + v * v / 2) * T) / (v * T ** .5))
+    for _ in range(60):   # bisection: put price rises with vol
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if f(mid) < 0 else (lo, mid)
+    return -ncdf(-d1(lo))
 
 
 def stats(r, lbl, w=40):
