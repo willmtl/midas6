@@ -401,12 +401,12 @@ Caveats: 12-25 #6, #28, #84, #87 beat the stack only on margin; `ideas100_rejudg
 | 379 | 2026-12-27 | 379 | BTC drift band instead of daily resizing | tested-neutral (cost check) | ideas100d_375_381_btc_sleeves.md | daily resize costs -0.07%; 20% band cuts IBIT trades 82%, Sharpe within 0.02 |
 | 380 | 2026-12-27 | 380 | BTC sleeve in IBIT hours only | realism cut (flagged) | ideas100d_375_381_btc_sleeves.md | IBIT-close execution: OOS -1.5 / -0.05, IS +0.0, ex-top10 -0.4 |
 | 381 | 2026-12-27 | 381 | Ungated sleeve via an IBIT 0.80-delta long-dated call | tested-refuted | ideas100d_375_381_btc_sleeves.md | Black-Scholes proxy: OOS -1.1 / -0.06; call minus shares -2.4% |
-| 382 | 2026-12-27 | 382 | Funding order when overlays are busy | untested | new_ideas_2026-12-27.md | |
-| 383 | 2026-12-27 | 383 | Put credit spread on overlay-heavy weeks | untested | new_ideas_2026-12-27.md | |
-| 384 | 2026-12-27 | 384 | Shares-leg trades via 0.80-delta calls in liquid names | untested | new_ideas_2026-12-27.md | |
-| 385 | 2026-12-27 | 385 | Buyback day trade via the 0.80-delta weekly call | untested | new_ideas_2026-12-27.md | |
-| 386 | 2026-12-27 | 386 | Swing trades held through a covered 0.30-delta call only while the stack is small | untested | new_ideas_2026-12-27.md | |
-| 387 | 2026-12-27 | 387 | Bills on overlay cash at the T+1 settlement lag | untested | new_ideas_2026-12-27.md | |
+| 382 | 2026-12-27 | 382 | Funding order when overlays are busy | tested-fragile | ideas100d_382_387_capital.md | th .85 mid: IS +3.6/+0.09, OOS +3.6/+0.05, ex-top10 +3.3/+0.08; half-spread calendar fills IS +2.0/+0.04, OOS +2.6/+0.01 (pass); natural fills fail; fill-dependent, needs combo paper test |
+| 383 | 2026-12-27 | 383 | Put credit spread on overlay-heavy weeks | tested-refuted | ideas100d_382_387_capital.md | th .5 (23 weeks): IS -0.2/-0.23, OOS -2.2/-0.16; every week OOS -17.3/-1.34, DD -62; ~28x hidden leverage |
+| 384 | 2026-12-27 | 384 | Shares-leg trades via 0.80-delta calls in liquid names | tested-fragile | ideas100d_382_387_capital.md | bid-ask<5% (59 trades, 15 OOS), delta-matched, freed capital to stack: IS +2.2/+0.02, OOS +2.8/+0.06, ex-top10 +1.7/+0.03; w/o 10 best diff days -4.9%; embedded leverage; <2% limit 12 trades fails |
+| 385 | 2026-12-27 | 385 | Buyback day trade via the 0.80-delta weekly call | tested-refuted | ideas100d_382_387_capital.md | 09:35 call bid-ask median 25.9%, 0 events <5%; any bid-ask IS -18.8/-0.67, OOS -16.6/-0.75 |
+| 386 | 2026-12-27 | 386 | Swing trades held through a covered 0.30-delta call only while the stack is small | tested-refuted | ideas100d_382_387_capital.md | th .70 (58 calls): IS -0.9/-0.02, OOS -0.6/-0.03; all thresholds lose |
+| 387 | 2026-12-27 | 387 | Bills on overlay cash at the T+1 settlement lag | realism-cut | ideas100d_382_387_capital.md | no bills on settlement day: IS -0.1, OOS -0.3/-0.01 on the baseline; tiny |
 | 388 | 2026-12-27 | 388 | VIX/VIX3M gate by leg | untested | new_ideas_2026-12-27.md | |
 | 389 | 2026-12-27 | 389 | BTC legs exempt from the equity gate, gated by BTC's own trend | untested | new_ideas_2026-12-27.md | |
 | 390 | 2026-12-27 | 390 | Shares leg x0.5 on the day after a QQQ 4%-down day | untested | new_ideas_2026-12-27.md | |

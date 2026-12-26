@@ -1,0 +1,255 @@
+### run 1 (SEC=382,383; 382 section superseded by run 2, 383 kept)
+== 383 put credit spread 0.20 / 0.05 on overlay-heavy Fridays (wheel flat), max loss = the put's capital
+    weeks 348; spread width median 3.5% of spot; per week (mid): spread mean +2.57% median +8.75% worst -100.0%, losing weeks 12%; put mean +0.179% worst -7.3%
+  th 0.5 fills mid: 23 weeks switched; worst week spread -14.42% of equity (put would have lost -13.93% more/less); stack weekly worst base -10.9% new -12.8%
+  SUM 383 th 0.5 mid                                   full 59.4% / 2.47 / -15.5% | IS +0.2 / -0.21 | OOS -2.2 / -0.16 | ex-top10 -0.9 / -0.19 | diff sum -2.34% w/o 10 best diff days -17.80% | changed days 23 | fail
+  th 0.5 fills half spread: 23 weeks switched; worst week spread -14.45% of equity (put would have lost -13.96% more/less); stack weekly worst base -10.9% new -12.8%
+  SUM 383 th 0.5 half-spread                           full 59.2% / 2.47 / -15.6% | IS -0.2 / -0.23 | OOS -2.2 / -0.16 | ex-top10 -1.1 / -0.20 | diff sum -3.44% w/o 10 best diff days -18.06% | changed days 23 | fail
+  th 0.3 fills mid: 63 weeks switched; worst week spread -18.25% of equity (put would have lost -17.56% more/less); stack weekly worst base -10.9% new -17.0%
+  SUM 383 th 0.3 mid                                   full 61.5% / 2.27 / -17.5% | IS +5.7 / -0.42 | OOS -3.8 / -0.37 | ex-top10 +0.7 / -0.39 | diff sum +9.98% w/o 10 best diff days -17.46% | changed days 63 | fail
+  th 0.3 fills half spread: 63 weeks switched; worst week spread -18.27% of equity (put would have lost -17.57% more/less); stack weekly worst base -10.9% new -17.1%
+  SUM 383 th 0.3 half-spread                           full 60.2% / 2.24 / -17.5% | IS +3.2 / -0.47 | OOS -3.9 / -0.37 | ex-top10 -0.5 / -0.42 | diff sum +4.31% w/o 10 best diff days -20.92% | changed days 63 | fail
+  th 0.0 fills mid: 177 weeks switched; worst week spread -41.49% of equity (put would have lost -39.72% more/less); stack weekly worst base -10.9% new -46.3%
+  SUM 383 th 0.0 mid                                   full 48.3% / 1.24 / -62.3% | IS -7.6 / -1.50 | OOS -16.8 / -1.33 | ex-top10 -12.5 / -1.36 | diff sum -14.06% w/o 10 best diff days -57.89% | changed days 177 | fail
+  th 0.0 fills half spread: 177 weeks switched; worst week spread -41.49% of equity (put would have lost -39.72% more/less); stack weekly worst base -10.9% new -46.3%
+  SUM 383 th 0.0 half-spread                           full 45.4% / 1.19 / -62.4% | IS -12.6 / -1.57 | OOS -17.3 / -1.34 | ex-top10 -15.0 / -1.41 | diff sum -27.48% w/o 10 best diff days -69.19% | changed days 177 | fail
+
+
+### run 2 (SEC=382 with fill haircut)
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+row                                full CAGR / Sharpe / DD | IS | OOS | ex-2020 | ex best 10 days of the mix | CAGR by year [2020, 2021, 2022, 2023, 2024, 2025, 2026]
+RERUN MAIN (main weights w0)        60.3% 2.66 -12.4% | IS  70.5% 2.93 -11.6% | OOS  48.1% 2.29 -12.4% | ex-2020  52.3% 2.50 | ex best 10 days  49.9% 2.39 | +131% +23% +72% +82% +35% +81% +34%
+RERUN MAIN refit (IS Sharpe >= w0's)  61.1% 2.66 -12.6% | IS  72.0% 2.93 -11.9% | OOS  48.0% 2.27 -12.6% | ex-2020  52.1% 2.48 | ex best 10 days  50.3% 2.39 | +142% +24% +71% +80% +36% +78% +34%
+    w0: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 12%, btc sleeve 18%, btc capitulation 40%; IS Sharpe floor 2.926
+    refit: shares 72%, buyback 20%, bull call 4%, btc sleeve gated 16%, btc sleeve 18%, btc capitulation 36%
+
+overlay use at main weights: median 0.24, > 0.5 on 10% of days, > 0.7 2%, > 0.85 0%, max 0.98
+
+== 382 funding order: calendars / put spreads kept full until overlays use > 85%, wheel shrinks first
+    stack (G0)                   excess CAGR  36.2% Sharpe 2.01 | IS Sharpe 2.26 OOS 1.68
+      wheel part                 excess CAGR  21.6% Sharpe 1.49 | IS Sharpe 1.75 OOS 1.08
+      spreads + calendars part   excess CAGR  15.4% Sharpe 1.63 | IS Sharpe 1.46 OOS 1.82
+  th 0.85 debit 4%: extra spread/calendar size mean 0.24 (max 0.84); wheel cut mean 0.010; days with extra size 1714; extra P&L spreads/calendars +17.53%, wheel -1.73%, cost -0.10%
+    top-5 drawdowns -12.4%, -11.7%, -8.6%, -8.2%, -8.1%
+  SUM 382 th 0.85 debit 4%                             full 64.0% / 2.73 / -12.4% | IS +3.6 / +0.09 | OOS +3.6 / +0.05 | ex-top10 +3.3 / +0.08 | diff sum +15.70% w/o 10 best diff days +8.60% | changed days 1713 | PASS
+  SUM 382 th 0.85 control: spread/calendar add only    full 64.4% / 2.74 / -12.4% | IS +4.2 / +0.10 | OOS +3.9 / +0.05 | ex-top10 +3.6 / +0.08 | diff sum +17.53% w/o 10 best diff days +10.21% | changed days 1713 | PASS
+  SUM 382 th 0.85 control: wheel cut only              full 59.9% / 2.66 / -12.4% | IS -0.6 / -0.01 | OOS -0.2 / -0.00 | ex-top10 -0.4 / -0.01 | diff sum -1.83% w/o 10 best diff days -2.31% | changed days 1555 | fail
+  SUM 382 th 0.85 debit 4%, calendars at half-spread fills full 62.6% / 2.69 / -12.5% | IS +2.0 / +0.04 | OOS +2.6 / +0.01 | ex-top10 +2.1 / +0.03 | diff sum +10.21% w/o 10 best diff days +3.19% | changed days 1714 | PASS
+  SUM 382 th 0.85 debit 4%, calendars at natural fills full 61.3% / 2.64 / -12.6% | IS +0.5 / -0.01 | OOS +1.6 / -0.03 | ex-top10 +0.8 / -0.02 | diff sum +4.71% w/o 10 best diff days -2.22% | changed days 1713 | fail
+      2020: extra +3.32%      2021: extra -1.48%      2022: extra +3.76%      2023: extra +2.52%      2024: extra +1.27%      2025: extra +5.11%      2026: extra +1.20%
+  th 0.85 debit 8%: extra spread/calendar size mean 0.24 (max 0.84); wheel cut mean 0.020; days with extra size 1714; extra P&L spreads/calendars +17.53%, wheel -3.46%, cost -0.20%
+    top-5 drawdowns -12.3%, -11.7%, -8.6%, -8.2%, -8.0%
+  SUM 382 th 0.85 debit 8%                             full 63.5% / 2.73 / -12.3% | IS +3.0 / +0.08 | OOS +3.4 / +0.05 | ex-top10 +2.9 / +0.07 | diff sum +13.87% w/o 10 best diff days +6.86% | changed days 1714 | PASS
+  th 0.70 debit 4%: extra spread/calendar size mean 0.24 (max 0.70); wheel cut mean 0.010; days with extra size 1714; extra P&L spreads/calendars +15.90%, wheel -1.58%, cost -0.10%
+    top-5 drawdowns -12.4%, -11.7%, -8.6%, -8.2%, -8.1%
+  SUM 382 th 0.70 debit 4%                             full 63.6% / 2.72 / -12.4% | IS +3.4 / +0.09 | OOS +3.1 / +0.03 | ex-top10 +3.0 / +0.07 | diff sum +14.22% w/o 10 best diff days +7.96% | changed days 1713 | PASS
+  SUM 382 th 0.70 control: spread/calendar add only    full 64.0% / 2.73 / -12.4% | IS +4.0 / +0.10 | OOS +3.2 / +0.03 | ex-top10 +3.3 / +0.07 | diff sum +15.90% w/o 10 best diff days +9.56% | changed days 1713 | PASS
+  SUM 382 th 0.70 control: wheel cut only              full 60.0% / 2.66 / -12.4% | IS -0.6 / -0.01 | OOS -0.2 / -0.00 | ex-top10 -0.3 / -0.00 | diff sum -1.68% w/o 10 best diff days -2.11% | changed days 1555 | fail
+  SUM 382 th 0.70 debit 4%, calendars at half-spread fills full 62.3% / 2.68 / -12.5% | IS +1.9 / +0.04 | OOS +2.1 / -0.01 | ex-top10 +1.8 / +0.02 | diff sum +8.81% w/o 10 best diff days +2.62% | changed days 1714 | fail
+  SUM 382 th 0.70 debit 4%, calendars at natural fills full 61.0% / 2.63 / -12.6% | IS +0.3 / -0.01 | OOS +1.1 / -0.05 | ex-top10 +0.6 / -0.03 | diff sum +3.40% w/o 10 best diff days -2.72% | changed days 1713 | fail
+      2020: extra +3.06%      2021: extra -1.48%      2022: extra +3.78%      2023: extra +2.39%      2024: extra +1.27%      2025: extra +3.99%      2026: extra +1.20%
+  th 0.70 debit 8%: extra spread/calendar size mean 0.24 (max 0.70); wheel cut mean 0.019; days with extra size 1714; extra P&L spreads/calendars +15.90%, wheel -3.16%, cost -0.20%
+    top-5 drawdowns -12.3%, -11.7%, -8.6%, -8.2%, -8.1%
+  SUM 382 th 0.70 debit 8%                             full 63.2% / 2.72 / -12.3% | IS +2.9 / +0.08 | OOS +2.9 / +0.03 | ex-top10 +2.7 / +0.06 | diff sum +12.54% w/o 10 best diff days +6.32% | changed days 1714 | PASS
+
+
+### run 3 (SEC=384,385,386,387)
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+row                                full CAGR / Sharpe / DD | IS | OOS | ex-2020 | ex best 10 days of the mix | CAGR by year [2020, 2021, 2022, 2023, 2024, 2025, 2026]
+RERUN MAIN (main weights w0)        60.3% 2.66 -12.4% | IS  70.5% 2.93 -11.6% | OOS  48.1% 2.29 -12.4% | ex-2020  52.3% 2.50 | ex best 10 days  49.9% 2.39 | +131% +23% +72% +82% +35% +81% +34%
+RERUN MAIN refit (IS Sharpe >= w0's)  61.1% 2.66 -12.6% | IS  72.0% 2.93 -11.9% | OOS  48.0% 2.27 -12.6% | ex-2020  52.1% 2.48 | ex best 10 days  50.3% 2.39 | +142% +24% +71% +80% +36% +78% +34%
+    w0: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 12%, btc sleeve 18%, btc capitulation 40%; IS Sharpe floor 2.926
+    refit: shares 72%, buyback 20%, bull call 4%, btc sleeve gated 16%, btc sleeve 18%, btc capitulation 36%
+
+overlay use at main weights: median 0.24, > 0.5 on 10% of days, > 0.7 2%, > 0.85 0%, max 0.98
+
+== 384 shares-leg trades via the 0.80-delta ~60 DTE call (bid-ask < 2% of mid at entry)
+  -- entry bid-ask limit 2%
+    trades 126; skipped {'nochain': 14, 'noexp': 7, 'wide': 93, 'nomark': 0}; liquid enough and marked: 12 (IS 8, OOS 4)
+    entry bid-ask of the 0.80-delta call: median 4.4%, share < 2%: 11%
+    used calls: delta median 0.81, premium median 18.1% of spot, extrinsic at the ask median 3.28% (mean 3.28%); per trade call (1 per share) +7.81% vs shares +9.94% (median diff -2.27%); delta-matched +9.69%
+        t          d   delta    prem     ext    call      dm      sh
+1    AAPL 2025-04-11  0.7821  0.1489  0.0320  0.0240  0.0307  0.0668
+14      C 2025-04-11  0.8026  0.1849  0.0367  0.1825  0.2274  0.1830
+27    DVN 2023-03-24  0.8103  0.1718  0.0307  0.1170  0.1444  0.1135
+28      F 2022-10-11  0.7793  0.1747  0.0398  0.1194  0.1532  0.1832
+36     GM 2022-03-15  0.8171  0.1982  0.0290 -0.0617 -0.0755 -0.0122
+66    NKE 2022-03-14  0.8047  0.1778  0.0283  0.0396  0.0491  0.0545
+70   ORCL 2025-04-11  0.8103  0.2074  0.0385  0.1504  0.1856  0.1380
+71    PDD 2023-05-19  0.8115  0.2148  0.0408  0.1627  0.2005  0.1932
+93   TSLA 2021-03-19  0.8059  0.2090  0.0336  0.0776  0.0963  0.1790
+95   TSLA 2024-04-03  0.8243  0.1642  0.0254  0.1182  0.1434  0.0260
+97    TSM 2022-04-18  0.7719  0.1109  0.0221 -0.0688 -0.0892 -0.0714
+100   UAL 2021-12-14  0.7858  0.1909  0.0367  0.0761  0.0969  0.1395
+384 ba<2% calls 1 per share, no capital freed (main weights + fixed)  60.1% 2.66 -12.5% | IS  70.0% 2.91 -11.6% | OOS  48.2% 2.30 -12.5% | ex-2020  52.1% 2.50 | ex best 10 days  49.7% 2.39 | +131% +22% +71% +82% +35% +81% +34%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR -0.5 Sharpe -0.01 | OOS CAGR +0.1 Sharpe +0.01 | ex-top10 CAGR -0.2 Sharpe -0.00 | FAIL (IS, ex-top10)
+    top-5 drawdowns -12.5%, -11.6%, -8.9%, -8.5%, -8.1%
+  SUM 384 ba<2% calls 1 per share, no capital freed    full 60.1% / 2.66 / -12.5% | IS -0.5 / -0.01 | OOS +0.1 / +0.01 | ex-top10 -0.2 / -0.00 | diff sum -0.92% w/o 10 best diff days -4.84% | changed days 149 | fail
+384 ba<2% calls 1 per share, freed capital to stack (main weights + fixed)  60.5% 2.66 -12.7% | IS  70.3% 2.92 -11.6% | OOS  48.7% 2.31 -12.7% | ex-2020  52.5% 2.51 | ex best 10 days  50.1% 2.40 | +131% +22% +72% +82% +35% +83% +34%
+    max use 89% (IS 83%)
+    goal vs rerun main: IS CAGR -0.2 Sharpe -0.01 | OOS CAGR +0.6 Sharpe +0.02 | ex-top10 CAGR +0.2 Sharpe +0.00 | FAIL (IS)
+    top-5 drawdowns -12.7%, -11.6%, -8.9%, -8.5%, -8.1%
+  SUM 384 ba<2% calls 1 per share, freed capital to stack full 60.5% / 2.66 / -12.7% | IS -0.2 / -0.01 | OOS +0.6 / +0.02 | ex-top10 +0.2 / +0.00 | diff sum +0.81% w/o 10 best diff days -3.94% | changed days 167 | fail
+    max overlay use 89%
+384 ba<2% calls delta-matched, no capital freed (main weights + fixed)  60.3% 2.66 -12.5% | IS  70.2% 2.92 -11.6% | OOS  48.4% 2.30 -12.5% | ex-2020  52.3% 2.50 | ex best 10 days  49.9% 2.39 | +131% +22% +71% +83% +35% +81% +34%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR -0.3 Sharpe -0.01 | OOS CAGR +0.3 Sharpe +0.01 | ex-top10 CAGR +0.0 Sharpe +0.00 | FAIL (IS)
+    top-5 drawdowns -12.5%, -11.6%, -8.9%, -8.5%, -8.1%
+  SUM 384 ba<2% calls delta-matched, no capital freed  full 60.3% / 2.66 / -12.5% | IS -0.3 / -0.01 | OOS +0.3 / +0.01 | ex-top10 +0.0 / +0.00 | diff sum -0.11% w/o 10 best diff days -4.63% | changed days 149 | fail
+384 ba<2% calls delta-matched, freed capital to stack (main weights + fixed)  60.7% 2.67 -12.8% | IS  70.5% 2.92 -11.6% | OOS  48.9% 2.31 -12.8% | ex-2020  52.7% 2.51 | ex best 10 days  50.2% 2.40 | +131% +22% +72% +83% +35% +83% +34%
+    max use 90% (IS 83%)
+    goal vs rerun main: IS CAGR -0.0 Sharpe -0.01 | OOS CAGR +0.8 Sharpe +0.02 | ex-top10 CAGR +0.3 Sharpe +0.01 | FAIL (IS)
+    top-5 drawdowns -12.8%, -11.6%, -8.9%, -8.5%, -8.1%
+  SUM 384 ba<2% calls delta-matched, freed capital to stack full 60.7% / 2.67 / -12.8% | IS -0.0 / -0.01 | OOS +0.8 / +0.02 | ex-top10 +0.3 / +0.01 | diff sum +1.52% w/o 10 best diff days -3.84% | changed days 167 | fail
+    max overlay use 90%
+  -- entry bid-ask limit 5%
+    trades 126; skipped {'nochain': 14, 'noexp': 7, 'wide': 44, 'nomark': 2}; liquid enough and marked: 59 (IS 44, OOS 15)
+    entry bid-ask of the 0.80-delta call: median 4.4%, share < 2%: 11%
+    used calls: delta median 0.80, premium median 17.8% of spot, extrinsic at the ask median 3.26% (mean 3.39%); per trade call (1 per share) +7.19% vs shares +7.84% (median diff -0.70%); delta-matched +8.96%
+        t          d   delta    prem     ext    call      dm      sh
+0     AAL 2021-12-14  0.8015  0.2099  0.0378  0.0562  0.0701  0.1308
+1    AAPL 2025-04-11  0.7821  0.1489  0.0320  0.0240  0.0307  0.0668
+5    ADBE 2025-04-11  0.7908  0.1739  0.0392  0.0853  0.1078  0.0906
+6    AMZN 2022-10-31  0.8007  0.1381  0.0265 -0.0947 -0.1183 -0.0928
+8    AVGO 2025-04-11  0.8043  0.1836  0.0355  0.1086  0.1350  0.1796
+10     BA 2022-05-19  0.8149  0.2069  0.0327  0.0527  0.0647  0.0720
+11     BA 2024-02-14  0.8061  0.1158  0.0254 -0.0875 -0.1086 -0.1146
+13      C 2022-10-07  0.7874  0.1422  0.0311  0.0474  0.0602  0.0440
+14      C 2025-04-11  0.8026  0.1849  0.0367  0.1825  0.2274  0.1830
+15    CAT 2022-07-13  0.7899  0.1349  0.0263  0.0707  0.0896  0.0875
+16    CCL 2021-07-26  0.7813  0.1706  0.0341 -0.0345 -0.0442  0.0096
+17    CCL 2021-12-16  0.7644  0.1935  0.0472  0.1736  0.2271  0.1805
+18    CRM 2022-02-04  0.7926  0.1619  0.0286 -0.0924 -0.1165 -0.0557
+19    CRM 2022-03-08  0.8045  0.2030  0.0360  0.0544  0.0676  0.1265
+20    CRM 2025-04-11  0.7935  0.1769  0.0396  0.0959  0.1208  0.0832
+25     DE 2022-07-15  0.8098  0.1537  0.0270  0.1839  0.2271  0.1821
+27    DVN 2023-03-24  0.8103  0.1718  0.0307  0.1170  0.1444  0.1135
+28      F 2022-10-11  0.7793  0.1747  0.0398  0.1194  0.1532  0.1832
+29    FCX 2022-05-19  0.8062  0.1865  0.0308  0.1348  0.1672  0.1600
+30    FCX 2022-07-11  0.8202  0.2174  0.0349  0.1059  0.1291  0.1254
+32    FIS 2021-10-28  0.8174  0.1233  0.0170 -0.0599 -0.0733 -0.0455
+33     GE 2022-06-30  0.8178  0.1602  0.0240  0.1406  0.1719  0.1693
+34     GE 2022-10-10  0.8171  0.1862  0.0326  0.1670  0.2043  0.1683
+35     GM 2022-03-04  0.8669  0.1922  0.0177 -0.0083 -0.0095 -0.0066
+36     GM 2022-03-15  0.8171  0.1982  0.0290 -0.0617 -0.0755 -0.0122
+37     GM 2023-05-17  0.8068  0.1341  0.0281  0.0940  0.1165  0.1301
+40     GS 2025-04-11  0.7957  0.1932  0.0427  0.1497  0.1881  0.1645
+41   INTC 2020-03-12  0.7975  0.2975  0.0661  0.1888  0.2368  0.1279
+44     JD 2022-01-05  0.8330  0.2388  0.0322  0.1849  0.2219  0.0949
+47   LRCX 2022-03-11  0.8017  0.2107  0.0382 -0.0106 -0.0132 -0.0129
+48   LRCX 2022-10-10  0.8075  0.2327  0.0453  0.1970  0.2440  0.1340
+50   LULU 2025-04-11  0.8090  0.2465  0.0510  0.1019  0.1260  0.0910
+53   META 2020-03-17  0.8062  0.2409  0.0440  0.1422  0.1764  0.1596
+58   MRNA 2023-08-21  0.7982  0.1846  0.0398 -0.0626 -0.0784  0.0211
+60     MS 2022-07-07  0.7907  0.1117  0.0209  0.0870  0.1101  0.1254
+62     MS 2022-10-17  0.7763  0.1206  0.0280  0.1543  0.1987  0.1673
+64   MSFT 2026-02-18  0.8002  0.1085  0.0219 -0.0307 -0.0383  0.0055
+66    NKE 2022-03-14  0.8047  0.1778  0.0283  0.0396  0.0491  0.0545
+67    NOW 2025-03-31  0.8072  0.1480  0.0272  0.1452  0.1799  0.0399
+69   ORCL 2022-10-10  0.8029  0.1494  0.0284  0.2142  0.2667  0.1875
+70   ORCL 2025-04-11  0.8103  0.2074  0.0385  0.1504  0.1856  0.1380
+71    PDD 2023-05-19  0.8115  0.2148  0.0408  0.1627  0.2005  0.1932
+75    PFE 2023-10-16  0.8202  0.0872  0.0189 -0.0775 -0.0945 -0.0899
+76   PYPL 2025-04-11  0.8072  0.1997  0.0385  0.1174  0.1455  0.1607
+80   SBUX 2022-03-14  0.7622  0.1526  0.0354 -0.0082 -0.0108 -0.0097
+81   SBUX 2022-05-06  0.8511  0.1692  0.0187  0.0150  0.0177  0.0334
+82   SBUX 2022-05-17  0.8172  0.1397  0.0214 -0.0034 -0.0041 -0.0230
+84   SCHW 2023-03-23  0.8056  0.2467  0.0503 -0.0340 -0.0422 -0.0383
+85     SE 2022-01-14  0.8048  0.2465  0.0464 -0.1980 -0.2460 -0.1186
+86   SHOP 2025-04-11  0.8235  0.2748  0.0512  0.2049  0.2488  0.0832
+87      T 2020-10-27  0.7668  0.0888  0.0175  0.0691  0.0901  0.0507
+88      T 2022-10-10  0.7872  0.1181  0.0242  0.1906  0.2421  0.1793
+93   TSLA 2021-03-19  0.8059  0.2090  0.0336  0.0776  0.0963  0.1790
+95   TSLA 2024-04-03  0.8243  0.1642  0.0254  0.1182  0.1434  0.0260
+96   TSLA 2025-03-18  0.7918  0.2297  0.0508  0.1897  0.2396  0.0901
+97    TSM 2022-04-18  0.7719  0.1109  0.0221 -0.0688 -0.0892 -0.0714
+100   UAL 2021-12-14  0.7858  0.1909  0.0367  0.0761  0.0969  0.1395
+102   WFC 2022-07-01  0.8086  0.1465  0.0233  0.0676  0.0836  0.1330
+103  XPEV 2022-03-11  0.7971  0.3055  0.0694  0.1179  0.1478  0.0492
+384 ba<5% calls 1 per share, no capital freed (main weights + fixed)  60.0% 2.66 -12.4% | IS  69.5% 2.90 -11.6% | OOS  48.6% 2.31 -12.4% | ex-2020  51.9% 2.49 | ex best 10 days  49.5% 2.38 | +131% +22% +70% +81% +35% +82% +33%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR -1.0 Sharpe -0.02 | OOS CAGR +0.5 Sharpe +0.02 | ex-top10 CAGR -0.4 Sharpe -0.01 | FAIL (IS, ex-top10)
+    top-5 drawdowns -12.4%, -11.6%, -8.7%, -8.1%, -7.8%
+  SUM 384 ba<5% calls 1 per share, no capital freed    full 60.0% / 2.66 / -12.4% | IS -1.0 / -0.02 | OOS +0.5 / +0.02 | ex-top10 -0.4 / -0.01 | diff sum -1.37% w/o 10 best diff days -12.46% | changed days 454 | fail
+384 ba<5% calls 1 per share, freed capital to stack (main weights + fixed)  62.1% 2.68 -12.7% | IS  71.8% 2.93 -11.6% | OOS  50.4% 2.34 -12.7% | ex-2020  54.0% 2.52 | ex best 10 days  51.1% 2.41 | +133% +22% +77% +82% +35% +88% +34%
+    max use 80% (IS 80%)
+    goal vs rerun main: IS CAGR +1.3 Sharpe +0.00 | OOS CAGR +2.3 Sharpe +0.05 | ex-top10 CAGR +1.2 Sharpe +0.01 | PASS
+    top-5 drawdowns -12.7%, -11.6%, -8.7%, -8.4%, -8.0%
+  SUM 384 ba<5% calls 1 per share, freed capital to stack full 62.1% / 2.68 / -12.7% | IS +1.3 / +0.00 | OOS +2.3 / +0.05 | ex-top10 +1.2 / +0.01 | diff sum +7.74% w/o 10 best diff days -6.93% | changed days 492 | PASS
+    max overlay use 80%
+384 ba<5% calls delta-matched, no capital freed (main weights + fixed)  60.9% 2.67 -12.5% | IS  70.5% 2.92 -11.6% | OOS  49.3% 2.33 -12.5% | ex-2020  52.7% 2.50 | ex best 10 days  50.2% 2.40 | +132% +22% +72% +82% +35% +84% +33%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR +0.0 Sharpe -0.01 | OOS CAGR +1.1 Sharpe +0.04 | ex-top10 CAGR +0.3 Sharpe +0.01 | FAIL (IS)
+    top-5 drawdowns -12.5%, -11.6%, -8.7%, -8.1%, -7.9%
+  SUM 384 ba<5% calls delta-matched, no capital freed  full 60.9% / 2.67 / -12.5% | IS +0.0 / -0.01 | OOS +1.1 / +0.04 | ex-top10 +0.3 / +0.01 | diff sum +2.39% w/o 10 best diff days -9.94% | changed days 454 | fail
+384 ba<5% calls delta-matched, freed capital to stack (main weights + fixed)  62.8% 2.70 -12.8% | IS  72.7% 2.94 -11.6% | OOS  50.9% 2.35 -12.8% | ex-2020  54.8% 2.53 | ex best 10 days  51.6% 2.42 | +134% +22% +79% +82% +35% +91% +34%
+    max use 80% (IS 80%)
+    goal vs rerun main: IS CAGR +2.2 Sharpe +0.02 | OOS CAGR +2.8 Sharpe +0.06 | ex-top10 CAGR +1.7 Sharpe +0.03 | PASS
+    top-5 drawdowns -12.8%, -11.6%, -8.7%, -8.3%, -8.1%
+  SUM 384 ba<5% calls delta-matched, freed capital to stack full 62.8% / 2.70 / -12.8% | IS +2.2 / +0.02 | OOS +2.8 / +0.06 | ex-top10 +1.7 / +0.03 | diff sum +11.01% w/o 10 best diff days -4.90% | changed days 492 | PASS
+    max overlay use 80%
+
+== 386 0.30-delta weekly covered calls on shares-leg trades on Fridays with overlay use > 70%
+  overlay use > 0.7: 58 calls sold, per call -1.58% mean / -1.08% median of spot
+386 covered calls when overlay use > 0.7 (main weights + fixed)  59.6% 2.64 -12.4% | IS  69.6% 2.91 -11.6% | OOS  47.5% 2.26 -12.4% | ex-2020  52.0% 2.49 | ex best 10 days  49.2% 2.37 | +126% +23% +72% +82% +35% +78% +34%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR -0.9 Sharpe -0.02 | OOS CAGR -0.6 Sharpe -0.03 | ex-top10 CAGR -0.7 Sharpe -0.02 | FAIL (IS, OOS, ex-top10)
+    top-5 drawdowns -12.4%, -11.6%, -8.9%, -8.5%, -8.1%
+  SUM 386 covered calls when overlay use > 0.7         full 59.6% / 2.64 / -12.4% | IS -0.9 / -0.02 | OOS -0.6 / -0.03 | ex-top10 -0.7 / -0.02 | diff sum -3.29% w/o 10 best diff days -3.76% | changed days 11 | fail
+  overlay use > 0.5: 89 calls sold, per call -1.23% mean / -0.35% median of spot
+386 covered calls when overlay use > 0.5 (main weights + fixed)  59.4% 2.64 -12.4% | IS  69.4% 2.90 -11.6% | OOS  47.5% 2.26 -12.4% | ex-2020  51.8% 2.48 | ex best 10 days  49.1% 2.37 | +126% +23% +71% +82% +35% +78% +34%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR -1.2 Sharpe -0.02 | OOS CAGR -0.6 Sharpe -0.03 | ex-top10 CAGR -0.8 Sharpe -0.03 | FAIL (IS, OOS, ex-top10)
+    top-5 drawdowns -12.4%, -11.6%, -8.9%, -8.5%, -8.3%
+  SUM 386 covered calls when overlay use > 0.5         full 59.4% / 2.64 / -12.4% | IS -1.2 / -0.02 | OOS -0.6 / -0.03 | ex-top10 -0.8 / -0.03 | diff sum -3.94% w/o 10 best diff days -5.03% | changed days 30 | fail
+  overlay use > -1.0: 146 calls sold, per call -0.98% mean / +0.33% median of spot
+386 covered calls when overlay use > -1.0 (main weights + fixed)  59.1% 2.63 -12.4% | IS  68.8% 2.88 -11.6% | OOS  47.5% 2.26 -12.4% | ex-2020  51.3% 2.47 | ex best 10 days  48.9% 2.36 | +128% +22% +68% +82% +34% +78% +34%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR -1.7 Sharpe -0.04 | OOS CAGR -0.7 Sharpe -0.03 | ex-top10 CAGR -1.0 Sharpe -0.04 | FAIL (IS, OOS, ex-top10)
+    top-5 drawdowns -12.4%, -11.6%, -8.8%, -8.5%, -8.4%
+  SUM 386 covered calls when overlay use > -1.0        full 59.1% / 2.63 / -12.4% | IS -1.7 / -0.04 | OOS -0.7 / -0.03 | ex-top10 -1.0 / -0.04 | diff sum -5.17% w/o 10 best diff days -6.73% | changed days 68 | fail
+
+== 385 buyback day trade via the 0.80-delta nearest-week call (chain5m 09:35 ask -> 15:50 bid)
+    rebuilt buyback stream vs O0['buyback']: corr 0.998, sums +1.60 / +1.54
+    events 665; with a 09:35 and 15:50 quote: 197 (IS 97, OOS 100)
+    call: dte median 8, delta 0.81, bid-ask at 09:35 median 25.9% of mid, premium 8.0% of spot; per event call (ask->bid) -2.62% (mid->mid +0.17%) vs shares raw +0.55% - 0.10% cost
+  bid-ask < 2%: 0 events by call (IS 0, OOS 0)
+385 calls ba<2%, no capital freed (main weights + fixed)  60.3% 2.66 -12.4% | IS  70.5% 2.93 -11.6% | OOS  48.1% 2.29 -12.4% | ex-2020  52.3% 2.50 | ex best 10 days  49.9% 2.39 | +131% +23% +72% +82% +35% +81% +34%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR +0.0 Sharpe +0.00 | OOS CAGR +0.0 Sharpe +0.00 | ex-top10 CAGR +0.0 Sharpe +0.00 | FAIL (IS, OOS, ex-top10)
+    top-5 drawdowns -12.4%, -11.6%, -8.9%, -8.5%, -8.1%
+  SUM 385 calls ba<2%, no capital freed                full 60.3% / 2.66 / -12.4% | IS +0.0 / +0.00 | OOS +0.0 / +0.00 | ex-top10 +0.0 / +0.00 | diff sum +0.00% w/o 10 best diff days +0.00% | changed days 0 | fail
+385 calls ba<2%, freed capital to stack (main weights + fixed)  60.4% 2.66 -12.4% | IS  70.6% 2.93 -11.6% | OOS  48.1% 2.29 -12.4% | ex-2020  52.3% 2.50 | ex best 10 days  49.9% 2.40 | +131% +23% +72% +82% +35% +81% +34%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR +0.1 Sharpe +0.00 | OOS CAGR +0.0 Sharpe +0.00 | ex-top10 CAGR +0.0 Sharpe +0.00 | FAIL (OOS)
+    top-5 drawdowns -12.4%, -11.6%, -8.9%, -8.5%, -8.1%
+  SUM 385 calls ba<2%, freed capital to stack          full 60.4% / 2.66 / -12.4% | IS +0.1 / +0.00 | OOS +0.0 / +0.00 | ex-top10 +0.0 / +0.00 | diff sum +0.21% w/o 10 best diff days +0.00% | changed days 2 | fail
+  bid-ask < 5%: 0 events by call (IS 0, OOS 0)
+385 calls ba<5%, no capital freed (main weights + fixed)  60.3% 2.66 -12.4% | IS  70.5% 2.93 -11.6% | OOS  48.1% 2.29 -12.4% | ex-2020  52.3% 2.50 | ex best 10 days  49.9% 2.39 | +131% +23% +72% +82% +35% +81% +34%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR +0.0 Sharpe +0.00 | OOS CAGR +0.0 Sharpe +0.00 | ex-top10 CAGR +0.0 Sharpe +0.00 | FAIL (IS, OOS, ex-top10)
+    top-5 drawdowns -12.4%, -11.6%, -8.9%, -8.5%, -8.1%
+  SUM 385 calls ba<5%, no capital freed                full 60.3% / 2.66 / -12.4% | IS +0.0 / +0.00 | OOS +0.0 / +0.00 | ex-top10 +0.0 / +0.00 | diff sum +0.00% w/o 10 best diff days +0.00% | changed days 0 | fail
+385 calls ba<5%, freed capital to stack (main weights + fixed)  60.4% 2.66 -12.4% | IS  70.6% 2.93 -11.6% | OOS  48.1% 2.29 -12.4% | ex-2020  52.3% 2.50 | ex best 10 days  49.9% 2.40 | +131% +23% +72% +82% +35% +81% +34%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR +0.1 Sharpe +0.00 | OOS CAGR +0.0 Sharpe +0.00 | ex-top10 CAGR +0.0 Sharpe +0.00 | FAIL (OOS)
+    top-5 drawdowns -12.4%, -11.6%, -8.9%, -8.5%, -8.1%
+  SUM 385 calls ba<5%, freed capital to stack          full 60.4% / 2.66 / -12.4% | IS +0.1 / +0.00 | OOS +0.0 / +0.00 | ex-top10 +0.0 / +0.00 | diff sum +0.21% w/o 10 best diff days +0.00% | changed days 2 | fail
+  bid-ask < 100%: 190 events by call (IS 93, OOS 97)
+385 calls ba<100%, no capital freed (main weights + fixed)  41.2% 1.92 -15.6% | IS  49.7% 2.18 -15.6% | OOS  31.1% 1.53 -12.2% | ex-2020  32.8% 1.64 | ex best 10 days  32.0% 1.60 | +119% +4% +45% +62% +20% +56% +21%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR -20.9 Sharpe -0.74 | OOS CAGR -17.1 Sharpe -0.76 | ex-top10 CAGR -17.9 Sharpe -0.79 | FAIL (IS, OOS, ex-top10)
+    top-5 drawdowns -15.6%, -12.2%, -11.6%, -9.6%, -9.5%
+  SUM 385 calls ba<100%, no capital freed              full 41.2% / 1.92 / -15.6% | IS -20.9 / -0.74 | OOS -17.1 / -0.76 | ex-top10 -17.9 / -0.79 | diff sum -86.37% w/o 10 best diff days -89.15% | changed days 162 | fail
+385 calls ba<100%, freed capital to stack (main weights + fixed)  42.5% 1.96 -15.2% | IS  51.7% 2.25 -15.2% | OOS  31.5% 1.54 -12.5% | ex-2020  33.9% 1.68 | ex best 10 days  33.2% 1.65 | +122% +5% +46% +65% +20% +56% +21%
+    max use 98% (IS 77%)
+    goal vs rerun main: IS CAGR -18.8 Sharpe -0.67 | OOS CAGR -16.6 Sharpe -0.75 | ex-top10 CAGR -16.7 Sharpe -0.74 | FAIL (IS, OOS, ex-top10)
+    top-5 drawdowns -15.2%, -12.5%, -11.6%, -9.6%, -9.2%
+  SUM 385 calls ba<100%, freed capital to stack        full 42.5% / 1.96 / -15.2% | IS -18.8 / -0.67 | OOS -16.6 / -0.75 | ex-top10 -16.7 / -0.74 | diff sum -80.00% w/o 10 best diff days -83.76% | changed days 296 | fail
+
+== 387 realism: no bills on cash released by an overlay sale, on its T+1 settlement day
+  net: released cash mean 3.9% of equity per day; lost bills 0.79% over the sample
+  SUM 387 corrected baseline (net)                     full 60.2% / 2.66 / -12.4% | IS -0.1 / -0.00 | OOS -0.3 / -0.01 | ex-top10 -0.2 / -0.01 | diff sum -0.79% w/o 10 best diff days -0.79% | changed days 334 | fail
+  gross per leg: released cash mean 4.1% of equity per day; lost bills 0.84% over the sample
+  SUM 387 corrected baseline (gross per leg)           full 60.1% / 2.66 / -12.4% | IS -0.1 / -0.00 | OOS -0.3 / -0.01 | ex-top10 -0.2 / -0.01 | diff sum -0.84% w/o 10 best diff days -0.84% | changed days 357 | fail

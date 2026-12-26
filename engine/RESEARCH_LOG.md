@@ -18758,3 +18758,13 @@ Can the four leads that beat the stack only on margin add CAGR and Sharpe to the
 - 365 + 355 (also skip a 5-session run-up >= 8%): 63.0 / 2.75 / -11.8, +4.5/+0.13, +0.6/+0.02, +2.2/+0.09, 137 events, -1.7% without its 10 best days, 6 of 7 years positive. POSITIVE, best version; paper first.
 - Killed: 355 run-up skip alone (OOS -0.3), 356 gap rules (big-gap trades are good OOS), 357 first program (worse OOS), 358 authorization <= cash (OOS Sharpe -0.03; cash only, not point-in-time), 359 dividend raise (33 events, flips sign OOS), 360 63-day return, 361 size >= 10%, 362 QQQ weak open, 363 short-volume tercile, 364 after-close filings 1.5x (better per trade in both halves but Sharpe down; size-ups need 104-109% capital).
 - Report: engine/reports/ideas100d_355_365_buyback.md (raw engine/reports/ideas100d_out/n355_365_raw.txt); scripts engine/experiments/ideas100d/n355_365.py, n365x.py
+
+## 2026-12-27 Ideas 382-387: capital efficiency without margin
+- Baseline main strategy 60.3 / 2.66 / -12.4; deltas IS / OOS / without top 10 (CAGR / Sharpe). Overlay use is median 24%, > 70% on 2% of days, max 98%, so "when overlays are busy" rules have few days.
+- 382 funding order (spreads + calendars at full size until overlays > 85%, wheel cut 4% of extra size): mid fills +3.6/+0.09, +3.6/+0.05, +3.3/+0.08 (PASS); half-spread calendar fills +2.0/+0.04, +2.6/+0.01, +2.1/+0.03 (PASS, thin); natural fills fail (OOS Sharpe -0.03). Fill-dependent, FRAGILE; needs the IBKR combo paper test. Wheel-cut-only control loses.
+- 383 put credit spread on overlay-heavy weeks: killed (OOS Sharpe -0.16 to -1.34; max-loss sizing = ~28x hidden leverage).
+- 384 shares-leg trades through 0.80-delta ~60 DTE calls: bid-ask < 2% leaves 12 of 126 trades (fail); < 5% (59 trades, 15 OOS), delta-matched, freed capital to stack +2.2/+0.02, +2.8/+0.06, +1.7/+0.03 but -4.9% without its 10 best diff days (2022/2025 crash convexity). Formal pass, FRAGILE; no-capital-freed control fails.
+- 385 buyback via weekly calls: killed (09:35 bid-ask median 25.9%; -18.8 / -16.6 CAGR).
+- 386 covered calls on open swing trades: killed (all thresholds lose, OOS -0.6/-0.03 at 70%).
+- 387 settlement-day bills: realism cut -0.1 IS / -0.3 OOS CAGR, -0.01 OOS Sharpe.
+- Report: engine/reports/ideas100d_382_387_capital.md (raw engine/reports/ideas100d_382_387_raw.txt); script engine/experiments/ideas100d/n382_387_capital.py

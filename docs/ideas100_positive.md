@@ -116,6 +116,20 @@ Deltas vs baseline 60.3 / 2.66 / -12.4, as IS / OOS / without top 10 days (CAGR 
   **-1.5 OOS CAGR points and -0.05 OOS Sharpe**. Read the main strategy's BTC contribution that much lower live.
 - Report: `engine/reports/ideas100d_375_381_btc_sleeves.md`.
 
+## Ideas 100d batch 382-387 (2026-12-27): capital efficiency without margin
+- **382 Funding order when overlays are busy (FRAGILE, fill-dependent):** keep the stack's spreads + calendars at full size
+  until overlays use > 85% of equity, paying by cutting the wheel's puts. At mid fills 64.0 / 2.73 / -12.4; IS +3.6 / +0.09,
+  OOS +3.6 / +0.05, ex-top-10 +3.3 / +0.08. At half-spread calendar fills IS +2.0 / +0.04, OOS +2.6 / +0.01, ex-top-10
+  +2.1 / +0.03 (still passes, thin). At natural fills it fails. Adopt only after the IBKR combo paper test shows calendar
+  fills near half the spread.
+- **384 Shares-leg trades through 0.80-delta ~60 DTE calls (FRAGILE):** only when the call's bid-ask < 5% of mid
+  (59 of 126 trades, 15 OOS), delta-matched, freed capital to the stack: 62.8 / 2.70 / -12.8; IS +2.2 / +0.02, OOS +2.8 / +0.06,
+  ex-top-10 +1.7 / +0.03, but -4.9% of equity without its 10 best difference days. Embedded leverage plus crash convexity
+  (2022, 2025). Paper only.
+- **387 REALISM FLAG (cuts the baseline, tiny):** no bills on cash during the T+1 settlement lag costs about -0.3 OOS CAGR
+  points, -0.01 OOS Sharpe.
+- Report: `engine/reports/ideas100d_382_387_capital.md`.
+
 ## Margin-only leads proved without margin? (2026-12-26, `engine/reports/ideas100c_margin_leads_proof.md`)
 None is PROVEN (better CAGR and Sharpe in IS, OOS, without top 10 days and without the lead's own 10 best days, peak gross <= 100%,
 >= 10 episodes). Baseline: main strategy 65.7 / 2.65 / -13.3 (brief baseline 60.3 / 2.66).
