@@ -31,8 +31,8 @@ for n, t in enumerate(tks):
     s = shares_out(c)
     if len(s): s.index = s.index + pd.Timedelta(days=10); SH[t] = s[~s.index.duplicated(keep='last')]
 print('tickers with SEC shares', len(SH), 'of', len(tks), flush=True)
-SO = pd.DataFrame({t: s.reindex(s.index.union(F.index)).ffill().reindex(F.index) for t, s in SH.items()}).reindex(columns=F.columns)
-MC = (SO * C.shift(1).reindex(index=F.index, columns=F.columns)).where(lambda x: x.between(5e7, 5e12))
+SO = pd.DataFrame({t: s.reindex(s.index.union(F.index)).ffill().reindex(F.index) for t, s in SH.items()}).reindex(columns=F.columns).astype(float)
+MC = (SO * C.shift(1).reindex(index=F.index, columns=F.columns)).where(lambda x: (x >= 5e7) & (x <= 5e12))
 W = {'equal weight (current)': F.notna().astype(float), 'market cap': MC, 'sqrt market cap': np.sqrt(MC),
      'dollar volume': DV.shift(1).reindex(index=F.index, columns=F.columns)}
 H = (F >= 5).astype(float); S = {}
