@@ -89,7 +89,7 @@ Deltas vs baseline 60.3 / 2.66 / -12.4, as IS / OOS / without top 10 days (CAGR 
 - **Repo stress trim (idea 92):** overlays x0.5 while SOFR - IORB > 5 bp: 61.4 / 2.70; +1.6/+0.06, +0.3/+0.02, +1.0/+0.04 (10 bp and 15 bp
   pass smaller). The IS gain is the 4 days of 2020-03 only. Monitor as a second crash flag. Report: `engine/reports/ideas100c_72_78_100_signals.md`.
 
-## Ideas 100d batch 326-374 (2026-12-27): fragile only, paper
+## Ideas 100d batch 326-374 (2026-12-27): two positives (buyback day-trade skips), rest fragile, paper
 Deltas vs baseline 60.3 / 2.66 / -12.4, as IS / OOS / without top 10 days (CAGR / Sharpe). No margin.
 - **Sigma trigger for the shares leg (idea 326):** signal day return >= 1.75 x 60-day sd and >= 2.5% instead of a flat 4%: 60.8 / 2.66 / -12.4;
   +0.2/-0.02, +0.6/+0.03, +0.1/+0.00 vs baseline (+0.9/+0.03, +0.6/+0.02, +0.7/+0.03 vs the like-for-like rebuilt base). 40 trades changed,
@@ -98,6 +98,15 @@ Deltas vs baseline 60.3 / 2.66 / -12.4, as IS / OOS / without top 10 days (CAGR 
   oldest position held > 5 sessions and below entry: 61.6 / 2.68 / -12.5; vs the same simulator with swaps off +1.3/+0.05, +0.6/+0.01,
   +0.9/+0.03 (vs baseline +0.5/-0.02, +2.0/+0.06, +0.7/+0.01: fails IS Sharpe). Only 11 swaps, most in the April 2020 rebound;
   the held > 10 version has 6 swaps. Fragile; paper only. Report: `engine/reports/ideas100d_348_354_slots.md`.
+- **POSITIVE (concentrated) - buyback day trade: skip sector-driven gaps (idea 365):** skip the open-to-close buyback trade when the
+  sector ETF (from SIC) gaps the same way and by >= 50% of the stock's own open gap: 61.2 / 2.68 / -12.4; +1.2/+0.03, +0.4/+0.01,
+  +0.8/+0.02; 83 events skipped (IS 46, OOS 37); neighbours 30% (+1.8/+0.05, +1.6/+0.06, +1.6/+0.06) and 70% agree; random control
+  -1.2/-1.5/-1.2 CAGR. Caveat: -6.2% without its own 10 best difference days (2020-03/04 and early 2022 carry it). Per trade the
+  sector-explained gaps earn +0.00% OOS vs +0.48% for the rest. Paper first.
+- **POSITIVE (best version) - skip sector-driven gaps or a 5-session run-up >= 8% (ideas 365 + 355):** 63.0 / 2.75 / -11.8;
+  +4.5/+0.13, +0.6/+0.02, +2.2/+0.09; 137 events skipped (IS 73, OOS 64); -1.7% without its 10 best difference days; positive in
+  6 of 7 years (2025 -1.9%); random control -1.2 OOS (4/20 seeds pass). Run-up skip alone fails OOS (-0.3). Paper first.
+  Report: `engine/reports/ideas100d_355_365_buyback.md`.
 
 ## Ideas 100d batch 375-381 (2026-12-27): BTC sleeves
 - **378 Gate confirmation for the gated BTC sleeve (FRAGILE):** the QQQ 200-day gate switches only after 2 consecutive closes.

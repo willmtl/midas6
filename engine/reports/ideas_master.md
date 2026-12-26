@@ -374,17 +374,17 @@ Caveats: 12-25 #6, #28, #84, #87 beat the stack only on margin; `ideas100_rejudg
 | 352 | 2026-12-27 | 352 | No re-entry right after a loss in the same name | tested-refuted | ideas100d_348_354_slots.md | 1 trade skipped 2020+ (+8.2%) |
 | 353 | 2026-12-27 | 353 | Slot size by market-wide pullback count | tested-refuted | ideas100d_348_354_slots.md | crowded-day trades +17% vs +7% per trade but -0.10 IS Sharpe, 112% peak use; equals random control |
 | 354 | 2026-12-27 | 354 | Shares-leg cap tied to QQQ trend | tested-refuted | ideas100d_348_354_slots.md | slots fill only in downtrends: 0 change; 25 always -0.10 IS Sharpe, 116% use |
-| 355 | 2026-12-27 | 355 | Pre-announcement run-up filter | untested | new_ideas_2026-12-27.md | |
-| 356 | 2026-12-27 | 356 | Day-after opening gap filter | untested | new_ideas_2026-12-27.md | |
-| 357 | 2026-12-27 | 357 | First authorization vs renewal | untested | new_ideas_2026-12-27.md | |
-| 358 | 2026-12-27 | 358 | Cash covers the program | untested | new_ideas_2026-12-27.md | |
-| 359 | 2026-12-27 | 359 | Buyback plus a dividend raise the same day | untested | new_ideas_2026-12-27.md | |
-| 360 | 2026-12-27 | 360 | Buyback after a drawdown | untested | new_ideas_2026-12-27.md | |
-| 361 | 2026-12-27 | 361 | Size by authorization size | untested | new_ideas_2026-12-27.md | |
-| 362 | 2026-12-27 | 362 | Skip on a weak market open | untested | new_ideas_2026-12-27.md | |
-| 363 | 2026-12-27 | 363 | High short-volume names | untested | new_ideas_2026-12-27.md | |
-| 364 | 2026-12-27 | 364 | Filing time split | untested | new_ideas_2026-12-27.md | |
-| 365 | 2026-12-27 | 365 | Sector move filter | untested | new_ideas_2026-12-27.md | |
+| 355 | 2026-12-27 | 355 | Pre-announcement run-up filter | tested-refuted | ideas100d_355_365_buyback.md | alone OOS -0.3/-0.01; part of positive 365+355 combo (+4.5/+0.13, +0.6/+0.02, +2.2/+0.09) |
+| 356 | 2026-12-27 | 356 | Day-after opening gap filter | tested-refuted | ideas100d_355_365_buyback.md | skip gap>4%: OOS -2.8/-0.07; gap<=0 1.5x Sharpe down, 109% use |
+| 357 | 2026-12-27 | 357 | First authorization vs renewal | tested-refuted | ideas100d_355_365_buyback.md | first program 1.5x: OOS Sharpe -0.07; renewal skip OOS -4.9 |
+| 358 | 2026-12-27 | 358 | Cash covers the program | tested-refuted | ideas100d_355_365_buyback.md | auth<=cash 1.5x: +2.3/+0.02, +0.5/-0.03 OOS Sharpe down; cash only, frames not point-in-time |
+| 359 | 2026-12-27 | 359 | Buyback plus a dividend raise the same day | tested-refuted | ideas100d_355_365_buyback.md | 33 events, -0.2/-0.3/-0.2 CAGR; raise approximated from ex-dividend amounts |
+| 360 | 2026-12-27 | 360 | Buyback after a drawdown | tested-refuted | ideas100d_355_365_buyback.md | 63d<=-20% 1.5x: IS -1.3/-0.06 (IS n 3) |
+| 361 | 2026-12-27 | 361 | Size by authorization size | tested-refuted | ideas100d_355_365_buyback.md | size>=10% 1.5x: IS Sharpe -0.06; below control |
+| 362 | 2026-12-27 | 362 | Skip on a weak market open | tested-refuted | ideas100d_355_365_buyback.md | QQQ open < -1% skip: OOS -1.7/-0.07 |
+| 363 | 2026-12-27 | 363 | High short-volume names | tested-refuted | ideas100d_355_365_buyback.md | short-volume top tercile 1.5x: OOS -0.1/-0.03; known for 194 of 665 |
+| 364 | 2026-12-27 | 364 | Filing time split | tested-refuted | ideas100d_355_365_buyback.md | after-close 1.5x: Sharpe -0.01/-0.01/-0.02; skip pre-market OOS -1.4 |
+| 365 | 2026-12-27 | 365 | Sector move filter | positive | ideas100d_355_365_buyback.md | skip sector-driven gap: +1.2/+0.03, +0.4/+0.01, +0.8/+0.02, 83 events, 30/70% neighbours agree; concentrated (-6.2% w/o own 10 best days) |
 | 366 | 2026-12-27 | 366 | Drop the monthly 2/8% put spread inside the main | untested | new_ideas_2026-12-27.md | |
 | 367 | 2026-12-27 | 367 | Drop the held-shares put spread inside the main | untested | new_ideas_2026-12-27.md | |
 | 368 | 2026-12-27 | 368 | Re-centre the double calendar when QQQ crosses a strike | untested | new_ideas_2026-12-27.md | |

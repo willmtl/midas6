@@ -1,0 +1,193 @@
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+row                                full CAGR / Sharpe / DD | IS | OOS | ex-2020 | ex best 10 days of the mix | CAGR by year [2020, 2021, 2022, 2023, 2024, 2025, 2026]
+RERUN MAIN (main weights w0)        60.3% 2.66 -12.4% | IS  70.5% 2.93 -11.6% | OOS  48.1% 2.29 -12.4% | ex-2020  52.3% 2.50 | ex best 10 days  49.9% 2.39 | +131% +23% +72% +82% +35% +81% +34%
+RERUN MAIN refit (IS Sharpe >= w0's)  61.1% 2.66 -12.6% | IS  72.0% 2.93 -11.9% | OOS  48.0% 2.27 -12.6% | ex-2020  52.1% 2.48 | ex best 10 days  50.3% 2.39 | +142% +24% +71% +80% +36% +78% +34%
+    w0: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 12%, btc sleeve 18%, btc capitulation 40%; IS Sharpe floor 2.926
+    refit: shares 72%, buyback 20%, bull call 4%, btc sleeve gated 16%, btc sleeve 18%, btc capitulation 36%
+
+overlays' use at w0: median 24%, max 98%; columns with weight: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 12%, btc sleeve 18%, btc capitulation 40%
+  baseline top-5 drawdowns: 2024-03-04 -12.4%, 2020-09-01 -11.6%, 2020-03-03 -8.9%, 2025-04-02 -8.5%, 2022-01-13 -8.1%
+VIX/VIX3M > 1.05 (prior close) on 2.6% of days, 17 episodes
+
+buyback rebuild vs harness stream: max abs diff 2.21e-02 on 367 days, corr 0.999; days with trades: rebuild 372, harness 373
+             re         h    n
+2020-03-03  0.0 -0.022105  0.0
+
+shares rebuild from swing_feat vs harness column: max abs diff O 1.51e-02, corr 0.9862; 127 of 170 trades taken (2020+)
+  rebuilt-base main: 60.0 / 2.64 | vs harness base IS -0.7/-0.05, OOS +0.0/+0.01, ex-top10 -0.6/-0.03
+
+day-trade sample: 665 events (2016-10-04 .. 2026-09-08), IS 178, OOS 487; main-frame events (2020+): 513
+  bars found for 542 of 665
+  main-frame events not in the sample frame: 0
+
+=== 355: 5-session run-up to the filing close >= +8% -> skip ===
+   run-up >= 8% yes  IS: n 8, mean -0.74%, med -0.53%, t -0.6, w/o best 5 -3.92% | OOS: n 61, mean -0.09%, med -0.46%, t -0.2, w/o best 5 -0.70%
+   run-up >= 8% no   IS: n 47, mean -0.08%, med +0.44%, t -0.2, w/o best 5 -0.75% | OOS: n 426, mean +0.55%, med +0.38%, t 3.3, w/o best 5 +0.40%
+   run-up >= 8% unknown: 123
+   run-up >= 5% yes  IS: n 15, mean -0.13%, med +0.35%, t -0.2, w/o best 5 -1.54% | OOS: n 125, mean +0.24%, med +0.19%, t 0.8, w/o best 5 -0.14%
+   run-up >= 5% no   IS: n 40, mean -0.19%, med +0.18%, t -0.3, w/o best 5 -0.99% | OOS: n 362, mean +0.55%, med +0.35%, t 3.1, w/o best 5 +0.38%
+   run-up >= 5% unknown: 123
+   run-up <= 0 yes  IS: n 27, mean -0.43%, med +0.30%, t -0.5, w/o best 5 -1.75% | OOS: n 197, mean +0.80%, med +0.44%, t 3.4, w/o best 5 +0.52%
+   run-up <= 0 no   IS: n 28, mean +0.07%, med +0.20%, t 0.2, w/o best 5 -0.61% | OOS: n 290, mean +0.24%, med +0.27%, t 1.2, w/o best 5 +0.05%
+   run-up <= 0 unknown: 123
+  355 skip run-up >= 8%: changes 65 of 513 main-frame events (IS 33, OOS 32)
+  355 skip run-up >= 8%                                       62.0 / 2.72 / -11.9 | vs base IS +3.5/+0.10, OOS -0.3/-0.01, ex-top10 +1.3/+0.06 | diff w/o its 10 best days -3.5% | peak use 98% | fail
+  CONTROL 355 skip run-up >= 8%                              20-seed median vs base IS -0.1/-0.00, OOS -0.9/-0.03, ex-top10 -0.5/-0.02 | seeds passing 1/20
+  355b skip run-up >= 5%: changes 132 of 513 main-frame events (IS 68, OOS 64)
+  355b skip run-up >= 5%                                      61.0 / 2.70 / -11.6 | vs base IS +3.1/+0.10, OOS -2.1/-0.06, ex-top10 +0.3/+0.04 | diff w/o its 10 best days -9.5% | peak use 98% | fail
+
+=== 356: next open gap > +4% -> skip; gap <= 0 -> 1.5x (buyback_authsize.md already splits big vs small by gap) ===
+   gap > 4% yes  IS: n 21, mean -0.25%, med -0.14%, t -0.2, w/o best 5 -1.93% | OOS: n 57, mean +0.92%, med +0.56%, t 1.2, w/o best 5 -0.08%
+   gap > 4% no   IS: n 154, mean +0.61%, med +0.57%, t 3.0, w/o best 5 +0.36% | OOS: n 417, mean +0.39%, med +0.33%, t 2.7, w/o best 5 +0.26%
+   gap > 4% unknown: 16
+   gap <= 0 yes  IS: n 67, mean +0.62%, med +0.68%, t 1.8, w/o best 5 +0.17% | OOS: n 183, mean +0.47%, med +0.33%, t 1.8, w/o best 5 +0.16%
+   gap <= 0 no   IS: n 108, mean +0.43%, med +0.47%, t 1.5, w/o best 5 +0.12% | OOS: n 291, mean +0.45%, med +0.38%, t 2.3, w/o best 5 +0.26%
+   gap <= 0 unknown: 16
+  356 skip gap > 4%: changes 61 of 513 main-frame events (IS 28, OOS 33)
+  356 skip gap > 4%                                           59.5 / 2.65 / -12.4 | vs base IS +0.9/+0.03, OOS -2.8/-0.07, ex-top10 -1.1/-0.01 | diff w/o its 10 best days -18.0% | peak use 98% | fail
+  CONTROL 356 skip gap > 4%                                  20-seed median vs base IS -0.0/+0.01, OOS -0.9/-0.02, ex-top10 +0.0/-0.00 | seeds passing 3/20
+  356b gap <= 0 1.5x: changes 192 of 513 main-frame events (IS 93, OOS 99)
+  356b gap <= 0 1.5x                                          61.2 / 2.65 / -12.5 | vs base IS +0.5/-0.04, OOS +1.2/+0.03, ex-top10 +0.3/-0.02 | diff w/o its 10 best days -4.7% | peak use 109% | fail
+  CONTROL 356b gap <= 0 1.5x                                 20-seed median vs base IS +0.2/-0.04, OOS +0.7/-0.02, ex-top10 -0.1/-0.04 | seeds passing 1/20
+  356c both: changes 253 of 513 main-frame events (IS 121, OOS 132)
+  356c both                                                   60.3 / 2.64 / -12.5 | vs base IS +1.3/-0.00, OOS -1.6/-0.05, ex-top10 -0.8/-0.03 | diff w/o its 10 best days -15.5% | peak use 109% | fail
+
+=== 357: first program in 3 years (no earlier parsed authorization 30 days .. 3 years before) -> 1.5x ===
+   first in 3y yes  IS: n 16, mean +0.80%, med +1.16%, t 0.8, w/o best 5 -0.95% | OOS: n 255, mean +0.43%, med +0.38%, t 1.8, w/o best 5 +0.20%
+   first in 3y no   IS: n 25, mean -1.04%, med -0.43%, t -1.4, w/o best 5 -2.10% | OOS: n 232, mean +0.52%, med +0.27%, t 2.8, w/o best 5 +0.29%
+   first in 3y unknown: 137
+  357 first program 1.5x: changes 266 of 513 main-frame events (IS 143, OOS 123)
+  357 first program 1.5x                                      61.8 / 2.63 / -13.4 | vs base IS +2.8/-0.00, OOS -0.0/-0.07, ex-top10 +0.7/-0.04 | diff w/o its 10 best days -3.9% | peak use 109% | fail
+  CONTROL 357 first program 1.5x                             20-seed median vs base IS +0.4/-0.05, OOS +0.9/-0.02, ex-top10 +0.3/-0.04 | seeds passing 1/20
+  357b renewal skip: changes 247 of 513 main-frame events (IS 102, OOS 145)
+  357b renewal skip                                           59.8 / 2.63 / -13.3 | vs base IS +3.3/+0.09, OOS -4.9/-0.21, ex-top10 -1.0/-0.03 | diff w/o its 10 best days -15.6% | peak use 98% | fail
+
+=== 358: authorization <= cash and equivalents (last quarter-end >= 45 days before) -> 1.5x ===
+  cash known for 534 of 665; covered 171 (cash only, no short-term investments tag on disk; frames = latest filed value per period, not point-in-time)
+   auth <= cash yes  IS: n 42, mean +0.71%, med +0.86%, t 1.6, w/o best 5 +0.07% | OOS: n 129, mean +0.77%, med +0.28%, t 2.0, w/o best 5 +0.32%
+   auth <= cash no   IS: n 106, mean +0.54%, med +0.30%, t 1.9, w/o best 5 +0.19% | OOS: n 257, mean +0.37%, med +0.39%, t 1.9, w/o best 5 +0.16%
+   auth <= cash unknown: 131
+  358 auth <= cash 1.5x: changes 135 of 513 main-frame events (IS 65, OOS 70)
+  358 auth <= cash 1.5x                                       61.8 / 2.66 / -12.4 | vs base IS +2.3/+0.02, OOS +0.5/-0.03, ex-top10 +0.8/-0.01 | diff w/o its 10 best days -3.9% | peak use 104% | fail
+  CONTROL 358 auth <= cash 1.5x                              20-seed median vs base IS -0.1/-0.03, OOS +0.3/-0.01, ex-top10 -0.0/-0.02 | seeds passing 1/20
+
+=== 359: dividend raise around the filing -> 1.5x ===
+  dividend files for 135 of 368 tickers; raise events 53 (IS 21, OOS 32)
+   dividend raise yes  IS: n 21, mean +1.23%, med +1.12%, t 3.0, w/o best 5 +0.44% | OOS: n 32, mean -0.16%, med -0.19%, t -0.3, w/o best 5 -1.05%
+   dividend raise no   IS: n 47, mean -0.09%, med +0.06%, t -0.3, w/o best 5 -0.52% | OOS: n 111, mean +0.43%, med +0.40%, t 1.5, w/o best 5 +0.09%
+   dividend raise unknown: 454
+  359 dividend raise 1.5x: changes 33 of 513 main-frame events (IS 18, OOS 15)
+  359 dividend raise 1.5x                                     60.1 / 2.65 / -12.5 | vs base IS -0.2/-0.02, OOS -0.3/-0.01, ex-top10 -0.2/-0.01 | diff w/o its 10 best days -3.6% | peak use 109% | fail
+  CONTROL 359 dividend raise 1.5x                            20-seed median vs base IS +0.1/-0.01, OOS +0.3/+0.01, ex-top10 +0.1/-0.01 | seeds passing 5/20
+
+=== 360: 63-session return <= -20% vs > 0 ===
+   63d down IS: n 3, mean -7.20%, med -6.43%, t -3.3, w/o best 5 +nan% | OOS: n 34, mean +1.18%, med +0.70%, t 1.4, w/o best 5 -0.23%
+   63d up   IS: n 37, mean -0.19%, med -0.04%, t -0.4, w/o best 5 -0.96% | OOS: n 280, mean +0.24%, med +0.21%, t 1.2, w/o best 5 +0.04%
+   63d mid  IS: n 15, mean +1.28%, med +1.27%, t 1.9, w/o best 5 -0.01% | OOS: n 173, mean +0.71%, med +0.49%, t 2.8, w/o best 5 +0.39%
+  360 63d <= -20% 1.5x: changes 37 of 513 main-frame events (IS 17, OOS 20)
+  360 63d <= -20% 1.5x                                        59.9 / 2.63 / -12.4 | vs base IS -1.3/-0.06, OOS +0.5/+0.01, ex-top10 -0.4/-0.03 | diff w/o its 10 best days -6.9% | peak use 104% | fail
+  CONTROL 360 63d <= -20% 1.5x                               20-seed median vs base IS +0.0/-0.01, OOS +0.1/+0.00, ex-top10 +0.1/-0.00 | seeds passing 7/20
+  360b 63d > 0 1.5x: changes 297 of 513 main-frame events (IS 136, OOS 161)
+  360b 63d > 0 1.5x                                           60.9 / 2.63 / -12.5 | vs base IS +0.2/-0.04, OOS +1.0/-0.02, ex-top10 +0.3/-0.04 | diff w/o its 10 best days -6.3% | peak use 98% | fail
+  CONTROL 360b 63d > 0 1.5x                                  20-seed median vs base IS +0.5/-0.05, OOS +1.9/-0.01, ex-top10 +0.7/-0.03 | seeds passing 0/20
+
+=== 361: size >= 10% -> 1.5x ===
+   size >= 10% yes  IS: n 83, mean +0.40%, med +0.46%, t 1.3, w/o best 5 +0.07% | OOS: n 239, mean +0.56%, med +0.34%, t 2.6, w/o best 5 +0.33%
+   size >= 10% no   IS: n 95, mean +0.59%, med +0.68%, t 2.0, w/o best 5 +0.19% | OOS: n 248, mean +0.38%, med +0.34%, t 1.7, w/o best 5 +0.15%
+  361 size >= 10% 1.5x: changes 253 of 513 main-frame events (IS 128, OOS 125)
+  361 size >= 10% 1.5x                                        61.2 / 2.64 / -12.6 | vs base IS +0.0/-0.06, OOS +1.8/+0.02, ex-top10 +0.6/-0.03 | diff w/o its 10 best days -5.3% | peak use 109% | fail
+  CONTROL 361 size >= 10% 1.5x                               20-seed median vs base IS +1.1/-0.03, OOS +1.3/-0.01, ex-top10 +0.6/-0.03 | seeds passing 2/20
+  361b size 5-10% skip (>= 10% only): changes 260 of 513 main-frame events (IS 117, OOS 143)
+  361b size 5-10% skip (>= 10% only)                          58.6 / 2.63 / -11.9 | vs base IS -2.2/-0.05, OOS -1.2/+0.00, ex-top10 -1.8/-0.03 | diff w/o its 10 best days -21.3% | peak use 98% | fail
+
+=== 362: QQQ opens < -1% vs prior close -> skip ===
+   QQQ open < -1% yes  IS: n 6, mean -0.02%, med +0.45%, t -0.0, w/o best 5 -4.14% | OOS: n 43, mean +0.37%, med +0.28%, t 0.8, w/o best 5 -0.36%
+   QQQ open < -1% no   IS: n 49, mean -0.19%, med +0.06%, t -0.4, w/o best 5 -0.90% | OOS: n 444, mean +0.48%, med +0.34%, t 3.0, w/o best 5 +0.34%
+   QQQ open < -1% unknown: 123
+   QQQ open < -0.5% yes  IS: n 11, mean -0.99%, med -0.40%, t -1.2, w/o best 5 -2.91% | OOS: n 108, mean +0.23%, med -0.13%, t 0.7, w/o best 5 -0.17%
+   QQQ open < -0.5% no   IS: n 44, mean +0.03%, med +0.32%, t 0.1, w/o best 5 -0.74% | OOS: n 379, mean +0.54%, med +0.40%, t 3.1, w/o best 5 +0.37%
+   QQQ open < -0.5% unknown: 123
+  362 skip QQQ open < -1%: changes 46 of 513 main-frame events (IS 17, OOS 29)
+  362 skip QQQ open < -1%                                     60.1 / 2.66 / -12.0 | vs base IS +1.1/+0.04, OOS -1.7/-0.07, ex-top10 -0.2/-0.01 | diff w/o its 10 best days -7.9% | peak use 98% | fail
+  CONTROL 362 skip QQQ open < -1%                            20-seed median vs base IS -0.8/-0.02, OOS -0.4/-0.01, ex-top10 -0.5/-0.02 | seeds passing 1/20
+  362b skip QQQ open < -0.5%: changes 114 of 513 main-frame events (IS 57, OOS 57)
+  362b skip QQQ open < -0.5%                                  60.3 / 2.68 / -11.7 | vs base IS +0.3/+0.02, OOS -0.4/+0.00, ex-top10 -0.0/+0.02 | diff w/o its 10 best days -10.6% | peak use 98% | fail
+
+=== 363: 20-day FINRA short-volume ratio in the top tercile of the name's history -> 1.5x ===
+  FINRA short volume on disk 2018-08-01 .. 2026-12-14
+  percentile known for 194 of 665
+   short-vol top tercile yes  IS: n 6, mean +0.13%, med +0.68%, t 0.3, w/o best 5 -1.60% | OOS: n 94, mean +0.44%, med +0.19%, t 1.5, w/o best 5 +0.07%
+   short-vol top tercile no   IS: n 10, mean -2.33%, med -0.80%, t -1.8, w/o best 5 -5.11% | OOS: n 84, mean +0.51%, med +0.47%, t 1.4, w/o best 5 +0.02%
+   short-vol top tercile unknown: 471
+  363 short-volume top tercile 1.5x: changes 98 of 513 main-frame events (IS 43, OOS 55)
+  363 short-volume top tercile 1.5x                           60.7 / 2.66 / -13.2 | vs base IS +0.8/+0.01, OOS -0.1/-0.03, ex-top10 +0.4/-0.00 | diff w/o its 10 best days -3.8% | peak use 109% | fail
+  CONTROL 363 short-volume top tercile 1.5x                  20-seed median vs base IS +0.4/-0.01, OOS +0.2/-0.01, ex-top10 +0.3/-0.01 | seeds passing 2/20
+
+=== 364: acceptance time: after close (16:00-17:30) vs pre-market ===
+  acceptance known for 665 of 665: {'post': 323, 'pre': 291, 'regular': 44, 'late': 7}
+   accepted post    IS: n 89, mean +0.61%, med +0.68%, t 1.7, w/o best 5 +0.16% | OOS: n 234, mean +0.79%, med +0.60%, t 3.0, w/o best 5 +0.52%
+   accepted pre     IS: n 66, mean +0.31%, med +0.50%, t 1.2, w/o best 5 +0.01% | OOS: n 225, mean +0.20%, med +0.17%, t 1.1, w/o best 5 +0.02%
+   accepted regular IS: n 19, mean +0.62%, med +0.46%, t 1.0, w/o best 5 -0.44% | OOS: n 25, mean +0.07%, med +0.28%, t 0.2, w/o best 5 -0.49%
+   accepted late    IS: n 4, mean +0.57%, med +0.30%, t 1.5, w/o best 5 +nan% | OOS: n 3, mean -0.72%, med -0.44%, t -2.4, w/o best 5 +nan%
+  IS-chosen better half: post (IS mean post +0.61% vs pre +0.31%)
+  364 post 1.5x: changes 245 of 513 main-frame events (IS 117, OOS 128)
+  364 post 1.5x                                               62.2 / 2.65 / -12.4 | vs base IS +2.1/-0.01, OOS +1.6/-0.01, ex-top10 +1.2/-0.02 | diff w/o its 10 best days -2.8% | peak use 98% | fail
+  CONTROL 364 post 1.5x                                      20-seed median vs base IS +0.8/-0.03, OOS +0.7/-0.03, ex-top10 +0.3/-0.03 | seeds passing 0/20
+  364b skip pre: changes 234 of 513 main-frame events (IS 106, OOS 128)
+  364b skip pre                                               60.0 / 2.67 / -11.6 | vs base IS +0.6/+0.03, OOS -1.4/-0.03, ex-top10 -0.6/+0.00 | diff w/o its 10 best days -14.1% | peak use 98% | fail
+  CONTROL 364b skip pre                                      20-seed median vs base IS -0.2/+0.01, OOS -2.9/-0.07, ex-top10 -1.5/-0.03 | seeds passing 2/20
+
+=== 365: sector ETF open gap same sign and >= 50% of the stock's -> skip ===
+  sector ETF gap known for 370 of 665; ETF explains the gap: 88
+   sector gap >= 50% yes  IS: n 13, mean -0.90%, med -0.40%, t -1.3, w/o best 5 -2.21% | OOS: n 75, mean +0.00%, med -0.13%, t 0.0, w/o best 5 -0.40%
+   sector gap >= 50% no   IS: n 24, mean -0.02%, med +0.32%, t -0.0, w/o best 5 -1.22% | OOS: n 247, mean +0.48%, med +0.34%, t 2.0, w/o best 5 +0.22%
+   sector gap >= 50% unknown: 306
+  365 skip sector-driven gap: changes 83 of 513 main-frame events (IS 46, OOS 37)
+  365 skip sector-driven gap                                  61.2 / 2.68 / -12.4 | vs base IS +1.2/+0.03, OOS +0.4/+0.01, ex-top10 +0.8/+0.02 | diff w/o its 10 best days -6.2% | peak use 98% | PASS
+  CONTROL 365 skip sector-driven gap                         20-seed median vs base IS -1.2/-0.03, OOS -1.5/-0.05, ex-top10 -1.2/-0.04 | seeds passing 1/20
+
+# n365x.py (gating follow-up)
+=== 365 thresholds ===
+   sector gap >= 30% yes  IS: n 18, mean -1.71%, med -0.45%, t -2.1, w/o best 5 -2.95% | OOS: n 118, mean +0.26%, med -0.08%, t 1.1, w/o best 5 -0.08%
+   sector gap >= 30% no   IS: n 19, mean +0.98%, med +0.92%, t 1.6, w/o best 5 -0.29% | OOS: n 204, mean +0.43%, med +0.46%, t 1.5, w/o best 5 +0.12%
+   sector gap >= 30% unknown: 306
+  365 skip sector gap >= 30%: changes 130 of 513 main-frame events (IS 67, OOS 63)
+  365 skip sector gap >= 30%                                  62.0 / 2.72 / -12.4 | vs base IS +1.8/+0.05, OOS +1.6/+0.06, ex-top10 +1.6/+0.06 | diff w/o its 10 best days -6.0% | peak use 98% | PASS
+     diff by year: 2020 +7.6%, 2021 -0.9%, 2022 -1.9%, 2023 -0.9%, 2024 +1.3%, 2025 +0.1%, 2026 +1.7%
+   sector gap >= 50% yes  IS: n 13, mean -0.90%, med -0.40%, t -1.3, w/o best 5 -2.21% | OOS: n 75, mean +0.00%, med -0.13%, t 0.0, w/o best 5 -0.40%
+   sector gap >= 50% no   IS: n 24, mean -0.02%, med +0.32%, t -0.0, w/o best 5 -1.22% | OOS: n 247, mean +0.48%, med +0.34%, t 2.0, w/o best 5 +0.22%
+   sector gap >= 50% unknown: 306
+  365 skip sector gap >= 50%: changes 83 of 513 main-frame events (IS 46, OOS 37)
+  365 skip sector gap >= 50%                                  61.2 / 2.68 / -12.4 | vs base IS +1.2/+0.03, OOS +0.4/+0.01, ex-top10 +0.8/+0.02 | diff w/o its 10 best days -6.2% | peak use 98% | PASS
+     diff by year: 2020 +2.8%, 2021 -0.3%, 2022 -0.5%, 2023 +0.7%, 2024 +0.7%, 2025 -1.3%, 2026 +1.5%
+   sector gap >= 70% yes  IS: n 12, mean -0.96%, med -0.45%, t -1.3, w/o best 5 -2.49% | OOS: n 57, mean +0.05%, med -0.05%, t 0.1, w/o best 5 -0.40%
+   sector gap >= 70% no   IS: n 25, mean -0.03%, med +0.30%, t -0.0, w/o best 5 -1.17% | OOS: n 265, mean +0.43%, med +0.33%, t 1.9, w/o best 5 +0.20%
+   sector gap >= 70% unknown: 306
+  365 skip sector gap >= 70%: changes 65 of 513 main-frame events (IS 38, OOS 27)
+  365 skip sector gap >= 70%                                  61.2 / 2.68 / -12.4 | vs base IS +1.0/+0.02, OOS +0.7/+0.03, ex-top10 +0.8/+0.02 | diff w/o its 10 best days -5.4% | peak use 98% | PASS
+     diff by year: 2020 +2.8%, 2021 -0.3%, 2022 -0.7%, 2023 +0.4%, 2024 +0.1%, 2025 -0.3%, 2026 +1.4%
+   sector gap >= 100% yes  IS: n 5, mean -1.37%, med -1.14%, t -2.4, w/o best 5 +nan% | OOS: n 41, mean +0.18%, med +0.11%, t 0.5, w/o best 5 -0.36%
+   sector gap >= 100% no   IS: n 32, mean -0.17%, med +0.32%, t -0.3, w/o best 5 -1.04% | OOS: n 281, mean +0.39%, med +0.21%, t 1.8, w/o best 5 +0.17%
+   sector gap >= 100% unknown: 306
+  365 skip sector gap >= 100%: changes 44 of 513 main-frame events (IS 25, OOS 19)
+  365 skip sector gap >= 100%                                 60.3 / 2.66 / -12.4 | vs base IS +0.2/-0.00, OOS -0.2/-0.01, ex-top10 -0.0/-0.01 | diff w/o its 10 best days -5.3% | peak use 98% | fail
+     diff by year: 2020 +0.4%, 2021 +0.4%, 2022 -0.7%, 2023 +0.3%, 2024 +0.1%, 2025 -0.8%, 2026 +0.2%
+   sector gap >= 50% up yes  IS: n 5, mean -1.30%, med -0.24%, t -1.0, w/o best 5 +nan% | OOS: n 42, mean +0.01%, med +0.13%, t 0.0, w/o best 5 -0.50%
+   sector gap >= 50% up no   IS: n 32, mean -0.18%, med +0.16%, t -0.3, w/o best 5 -1.05% | OOS: n 280, mean +0.42%, med +0.29%, t 1.9, w/o best 5 +0.20%
+   sector gap >= 50% up unknown: 306
+  365 skip sector gap >= 50%, stock gap up: changes 46 of 513 main-frame events (IS 25, OOS 21)
+  365 skip sector gap >= 50%, stock gap up                    60.9 / 2.68 / -12.4 | vs base IS +0.7/+0.02, OOS +0.4/+0.02, ex-top10 +0.5/+0.02 | diff w/o its 10 best days -4.4% | peak use 98% | PASS
+     diff by year: 2020 +1.7%, 2021 -0.1%, 2022 -0.3%, 2023 +0.3%, 2024 +0.6%, 2025 -0.8%, 2026 +1.0%
+   sector gap >= 50% down yes  IS: n 8, mean -0.66%, med -0.45%, t -0.8, w/o best 5 -2.93% | OOS: n 33, mean -0.01%, med -0.51%, t -0.0, w/o best 5 -0.85%
+   sector gap >= 50% down no   IS: n 29, mean -0.24%, med +0.06%, t -0.4, w/o best 5 -1.23% | OOS: n 289, mean +0.41%, med +0.34%, t 1.9, w/o best 5 +0.19%
+   sector gap >= 50% down unknown: 306
+  365 skip sector gap >= 50%, stock gap down: changes 37 of 513 main-frame events (IS 21, OOS 16)
+  365 skip sector gap >= 50%, stock gap down                  60.6 / 2.67 / -12.4 | vs base IS +0.5/+0.01, OOS +0.0/-0.01, ex-top10 +0.2/+0.01 | diff w/o its 10 best days -5.5% | peak use 98% | fail
+     diff by year: 2020 +1.1%, 2021 -0.2%, 2022 -0.2%, 2023 +0.4%, 2024 +0.2%, 2025 -0.6%, 2026 +0.5%
+  365 (50%) 10 best difference days: 2020-04-22 +2.11%, 2020-03-05 +1.23%, 2022-02-03 +1.19%, 2022-03-11 +0.93%, 2021-01-04 +0.87%, 2022-09-23 +0.82%, 2026-01-23 +0.80%, 2022-05-10 +0.70%, 2026-03-05 +0.68%, 2024-11-21 +0.51%
+  365 (50%) 10 worst difference days: 2025-09-25 -1.70%, 2022-08-03 -1.31%, 2026-02-24 -0.93%, 2022-03-04 -0.84%, 2022-02-09 -0.71%, 2021-08-06 -0.71%, 2022-08-16 -0.62%, 2025-08-20 -0.62%, 2020-12-21 -0.51%, 2020-07-21 -0.37%
+  365 (50%) days with a difference: 152, positive 96
+  365 + 355 (skip sector gap >= 50% or run-up >= 8%): changes 137 of 513 main-frame events (IS 73, OOS 64)
+  365 + 355 (skip sector gap >= 50% or run-up >= 8%)          63.0 / 2.75 / -11.8 | vs base IS +4.5/+0.13, OOS +0.6/+0.02, ex-top10 +2.2/+0.09 | diff w/o its 10 best days -1.7% | peak use 98% | PASS
+  CONTROL 365 + 355 (skip sector gap >= 50% or run-up >= 8%) 20-seed median vs base IS +0.1/+0.01, OOS -1.2/-0.04, ex-top10 -0.9/-0.02 | seeds passing 4/20
+     diff by year: 2020 +5.2%, 2021 +3.3%, 2022 +1.3%, 2023 +0.2%, 2024 +1.9%, 2025 -1.9%, 2026 +1.2%
