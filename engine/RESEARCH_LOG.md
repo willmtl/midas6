@@ -18491,3 +18491,18 @@ Sharpe 3.17, OOS 3.00, ex10 2.92, DD -8.9% (main 69.2 / 2.99). Lower-risk point 
 - Buyback cap 12%/name + GLD 10% at x1.10 gross: 69.2 / 3.01 / -10.5 vs main 69.2 / 2.99 / -13.0; OOS 58.6 / -10.5. Holds at 3% borrow spread and with best 10 days removed.
 - DD cut is one episode (2024-03); other drawdowns unchanged. Needs 10% margin. Not wired into plan_live.
 - follow-up (226) market-cap weighting: equal-weight count stays best (IWM/QQQ/SPY +4.90/+5.53/+4.55, placebo 0-0.3%); market cap +3.02/+3.04/+2.85 (placebo 3-19%), sqrt cap in between, dollar volume fails. Hard-to-borrow names are small, so cap weighting empties the signal. Report: engine/reports/market_borrow_stress.md
+
+## (248) Bills fix: mix sweep, main strategy and RSI(2) re-scored on real excess (2026-12-26)
+- User: "do it all" (next steps after (244)). Report `reports/bills_fix_rescore.md`; scripts `swing_wheel/bills_fix_rescore.py`,
+  `swing_wheel/rsi2_main_check.py`; `mix_sweep.txt` rerun.
+- Fix: `combo_longonly3.py` / `combo_longonly2.py` bill = FRED DTB3 (prior day), not BIL's raw close (~0%/yr). Parquet rebuilt; only
+  `bill` and the stack column moved (stack -0.19 total = the bills it now pays). Stale-parquet asserts in `combo58_shares_entry.py`,
+  `btc_mix58.py`.
+- (244) itself double-subtracted bills on streams already excess (RSI(2), CEF from `combo_is_fit.py`); rerun. RSI(2) OOS excess
+  Sharpe is 1.12, not -0.05. Rate verdict unchanged: no gate. Same double subtraction removed from `dollar_effect.py` (245), rerun.
+- Main strategy (overlays x0.5 after VIX/VIX3M > 1.05, weights .86 .24 0 .04 0 0 .20 .20 .44): 69.8% / 2.85 / -12.9%, IS 79.4% / 3.02,
+  OOS 58.2% / 2.61, ex best 10 2.58 (was reported 69.2 / 2.99, OOS 57.4 / 2.84). Plain main mix 67.9 / 2.83, OOS 55.9 / 2.57,
+  ex10 2.56. The gate still wins on every line, bootstrap 72%. Kept, no refit (3.0 floor refit = same weights within 0.04).
+- IS Sharpe >= 3.1 floor now cuts CAGR about 3 points for +0.06 Sharpe; the old floor sat on inflated Sharpes.
+- RSI(2): in the main strategy every slice size lowers OOS CAGR (carve-out funding -0.8 to -3.9 points, Sharpe +0.01 to +0.06,
+  ex best 10 flat, bootstrap 0%). Weight stays 0; the live carve-out costs CAGR for a small Sharpe gain.
