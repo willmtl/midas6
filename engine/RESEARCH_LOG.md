@@ -18327,3 +18327,6 @@ Report: `reports/bond_value.md`.
 ## 2026-12-26 Goal round 2: weight bound 2, wider shares universe (`reports/goal_round2.md`)
 - Top-300 shares universe (alone or merged, cap 20 or 30): CAGR 57.7-62.6 vs 67.3. Refuted; the main list's 97 names are better.
 - Overlays x0.5 while QQQ < 200d with weight bound 2: full 67.5 / 2.99, OOS 57.3 / 2.84 (main 67.3 / 2.97, 55.3 / 2.80), IS CAGR 75.9 vs 77.4; shares 6.4% per trade above the 200-day. Lead, round 3 checks neighbours.
+
+## 2026-12-26 Goal round 3: smaller overlays in a QQQ downtrend, neighbour grid (`reports/goal_round3.md`)
+- Multiplier 0.25/0.5/0.75 x trend 150/200/250 days, refit at bound 2: 3 of 9 pass full + OOS, at most +1.1 CAGR and +0.02 Sharpe, bootstrap 36-57%, max DD worse (-13.3 to -14.2). Noise-level; not adopted.
