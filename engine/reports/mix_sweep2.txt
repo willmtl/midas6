@@ -1,0 +1,77 @@
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+high-vol days (stack at half): 12% of all, IS 16%; noise band filter on 80% of days
+
+row                                full CAGR / Sharpe / DD | IS | OOS | ex-2020 | ex best 10 days of the mix | CAGR by year [2020, 2021, 2022, 2023, 2024, 2025, 2026]
+stack alone                         42.1% 2.56 -11.0% | IS  42.9% 2.70  -7.0% | OOS  41.1% 2.40  -9.3% | ex-2020  38.2% 2.45 | ex best 10 days  34.3% 2.29 | +73% +15% +60% +34% +4% +62% +67%
+58.1% mix (live, levered)           58.1% 2.98 -11.3% | IS  62.4% 3.20  -8.0% | OOS  52.7% 2.72  -9.3% | ex-2020  51.7% 2.93 | ex best 10 days  46.4% 2.75 | +111% +19% +92% +50% +8% +90% +74%
+adopted (mix_sweep, IS Sharpe >= 3.1)  67.3% 2.97 -12.5% | IS  77.4% 3.10  -9.4% | OOS  55.3% 2.80 -12.5% | ex-2020  57.4% 2.81 | ex best 10 days  55.0% 2.71 | +159% +26% +70% +90% +36% +70% +62%
+    overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44% | stack weight mean 73%; high-vol days 12%
+    same, 5 bp per stack change     66.3% 2.94 -12.6% | IS  76.4% 3.07  -9.4% | OOS  54.3% 2.76 -12.6% | ex-2020  56.4% 2.77 | ex best 10 days  54.1% 2.68 | +157% +25% +69% +89% +35% +69% +61%
+reference: stack guard off (no half)  71.0% 2.96 -12.5% | IS  82.4% 3.17  -8.8% | OOS  57.4% 2.68 -12.5% | ex-2020  60.1% 2.79 | ex best 10 days  57.5% 2.70 | +173% +27% +78% +91% +37% +71% +67%
+
+=== 1. stack's idle half to other techniques ===
+refit idle-half weights only        71.8% 2.92 -13.3% | IS  87.5% 3.10 -13.3% | OOS  53.5% 2.68 -12.5% | ex-2020  59.7% 2.75 | ex best 10 days  58.0% 2.65 | +188% +31% +88% +87% +34% +70% +59%
+    overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44%; in the idle half: shares 22%, buyback 38%, bull call 4%, btc sleeve gated 40%, btc sleeve 40% | stack weight mean 73%; high-vol days 12%
+    same, 5 bp per stack change     70.8% 2.89 -13.3% | IS  86.5% 3.07 -13.3% | OOS  52.5% 2.64 -12.6% | ex-2020  58.7% 2.71 | ex best 10 days  57.1% 2.62 | +187% +30% +87% +86% +33% +69% +58%
+refit all weights                   71.5% 2.95 -12.5% | IS  85.4% 3.10 -12.0% | OOS  55.1% 2.76 -12.5% | ex-2020  59.1% 2.77 | ex best 10 days  57.8% 2.69 | +192% +31% +76% +89% +36% +71% +61%
+    overlays: shares 76%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 46%; in the idle half: shares 8%, buyback 10%, bull call 2%, btc sleeve gated 30%, btc sleeve 30% | stack weight mean 73%; high-vol days 12%
+    same, 5 bp per stack change     70.5% 2.92 -12.6% | IS  84.3% 3.07 -12.1% | OOS  54.1% 2.72 -12.6% | ex-2020  58.1% 2.73 | ex best 10 days  56.8% 2.65 | +190% +30% +75% +88% +35% +69% +60%
+
+=== 2. noise band funded only on filter-on days ===
+adopted weights, new noise activity  67.3% 2.97 -12.5% | IS  77.4% 3.10  -9.4% | OOS  55.3% 2.80 -12.5% | ex-2020  57.4% 2.81 | ex best 10 days  55.0% 2.71 | +159% +26% +70% +90% +36% +70% +62%
+    overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44% | stack weight mean 73%; high-vol days 12%
+    same, 5 bp per stack change     66.3% 2.94 -12.6% | IS  76.4% 3.07  -9.4% | OOS  54.3% 2.76 -12.6% | ex-2020  56.4% 2.77 | ex best 10 days  54.1% 2.68 | +157% +25% +69% +89% +35% +69% +61%
+refit all weights                   67.3% 2.97 -12.5% | IS  77.4% 3.10  -9.4% | OOS  55.3% 2.80 -12.5% | ex-2020  57.4% 2.81 | ex best 10 days  55.0% 2.71 | +159% +26% +70% +90% +36% +70% +62%
+    overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44% | stack weight mean 73%; high-vol days 12%
+    same, 5 bp per stack change     66.3% 2.94 -12.6% | IS  76.4% 3.07  -9.4% | OOS  54.3% 2.76 -12.6% | ex-2020  56.4% 2.77 | ex best 10 days  54.1% 2.68 | +157% +25% +69% +89% +35% +69% +61%
+ideas 1 + 2 together, refit         72.2% 2.92 -13.1% | IS  88.0% 3.10 -13.1% | OOS  53.7% 2.68 -12.4% | ex-2020  60.1% 2.74 | ex best 10 days  58.4% 2.65 | +188% +30% +88% +89% +35% +69% +59%
+    overlays: shares 62%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 48%; in the idle half: shares 38%, buyback 32%, bull call 4%, btc sleeve gated 48%, btc sleeve 42% | stack weight mean 74%; high-vol days 12%
+    same, 5 bp per stack change     71.1% 2.89 -13.1% | IS  87.0% 3.07 -13.1% | OOS  52.7% 2.64 -12.5% | ex-2020  59.2% 2.71 | ex best 10 days  57.4% 2.62 | +186% +30% +87% +88% +34% +68% +58%
+
+=== 4. stack weight by QQQ implied vol (VXN) ===
+  VXN  0- 15 IS     0 days | stack excess   nan%/yr Sharpe  0.00 | QQQ excess   nan%/yr Sharpe  0.00
+  VXN  0- 15 OOS    1 days | stack excess 119.9%/yr Sharpe  0.00 | QQQ excess 133.8%/yr Sharpe  0.00
+  VXN 15- 20 IS   131 days | stack excess  34.3%/yr Sharpe  3.46 | QQQ excess  49.6%/yr Sharpe  3.73
+  VXN 15- 20 OOS  273 days | stack excess  17.7%/yr Sharpe  1.36 | QQQ excess  21.1%/yr Sharpe  1.42
+  VXN 20- 25 IS   243 days | stack excess   9.9%/yr Sharpe  1.01 | QQQ excess   5.6%/yr Sharpe  0.31
+  VXN 20- 25 OOS  301 days | stack excess  35.5%/yr Sharpe  2.42 | QQQ excess   5.0%/yr Sharpe  0.26
+  VXN 25- 30 IS   264 days | stack excess  36.7%/yr Sharpe  3.25 | QQQ excess   2.9%/yr Sharpe  0.12
+  VXN 25- 30 OOS  119 days | stack excess  55.0%/yr Sharpe  3.58 | QQQ excess -17.2%/yr Sharpe -0.65
+  VXN 30- 40 IS   282 days | stack excess  52.6%/yr Sharpe  3.11 | QQQ excess  33.2%/yr Sharpe  1.06
+  VXN 30- 40 OOS   53 days | stack excess  78.4%/yr Sharpe  3.62 | QQQ excess 131.6%/yr Sharpe  3.10
+  VXN 40-999 IS    45 days | stack excess  88.5%/yr Sharpe  3.72 | QQQ excess  38.6%/yr Sharpe  0.58
+  VXN 40-999 OOS    2 days | stack excess 160.2%/yr Sharpe  0.00 | QQQ excess 1107.0%/yr Sharpe  0.00
+  below VXN 14: stack slice to QQQ shares on 0% of IS days, 0% of OOS days; IS objective 2.19
+  below VXN 16: stack slice to QQQ shares on 1% of IS days, 2% of OOS days; IS objective 2.20
+  below VXN 18: stack slice to QQQ shares on 3% of IS days, 17% of OOS days; IS objective 2.20
+  below VXN 20: stack slice to QQQ shares on 14% of IS days, 37% of OOS days; IS objective 2.25
+  below VXN 22: stack slice to QQQ shares on 26% of IS days, 55% of OOS days; IS objective -996.97
+adopted, below VXN 20 stack to QQQ shares  69.3% 2.99 -12.2% | IS  80.1% 3.16  -9.4% | OOS  56.3% 2.75 -12.2% | ex-2020  59.4% 2.82 | ex best 10 days  56.8% 2.73 | +159% +30% +70% +95% +45% +59% +65%
+  below VXN 14: stack slice to bills on 0% of IS days, 0% of OOS days; IS objective 2.19
+  below VXN 16: stack slice to bills on 1% of IS days, 2% of OOS days; IS objective -996.92
+  below VXN 18: stack slice to bills on 3% of IS days, 17% of OOS days; IS objective -996.91
+  below VXN 20: stack slice to bills on 14% of IS days, 37% of OOS days; IS objective -997.02
+  below VXN 22: stack slice to bills on 26% of IS days, 55% of OOS days; IS objective -997.03
+adopted, below VXN 14 stack to bills  67.2% 2.97 -12.5% | IS  77.4% 3.10  -9.4% | OOS  55.0% 2.79 -12.5% | ex-2020  57.3% 2.80 | ex best 10 days  54.9% 2.71 | +159% +26% +70% +90% +35% +70% +62%
+
+=== 3. bootstrap ===
+1000 paired paths over the full period, 5th / 50th / 95th percentile: CAGR | Sharpe | max DD
+  stack alone                  30% / 42% / 56% | 1.95 / 2.56 / 3.16 | -16% / -11% / -8% | P(DD < -20%) 0%
+  58.1% mix (live, levered)    41% / 58% / 79% | 2.36 / 2.99 / 3.62 | -16% / -11% / -8% | P(DD < -20%) 0%
+  adopted                      48% / 68% / 90% | 2.31 / 2.97 / 3.57 | -18% / -13% / -9% | P(DD < -20%) 2%
+  ideas 1 + 2                  51% / 72% / 97% | 2.27 / 2.92 / 3.52 | -20% / -15% / -10% | P(DD < -20%) 6%
+  adopted beats stack alone: CAGR 100% of paths, Sharpe 92%, smaller DD 25%
+  ideas 1 + 2 beats adopted: CAGR 97% of paths, Sharpe 19%
+
+weights refit on 40 block-resampled IS samples (adopted objective), each read on the real OOS 2024+:
+  shares             adopted  72% | refits 10th / 50th / 90th  30% /  46% /  83% | zero in 2%
+  buyback            adopted  22% | refits 10th / 50th / 90th   0% /  26% /  38% | zero in 28%
+  noise long         adopted   0% | refits 10th / 50th / 90th   0% /   0% /   0% | zero in 92%
+  bull call          adopted   4% | refits 10th / 50th / 90th   0% /   4% /  14% | zero in 32%
+  rsi2               adopted   0% | refits 10th / 50th / 90th   0% /   0% /   0% | zero in 92%
+  cef cheap          adopted   0% | refits 10th / 50th / 90th   0% /   0% /   0% | zero in 98%
+  btc sleeve gated   adopted  18% | refits 10th / 50th / 90th   8% /  24% /  30% | zero in 8%
+  btc sleeve         adopted  20% | refits 10th / 50th / 90th  14% /  22% /  28% | zero in 0%
+  btc capitulation   adopted  44% | refits 10th / 50th / 90th   0% /  30% /  54% | zero in 20%
+  OOS of the refits: CAGR 10th / 50th / 90th 44.0% / 53.5% / 57.2%; Sharpe 2.33 / 2.60 / 2.73
+  (stack alone OOS: CAGR 41.1%, Sharpe 2.40; adopted OOS: CAGR 55.3%)
