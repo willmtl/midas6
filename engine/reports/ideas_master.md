@@ -50,7 +50,7 @@ Caveats: 12-25 #6, #28, #84, #87 beat the stack only on margin; `ideas100_rejudg
 | 28 | 2026-12-25 | 3 | Rotation by IV/RV rank | weak lead | ideas100_01_14.md | inconclusive: IS 2.16 < 2.43, OOS 3.10 |
 | 29 | 2026-12-25 | 4 | QQQ-vs-SPY skew selector | tested-refuted | ideas100_01_14.md | Sharpe 0.92 vs 1.42 |
 | 30 | 2026-12-25 | 5 | QQQ-vs-SPY term-slope selector | tested-refuted | ideas100_01_14.md | Sharpe 0.61 vs 1.42 |
-| 31 | 2026-12-25 | 6 | SMH wheel sleeve | weak lead | ideas100_rejudge.md | beats stack on margin only; weight 0 in the main |
+| 31 | 2026-12-25 | 6 | SMH wheel sleeve | refuted (no margin) | ideas100c_margin_leads_proof.md | no-margin: leg 3.4 bp/day below the stack IS and OOS, 0 of 238 variants pass; margin-only (+1.47 CAGR / +0.02 Sharpe per 10%), fails lead-top10-out |
 | 32 | 2026-12-25 | 7 | IBIT wheel sleeve | tested-refuted | ideas100_01_14.md | CAGR -5.09 |
 | 33 | 2026-12-25 | 8 | NDX/XND index puts (tax) | positive | ideas100_01_14.md | tax only: after-tax CAGR 33.69 vs 28.51; XND liquidity unchecked |
 | 34 | 2026-12-25 | 9 | Delta-hedged wheel put | tested-refuted | ideas100_01_14.md | Sharpe 1.32 vs 1.42 |
@@ -72,7 +72,7 @@ Caveats: 12-25 #6, #28, #84, #87 beat the stack only on margin; `ideas100_rejudg
 | 50 | 2026-12-25 | 25 | Bank reserves weekly change | tested-refuted | ideas100_21_36.md | below control |
 | 51 | 2026-12-25 | 26 | Discount-window spikes | tested-refuted | ideas100_21_36.md | 2.20 vs 2.38 |
 | 52 | 2026-12-25 | 27 | ACM term premium | tested-refuted | ideas100_21_36.md | Kim-Wright proxy; refuted |
-| 53 | 2026-12-25 | 28 | Lumber momentum to homebuilders | weak lead | ideas100_rejudge.md | inverted version near-miss on margin; weight 0 in the main |
+| 53 | 2026-12-25 | 28 | Lumber momentum to homebuilders | refuted | ideas100c_margin_leads_proof.md | no-margin: leg minus stack OOS -7.1 bp/day, 0 of 128 pass; margin +1.7 CAGR / ~0 Sharpe per 10% |
 | 54 | 2026-12-25 | 29 | Baltic Dry to EEM | tested-refuted | ideas100_21_36.md | timed Sharpe 0.25 |
 | 55 | 2026-12-25 | 30 | OPEC+ meeting days | blocked | ideas100_21_36.md | no meeting-date history |
 | 56 | 2026-12-25 | 31 | EIA gas storage to UNG | tested-refuted | ideas100_21_36.md | sign flips IS vs OOS |
@@ -128,10 +128,10 @@ Caveats: 12-25 #6, #28, #84, #87 beat the stack only on margin; `ideas100_rejudg
 | 106 | 2026-12-25 | 81 | Semiconductor billings (WSTS) | blocked | ideas100_61_100.md | paid data |
 | 107 | 2026-12-25 | 82 | Gasoline demand to refiners / XLY | tested-refuted | ideas100_unblocked_macro.md | flips IS/OOS |
 | 108 | 2026-12-25 | 83 | Cocoa to HSY / MDLZ | tested-refuted | ideas100_61_100.md | no sleeve beats stack |
-| 109 | 2026-12-25 | 84 | Egg prices to CALM | weak lead | ideas100_rejudge.md | needs margin, n 6; paper-trade |
+| 109 | 2026-12-25 | 84 | Egg prices to CALM | fragile (margin only) | ideas100c_margin_leads_proof.md | no-margin 0 of 128 pass (leg minus stack IS -1.2 bp/day); 5-10% margin passes all tests, 6 episodes; paper-trade |
 | 110 | 2026-12-25 | 85 | Coffee to SBUX | tested-refuted | ideas100_61_100.md | no sleeve beats stack |
 | 111 | 2026-12-25 | 86 | Cass freight to transports | tested-refuted | ideas100_61_100.md | no gain |
-| 112 | 2026-12-25 | 87 | ETH/BTC rotation | weak lead | ideas100_rejudge.md | redundant in the main (OOS 2.79 vs 2.80) |
+| 112 | 2026-12-25 | 87 | ETH/BTC rotation | refuted (as rotation) | ideas100c_margin_leads_proof.md | ETH switch -1.2 bp/day OOS, plain ETH beats it; best no-margin fails lead-top10-out; extra crypto beta |
 | 113 | 2026-12-25 | 88 | Kalshi CPI vs implied move | tested-refuted | ideas100b_25-88-90_26-82_kalshi.md | median -38.7% vs straddle -32.2% |
 | 114 | 2026-12-25 | 89 | Kalshi index range vs 0DTE | blocked | ideas100b_25-88-90_26-82_kalshi.md | KXINX / KXNASDAQ100 not fetched |
 | 115 | 2026-12-25 | 90 | Kalshi temperature vs NOAA | tested-refuted | ideas100b_25-88-90_26-82_kalshi.md | market-only version refuted; NOAA version blocked |

@@ -7,14 +7,14 @@ dropped top days. Raw tables: `engine/reports/ideas100_*.md`.
 
 | # | idea | result (CAGR / Sharpe / max DD) | vs stack | IS / OOS Sharpe | notes |
 |---|---|---|---|---|---|
-| 6 | SMH 0.20-delta weekly put, 25% extra on margin, only while SMH > 200-day | 51.49 / 2.56 / -10.98 (weekly) | 48.12 / 2.48 | 2.55 / 2.56 vs 2.43 / 2.54 | all 4 gates tried beat the stack; same risk via 1.07x stack gives no Sharpe gain; needs margin |
+| 6 | SMH 0.20-delta weekly put, 25% extra on margin, only while SMH > 200-day | 51.49 / 2.56 / -10.98 (weekly) | 48.12 / 2.48 | 2.55 / 2.56 vs 2.43 / 2.54 | all 4 gates tried beat the stack; same risk via 1.07x stack gives no Sharpe gain; needs margin; **REFUTED without margin 2026-12-26** (leg earns 3.4 bp/day less than the stack it displaces, IS and OOS; [proof](../engine/reports/ideas100c_margin_leads_proof.md)) |
 | 8 | NDX / XND index puts instead of QQQ (60/40 tax) | after-tax 33.69 vs 28.51 | +5.2 CAGR after tax | same | tax measurement only; XND liquidity unchecked |
-| 87 | BTC/ETH sleeve (stronger by 14d ETH/BTC ratio), 10% on margin, only while BTC > 50-day | 55.93 / 2.67 / -10.62 | +11.0 CAGR, +0.31 Sharpe | 2.96 / 2.33 (stack 2.53 / 2.17); drop top 10 days 2.39 | every MA (50/100/200) x lookback (14/30/60) cell beats the stack; trend filter does most of it (plain BTC > 50d: 52.43/2.58); spot crypto before 2024, IBIT/ETHA now; [report](../engine/reports/ideas100_61_100b.md) |
+| 87 | BTC/ETH sleeve (stronger by 14d ETH/BTC ratio), 10% on margin, only while BTC > 50-day | 55.93 / 2.67 / -10.62 | +11.0 CAGR, +0.31 Sharpe | 2.96 / 2.33 (stack 2.53 / 2.17); drop top 10 days 2.39 | every MA (50/100/200) x lookback (14/30/60) cell beats the stack; trend filter does most of it (plain BTC > 50d: 52.43/2.58); spot crypto before 2024, IBIT/ETHA now; [report](../engine/reports/ideas100_61_100b.md); **REFUTED as a rotation 2026-12-26**: the ETH switch earns -1.2 bp/day OOS, plain ETH beats it, best no-margin variant fails without its 10 best days ([proof](../engine/reports/ideas100c_margin_leads_proof.md)) |
 
 Near-misses (real effect, not enough at the stack level):
 - 1 open-interest wall strike: put Sharpe 1.59 vs 1.42 in both halves, beats 99th placebo; stack splice flat (2.49 vs 2.48).
-- 28 inverted, ITB while lumber PPI 3m change < 0 (25% on margin over the stack): 51.87/2.45 vs 44.90/2.36, IS 2.68 vs 2.53, OOS Sharpe ties (2.17), positive every year. `ideas100_21_36.md`.
-- 84 eggs: CALM 25% on margin while BLS egg price 3m change > +20% (45-day lag): 48.31/2.45, IS 2.62, OOS 2.26, drop top 10 days 2.15; 6/6 episodes positive, best removed 2.40; n = 6, paper-trade first.
+- 28 inverted, ITB while lumber PPI 3m change < 0 (25% on margin over the stack): 51.87/2.45 vs 44.90/2.36, IS 2.68 vs 2.53, OOS Sharpe ties (2.17), positive every year. `ideas100_21_36.md`. **REFUTED without margin 2026-12-26** (leg minus stack OOS -7.1 bp/day, 0 of 128 no-margin variants pass).
+- 84 eggs: CALM 25% on margin while BLS egg price 3m change > +20% (45-day lag): 48.31/2.45, IS 2.62, OOS 2.26, drop top 10 days 2.15; 6/6 episodes positive, best removed 2.40; n = 6, paper-trade first. **FRAGILE, margin only (2026-12-26)**: 0 of 128 no-margin variants pass (leg minus stack IS -1.2 bp/day); 5-10% margin passes all four tests (+1.54 CAGR / +0.04 Sharpe per 10%) but on 6 episodes.
 
 ## Against the main strategy, no margin (2026-12-26, `engine/reports/ideas100_mix_new.md`)
 Main strategy = unlevered idle-capital-to-stack mix (`engine/reports/mix_sweep.md`): 67.3 / 2.97 / -12.5, OOS Sharpe 2.80.
@@ -106,3 +106,13 @@ Deltas vs baseline 60.3 / 2.66 / -12.4, as IS / OOS / without top 10 days (CAGR 
 - **380 REALISM FLAG (cuts the baseline):** executing the BTC legs at IBIT closes (15:50 decision, weekend held) costs about
   **-1.5 OOS CAGR points and -0.05 OOS Sharpe**. Read the main strategy's BTC contribution that much lower live.
 - Report: `engine/reports/ideas100d_375_381_btc_sleeves.md`.
+
+## Margin-only leads proved without margin? (2026-12-26, `engine/reports/ideas100c_margin_leads_proof.md`)
+None is PROVEN (better CAGR and Sharpe in IS, OOS, without top 10 days and without the lead's own 10 best days, peak gross <= 100%,
+>= 10 episodes). Baseline: main strategy 65.7 / 2.65 / -13.3 (brief baseline 60.3 / 2.66).
+- **SMH 0.20-delta weekly put (6): REFUTED without margin.** The put earns 3.4 bp/day less than the stack it displaces in both halves;
+  only the idle T-bill capital adds (+0.3 CAGR, Sharpe +0.00, fails without its 10 best days). Put credit spreads at matched delta are
+  worse; per-width spreads are embedded leverage (OOS Sharpe -0.27, DD -15.3%). Margin: +1.47 CAGR / +0.02 Sharpe per 10%, fails lead-top10-out.
+- **ITB while lumber PPI falls (28): REFUTED.** Leg minus stack OOS -7.1 bp/day; in-sample pick OOS -1.3 CAGR / -0.04 Sharpe.
+- **CALM while egg prices jump (84): FRAGILE, margin only.** No-margin best ties OOS Sharpe; 5-10% margin passes all tests, 6 episodes.
+- **BTC/ETH rotation (87): REFUTED as a rotation.** It is extra crypto beta; best no-margin (5% from overlays) 67.6 / 2.70, fails without its 10 best days.

@@ -1,0 +1,1074 @@
+===== macro
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+BASE MAIN    65.7% 2.65 -13.3% | IS  77.0% 2.88 | OOS  52.1% 2.34 | ex10  53.7% 2.38 | peak use 114% cut 4d | worst month -8.1%
+BASE W0      60.3% 2.66 -12.4% | IS  70.5% 2.93 | OOS  48.1% 2.29 | ex10  49.9% 2.39 | peak use 98% cut 0d | worst month -7.3%
+VIX/VIX3M gate on 2.6% of days; stack vol guard (idle capital) on 12.0% of days, idle share of the stack slice when on: median 47%
+
+################ ITB lumber ################
+  leg alone ITB lumber | lumber 3m < 0         active  46%,   9 episodes | IS n  546 mean  +14.4 bp/day med  +21.8 ann +36.3% Sharpe  1.04 | OOS n  250 mean   +0.8 bp/day med   -2.3 ann  +1.9% Sharpe  0.08
+      the stack it displaces, same days: IS  +12.4 bp/day, OOS   +7.9 bp/day -> leg minus stack IS   +2.0, OOS   -7.1 bp/day (needs > 0 when funded from the stack)
+  leg alone ITB lumber | lumber 3m < -5%       active  20%,   5 episodes | IS n  304 mean  +13.4 bp/day med  +18.9 ann +33.9% Sharpe  1.13 | OOS n   38 mean   +4.2 bp/day med   -1.7 ann +10.6% Sharpe  0.43
+      the stack it displaces, same days: IS  +11.4 bp/day, OOS   -1.3 bp/day -> leg minus stack IS   +2.0, OOS   +5.5 bp/day (needs > 0 when funded from the stack)
+  leg alone ITB lumber | lumber 3m < -10%      active  11%,   3 episodes | IS n  190 mean   +9.0 bp/day med   +8.0 ann +22.7% Sharpe  0.71 | OOS n    0 mean   +nan bp/day med   +nan ann  +nan% Sharpe   nan
+      the stack it displaces, same days: IS  +10.6 bp/day, OOS   +nan bp/day -> leg minus stack IS   -1.6, OOS   +nan bp/day (needs > 0 when funded from the stack)
+  leg alone ITB lumber | lumber < 0 and ITB > 200d active  33%,  16 episodes | IS n  367 mean  +20.7 bp/day med  +23.6 ann +52.2% Sharpe  2.05 | OOS n  207 mean   -1.6 bp/day med   -8.8 ann  -4.2% Sharpe -0.17
+      the stack it displaces, same days: IS   +6.8 bp/day, OOS   +9.1 bp/day -> leg minus stack IS  +13.9, OOS  -10.7 bp/day (needs > 0 when funded from the stack)
+  leg alone ITB lumber | lumber < 0 and VIX calm active  46%,   9 episodes | IS n  537 mean  +23.2 bp/day med  +23.3 ann +58.4% Sharpe  2.01 | OOS n  249 mean   +1.0 bp/day med   -2.1 ann  +2.5% Sharpe  0.10
+      the stack it displaces, same days: IS  +12.8 bp/day, OOS   +7.9 bp/day -> leg minus stack IS  +10.4, OOS   -6.9 bp/day (needs > 0 when funded from the stack)
+
+--- ITB lumber [lumber 3m < 0]: grid vs MAIN (deltas: CAGR points / Sharpe) ---
+  stack 2%                                     full  -0.0 -0.00 | IS  +0.1 -0.00 | OOS  -0.2 -0.00 | ex10  -0.1 -0.00 | lead10out  -0.3 -0.01 | DD -13.3% | peak 114% cut   5d | -- --- --- ---
+  stack 5%                                     full  -0.1 -0.01 | IS  +0.2 -0.01 | OOS  -0.5 -0.01 | ex10  -0.2 -0.01 | lead10out  -0.8 -0.03 | DD -13.3% | peak 114% cut   5d | -- --- --- ---
+     control (same cut, T-bills) 5%            full  -1.0 -0.01 | IS  -1.5 -0.02 | OOS  -0.5 +0.01 | ex10  -0.9 -0.01 | lead10out  -1.4 -0.03 | DD -13.2% | peak 114% cut   5d | -- --- --- ---
+  stack 8%                                     full  -0.2 -0.02 | IS  +0.3 -0.02 | OOS  -0.7 -0.01 | ex10  -0.3 -0.02 | lead10out  -1.3 -0.05 | DD -13.3% | peak 114% cut   5d | -- --- --- ---
+  stack 12%                                    full  -0.3 -0.03 | IS  +0.4 -0.04 | OOS  -1.1 -0.03 | ex10  -0.5 -0.04 | lead10out  -2.0 -0.08 | DD -13.3% | peak 114% cut   5d | -- --- --- ---
+  stack 15%                                    full  -0.4 -0.05 | IS  +0.4 -0.06 | OOS  -1.4 -0.04 | ex10  -0.7 -0.05 | lead10out  -2.6 -0.11 | DD -13.3% | peak 114% cut  10d | -- --- --- ---
+     control (same cut, T-bills) 15%           full  -3.1 -0.04 | IS  -4.5 -0.07 | OOS  -1.4 +0.01 | ex10  -2.8 -0.04 | lead10out  -4.1 -0.08 | DD -13.1% | peak 114% cut  10d | -- --- --- ---
+  stack capped 2%                              full  -0.0 -0.00 | IS  +0.1 -0.00 | OOS  -0.2 -0.00 | ex10  -0.1 -0.00 | lead10out  -0.3 -0.01 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  stack capped 5%                              full  -0.1 -0.01 | IS  +0.2 -0.01 | OOS  -0.5 -0.01 | ex10  -0.2 -0.01 | lead10out  -0.8 -0.03 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+     control (same cut, T-bills) 5%            full  -1.0 -0.01 | IS  -1.5 -0.02 | OOS  -0.5 +0.01 | ex10  -0.9 -0.01 | lead10out  -1.4 -0.03 | DD -13.2% | peak 114% cut   4d | -- --- --- ---
+  stack capped 8%                              full  -0.2 -0.02 | IS  +0.3 -0.02 | OOS  -0.7 -0.01 | ex10  -0.3 -0.02 | lead10out  -1.3 -0.05 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  stack capped 12%                             full  -0.3 -0.03 | IS  +0.5 -0.04 | OOS  -1.1 -0.03 | ex10  -0.4 -0.04 | lead10out  -2.0 -0.08 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  stack capped 15%                             full  -0.4 -0.05 | IS  +0.6 -0.06 | OOS  -1.4 -0.04 | ex10  -0.6 -0.05 | lead10out  -2.5 -0.11 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+     control (same cut, T-bills) 15%           full  -3.0 -0.04 | IS  -4.4 -0.07 | OOS  -1.4 +0.01 | ex10  -2.8 -0.04 | lead10out  -4.0 -0.08 | DD -13.1% | peak 114% cut   4d | -- --- --- ---
+  idle 2%                                      full  -0.2 -0.01 | IS  -0.4 -0.02 | OOS  -0.0 -0.00 | ex10  -0.2 -0.01 | lead10out  -0.4 -0.02 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 5%                                      full  -0.6 -0.02 | IS  -1.1 -0.04 | OOS  -0.0 -0.00 | ex10  -0.6 -0.03 | lead10out  -1.1 -0.04 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 8%                                      full  -1.0 -0.04 | IS  -1.8 -0.07 | OOS  -0.0 -0.00 | ex10  -0.9 -0.04 | lead10out  -1.7 -0.06 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 12%                                     full  -1.4 -0.06 | IS  -2.7 -0.11 | OOS  -0.0 -0.00 | ex10  -1.3 -0.07 | lead10out  -2.5 -0.10 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 15%                                     full  -1.8 -0.08 | IS  -3.3 -0.13 | OOS  -0.0 -0.00 | ex10  -1.6 -0.09 | lead10out  -3.1 -0.12 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 2%                                       full  -0.3 +0.02 | IS  +0.0 +0.04 | OOS  -0.6 -0.01 | ex10  -0.1 +0.02 | lead10out  -0.8 +0.00 | DD -13.4% | peak 114% cut   4d | IS --- --- ---
+  btc 5%                                       full  -0.8 +0.04 | IS  -0.2 +0.10 | OOS  -1.4 -0.03 | ex10  -0.2 +0.05 | lead10out  -1.9 -0.00 | DD -13.4% | peak 114% cut   4d | -- --- --- ---
+     control (same cut, T-bills) 5%            full  -2.0 +0.02 | IS  -2.8 +0.04 | OOS  -1.2 -0.01 | ex10  -1.3 +0.02 | lead10out  -3.2 -0.03 | DD -13.4% | peak 114% cut   4d | -- --- --- ---
+  btc 8%                                       full  -1.3 +0.06 | IS  -0.5 +0.14 | OOS  -2.2 -0.05 | ex10  -0.5 +0.07 | lead10out  -3.1 -0.01 | DD -13.5% | peak 114% cut   4d | -- --- --- ---
+  btc 12%                                      full  -2.0 +0.08 | IS  -0.8 +0.19 | OOS  -3.2 -0.08 | ex10  -0.9 +0.09 | lead10out  -4.6 -0.04 | DD -13.6% | peak 114% cut   4d | -- --- --- ---
+  btc 15%                                      full  -2.5 +0.09 | IS  -1.1 +0.22 | OOS  -4.0 -0.10 | ex10  -1.3 +0.09 | lead10out  -5.8 -0.06 | DD -13.7% | peak 114% cut   4d | -- --- --- ---
+     control (same cut, T-bills) 15%           full  -6.1 -0.00 | IS  -8.4 +0.04 | OOS  -3.5 -0.05 | ex10  -4.5 +0.00 | lead10out  -9.2 -0.15 | DD -13.6% | peak 114% cut   4d | -- --- --- ---
+  overlays 2%                                  full  -0.5 +0.00 | IS  -0.9 +0.00 | OOS  -0.1 +0.01 | ex10  -0.4 +0.00 | lead10out  -1.2 -0.02 | DD -12.6% | peak 114% cut   4d | -- --- --- ---
+  overlays 5%                                  full  -1.4 +0.00 | IS  -2.1 +0.01 | OOS  -0.7 -0.00 | ex10  -1.0 +0.00 | lead10out  -2.9 -0.05 | DD -12.5% | peak 114% cut   4d | -- --- --- ---
+     control (same cut, T-bills) 5%            full  -2.3 -0.00 | IS  -3.9 -0.01 | OOS  -0.6 +0.01 | ex10  -1.8 -0.00 | lead10out  -3.7 -0.05 | DD -12.5% | peak 114% cut   4d | -- --- --- ---
+  overlays 8%                                  full  -2.7 -0.01 | IS  -3.4 +0.00 | OOS  -1.9 -0.03 | ex10  -2.0 -0.01 | lead10out  -4.5 -0.08 | DD -12.5% | peak 114% cut   4d | -- --- --- ---
+  overlays 12%                                 full  -4.4 -0.04 | IS  -5.2 -0.02 | OOS  -3.5 -0.08 | ex10  -3.4 -0.04 | lead10out  -6.8 -0.14 | DD -12.5% | peak 114% cut   4d | -- --- --- ---
+  overlays 15%                                 full  -5.6 -0.07 | IS  -6.4 -0.04 | OOS  -4.7 -0.12 | ex10  -4.4 -0.07 | lead10out  -8.5 -0.18 | DD -12.5% | peak 114% cut   4d | -- --- --- ---
+     control (same cut, T-bills) 15%           full  -8.0 -0.07 | IS -11.9 -0.09 | OOS  -3.6 -0.04 | ex10  -6.4 -0.07 | lead10out -10.6 -0.19 | DD -12.5% | peak 114% cut   4d | -- --- --- ---
+  tbill 2%                                     full  -0.6 -0.00 | IS  -0.4 -0.00 | OOS  -0.7 -0.00 | ex10  -0.5 -0.01 | lead10out  -0.9 -0.01 | DD -13.2% | peak 116% cut   5d | -- --- --- ---
+  tbill 5%                                     full  -1.4 -0.01 | IS  -1.1 -0.01 | OOS  -1.8 -0.01 | ex10  -1.3 -0.02 | lead10out  -2.2 -0.04 | DD -12.9% | peak 119% cut  11d | -- --- --- ---
+     control (same cut, T-bills) 5%            full  -2.3 -0.02 | IS  -2.7 -0.03 | OOS  -1.8 -0.00 | ex10  -2.1 -0.02 | lead10out  -2.8 -0.04 | DD -12.9% | peak 119% cut  11d | -- --- --- ---
+  tbill 8%                                     full  -2.3 -0.03 | IS  -1.7 -0.03 | OOS  -2.9 -0.02 | ex10  -2.1 -0.03 | lead10out  -3.4 -0.07 | DD -12.7% | peak 122% cut  11d | -- --- --- ---
+  tbill 12%                                    full  -3.4 -0.05 | IS  -2.6 -0.06 | OOS  -4.3 -0.04 | ex10  -3.1 -0.06 | lead10out  -5.1 -0.11 | DD -12.4% | peak 126% cut  19d | -- --- --- ---
+  tbill 15%                                    full  -4.3 -0.07 | IS  -3.3 -0.08 | OOS  -5.4 -0.06 | ex10  -3.9 -0.08 | lead10out  -6.4 -0.15 | DD -13.1% | peak 129% cut  24d | -- --- --- ---
+     control (same cut, T-bills) 15%           full  -6.9 -0.06 | IS  -8.2 -0.09 | OOS  -5.4 -0.00 | ex10  -6.0 -0.07 | lead10out  -8.4 -0.14 | DD -12.1% | peak 129% cut  24d | -- --- --- ---
+
+--- ITB lumber [lumber 3m < 0] on W0: grid vs W0 (deltas: CAGR points / Sharpe) ---
+  stack capped 2%                              full  -0.0 -0.00 | IS  +0.1 -0.00 | OOS  -0.2 -0.00 | ex10  -0.1 -0.00 | lead10out  -0.3 -0.01 | DD -12.4% | peak  98% cut   0d | -- --- --- ---
+  stack capped 5%                              full  -0.1 -0.00 | IS  +0.2 -0.01 | OOS  -0.4 -0.01 | ex10  -0.2 -0.01 | lead10out  -0.8 -0.03 | DD -12.4% | peak  98% cut   0d | -- --- --- ---
+  stack capped 8%                              full  -0.2 -0.01 | IS  +0.3 -0.02 | OOS  -0.7 -0.01 | ex10  -0.3 -0.02 | lead10out  -1.3 -0.05 | DD -12.4% | peak  98% cut   0d | -- --- --- ---
+  stack capped 12%                             full  -0.3 -0.03 | IS  +0.4 -0.04 | OOS  -1.1 -0.02 | ex10  -0.5 -0.03 | lead10out  -1.9 -0.09 | DD -13.7% | peak  98% cut   0d | -- --- --- ---
+  stack capped 15%                             full  -0.4 -0.05 | IS  +0.5 -0.06 | OOS  -1.3 -0.04 | ex10  -0.7 -0.05 | lead10out  -2.4 -0.11 | DD -15.0% | peak  98% cut   0d | -- --- --- ---
+  idle 2%                                      full  -0.2 -0.01 | IS  -0.4 -0.02 | OOS  -0.0 -0.00 | ex10  -0.2 -0.01 | lead10out  -0.4 -0.02 | DD -12.4% | peak 100% cut   0d | -- --- --- ---
+  idle 5%                                      full  -0.6 -0.03 | IS  -1.1 -0.04 | OOS  -0.0 -0.00 | ex10  -0.5 -0.03 | lead10out  -1.0 -0.04 | DD -12.4% | peak 100% cut   0d | -- --- --- ---
+  idle 8%                                      full  -0.9 -0.04 | IS  -1.7 -0.07 | OOS  -0.0 -0.00 | ex10  -0.9 -0.05 | lead10out  -1.6 -0.07 | DD -12.4% | peak 100% cut   0d | -- --- --- ---
+  idle 12%                                     full  -1.4 -0.07 | IS  -2.6 -0.12 | OOS  -0.0 -0.00 | ex10  -1.3 -0.07 | lead10out  -2.4 -0.11 | DD -13.8% | peak 100% cut   0d | -- --- --- ---
+  idle 15%                                     full  -1.7 -0.09 | IS  -3.2 -0.15 | OOS  -0.0 -0.00 | ex10  -1.6 -0.09 | lead10out  -3.0 -0.13 | DD -15.1% | peak 100% cut   0d | -- --- --- ---
+  btc 2%                                       full  -0.3 +0.02 | IS  -0.0 +0.04 | OOS  -0.6 -0.02 | ex10  -0.1 +0.02 | lead10out  -0.7 -0.00 | DD -12.5% | peak  98% cut   0d | -- --- --- ---
+  btc 5%                                       full  -0.8 +0.04 | IS  -0.3 +0.09 | OOS  -1.4 -0.04 | ex10  -0.5 +0.04 | lead10out  -1.9 -0.01 | DD -12.6% | peak  98% cut   0d | -- --- --- ---
+  btc 8%                                       full  -1.3 +0.05 | IS  -0.5 +0.13 | OOS  -2.1 -0.06 | ex10  -0.8 +0.05 | lead10out  -3.0 -0.03 | DD -12.6% | peak  98% cut   0d | -- --- --- ---
+  btc 12%                                      full  -2.0 +0.05 | IS  -0.9 +0.17 | OOS  -3.2 -0.09 | ex10  -1.2 +0.06 | lead10out  -4.5 -0.06 | DD -12.8% | peak  98% cut   0d | -- --- --- ---
+  btc 15%                                      full  -2.6 +0.05 | IS  -1.3 +0.18 | OOS  -3.9 -0.12 | ex10  -1.7 +0.05 | lead10out  -5.6 -0.09 | DD -12.8% | peak  98% cut   0d | -- --- --- ---
+
+--- ITB lumber: gate tightening (stack capped / idle / BTC-funded / overlays-funded) ---
+
+--- ITB lumber [lumber 3m < -5%]: grid vs MAIN (deltas: CAGR points / Sharpe) ---
+  stack capped 2%                              full  +0.0 +0.00 | IS  +0.0 +0.00 | OOS  +0.0 +0.00 | ex10  +0.0 +0.00 | lead10out  -0.2 -0.01 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  stack capped 5%                              full  +0.1 +0.00 | IS  +0.1 -0.00 | OOS  +0.0 +0.00 | ex10  +0.1 +0.00 | lead10out  -0.5 -0.02 | DD -13.3% | peak 114% cut   4d | -- OOS x10 ---
+  stack capped 8%                              full  +0.1 -0.00 | IS  +0.2 -0.00 | OOS  +0.1 +0.00 | ex10  +0.1 -0.00 | lead10out  -0.9 -0.03 | DD -13.3% | peak 114% cut   4d | -- OOS --- ---
+  stack capped 12%                             full  +0.2 -0.01 | IS  +0.2 -0.01 | OOS  +0.1 +0.00 | ex10  +0.2 -0.01 | lead10out  -1.3 -0.05 | DD -13.3% | peak 114% cut   4d | -- OOS --- ---
+  stack capped 15%                             full  +0.2 -0.01 | IS  +0.3 -0.02 | OOS  +0.1 +0.01 | ex10  +0.2 -0.01 | lead10out  -1.6 -0.06 | DD -13.3% | peak 114% cut   4d | -- OOS --- ---
+  idle 2%                                      full  -0.0 -0.00 | IS  -0.1 -0.00 | OOS  -0.0 -0.00 | ex10  -0.0 -0.00 | lead10out  -0.2 -0.01 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 5%                                      full  -0.1 -0.00 | IS  -0.2 -0.01 | OOS  -0.0 -0.00 | ex10  -0.1 -0.00 | lead10out  -0.5 -0.02 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 8%                                      full  -0.2 -0.01 | IS  -0.3 -0.01 | OOS  -0.0 -0.00 | ex10  -0.1 -0.01 | lead10out  -0.7 -0.02 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 12%                                     full  -0.2 -0.01 | IS  -0.4 -0.01 | OOS  -0.0 -0.00 | ex10  -0.2 -0.01 | lead10out  -1.1 -0.04 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 15%                                     full  -0.2 -0.01 | IS  -0.5 -0.02 | OOS  -0.0 -0.00 | ex10  -0.2 -0.01 | lead10out  -1.3 -0.05 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 2%                                       full  -0.3 +0.00 | IS  -0.3 +0.01 | OOS  -0.3 -0.01 | ex10  -0.3 +0.00 | lead10out  -0.7 -0.01 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 5%                                       full  -0.7 +0.01 | IS  -0.7 +0.02 | OOS  -0.6 -0.02 | ex10  -0.6 +0.01 | lead10out  -1.7 -0.03 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 8%                                       full  -1.1 +0.01 | IS  -1.2 +0.03 | OOS  -0.9 -0.03 | ex10  -1.0 +0.01 | lead10out  -2.6 -0.05 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 12%                                      full  -1.6 +0.00 | IS  -1.8 +0.03 | OOS  -1.4 -0.04 | ex10  -1.5 +0.00 | lead10out  -3.8 -0.09 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 15%                                      full  -2.0 -0.00 | IS  -2.2 +0.03 | OOS  -1.7 -0.05 | ex10  -1.8 -0.01 | lead10out  -4.8 -0.11 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  overlays 2%                                  full  -0.5 -0.01 | IS  -0.8 -0.01 | OOS  -0.2 -0.01 | ex10  -0.5 -0.01 | lead10out  -0.9 -0.02 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  overlays 5%                                  full  -1.3 -0.02 | IS  -2.1 -0.02 | OOS  -0.5 -0.01 | ex10  -1.2 -0.02 | lead10out  -2.1 -0.05 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  overlays 8%                                  full  -2.1 -0.04 | IS  -3.3 -0.05 | OOS  -0.8 -0.02 | ex10  -2.0 -0.04 | lead10out  -3.3 -0.08 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  overlays 12%                                 full  -3.2 -0.06 | IS  -5.0 -0.08 | OOS  -1.1 -0.03 | ex10  -3.0 -0.07 | lead10out  -4.9 -0.13 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  overlays 15%                                 full  -3.9 -0.08 | IS  -6.2 -0.10 | OOS  -1.4 -0.04 | ex10  -3.7 -0.09 | lead10out  -6.1 -0.16 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+
+--- ITB lumber [lumber 3m < -10%]: grid vs MAIN (deltas: CAGR points / Sharpe) ---
+  stack capped 2%                              full  -0.0 -0.00 | IS  -0.0 -0.00 | OOS  +0.0 +0.00 | ex10  -0.0 -0.00 | lead10out  -0.2 -0.01 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  stack capped 5%                              full  -0.1 -0.00 | IS  -0.1 -0.01 | OOS  +0.0 +0.00 | ex10  -0.0 -0.00 | lead10out  -0.6 -0.02 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  stack capped 8%                              full  -0.1 -0.01 | IS  -0.2 -0.01 | OOS  +0.0 +0.00 | ex10  -0.1 -0.01 | lead10out  -1.0 -0.03 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  stack capped 12%                             full  -0.1 -0.01 | IS  -0.2 -0.02 | OOS  +0.0 +0.00 | ex10  -0.1 -0.01 | lead10out  -1.5 -0.05 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  stack capped 15%                             full  -0.2 -0.02 | IS  -0.3 -0.03 | OOS  +0.0 +0.00 | ex10  -0.2 -0.02 | lead10out  -1.9 -0.07 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 2%                                      full  -0.1 -0.00 | IS  -0.1 -0.00 | OOS  +0.0 +0.00 | ex10  -0.1 -0.00 | lead10out  -0.1 -0.00 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 5%                                      full  -0.1 -0.01 | IS  -0.3 -0.01 | OOS  +0.0 +0.00 | ex10  -0.1 -0.01 | lead10out  -0.3 -0.01 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 8%                                      full  -0.2 -0.01 | IS  -0.4 -0.01 | OOS  +0.0 +0.00 | ex10  -0.2 -0.01 | lead10out  -0.6 -0.02 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 12%                                     full  -0.3 -0.01 | IS  -0.6 -0.02 | OOS  +0.0 +0.00 | ex10  -0.3 -0.01 | lead10out  -0.8 -0.03 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 15%                                     full  -0.4 -0.02 | IS  -0.8 -0.03 | OOS  +0.0 +0.00 | ex10  -0.4 -0.02 | lead10out  -1.0 -0.03 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 2%                                       full  +0.1 +0.01 | IS  +0.1 +0.01 | OOS  +0.0 +0.00 | ex10  +0.1 +0.01 | lead10out  -0.2 -0.01 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  btc 5%                                       full  +0.2 +0.02 | IS  +0.3 +0.03 | OOS  +0.0 +0.00 | ex10  +0.2 +0.02 | lead10out  -0.6 -0.01 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  btc 8%                                       full  +0.2 +0.02 | IS  +0.4 +0.04 | OOS  +0.0 +0.00 | ex10  +0.2 +0.02 | lead10out  -1.0 -0.02 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  btc 12%                                      full  +0.3 +0.03 | IS  +0.6 +0.05 | OOS  +0.0 +0.00 | ex10  +0.3 +0.03 | lead10out  -1.5 -0.04 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  btc 15%                                      full  +0.4 +0.04 | IS  +0.7 +0.06 | OOS  +0.0 +0.00 | ex10  +0.3 +0.04 | lead10out  -1.8 -0.05 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  overlays 2%                                  full  -0.2 -0.00 | IS  -0.4 -0.01 | OOS  +0.0 +0.00 | ex10  -0.2 -0.00 | lead10out  -0.5 -0.01 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  overlays 5%                                  full  -0.6 -0.01 | IS  -1.1 -0.02 | OOS  +0.0 +0.00 | ex10  -0.5 -0.01 | lead10out  -1.1 -0.03 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  overlays 8%                                  full  -0.9 -0.02 | IS  -1.7 -0.03 | OOS  +0.0 +0.00 | ex10  -0.8 -0.02 | lead10out  -1.8 -0.05 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  overlays 12%                                 full  -1.3 -0.03 | IS  -2.4 -0.05 | OOS  +0.0 +0.00 | ex10  -1.2 -0.03 | lead10out  -2.6 -0.07 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  overlays 15%                                 full  -1.6 -0.04 | IS  -2.9 -0.06 | OOS  +0.0 +0.00 | ex10  -1.5 -0.04 | lead10out  -3.2 -0.09 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+
+--- ITB lumber [lumber < 0 and ITB > 200d]: grid vs MAIN (deltas: CAGR points / Sharpe) ---
+  stack capped 2%                              full  +0.1 +0.00 | IS  +0.5 +0.01 | OOS  -0.2 -0.01 | ex10  +0.1 +0.00 | lead10out  -0.1 -0.00 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  stack capped 5%                              full  +0.3 +0.01 | IS  +1.1 +0.03 | OOS  -0.6 -0.02 | ex10  +0.2 +0.01 | lead10out  -0.3 -0.01 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  stack capped 8%                              full  +0.5 +0.01 | IS  +1.8 +0.04 | OOS  -1.0 -0.03 | ex10  +0.4 +0.01 | lead10out  -0.5 -0.02 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  stack capped 12%                             full  +0.7 +0.02 | IS  +2.7 +0.06 | OOS  -1.4 -0.05 | ex10  +0.6 +0.02 | lead10out  -0.7 -0.03 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  stack capped 15%                             full  +0.9 +0.02 | IS  +3.4 +0.07 | OOS  -1.8 -0.06 | ex10  +0.7 +0.02 | lead10out  -0.9 -0.04 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  idle 2%                                      full  -0.0 -0.00 | IS  -0.0 -0.00 | OOS  +0.0 +0.00 | ex10  -0.0 -0.00 | lead10out  -0.1 -0.00 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 5%                                      full  -0.1 -0.00 | IS  -0.1 -0.00 | OOS  +0.0 +0.00 | ex10  -0.1 -0.00 | lead10out  -0.3 -0.01 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 8%                                      full  -0.1 -0.00 | IS  -0.2 -0.01 | OOS  +0.0 +0.00 | ex10  -0.1 -0.00 | lead10out  -0.4 -0.01 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 12%                                     full  -0.1 -0.01 | IS  -0.3 -0.01 | OOS  +0.0 +0.00 | ex10  -0.1 -0.01 | lead10out  -0.6 -0.02 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 15%                                     full  -0.2 -0.01 | IS  -0.3 -0.01 | OOS  +0.0 +0.00 | ex10  -0.2 -0.01 | lead10out  -0.8 -0.03 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 2%                                       full  -0.3 +0.01 | IS  -0.0 +0.03 | OOS  -0.5 -0.01 | ex10  -0.1 +0.02 | lead10out  -0.7 -0.00 | DD -13.4% | peak 114% cut   4d | -- --- --- ---
+  btc 5%                                       full  -0.7 +0.03 | IS  -0.1 +0.07 | OOS  -1.3 -0.03 | ex10  -0.3 +0.04 | lead10out  -1.6 -0.01 | DD -13.4% | peak 114% cut   4d | -- --- --- ---
+  btc 8%                                       full  -1.1 +0.04 | IS  -0.1 +0.10 | OOS  -2.1 -0.04 | ex10  -0.6 +0.05 | lead10out  -2.6 -0.02 | DD -13.5% | peak 114% cut   4d | -- --- --- ---
+  btc 12%                                      full  -1.6 +0.06 | IS  -0.2 +0.14 | OOS  -3.1 -0.07 | ex10  -1.1 +0.06 | lead10out  -4.0 -0.04 | DD -13.6% | peak 114% cut   4d | -- --- --- ---
+  btc 15%                                      full  -2.1 +0.06 | IS  -0.3 +0.16 | OOS  -3.9 -0.09 | ex10  -1.5 +0.06 | lead10out  -5.0 -0.06 | DD -13.7% | peak 114% cut   4d | -- --- --- ---
+  overlays 2%                                  full  -0.3 +0.01 | IS  -0.2 +0.02 | OOS  -0.3 +0.00 | ex10  -0.2 +0.01 | lead10out  -0.8 -0.01 | DD -12.6% | peak 114% cut   4d | -- --- --- ---
+  overlays 5%                                  full  -0.8 +0.02 | IS  -0.6 +0.04 | OOS  -1.1 -0.01 | ex10  -0.6 +0.02 | lead10out  -2.0 -0.03 | DD -12.5% | peak 114% cut   4d | -- --- --- ---
+  overlays 8%                                  full  -1.5 +0.02 | IS  -1.0 +0.06 | OOS  -2.1 -0.04 | ex10  -1.2 +0.02 | lead10out  -3.2 -0.05 | DD -12.5% | peak 114% cut   4d | -- --- --- ---
+  overlays 12%                                 full  -2.6 +0.01 | IS  -1.6 +0.07 | OOS  -3.6 -0.08 | ex10  -2.1 +0.01 | lead10out  -4.8 -0.08 | DD -12.5% | peak 114% cut   4d | -- --- --- ---
+  overlays 15%                                 full  -3.3 +0.00 | IS  -2.0 +0.08 | OOS  -4.8 -0.12 | ex10  -2.8 +0.00 | lead10out  -6.1 -0.11 | DD -12.5% | peak 114% cut   4d | -- --- --- ---
+
+--- ITB lumber [lumber < 0 and VIX calm]: grid vs MAIN (deltas: CAGR points / Sharpe) ---
+  stack capped 2%                              full  +0.2 +0.01 | IS  +0.5 +0.01 | OOS  -0.2 -0.00 | ex10  +0.1 +0.01 | lead10out  -0.1 -0.00 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  stack capped 5%                              full  +0.5 +0.01 | IS  +1.3 +0.03 | OOS  -0.4 -0.01 | ex10  +0.3 +0.01 | lead10out  -0.3 -0.01 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  stack capped 8%                              full  +0.7 +0.02 | IS  +2.0 +0.04 | OOS  -0.7 -0.01 | ex10  +0.5 +0.02 | lead10out  -0.4 -0.02 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  stack capped 12%                             full  +1.1 +0.02 | IS  +3.0 +0.05 | OOS  -1.1 -0.02 | ex10  +0.8 +0.02 | lead10out  -0.6 -0.03 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  stack capped 15%                             full  +1.3 +0.02 | IS  +3.8 +0.05 | OOS  -1.3 -0.04 | ex10  +1.0 +0.02 | lead10out  -0.8 -0.04 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  idle 2%                                      full  -0.0 -0.00 | IS  -0.0 -0.00 | OOS  -0.0 -0.00 | ex10  -0.0 -0.00 | lead10out  -0.2 -0.01 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 5%                                      full  -0.0 -0.00 | IS  -0.0 -0.00 | OOS  -0.0 -0.00 | ex10  -0.0 -0.00 | lead10out  -0.4 -0.02 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 8%                                      full  -0.0 -0.00 | IS  -0.1 -0.01 | OOS  -0.0 -0.00 | ex10  -0.0 -0.00 | lead10out  -0.7 -0.03 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 12%                                     full  -0.1 -0.01 | IS  -0.1 -0.01 | OOS  -0.0 -0.00 | ex10  -0.1 -0.01 | lead10out  -1.0 -0.04 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 15%                                     full  -0.1 -0.01 | IS  -0.1 -0.01 | OOS  -0.0 -0.00 | ex10  -0.0 -0.01 | lead10out  -1.3 -0.05 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 2%                                       full  -0.3 +0.02 | IS  +0.0 +0.04 | OOS  -0.6 -0.01 | ex10  -0.1 +0.02 | lead10out  -0.8 +0.00 | DD -13.4% | peak 114% cut   4d | IS --- --- ---
+  btc 5%                                       full  -0.8 +0.04 | IS  -0.2 +0.10 | OOS  -1.4 -0.03 | ex10  -0.2 +0.05 | lead10out  -1.9 -0.00 | DD -13.4% | peak 114% cut   4d | -- --- --- ---
+  btc 8%                                       full  -1.3 +0.06 | IS  -0.5 +0.14 | OOS  -2.2 -0.05 | ex10  -0.5 +0.07 | lead10out  -3.1 -0.01 | DD -13.5% | peak 114% cut   4d | -- --- --- ---
+  btc 12%                                      full  -2.0 +0.08 | IS  -0.8 +0.19 | OOS  -3.2 -0.08 | ex10  -0.9 +0.09 | lead10out  -4.6 -0.04 | DD -13.6% | peak 114% cut   4d | -- --- --- ---
+  btc 15%                                      full  -2.5 +0.09 | IS  -1.1 +0.22 | OOS  -4.0 -0.10 | ex10  -1.3 +0.09 | lead10out  -5.8 -0.06 | DD -13.7% | peak 114% cut   4d | -- --- --- ---
+  overlays 2%                                  full  -0.3 +0.01 | IS  -0.5 +0.02 | OOS  -0.2 +0.01 | ex10  -0.2 +0.01 | lead10out  -1.0 -0.01 | DD -12.6% | peak 114% cut   4d | -- --- --- ---
+  overlays 5%                                  full  -1.0 +0.02 | IS  -1.3 +0.04 | OOS  -0.7 -0.00 | ex10  -0.6 +0.02 | lead10out  -2.4 -0.03 | DD -12.5% | peak 114% cut   4d | -- --- --- ---
+  overlays 8%                                  full  -2.1 +0.02 | IS  -2.3 +0.05 | OOS  -1.9 -0.04 | ex10  -1.5 +0.02 | lead10out  -4.0 -0.05 | DD -12.5% | peak 114% cut   4d | -- --- --- ---
+  overlays 12%                                 full  -3.7 -0.00 | IS  -3.7 +0.05 | OOS  -3.5 -0.08 | ex10  -2.7 -0.00 | lead10out  -6.1 -0.10 | DD -12.5% | peak 114% cut   4d | -- --- --- ---
+  overlays 15%                                 full  -4.8 -0.02 | IS  -4.7 +0.05 | OOS  -4.8 -0.13 | ex10  -3.5 -0.02 | lead10out  -7.6 -0.13 | DD -12.5% | peak 114% cut   4d | -- --- --- ---
+
+--- ITB lumber [lumber 3m < 0]: funded from a single existing leg ---
+  from shares 5%                               full  -1.2 -0.05 | IS  -2.0 -0.07 | OOS  -0.3 -0.01 | ex10  -1.1 -0.05 | lead10out  -2.0 -0.07 | DD -13.0% | peak 114% cut   4d | -- --- --- ---
+  from shares 10%                              full  -2.6 -0.10 | IS  -3.8 -0.15 | OOS  -1.2 -0.04 | ex10  -2.4 -0.11 | lead10out  -3.9 -0.15 | DD -13.0% | peak 114% cut   4d | -- --- --- ---
+  from shares 15%                              full  -3.6 -0.15 | IS  -5.0 -0.20 | OOS  -2.0 -0.07 | ex10  -3.5 -0.16 | lead10out  -5.4 -0.20 | DD -13.0% | peak 114% cut   4d | -- --- --- ---
+  from buyback 5%                              full  -0.8 -0.01 | IS  -0.7 -0.01 | OOS  -0.9 -0.02 | ex10  -0.8 -0.02 | lead10out  -1.8 -0.05 | DD -13.1% | peak 114% cut   4d | -- --- --- ---
+  from buyback 10%                             full  -1.6 -0.03 | IS  -1.4 -0.03 | OOS  -1.9 -0.05 | ex10  -1.6 -0.04 | lead10out  -3.6 -0.10 | DD -13.0% | peak 114% cut   4d | -- --- --- ---
+  from buyback 15%                             full  -2.6 -0.06 | IS  -2.3 -0.05 | OOS  -2.8 -0.08 | ex10  -2.5 -0.07 | lead10out  -5.3 -0.16 | DD -13.2% | peak 114% cut   4d | -- --- --- ---
+  from bull call 5%                            full  -0.1 -0.01 | IS  -0.4 -0.01 | OOS  +0.2 -0.00 | ex10  -0.2 -0.01 | lead10out  -0.6 -0.03 | DD -13.1% | peak 114% cut   4d | -- --- --- ---
+  from bull call 10%                           full  -0.1 -0.01 | IS  -0.4 -0.01 | OOS  +0.2 -0.00 | ex10  -0.2 -0.01 | lead10out  -0.6 -0.03 | DD -13.1% | peak 114% cut   4d | -- --- --- ---
+  from bull call 15%                           full  -0.1 -0.01 | IS  -0.4 -0.01 | OOS  +0.2 -0.00 | ex10  -0.2 -0.01 | lead10out  -0.6 -0.03 | DD -13.1% | peak 114% cut   4d | -- --- --- ---
+  from btc sleeve gated 5%                     full  -0.7 +0.03 | IS  -0.2 +0.07 | OOS  -1.2 -0.02 | ex10  -0.1 +0.03 | lead10out  -1.6 -0.01 | DD -13.4% | peak 114% cut   4d | -- --- --- ---
+  from btc sleeve gated 10%                    full  -1.4 +0.05 | IS  -0.5 +0.12 | OOS  -2.3 -0.05 | ex10  -0.4 +0.06 | lead10out  -3.2 -0.03 | DD -13.6% | peak 114% cut   4d | -- --- --- ---
+  from btc sleeve gated 15%                    full  -2.0 +0.06 | IS  -1.0 +0.15 | OOS  -3.2 -0.07 | ex10  -0.8 +0.07 | lead10out  -4.5 -0.05 | DD -13.7% | peak 114% cut   4d | -- --- --- ---
+  from btc sleeve 5%                           full  -0.8 +0.03 | IS  -0.5 +0.06 | OOS  -1.2 -0.02 | ex10  -0.2 +0.03 | lead10out  -1.7 -0.01 | DD -13.4% | peak 114% cut   4d | -- --- --- ---
+  from btc sleeve 10%                          full  -1.6 +0.05 | IS  -0.9 +0.11 | OOS  -2.3 -0.05 | ex10  -0.7 +0.05 | lead10out  -3.5 -0.04 | DD -13.6% | peak 114% cut   4d | -- --- --- ---
+  from btc sleeve 15%                          full  -2.4 +0.05 | IS  -1.7 +0.14 | OOS  -3.2 -0.07 | ex10  -1.2 +0.06 | lead10out  -4.9 -0.06 | DD -13.7% | peak 114% cut   4d | -- --- --- ---
+  from btc capitulation 5%                     full  -0.4 +0.03 | IS  +0.0 +0.06 | OOS  -0.9 -0.02 | ex10  -0.2 +0.03 | lead10out  -1.4 -0.01 | DD -13.3% | peak 114% cut   4d | IS --- --- ---
+  from btc capitulation 10%                    full  -0.9 +0.04 | IS  -0.0 +0.10 | OOS  -1.8 -0.04 | ex10  -0.4 +0.05 | lead10out  -2.8 -0.03 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  from btc capitulation 15%                    full  -1.4 +0.05 | IS  -0.2 +0.13 | OOS  -2.6 -0.07 | ex10  -0.8 +0.05 | lead10out  -4.1 -0.06 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+
+=== ITB lumber: IS-picked no-margin variant: ITB lumber [lumber < 0 and VIX calm] | stack capped 15%
+ITB lumber [lumber < 0 and VIX calm] | stack capped 15% vs MAIN  67.0% 2.67 -13.3% | IS  80.8% 2.93 | OOS  50.8% 2.30 | ex10  54.7% 2.40 | lead10out  64.9% 2.61 | peak 114% cut 4d | ep 9 tr 9 | wm -8.1% 2020-09 | fail OOS,lead-top10-out
+    diff by year: 2020 +1.1% 2021 +5.2% 2022 -4.0% 2023 +6.1% 2024 +2.1% 2025 -3.8% 2026 -1.0% | episodes positive 7/9, best episode 56% of the gain
+ITB lumber [lumber < 0 and VIX calm] | stack capped 15% vs W0 (brief baseline)  67.0% 2.67 -13.3% | IS  80.8% 2.93 | OOS  50.8% 2.30 | ex10  54.7% 2.40 | lead10out  63.7% 2.61 | peak 114% cut 4d | ep 9 tr 9 | wm -8.1% 2020-09 | fail lead-top10-out
+    bootstrap (stationary blocks, mean 20 days, 1000 paths): better CAGR and Sharpe on 64%
+
+--- every no-margin variant passing IS, OOS, ex-top10 and lead-top10-out vs MAIN ---
+  0 of 128 pass
+  maximin no-margin variant (largest worst-case CAGR delta over IS / OOS / ex-top10 / lead-top10-out): ITB lumber [lumber < 0 and ITB > 200d] | idle 2%
+ITB lumber [lumber < 0 and ITB > 200d] | idle 2% vs MAIN    65.7% 2.65 -13.3% | IS  77.0% 2.88 | OOS  52.1% 2.34 | ex10  53.7% 2.38 | lead10out  65.6% 2.65 | peak 114% cut 4d | ep 8 tr 8 | wm -8.1% 2020-09 | fail IS,OOS,ex-top10,lead-top10-out
+    diff by year: 2020 +0.0% 2021 +0.1% 2022 -0.1% 2023 -0.1% 2024 +0.0% 2025 +0.0% 2026 +0.0% | episodes positive 2/8, best episode nan% of the gain
+
+--- ITB lumber: MARGIN reference (leg on top of a fully invested main, borrowed at bills + 1%) ---
+  margin 5%                                    full  +0.9 +0.00 | IS  +1.7 +0.01 | OOS  -0.0 -0.01 | ex10  +0.7 +0.00 | lead10out  +0.1 -0.02 | DD -13.4% | peak 114% cut   0d | IS --- x10 ---
+      per 10% of margin: full CAGR +1.72 Sharpe +0.003; IS +3.31/+0.023, OOS -0.04/-0.028; max DD -13.4% (main -13.3%), worst month -8.1% (main -8.1%), peak gross 114%
+  margin 10%                                   full  +1.7 -0.01 | IS  +3.3 +0.01 | OOS  -0.0 -0.03 | ex10  +1.4 -0.00 | lead10out  +0.3 -0.05 | DD -13.5% | peak 114% cut   0d | IS --- --- ---
+      per 10% of margin: full CAGR +1.71 Sharpe -0.005; IS +3.29/+0.011, OOS -0.04/-0.032; max DD -13.5% (main -13.3%), worst month -8.1% (main -8.1%), peak gross 114%
+  margin 20%                                   full  +3.4 -0.04 | IS  +6.5 -0.02 | OOS  -0.1 -0.08 | ex10  +2.6 -0.04 | lead10out  +0.5 -0.12 | DD -15.5% | peak 120% cut   0d | -- --- --- ---
+      per 10% of margin: full CAGR +1.68 Sharpe -0.021; IS +3.26/-0.010, OOS -0.06/-0.039; max DD -15.5% (main -13.3%), worst month -8.1% (main -8.1%), peak gross 120%
+  margin 25%                                   full  +4.1 -0.07 | IS  +8.1 -0.05 | OOS  -0.2 -0.11 | ex10  +3.2 -0.07 | lead10out  +0.5 -0.16 | DD -17.7% | peak 125% cut   0d | -- --- --- ---
+      per 10% of margin: full CAGR +1.66 Sharpe -0.028; IS +3.24/-0.019, OOS -0.07/-0.042; max DD -17.7% (main -13.3%), worst month -8.1% (main -8.1%), peak gross 125%
+
+--- ITB lumber [lumber 3m < -5%]: MARGIN reference (leg on top of a fully invested main, borrowed at bills + 1%) ---
+  margin 10%                                   full  +0.9 +0.00 | IS  +1.7 +0.01 | OOS  +0.0 -0.01 | ex10  +0.9 +0.01 | lead10out  -0.3 -0.03 | DD -13.3% | peak 114% cut   0d | IS --- x10 ---
+      per 10% of margin: full CAGR +0.92 Sharpe +0.004; IS +1.71/+0.012, OOS +0.04/-0.009; max DD -13.3% (main -13.3%), worst month -8.1% (main -8.1%), peak gross 114%
+  margin 20%                                   full  +1.8 -0.01 | IS  +3.4 +0.00 | OOS  +0.1 -0.02 | ex10  +1.6 -0.00 | lead10out  -0.6 -0.07 | DD -13.3% | peak 120% cut   0d | IS --- --- ---
+      per 10% of margin: full CAGR +0.91 Sharpe -0.003; IS +1.69/+0.002, OOS +0.04/-0.010; max DD -13.3% (main -13.3%), worst month -8.1% (main -8.1%), peak gross 120%
+
+--- ITB lumber [lumber 3m < -10%]: MARGIN reference (leg on top of a fully invested main, borrowed at bills + 1%) ---
+  margin 10%                                   full  +0.3 -0.01 | IS  +0.7 -0.01 | OOS  +0.0 +0.00 | ex10  +0.3 -0.00 | lead10out  -0.8 -0.04 | DD -13.3% | peak 114% cut   0d | -- --- --- ---
+      per 10% of margin: full CAGR +0.35 Sharpe -0.005; IS +0.66/-0.009, OOS +0.00/+0.000; max DD -13.3% (main -13.3%), worst month -8.1% (main -8.1%), peak gross 114%
+  margin 20%                                   full  +0.7 -0.02 | IS  +1.3 -0.03 | OOS  +0.0 +0.00 | ex10  +0.5 -0.02 | lead10out  -1.6 -0.08 | DD -13.3% | peak 120% cut   0d | -- --- --- ---
+      per 10% of margin: full CAGR +0.34 Sharpe -0.010; IS +0.64/-0.016, OOS +0.00/+0.000; max DD -13.3% (main -13.3%), worst month -8.1% (main -8.1%), peak gross 120%
+
+################ CALM eggs ################
+  leg alone CALM eggs | egg 3m > +20%          active  16%,   6 episodes | IS n  125 mean  +26.3 bp/day med  +17.9 ann +66.3% Sharpe  1.92 | OOS n  147 mean  +22.8 bp/day med  +26.6 ann +57.6% Sharpe  1.99
+      the stack it displaces, same days: IS  +27.5 bp/day, OOS   +9.2 bp/day -> leg minus stack IS   -1.2, OOS  +13.7 bp/day (needs > 0 when funded from the stack)
+  leg alone CALM eggs | egg 3m > +40%          active  10%,   5 episodes | IS n   62 mean   +8.8 bp/day med   -4.5 ann +22.2% Sharpe  0.61 | OOS n  106 mean  +24.9 bp/day med  +31.4 ann +62.8% Sharpe  1.99
+      the stack it displaces, same days: IS  +21.9 bp/day, OOS  +13.8 bp/day -> leg minus stack IS  -13.1, OOS  +11.2 bp/day (needs > 0 when funded from the stack)
+  leg alone CALM eggs | egg 3m > +60%          active   1%,   1 episodes | IS n    0 mean   +nan bp/day med   +nan ann  +nan% Sharpe   nan | OOS n   22 mean   -7.1 bp/day med  +27.7 ann -17.8% Sharpe -0.47
+      the stack it displaces, same days: IS   +nan bp/day, OOS  +58.3 bp/day -> leg minus stack IS   +nan, OOS  -65.3 bp/day (needs > 0 when funded from the stack)
+  leg alone CALM eggs | egg > +20% and CALM > 50d active  11%,  20 episodes | IS n   85 mean  -12.6 bp/day med  -23.6 ann -31.6% Sharpe -0.92 | OOS n  106 mean  +23.5 bp/day med  +23.2 ann +59.1% Sharpe  2.07
+      the stack it displaces, same days: IS  +27.8 bp/day, OOS   +6.9 bp/day -> leg minus stack IS  -40.4, OOS  +16.6 bp/day (needs > 0 when funded from the stack)
+  leg alone CALM eggs | egg > +20% and VIX calm active  15%,   9 episodes | IS n  125 mean  +26.3 bp/day med  +17.9 ann +66.3% Sharpe  1.92 | OOS n  138 mean  +18.3 bp/day med  +26.3 ann +46.2% Sharpe  1.64
+      the stack it displaces, same days: IS  +27.5 bp/day, OOS   +7.9 bp/day -> leg minus stack IS   -1.2, OOS  +10.4 bp/day (needs > 0 when funded from the stack)
+
+--- CALM eggs [egg 3m > +20%]: grid vs MAIN (deltas: CAGR points / Sharpe) ---
+  stack 2%                                     full  +0.1 +0.01 | IS  -0.0 +0.00 | OOS  +0.2 +0.01 | ex10  +0.1 +0.01 | lead10out  -0.2 -0.00 | DD -13.0% | peak 116% cut   4d | -- OOS x10 ---
+  stack 5%                                     full  +0.2 +0.01 | IS  -0.0 +0.00 | OOS  +0.4 +0.03 | ex10  +0.2 +0.02 | lead10out  -0.4 -0.00 | DD -12.6% | peak 119% cut  10d | -- OOS x10 ---
+     control (same cut, T-bills) 5%            full  -0.6 -0.01 | IS  -0.8 -0.01 | OOS  -0.4 +0.01 | ex10  -0.5 -0.01 | lead10out  -0.9 -0.02 | DD -12.9% | peak 119% cut  10d | -- --- --- ---
+  stack 8%                                     full  +0.3 +0.02 | IS  -0.1 +0.00 | OOS  +0.7 +0.05 | ex10  +0.3 +0.02 | lead10out  -0.7 -0.01 | DD -12.3% | peak 122% cut  10d | -- OOS x10 ---
+  stack 12%                                    full  +0.5 +0.03 | IS  -0.1 +0.00 | OOS  +1.1 +0.07 | ex10  +0.5 +0.03 | lead10out  -1.0 -0.01 | DD -12.3% | peak 126% cut  13d | -- OOS x10 ---
+  stack 15%                                    full  +0.6 +0.04 | IS  -0.1 +0.00 | OOS  +1.4 +0.09 | ex10  +0.6 +0.04 | lead10out  -1.2 -0.02 | DD -12.3% | peak 129% cut  13d | -- OOS x10 ---
+     control (same cut, T-bills) 15%           full  -1.8 -0.02 | IS  -2.3 -0.05 | OOS  -1.2 +0.02 | ex10  -1.5 -0.02 | lead10out  -2.7 -0.06 | DD -12.3% | peak 129% cut  13d | -- --- --- ---
+  stack capped 2%                              full  +0.1 +0.01 | IS  -0.0 +0.00 | OOS  +0.2 +0.01 | ex10  +0.1 +0.01 | lead10out  -0.1 -0.00 | DD -13.0% | peak 114% cut   4d | -- OOS x10 ---
+  stack capped 5%                              full  +0.3 +0.02 | IS  -0.0 +0.00 | OOS  +0.7 +0.04 | ex10  +0.3 +0.02 | lead10out  -0.3 -0.00 | DD -12.6% | peak 114% cut   4d | -- OOS x10 ---
+     control (same cut, T-bills) 5%            full  -0.5 -0.00 | IS  -0.8 -0.01 | OOS  -0.3 +0.01 | ex10  -0.4 -0.01 | lead10out  -0.8 -0.02 | DD -12.9% | peak 114% cut   4d | -- --- --- ---
+  stack capped 8%                              full  +0.5 +0.03 | IS  -0.1 +0.00 | OOS  +1.2 +0.07 | ex10  +0.5 +0.03 | lead10out  -0.4 -0.00 | DD -12.3% | peak 114% cut   4d | -- OOS x10 ---
+  stack capped 12%                             full  +0.9 +0.04 | IS  -0.1 +0.00 | OOS  +2.0 +0.10 | ex10  +0.9 +0.05 | lead10out  -0.6 -0.00 | DD -12.3% | peak 114% cut   4d | -- OOS x10 ---
+  stack capped 15%                             full  +1.2 +0.05 | IS  -0.1 +0.00 | OOS  +2.6 +0.13 | ex10  +1.2 +0.06 | lead10out  -0.7 -0.00 | DD -12.3% | peak 114% cut   4d | -- OOS x10 ---
+     control (same cut, T-bills) 15%           full  -1.5 -0.02 | IS  -2.3 -0.05 | OOS  -0.6 +0.03 | ex10  -1.2 -0.02 | lead10out  -2.4 -0.06 | DD -12.3% | peak 114% cut   4d | -- --- --- ---
+  idle 2%                                      full  +0.0 +0.00 | IS  +0.1 +0.00 | OOS  -0.0 -0.00 | ex10  +0.0 +0.00 | lead10out  -0.1 -0.00 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  idle 5%                                      full  +0.1 +0.00 | IS  +0.2 +0.01 | OOS  -0.0 -0.00 | ex10  +0.1 +0.00 | lead10out  -0.3 -0.01 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  idle 8%                                      full  +0.2 +0.00 | IS  +0.3 +0.01 | OOS  +0.1 -0.00 | ex10  +0.1 +0.00 | lead10out  -0.4 -0.01 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  idle 12%                                     full  +0.3 +0.01 | IS  +0.4 +0.01 | OOS  +0.1 -0.00 | ex10  +0.2 +0.01 | lead10out  -0.5 -0.02 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  idle 15%                                     full  +0.4 +0.01 | IS  +0.6 +0.02 | OOS  +0.2 -0.00 | ex10  +0.3 +0.01 | lead10out  -0.6 -0.02 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  btc 2%                                       full  -0.1 +0.01 | IS  +0.0 +0.01 | OOS  -0.2 +0.00 | ex10  -0.1 +0.01 | lead10out  -0.5 -0.01 | DD -13.3% | peak 114% cut   4d | IS --- --- ---
+  btc 5%                                       full  -0.4 +0.01 | IS  -0.3 +0.01 | OOS  -0.6 +0.00 | ex10  -0.4 +0.01 | lead10out  -1.2 -0.02 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+     control (same cut, T-bills) 5%            full  -0.9 -0.01 | IS  -0.8 -0.00 | OOS  -1.0 -0.01 | ex10  -0.8 -0.01 | lead10out  -1.7 -0.03 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 8%                                       full  -0.8 +0.00 | IS  -0.6 +0.01 | OOS  -0.9 -0.00 | ex10  -0.7 +0.00 | lead10out  -1.9 -0.04 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 12%                                      full  -1.3 -0.00 | IS  -1.2 -0.00 | OOS  -1.4 -0.01 | ex10  -1.2 -0.01 | lead10out  -2.8 -0.06 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 15%                                      full  -1.7 -0.01 | IS  -1.7 -0.01 | OOS  -1.7 -0.01 | ex10  -1.6 -0.02 | lead10out  -3.6 -0.08 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+     control (same cut, T-bills) 15%           full  -2.7 -0.04 | IS  -2.5 -0.03 | OOS  -2.9 -0.06 | ex10  -2.5 -0.04 | lead10out  -4.3 -0.10 | DD -13.2% | peak 114% cut   4d | -- --- --- ---
+  overlays 2%                                  full  +0.0 +0.01 | IS  -0.3 +0.00 | OOS  +0.3 +0.03 | ex10  +0.0 +0.01 | lead10out  -0.5 -0.01 | DD -12.3% | peak 114% cut   4d | -- OOS x10 ---
+  overlays 5%                                  full  -0.1 +0.02 | IS  -0.7 -0.00 | OOS  +0.6 +0.06 | ex10  -0.1 +0.02 | lead10out  -1.3 -0.02 | DD -12.3% | peak 114% cut   4d | -- OOS --- ---
+     control (same cut, T-bills) 5%            full  -0.8 +0.00 | IS  -1.4 -0.02 | OOS  -0.2 +0.04 | ex10  -0.8 +0.00 | lead10out  -2.0 -0.04 | DD -12.3% | peak 114% cut   4d | -- --- --- ---
+  overlays 8%                                  full  -0.5 +0.02 | IS  -1.2 -0.01 | OOS  +0.4 +0.07 | ex10  -0.4 +0.02 | lead10out  -2.2 -0.05 | DD -12.3% | peak 114% cut   4d | -- OOS --- ---
+  overlays 12%                                 full  -1.3 +0.01 | IS  -2.1 -0.03 | OOS  -0.3 +0.07 | ex10  -1.2 +0.01 | lead10out  -3.3 -0.07 | DD -12.3% | peak 114% cut   4d | -- --- --- ---
+  overlays 15%                                 full  -1.9 -0.00 | IS  -2.9 -0.04 | OOS  -0.8 +0.06 | ex10  -1.8 -0.01 | lead10out  -4.2 -0.10 | DD -12.3% | peak 114% cut   4d | -- --- --- ---
+     control (same cut, T-bills) 15%           full  -3.6 -0.05 | IS  -4.6 -0.09 | OOS  -2.4 +0.01 | ex10  -3.3 -0.05 | lead10out  -5.7 -0.14 | DD -12.3% | peak 114% cut   4d | -- --- --- ---
+  tbill 2%                                     full  -0.6 +0.00 | IS  -0.8 -0.00 | OOS  -0.4 +0.01 | ex10  -0.5 +0.00 | lead10out  -0.9 -0.01 | DD -13.0% | peak 116% cut   5d | -- --- --- ---
+  tbill 5%                                     full  -1.5 +0.00 | IS  -2.0 -0.01 | OOS  -1.0 +0.03 | ex10  -1.4 +0.00 | lead10out  -2.2 -0.02 | DD -12.6% | peak 119% cut  11d | -- --- --- ---
+     control (same cut, T-bills) 5%            full  -2.3 -0.02 | IS  -2.7 -0.03 | OOS  -1.8 -0.00 | ex10  -2.1 -0.02 | lead10out  -2.8 -0.04 | DD -12.9% | peak 119% cut  11d | -- --- --- ---
+  tbill 8%                                     full  -2.4 +0.00 | IS  -3.2 -0.02 | OOS  -1.6 +0.04 | ex10  -2.1 +0.00 | lead10out  -3.5 -0.04 | DD -12.2% | peak 122% cut  11d | -- --- --- ---
+  tbill 12%                                    full  -3.7 +0.00 | IS  -4.8 -0.03 | OOS  -2.3 +0.06 | ex10  -3.2 -0.00 | lead10out  -5.2 -0.06 | DD -11.8% | peak 126% cut  19d | -- --- --- ---
+  tbill 15%                                    full  -4.6 +0.00 | IS  -6.1 -0.04 | OOS  -2.9 +0.07 | ex10  -4.0 -0.00 | lead10out  -6.5 -0.08 | DD -11.6% | peak 129% cut  24d | -- --- --- ---
+     control (same cut, T-bills) 15%           full  -6.9 -0.06 | IS  -8.2 -0.09 | OOS  -5.4 -0.00 | ex10  -6.0 -0.07 | lead10out  -8.4 -0.14 | DD -12.1% | peak 129% cut  24d | -- --- --- ---
+
+--- CALM eggs [egg 3m > +20%] on W0: grid vs W0 (deltas: CAGR points / Sharpe) ---
+  stack capped 2%                              full  +0.1 +0.01 | IS  -0.0 +0.00 | OOS  +0.2 +0.01 | ex10  +0.1 +0.01 | lead10out  -0.1 -0.00 | DD -12.1% | peak 100% cut   0d | -- OOS x10 ---
+  stack capped 5%                              full  +0.2 +0.02 | IS  -0.0 +0.01 | OOS  +0.5 +0.04 | ex10  +0.3 +0.02 | lead10out  -0.4 -0.00 | DD -11.7% | peak 100% cut   0d | -- OOS x10 ---
+  stack capped 8%                              full  +0.3 +0.03 | IS  -0.1 +0.01 | OOS  +0.8 +0.05 | ex10  +0.4 +0.03 | lead10out  -0.6 -0.01 | DD -11.6% | peak 100% cut   0d | -- OOS x10 ---
+  stack capped 12%                             full  +0.5 +0.04 | IS  -0.1 +0.01 | OOS  +1.2 +0.08 | ex10  +0.6 +0.04 | lead10out  -0.9 -0.01 | DD -11.6% | peak 100% cut   0d | -- OOS x10 ---
+  stack capped 15%                             full  +0.7 +0.04 | IS  -0.1 +0.01 | OOS  +1.5 +0.10 | ex10  +0.8 +0.05 | lead10out  -1.1 -0.02 | DD -11.6% | peak 100% cut   0d | -- OOS x10 ---
+  idle 2%                                      full  +0.0 +0.00 | IS  +0.1 +0.00 | OOS  -0.0 -0.00 | ex10  +0.0 +0.00 | lead10out  -0.1 -0.00 | DD -12.4% | peak 100% cut   0d | IS --- x10 ---
+  idle 5%                                      full  +0.1 +0.00 | IS  +0.2 +0.01 | OOS  -0.1 -0.01 | ex10  +0.0 +0.00 | lead10out  -0.3 -0.01 | DD -12.4% | peak 100% cut   0d | IS --- x10 ---
+  idle 8%                                      full  +0.1 +0.00 | IS  +0.3 +0.01 | OOS  -0.1 -0.01 | ex10  +0.1 +0.00 | lead10out  -0.4 -0.02 | DD -12.4% | peak 100% cut   0d | IS --- x10 ---
+  idle 12%                                     full  +0.2 +0.00 | IS  +0.4 +0.01 | OOS  +0.0 -0.01 | ex10  +0.2 +0.00 | lead10out  -0.6 -0.02 | DD -12.4% | peak 100% cut   0d | IS --- x10 ---
+  idle 15%                                     full  +0.3 +0.01 | IS  +0.5 +0.02 | OOS  +0.1 -0.01 | ex10  +0.2 +0.01 | lead10out  -0.7 -0.03 | DD -12.4% | peak 100% cut   0d | IS --- x10 ---
+  btc 2%                                       full  -0.1 +0.01 | IS  -0.0 +0.01 | OOS  -0.2 -0.00 | ex10  -0.1 +0.01 | lead10out  -0.5 -0.01 | DD -12.4% | peak  98% cut   0d | -- --- --- ---
+  btc 5%                                       full  -0.4 +0.01 | IS  -0.3 +0.01 | OOS  -0.6 -0.01 | ex10  -0.4 +0.00 | lead10out  -1.2 -0.02 | DD -12.4% | peak  98% cut   0d | -- --- --- ---
+  btc 8%                                       full  -0.8 -0.00 | IS  -0.7 +0.01 | OOS  -0.9 -0.01 | ex10  -0.7 -0.00 | lead10out  -1.8 -0.04 | DD -12.4% | peak  98% cut   0d | -- --- --- ---
+  btc 12%                                      full  -1.3 -0.01 | IS  -1.2 -0.01 | OOS  -1.4 -0.02 | ex10  -1.2 -0.02 | lead10out  -2.7 -0.07 | DD -12.4% | peak  98% cut   0d | -- --- --- ---
+  btc 15%                                      full  -1.7 -0.02 | IS  -1.7 -0.02 | OOS  -1.7 -0.03 | ex10  -1.6 -0.03 | lead10out  -3.5 -0.10 | DD -12.4% | peak  98% cut   0d | -- --- --- ---
+
+--- CALM eggs: gate tightening (stack capped / idle / BTC-funded / overlays-funded) ---
+
+--- CALM eggs [egg 3m > +40%]: grid vs MAIN (deltas: CAGR points / Sharpe) ---
+  stack capped 2%                              full  +0.0 +0.00 | IS  -0.1 -0.00 | OOS  +0.1 +0.01 | ex10  +0.0 +0.00 | lead10out  -0.2 -0.00 | DD -13.2% | peak 114% cut   4d | -- OOS x10 ---
+  stack capped 5%                              full  +0.1 +0.01 | IS  -0.2 -0.00 | OOS  +0.5 +0.03 | ex10  +0.1 +0.01 | lead10out  -0.5 -0.01 | DD -13.1% | peak 114% cut   4d | -- OOS x10 ---
+  stack capped 8%                              full  +0.2 +0.01 | IS  -0.3 -0.01 | OOS  +0.8 +0.05 | ex10  +0.3 +0.02 | lead10out  -0.7 -0.01 | DD -12.9% | peak 114% cut   4d | -- OOS x10 ---
+  stack capped 12%                             full  +0.4 +0.02 | IS  -0.5 -0.01 | OOS  +1.4 +0.07 | ex10  +0.5 +0.02 | lead10out  -0.9 -0.02 | DD -12.8% | peak 114% cut   4d | -- OOS x10 ---
+  stack capped 15%                             full  +0.6 +0.03 | IS  -0.6 -0.01 | OOS  +1.9 +0.09 | ex10  +0.7 +0.03 | lead10out  -1.1 -0.02 | DD -12.7% | peak 114% cut   4d | -- OOS x10 ---
+  idle 2%                                      full  -0.0 -0.00 | IS  -0.0 -0.00 | OOS  -0.0 -0.00 | ex10  -0.0 -0.00 | lead10out  -0.1 -0.00 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 5%                                      full  -0.1 -0.00 | IS  -0.1 -0.00 | OOS  -0.0 -0.00 | ex10  -0.1 -0.00 | lead10out  -0.2 -0.01 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 8%                                      full  -0.1 -0.00 | IS  -0.2 -0.00 | OOS  +0.1 -0.00 | ex10  -0.1 -0.00 | lead10out  -0.3 -0.01 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 12%                                     full  -0.1 -0.00 | IS  -0.2 -0.01 | OOS  +0.1 -0.00 | ex10  -0.1 -0.01 | lead10out  -0.4 -0.01 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 15%                                     full  -0.1 -0.00 | IS  -0.3 -0.01 | OOS  +0.2 -0.00 | ex10  -0.1 -0.01 | lead10out  -0.5 -0.02 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 2%                                       full  -0.2 -0.00 | IS  -0.4 -0.00 | OOS  +0.0 +0.00 | ex10  -0.2 -0.00 | lead10out  -0.5 -0.01 | DD -13.3% | peak 114% cut   4d | -- OOS --- ---
+  btc 5%                                       full  -0.5 -0.00 | IS  -1.0 -0.01 | OOS  +0.1 +0.01 | ex10  -0.5 -0.00 | lead10out  -1.2 -0.03 | DD -13.3% | peak 114% cut   4d | -- OOS --- ---
+  btc 8%                                       full  -0.7 -0.00 | IS  -1.5 -0.02 | OOS  +0.2 +0.02 | ex10  -0.7 -0.01 | lead10out  -1.7 -0.04 | DD -13.3% | peak 114% cut   4d | -- OOS --- ---
+  btc 12%                                      full  -1.0 -0.01 | IS  -2.1 -0.03 | OOS  +0.2 +0.02 | ex10  -1.0 -0.01 | lead10out  -2.4 -0.06 | DD -13.3% | peak 114% cut   4d | -- OOS --- ---
+  btc 15%                                      full  -1.3 -0.01 | IS  -2.6 -0.04 | OOS  +0.3 +0.03 | ex10  -1.2 -0.02 | lead10out  -3.0 -0.08 | DD -13.3% | peak 114% cut   4d | -- OOS --- ---
+  overlays 2%                                  full  -0.3 -0.00 | IS  -0.5 -0.01 | OOS  -0.1 +0.00 | ex10  -0.3 -0.00 | lead10out  -0.6 -0.01 | DD -13.2% | peak 114% cut   4d | -- --- --- ---
+  overlays 5%                                  full  -0.9 -0.01 | IS  -1.4 -0.02 | OOS  -0.3 +0.00 | ex10  -0.8 -0.01 | lead10out  -1.6 -0.04 | DD -13.0% | peak 114% cut   4d | -- --- --- ---
+  overlays 8%                                  full  -1.4 -0.02 | IS  -2.2 -0.04 | OOS  -0.5 +0.00 | ex10  -1.3 -0.03 | lead10out  -2.6 -0.06 | DD -12.7% | peak 114% cut   4d | -- --- --- ---
+  overlays 12%                                 full  -2.1 -0.04 | IS  -3.3 -0.06 | OOS  -0.8 -0.00 | ex10  -2.0 -0.04 | lead10out  -3.7 -0.10 | DD -12.7% | peak 114% cut   4d | -- --- --- ---
+  overlays 15%                                 full  -2.7 -0.05 | IS  -4.2 -0.08 | OOS  -1.0 -0.01 | ex10  -2.5 -0.06 | lead10out  -4.5 -0.12 | DD -12.7% | peak 114% cut   4d | -- --- --- ---
+
+--- CALM eggs [egg 3m > +60%]: grid vs MAIN (deltas: CAGR points / Sharpe) ---
+  stack capped 2%                              full  -0.1 -0.00 | IS  +0.0 +0.00 | OOS  -0.1 -0.00 | ex10  -0.1 -0.00 | lead10out  -0.1 -0.00 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  stack capped 5%                              full  -0.1 -0.00 | IS  +0.0 +0.00 | OOS  -0.2 -0.01 | ex10  -0.1 -0.00 | lead10out  -0.2 -0.01 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  stack capped 8%                              full  -0.1 -0.00 | IS  +0.0 +0.00 | OOS  -0.2 -0.01 | ex10  -0.1 -0.00 | lead10out  -0.3 -0.01 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  stack capped 12%                             full  -0.1 -0.00 | IS  +0.0 +0.00 | OOS  -0.2 -0.01 | ex10  -0.1 -0.00 | lead10out  -0.4 -0.01 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  stack capped 15%                             full  -0.0 -0.00 | IS  +0.0 +0.00 | OOS  -0.1 -0.00 | ex10  -0.0 -0.00 | lead10out  -0.5 -0.01 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 2%                                      full  -0.0 -0.00 | IS  +0.0 +0.00 | OOS  -0.1 -0.00 | ex10  -0.0 -0.00 | lead10out  -0.0 -0.00 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 5%                                      full  -0.1 -0.00 | IS  +0.0 +0.00 | OOS  -0.2 -0.01 | ex10  -0.1 -0.00 | lead10out  -0.1 -0.00 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 8%                                      full  -0.1 -0.00 | IS  +0.0 +0.00 | OOS  -0.2 -0.01 | ex10  -0.1 -0.00 | lead10out  -0.1 -0.00 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 12%                                     full  -0.1 -0.00 | IS  +0.0 +0.00 | OOS  -0.2 -0.01 | ex10  -0.1 -0.00 | lead10out  -0.1 -0.00 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 15%                                     full  -0.1 -0.00 | IS  +0.0 +0.00 | OOS  -0.2 -0.01 | ex10  -0.1 -0.00 | lead10out  -0.1 -0.00 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 2%                                       full  +0.0 +0.00 | IS  +0.0 +0.00 | OOS  +0.0 +0.00 | ex10  +0.0 +0.00 | lead10out  -0.0 -0.00 | DD -13.3% | peak 114% cut   4d | -- OOS x10 ---
+  btc 5%                                       full  +0.1 +0.00 | IS  +0.0 +0.00 | OOS  +0.1 +0.00 | ex10  +0.1 +0.00 | lead10out  -0.0 -0.00 | DD -13.3% | peak 114% cut   4d | -- OOS x10 ---
+  btc 8%                                       full  +0.1 +0.00 | IS  +0.0 +0.00 | OOS  +0.2 +0.01 | ex10  +0.1 +0.00 | lead10out  -0.0 -0.00 | DD -13.3% | peak 114% cut   4d | -- OOS x10 ---
+  btc 12%                                      full  +0.1 +0.00 | IS  +0.0 +0.00 | OOS  +0.3 +0.01 | ex10  +0.1 +0.00 | lead10out  -0.0 -0.00 | DD -13.3% | peak 114% cut   4d | -- OOS x10 ---
+  btc 15%                                      full  +0.2 +0.01 | IS  +0.0 +0.00 | OOS  +0.4 +0.01 | ex10  +0.2 +0.01 | lead10out  -0.0 -0.00 | DD -13.3% | peak 114% cut   4d | -- OOS x10 ---
+  overlays 2%                                  full  -0.1 -0.00 | IS  +0.0 +0.00 | OOS  -0.2 -0.00 | ex10  -0.1 -0.00 | lead10out  -0.2 -0.00 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  overlays 5%                                  full  -0.2 -0.00 | IS  +0.0 +0.00 | OOS  -0.4 -0.01 | ex10  -0.2 -0.00 | lead10out  -0.4 -0.01 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  overlays 8%                                  full  -0.3 -0.01 | IS  +0.0 +0.00 | OOS  -0.6 -0.02 | ex10  -0.3 -0.01 | lead10out  -0.6 -0.02 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  overlays 12%                                 full  -0.4 -0.01 | IS  +0.0 +0.00 | OOS  -0.9 -0.03 | ex10  -0.4 -0.01 | lead10out  -0.9 -0.03 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  overlays 15%                                 full  -0.6 -0.01 | IS  +0.0 +0.00 | OOS  -1.2 -0.03 | ex10  -0.5 -0.01 | lead10out  -1.2 -0.03 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+
+--- CALM eggs [egg > +20% and CALM > 50d]: grid vs MAIN (deltas: CAGR points / Sharpe) ---
+  stack capped 2%                              full  -0.1 +0.00 | IS  -0.3 -0.01 | OOS  +0.2 +0.01 | ex10  -0.1 -0.00 | lead10out  -0.3 -0.01 | DD -13.0% | peak 114% cut   4d | -- OOS --- ---
+  stack capped 5%                              full  -0.2 +0.00 | IS  -0.8 -0.02 | OOS  +0.6 +0.03 | ex10  -0.2 +0.00 | lead10out  -0.7 -0.02 | DD -12.6% | peak 114% cut   4d | -- OOS --- ---
+  stack capped 8%                              full  -0.2 +0.00 | IS  -1.3 -0.03 | OOS  +1.1 +0.05 | ex10  -0.2 +0.00 | lead10out  -1.0 -0.02 | DD -12.3% | peak 114% cut   4d | -- OOS --- ---
+  stack capped 12%                             full  -0.2 +0.00 | IS  -2.0 -0.05 | OOS  +1.8 +0.08 | ex10  -0.2 +0.00 | lead10out  -1.5 -0.04 | DD -12.3% | peak 114% cut   4d | -- OOS --- ---
+  stack capped 15%                             full  -0.2 +0.01 | IS  -2.5 -0.06 | OOS  +2.4 +0.11 | ex10  -0.2 +0.01 | lead10out  -1.8 -0.04 | DD -12.3% | peak 114% cut   4d | -- OOS --- ---
+  idle 2%                                      full  -0.0 -0.00 | IS  -0.0 -0.00 | OOS  -0.0 -0.00 | ex10  -0.0 -0.00 | lead10out  -0.1 -0.00 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 5%                                      full  -0.1 -0.00 | IS  -0.1 -0.00 | OOS  -0.0 -0.00 | ex10  -0.1 -0.00 | lead10out  -0.2 -0.01 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 8%                                      full  -0.1 -0.00 | IS  -0.2 -0.00 | OOS  +0.0 +0.00 | ex10  -0.1 -0.00 | lead10out  -0.3 -0.01 | DD -13.3% | peak 114% cut   4d | -- OOS --- ---
+  idle 12%                                     full  -0.1 -0.00 | IS  -0.2 -0.01 | OOS  +0.1 +0.00 | ex10  -0.1 -0.00 | lead10out  -0.4 -0.01 | DD -13.3% | peak 114% cut   4d | -- OOS --- ---
+  idle 15%                                     full  -0.1 -0.00 | IS  -0.3 -0.01 | OOS  +0.2 +0.01 | ex10  -0.1 -0.00 | lead10out  -0.5 -0.01 | DD -13.3% | peak 114% cut   4d | -- OOS --- ---
+  btc 2%                                       full  -0.2 +0.00 | IS  -0.2 +0.00 | OOS  -0.3 -0.00 | ex10  -0.2 -0.00 | lead10out  -0.6 -0.01 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 5%                                       full  -0.6 -0.00 | IS  -0.5 -0.00 | OOS  -0.7 -0.01 | ex10  -0.6 -0.00 | lead10out  -1.4 -0.03 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 8%                                       full  -1.0 -0.01 | IS  -0.8 -0.01 | OOS  -1.1 -0.01 | ex10  -0.9 -0.01 | lead10out  -2.0 -0.05 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 12%                                      full  -1.5 -0.02 | IS  -1.3 -0.02 | OOS  -1.6 -0.02 | ex10  -1.4 -0.02 | lead10out  -2.8 -0.07 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 15%                                      full  -1.8 -0.03 | IS  -1.6 -0.03 | OOS  -2.0 -0.03 | ex10  -1.7 -0.03 | lead10out  -3.4 -0.09 | DD -13.4% | peak 114% cut   4d | -- --- --- ---
+  overlays 2%                                  full  +0.0 +0.01 | IS  -0.5 -0.01 | OOS  +0.5 +0.04 | ex10  +0.0 +0.01 | lead10out  -0.5 -0.01 | DD -12.3% | peak 114% cut   4d | -- OOS x10 ---
+  overlays 5%                                  full  -0.1 +0.02 | IS  -1.1 -0.02 | OOS  +1.0 +0.07 | ex10  -0.1 +0.02 | lead10out  -1.3 -0.03 | DD -12.3% | peak 114% cut   4d | -- OOS --- ---
+  overlays 8%                                  full  -0.5 +0.01 | IS  -1.8 -0.03 | OOS  +1.0 +0.09 | ex10  -0.5 +0.01 | lead10out  -2.2 -0.05 | DD -12.3% | peak 114% cut   4d | -- OOS --- ---
+  overlays 12%                                 full  -1.4 -0.01 | IS  -2.8 -0.06 | OOS  +0.3 +0.08 | ex10  -1.3 -0.01 | lead10out  -3.4 -0.08 | DD -12.3% | peak 114% cut   4d | -- OOS --- ---
+  overlays 15%                                 full  -2.0 -0.02 | IS  -3.6 -0.08 | OOS  -0.3 +0.06 | ex10  -1.9 -0.03 | lead10out  -4.3 -0.11 | DD -12.3% | peak 114% cut   4d | -- --- --- ---
+
+--- CALM eggs [egg > +20% and VIX calm]: grid vs MAIN (deltas: CAGR points / Sharpe) ---
+  stack capped 2%                              full  +0.1 +0.01 | IS  -0.0 +0.00 | OOS  +0.2 +0.01 | ex10  +0.1 +0.01 | lead10out  -0.2 -0.00 | DD -13.0% | peak 114% cut   4d | -- OOS x10 ---
+  stack capped 5%                              full  +0.2 +0.01 | IS  -0.0 +0.00 | OOS  +0.5 +0.03 | ex10  +0.2 +0.02 | lead10out  -0.4 -0.00 | DD -12.6% | peak 114% cut   4d | -- OOS x10 ---
+  stack capped 8%                              full  +0.4 +0.02 | IS  -0.1 +0.00 | OOS  +1.0 +0.05 | ex10  +0.4 +0.02 | lead10out  -0.6 -0.01 | DD -12.3% | peak 114% cut   4d | -- OOS x10 ---
+  stack capped 12%                             full  +0.7 +0.03 | IS  -0.1 +0.00 | OOS  +1.6 +0.08 | ex10  +0.7 +0.04 | lead10out  -0.8 -0.01 | DD -12.3% | peak 114% cut   4d | -- OOS x10 ---
+  stack capped 15%                             full  +0.9 +0.04 | IS  -0.1 +0.00 | OOS  +2.1 +0.10 | ex10  +0.9 +0.04 | lead10out  -0.9 -0.01 | DD -12.3% | peak 114% cut   4d | -- OOS x10 ---
+  idle 2%                                      full  +0.0 +0.00 | IS  +0.1 +0.00 | OOS  -0.1 -0.00 | ex10  +0.0 +0.00 | lead10out  -0.1 -0.00 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  idle 5%                                      full  +0.0 +0.00 | IS  +0.2 +0.01 | OOS  -0.1 -0.01 | ex10  +0.0 +0.00 | lead10out  -0.2 -0.01 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  idle 8%                                      full  +0.1 +0.00 | IS  +0.3 +0.01 | OOS  -0.1 -0.01 | ex10  +0.1 +0.00 | lead10out  -0.3 -0.01 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  idle 12%                                     full  +0.2 +0.01 | IS  +0.4 +0.01 | OOS  -0.1 -0.01 | ex10  +0.2 +0.01 | lead10out  -0.5 -0.01 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  idle 15%                                     full  +0.2 +0.01 | IS  +0.6 +0.02 | OOS  -0.1 -0.01 | ex10  +0.2 +0.01 | lead10out  -0.5 -0.02 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  btc 2%                                       full  -0.1 +0.01 | IS  +0.0 +0.01 | OOS  -0.2 +0.00 | ex10  -0.1 +0.01 | lead10out  -0.5 -0.01 | DD -13.3% | peak 114% cut   4d | IS --- --- ---
+  btc 5%                                       full  -0.4 +0.01 | IS  -0.3 +0.01 | OOS  -0.6 +0.00 | ex10  -0.4 +0.01 | lead10out  -1.2 -0.02 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 8%                                       full  -0.8 +0.00 | IS  -0.6 +0.01 | OOS  -0.9 -0.00 | ex10  -0.7 +0.00 | lead10out  -1.9 -0.04 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 12%                                      full  -1.3 -0.00 | IS  -1.2 -0.00 | OOS  -1.4 -0.01 | ex10  -1.2 -0.01 | lead10out  -2.8 -0.06 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 15%                                      full  -1.7 -0.01 | IS  -1.7 -0.01 | OOS  -1.7 -0.01 | ex10  -1.6 -0.02 | lead10out  -3.6 -0.08 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  overlays 2%                                  full  -0.1 +0.01 | IS  -0.3 +0.00 | OOS  +0.2 +0.02 | ex10  -0.1 +0.01 | lead10out  -0.6 -0.01 | DD -12.3% | peak 114% cut   4d | -- OOS --- ---
+  overlays 5%                                  full  -0.3 +0.02 | IS  -0.7 -0.00 | OOS  +0.2 +0.04 | ex10  -0.3 +0.02 | lead10out  -1.4 -0.03 | DD -12.3% | peak 114% cut   4d | -- OOS --- ---
+  overlays 8%                                  full  -0.8 +0.01 | IS  -1.2 -0.01 | OOS  -0.3 +0.04 | ex10  -0.7 +0.01 | lead10out  -2.4 -0.05 | DD -12.3% | peak 114% cut   4d | -- --- --- ---
+  overlays 12%                                 full  -1.6 -0.00 | IS  -2.1 -0.03 | OOS  -1.0 +0.03 | ex10  -1.5 -0.01 | lead10out  -3.6 -0.09 | DD -12.3% | peak 114% cut   4d | -- --- --- ---
+  overlays 15%                                 full  -2.3 -0.02 | IS  -2.9 -0.04 | OOS  -1.6 +0.02 | ex10  -2.1 -0.02 | lead10out  -4.6 -0.11 | DD -12.3% | peak 114% cut   4d | -- --- --- ---
+
+--- CALM eggs [egg 3m > +20%]: funded from a single existing leg ---
+  from shares 5%                               full  -0.4 -0.01 | IS  -0.4 -0.01 | OOS  -0.5 -0.02 | ex10  -0.5 -0.02 | lead10out  -1.3 -0.04 | DD -12.5% | peak 114% cut   4d | -- --- --- ---
+  from shares 10%                              full  -0.9 -0.03 | IS  -0.8 -0.02 | OOS  -1.1 -0.04 | ex10  -1.0 -0.03 | lead10out  -2.2 -0.07 | DD -12.5% | peak 114% cut   4d | -- --- --- ---
+  from shares 15%                              full  -1.4 -0.04 | IS  -1.1 -0.03 | OOS  -1.7 -0.06 | ex10  -1.4 -0.05 | lead10out  -2.8 -0.09 | DD -12.5% | peak 114% cut   4d | -- --- --- ---
+  from buyback 5%                              full  -0.7 -0.02 | IS  -1.0 -0.02 | OOS  -0.3 -0.01 | ex10  -0.6 -0.02 | lead10out  -1.2 -0.04 | DD -12.9% | peak 114% cut   4d | -- --- --- ---
+  from buyback 10%                             full  -1.4 -0.04 | IS  -2.0 -0.05 | OOS  -0.7 -0.02 | ex10  -1.3 -0.04 | lead10out  -2.4 -0.07 | DD -12.7% | peak 114% cut   4d | -- --- --- ---
+  from buyback 15%                             full  -2.1 -0.06 | IS  -3.0 -0.08 | OOS  -1.0 -0.03 | ex10  -2.0 -0.06 | lead10out  -3.6 -0.11 | DD -12.7% | peak 114% cut   4d | -- --- --- ---
+  from bull call 5%                            full  -0.3 +0.01 | IS  +0.1 +0.01 | OOS  -0.7 +0.01 | ex10  -0.2 +0.01 | lead10out  -1.2 -0.03 | DD -12.6% | peak 114% cut   4d | IS --- --- ---
+  from bull call 10%                           full  -0.3 +0.01 | IS  +0.1 +0.01 | OOS  -0.7 +0.01 | ex10  -0.2 +0.01 | lead10out  -1.2 -0.03 | DD -12.6% | peak 114% cut   4d | IS --- --- ---
+  from bull call 15%                           full  -0.3 +0.01 | IS  +0.1 +0.01 | OOS  -0.7 +0.01 | ex10  -0.2 +0.01 | lead10out  -1.2 -0.03 | DD -12.6% | peak 114% cut   4d | IS --- --- ---
+  from btc sleeve gated 5%                     full  -0.4 -0.00 | IS  -0.3 -0.00 | OOS  -0.6 +0.00 | ex10  -0.4 -0.00 | lead10out  -1.0 -0.02 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  from btc sleeve gated 10%                    full  -0.9 -0.01 | IS  -0.6 -0.01 | OOS  -1.1 -0.00 | ex10  -0.8 -0.01 | lead10out  -2.0 -0.05 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  from btc sleeve gated 15%                    full  -1.1 -0.01 | IS  -0.8 -0.01 | OOS  -1.5 -0.00 | ex10  -1.1 -0.01 | lead10out  -2.7 -0.07 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  from btc sleeve 5%                           full  -0.4 -0.00 | IS  -0.3 -0.00 | OOS  -0.5 +0.00 | ex10  -0.4 -0.00 | lead10out  -1.0 -0.02 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  from btc sleeve 10%                          full  -0.8 -0.01 | IS  -0.6 -0.01 | OOS  -1.1 +0.00 | ex10  -0.8 -0.01 | lead10out  -1.9 -0.05 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  from btc sleeve 15%                          full  -1.1 -0.01 | IS  -0.8 -0.01 | OOS  -1.3 +0.00 | ex10  -1.0 -0.01 | lead10out  -2.6 -0.07 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  from btc capitulation 5%                     full  -0.3 +0.00 | IS  -0.3 +0.01 | OOS  -0.4 -0.01 | ex10  -0.3 +0.00 | lead10out  -1.1 -0.02 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  from btc capitulation 10%                    full  -0.9 -0.00 | IS  -1.0 +0.00 | OOS  -0.7 -0.01 | ex10  -0.8 -0.01 | lead10out  -2.0 -0.04 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  from btc capitulation 15%                    full  -1.4 -0.02 | IS  -1.7 -0.01 | OOS  -1.1 -0.02 | ex10  -1.3 -0.02 | lead10out  -2.9 -0.07 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+
+=== CALM eggs: IS-picked no-margin variant: CALM eggs [egg 3m > +20%] | idle 15%
+CALM eggs [egg 3m > +20%] | idle 15% vs MAIN                66.1% 2.66 -13.3% | IS  77.6% 2.89 | OOS  52.3% 2.34 | ex10  54.0% 2.39 | lead10out  65.1% 2.63 | peak 114% cut 4d | ep 8 tr 8 | wm -8.1% 2020-09 | fail OOS,lead-top10-out
+    diff by year: 2020 -0.3% 2021 +0.0% 2022 +1.5% 2023 +0.0% 2024 +0.0% 2025 +0.4% 2026 +0.0% | episodes positive 5/8, best episode 76% of the gain
+CALM eggs [egg 3m > +20%] | idle 15% vs W0 (brief baseline)  66.1% 2.66 -13.3% | IS  77.6% 2.89 | OOS  52.3% 2.34 | ex10  54.0% 2.39 | lead10out  63.2% 2.60 | peak 114% cut 4d | ep 8 tr 8 | wm -8.1% 2020-09 | fail IS,ex-top10,lead-top10-out
+    bootstrap (stationary blocks, mean 20 days, 1000 paths): better CAGR and Sharpe on 75%
+
+--- every no-margin variant passing IS, OOS, ex-top10 and lead-top10-out vs MAIN ---
+  0 of 128 pass
+  maximin no-margin variant (largest worst-case CAGR delta over IS / OOS / ex-top10 / lead-top10-out): CALM eggs [egg 3m > +60%] | btc 2%
+CALM eggs [egg 3m > +60%] | btc 2% vs MAIN                  65.7% 2.65 -13.3% | IS  77.0% 2.88 | OOS  52.2% 2.34 | ex10  53.7% 2.38 | lead10out  65.7% 2.65 | peak 114% cut 4d | ep 1 tr 1 | wm -8.1% 2020-09 | fail IS,lead-top10-out
+    diff by year: 2020 +0.0% 2021 +0.0% 2022 +0.0% 2023 +0.0% 2024 +0.0% 2025 +0.1% 2026 +0.0% | episodes positive 1/1, best episode 100% of the gain
+
+--- CALM eggs: MARGIN reference (leg on top of a fully invested main, borrowed at bills + 1%) ---
+  margin 5%                                    full  +0.8 +0.02 | IS  +0.7 +0.02 | OOS  +0.8 +0.02 | ex10  +0.7 +0.02 | lead10out  +0.2 +0.00 | DD -13.1% | peak 119% cut   0d | IS OOS x10 L10
+      per 10% of margin: full CAGR +1.54 Sharpe +0.040; IS +1.46/+0.037, OOS +1.63/+0.047; max DD -13.1% (main -13.3%), worst month -8.1% (main -8.1%), peak gross 119%
+  margin 10%                                   full  +1.5 +0.04 | IS  +1.5 +0.03 | OOS  +1.6 +0.04 | ex10  +1.4 +0.04 | lead10out  +0.4 +0.00 | DD -12.9% | peak 124% cut   0d | IS OOS x10 L10
+      per 10% of margin: full CAGR +1.54 Sharpe +0.037; IS +1.45/+0.034, OOS +1.62/+0.043; max DD -12.9% (main -13.3%), worst month -8.1% (main -8.1%), peak gross 124%
+  margin 20%                                   full  +3.1 +0.06 | IS  +2.9 +0.06 | OOS  +3.2 +0.07 | ex10  +2.7 +0.07 | lead10out  +0.7 -0.00 | DD -12.9% | peak 134% cut   0d | IS OOS x10 ---
+      per 10% of margin: full CAGR +1.53 Sharpe +0.031; IS +1.44/+0.028, OOS +1.62/+0.036; max DD -12.9% (main -13.3%), worst month -8.7% (main -8.1%), peak gross 134%
+  margin 25%                                   full  +3.8 +0.07 | IS  +3.6 +0.06 | OOS  +4.0 +0.08 | ex10  +3.4 +0.07 | lead10out  +0.9 -0.01 | DD -13.0% | peak 139% cut   0d | IS OOS x10 ---
+      per 10% of margin: full CAGR +1.53 Sharpe +0.028; IS +1.44/+0.025, OOS +1.62/+0.032; max DD -13.0% (main -13.3%), worst month -9.0% (main -8.1%), peak gross 139%
+
+--- CALM eggs [egg 3m > +40%]: MARGIN reference (leg on top of a fully invested main, borrowed at bills + 1%) ---
+  margin 10%                                   full  +0.7 +0.01 | IS  +0.2 +0.00 | OOS  +1.3 +0.03 | ex10  +0.6 +0.02 | lead10out  -0.4 -0.02 | DD -13.4% | peak 124% cut   0d | IS OOS x10 ---
+      per 10% of margin: full CAGR +0.72 Sharpe +0.015; IS +0.22/+0.005, OOS +1.27/+0.031; max DD -13.4% (main -13.3%), worst month -8.4% (main -8.1%), peak gross 124%
+  margin 20%                                   full  +1.4 +0.02 | IS  +0.4 +0.00 | OOS  +2.5 +0.05 | ex10  +1.2 +0.02 | lead10out  -0.8 -0.04 | DD -13.4% | peak 134% cut   0d | IS OOS x10 ---
+      per 10% of margin: full CAGR +0.71 Sharpe +0.011; IS +0.21/+0.002, OOS +1.26/+0.025; max DD -13.4% (main -13.3%), worst month -9.2% (main -8.1%), peak gross 134%
+
+--- CALM eggs [egg 3m > +60%]: MARGIN reference (leg on top of a fully invested main, borrowed at bills + 1%) ---
+  margin 10%                                   full  -0.0 -0.00 | IS  +0.0 +0.00 | OOS  -0.1 -0.01 | ex10  -0.0 -0.00 | lead10out  -0.5 -0.02 | DD -13.3% | peak 124% cut   0d | -- --- --- ---
+      per 10% of margin: full CAGR -0.05 Sharpe -0.004; IS +0.00/+0.000, OOS -0.10/-0.010; max DD -13.3% (main -13.3%), worst month -8.1% (main -8.1%), peak gross 124%
+  margin 20%                                   full  -0.1 -0.01 | IS  +0.0 +0.00 | OOS  -0.2 -0.02 | ex10  -0.1 -0.01 | lead10out  -1.0 -0.04 | DD -13.3% | peak 134% cut   0d | -- --- --- ---
+      per 10% of margin: full CAGR -0.05 Sharpe -0.004; IS +0.00/+0.000, OOS -0.11/-0.011; max DD -13.3% (main -13.3%), worst month -8.1% (main -8.1%), peak gross 134%
+time="2026-12-26T01:47:07-05:00" level=warning msg="Found orphan containers (deck-rotation-5df245-thetaterminal-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container deck-rotation-5df245-backend-run-45b92b955dd5 Creating 
+ Container deck-rotation-5df245-backend-run-45b92b955dd5 Created
+===== crypto
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+BASE MAIN    65.7% 2.65 -13.3% | IS  77.0% 2.88 | OOS  52.1% 2.34 | ex10  53.7% 2.38 | peak use 114% cut 4d | worst month -8.1%
+BASE W0      60.3% 2.66 -12.4% | IS  70.5% 2.93 | OOS  48.1% 2.29 | ex10  49.9% 2.39 | peak use 98% cut 0d | worst month -7.3%
+VIX/VIX3M gate on 2.6% of days; stack vol guard (idle capital) on 12.0% of days, idle share of the stack slice when on: median 47%
+
+--- leg alone and its overlap with the three BTC sleeves ---
+  leg alone BTC > 50d (as found) (swaps 137)   active  54%,  56 episodes | IS n  520 mean  +65.9 bp/day med  +27.8 ann +166.0% Sharpe  2.20 | OOS n  408 mean  +22.2 bp/day med   +9.2 ann +56.0% Sharpe  1.04
+      the stack it displaces, same days: IS   +9.1 bp/day, OOS   +6.3 bp/day -> leg minus stack IS  +56.8, OOS  +15.9 bp/day (needs > 0 when funded from the stack)
+      active days shared with any BTC sleeve: 67% of its 928 days; corr of its daily return with the BTC sleeves' combined excess (both active): 0.79
+  leg alone ratio |14d change| > 5% else BTC (swaps 69) active  54%,  56 episodes | IS n  520 mean  +66.2 bp/day med  +34.5 ann +166.8% Sharpe  2.29 | OOS n  408 mean  +27.0 bp/day med   +9.0 ann +68.0% Sharpe  1.40
+      the stack it displaces, same days: IS   +9.1 bp/day, OOS   +6.3 bp/day -> leg minus stack IS  +57.1, OOS  +20.6 bp/day (needs > 0 when funded from the stack)
+      active days shared with any BTC sleeve: 67% of its 928 days; corr of its daily return with the BTC sleeves' combined excess (both active): 0.81
+  leg alone BTC > 1.05 x 50d (swaps 103)       active  39%,  48 episodes | IS n  414 mean  +74.3 bp/day med  +38.5 ann +187.2% Sharpe  2.54 | OOS n  250 mean  +20.8 bp/day med   +7.0 ann +52.3% Sharpe  0.96
+      the stack it displaces, same days: IS  +11.3 bp/day, OOS   +7.5 bp/day -> leg minus stack IS  +63.0, OOS  +13.2 bp/day (needs > 0 when funded from the stack)
+      active days shared with any BTC sleeve: 78% of its 664 days; corr of its daily return with the BTC sleeves' combined excess (both active): 0.79
+  leg alone BTC > 50d, only while BTC sleeves flat (swaps 34) active  18%,  60 episodes | IS n   77 mean +122.3 bp/day med  +59.9 ann +308.1% Sharpe  3.27 | OOS n  230 mean   +8.1 bp/day med   +7.7 ann +20.4% Sharpe  0.39
+      the stack it displaces, same days: IS   -4.3 bp/day, OOS   +9.8 bp/day -> leg minus stack IS +126.6, OOS   -1.7 bp/day (needs > 0 when funded from the stack)
+      active days shared with any BTC sleeve: 0% of its 307 days; corr of its daily return with the BTC sleeves' combined excess (both active): nan
+  leg alone BTC > 50d and VIX calm (swaps 137) active  54%,  60 episodes | IS n  517 mean  +65.1 bp/day med  +22.9 ann +164.2% Sharpe  2.17 | OOS n  406 mean  +21.3 bp/day med   +9.2 ann +53.8% Sharpe  1.00
+      the stack it displaces, same days: IS   +9.4 bp/day, OOS   +6.0 bp/day -> leg minus stack IS  +55.7, OOS  +15.3 bp/day (needs > 0 when funded from the stack)
+      active days shared with any BTC sleeve: 67% of its 923 days; corr of its daily return with the BTC sleeves' combined excess (both active): 0.79
+  rotation minus plain BTC on the same active days: IS +15.6 bp/day, OOS -1.2 bp/day (the ETH switch itself)
+
+--- crypto rotation [BTC > 50d]: grid vs MAIN (deltas: CAGR points / Sharpe) ---
+  stack 2%                                     full  +1.5 -0.00 | IS  +2.5 +0.00 | OOS  +0.5 -0.01 | ex10  +1.1 -0.01 | lead10out  +0.8 -0.02 | DD -13.4% | peak 116% cut   5d | IS --- --- ---
+  stack 5%                                     full  +3.8 -0.02 | IS  +6.2 -0.01 | OOS  +1.1 -0.04 | ex10  +2.7 -0.02 | lead10out  +1.9 -0.06 | DD -13.6% | peak 119% cut  11d | -- --- --- ---
+     control (same cut, T-bills) 5%            full  -0.9 -0.01 | IS  -1.1 -0.01 | OOS  -0.7 -0.00 | ex10  -0.8 -0.01 | lead10out  -1.3 -0.03 | DD -13.1% | peak 119% cut  11d | -- --- --- ---
+  stack 8%                                     full  +6.1 -0.05 | IS  +9.9 -0.03 | OOS  +1.8 -0.07 | ex10  +4.2 -0.05 | lead10out  +3.0 -0.11 | DD -13.8% | peak 122% cut  11d | -- --- --- ---
+  stack 12%                                    full  +9.0 -0.09 | IS +15.0 -0.07 | OOS  +2.6 -0.12 | ex10  +6.2 -0.10 | lead10out  +4.4 -0.18 | DD -14.2% | peak 126% cut  13d | -- --- --- ---
+  stack 15%                                    full +11.3 -0.13 | IS +18.7 -0.11 | OOS  +3.2 -0.16 | ex10  +7.6 -0.14 | lead10out  +5.4 -0.23 | DD -14.6% | peak 129% cut  18d | -- --- --- ---
+     control (same cut, T-bills) 15%           full  -2.7 -0.03 | IS  -3.2 -0.05 | OOS  -2.1 -0.00 | ex10  -2.4 -0.03 | lead10out  -3.9 -0.09 | DD -12.8% | peak 129% cut  18d | -- --- --- ---
+  stack capped 2%                              full  +1.5 -0.00 | IS  +2.5 +0.00 | OOS  +0.5 -0.01 | ex10  +1.1 -0.01 | lead10out  +0.8 -0.02 | DD -13.4% | peak 114% cut   4d | IS --- --- ---
+  stack capped 5%                              full  +3.8 -0.02 | IS  +6.2 -0.01 | OOS  +1.1 -0.04 | ex10  +2.6 -0.03 | lead10out  +1.9 -0.06 | DD -13.6% | peak 114% cut   4d | -- --- --- ---
+     control (same cut, T-bills) 5%            full  -0.8 -0.01 | IS  -1.0 -0.01 | OOS  -0.6 +0.00 | ex10  -0.7 -0.01 | lead10out  -1.2 -0.03 | DD -13.1% | peak 114% cut   4d | -- --- --- ---
+  stack capped 8%                              full  +5.9 -0.05 | IS  +9.9 -0.03 | OOS  +1.6 -0.08 | ex10  +4.1 -0.06 | lead10out  +2.9 -0.11 | DD -13.8% | peak 114% cut   4d | -- --- --- ---
+  stack capped 12%                             full  +8.9 -0.10 | IS +14.9 -0.07 | OOS  +2.3 -0.13 | ex10  +6.1 -0.11 | lead10out  +4.2 -0.18 | DD -14.2% | peak 114% cut   4d | -- --- --- ---
+  stack capped 15%                             full +11.1 -0.14 | IS +18.7 -0.11 | OOS  +2.9 -0.18 | ex10  +7.4 -0.15 | lead10out  +5.3 -0.24 | DD -14.6% | peak 114% cut   4d | -- --- --- ---
+     control (same cut, T-bills) 15%           full  -2.4 -0.02 | IS  -3.1 -0.05 | OOS  -1.5 +0.01 | ex10  -2.1 -0.03 | lead10out  -3.6 -0.08 | DD -12.8% | peak 114% cut   4d | -- --- --- ---
+  idle 2%                                      full  +0.1 +0.00 | IS  +0.2 +0.00 | OOS  +0.0 +0.00 | ex10  +0.1 +0.00 | lead10out  -0.2 -0.01 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  idle 5%                                      full  +0.3 +0.00 | IS  +0.5 +0.00 | OOS  +0.0 +0.00 | ex10  +0.2 +0.00 | lead10out  -0.5 -0.02 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  idle 8%                                      full  +0.4 +0.00 | IS  +0.7 +0.00 | OOS  +0.0 +0.00 | ex10  +0.3 +0.00 | lead10out  -0.8 -0.03 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  idle 12%                                     full  +0.5 +0.00 | IS  +0.9 -0.00 | OOS  +0.1 +0.00 | ex10  +0.4 +0.00 | lead10out  -1.2 -0.05 | DD -13.3% | peak 114% cut   4d | -- OOS x10 ---
+  idle 15%                                     full  +0.6 -0.00 | IS  +1.1 -0.01 | OOS  +0.1 +0.00 | ex10  +0.5 -0.00 | lead10out  -1.5 -0.06 | DD -13.3% | peak 114% cut   4d | -- OOS --- ---
+  btc 2%                                       full  -0.0 -0.00 | IS  +0.2 +0.01 | OOS  -0.2 -0.01 | ex10  +0.1 +0.00 | lead10out  -0.7 -0.02 | DD -13.4% | peak 114% cut   4d | IS --- x10 ---
+  btc 5%                                       full  -0.3 -0.01 | IS  -0.1 -0.00 | OOS  -0.6 -0.03 | ex10  -0.1 -0.01 | lead10out  -1.6 -0.06 | DD -13.5% | peak 114% cut   4d | -- --- --- ---
+     control (same cut, T-bills) 5%            full  -3.4 +0.02 | IS  -4.6 +0.04 | OOS  -2.1 -0.01 | ex10  -2.3 +0.03 | lead10out  -4.9 -0.05 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 8%                                       full  -0.7 -0.03 | IS  -0.4 -0.02 | OOS  -0.9 -0.05 | ex10  -0.5 -0.03 | lead10out  -2.6 -0.09 | DD -13.7% | peak 114% cut   4d | -- --- --- ---
+  btc 12%                                      full  -1.1 -0.06 | IS  -0.9 -0.05 | OOS  -1.4 -0.08 | ex10  -1.0 -0.06 | lead10out  -3.8 -0.14 | DD -13.9% | peak 114% cut   4d | -- --- --- ---
+  btc 15%                                      full  -1.5 -0.08 | IS  -1.3 -0.07 | OOS  -1.7 -0.10 | ex10  -1.4 -0.09 | lead10out  -4.8 -0.18 | DD -14.0% | peak 114% cut   4d | -- --- --- ---
+     control (same cut, T-bills) 15%           full -10.8 -0.03 | IS -14.9 +0.00 | OOS  -6.2 -0.07 | ex10  -8.3 -0.03 | lead10out -14.4 -0.22 | DD -13.2% | peak 114% cut   4d | -- --- --- ---
+  overlays 2%                                  full  +0.9 +0.02 | IS  +1.0 +0.02 | OOS  +0.7 +0.03 | ex10  +0.8 +0.03 | lead10out  -0.1 -0.01 | DD -12.5% | peak 114% cut   4d | IS OOS x10 ---
+  overlays 5%                                  full  +2.0 +0.04 | IS  +2.3 +0.04 | OOS  +1.6 +0.05 | ex10  +1.8 +0.04 | lead10out  -0.2 -0.03 | DD -12.7% | peak 114% cut   4d | IS OOS x10 ---
+     control (same cut, T-bills) 5%            full  -2.7 +0.05 | IS  -4.6 +0.03 | OOS  -0.5 +0.08 | ex10  -1.8 +0.05 | lead10out  -4.6 -0.04 | DD -11.7% | peak 114% cut   4d | -- --- --- ---
+  overlays 8%                                  full  +2.2 +0.03 | IS  +2.5 +0.01 | OOS  +1.9 +0.05 | ex10  +1.9 +0.03 | lead10out  -0.5 -0.06 | DD -12.9% | peak 114% cut   4d | IS OOS x10 ---
+  overlays 12%                                 full  +2.0 -0.01 | IS  +2.3 -0.04 | OOS  +1.7 +0.02 | ex10  +1.6 -0.01 | lead10out  -1.4 -0.11 | DD -13.2% | peak 114% cut   4d | -- OOS --- ---
+  overlays 15%                                 full  +1.7 -0.06 | IS  +2.0 -0.09 | OOS  +1.4 -0.01 | ex10  +1.2 -0.06 | lead10out  -2.2 -0.17 | DD -13.4% | peak 114% cut   4d | -- --- --- ---
+     control (same cut, T-bills) 15%           full -10.6 -0.01 | IS -15.1 -0.02 | OOS  -5.4 +0.02 | ex10  -8.2 -0.00 | lead10out -13.9 -0.19 | DD -10.7% | peak 114% cut   4d | -- --- --- ---
+  tbill 2%                                     full  +0.9 -0.01 | IS  +1.8 -0.00 | OOS  +0.0 -0.01 | ex10  +0.6 -0.01 | lead10out  +0.2 -0.02 | DD -13.3% | peak 116% cut   5d | -- --- --- ---
+  tbill 5%                                     full  +2.4 -0.03 | IS  +4.5 -0.03 | OOS  +0.0 -0.04 | ex10  +1.4 -0.04 | lead10out  +0.5 -0.07 | DD -13.3% | peak 119% cut  11d | -- --- --- ---
+     control (same cut, T-bills) 5%            full  -2.3 -0.02 | IS  -2.7 -0.03 | OOS  -1.8 -0.00 | ex10  -2.1 -0.02 | lead10out  -2.8 -0.04 | DD -12.9% | peak 119% cut  11d | -- --- --- ---
+  tbill 8%                                     full  +3.7 -0.07 | IS  +7.1 -0.06 | OOS  +0.0 -0.08 | ex10  +2.2 -0.07 | lead10out  +0.7 -0.13 | DD -13.4% | peak 122% cut  11d | -- --- --- ---
+  tbill 12%                                    full  +5.5 -0.12 | IS +10.6 -0.12 | OOS  -0.1 -0.14 | ex10  +3.0 -0.14 | lead10out  +1.0 -0.21 | DD -13.5% | peak 126% cut  19d | -- --- --- ---
+  tbill 15%                                    full  +6.8 -0.18 | IS +13.2 -0.17 | OOS  -0.2 -0.19 | ex10  +3.6 -0.20 | lead10out  +1.1 -0.28 | DD -13.8% | peak 129% cut  24d | -- --- --- ---
+     control (same cut, T-bills) 15%           full  -6.9 -0.06 | IS  -8.2 -0.09 | OOS  -5.4 -0.00 | ex10  -6.0 -0.07 | lead10out  -8.4 -0.14 | DD -12.1% | peak 129% cut  24d | -- --- --- ---
+
+--- crypto rotation [BTC > 50d] on W0: grid vs W0 (deltas: CAGR points / Sharpe) ---
+  stack capped 2%                              full  +1.5 +0.01 | IS  +2.4 +0.01 | OOS  +0.5 -0.00 | ex10  +1.2 +0.01 | lead10out  +0.8 -0.01 | DD -12.5% | peak 100% cut   0d | IS --- x10 ---
+  stack capped 5%                              full  +3.8 -0.00 | IS  +6.1 +0.01 | OOS  +1.2 -0.02 | ex10  +2.9 -0.00 | lead10out  +1.9 -0.05 | DD -12.7% | peak 100% cut   0d | IS --- --- ---
+  stack capped 8%                              full  +6.0 -0.02 | IS  +9.8 -0.01 | OOS  +1.9 -0.05 | ex10  +4.5 -0.02 | lead10out  +3.0 -0.09 | DD -12.9% | peak 100% cut   0d | -- --- --- ---
+  stack capped 12%                             full  +9.0 -0.06 | IS +14.7 -0.04 | OOS  +2.7 -0.10 | ex10  +6.7 -0.07 | lead10out  +4.5 -0.16 | DD -13.5% | peak 100% cut   0d | -- --- --- ---
+  stack capped 15%                             full +11.2 -0.10 | IS +18.5 -0.08 | OOS  +3.4 -0.14 | ex10  +8.2 -0.11 | lead10out  +5.5 -0.21 | DD -13.9% | peak 100% cut   0d | -- --- --- ---
+  idle 2%                                      full  +0.1 +0.00 | IS  +0.2 +0.00 | OOS  +0.0 +0.00 | ex10  +0.1 +0.00 | lead10out  -0.2 -0.01 | DD -12.4% | peak 100% cut   0d | IS OOS x10 ---
+  idle 5%                                      full  +0.2 +0.00 | IS  +0.5 +0.00 | OOS  +0.0 +0.00 | ex10  +0.2 +0.00 | lead10out  -0.5 -0.02 | DD -12.4% | peak 100% cut   0d | IS OOS x10 ---
+  idle 8%                                      full  +0.4 +0.00 | IS  +0.7 +0.00 | OOS  +0.0 +0.00 | ex10  +0.3 +0.00 | lead10out  -0.8 -0.03 | DD -12.4% | peak 100% cut   0d | IS OOS x10 ---
+  idle 12%                                     full  +0.6 +0.00 | IS  +1.0 +0.00 | OOS  +0.1 +0.00 | ex10  +0.4 +0.00 | lead10out  -1.1 -0.05 | DD -12.4% | peak 100% cut   0d | IS OOS x10 ---
+  idle 15%                                     full  +0.7 -0.00 | IS  +1.2 -0.00 | OOS  +0.1 +0.00 | ex10  +0.5 -0.00 | lead10out  -1.4 -0.06 | DD -12.4% | peak 100% cut   0d | -- OOS --- ---
+  btc 2%                                       full  -0.1 -0.00 | IS  +0.1 +0.00 | OOS  -0.2 -0.01 | ex10  -0.0 -0.00 | lead10out  -0.7 -0.03 | DD -12.5% | peak  98% cut   0d | IS --- --- ---
+  btc 5%                                       full  -0.3 -0.02 | IS  -0.2 -0.01 | OOS  -0.5 -0.03 | ex10  -0.3 -0.02 | lead10out  -1.5 -0.06 | DD -12.6% | peak  98% cut   0d | -- --- --- ---
+  btc 8%                                       full  -0.7 -0.04 | IS  -0.5 -0.03 | OOS  -0.9 -0.05 | ex10  -0.6 -0.04 | lead10out  -2.4 -0.10 | DD -12.8% | peak  98% cut   0d | -- --- --- ---
+  btc 12%                                      full  -1.1 -0.07 | IS  -0.9 -0.06 | OOS  -1.3 -0.09 | ex10  -1.1 -0.08 | lead10out  -3.6 -0.16 | DD -13.0% | peak  98% cut   0d | -- --- --- ---
+  btc 15%                                      full  -1.5 -0.10 | IS  -1.3 -0.09 | OOS  -1.6 -0.11 | ex10  -1.5 -0.11 | lead10out  -4.6 -0.20 | DD -13.1% | peak  98% cut   0d | -- --- --- ---
+
+--- crypto rotation: gate tightening (stack capped / idle / BTC-funded / overlays-funded) ---
+
+--- crypto rotation [ratio |14d change| > 5% else BTC]: grid vs MAIN (deltas: CAGR points / Sharpe) ---
+  stack capped 2%                              full  +1.6 +0.00 | IS  +2.5 +0.00 | OOS  +0.7 -0.00 | ex10  +1.2 +0.00 | lead10out  +0.9 -0.01 | DD -13.4% | peak 114% cut   4d | IS --- x10 ---
+  stack capped 5%                              full  +4.0 -0.01 | IS  +6.2 -0.01 | OOS  +1.6 -0.01 | ex10  +3.0 -0.01 | lead10out  +2.3 -0.04 | DD -13.4% | peak 114% cut   4d | -- --- --- ---
+  stack capped 8%                              full  +6.4 -0.03 | IS +10.0 -0.02 | OOS  +2.4 -0.03 | ex10  +4.6 -0.03 | lead10out  +3.6 -0.08 | DD -13.5% | peak 114% cut   4d | -- --- --- ---
+  stack capped 12%                             full  +9.6 -0.06 | IS +15.1 -0.06 | OOS  +3.6 -0.07 | ex10  +6.8 -0.07 | lead10out  +5.3 -0.13 | DD -14.1% | peak 114% cut   4d | -- --- --- ---
+  stack capped 15%                             full +12.0 -0.09 | IS +18.9 -0.09 | OOS  +4.5 -0.10 | ex10  +8.4 -0.10 | lead10out  +6.6 -0.18 | DD -14.6% | peak 114% cut   4d | -- --- --- ---
+  idle 2%                                      full  +0.1 +0.00 | IS  +0.2 +0.00 | OOS  -0.0 -0.00 | ex10  +0.1 +0.00 | lead10out  -0.2 -0.01 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  idle 5%                                      full  +0.2 +0.00 | IS  +0.5 +0.01 | OOS  -0.0 -0.00 | ex10  +0.2 +0.00 | lead10out  -0.5 -0.02 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  idle 8%                                      full  +0.4 +0.00 | IS  +0.7 +0.01 | OOS  -0.0 +0.00 | ex10  +0.3 +0.00 | lead10out  -0.8 -0.03 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  idle 12%                                     full  +0.6 +0.00 | IS  +1.0 +0.00 | OOS  +0.0 +0.00 | ex10  +0.5 +0.00 | lead10out  -1.2 -0.04 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  idle 15%                                     full  +0.7 +0.00 | IS  +1.2 +0.00 | OOS  +0.0 +0.00 | ex10  +0.6 +0.00 | lead10out  -1.4 -0.05 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  btc 2%                                       full  +0.2 +0.01 | IS  +0.3 +0.01 | OOS  +0.1 +0.00 | ex10  +0.3 +0.01 | lead10out  -0.5 -0.01 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  btc 5%                                       full  +0.3 +0.01 | IS  +0.3 +0.01 | OOS  +0.2 +0.01 | ex10  +0.5 +0.01 | lead10out  -1.0 -0.03 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  btc 8%                                       full  +0.4 +0.01 | IS  +0.3 +0.01 | OOS  +0.4 +0.01 | ex10  +0.5 +0.01 | lead10out  -1.5 -0.05 | DD -13.4% | peak 114% cut   4d | IS OOS x10 ---
+  btc 12%                                      full  +0.5 +0.00 | IS  +0.4 -0.00 | OOS  +0.6 +0.01 | ex10  +0.6 +0.01 | lead10out  -2.1 -0.07 | DD -13.4% | peak 114% cut   4d | -- OOS x10 ---
+  btc 15%                                      full  +0.5 -0.00 | IS  +0.3 -0.01 | OOS  +0.7 +0.02 | ex10  +0.6 +0.00 | lead10out  -2.6 -0.09 | DD -13.4% | peak 114% cut   4d | -- OOS x10 ---
+  overlays 2%                                  full  +1.0 +0.03 | IS  +1.1 +0.02 | OOS  +0.9 +0.04 | ex10  +0.9 +0.03 | lead10out  +0.0 -0.00 | DD -12.4% | peak 114% cut   4d | IS OOS x10 ---
+  overlays 5%                                  full  +2.2 +0.06 | IS  +2.4 +0.04 | OOS  +2.0 +0.08 | ex10  +2.1 +0.06 | lead10out  +0.1 -0.01 | DD -12.7% | peak 114% cut   4d | IS OOS x10 ---
+  overlays 8%                                  full  +2.6 +0.05 | IS  +2.7 +0.02 | OOS  +2.5 +0.09 | ex10  +2.4 +0.06 | lead10out  +0.1 -0.03 | DD -12.9% | peak 114% cut   4d | IS OOS x10 ---
+  overlays 12%                                 full  +2.7 +0.03 | IS  +2.6 -0.02 | OOS  +2.8 +0.09 | ex10  +2.4 +0.03 | lead10out  -0.5 -0.07 | DD -13.2% | peak 114% cut   4d | -- OOS x10 ---
+  overlays 15%                                 full  +2.7 -0.00 | IS  +2.5 -0.06 | OOS  +2.8 +0.08 | ex10  +2.2 -0.00 | lead10out  -1.2 -0.12 | DD -13.4% | peak 114% cut   4d | -- OOS --- ---
+
+--- crypto rotation [BTC > 1.05 x 50d]: grid vs MAIN (deltas: CAGR points / Sharpe) ---
+  stack capped 2%                              full  +1.2 -0.01 | IS  +2.2 +0.00 | OOS  +0.2 -0.02 | ex10  +0.9 -0.01 | lead10out  +0.6 -0.02 | DD -13.5% | peak 114% cut   4d | IS --- --- ---
+  stack capped 5%                              full  +3.1 -0.02 | IS  +5.5 -0.00 | OOS  +0.4 -0.06 | ex10  +2.2 -0.03 | lead10out  +1.5 -0.06 | DD -13.8% | peak 114% cut   4d | -- --- --- ---
+  stack capped 8%                              full  +4.8 -0.05 | IS  +8.8 -0.02 | OOS  +0.5 -0.10 | ex10  +3.4 -0.06 | lead10out  +2.3 -0.10 | DD -14.0% | peak 114% cut   4d | -- --- --- ---
+  stack capped 12%                             full  +7.2 -0.09 | IS +13.2 -0.05 | OOS  +0.7 -0.16 | ex10  +4.9 -0.10 | lead10out  +3.3 -0.16 | DD -14.5% | peak 114% cut   4d | -- --- --- ---
+  stack capped 15%                             full  +9.0 -0.13 | IS +16.6 -0.08 | OOS  +0.9 -0.21 | ex10  +6.0 -0.14 | lead10out  +4.1 -0.21 | DD -15.0% | peak 114% cut   4d | -- --- --- ---
+  idle 2%                                      full  +0.0 -0.00 | IS  +0.0 -0.00 | OOS  -0.0 -0.00 | ex10  +0.0 -0.00 | lead10out  -0.2 -0.01 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 5%                                      full  +0.1 -0.00 | IS  +0.1 -0.01 | OOS  -0.0 -0.00 | ex10  +0.0 -0.00 | lead10out  -0.6 -0.02 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 8%                                      full  +0.1 -0.01 | IS  +0.2 -0.01 | OOS  -0.0 -0.00 | ex10  +0.1 -0.01 | lead10out  -0.9 -0.03 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 12%                                     full  +0.1 -0.01 | IS  +0.2 -0.02 | OOS  -0.0 -0.00 | ex10  +0.1 -0.01 | lead10out  -1.4 -0.05 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 15%                                     full  +0.2 -0.01 | IS  +0.3 -0.02 | OOS  -0.0 -0.00 | ex10  +0.2 -0.01 | lead10out  -1.7 -0.06 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 2%                                       full  +0.1 +0.00 | IS  +0.3 +0.01 | OOS  -0.1 -0.01 | ex10  +0.2 +0.01 | lead10out  -0.6 -0.02 | DD -13.4% | peak 114% cut   4d | IS --- x10 ---
+  btc 5%                                       full  -0.2 -0.01 | IS  +0.0 +0.00 | OOS  -0.4 -0.02 | ex10  +0.0 -0.00 | lead10out  -1.5 -0.05 | DD -13.5% | peak 114% cut   4d | IS --- --- ---
+  btc 8%                                       full  -0.5 -0.02 | IS  -0.4 -0.01 | OOS  -0.6 -0.03 | ex10  -0.3 -0.02 | lead10out  -2.4 -0.08 | DD -13.7% | peak 114% cut   4d | -- --- --- ---
+  btc 12%                                      full  -0.9 -0.04 | IS  -0.9 -0.04 | OOS  -0.9 -0.05 | ex10  -0.7 -0.05 | lead10out  -3.6 -0.13 | DD -13.9% | peak 114% cut   4d | -- --- --- ---
+  btc 15%                                      full  -1.2 -0.07 | IS  -1.3 -0.06 | OOS  -1.1 -0.07 | ex10  -1.1 -0.07 | lead10out  -4.4 -0.16 | DD -14.0% | peak 114% cut   4d | -- --- --- ---
+  overlays 2%                                  full  +0.7 +0.02 | IS  +1.1 +0.02 | OOS  +0.4 +0.01 | ex10  +0.7 +0.02 | lead10out  -0.1 -0.01 | DD -12.7% | peak 114% cut   4d | IS OOS x10 ---
+  overlays 5%                                  full  +1.7 +0.03 | IS  +2.6 +0.05 | OOS  +0.7 +0.02 | ex10  +1.5 +0.04 | lead10out  -0.3 -0.03 | DD -12.5% | peak 114% cut   4d | IS OOS x10 ---
+  overlays 8%                                  full  +2.0 +0.03 | IS  +3.3 +0.04 | OOS  +0.6 +0.00 | ex10  +1.8 +0.03 | lead10out  -0.5 -0.05 | DD -12.6% | peak 114% cut   4d | IS OOS x10 ---
+  overlays 12%                                 full  +2.2 +0.00 | IS  +3.8 +0.01 | OOS  +0.5 -0.02 | ex10  +1.8 +0.00 | lead10out  -1.0 -0.10 | DD -12.9% | peak 114% cut   4d | IS --- x10 ---
+  overlays 15%                                 full  +2.3 -0.02 | IS  +3.9 -0.01 | OOS  +0.4 -0.03 | ex10  +1.7 -0.02 | lead10out  -1.6 -0.13 | DD -13.2% | peak 114% cut   4d | -- --- --- ---
+
+--- crypto rotation [BTC > 50d, only while BTC sleeves flat]: grid vs MAIN (deltas: CAGR points / Sharpe) ---
+  stack capped 2%                              full  +0.3 +0.01 | IS  +0.9 +0.02 | OOS  -0.2 -0.01 | ex10  +0.3 +0.01 | lead10out  -0.3 -0.01 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  stack capped 5%                              full  +0.8 +0.02 | IS  +2.1 +0.05 | OOS  -0.6 -0.03 | ex10  +0.7 +0.02 | lead10out  -0.7 -0.03 | DD -13.4% | peak 114% cut   4d | IS --- x10 ---
+  stack capped 8%                              full  +1.3 +0.02 | IS  +3.4 +0.08 | OOS  -1.1 -0.06 | ex10  +1.1 +0.02 | lead10out  -1.1 -0.05 | DD -13.5% | peak 114% cut   4d | IS --- x10 ---
+  stack capped 12%                             full  +1.8 +0.02 | IS  +5.1 +0.10 | OOS  -1.7 -0.11 | ex10  +1.6 +0.02 | lead10out  -1.7 -0.09 | DD -13.6% | peak 114% cut   4d | IS --- x10 ---
+  stack capped 15%                             full  +2.3 +0.01 | IS  +6.3 +0.12 | OOS  -2.2 -0.15 | ex10  +2.0 +0.01 | lead10out  -2.2 -0.12 | DD -13.6% | peak 114% cut   4d | IS --- x10 ---
+  idle 2%                                      full  -0.0 -0.00 | IS  -0.0 -0.00 | OOS  +0.0 +0.00 | ex10  -0.0 -0.00 | lead10out  -0.1 -0.00 | DD -13.3% | peak 114% cut   4d | -- OOS --- ---
+  idle 5%                                      full  -0.0 -0.00 | IS  -0.0 -0.00 | OOS  +0.0 +0.00 | ex10  -0.1 -0.00 | lead10out  -0.3 -0.01 | DD -13.3% | peak 114% cut   4d | -- OOS --- ---
+  idle 8%                                      full  -0.0 -0.00 | IS  -0.1 -0.00 | OOS  +0.0 +0.00 | ex10  -0.1 -0.00 | lead10out  -0.5 -0.02 | DD -13.3% | peak 114% cut   4d | -- OOS --- ---
+  idle 12%                                     full  -0.1 -0.00 | IS  -0.2 -0.01 | OOS  +0.1 +0.00 | ex10  -0.1 -0.01 | lead10out  -0.8 -0.03 | DD -13.3% | peak 114% cut   4d | -- OOS --- ---
+  idle 15%                                     full  -0.1 -0.01 | IS  -0.3 -0.01 | OOS  +0.1 +0.00 | ex10  -0.2 -0.01 | lead10out  -1.0 -0.03 | DD -13.3% | peak 114% cut   4d | -- OOS --- ---
+  btc 2%                                       full  +0.0 +0.00 | IS  +0.0 +0.00 | OOS  +0.0 +0.00 | ex10  +0.0 +0.00 | lead10out  +0.0 +0.00 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 5%                                       full  +0.0 +0.00 | IS  +0.0 +0.00 | OOS  +0.0 +0.00 | ex10  +0.0 +0.00 | lead10out  +0.0 +0.00 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 8%                                       full  +0.0 +0.00 | IS  +0.0 +0.00 | OOS  +0.0 +0.00 | ex10  +0.0 +0.00 | lead10out  +0.0 +0.00 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 12%                                      full  +0.0 +0.00 | IS  +0.0 +0.00 | OOS  +0.0 +0.00 | ex10  +0.0 +0.00 | lead10out  +0.0 +0.00 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 15%                                      full  +0.0 +0.00 | IS  +0.0 +0.00 | OOS  +0.0 +0.00 | ex10  +0.0 +0.00 | lead10out  +0.0 +0.00 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  overlays 2%                                  full  +0.7 +0.03 | IS  +0.8 +0.03 | OOS  +0.6 +0.03 | ex10  +0.7 +0.03 | lead10out  -0.2 -0.00 | DD -12.4% | peak 114% cut   4d | IS OOS x10 ---
+  overlays 5%                                  full  +1.6 +0.06 | IS  +1.9 +0.05 | OOS  +1.3 +0.06 | ex10  +1.5 +0.06 | lead10out  -0.3 -0.01 | DD -12.3% | peak 114% cut   4d | IS OOS x10 ---
+  overlays 8%                                  full  +2.0 +0.07 | IS  +2.3 +0.07 | OOS  +1.6 +0.07 | ex10  +1.9 +0.07 | lead10out  -0.4 -0.01 | DD -12.3% | peak 114% cut   4d | IS OOS x10 ---
+  overlays 12%                                 full  +1.9 +0.06 | IS  +2.3 +0.06 | OOS  +1.5 +0.06 | ex10  +1.8 +0.07 | lead10out  -0.9 -0.03 | DD -12.3% | peak 114% cut   4d | IS OOS x10 ---
+  overlays 15%                                 full  +1.7 +0.05 | IS  +2.2 +0.05 | OOS  +1.1 +0.05 | ex10  +1.6 +0.05 | lead10out  -1.6 -0.05 | DD -12.3% | peak 114% cut   4d | IS OOS x10 ---
+
+--- crypto rotation [BTC > 50d and VIX calm]: grid vs MAIN (deltas: CAGR points / Sharpe) ---
+  stack capped 2%                              full  +1.5 -0.01 | IS  +2.4 -0.00 | OOS  +0.4 -0.01 | ex10  +1.0 -0.01 | lead10out  +0.7 -0.02 | DD -13.4% | peak 114% cut   4d | -- --- --- ---
+  stack capped 5%                              full  +3.6 -0.03 | IS  +6.0 -0.01 | OOS  +1.0 -0.04 | ex10  +2.5 -0.03 | lead10out  +1.7 -0.07 | DD -13.6% | peak 114% cut   4d | -- --- --- ---
+  stack capped 8%                              full  +5.7 -0.05 | IS  +9.6 -0.04 | OOS  +1.5 -0.08 | ex10  +4.0 -0.06 | lead10out  +2.7 -0.12 | DD -13.8% | peak 114% cut   4d | -- --- --- ---
+  stack capped 12%                             full  +8.6 -0.10 | IS +14.5 -0.08 | OOS  +2.2 -0.14 | ex10  +5.8 -0.11 | lead10out  +3.9 -0.19 | DD -14.2% | peak 114% cut   4d | -- --- --- ---
+  stack capped 15%                             full +10.7 -0.15 | IS +18.1 -0.12 | OOS  +2.7 -0.19 | ex10  +7.1 -0.16 | lead10out  +4.9 -0.25 | DD -14.6% | peak 114% cut   4d | -- --- --- ---
+  idle 2%                                      full  +0.1 +0.00 | IS  +0.1 +0.00 | OOS  +0.0 +0.00 | ex10  +0.1 +0.00 | lead10out  -0.2 -0.01 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  idle 5%                                      full  +0.2 +0.00 | IS  +0.4 +0.00 | OOS  +0.0 +0.00 | ex10  +0.1 +0.00 | lead10out  -0.5 -0.02 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  idle 8%                                      full  +0.3 -0.00 | IS  +0.5 -0.00 | OOS  +0.0 +0.00 | ex10  +0.2 -0.00 | lead10out  -0.9 -0.03 | DD -13.3% | peak 114% cut   4d | -- OOS --- ---
+  idle 12%                                     full  +0.4 -0.00 | IS  +0.7 -0.01 | OOS  +0.1 +0.00 | ex10  +0.3 -0.00 | lead10out  -1.3 -0.05 | DD -13.3% | peak 114% cut   4d | -- OOS --- ---
+  idle 15%                                     full  +0.4 -0.01 | IS  +0.7 -0.02 | OOS  +0.1 +0.00 | ex10  +0.4 -0.01 | lead10out  -1.6 -0.06 | DD -13.3% | peak 114% cut   4d | -- OOS --- ---
+  btc 2%                                       full  -0.0 -0.00 | IS  +0.1 +0.01 | OOS  -0.2 -0.01 | ex10  +0.1 +0.00 | lead10out  -0.7 -0.02 | DD -13.4% | peak 114% cut   4d | IS --- x10 ---
+  btc 5%                                       full  -0.3 -0.01 | IS  -0.1 -0.00 | OOS  -0.6 -0.03 | ex10  -0.1 -0.01 | lead10out  -1.6 -0.06 | DD -13.5% | peak 114% cut   4d | -- --- --- ---
+  btc 8%                                       full  -0.7 -0.03 | IS  -0.5 -0.02 | OOS  -0.9 -0.05 | ex10  -0.5 -0.03 | lead10out  -2.6 -0.09 | DD -13.7% | peak 114% cut   4d | -- --- --- ---
+  btc 12%                                      full  -1.2 -0.06 | IS  -1.0 -0.05 | OOS  -1.4 -0.08 | ex10  -1.0 -0.06 | lead10out  -3.9 -0.14 | DD -13.9% | peak 114% cut   4d | -- --- --- ---
+  btc 15%                                      full  -1.6 -0.09 | IS  -1.4 -0.08 | OOS  -1.8 -0.10 | ex10  -1.4 -0.09 | lead10out  -4.8 -0.18 | DD -14.0% | peak 114% cut   4d | -- --- --- ---
+  overlays 2%                                  full  +0.9 +0.02 | IS  +1.0 +0.02 | OOS  +0.7 +0.03 | ex10  +0.8 +0.02 | lead10out  -0.1 -0.01 | DD -12.5% | peak 114% cut   4d | IS OOS x10 ---
+  overlays 5%                                  full  +1.9 +0.04 | IS  +2.3 +0.03 | OOS  +1.4 +0.05 | ex10  +1.7 +0.04 | lead10out  -0.3 -0.04 | DD -12.7% | peak 114% cut   4d | IS OOS x10 ---
+  overlays 8%                                  full  +2.0 +0.02 | IS  +2.5 +0.01 | OOS  +1.6 +0.04 | ex10  +1.8 +0.03 | lead10out  -0.7 -0.07 | DD -12.9% | peak 114% cut   4d | IS OOS x10 ---
+  overlays 12%                                 full  +1.8 -0.02 | IS  +2.2 -0.04 | OOS  +1.3 +0.01 | ex10  +1.4 -0.02 | lead10out  -1.6 -0.12 | DD -13.2% | peak 114% cut   4d | -- OOS --- ---
+  overlays 15%                                 full  +1.4 -0.06 | IS  +1.8 -0.09 | OOS  +0.9 -0.03 | ex10  +0.9 -0.07 | lead10out  -2.6 -0.18 | DD -13.4% | peak 114% cut   4d | -- --- --- ---
+
+--- crypto rotation [BTC > 50d]: funded from a single existing leg ---
+  from shares 5%                               full  +0.4 -0.03 | IS  -0.0 -0.05 | OOS  +0.8 -0.00 | ex10  +0.1 -0.03 | lead10out  -0.9 -0.06 | DD -13.4% | peak 114% cut   4d | -- --- --- ---
+  from shares 10%                              full  +0.1 -0.06 | IS  -0.8 -0.10 | OOS  +1.2 +0.00 | ex10  -0.4 -0.06 | lead10out  -2.1 -0.11 | DD -13.4% | peak 114% cut   4d | -- OOS --- ---
+  from shares 15%                              full  -0.2 -0.08 | IS  -1.8 -0.14 | OOS  +1.6 +0.02 | ex10  -0.8 -0.08 | lead10out  -3.1 -0.16 | DD -13.4% | peak 114% cut   4d | -- OOS --- ---
+  from buyback 5%                              full  -0.7 -0.03 | IS  -0.5 -0.03 | OOS  -0.9 -0.04 | ex10  -1.0 -0.04 | lead10out  -2.1 -0.07 | DD -13.9% | peak 114% cut   4d | -- --- --- ---
+  from buyback 10%                             full  -1.5 -0.08 | IS  -1.1 -0.08 | OOS  -1.8 -0.08 | ex10  -2.1 -0.09 | lead10out  -4.2 -0.15 | DD -14.5% | peak 114% cut   4d | -- --- --- ---
+  from buyback 15%                             full  -2.2 -0.14 | IS  -1.7 -0.14 | OOS  -2.8 -0.14 | ex10  -3.2 -0.16 | lead10out  -6.3 -0.24 | DD -15.0% | peak 114% cut   4d | -- --- --- ---
+  from bull call 5%                            full  +1.8 -0.05 | IS  +3.8 -0.02 | OOS  -0.5 -0.08 | ex10  +1.2 -0.05 | lead10out  +0.2 -0.08 | DD -13.4% | peak 114% cut   4d | -- --- --- ---
+  from bull call 10%                           full  +1.8 -0.05 | IS  +3.8 -0.02 | OOS  -0.5 -0.08 | ex10  +1.2 -0.05 | lead10out  +0.2 -0.08 | DD -13.4% | peak 114% cut   4d | -- --- --- ---
+  from bull call 15%                           full  +1.8 -0.05 | IS  +3.8 -0.02 | OOS  -0.5 -0.08 | ex10  +1.2 -0.05 | lead10out  +0.2 -0.08 | DD -13.4% | peak 114% cut   4d | -- --- --- ---
+  from btc sleeve gated 5%                     full  -0.2 -0.01 | IS  +0.2 +0.00 | OOS  -0.7 -0.03 | ex10  +0.0 -0.01 | lead10out  -1.3 -0.04 | DD -13.5% | peak 114% cut   4d | IS --- --- ---
+  from btc sleeve gated 10%                    full  -0.4 -0.03 | IS  +0.4 -0.01 | OOS  -1.3 -0.06 | ex10  -0.1 -0.03 | lead10out  -2.6 -0.09 | DD -13.7% | peak 114% cut   4d | -- --- --- ---
+  from btc sleeve gated 15%                    full  -0.7 -0.05 | IS  +0.5 -0.02 | OOS  -1.9 -0.10 | ex10  -0.3 -0.05 | lead10out  -3.6 -0.13 | DD -13.9% | peak 114% cut   4d | -- --- --- ---
+  from btc sleeve 5%                           full  -0.1 -0.01 | IS  +0.2 +0.00 | OOS  -0.3 -0.02 | ex10  +0.1 -0.01 | lead10out  -1.2 -0.04 | DD -13.5% | peak 114% cut   4d | IS --- --- ---
+  from btc sleeve 10%                          full  -0.2 -0.02 | IS  +0.3 -0.01 | OOS  -0.7 -0.05 | ex10  -0.0 -0.02 | lead10out  -2.3 -0.09 | DD -13.7% | peak 114% cut   4d | -- --- --- ---
+  from btc sleeve 15%                          full  -0.3 -0.04 | IS  +0.4 -0.02 | OOS  -1.0 -0.07 | ex10  -0.2 -0.04 | lead10out  -3.2 -0.12 | DD -13.9% | peak 114% cut   4d | -- --- --- ---
+  from btc capitulation 5%                     full  -0.2 -0.01 | IS  -0.4 -0.01 | OOS  -0.1 +0.00 | ex10  -0.2 -0.01 | lead10out  -0.8 -0.03 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  from btc capitulation 10%                    full  -0.6 -0.02 | IS  -1.0 -0.03 | OOS  -0.1 -0.00 | ex10  -0.5 -0.02 | lead10out  -1.6 -0.05 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  from btc capitulation 15%                    full  -0.9 -0.03 | IS  -1.6 -0.06 | OOS  -0.2 -0.00 | ex10  -0.9 -0.04 | lead10out  -2.5 -0.08 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+
+--- ETH switch inside the three BTC sleeves (no new leg, no new capital) ---
+  btc sleeve gated: BTC beta per unit activity 0.96, active 28% of days
+  btc sleeve: BTC beta per unit activity 0.96, active 28% of days
+  btc capitulation: BTC beta per unit activity 0.99, active 36% of days
+  BTC sleeves switch [ETH when ratio up] MAIN  full  -3.8 -0.25 | IS  -3.0 -0.22 | OOS  -4.7 -0.29 | ex10  -3.9 -0.26 | lead10out -10.5 -0.42 | DD -14.3% | peak 114% cut   4d | -- --- --- ---
+BTC sleeves switch [ETH when ratio up] vs MAIN              61.9% 2.41 -14.3% | IS  74.1% 2.66 | OOS  47.4% 2.05 | ex10  49.8% 2.12 | lead10out  55.2% 2.24 | peak 114% cut 4d | ep 87 | wm -9.4% 2020-09 | fail IS,OOS,ex-top10,lead-top10-out
+    diff by year: 2020 -0.7% 2021 +0.1% 2022 +0.2% 2023 -5.2% 2024 -3.6% 2025 -3.4% 2026 -1.9% | episodes positive 29/87, best episode nan% of the gain
+  BTC sleeves switch [ETH when ratio up] W0    full  -2.9 -0.20 | IS  -2.5 -0.18 | OOS  -3.4 -0.23 | ex10  -2.9 -0.21 | lead10out  -8.0 -0.35 | DD -13.2% | peak  98% cut   0d | -- --- --- ---
+  BTC sleeves switch [ETH when ratio up and BTC > 50d] MAIN full  -3.2 -0.23 | IS  -2.5 -0.21 | OOS  -4.0 -0.26 | ex10  -3.3 -0.24 | lead10out  -9.9 -0.40 | DD -14.3% | peak 114% cut   4d | -- --- --- ---
+BTC sleeves switch [ETH when ratio up and BTC > 50d] vs MAIN  62.4% 2.43 -14.3% | IS  74.6% 2.67 | OOS  48.1% 2.07 | ex10  50.4% 2.14 | lead10out  55.8% 2.26 | peak 114% cut 4d | ep 72 | wm -9.4% 2020-09 | fail IS,OOS,ex-top10,lead-top10-out
+    diff by year: 2020 -0.3% 2021 +0.1% 2022 +0.2% 2023 -4.6% 2024 -2.2% 2025 -3.4% 2026 -1.9% | episodes positive 23/72, best episode nan% of the gain
+  BTC sleeves switch [ETH when ratio up and BTC > 50d] W0 full  -2.4 -0.18 | IS  -2.1 -0.17 | OOS  -2.8 -0.20 | ex10  -2.4 -0.19 | lead10out  -7.5 -0.33 | DD -13.2% | peak  98% cut   0d | -- --- --- ---
+
+=== crypto rotation: IS-picked no-margin variant: crypto rotation [BTC > 50d, only while BTC sleeves flat] | stack capped 15%
+crypto rotation [BTC > 50d, only while BTC sleeves flat] | stack capped 15% vs MAIN  67.9% 2.66 -13.6% | IS  83.4% 3.00 | OOS  49.9% 2.19 | ex10  55.7% 2.39 | lead10out  63.5% 2.54 | peak 114% cut 4d | ep 63 tr 63 | wm -8.1% 2020-09 | fail OOS,lead-top10-out
+    diff by year: 2020 +0.0% 2021 +16.9% 2022 -3.1% 2023 +0.0% 2024 -6.6% 2025 +1.6% 2026 +1.1% | episodes positive 22/63, best episode 61% of the gain
+same rule on W0 vs W0 (brief baseline)                      62.8% 2.68 -12.8% | IS  76.6% 3.05 | OOS  46.5% 2.15 | ex10  52.1% 2.41 | lead10out  58.5% 2.54 | peak 100% cut 0d | ep 60 tr 63 | wm -7.3% 2020-09 | fail OOS,lead-top10-out
+    bootstrap (stationary blocks, mean 20 days, 1000 paths): better CAGR and Sharpe on 53%
+
+--- every no-margin variant passing IS, OOS, ex-top10 and lead-top10-out vs MAIN ---
+  0 of 130 pass
+  maximin no-margin variant (largest worst-case CAGR delta over IS / OOS / ex-top10 / lead-top10-out): crypto rotation [ratio |14d change| > 5% else BTC] | stack capped 15%
+crypto rotation [ratio |14d change| > 5% else BTC] | stack capped 15% vs MAIN  77.7% 2.56 -14.6% | IS  96.0% 2.79 | OOS  56.6% 2.24 | ex10  62.1% 2.28 | lead10out  72.3% 2.48 | peak 114% cut 4d | ep 59 tr 59 | wm -9.5% 2020-09 | fail IS,OOS,ex-top10,lead-top10-out
+    diff by year: 2020 +19.3% 2021 +25.5% 2022 -10.4% 2023 +8.4% 2024 +9.6% 2025 -0.1% 2026 +0.3% | episodes positive 21/59, best episode 53% of the gain
+
+--- crypto rotation [BTC > 50d]: MARGIN reference (leg on top of a fully invested main, borrowed at bills + 1%) ---
+  margin 5%                                    full  +4.7 -0.01 | IS  +7.3 +0.00 | OOS  +1.9 -0.04 | ex10  +3.5 -0.02 | lead10out  +2.8 -0.05 | DD -13.8% | peak 119% cut   0d | IS --- --- ---
+      per 10% of margin: full CAGR +9.38 Sharpe -0.025; IS +14.53/+0.005, OOS +3.70/-0.073; max DD -13.8% (main -13.3%), worst month -8.7% (main -8.1%), peak gross 119%
+  margin 10%                                   full  +9.4 -0.05 | IS +14.7 -0.02 | OOS  +3.7 -0.09 | ex10  +6.9 -0.06 | lead10out  +5.5 -0.12 | DD -14.3% | peak 124% cut   0d | -- --- --- ---
+      per 10% of margin: full CAGR +9.41 Sharpe -0.050; IS +14.68/-0.025, OOS +3.66/-0.091; max DD -14.3% (main -13.3%), worst month -9.2% (main -8.1%), peak gross 124%
+  margin 20%                                   full +18.9 -0.16 | IS +29.9 -0.12 | OOS  +7.2 -0.23 | ex10 +13.2 -0.18 | lead10out +10.8 -0.28 | DD -16.1% | peak 134% cut   0d | -- --- --- ---
+      per 10% of margin: full CAGR +9.45 Sharpe -0.081; IS +14.97/-0.062, OOS +3.58/-0.113; max DD -16.1% (main -13.3%), worst month -10.4% (main -8.1%), peak gross 134%
+  margin 25%                                   full +23.7 -0.22 | IS +37.8 -0.18 | OOS  +8.9 -0.30 | ex10 +16.2 -0.24 | lead10out +13.4 -0.37 | DD -17.0% | peak 139% cut   0d | -- --- --- ---
+      per 10% of margin: full CAGR +9.47 Sharpe -0.089; IS +15.11/-0.072, OOS +3.54/-0.119; max DD -17.0% (main -13.3%), worst month -11.0% (main -8.1%), peak gross 139%
+
+--- crypto rotation [only while BTC sleeves flat]: MARGIN reference (leg on top of a fully invested main, borrowed at bills + 1%) ---
+  margin 10%                                   full  +2.2 +0.03 | IS  +4.1 +0.09 | OOS  +0.1 -0.06 | ex10  +1.9 +0.03 | lead10out  -0.8 -0.06 | DD -13.8% | peak 124% cut   0d | IS --- x10 ---
+      per 10% of margin: full CAGR +2.19 Sharpe +0.027; IS +4.07/+0.086, OOS +0.11/-0.060; max DD -13.8% (main -13.3%), worst month -8.2% (main -8.1%), peak gross 124%
+  margin 20%                                   full  +4.3 -0.00 | IS  +8.1 +0.12 | OOS  +0.1 -0.17 | ex10  +3.7 -0.00 | lead10out  -1.7 -0.16 | DD -14.4% | peak 134% cut   0d | IS --- --- ---
+      per 10% of margin: full CAGR +2.14 Sharpe -0.001; IS +4.05/+0.059, OOS +0.05/-0.086; max DD -14.4% (main -13.3%), worst month -9.0% (main -8.1%), peak gross 134%
+
+--- is it the ETH/BTC rotation or just more crypto? same gate (BTC > 50d), same funding: rotation vs plain BTC vs plain ETH ---
+  rotation   stack capped 5%                   full  +3.8 -0.02 | IS  +6.2 -0.01 | OOS  +1.1 -0.04 | ex10  +2.6 -0.03 | lead10out  +1.9 -0.06 | DD -13.6% | peak 114% cut   4d | -- --- --- ---
+  plain BTC  stack capped 5%                   full  +2.9 -0.04 | IS  +4.3 -0.06 | OOS  +1.3 -0.02 | ex10  +1.6 -0.05 | lead10out  +1.3 -0.07 | DD -13.4% | peak 114% cut   4d | -- --- --- ---
+  plain ETH  stack capped 5%                   full  +4.7 +0.00 | IS  +7.7 +0.03 | OOS  +1.4 -0.04 | ex10  +3.5 -0.00 | lead10out  +2.2 -0.05 | DD -13.7% | peak 114% cut   4d | IS --- --- ---
+  rotation   overlays 5%                       full  +2.0 +0.04 | IS  +2.3 +0.04 | OOS  +1.6 +0.05 | ex10  +1.8 +0.04 | lead10out  -0.2 -0.03 | DD -12.7% | peak 114% cut   4d | IS OOS x10 ---
+  plain BTC  overlays 5%                       full  +1.1 +0.02 | IS  +0.7 -0.01 | OOS  +1.6 +0.07 | ex10  +0.8 +0.02 | lead10out  -0.6 -0.04 | DD -12.4% | peak 114% cut   4d | -- OOS x10 ---
+  plain ETH  overlays 5%                       full  +3.0 +0.07 | IS  +3.8 +0.07 | OOS  +2.1 +0.06 | ex10  +2.7 +0.07 | lead10out  +0.3 -0.01 | DD -12.7% | peak 114% cut   4d | IS OOS x10 ---
+  rotation   overlays 8%                       full  +2.2 +0.03 | IS  +2.5 +0.01 | OOS  +1.9 +0.05 | ex10  +1.9 +0.03 | lead10out  -0.5 -0.06 | DD -12.9% | peak 114% cut   4d | IS OOS x10 ---
+  plain BTC  overlays 8%                       full  +1.2 +0.01 | IS  +0.7 -0.03 | OOS  +1.8 +0.07 | ex10  +0.7 +0.01 | lead10out  -0.8 -0.06 | DD -12.5% | peak 114% cut   4d | -- OOS x10 ---
+  plain ETH  overlays 8%                       full  +3.9 +0.07 | IS  +4.7 +0.06 | OOS  +3.0 +0.07 | ex10  +3.3 +0.07 | lead10out  +0.2 -0.03 | DD -12.9% | peak 114% cut   4d | IS OOS x10 ---
+  rotation   margin 10%                        full  +9.4 -0.05 | IS +14.7 -0.02 | OOS  +3.7 -0.09 | ex10  +6.9 -0.06 | lead10out  +5.5 -0.12 | DD -14.3% | peak 124% cut   0d | -- --- --- ---
+  plain BTC  margin 10%                        full  +7.5 -0.08 | IS +10.7 -0.10 | OOS  +4.0 -0.05 | ex10  +4.6 -0.09 | lead10out  +4.2 -0.12 | DD -13.9% | peak 124% cut   0d | -- --- --- ---
+  plain ETH  margin 10%                        full +11.4 -0.02 | IS +17.7 +0.03 | OOS  +4.5 -0.09 | ex10  +8.3 -0.02 | lead10out  +6.0 -0.12 | DD -14.8% | peak 124% cut   0d | IS --- --- ---
+
+=== best balanced no-margin rotation variant: overlays-funded 5% (passes IS, OOS, ex-top10) ===
+crypto rotation [BTC > 50d] | overlays 5% vs MAIN           67.6% 2.70 -12.7% | IS  79.4% 2.91 | OOS  53.7% 2.39 | ex10  55.5% 2.43 | lead10out  65.5% 2.62 | peak 114% cut 4d | ep 56 tr 56 | wm -8.1% 2020-09 | fail lead-top10-out
+    diff by year: 2020 +3.2% 2021 +6.6% 2022 -3.7% 2023 -0.9% 2024 +0.4% 2025 +1.3% 2026 +1.3% | episodes positive 18/56, best episode 47% of the gain
+same rule on W0 vs W0                                       61.9% 2.69 -12.0% | IS  72.6% 2.96 | OOS  49.1% 2.32 | ex10  51.3% 2.43 | lead10out  60.1% 2.63 | peak 98% cut 0d | ep 56 | wm -7.4% 2020-09 | fail lead-top10-out
+    bootstrap (stationary blocks, mean 20 days, 1000 paths): better CAGR and Sharpe on 80%
+time="2026-12-26T01:49:03-05:00" level=warning msg="Found orphan containers (deck-rotation-5df245-thetaterminal-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container deck-rotation-5df245-backend-run-e522af7d69a2 Creating 
+ Container deck-rotation-5df245-backend-run-e522af7d69a2 Created
+===== smh
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+BASE MAIN    65.7% 2.65 -13.3% | IS  77.0% 2.88 | OOS  52.1% 2.34 | ex10  53.7% 2.38 | peak use 114% cut 4d | worst month -8.1%
+BASE W0      60.3% 2.66 -12.4% | IS  70.5% 2.93 | OOS  48.1% 2.29 | ex10  49.9% 2.39 | peak use 98% cut 0d | worst month -7.3%
+VIX/VIX3M gate on 2.6% of days; stack vol guard (idle capital) on 12.0% of days, idle share of the stack slice when on: median 47%
+
+SMH weekly cycles: 362 built; skipped: no chain file 1, no 5-9 day expiration 1, split inside 1; weeks 365
+
+--- per-cycle return on capital (cash-secured: per $ of strike; spread: per $ of width) ---
+  put 0.20 delta, fill bid+25% [SMH > 200d (as found)] | IS n 156 mean +0.22% med +0.44% win 87% worst -7.4% sum +34% | OOS n 136 mean +0.21% med +0.53% win 90% worst -7.0% sum +29%
+      by year (sum of cycle returns on capital, cycles): 2020 +15% (49) 2021 +11% (51) 2022 -3% (7) 2023 +12% (49) 2024 -0% (51) 2025 +16% (41) 2026 +13% (44)
+  put 0.20 delta, fill bid+25% [SMH > 200d and IV > RV20] | IS n  61 mean +0.30% med +0.49% win 89% worst -3.4% sum +18% | OOS n  69 mean +0.33% med +0.63% win 93% worst -5.8% sum +22%
+      by year (sum of cycle returns on capital, cycles): 2020 +8% (24) 2021 +2% (18) 2022 +1% (1) 2023 +8% (18) 2024 -1% (20) 2025 +11% (27) 2026 +12% (22)
+  put 0.20 delta, fill bid+25% [SMH > 5% above 200d] | IS n 139 mean +0.16% med +0.42% win 85% worst -7.4% sum +22% | OOS n 118 mean +0.17% med +0.53% win 90% worst -7.0% sum +20%
+      by year (sum of cycle returns on capital, cycles): 2020 +8% (42) 2021 +10% (48) 2022 -7% (2) 2023 +11% (47) 2024 -4% (44) 2025 +12% (31) 2026 +13% (43)
+  put 0.20 delta, fill bid+25% [SMH > 200d and VIX calm] | IS n 155 mean +0.22% med +0.44% win 87% worst -7.4% sum +35% | OOS n 136 mean +0.21% med +0.53% win 90% worst -7.0% sum +29%
+      by year (sum of cycle returns on capital, cycles): 2020 +15% (48) 2021 +11% (51) 2022 -3% (7) 2023 +12% (49) 2024 -0% (51) 2025 +16% (41) 2026 +13% (44)
+  put 0.20 delta, fill bid+25% [every week (no gate)] | IS n 207 mean +0.23% med +0.48% win 85% worst -7.4% sum +47% | OOS n 155 mean +0.14% med +0.55% win 90% worst -11.0% sum +22%
+      by year (sum of cycle returns on capital, cycles): 2020 +17% (53) 2021 +11% (51) 2022 +6% (52) 2023 +13% (51) 2024 +0% (52) 2025 +12% (52) 2026 +9% (51)
+  put 0.20 delta, fill bid + 25% [SMH > 200d]    | IS n 156 mean +0.22% med +0.44% win 87% worst -7.4% sum +34% | OOS n 136 mean +0.21% med +0.53% win 90% worst -7.0% sum +29%
+      by year (sum of cycle returns on capital, cycles): 2020 +15% (49) 2021 +11% (51) 2022 -3% (7) 2023 +12% (49) 2024 -0% (51) 2025 +16% (41) 2026 +13% (44)
+  put 0.20 delta, fill bid [SMH > 200d]          | IS n 156 mean +0.21% med +0.43% win 87% worst -7.4% sum +32% | OOS n 136 mean +0.20% med +0.52% win 90% worst -7.0% sum +27%
+      by year (sum of cycle returns on capital, cycles): 2020 +14% (49) 2021 +10% (51) 2022 -3% (7) 2023 +11% (49) 2024 -0% (51) 2025 +15% (41) 2026 +12% (44)
+  put 0.20 delta, fill mid [SMH > 200d]          | IS n 156 mean +0.23% med +0.45% win 87% worst -7.4% sum +36% | OOS n 136 mean +0.23% med +0.54% win 90% worst -7.0% sum +31%
+      by year (sum of cycle returns on capital, cycles): 2020 +16% (49) 2021 +12% (51) 2022 -3% (7) 2023 +12% (49) 2024 +0% (51) 2025 +16% (41) 2026 +15% (44)
+  put spread 0.20/0.05, fill bid+25% [SMH > 200d] | IS n 156 mean +1.51% med +7.61% win 86% worst -93.0% sum +236% | OOS n 136 mean +1.34% med +7.34% win 88% worst -92.5% sum +182%
+      by year (sum of cycle returns on capital, cycles): 2020 +114% (49) 2021 +57% (51) 2022 -47% (7) 2023 +112% (49) 2024 -31% (51) 2025 +160% (41) 2026 +53% (44)
+  put spread 0.20/0.10, fill bid+25% [SMH > 200d] | IS n 156 mean +1.01% med +10.14% win 86% worst -92.3% sum +158% | OOS n 136 mean +1.98% med +10.22% win 88% worst -90.0% sum +269%
+      by year (sum of cycle returns on capital, cycles): 2020 +148% (49) 2021 -8% (51) 2022 -30% (7) 2023 +47% (49) 2024 +84% (51) 2025 +197% (41) 2026 -12% (44)
+  short strike: |delta| median 0.20, cushion median 3.8%; worst 5 cycles (as found): 2022-01-14 -7.4%, 2024-08-30 -7.0%, 2026-10-09 -6.4%, 2024-07-12 -5.8%, 2024-04-12 -5.8%
+
+--- leg alone (per $1 of capital, excess over bills) ---
+  leg alone put [SMH > 200d (as found)]        active  80%,  11 episodes | IS n  710 mean   +5.9 bp/day med   +5.0 ann +15.0% Sharpe  1.37 | OOS n  658 mean   +4.0 bp/day med   +6.3 ann +10.1% Sharpe  0.88
+      the stack it displaces, same days: IS   +9.3 bp/day, OOS   +7.4 bp/day -> leg minus stack IS   -3.4, OOS   -3.4 bp/day (needs > 0 when funded from the stack)
+  leg alone put [SMH > 200d and IV > RV20]     active  36%,  46 episodes | IS n  275 mean   +6.9 bp/day med   +5.4 ann +17.3% Sharpe  1.29 | OOS n  336 mean   +6.7 bp/day med   +6.6 ann +16.8% Sharpe  1.28
+      the stack it displaces, same days: IS   +7.7 bp/day, OOS  +12.3 bp/day -> leg minus stack IS   -0.8, OOS   -5.6 bp/day (needs > 0 when funded from the stack)
+  leg alone put [SMH > 5% above 200d]          active  70%,  12 episodes | IS n  627 mean   +5.0 bp/day med   +5.0 ann +12.6% Sharpe  1.11 | OOS n  574 mean   +3.1 bp/day med   +6.2 ann  +7.8% Sharpe  0.65
+      the stack it displaces, same days: IS   +8.5 bp/day, OOS   +7.1 bp/day -> leg minus stack IS   -3.5, OOS   -4.0 bp/day (needs > 0 when funded from the stack)
+  leg alone put [SMH > 200d and VIX calm]      active  80%,  11 episodes | IS n  705 mean   +6.0 bp/day med   +5.0 ann +15.2% Sharpe  1.83 | OOS n  658 mean   +4.0 bp/day med   +6.3 ann +10.1% Sharpe  0.88
+      the stack it displaces, same days: IS   +9.0 bp/day, OOS   +7.4 bp/day -> leg minus stack IS   -3.0, OOS   -3.4 bp/day (needs > 0 when funded from the stack)
+  leg alone put [every week (no gate)]         active  99%,   3 episodes | IS n  955 mean   +5.8 bp/day med   +5.2 ann +14.6% Sharpe  1.26 | OOS n  749 mean   +2.5 bp/day med   +6.3 ann  +6.4% Sharpe  0.48
+      the stack it displaces, same days: IS  +12.9 bp/day, OOS   +9.8 bp/day -> leg minus stack IS   -7.1, OOS   -7.2 bp/day (needs > 0 when funded from the stack)
+  leg alone put spread 0.20/0.05               active  80%,  11 episodes | IS n  710 mean  +67.4 bp/day med  +80.0 ann +169.9% Sharpe  1.13 | OOS n  658 mean  +13.8 bp/day med  +80.0 ann +34.7% Sharpe  0.24
+      the stack it displaces, same days: IS   +9.3 bp/day, OOS   +7.4 bp/day -> leg minus stack IS  +58.1, OOS   +6.4 bp/day (needs > 0 when funded from the stack)
+      capital per cash-secured put equivalent: mean 1.00
+  leg alone put spread 0.20/0.05 matched delta active  80%,  11 episodes | IS n  710 mean   +4.8 bp/day med   +5.0 ann +12.1% Sharpe  0.98 | OOS n  658 mean   +2.1 bp/day med   +6.2 ann  +5.4% Sharpe  0.46
+      the stack it displaces, same days: IS   +9.3 bp/day, OOS   +7.4 bp/day -> leg minus stack IS   -4.5, OOS   -5.3 bp/day (needs > 0 when funded from the stack)
+      capital per cash-secured put equivalent: mean 0.08
+  leg alone put spread 0.20/0.10               active  80%,  11 episodes | IS n  710 mean  +55.9 bp/day med +100.0 ann +140.8% Sharpe  0.67 | OOS n  658 mean  +27.3 bp/day med +116.0 ann +68.8% Sharpe  0.37
+      the stack it displaces, same days: IS   +9.3 bp/day, OOS   +7.4 bp/day -> leg minus stack IS  +46.5, OOS  +19.9 bp/day (needs > 0 when funded from the stack)
+      capital per cash-secured put equivalent: mean 1.00
+  leg alone put spread 0.20/0.10 matched delta active  80%,  11 episodes | IS n  710 mean   +3.4 bp/day med   +4.4 ann  +8.6% Sharpe  0.74 | OOS n  658 mean   +2.1 bp/day med   +6.1 ann  +5.4% Sharpe  0.48
+      the stack it displaces, same days: IS   +9.3 bp/day, OOS   +7.4 bp/day -> leg minus stack IS   -5.9, OOS   -5.3 bp/day (needs > 0 when funded from the stack)
+      capital per cash-secured put equivalent: mean 0.05
+
+--- SMH 0.20-delta put [SMH > 200d]: grid vs MAIN (deltas: CAGR points / Sharpe) ---
+  stack 2%                                     full  -0.2 +0.01 | IS  -0.2 +0.00 | OOS  -0.2 +0.01 | ex10  -0.2 +0.00 | lead10out  -0.4 -0.00 | DD -13.2% | peak 114% cut   5d | -- --- --- ---
+  stack 5%                                     full  -0.5 +0.01 | IS  -0.5 +0.01 | OOS  -0.5 +0.02 | ex10  -0.4 +0.01 | lead10out  -1.0 -0.01 | DD -13.0% | peak 114% cut   5d | -- --- --- ---
+     control (same cut, T-bills) 5%            full  -1.3 -0.00 | IS  -1.5 -0.01 | OOS  -1.1 +0.01 | ex10  -1.2 -0.00 | lead10out  -1.8 -0.03 | DD -12.9% | peak 114% cut   5d | -- --- --- ---
+  stack 8%                                     full  -0.8 +0.02 | IS  -0.8 +0.01 | OOS  -0.8 +0.03 | ex10  -0.7 +0.02 | lead10out  -1.6 -0.02 | DD -12.8% | peak 114% cut   5d | -- --- --- ---
+  stack 12%                                    full  -1.2 +0.02 | IS  -1.3 +0.01 | OOS  -1.2 +0.04 | ex10  -1.1 +0.02 | lead10out  -2.4 -0.03 | DD -12.6% | peak 114% cut   5d | -- --- --- ---
+  stack 15%                                    full  -1.6 +0.03 | IS  -1.6 +0.01 | OOS  -1.5 +0.04 | ex10  -1.3 +0.02 | lead10out  -2.9 -0.04 | DD -12.4% | peak 114% cut   8d | -- --- --- ---
+     control (same cut, T-bills) 15%           full  -3.9 -0.01 | IS  -4.4 -0.04 | OOS  -3.4 +0.03 | ex10  -3.5 -0.02 | lead10out  -5.4 -0.09 | DD -12.1% | peak 114% cut   8d | -- --- --- ---
+  stack capped 2%                              full  -0.2 +0.01 | IS  -0.2 +0.00 | OOS  -0.2 +0.01 | ex10  -0.2 +0.00 | lead10out  -0.4 -0.00 | DD -13.2% | peak 114% cut   4d | -- --- --- ---
+  stack capped 5%                              full  -0.5 +0.01 | IS  -0.5 +0.01 | OOS  -0.5 +0.02 | ex10  -0.4 +0.01 | lead10out  -1.0 -0.01 | DD -13.0% | peak 114% cut   4d | -- --- --- ---
+     control (same cut, T-bills) 5%            full  -1.3 -0.00 | IS  -1.4 -0.01 | OOS  -1.1 +0.01 | ex10  -1.2 -0.00 | lead10out  -1.8 -0.03 | DD -12.9% | peak 114% cut   4d | -- --- --- ---
+  stack capped 8%                              full  -0.8 +0.02 | IS  -0.8 +0.01 | OOS  -0.8 +0.03 | ex10  -0.7 +0.02 | lead10out  -1.5 -0.02 | DD -12.8% | peak 114% cut   4d | -- --- --- ---
+  stack capped 12%                             full  -1.2 +0.02 | IS  -1.2 +0.02 | OOS  -1.2 +0.04 | ex10  -1.0 +0.02 | lead10out  -2.3 -0.03 | DD -12.6% | peak 114% cut   4d | -- --- --- ---
+  stack capped 15%                             full  -1.5 +0.03 | IS  -1.5 +0.02 | OOS  -1.5 +0.04 | ex10  -1.3 +0.03 | lead10out  -2.9 -0.03 | DD -12.4% | peak 114% cut   4d | -- --- --- ---
+     control (same cut, T-bills) 15%           full  -3.9 -0.01 | IS  -4.2 -0.03 | OOS  -3.4 +0.03 | ex10  -3.5 -0.01 | lead10out  -5.3 -0.09 | DD -12.1% | peak 114% cut   4d | -- --- --- ---
+  idle 2%                                      full  +0.0 +0.00 | IS  +0.0 +0.00 | OOS  +0.0 +0.00 | ex10  +0.0 +0.00 | lead10out  -0.1 -0.00 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  idle 5%                                      full  +0.1 +0.00 | IS  +0.1 +0.00 | OOS  +0.1 +0.00 | ex10  +0.1 +0.00 | lead10out  -0.2 -0.01 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  idle 8%                                      full  +0.2 +0.00 | IS  +0.2 +0.00 | OOS  +0.2 +0.00 | ex10  +0.2 +0.00 | lead10out  -0.3 -0.01 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  idle 12%                                     full  +0.3 +0.00 | IS  +0.3 +0.00 | OOS  +0.2 +0.01 | ex10  +0.2 +0.00 | lead10out  -0.5 -0.02 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  idle 15%                                     full  +0.3 +0.00 | IS  +0.3 +0.00 | OOS  +0.3 +0.01 | ex10  +0.3 +0.00 | lead10out  -0.6 -0.02 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  btc 2%                                       full  -1.1 +0.02 | IS  -1.5 +0.04 | OOS  -0.8 -0.00 | ex10  -0.7 +0.02 | lead10out  -1.9 -0.01 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 5%                                       full  -3.1 +0.03 | IS  -4.1 +0.06 | OOS  -1.9 -0.01 | ex10  -2.0 +0.04 | lead10out  -4.5 -0.03 | DD -13.2% | peak 114% cut   4d | -- --- --- ---
+     control (same cut, T-bills) 5%            full  -3.6 +0.02 | IS  -4.8 +0.05 | OOS  -2.1 -0.01 | ex10  -2.5 +0.03 | lead10out  -5.0 -0.05 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 8%                                       full  -5.0 +0.04 | IS  -6.7 +0.09 | OOS  -3.1 -0.02 | ex10  -3.5 +0.05 | lead10out  -7.1 -0.06 | DD -13.1% | peak 114% cut   4d | -- --- --- ---
+  btc 12%                                      full  -7.6 +0.04 | IS -10.2 +0.10 | OOS  -4.6 -0.04 | ex10  -5.6 +0.05 | lead10out -10.5 -0.11 | DD -13.1% | peak 114% cut   4d | -- --- --- ---
+  btc 15%                                      full  -9.5 +0.03 | IS -12.8 +0.10 | OOS  -5.8 -0.06 | ex10  -7.1 +0.03 | lead10out -13.0 -0.16 | DD -13.0% | peak 114% cut   4d | -- --- --- ---
+     control (same cut, T-bills) 15%           full -10.8 -0.01 | IS -14.8 +0.04 | OOS  -6.3 -0.07 | ex10  -8.3 -0.01 | lead10out -14.3 -0.20 | DD -13.2% | peak 114% cut   4d | -- --- --- ---
+  overlays 2%                                  full  -0.6 +0.03 | IS  -1.1 +0.03 | OOS  -0.0 +0.04 | ex10  -0.3 +0.04 | lead10out  -1.6 -0.00 | DD -12.2% | peak 114% cut   4d | -- --- --- ---
+  overlays 5%                                  full  -1.7 +0.07 | IS  -2.7 +0.08 | OOS  -0.6 +0.07 | ex10  -1.0 +0.08 | lead10out  -3.8 -0.01 | DD -11.6% | peak 114% cut   4d | -- --- --- ---
+     control (same cut, T-bills) 5%            full  -2.5 +0.06 | IS  -3.7 +0.06 | OOS  -1.2 +0.06 | ex10  -1.7 +0.07 | lead10out  -4.6 -0.02 | DD -11.7% | peak 114% cut   4d | -- --- --- ---
+  overlays 8%                                  full  -3.4 +0.09 | IS  -4.6 +0.12 | OOS  -2.0 +0.06 | ex10  -2.3 +0.10 | lead10out  -6.0 -0.02 | DD -11.3% | peak 114% cut   4d | -- --- --- ---
+  overlays 12%                                 full  -5.9 +0.10 | IS  -7.4 +0.14 | OOS  -4.2 +0.03 | ex10  -4.3 +0.10 | lead10out  -9.0 -0.05 | DD -10.8% | peak 114% cut   4d | -- --- --- ---
+  overlays 15%                                 full  -7.8 +0.09 | IS  -9.6 +0.15 | OOS  -5.8 +0.00 | ex10  -5.8 +0.09 | lead10out -11.4 -0.09 | DD -10.5% | peak 114% cut   4d | -- --- --- ---
+     control (same cut, T-bills) 15%           full -10.0 +0.04 | IS -12.3 +0.09 | OOS  -7.4 -0.03 | ex10  -7.9 +0.04 | lead10out -13.3 -0.15 | DD -10.5% | peak 114% cut   4d | -- --- --- ---
+  tbill 2%                                     full  -0.6 -0.00 | IS  -0.7 -0.00 | OOS  -0.5 +0.00 | ex10  -0.5 -0.00 | lead10out  -0.8 -0.01 | DD -13.2% | peak 116% cut   5d | -- --- --- ---
+  tbill 5%                                     full  -1.5 -0.00 | IS  -1.8 -0.01 | OOS  -1.2 +0.01 | ex10  -1.3 -0.01 | lead10out  -2.0 -0.03 | DD -13.0% | peak 119% cut  11d | -- --- --- ---
+     control (same cut, T-bills) 5%            full  -2.3 -0.02 | IS  -2.7 -0.03 | OOS  -1.8 -0.00 | ex10  -2.1 -0.02 | lead10out  -2.8 -0.04 | DD -12.9% | peak 119% cut  11d | -- --- --- ---
+  tbill 8%                                     full  -2.4 -0.01 | IS  -2.9 -0.02 | OOS  -1.9 +0.01 | ex10  -2.1 -0.01 | lead10out  -3.2 -0.05 | DD -12.8% | peak 122% cut  11d | -- --- --- ---
+  tbill 12%                                    full  -3.6 -0.01 | IS  -4.3 -0.03 | OOS  -2.8 +0.01 | ex10  -3.1 -0.02 | lead10out  -4.8 -0.07 | DD -12.6% | peak 126% cut  19d | -- --- --- ---
+  tbill 15%                                    full  -4.5 -0.02 | IS  -5.4 -0.04 | OOS  -3.5 +0.01 | ex10  -3.9 -0.02 | lead10out  -6.0 -0.09 | DD -12.4% | peak 129% cut  24d | -- --- --- ---
+     control (same cut, T-bills) 15%           full  -6.9 -0.06 | IS  -8.2 -0.09 | OOS  -5.4 -0.00 | ex10  -6.0 -0.07 | lead10out  -8.4 -0.14 | DD -12.1% | peak 129% cut  24d | -- --- --- ---
+
+--- SMH 0.20-delta put [SMH > 200d] on W0: grid vs W0 (deltas: CAGR points / Sharpe) ---
+  stack capped 2%                              full  -0.2 +0.01 | IS  -0.2 +0.01 | OOS  -0.2 +0.01 | ex10  -0.2 +0.01 | lead10out  -0.4 -0.00 | DD -12.3% | peak  98% cut   0d | -- --- --- ---
+  stack capped 5%                              full  -0.5 +0.02 | IS  -0.5 +0.02 | OOS  -0.5 +0.02 | ex10  -0.4 +0.02 | lead10out  -0.9 -0.01 | DD -12.1% | peak  98% cut   0d | -- --- --- ---
+  stack capped 8%                              full  -0.8 +0.03 | IS  -0.8 +0.02 | OOS  -0.8 +0.03 | ex10  -0.7 +0.03 | lead10out  -1.5 -0.01 | DD -11.9% | peak  98% cut   0d | -- --- --- ---
+  stack capped 12%                             full  -1.2 +0.04 | IS  -1.1 +0.03 | OOS  -1.2 +0.05 | ex10  -1.0 +0.04 | lead10out  -2.2 -0.02 | DD -11.7% | peak  98% cut   0d | -- --- --- ---
+  stack capped 15%                             full  -1.5 +0.04 | IS  -1.4 +0.04 | OOS  -1.5 +0.05 | ex10  -1.3 +0.04 | lead10out  -2.8 -0.03 | DD -11.5% | peak  98% cut   0d | -- --- --- ---
+  idle 2%                                      full  +0.0 +0.00 | IS  +0.0 +0.00 | OOS  +0.0 +0.00 | ex10  +0.0 +0.00 | lead10out  -0.1 -0.00 | DD -12.4% | peak 100% cut   0d | IS OOS x10 ---
+  idle 5%                                      full  +0.1 +0.00 | IS  +0.1 +0.00 | OOS  +0.1 +0.00 | ex10  +0.1 +0.00 | lead10out  -0.2 -0.01 | DD -12.4% | peak 100% cut   0d | IS OOS x10 ---
+  idle 8%                                      full  +0.2 +0.00 | IS  +0.2 +0.00 | OOS  +0.2 +0.00 | ex10  +0.2 +0.00 | lead10out  -0.3 -0.01 | DD -12.4% | peak 100% cut   0d | IS OOS x10 ---
+  idle 12%                                     full  +0.2 +0.00 | IS  +0.3 +0.00 | OOS  +0.2 +0.01 | ex10  +0.2 +0.01 | lead10out  -0.5 -0.02 | DD -12.4% | peak 100% cut   0d | IS OOS x10 ---
+  idle 15%                                     full  +0.3 +0.01 | IS  +0.3 +0.00 | OOS  +0.3 +0.01 | ex10  +0.3 +0.01 | lead10out  -0.6 -0.03 | DD -12.4% | peak 100% cut   0d | IS OOS x10 ---
+  btc 2%                                       full  -1.2 +0.01 | IS  -1.5 +0.02 | OOS  -0.8 -0.01 | ex10  -0.9 +0.01 | lead10out  -1.8 -0.02 | DD -12.4% | peak  98% cut   0d | -- --- --- ---
+  btc 5%                                       full  -3.1 +0.01 | IS  -4.1 +0.04 | OOS  -1.9 -0.02 | ex10  -2.4 +0.01 | lead10out  -4.4 -0.06 | DD -12.3% | peak  98% cut   0d | -- --- --- ---
+  btc 8%                                       full  -5.0 -0.00 | IS  -6.7 +0.04 | OOS  -3.0 -0.05 | ex10  -4.0 -0.00 | lead10out  -6.9 -0.10 | DD -12.3% | peak  98% cut   0d | -- --- --- ---
+  btc 12%                                      full  -7.5 -0.03 | IS -10.1 +0.01 | OOS  -4.6 -0.08 | ex10  -6.1 -0.03 | lead10out -10.2 -0.18 | DD -12.2% | peak  98% cut   0d | -- --- --- ---
+  btc 15%                                      full  -9.4 -0.07 | IS -12.6 -0.02 | OOS  -5.7 -0.12 | ex10  -7.7 -0.07 | lead10out -12.7 -0.26 | DD -12.1% | peak  98% cut   0d | -- --- --- ---
+
+--- SMH put: fill sensitivity (stack capped / idle / overlays) ---
+
+--- SMH 0.20-delta put [SMH > 200d] fill bid: grid vs MAIN (deltas: CAGR points / Sharpe) ---
+  stack capped 2%                              full  -0.2 +0.00 | IS  -0.2 +0.00 | OOS  -0.2 +0.01 | ex10  -0.2 +0.00 | lead10out  -0.4 -0.00 | DD -13.2% | peak 114% cut   4d | -- --- --- ---
+  stack capped 5%                              full  -0.5 +0.01 | IS  -0.5 +0.01 | OOS  -0.6 +0.01 | ex10  -0.5 +0.01 | lead10out  -1.0 -0.01 | DD -13.0% | peak 114% cut   4d | -- --- --- ---
+  stack capped 8%                              full  -0.9 +0.02 | IS  -0.8 +0.01 | OOS  -0.9 +0.02 | ex10  -0.8 +0.01 | lead10out  -1.6 -0.02 | DD -12.8% | peak 114% cut   4d | -- --- --- ---
+  stack capped 12%                             full  -1.3 +0.02 | IS  -1.3 +0.01 | OOS  -1.4 +0.03 | ex10  -1.1 +0.02 | lead10out  -2.4 -0.03 | DD -12.6% | peak 114% cut   4d | -- --- --- ---
+  stack capped 15%                             full  -1.7 +0.02 | IS  -1.6 +0.01 | OOS  -1.7 +0.03 | ex10  -1.4 +0.02 | lead10out  -3.0 -0.04 | DD -12.4% | peak 114% cut   4d | -- --- --- ---
+  idle 2%                                      full  +0.0 +0.00 | IS  +0.0 +0.00 | OOS  +0.0 +0.00 | ex10  +0.0 +0.00 | lead10out  -0.1 -0.00 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  idle 5%                                      full  +0.1 +0.00 | IS  +0.1 +0.00 | OOS  +0.1 +0.00 | ex10  +0.1 +0.00 | lead10out  -0.2 -0.01 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  idle 8%                                      full  +0.2 +0.00 | IS  +0.2 +0.00 | OOS  +0.2 +0.00 | ex10  +0.1 +0.00 | lead10out  -0.3 -0.01 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  idle 12%                                     full  +0.2 +0.00 | IS  +0.2 +0.00 | OOS  +0.2 +0.01 | ex10  +0.2 +0.00 | lead10out  -0.5 -0.02 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  idle 15%                                     full  +0.3 +0.00 | IS  +0.3 -0.00 | OOS  +0.3 +0.01 | ex10  +0.3 +0.00 | lead10out  -0.6 -0.02 | DD -13.3% | peak 114% cut   4d | -- OOS x10 ---
+  overlays 2%                                  full  -0.6 +0.03 | IS  -1.1 +0.03 | OOS  -0.1 +0.04 | ex10  -0.3 +0.04 | lead10out  -1.6 -0.00 | DD -12.2% | peak 114% cut   4d | -- --- --- ---
+  overlays 5%                                  full  -1.8 +0.07 | IS  -2.7 +0.08 | OOS  -0.6 +0.06 | ex10  -1.0 +0.08 | lead10out  -3.9 -0.01 | DD -11.6% | peak 114% cut   4d | -- --- --- ---
+  overlays 8%                                  full  -3.5 +0.09 | IS  -4.7 +0.11 | OOS  -2.1 +0.06 | ex10  -2.3 +0.10 | lead10out  -6.0 -0.02 | DD -11.3% | peak 114% cut   4d | -- --- --- ---
+  overlays 12%                                 full  -6.0 +0.09 | IS  -7.5 +0.14 | OOS  -4.3 +0.03 | ex10  -4.3 +0.10 | lead10out  -9.1 -0.05 | DD -10.8% | peak 114% cut   4d | -- --- --- ---
+  overlays 15%                                 full  -7.9 +0.09 | IS  -9.7 +0.15 | OOS  -5.9 -0.00 | ex10  -5.9 +0.09 | lead10out -11.5 -0.10 | DD -10.5% | peak 114% cut   4d | -- --- --- ---
+
+--- SMH 0.20-delta put [SMH > 200d] fill mid: grid vs MAIN (deltas: CAGR points / Sharpe) ---
+  stack capped 2%                              full  -0.2 +0.01 | IS  -0.2 +0.00 | OOS  -0.2 +0.01 | ex10  -0.2 +0.01 | lead10out  -0.4 -0.00 | DD -13.2% | peak 114% cut   4d | -- --- --- ---
+  stack capped 5%                              full  -0.4 +0.01 | IS  -0.4 +0.01 | OOS  -0.4 +0.02 | ex10  -0.4 +0.01 | lead10out  -0.9 -0.01 | DD -13.0% | peak 114% cut   4d | -- --- --- ---
+  stack capped 8%                              full  -0.7 +0.02 | IS  -0.7 +0.01 | OOS  -0.7 +0.03 | ex10  -0.6 +0.02 | lead10out  -1.5 -0.01 | DD -12.8% | peak 114% cut   4d | -- --- --- ---
+  stack capped 12%                             full  -1.1 +0.03 | IS  -1.1 +0.02 | OOS  -1.1 +0.04 | ex10  -0.9 +0.03 | lead10out  -2.2 -0.02 | DD -12.6% | peak 114% cut   4d | -- --- --- ---
+  stack capped 15%                             full  -1.3 +0.03 | IS  -1.3 +0.02 | OOS  -1.3 +0.05 | ex10  -1.1 +0.03 | lead10out  -2.7 -0.03 | DD -12.4% | peak 114% cut   4d | -- --- --- ---
+  idle 2%                                      full  +0.0 +0.00 | IS  +0.0 +0.00 | OOS  +0.0 +0.00 | ex10  +0.0 +0.00 | lead10out  -0.1 -0.00 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  idle 5%                                      full  +0.1 +0.00 | IS  +0.1 +0.00 | OOS  +0.1 +0.00 | ex10  +0.1 +0.00 | lead10out  -0.2 -0.01 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  idle 8%                                      full  +0.2 +0.00 | IS  +0.2 +0.00 | OOS  +0.2 +0.00 | ex10  +0.2 +0.00 | lead10out  -0.3 -0.01 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  idle 12%                                     full  +0.3 +0.00 | IS  +0.3 +0.00 | OOS  +0.2 +0.01 | ex10  +0.2 +0.00 | lead10out  -0.5 -0.02 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  idle 15%                                     full  +0.3 +0.00 | IS  +0.3 +0.00 | OOS  +0.3 +0.01 | ex10  +0.3 +0.00 | lead10out  -0.6 -0.02 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  overlays 2%                                  full  -0.6 +0.04 | IS  -1.1 +0.03 | OOS  -0.0 +0.04 | ex10  -0.2 +0.04 | lead10out  -1.5 -0.00 | DD -12.2% | peak 114% cut   4d | -- --- --- ---
+  overlays 5%                                  full  -1.7 +0.08 | IS  -2.7 +0.08 | OOS  -0.5 +0.07 | ex10  -0.9 +0.08 | lead10out  -3.8 -0.01 | DD -11.6% | peak 114% cut   4d | -- --- --- ---
+  overlays 8%                                  full  -3.3 +0.10 | IS  -4.5 +0.12 | OOS  -1.9 +0.07 | ex10  -2.2 +0.10 | lead10out  -5.9 -0.01 | DD -11.3% | peak 114% cut   4d | -- --- --- ---
+  overlays 12%                                 full  -5.8 +0.10 | IS  -7.3 +0.15 | OOS  -4.1 +0.04 | ex10  -4.2 +0.11 | lead10out  -8.9 -0.05 | DD -10.8% | peak 114% cut   4d | -- --- --- ---
+  overlays 15%                                 full  -7.7 +0.09 | IS  -9.5 +0.16 | OOS  -5.7 +0.01 | ex10  -5.7 +0.10 | lead10out -11.3 -0.09 | DD -10.5% | peak 114% cut   4d | -- --- --- ---
+
+--- SMH put: gate tightening (stack capped / idle / BTC-funded / overlays-funded) ---
+
+--- SMH 0.20-delta put [SMH > 200d and IV > RV20]: grid vs MAIN (deltas: CAGR points / Sharpe) ---
+  stack capped 2%                              full  -0.1 +0.00 | IS  -0.0 +0.01 | OOS  -0.2 +0.00 | ex10  -0.1 +0.00 | lead10out  -0.3 -0.00 | DD -13.2% | peak 114% cut   4d | -- --- --- ---
+  stack capped 5%                              full  -0.2 +0.01 | IS  -0.0 +0.01 | OOS  -0.5 +0.00 | ex10  -0.2 +0.01 | lead10out  -0.7 -0.01 | DD -13.2% | peak 114% cut   4d | -- --- --- ---
+  stack capped 8%                              full  -0.4 +0.01 | IS  -0.0 +0.02 | OOS  -0.7 +0.00 | ex10  -0.3 +0.01 | lead10out  -1.1 -0.02 | DD -13.1% | peak 114% cut   4d | -- --- --- ---
+  stack capped 12%                             full  -0.5 +0.02 | IS  -0.0 +0.03 | OOS  -1.1 +0.00 | ex10  -0.5 +0.02 | lead10out  -1.6 -0.03 | DD -12.9% | peak 114% cut   4d | -- --- --- ---
+  stack capped 15%                             full  -0.7 +0.02 | IS  -0.0 +0.04 | OOS  -1.4 -0.00 | ex10  -0.6 +0.02 | lead10out  -2.0 -0.04 | DD -12.9% | peak 114% cut   4d | -- --- --- ---
+  idle 2%                                      full  +0.0 +0.00 | IS  +0.0 -0.00 | OOS  +0.0 +0.00 | ex10  +0.0 +0.00 | lead10out  -0.1 -0.00 | DD -13.3% | peak 114% cut   4d | -- OOS x10 ---
+  idle 5%                                      full  +0.1 +0.00 | IS  +0.0 -0.00 | OOS  +0.1 +0.00 | ex10  +0.1 +0.00 | lead10out  -0.2 -0.01 | DD -13.3% | peak 114% cut   4d | -- OOS x10 ---
+  idle 8%                                      full  +0.1 +0.00 | IS  +0.1 -0.00 | OOS  +0.2 +0.01 | ex10  +0.1 +0.00 | lead10out  -0.3 -0.01 | DD -13.3% | peak 114% cut   4d | -- OOS x10 ---
+  idle 12%                                     full  +0.2 +0.00 | IS  +0.1 -0.00 | OOS  +0.3 +0.01 | ex10  +0.2 +0.00 | lead10out  -0.4 -0.01 | DD -13.3% | peak 114% cut   4d | -- OOS x10 ---
+  idle 15%                                     full  +0.2 +0.00 | IS  +0.1 -0.00 | OOS  +0.3 +0.01 | ex10  +0.2 +0.00 | lead10out  -0.5 -0.02 | DD -13.3% | peak 114% cut   4d | -- OOS x10 ---
+  btc 2%                                       full  -0.7 -0.00 | IS  -1.2 -0.00 | OOS  -0.3 +0.00 | ex10  -0.6 -0.00 | lead10out  -1.1 -0.02 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 5%                                       full  -1.8 -0.00 | IS  -2.9 -0.01 | OOS  -0.6 +0.00 | ex10  -1.4 -0.01 | lead10out  -2.8 -0.05 | DD -13.4% | peak 114% cut   4d | -- --- --- ---
+  btc 8%                                       full  -2.9 -0.01 | IS  -4.6 -0.02 | OOS  -1.0 -0.00 | ex10  -2.3 -0.01 | lead10out  -4.4 -0.08 | DD -13.4% | peak 114% cut   4d | -- --- --- ---
+  btc 12%                                      full  -4.3 -0.03 | IS  -6.8 -0.04 | OOS  -1.5 -0.00 | ex10  -3.4 -0.03 | lead10out  -6.6 -0.13 | DD -13.4% | peak 114% cut   4d | -- --- --- ---
+  btc 15%                                      full  -5.4 -0.04 | IS  -8.5 -0.06 | OOS  -1.9 -0.01 | ex10  -4.2 -0.04 | lead10out  -8.2 -0.17 | DD -13.5% | peak 114% cut   4d | -- --- --- ---
+  overlays 2%                                  full  -0.1 +0.02 | IS  -0.7 +0.01 | OOS  +0.5 +0.04 | ex10  -0.0 +0.02 | lead10out  -1.0 -0.01 | DD -12.3% | peak 114% cut   4d | -- OOS --- ---
+  overlays 5%                                  full  -0.5 +0.04 | IS  -1.7 +0.01 | OOS  +0.8 +0.07 | ex10  -0.2 +0.04 | lead10out  -2.4 -0.04 | DD -11.6% | peak 114% cut   4d | -- OOS --- ---
+  overlays 8%                                  full  -1.4 +0.04 | IS  -2.6 +0.02 | OOS  +0.0 +0.07 | ex10  -0.9 +0.04 | lead10out  -3.7 -0.06 | DD -11.3% | peak 114% cut   4d | -- OOS --- ---
+  overlays 12%                                 full  -2.7 +0.03 | IS  -3.9 +0.02 | OOS  -1.3 +0.04 | ex10  -1.9 +0.03 | lead10out  -5.5 -0.09 | DD -11.1% | peak 114% cut   4d | -- --- --- ---
+  overlays 15%                                 full  -3.7 +0.02 | IS  -4.8 +0.02 | OOS  -2.4 +0.01 | ex10  -2.7 +0.02 | lead10out  -6.9 -0.12 | DD -11.1% | peak 114% cut   4d | -- --- --- ---
+
+--- SMH 0.20-delta put [SMH > 5% above 200d]: grid vs MAIN (deltas: CAGR points / Sharpe) ---
+  stack capped 2%                              full  -0.2 +0.00 | IS  -0.2 +0.00 | OOS  -0.2 +0.00 | ex10  -0.2 +0.00 | lead10out  -0.4 -0.00 | DD -13.2% | peak 114% cut   4d | -- --- --- ---
+  stack capped 5%                              full  -0.5 +0.01 | IS  -0.4 +0.01 | OOS  -0.5 +0.01 | ex10  -0.5 +0.01 | lead10out  -1.0 -0.01 | DD -13.0% | peak 114% cut   4d | -- --- --- ---
+  stack capped 8%                              full  -0.8 +0.01 | IS  -0.7 +0.01 | OOS  -0.8 +0.02 | ex10  -0.7 +0.01 | lead10out  -1.5 -0.02 | DD -12.8% | peak 114% cut   4d | -- --- --- ---
+  stack capped 12%                             full  -1.2 +0.02 | IS  -1.1 +0.01 | OOS  -1.3 +0.02 | ex10  -1.1 +0.01 | lead10out  -2.3 -0.03 | DD -12.6% | peak 114% cut   4d | -- --- --- ---
+  stack capped 15%                             full  -1.5 +0.02 | IS  -1.4 +0.01 | OOS  -1.6 +0.02 | ex10  -1.4 +0.01 | lead10out  -2.9 -0.04 | DD -12.4% | peak 114% cut   4d | -- --- --- ---
+  idle 2%                                      full  +0.0 +0.00 | IS  +0.0 +0.00 | OOS  +0.0 +0.00 | ex10  +0.0 +0.00 | lead10out  -0.1 -0.00 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  idle 5%                                      full  +0.1 +0.00 | IS  +0.1 +0.00 | OOS  +0.1 +0.00 | ex10  +0.1 +0.00 | lead10out  -0.2 -0.01 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  idle 8%                                      full  +0.1 +0.00 | IS  +0.1 -0.00 | OOS  +0.2 +0.00 | ex10  +0.1 +0.00 | lead10out  -0.4 -0.01 | DD -13.3% | peak 114% cut   4d | -- OOS x10 ---
+  idle 12%                                     full  +0.2 +0.00 | IS  +0.2 -0.00 | OOS  +0.2 +0.01 | ex10  +0.2 +0.00 | lead10out  -0.5 -0.02 | DD -13.3% | peak 114% cut   4d | -- OOS x10 ---
+  idle 15%                                     full  +0.2 +0.00 | IS  +0.2 -0.00 | OOS  +0.3 +0.01 | ex10  +0.2 +0.00 | lead10out  -0.7 -0.02 | DD -13.3% | peak 114% cut   4d | -- OOS x10 ---
+  btc 2%                                       full  -0.9 +0.02 | IS  -0.9 +0.04 | OOS  -0.8 -0.01 | ex10  -0.5 +0.02 | lead10out  -1.6 -0.01 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 5%                                       full  -2.5 +0.03 | IS  -2.9 +0.07 | OOS  -2.0 -0.02 | ex10  -1.6 +0.04 | lead10out  -3.8 -0.03 | DD -13.2% | peak 114% cut   4d | -- --- --- ---
+  btc 8%                                       full  -4.0 +0.04 | IS  -4.8 +0.10 | OOS  -3.1 -0.04 | ex10  -2.8 +0.05 | lead10out  -6.0 -0.05 | DD -13.1% | peak 114% cut   4d | -- --- --- ---
+  btc 12%                                      full  -6.2 +0.04 | IS  -7.5 +0.12 | OOS  -4.7 -0.07 | ex10  -4.5 +0.04 | lead10out  -8.9 -0.10 | DD -13.1% | peak 114% cut   4d | -- --- --- ---
+  btc 15%                                      full  -7.7 +0.03 | IS  -9.4 +0.12 | OOS  -5.9 -0.09 | ex10  -5.9 +0.03 | lead10out -11.1 -0.14 | DD -13.0% | peak 114% cut   4d | -- --- --- ---
+  overlays 2%                                  full  -0.4 +0.03 | IS  -0.8 +0.03 | OOS  +0.1 +0.03 | ex10  -0.1 +0.04 | lead10out  -1.4 -0.00 | DD -12.2% | peak 114% cut   4d | -- OOS --- ---
+  overlays 5%                                  full  -1.2 +0.07 | IS  -2.0 +0.07 | OOS  -0.4 +0.06 | ex10  -0.6 +0.07 | lead10out  -3.3 -0.01 | DD -11.6% | peak 114% cut   4d | -- --- --- ---
+  overlays 8%                                  full  -2.6 +0.08 | IS  -3.4 +0.10 | OOS  -1.6 +0.06 | ex10  -1.6 +0.09 | lead10out  -5.1 -0.02 | DD -11.3% | peak 114% cut   4d | -- --- --- ---
+  overlays 12%                                 full  -4.7 +0.09 | IS  -5.6 +0.13 | OOS  -3.6 +0.03 | ex10  -3.3 +0.09 | lead10out  -7.7 -0.05 | DD -10.8% | peak 114% cut   4d | -- --- --- ---
+  overlays 15%                                 full  -6.3 +0.08 | IS  -7.4 +0.13 | OOS  -5.0 +0.00 | ex10  -4.6 +0.09 | lead10out  -9.7 -0.08 | DD -10.5% | peak 114% cut   4d | -- --- --- ---
+
+--- SMH 0.20-delta put [SMH > 200d and VIX calm]: grid vs MAIN (deltas: CAGR points / Sharpe) ---
+  stack capped 2%                              full  -0.2 +0.01 | IS  -0.2 +0.00 | OOS  -0.2 +0.01 | ex10  -0.2 +0.01 | lead10out  -0.4 -0.00 | DD -13.2% | peak 114% cut   4d | -- --- --- ---
+  stack capped 5%                              full  -0.5 +0.01 | IS  -0.4 +0.01 | OOS  -0.5 +0.02 | ex10  -0.4 +0.01 | lead10out  -0.9 -0.01 | DD -13.0% | peak 114% cut   4d | -- --- --- ---
+  stack capped 8%                              full  -0.7 +0.02 | IS  -0.7 +0.02 | OOS  -0.8 +0.03 | ex10  -0.6 +0.02 | lead10out  -1.4 -0.01 | DD -12.8% | peak 114% cut   4d | -- --- --- ---
+  stack capped 12%                             full  -1.1 +0.03 | IS  -1.0 +0.02 | OOS  -1.2 +0.04 | ex10  -0.9 +0.03 | lead10out  -2.1 -0.02 | DD -12.6% | peak 114% cut   4d | -- --- --- ---
+  stack capped 15%                             full  -1.4 +0.03 | IS  -1.2 +0.03 | OOS  -1.5 +0.04 | ex10  -1.2 +0.03 | lead10out  -2.7 -0.03 | DD -12.4% | peak 114% cut   4d | -- --- --- ---
+  idle 2%                                      full  +0.0 +0.00 | IS  +0.0 +0.00 | OOS  +0.0 +0.00 | ex10  +0.0 +0.00 | lead10out  -0.0 -0.00 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  idle 5%                                      full  +0.1 +0.00 | IS  +0.1 +0.00 | OOS  +0.1 +0.00 | ex10  +0.1 +0.00 | lead10out  -0.1 -0.00 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  idle 8%                                      full  +0.2 +0.00 | IS  +0.2 +0.00 | OOS  +0.2 +0.00 | ex10  +0.2 +0.00 | lead10out  -0.1 -0.00 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  idle 12%                                     full  +0.3 +0.01 | IS  +0.3 +0.01 | OOS  +0.2 +0.01 | ex10  +0.2 +0.01 | lead10out  -0.2 -0.01 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  idle 15%                                     full  +0.3 +0.01 | IS  +0.4 +0.01 | OOS  +0.3 +0.01 | ex10  +0.3 +0.01 | lead10out  -0.2 -0.01 | DD -13.3% | peak 114% cut   4d | IS OOS x10 ---
+  btc 2%                                       full  -1.1 +0.02 | IS  -1.5 +0.04 | OOS  -0.8 -0.00 | ex10  -0.7 +0.02 | lead10out  -1.9 -0.01 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 5%                                       full  -3.1 +0.03 | IS  -4.1 +0.06 | OOS  -1.9 -0.01 | ex10  -2.0 +0.04 | lead10out  -4.5 -0.03 | DD -13.2% | peak 114% cut   4d | -- --- --- ---
+  btc 8%                                       full  -5.0 +0.04 | IS  -6.7 +0.09 | OOS  -3.1 -0.02 | ex10  -3.5 +0.05 | lead10out  -7.1 -0.06 | DD -13.1% | peak 114% cut   4d | -- --- --- ---
+  btc 12%                                      full  -7.6 +0.04 | IS -10.2 +0.10 | OOS  -4.6 -0.04 | ex10  -5.6 +0.05 | lead10out -10.5 -0.11 | DD -13.1% | peak 114% cut   4d | -- --- --- ---
+  btc 15%                                      full  -9.5 +0.03 | IS -12.8 +0.10 | OOS  -5.8 -0.06 | ex10  -7.1 +0.03 | lead10out -13.0 -0.16 | DD -13.0% | peak 114% cut   4d | -- --- --- ---
+  overlays 2%                                  full  -0.6 +0.03 | IS  -1.2 +0.03 | OOS  -0.0 +0.04 | ex10  -0.3 +0.04 | lead10out  -1.6 -0.00 | DD -12.2% | peak 114% cut   4d | -- --- --- ---
+  overlays 5%                                  full  -1.8 +0.07 | IS  -2.9 +0.08 | OOS  -0.6 +0.07 | ex10  -1.1 +0.08 | lead10out  -3.9 -0.01 | DD -11.6% | peak 114% cut   4d | -- --- --- ---
+  overlays 8%                                  full  -3.6 +0.09 | IS  -5.0 +0.11 | OOS  -2.0 +0.06 | ex10  -2.5 +0.09 | lead10out  -6.1 -0.02 | DD -11.3% | peak 114% cut   4d | -- --- --- ---
+  overlays 12%                                 full  -6.2 +0.09 | IS  -8.0 +0.13 | OOS  -4.2 +0.03 | ex10  -4.6 +0.09 | lead10out  -9.2 -0.06 | DD -10.8% | peak 114% cut   4d | -- --- --- ---
+  overlays 15%                                 full  -8.2 +0.08 | IS -10.4 +0.13 | OOS  -5.8 +0.00 | ex10  -6.2 +0.08 | lead10out -11.5 -0.10 | DD -10.5% | peak 114% cut   4d | -- --- --- ---
+
+--- SMH 0.20-delta put [every week (no gate)]: grid vs MAIN (deltas: CAGR points / Sharpe) ---
+  stack capped 2%                              full  -0.6 -0.00 | IS  -0.6 -0.00 | OOS  -0.5 -0.00 | ex10  -0.5 -0.00 | lead10out  -0.7 -0.01 | DD -13.2% | peak 114% cut   4d | -- --- --- ---
+  stack capped 5%                              full  -1.4 -0.01 | IS  -1.5 -0.01 | OOS  -1.3 -0.01 | ex10  -1.2 -0.01 | lead10out  -1.8 -0.03 | DD -13.0% | peak 114% cut   4d | -- --- --- ---
+  stack capped 8%                              full  -2.2 -0.01 | IS  -2.3 -0.01 | OOS  -2.0 -0.01 | ex10  -1.9 -0.01 | lead10out  -2.9 -0.04 | DD -12.8% | peak 114% cut   4d | -- --- --- ---
+  stack capped 12%                             full  -3.2 -0.02 | IS  -3.5 -0.02 | OOS  -2.9 -0.02 | ex10  -2.8 -0.03 | lead10out  -4.3 -0.07 | DD -12.6% | peak 114% cut   4d | -- --- --- ---
+  stack capped 15%                             full  -4.1 -0.03 | IS  -4.4 -0.03 | OOS  -3.7 -0.03 | ex10  -3.6 -0.04 | lead10out  -5.4 -0.09 | DD -12.4% | peak 114% cut   4d | -- --- --- ---
+  idle 2%                                      full  +0.1 +0.00 | IS  +0.1 +0.00 | OOS  +0.1 -0.00 | ex10  +0.0 +0.00 | lead10out  -0.1 -0.00 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  idle 5%                                      full  +0.1 -0.00 | IS  +0.1 -0.00 | OOS  +0.1 -0.00 | ex10  +0.1 -0.00 | lead10out  -0.3 -0.01 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 8%                                      full  +0.2 -0.00 | IS  +0.1 -0.00 | OOS  +0.2 -0.00 | ex10  +0.1 -0.00 | lead10out  -0.4 -0.02 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 12%                                     full  +0.2 -0.01 | IS  +0.2 -0.01 | OOS  +0.3 -0.00 | ex10  +0.2 -0.01 | lead10out  -0.7 -0.03 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 15%                                     full  +0.3 -0.01 | IS  +0.2 -0.01 | OOS  +0.4 -0.01 | ex10  +0.2 -0.01 | lead10out  -0.8 -0.04 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 2%                                       full  -1.2 +0.02 | IS  -1.5 +0.04 | OOS  -0.8 -0.00 | ex10  -0.7 +0.03 | lead10out  -2.0 -0.01 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 5%                                       full  -3.1 +0.04 | IS  -4.1 +0.08 | OOS  -2.0 -0.01 | ex10  -2.0 +0.05 | lead10out  -4.7 -0.03 | DD -13.2% | peak 114% cut   4d | -- --- --- ---
+  btc 8%                                       full  -5.0 +0.06 | IS  -6.7 +0.11 | OOS  -3.1 -0.02 | ex10  -3.5 +0.06 | lead10out  -7.3 -0.06 | DD -13.1% | peak 114% cut   4d | -- --- --- ---
+  btc 12%                                      full  -7.6 +0.06 | IS -10.1 +0.14 | OOS  -4.7 -0.04 | ex10  -5.5 +0.07 | lead10out -10.8 -0.11 | DD -13.1% | peak 114% cut   4d | -- --- --- ---
+  btc 15%                                      full  -9.5 +0.05 | IS -12.7 +0.14 | OOS  -5.9 -0.06 | ex10  -7.1 +0.06 | lead10out -13.3 -0.16 | DD -13.0% | peak 114% cut   4d | -- --- --- ---
+  overlays 2%                                  full  -1.1 +0.03 | IS  -1.7 +0.03 | OOS  -0.4 +0.02 | ex10  -0.7 +0.03 | lead10out  -2.1 -0.01 | DD -12.2% | peak 114% cut   4d | -- --- --- ---
+  overlays 5%                                  full  -2.9 +0.07 | IS  -4.1 +0.09 | OOS  -1.5 +0.04 | ex10  -1.9 +0.07 | lead10out  -5.1 -0.02 | DD -11.6% | peak 114% cut   4d | -- --- --- ---
+  overlays 8%                                  full  -5.2 +0.08 | IS  -6.9 +0.12 | OOS  -3.4 +0.02 | ex10  -3.7 +0.09 | lead10out  -7.9 -0.03 | DD -11.3% | peak 114% cut   4d | -- --- --- ---
+  overlays 12%                                 full  -8.6 +0.07 | IS -10.9 +0.15 | OOS  -6.0 -0.02 | ex10  -6.3 +0.08 | lead10out -11.9 -0.08 | DD -10.8% | peak 114% cut   4d | -- --- --- ---
+  overlays 15%                                 full -11.1 +0.06 | IS -14.0 +0.15 | OOS  -7.9 -0.06 | ex10  -8.3 +0.06 | lead10out -14.9 -0.14 | DD -10.5% | peak 114% cut   4d | -- --- --- ---
+
+--- SMH put credit spread instead (capital = width; matched delta = as many spreads as one cash-secured put's delta) ---
+
+--- put spread 0.20/0.05 [SMH > 200d]: grid vs MAIN (deltas: CAGR points / Sharpe) ---
+  stack capped 2%                              full  +2.0 -0.01 | IS  +3.7 +0.04 | OOS  +0.2 -0.08 | ex10  +1.9 -0.01 | lead10out  +0.3 -0.06 | DD -14.1% | peak 114% cut   4d | IS --- --- ---
+  stack capped 5%                              full  +4.9 -0.10 | IS  +9.1 +0.02 | OOS  +0.4 -0.27 | ex10  +4.5 -0.09 | lead10out  +0.6 -0.20 | DD -15.3% | peak 114% cut   4d | IS --- --- ---
+  stack capped 8%                              full  +7.6 -0.24 | IS +14.4 -0.06 | OOS  +0.3 -0.47 | ex10  +6.4 -0.23 | lead10out  +0.7 -0.39 | DD -17.3% | peak 114% cut   4d | -- --- --- ---
+  stack capped 12%                             full +10.7 -0.45 | IS +21.2 -0.22 | OOS  -0.3 -0.73 | ex10  +7.9 -0.45 | lead10out  +0.4 -0.64 | DD -23.9% | peak 114% cut   4d | -- --- --- ---
+  stack capped 15%                             full +12.8 -0.60 | IS +26.1 -0.36 | OOS  -1.0 -0.89 | ex10  +8.5 -0.60 | lead10out  -0.1 -0.81 | DD -29.0% | peak 114% cut   4d | -- --- --- ---
+  idle 2%                                      full  +0.2 -0.00 | IS  +0.3 -0.00 | OOS  +0.1 +0.00 | ex10  +0.2 -0.00 | lead10out  -0.9 -0.03 | DD -13.3% | peak 114% cut   4d | -- OOS --- ---
+  idle 5%                                      full  +0.5 -0.02 | IS  +0.6 -0.03 | OOS  +0.3 +0.00 | ex10  +0.4 -0.02 | lead10out  -2.3 -0.09 | DD -13.3% | peak 114% cut   4d | -- OOS --- ---
+  idle 8%                                      full  +0.7 -0.05 | IS  +0.9 -0.08 | OOS  +0.5 +0.00 | ex10  +0.5 -0.05 | lead10out  -3.7 -0.16 | DD -13.3% | peak 114% cut   4d | -- OOS --- ---
+  idle 12%                                     full  +1.0 -0.10 | IS  +1.1 -0.17 | OOS  +0.8 +0.00 | ex10  -0.0 -0.11 | lead10out  -5.5 -0.25 | DD -13.4% | peak 114% cut   4d | -- OOS --- ---
+  idle 15%                                     full  +1.2 -0.15 | IS  +1.3 -0.25 | OOS  +1.0 +0.00 | ex10  -0.8 -0.18 | lead10out  -6.9 -0.32 | DD -13.6% | peak 114% cut   4d | -- OOS --- ---
+  btc 2%                                       full  +1.2 +0.06 | IS  +2.5 +0.11 | OOS  -0.2 -0.00 | ex10  +1.5 +0.07 | lead10out  -0.3 +0.01 | DD -12.8% | peak 114% cut   4d | IS --- x10 ---
+  btc 5%                                       full  +2.3 +0.09 | IS  +5.1 +0.18 | OOS  -0.7 -0.05 | ex10  +2.9 +0.10 | lead10out  -1.1 -0.01 | DD -12.1% | peak 114% cut   4d | IS --- x10 ---
+  btc 8%                                       full  +3.3 +0.06 | IS  +7.5 +0.19 | OOS  -1.2 -0.13 | ex10  +4.0 +0.08 | lead10out  -2.1 -0.08 | DD -11.8% | peak 114% cut   4d | IS --- x10 ---
+  btc 12%                                      full  +4.5 -0.04 | IS +10.5 +0.12 | OOS  -2.0 -0.27 | ex10  +4.8 -0.03 | lead10out  -3.5 -0.23 | DD -14.1% | peak 114% cut   4d | IS --- --- ---
+  btc 15%                                      full  +5.1 -0.15 | IS +12.4 +0.02 | OOS  -2.7 -0.40 | ex10  +4.8 -0.15 | lead10out  -4.7 -0.37 | DD -16.6% | peak 114% cut   4d | IS --- --- ---
+  overlays 2%                                  full  +1.6 +0.02 | IS  +2.8 +0.07 | OOS  +0.4 -0.06 | ex10  +1.8 +0.02 | lead10out  -0.2 -0.04 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  overlays 5%                                  full  +4.0 -0.02 | IS  +7.1 +0.10 | OOS  +0.7 -0.19 | ex10  +4.2 -0.01 | lead10out  -0.4 -0.14 | DD -14.5% | peak 114% cut   4d | IS --- --- ---
+  overlays 8%                                  full  +6.0 -0.09 | IS +10.4 +0.06 | OOS  +1.2 -0.29 | ex10  +5.4 -0.08 | lead10out  -0.8 -0.24 | DD -16.3% | peak 114% cut   4d | IS --- --- ---
+  overlays 12%                                 full  +8.8 -0.21 | IS +14.9 -0.06 | OOS  +2.2 -0.40 | ex10  +6.9 -0.21 | lead10out  -1.3 -0.40 | DD -19.1% | peak 114% cut   4d | -- --- --- ---
+  overlays 15%                                 full +10.7 -0.32 | IS +18.3 -0.18 | OOS  +2.4 -0.50 | ex10  +7.4 -0.32 | lead10out  -1.8 -0.54 | DD -21.0% | peak 114% cut   4d | -- --- --- ---
+
+--- put spread 0.20/0.05 matched delta [SMH > 200d]: grid vs MAIN (deltas: CAGR points / Sharpe) ---
+  stack capped 15%                             full  +1.3 +0.00 | IS  +2.0 +0.02 | OOS  +0.6 -0.03 | ex10  +1.2 +0.01 | lead10out  +0.0 -0.03 | DD -13.7% | peak 114% cut   4d | IS --- x10 ---
+  stack capped 30%                             full  +2.6 -0.01 | IS  +3.9 +0.03 | OOS  +1.1 -0.07 | ex10  +2.4 -0.01 | lead10out  +0.0 -0.08 | DD -14.0% | peak 114% cut   4d | IS --- --- ---
+  stack capped 50%                             full  +4.2 -0.05 | IS  +6.4 +0.02 | OOS  +1.7 -0.15 | ex10  +3.5 -0.05 | lead10out  -0.0 -0.15 | DD -14.5% | peak 114% cut   4d | IS --- --- ---
+  stack capped 75%                             full  +6.1 -0.13 | IS  +9.5 -0.03 | OOS  +2.5 -0.27 | ex10  +4.6 -0.13 | lead10out  -0.2 -0.26 | DD -15.3% | peak 114% cut   4d | -- --- --- ---
+  stack capped 100%                            full  +8.0 -0.23 | IS +12.5 -0.10 | OOS  +3.1 -0.39 | ex10  +5.5 -0.23 | lead10out  -0.4 -0.39 | DD -16.3% | peak 114% cut   4d | -- --- --- ---
+  idle 15%                                     full  +0.1 -0.00 | IS  +0.2 -0.01 | OOS  +0.1 +0.00 | ex10  +0.1 -0.00 | lead10out  -0.8 -0.03 | DD -13.3% | peak 114% cut   4d | -- OOS --- ---
+  idle 30%                                     full  +0.3 -0.01 | IS  +0.3 -0.02 | OOS  +0.2 -0.00 | ex10  +0.3 -0.01 | lead10out  -1.6 -0.06 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 50%                                     full  +0.4 -0.03 | IS  +0.5 -0.05 | OOS  +0.3 -0.00 | ex10  +0.2 -0.04 | lead10out  -2.7 -0.11 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 75%                                     full  +0.6 -0.07 | IS  +0.7 -0.12 | OOS  +0.5 -0.01 | ex10  -0.2 -0.08 | lead10out  -4.1 -0.18 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 100%                                    full  +0.7 -0.13 | IS  +0.7 -0.20 | OOS  +0.6 -0.01 | ex10  -0.6 -0.13 | lead10out  -5.4 -0.25 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  btc 15%                                      full  +0.7 +0.04 | IS  +1.4 +0.06 | OOS  -0.1 +0.01 | ex10  +0.9 +0.04 | lead10out  -0.2 +0.01 | DD -13.1% | peak 114% cut   4d | IS --- x10 ---
+  btc 30%                                      full  +1.0 +0.06 | IS  +2.1 +0.09 | OOS  -0.1 +0.01 | ex10  +1.3 +0.06 | lead10out  -0.6 +0.01 | DD -12.9% | peak 114% cut   4d | IS --- x10 ---
+  btc 50%                                      full  +1.4 +0.07 | IS  +2.9 +0.13 | OOS  -0.2 -0.00 | ex10  +1.8 +0.08 | lead10out  -1.1 -0.00 | DD -12.6% | peak 114% cut   4d | IS --- x10 ---
+  btc 75%                                      full  +1.9 +0.08 | IS  +3.9 +0.15 | OOS  -0.4 -0.02 | ex10  +2.4 +0.09 | lead10out  -1.7 -0.03 | DD -12.2% | peak 114% cut   4d | IS --- x10 ---
+  btc 100%                                     full  +2.3 +0.07 | IS  +4.9 +0.15 | OOS  -0.6 -0.05 | ex10  +3.0 +0.08 | lead10out  -2.4 -0.06 | DD -12.0% | peak 114% cut   4d | IS --- x10 ---
+  overlays 15%                                 full  +1.2 +0.02 | IS  +1.5 +0.04 | OOS  +0.9 -0.01 | ex10  +1.3 +0.02 | lead10out  -0.2 -0.02 | DD -13.1% | peak 114% cut   4d | IS --- x10 ---
+  overlays 30%                                 full  +2.5 +0.02 | IS  +3.3 +0.07 | OOS  +1.6 -0.04 | ex10  +2.5 +0.03 | lead10out  -0.4 -0.06 | DD -13.3% | peak 114% cut   4d | IS --- x10 ---
+  overlays 50%                                 full  +4.1 +0.01 | IS  +6.0 +0.10 | OOS  +2.0 -0.10 | ex10  +3.6 +0.02 | lead10out  -0.4 -0.10 | DD -13.9% | peak 114% cut   4d | IS --- x10 ---
+  overlays 75%                                 full  +6.2 -0.00 | IS  +9.3 +0.11 | OOS  +2.7 -0.16 | ex10  +4.8 -0.00 | lead10out  -0.3 -0.14 | DD -14.6% | peak 114% cut   4d | IS --- --- ---
+  overlays 100%                                full  +7.7 -0.04 | IS +12.2 +0.09 | OOS  +2.7 -0.22 | ex10  +5.5 -0.04 | lead10out  -0.5 -0.19 | DD -15.4% | peak 114% cut   4d | IS --- --- ---
+
+--- put spread 0.20/0.10 [SMH > 200d]: grid vs MAIN (deltas: CAGR points / Sharpe) ---
+  stack capped 2%                              full  +2.0 -0.05 | IS  +2.8 -0.02 | OOS  +1.1 -0.09 | ex10  +1.8 -0.05 | lead10out  -0.2 -0.11 | DD -13.7% | peak 114% cut   4d | -- --- --- ---
+  stack capped 5%                              full  +4.5 -0.24 | IS  +6.6 -0.18 | OOS  +2.3 -0.32 | ex10  +3.9 -0.23 | lead10out  -0.8 -0.36 | DD -15.1% | peak 114% cut   4d | -- --- --- ---
+  stack capped 8%                              full  +6.7 -0.47 | IS  +9.9 -0.40 | OOS  +3.1 -0.55 | ex10  +5.0 -0.46 | lead10out  -1.9 -0.64 | DD -19.4% | peak 114% cut   4d | -- --- --- ---
+  stack capped 12%                             full  +8.7 -0.76 | IS +13.5 -0.70 | OOS  +3.5 -0.82 | ex10  +4.8 -0.76 | lead10out  -4.0 -0.97 | DD -27.2% | peak 114% cut   4d | -- --- --- ---
+  stack capped 15%                             full  +9.7 -0.94 | IS +15.5 -0.89 | OOS  +3.3 -0.98 | ex10  +3.7 -0.94 | lead10out  -6.1 -1.18 | DD -32.7% | peak 114% cut   4d | -- --- --- ---
+  idle 2%                                      full  -0.1 -0.02 | IS  -0.1 -0.02 | OOS  -0.2 -0.01 | ex10  -0.1 -0.02 | lead10out  -1.5 -0.06 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 5%                                      full  -0.4 -0.06 | IS  -0.3 -0.08 | OOS  -0.5 -0.03 | ex10  -0.4 -0.06 | lead10out  -3.8 -0.16 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 8%                                      full  -0.7 -0.13 | IS  -0.6 -0.18 | OOS  -0.7 -0.05 | ex10  -1.0 -0.14 | lead10out  -6.1 -0.26 | DD -13.4% | peak 114% cut   4d | -- --- --- ---
+  idle 12%                                     full  -1.2 -0.24 | IS  -1.3 -0.34 | OOS  -1.1 -0.08 | ex10  -3.0 -0.27 | lead10out  -9.1 -0.42 | DD -14.0% | peak 114% cut   4d | -- --- --- ---
+  idle 15%                                     full  -1.6 -0.34 | IS  -1.8 -0.47 | OOS  -1.4 -0.10 | ex10  -4.6 -0.38 | lead10out -11.4 -0.54 | DD -14.4% | peak 114% cut   4d | -- --- --- ---
+  btc 2%                                       full  +1.4 +0.05 | IS  +2.2 +0.07 | OOS  +0.5 +0.01 | ex10  +1.6 +0.06 | lead10out  -0.6 -0.01 | DD -12.5% | peak 114% cut   4d | IS OOS x10 ---
+  btc 5%                                       full  +2.6 +0.02 | IS  +3.8 +0.04 | OOS  +1.2 -0.02 | ex10  +2.9 +0.03 | lead10out  -2.0 -0.11 | DD -12.4% | peak 114% cut   4d | IS --- x10 ---
+  btc 8%                                       full  +3.5 -0.09 | IS  +5.2 -0.09 | OOS  +1.7 -0.11 | ex10  +3.7 -0.08 | lead10out  -3.7 -0.27 | DD -16.1% | peak 114% cut   4d | -- --- --- ---
+  btc 12%                                      full  +4.4 -0.31 | IS  +6.5 -0.34 | OOS  +2.2 -0.27 | ex10  +3.4 -0.31 | lead10out  -6.2 -0.54 | DD -22.4% | peak 114% cut   4d | -- --- --- ---
+  btc 15%                                      full  +4.8 -0.49 | IS  +6.8 -0.54 | OOS  +2.4 -0.41 | ex10  +2.3 -0.50 | lead10out  -8.3 -0.74 | DD -27.4% | peak 114% cut   4d | -- --- --- ---
+  overlays 2%                                  full  +1.6 -0.03 | IS  +1.9 +0.01 | OOS  +1.2 -0.07 | ex10  +1.7 -0.02 | lead10out  -0.6 -0.09 | DD -13.1% | peak 114% cut   4d | IS --- --- ---
+  overlays 5%                                  full  +3.9 -0.16 | IS  +4.8 -0.10 | OOS  +2.9 -0.23 | ex10  +3.8 -0.15 | lead10out  -1.4 -0.29 | DD -14.5% | peak 114% cut   4d | -- --- --- ---
+  overlays 8%                                  full  +5.6 -0.32 | IS  +6.6 -0.29 | OOS  +4.5 -0.36 | ex10  +4.5 -0.32 | lead10out  -2.8 -0.50 | DD -17.3% | peak 114% cut   4d | -- --- --- ---
+  overlays 12%                                 full  +7.9 -0.54 | IS  +9.0 -0.56 | OOS  +6.6 -0.52 | ex10  +4.6 -0.55 | lead10out  -4.7 -0.77 | DD -22.5% | peak 114% cut   4d | -- --- --- ---
+  overlays 15%                                 full  +9.2 -0.70 | IS +10.5 -0.75 | OOS  +7.8 -0.63 | ex10  +4.3 -0.71 | lead10out  -6.1 -0.95 | DD -27.4% | peak 114% cut   4d | -- --- --- ---
+
+--- put spread 0.20/0.10 matched delta [SMH > 200d]: grid vs MAIN (deltas: CAGR points / Sharpe) ---
+  stack capped 15%                             full  +1.0 -0.00 | IS  +1.3 +0.01 | OOS  +0.7 -0.02 | ex10  +0.9 -0.00 | lead10out  -0.1 -0.04 | DD -13.5% | peak 114% cut   4d | IS --- --- ---
+  stack capped 30%                             full  +2.0 -0.02 | IS  +2.6 +0.00 | OOS  +1.3 -0.06 | ex10  +1.9 -0.02 | lead10out  -0.3 -0.09 | DD -13.6% | peak 114% cut   4d | IS --- --- ---
+  stack capped 50%                             full  +3.3 -0.07 | IS  +4.3 -0.03 | OOS  +2.2 -0.13 | ex10  +2.8 -0.07 | lead10out  -0.6 -0.17 | DD -13.8% | peak 114% cut   4d | -- --- --- ---
+  stack capped 75%                             full  +4.8 -0.15 | IS  +6.3 -0.09 | OOS  +3.1 -0.24 | ex10  +3.6 -0.16 | lead10out  -1.0 -0.28 | DD -14.4% | peak 114% cut   4d | -- --- --- ---
+  stack capped 100%                            full  +6.2 -0.25 | IS  +8.3 -0.18 | OOS  +3.9 -0.35 | ex10  +4.2 -0.26 | lead10out  -1.5 -0.41 | DD -15.0% | peak 114% cut   4d | -- --- --- ---
+  idle 15%                                     full  -0.1 -0.01 | IS  -0.0 -0.01 | OOS  -0.1 -0.01 | ex10  -0.1 -0.01 | lead10out  -0.9 -0.03 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 30%                                     full  -0.1 -0.02 | IS  -0.1 -0.03 | OOS  -0.2 -0.01 | ex10  -0.1 -0.02 | lead10out  -1.8 -0.07 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 50%                                     full  -0.3 -0.05 | IS  -0.2 -0.06 | OOS  -0.4 -0.03 | ex10  -0.2 -0.05 | lead10out  -3.0 -0.12 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 75%                                     full  -0.4 -0.09 | IS  -0.3 -0.12 | OOS  -0.6 -0.04 | ex10  -0.8 -0.10 | lead10out  -4.5 -0.19 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  idle 100%                                    full  -0.6 -0.14 | IS  -0.6 -0.19 | OOS  -0.8 -0.06 | ex10  -1.3 -0.15 | lead10out  -6.0 -0.26 | DD -13.4% | peak 114% cut   4d | -- --- --- ---
+  btc 15%                                      full  +0.9 +0.04 | IS  +1.4 +0.05 | OOS  +0.4 +0.02 | ex10  +1.0 +0.04 | lead10out  -0.1 +0.00 | DD -13.1% | peak 114% cut   4d | IS OOS x10 ---
+  btc 30%                                      full  +1.3 +0.05 | IS  +1.9 +0.07 | OOS  +0.7 +0.03 | ex10  +1.4 +0.06 | lead10out  -0.3 -0.00 | DD -12.8% | peak 114% cut   4d | IS OOS x10 ---
+  btc 50%                                      full  +1.8 +0.06 | IS  +2.4 +0.08 | OOS  +1.2 +0.04 | ex10  +2.0 +0.07 | lead10out  -0.6 -0.01 | DD -12.5% | peak 114% cut   4d | IS OOS x10 ---
+  btc 75%                                      full  +2.5 +0.06 | IS  +3.1 +0.07 | OOS  +1.8 +0.05 | ex10  +2.7 +0.07 | lead10out  -1.1 -0.04 | DD -12.3% | peak 114% cut   4d | IS OOS x10 ---
+  btc 100%                                     full  +3.1 +0.05 | IS  +3.7 +0.05 | OOS  +2.3 +0.04 | ex10  +3.3 +0.06 | lead10out  -1.6 -0.08 | DD -12.3% | peak 114% cut   4d | IS OOS x10 ---
+  overlays 15%                                 full  +1.0 +0.01 | IS  +1.1 +0.02 | OOS  +0.9 -0.01 | ex10  +1.0 +0.01 | lead10out  -0.2 -0.03 | DD -13.0% | peak 114% cut   4d | IS --- x10 ---
+  overlays 30%                                 full  +2.0 -0.00 | IS  +2.1 +0.03 | OOS  +1.8 -0.04 | ex10  +2.0 +0.00 | lead10out  -0.5 -0.07 | DD -13.0% | peak 114% cut   4d | IS --- x10 ---
+  overlays 50%                                 full  +3.5 -0.02 | IS  +4.1 +0.03 | OOS  +2.8 -0.10 | ex10  +3.2 -0.02 | lead10out  -0.5 -0.12 | DD -13.4% | peak 114% cut   4d | IS --- --- ---
+  overlays 75%                                 full  +5.2 -0.07 | IS  +6.6 +0.02 | OOS  +3.5 -0.18 | ex10  +4.0 -0.07 | lead10out  -0.7 -0.20 | DD -13.8% | peak 114% cut   4d | IS --- --- ---
+  overlays 100%                                full  +6.6 -0.13 | IS  +8.6 -0.03 | OOS  +4.3 -0.25 | ex10  +4.6 -0.13 | lead10out  -1.1 -0.28 | DD -14.4% | peak 114% cut   4d | -- --- --- ---
+
+--- SMH 0.20-delta put [SMH > 200d]: funded from a single existing leg ---
+  from shares 5%                               full  -0.8 -0.02 | IS  -1.0 -0.02 | OOS  -0.5 -0.02 | ex10  -0.7 -0.03 | lead10out  -1.6 -0.05 | DD -12.8% | peak 114% cut   4d | -- --- --- ---
+  from shares 10%                              full  -1.0 -0.03 | IS  -1.0 -0.03 | OOS  -0.9 -0.03 | ex10  -1.0 -0.03 | lead10out  -2.3 -0.07 | DD -12.8% | peak 114% cut   4d | -- --- --- ---
+  from shares 15%                              full  -1.1 -0.04 | IS  -1.0 -0.03 | OOS  -1.2 -0.04 | ex10  -1.1 -0.04 | lead10out  -2.9 -0.09 | DD -12.8% | peak 114% cut   4d | -- --- --- ---
+  from buyback 5%                              full  -1.0 -0.01 | IS  -0.3 +0.00 | OOS  -1.8 -0.03 | ex10  -1.0 -0.01 | lead10out  -1.9 -0.05 | DD -12.9% | peak 114% cut   4d | -- --- --- ---
+  from buyback 10%                             full  -2.0 -0.03 | IS  -0.5 -0.00 | OOS  -3.6 -0.07 | ex10  -2.0 -0.03 | lead10out  -3.9 -0.10 | DD -12.6% | peak 114% cut   4d | -- --- --- ---
+  from buyback 15%                             full  -3.2 -0.06 | IS  -1.1 -0.02 | OOS  -5.5 -0.12 | ex10  -3.2 -0.07 | lead10out  -5.8 -0.16 | DD -12.5% | peak 114% cut   4d | -- --- --- ---
+  from bull call 5%                            full  -0.4 -0.01 | IS  -1.3 -0.02 | OOS  +0.5 +0.01 | ex10  -0.2 -0.01 | lead10out  -1.5 -0.04 | DD -12.9% | peak 114% cut   4d | -- OOS --- ---
+  from bull call 10%                           full  -0.4 -0.01 | IS  -1.3 -0.02 | OOS  +0.5 +0.01 | ex10  -0.2 -0.01 | lead10out  -1.5 -0.04 | DD -12.9% | peak 114% cut   4d | -- OOS --- ---
+  from bull call 15%                           full  -0.4 -0.01 | IS  -1.3 -0.02 | OOS  +0.5 +0.01 | ex10  -0.2 -0.01 | lead10out  -1.5 -0.04 | DD -12.9% | peak 114% cut   4d | -- OOS --- ---
+  from btc sleeve gated 5%                     full  -2.8 +0.02 | IS  -3.7 +0.04 | OOS  -1.7 -0.00 | ex10  -1.7 +0.03 | lead10out  -4.0 -0.04 | DD -13.2% | peak 114% cut   4d | -- --- --- ---
+  from btc sleeve gated 10%                    full  -5.5 +0.03 | IS  -7.4 +0.07 | OOS  -3.4 -0.02 | ex10  -3.8 +0.04 | lead10out  -7.9 -0.09 | DD -13.1% | peak 114% cut   4d | -- --- --- ---
+  from btc sleeve gated 15%                    full  -7.8 +0.03 | IS -10.4 +0.08 | OOS  -4.7 -0.03 | ex10  -5.5 +0.04 | lead10out -10.9 -0.14 | DD -13.0% | peak 114% cut   4d | -- --- --- ---
+  from btc sleeve 5%                           full  -3.0 +0.02 | IS  -4.1 +0.04 | OOS  -1.7 -0.00 | ex10  -1.9 +0.03 | lead10out  -4.2 -0.04 | DD -13.2% | peak 114% cut   4d | -- --- --- ---
+  from btc sleeve 10%                          full  -5.9 +0.02 | IS  -8.1 +0.06 | OOS  -3.4 -0.02 | ex10  -4.2 +0.03 | lead10out  -8.3 -0.10 | DD -13.1% | peak 114% cut   4d | -- --- --- ---
+  from btc sleeve 15%                          full  -8.3 +0.01 | IS -11.5 +0.05 | OOS  -4.7 -0.03 | ex10  -6.0 +0.02 | lead10out -11.4 -0.16 | DD -13.0% | peak 114% cut   4d | -- --- --- ---
+  from btc capitulation 5%                     full  -1.3 +0.00 | IS  -1.6 +0.02 | OOS  -0.9 -0.02 | ex10  -1.0 +0.00 | lead10out  -2.0 -0.03 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  from btc capitulation 10%                    full  -2.4 -0.00 | IS  -2.9 +0.03 | OOS  -1.9 -0.04 | ex10  -1.9 -0.00 | lead10out  -3.9 -0.06 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+  from btc capitulation 15%                    full  -3.6 -0.01 | IS  -4.3 +0.03 | OOS  -2.8 -0.07 | ex10  -2.8 -0.01 | lead10out  -5.8 -0.10 | DD -13.3% | peak 114% cut   4d | -- --- --- ---
+
+=== SMH weekly put: IS-picked no-margin variant: put spread 0.20/0.05 [SMH > 200d] | btc 15%
+put spread 0.20/0.05 [SMH > 200d] | btc 15% vs MAIN         70.8% 2.50 -16.6% | IS  89.4% 2.89 | OOS  49.4% 1.94 | ex10  58.5% 2.24 | lead10out  60.9% 2.28 | peak 114% cut 4d | ep 31 tr 146 | wm -8.5% 2024-01 | fail OOS,ex-top10,lead-top10-out
+    diff by year: 2020 +3.2% 2021 +4.7% 2022 +1.0% 2023 +19.1% 2024 -7.4% 2025 -1.3% 2026 +5.0% | episodes positive 26/31, best episode 38% of the gain
+same rule on W0 vs W0 (brief baseline)                      65.2% 2.41 -16.9% | IS  82.3% 2.82 | OOS  45.5% 1.84 | ex10  53.7% 2.14 | lead10out  55.5% 2.18 | peak 98% cut 0d | ep 31 tr 146 | wm -8.9% 2024-01 | fail IS,OOS,ex-top10,lead-top10-out
+    bootstrap (stationary blocks, mean 20 days, 1000 paths): better CAGR and Sharpe on 33%
+
+--- every no-margin variant passing IS, OOS, ex-top10 and lead-top10-out vs MAIN ---
+  0 of 238 pass
+  maximin no-margin variant (largest worst-case CAGR delta over IS / OOS / ex-top10 / lead-top10-out): put spread 0.20/0.05 [SMH > 200d] | stack capped 5%
+put spread 0.20/0.05 [SMH > 200d] | stack capped 5% vs MAIN  70.6% 2.56 -15.3% | IS  86.1% 2.90 | OOS  52.5% 2.07 | ex10  58.2% 2.29 | lead10out  66.3% 2.45 | peak 114% cut 4d | ep 11 tr 11 | wm -10.9% 2024-04 | fail OOS,ex-top10,lead-top10-out
+    diff by year: 2020 +11.0% 2021 +3.8% 2022 -3.4% 2023 +9.2% 2024 -6.8% 2025 +6.8% 2026 +2.1% | episodes positive 7/11, best episode 59% of the gain
+
+--- SMH 0.20-delta put [SMH > 200d]: MARGIN reference (leg on top of a fully invested main, borrowed at bills + 1%) ---
+  margin 5%                                    full  +0.7 +0.01 | IS  +0.9 +0.02 | OOS  +0.6 +0.00 | ex10  +0.7 +0.01 | lead10out  +0.3 -0.00 | DD -13.4% | peak 114% cut   0d | IS OOS x10 ---
+      per 10% of margin: full CAGR +1.47 Sharpe +0.020; IS +1.77/+0.031, OOS +1.14/+0.004; max DD -13.4% (main -13.3%), worst month -8.0% (main -8.1%), peak gross 114%
+  margin 10%                                   full  +1.5 +0.02 | IS  +1.8 +0.03 | OOS  +1.1 +0.00 | ex10  +1.4 +0.02 | lead10out  +0.7 -0.01 | DD -13.6% | peak 114% cut   0d | IS OOS x10 ---
+      per 10% of margin: full CAGR +1.47 Sharpe +0.018; IS +1.77/+0.029, OOS +1.13/+0.002; max DD -13.6% (main -13.3%), worst month -8.0% (main -8.1%), peak gross 114%
+  margin 20%                                   full  +2.9 +0.03 | IS  +3.5 +0.05 | OOS  +2.3 -0.00 | ex10  +2.7 +0.03 | lead10out  +1.3 -0.02 | DD -13.9% | peak 120% cut   0d | IS --- x10 ---
+      per 10% of margin: full CAGR +1.47 Sharpe +0.014; IS +1.77/+0.026, OOS +1.13/-0.002; max DD -13.9% (main -13.3%), worst month -8.4% (main -8.1%), peak gross 120%
+  margin 25%                                   full  +3.7 +0.03 | IS  +4.4 +0.06 | OOS  +2.8 -0.01 | ex10  +3.4 +0.04 | lead10out  +1.6 -0.02 | DD -14.0% | peak 125% cut   0d | IS --- x10 ---
+      per 10% of margin: full CAGR +1.47 Sharpe +0.013; IS +1.77/+0.024, OOS +1.13/-0.004; max DD -14.0% (main -13.3%), worst month -8.7% (main -8.1%), peak gross 125%
+
+--- SMH put spread 0.20/0.05 matched delta [SMH > 200d]: MARGIN reference (leg on top of a fully invested main, borrowed at bills + 1%) ---
+  margin 50%                                   full  +5.3 -0.05 | IS  +7.5 +0.02 | OOS  +2.9 -0.15 | ex10  +4.5 -0.05 | lead10out  +0.9 -0.15 | DD -14.8% | peak 119% cut   0d | IS --- --- ---
+      per 10% of margin: full CAGR +1.07 Sharpe -0.010; IS +1.50/+0.005, OOS +0.58/-0.031; max DD -14.8% (main -13.3%), worst month -9.9% (main -8.1%), peak gross 119%
+  margin 100%                                  full +10.3 -0.22 | IS +14.8 -0.09 | OOS  +5.4 -0.38 | ex10  +7.3 -0.23 | lead10out  +1.5 -0.38 | DD -16.9% | peak 137% cut   0d | -- --- --- ---
+      per 10% of margin: full CAGR +1.03 Sharpe -0.022; IS +1.48/-0.009, OOS +0.54/-0.038; max DD -16.9% (main -13.3%), worst month -12.2% (main -8.1%), peak gross 137%
+time="2026-12-26T02:24:00-05:00" level=warning msg="Found orphan containers (deck-rotation-5df245-thetaterminal-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container deck-rotation-5df245-backend-run-9d972d64627b Creating 
+ Container deck-rotation-5df245-backend-run-9d972d64627b Created

@@ -24,7 +24,7 @@ Raw output: `engine/reports/ideas100c_margin_leads_raw.txt`.
 |---|---|---|---|---|---|---|---|---|
 | Main strategy (live weights, VIX gate) | baseline | - | 65.7 / 2.65 / -13.3 | 77.0 / 2.88 | 52.1 / 2.34 | 53.7 / 2.38 | 100% (wants 114% on 4 days, cut pro rata) | - |
 | Brief baseline (fixed weights, no VIX gate) | baseline | - | 60.3 / 2.66 / -12.4 | 70.5 / 2.93 | 48.1 / 2.29 | 49.9 / 2.39 | 98% | - |
-SMH_ROW
+| SMH 0.20-delta weekly put, SMH > 200-day | **REFUTED without margin** (margin only, and even then fails lead-top10-out) | cash-secured put, 15% of the stack's idle T-bill capital (the only family passing IS, OOS and without-top-10) | 66.0 / 2.65 (+0.3 / +0.00) | 77.3 / 2.88 | 52.4 / 2.35 | 54.0 / 2.38 | 100% | 11 gate episodes, 292 cycles |
 | ITB while lumber PPI falls | **REFUTED** | lumber < 0 and VIX calm, 15% from the stack headroom (in-sample pick) | 67.0 / 2.67 | 80.8 / 2.93 | **50.8 / 2.30** | 54.7 / 2.40 | 100% | 9 |
 | CALM while egg prices jump | **FRAGILE (margin only)** | 15% from the stack's idle T-bill capital (in-sample pick) | 66.1 / 2.66 | 77.6 / 2.89 | 52.3 / **2.34** (tie) | 54.0 / 2.39 | 100% | 8 (6 signal episodes) |
 | BTC/ETH rotation | **REFUTED as a rotation** (it is extra crypto beta) | 5% from all overlays pro rata | 67.6 / 2.70 / -12.7 | 79.4 / 2.91 | 53.7 / 2.39 | 55.5 / 2.43 | 100% | 56 |
@@ -161,4 +161,78 @@ the other overlays".
 - Or it would need to survive without its 10 best days (it falls 2 CAGR points below the main).
 - Drop the rotation. Plain ETH instead of BTC inside the sleeves is a separate question (see the open items).
 
-SMH_SECTION
+## SMH 0.20-delta weekly cash-secured put while SMH > 200-day: REFUTED without margin
+
+**Data.** New shared data: SMH 15:50 option chains on the last session of each week, 2020-01 to 2026-12
+(`engine/.cache/chain_1550/SMH/days/YYYYMMDD`, 365 weeks; fetched with 1 ThetaData thread). 362 weekly cycles built
+(1 missing chain, 1 week with no 5-9 day expiry, 1 split inside a cycle dropped).
+
+**Trade.**
+- Sell the put nearest 0.20 |delta| (Black-Scholes, IV from the mid, spot from put-call parity), expiry 5-9 days (nearest 7).
+- Fill at bid + 25% of the spread (bid and mid as checks). $0.65 per contract.
+- Daily mark at end-of-day mids. Settle at intrinsic on the unadjusted close.
+- The gate uses the prior close vs the 200-day average.
+- Median short |delta| 0.20, median cushion 3.8%.
+
+**Per cycle** (return on the cash secured):
+
+| Period | Cycles | Mean | Median | Win rate | Worst |
+|---|---|---|---|---|---|
+| IS | 156 | +0.22% | +0.44% | 87% | -7.4% |
+| OOS | 136 | +0.21% | +0.53% | 90% | -7.0% |
+
+- By year: 2020 +15%, 2021 +11%, 2022 -3% (7 cycles), 2023 +12%, 2024 -0% (51 cycles), 2025 +16%, 2026 +13%.
+- Fill sensitivity is small: summed IS/OOS is +32/+27% at the bid and +36/+31% at the mid, vs +34/+29% at bid + 25%.
+
+**Leg alone** (per $1, excess over bills):
+- IS +5.9 bp/day (Sharpe 1.37); OOS +4.0 bp/day (0.88). Active 80% of days, 11 episodes.
+- The stack it displaces earns +9.3 / +7.4 bp/day on the same days.
+- Leg minus stack: **IS -3.4, OOS -3.4 bp/day.**
+
+**Gate tightening.** Every gate still loses to the stack (leg minus stack, IS / OOS bp/day):
+
+| Gate | IS | OOS |
+|---|---|---|
+| SMH > 200-day and IV > 20-day realized vol | -0.8 | -5.6 |
+| SMH > 5% above the 200-day | -3.5 | -4.0 |
+| SMH > 200-day and VIX calm | -3.0 | -3.4 |
+| No gate | -7.1 | -7.2 |
+
+**Funding grid** (cash-secured put, vs the main strategy, 2-15%):
+- **Stack capped:** CAGR -0.2 to -1.5, Sharpe +0.01 to +0.03. It cuts CAGR at every size. The T-bill control is worse
+  (-1.3 at 5%, -3.9 at 15%), so the put beats cash but not the stack.
+- **Idle T-bill capital:** +0.0 to +0.3 CAGR, Sharpe +0.00 to +0.01. It passes IS, OOS and without-top-10 at every size,
+  but fails lead-top10-out (-0.1 to -0.6 CAGR). The idle capital exists on 12% of days only, so the ceiling is about
+  +0.3 CAGR.
+- **BTC sleeves, single BTC legs, or the BTC capitulation leg:** -1.3 to -11.5 CAGR. Strongly negative.
+- 0 of 238 no-margin variants (put, spreads, all gates and funders) pass all four tests.
+
+**Put credit spread instead.**
+- Per $ of width, the 0.20/0.05 spread is embedded leverage. The leg earns IS +67.4, OOS +13.8 bp/day (Sharpe 1.13 / 0.24).
+  - Worst cycle -93% of width. By year: 2022 -47%, 2024 -31%.
+- Matched delta (as many spreads as one cash-secured put's delta, capital ~0.08 per put equivalent; 0.05 for the 0.10
+  wing): IS +4.8, OOS +2.1 bp/day. Leg minus stack -4.5 / -5.3, worse than the plain put.
+- Partial sizes of the matched spread (15 / 30 / 50 / 75 / 100% of a put equivalent): BTC-funded 100% gives +3.1 / +0.05
+  and passes IS, OOS and without-top-10, but fails lead-top10-out (-1.6).
+- **In-sample pick:** spread 0.20/0.05 per width, 15% from the BTC sleeves.
+  - 70.8 / 2.50 / -16.6; IS 89.4 / 2.89; OOS 49.4 / **1.94**; without top 10 days 58.5 / 2.24.
+  - Lead-top10-out 60.9. 31 episodes, 146 trades. Worst month -8.5%. By-year difference 2024 -7.4%.
+  - Bootstrap: better on 33% of paths.
+  - Same rule on the brief's mix: 65.2 / 2.41 vs 60.3 / 2.66. Fails all tests.
+- **Maximin:** spread 0.20/0.05 per width, 5% of the stack headroom.
+  - 70.6 / 2.56 / -15.3; IS 86.1 / 2.90; OOS 52.5 / 2.07; without top 10 days 58.2 / 2.29; lead-top10-out 66.3 / 2.45.
+  - Higher CAGR, but Sharpe is lower in OOS and without top 10 days. DD -15.3% vs -13.3%. Worst month -10.9%.
+  - 11 episodes, 7 positive; the best one holds 59% of the gain. By-year difference 2022 -3.4%, 2024 -6.8%.
+
+**Margin reference** (the put on top of a fully invested main strategy, borrowed at bills + 1%):
+- Per 10% of margin: +1.47 CAGR / +0.02 Sharpe (IS +1.77 / +0.03, OOS +1.13 / +0.00). DD -13.6%. Peak gross 114%.
+- 5-10% passes IS, OOS and without-top-10, but lead-top10-out loses Sharpe (-0.01). From 20%, the OOS Sharpe falls.
+- The matched-delta spread on margin: +1.07 CAGR / -0.01 Sharpe per 10%, OOS -0.03 Sharpe.
+
+**What it would take.**
+- The weekly put returns about 10-15% a year on cash. The stack it would displace returns more, by 3.4 bp/day (~8.5% a
+  year) in both halves. No gate closes that gap.
+- Without margin it can only use the idle T-bill capital (+0.3 CAGR at best, fails lead-top10-out).
+- Or it needs an option structure whose leverage is the whole point (the per-width spread), and that loses Sharpe and DD.
+- So the lead is margin-only. To be PROVEN it would need either a leg edge of > +3.4 bp/day over the stack, or an
+  explicit margin allowance of 5-10%, and even then it is not robust to its own 10 best days. Drop from the no-margin plan.

@@ -81,6 +81,8 @@ for d in wk:
     t = (int((e - d).days) + .25) / 365; P['mid'] = (P.bid + P.ask) / 2
     P['delta'], P['iv'] = pdelta(s, P.strike.to_numpy(), t, P.mid.to_numpy())
     P = P[P.mid > 0]
+    if e > bi.max():                                                 # not expired by the end of the data
+        miss['noexp'] += 1; continue
     sd = bi[bi <= e].max()
     if not (SPL[sd] / SPL[d] > .7 and SPL[sd] / SPL[d] < 1.4):
         miss['split'] += 1; continue
