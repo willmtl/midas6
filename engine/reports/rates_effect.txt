@@ -1,0 +1,272 @@
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+days 1714 2020-03-03 -> 2026-12-24; streams ['MAIN MIX', 'stack', 'shares', 'buyback', 'noise long', 'bull call', 'rsi2', 'cef cheap', 'btc sleeve gated', 'btc sleeve', 'btc capitulation', 'shell shorts', 'noise short', 'short QQQ', 'atm short', 'cef long/short', 'etf resid', 'fx carry', 'short VXX', 'etf trend']
+
+=== bill level (prior close) ===
+  buckets: <1% 555d [2020-2022, IS 555 / OOS 0], 1-4% 383d [2020-2026, IS 118 / OOS 265], >=4% 776d [2022-2026, IS 292 / OOS 484]
+  stream                         <1%: Sh / ex5 / med bp / top5% share |    1-4%: Sh / ex5 / med bp / top5% share |    >=4%: Sh / ex5 / med bp / top5% share
+  MAIN MIX                                 2.68  2.24   14.3  40%/32% |               3.77  3.33   14.8  19%/22% |               2.52  2.20    8.3  42%/45%
+  stack                                    2.26  1.83    7.7  30%/32% |               3.63  3.17    9.7  35%/22% |               1.72  1.33    3.4  35%/45%
+  shares                                   0.69 -0.46   -0.0  40%/32% |               1.79  0.98   -1.4  34%/22% |               0.36 -0.92   -1.8  27%/45%
+  buyback                                  0.12 -1.05   -0.0  24%/32% |               1.19  0.09   -1.4  27%/22% |               1.15  0.46   -1.8  49%/45%
+  noise long                               1.50  0.80   -0.0  33%/32% |               1.10 -0.03   -1.4  27%/22% |               0.75 -0.08   -1.8  41%/45%
+  bull call                                0.74 -0.58   -0.0  51%/32% |               1.21  0.23   -1.4  22%/22% |               0.64 -0.39   -1.8  27%/45%
+  rsi2                                     1.09  0.47   -0.0  43%/32% |               0.51 -0.60   -1.4  20%/22% |              -0.99 -1.66   -1.9  37%/45%
+  cef cheap                                0.69 -0.11   12.6  57%/32% |              -0.32 -1.12   -1.0  21%/22% |               0.17 -0.36    4.8  22%/45%
+  btc sleeve gated                         1.67  1.03   -0.0  59%/32% |              -0.31 -2.13   -1.4   3%/22% |               0.89  0.22   -1.8  37%/45%
+  btc sleeve                               1.67  1.03   -0.0  57%/32% |              -0.31 -2.13   -1.4   3%/22% |               1.07  0.46   -1.9  40%/45%
+  btc capitulation                         1.61  0.92   -0.0   0%/32% |              -0.68 -2.12   -1.4   6%/22% |               1.07  0.53   -1.7  94%/45%
+  shell shorts                             1.32  0.82    3.6  85%/32% |               1.86  1.11    2.7   6%/22% |               1.15  0.71    3.8   9%/45%
+  noise short                              1.17  0.37   -0.0  40%/32% |               0.07 -1.77   -1.4  20%/22% |               0.15 -0.64   -1.9  41%/45%
+  short QQQ                               -0.73 -1.46  -20.4  50%/32% |              -0.45 -1.20   -7.6  21%/22% |              -1.11 -1.61  -11.8  29%/45%
+  atm short                               -0.55 -1.29   -5.0  29%/32% |               0.40 -0.15   14.8  40%/22% |               0.18 -0.16   -0.7  31%/45%
+  cef long/short                           2.63  2.23    5.9  56%/32% |              -0.67 -1.38   -3.9  19%/22% |              -0.22 -0.64    0.2  26%/45%
+  etf resid                               -0.78 -1.47   -4.3  62%/32% |              -1.73 -2.51   -2.3  14%/22% |              -1.69 -2.11   -5.2  24%/45%
+  fx carry                                 0.86  0.10   -0.0  16%/32% |               0.08 -0.51   -0.5  14%/22% |              -0.56 -0.86    2.3  70%/45%
+  short VXX                                0.08 -0.23   -0.0  50%/32% |               0.34 -0.28   -1.4   6%/22% |               0.10 -0.30   -1.7  44%/45%
+  etf trend                                1.28  0.78    7.3  41%/32% |               0.36 -0.30    7.9  28%/22% |              -1.72 -2.09   -2.1  31%/45%
+
+=== bill 63d change (prior close) ===
+  buckets: cutting 264d [2020-2026, IS 67 / OOS 197], flat 1029d [2020-2026, IS 542 / OOS 487], hiking 421d [2022-2026, IS 356 / OOS 65]
+  stream                     cutting: Sh / ex5 / med bp / top5% share |    flat: Sh / ex5 / med bp / top5% share |  hiking: Sh / ex5 / med bp / top5% share
+  MAIN MIX                                 2.48  1.54    8.6  20%/15% |               2.87  2.66   14.3  60%/60% |               2.90  2.38    8.2  20%/25%
+  stack                                    2.46  1.61    6.1  19%/15% |               2.20  1.97    6.3  64%/60% |               2.70  2.16    5.1  17%/25%
+  shares                                   0.80 -1.29   -1.5  17%/15% |               0.80  0.05   -1.4  41%/60% |               0.59 -0.50   -1.7  42%/25%
+  buyback                                 -0.92 -2.65   -1.5  10%/15% |               0.97  0.42   -1.4  57%/60% |               1.48  0.47   -1.6  33%/25%
+  noise long                              -0.32 -2.59   -1.5   8%/15% |               0.66  0.02   -1.4  47%/60% |               2.52  1.88   -1.6  45%/25%
+  bull call                                0.92 -1.24   -1.5  20%/15% |               0.73 -0.12   -1.4  33%/60% |               0.77 -0.19   -1.7  48%/25%
+  rsi2                                    -0.09 -1.49   -1.4  10%/15% |               0.46  0.05   -1.2  74%/60% |              -0.95 -1.93   -1.6  15%/25%
+  cef cheap                                0.50 -0.88    8.6  30%/15% |               0.91  0.59    7.7  40%/60% |              -0.84 -1.57   -3.7  30%/25%
+  btc sleeve gated                         1.11 -0.54   -1.5  21%/15% |               1.34  0.92   -1.5  72%/60% |              -0.30 -1.88   -1.6   7%/25%
+  btc sleeve                               1.11 -0.54   -1.5  20%/15% |               1.35  0.93   -1.5  71%/60% |               0.30 -1.35   -1.6   9%/25%
+  btc capitulation                        -2.70 -5.56   -1.5   0%/15% |               0.87  0.34   -1.4  47%/60% |               0.73 -0.29   -0.4  53%/25%
+  shell shorts                             0.76 -0.40    1.3   2%/15% |               1.45  1.15    3.8  76%/60% |               1.13  0.33    6.7  22%/25%
+  noise short                              0.35 -1.54   -1.5  16%/15% |               0.15 -0.53   -1.5  56%/60% |               1.38  0.31   -1.6  28%/25%
+  short QQQ                               -0.93 -2.49  -17.6  21%/15% |              -1.14 -1.51  -17.8  42%/60% |              -0.20 -0.82    2.3  37%/25%
+  atm short                               -0.18 -1.36   -5.6  23%/15% |              -0.48 -0.76   -1.7  42%/60% |               1.14  0.55    5.4  35%/25%
+  cef long/short                           2.24  1.30    0.9  26%/15% |               0.42  0.16    1.3  41%/60% |               0.57 -0.09   -1.1  34%/25%
+  etf resid                               -1.32 -2.56   -5.5  19%/15% |              -0.97 -1.44   -3.9  58%/60% |              -1.86 -2.79   -4.5  23%/25%
+  fx carry                                 1.48  0.63    3.4  27%/15% |              -0.16 -0.46   -0.0  43%/60% |              -1.08 -1.61   -0.4  30%/25%
+  short VXX                               -0.94 -1.75   -1.5  19%/15% |               0.31  0.04   -0.1  58%/60% |               0.40 -0.09   -1.2  23%/25%
+  etf trend                               -0.96 -2.24   -3.8  13%/15% |              -0.19 -0.45    2.7  45%/60% |               0.33 -0.28    5.6  42%/25%
+
+=== 10y level (prior close) ===
+  buckets: <2% 510d [2020-2022, IS 510 / OOS 0], 2-4% 399d [2022-2026, IS 338 / OOS 61], >=4% 805d [2022-2026, IS 117 / OOS 688]
+  stream                         <2%: Sh / ex5 / med bp / top5% share |    2-4%: Sh / ex5 / med bp / top5% share |    >=4%: Sh / ex5 / med bp / top5% share
+  MAIN MIX                                 2.58  2.09   16.8  37%/30% |               2.73  2.19    5.5  14%/23% |               3.04  2.78   11.9  49%/47%
+  stack                                    2.16  1.70    9.0  28%/30% |               2.06  1.44    4.6  16%/23% |               2.60  2.31    5.5  56%/47%
+  shares                                   0.68 -0.66   -0.0  30%/30% |               0.66 -0.64   -1.8  28%/23% |               0.73 -0.21   -1.7  42%/47%
+  buyback                                 -0.40 -1.43   -0.0  20%/30% |               1.45  0.35   -1.7  29%/23% |               1.15  0.50   -1.7  51%/47%
+  noise long                               0.95  0.02   -0.0  24%/30% |               2.57  1.90   -1.7  41%/23% |               0.31 -0.77   -1.7  35%/47%
+  bull call                                0.78 -0.66   -0.0  40%/30% |               0.81 -0.17   -1.8  36%/23% |               0.59 -0.46   -1.6  24%/47%
+  rsi2                                     1.05  0.39   -0.0  42%/30% |              -0.74 -2.14   -1.7  14%/23% |              -0.29 -0.86   -1.7  44%/47%
+  cef cheap                                0.84  0.01   13.7  53%/30% |              -0.37 -1.00    3.6  23%/23% |               0.05 -0.53    2.6  23%/47%
+  btc sleeve gated                         1.74  1.08   -0.0  59%/30% |              -0.66 -2.12   -1.7   6%/23% |               0.94  0.31   -1.7  35%/47%
+  btc sleeve                               1.74  1.08   -0.0  57%/30% |               0.25 -1.36   -1.6   8%/23% |               0.89  0.26   -1.7  35%/47%
+  btc capitulation                         1.78  1.07   -0.0   0%/30% |               0.95 -0.05   -0.4  56%/23% |               0.69  0.02   -1.6  44%/47%
+  shell shorts                             1.85  1.33    3.5  78%/30% |               0.90  0.25    8.2  15%/23% |               1.05  0.62    2.8   7%/47%
+  noise short                              0.96 -0.01   -0.0  34%/30% |               0.80 -0.36   -1.8  26%/23% |               0.00 -0.96   -1.7  41%/47%
+  short QQQ                               -0.94 -1.79  -22.5  42%/30% |              -0.49 -1.17   -4.3  29%/23% |              -0.92 -1.40  -13.1  29%/47%
+  atm short                               -0.90 -1.68   -6.8  22%/30% |               1.18  0.55   -1.7  28%/23% |               0.02 -0.30    5.4  50%/47%
+  cef long/short                           2.61  2.17    5.8  48%/30% |               1.25  0.60    0.5  29%/23% |              -0.99 -1.40   -2.4  23%/47%
+  etf resid                               -1.10 -1.85   -5.7  57%/30% |              -1.33 -2.31   -3.5  17%/23% |              -1.48 -1.88   -4.1  26%/47%
+  fx carry                                 0.89  0.10   -0.0  16%/30% |              -0.39 -0.93   -0.4  38%/23% |              -0.38 -0.70    2.8  45%/47%
+  short VXX                                0.23 -0.10   -0.0  48%/30% |              -0.08 -0.54   -1.2  24%/23% |               0.16 -0.31   -1.7  28%/47%
+  etf trend                                1.07  0.53    5.3  36%/30% |               0.16 -0.53    5.7  30%/23% |              -1.27 -1.60   -1.4  34%/47%
+
+=== 10y 63d change (prior close) ===
+  buckets: falling 325d [2020-2025, IS 174 / OOS 151], flat 773d [2020-2026, IS 385 / OOS 388], rising 616d [2020-2026, IS 406 / OOS 210]
+  stream                     falling: Sh / ex5 / med bp / top5% share |    flat: Sh / ex5 / med bp / top5% share |  rising: Sh / ex5 / med bp / top5% share
+  MAIN MIX                                 2.36  1.62   18.0  23%/19% |               3.69  3.46   14.3  51%/45% |               2.01  1.57    7.5  26%/36%
+  stack                                    1.62  0.87    8.6  26%/19% |               2.86  2.59    5.9  45%/45% |               2.25  1.85    3.4  29%/36%
+  shares                                   0.88 -0.80   -1.8  27%/19% |               1.00  0.07   -1.5  30%/45% |               0.25 -0.73   -1.6  43%/36%
+  buyback                                  0.56 -0.54   -1.7  20%/19% |               1.19  0.54   -1.4  41%/45% |               0.55 -0.48   -1.5  40%/36%
+  noise long                               0.91 -1.05   -1.7  16%/19% |               0.70  0.09   -1.4  43%/45% |               1.65  1.04   -1.5  41%/36%
+  bull call                                0.87 -0.95   -1.8  34%/19% |               1.34  0.69   -1.4  22%/45% |               0.18 -0.72   -1.6  44%/36%
+  rsi2                                     1.10 -0.24   -1.3  20%/19% |              -0.01 -0.58   -1.3  48%/45% |              -0.23 -1.01   -1.6  33%/36%
+  cef cheap                                0.61 -0.52   11.0  35%/19% |               0.67  0.32    4.0  30%/45% |              -0.25 -0.78    4.5  35%/36%
+  btc sleeve gated                         0.38 -1.18   -1.7  16%/19% |               1.71  1.22   -1.4  48%/45% |               0.56 -0.27   -1.5  36%/36%
+  btc sleeve                               0.86 -0.52   -1.7  17%/19% |               1.72  1.24   -1.4  48%/45% |               0.49 -0.35   -1.5  35%/36%
+  btc capitulation                         1.47  0.46   -1.5  29%/19% |               0.85  0.01   -1.4  37%/45% |              -0.03 -1.00   -0.5  34%/36%
+  shell shorts                             0.95  0.14    1.2  13%/19% |               1.30  0.87    2.9  42%/45% |               1.31  0.76    5.9  45%/36%
+  noise short                              0.47 -1.33   -1.7  16%/19% |               0.06 -0.73   -1.5  45%/45% |               1.04  0.27   -1.6  38%/36%
+  short QQQ                               -1.49 -2.83  -21.5  27%/19% |              -1.19 -1.69  -14.4  26%/45% |              -0.01 -0.43   -2.2  48%/36%
+  atm short                               -0.70 -1.78  -18.2  23%/19% |              -0.13 -0.45   -0.2  34%/45% |               0.53  0.07    6.1  43%/36%
+  cef long/short                           2.16  1.36    2.6  26%/19% |              -0.08 -0.47   -1.6  40%/45% |               1.03  0.59    2.4  35%/36%
+  etf resid                               -0.54 -1.52   -5.2  27%/19% |              -1.33 -1.95   -2.7  34%/45% |              -1.60 -2.27   -6.9  40%/36%
+  fx carry                                -0.09 -0.78   -0.0  45%/19% |               0.51  0.14   -0.0  31%/45% |              -0.80 -1.24   -0.0  23%/36%
+  short VXX                                0.03 -0.63   -1.5  26%/19% |               0.80  0.48   -0.1  43%/45% |              -0.63 -1.03   -1.4  31%/36%
+  etf trend                               -1.01 -2.08   -4.5  20%/19% |               0.46  0.12    5.0  36%/45% |              -0.37 -0.82    2.1  44%/36%
+
+=== curve 10y-2y (prior close) ===
+  buckets: inverted 547d [2022-2024, IS 377 / OOS 170], normal 1167d [2020-2026, IS 588 / OOS 579]
+  stream                     inverted: Sh / ex5 / med bp / top5% share |  normal: Sh / ex5 / med bp / top5% share
+  MAIN MIX                                 2.99  2.59   11.0  31%/32% |               2.72  2.52   11.5  69%/68%
+  stack                                    2.02  1.56    5.3  29%/32% |               2.50  2.29    6.2  71%/68%
+  shares                                   0.72 -0.17   -2.1  29%/32% |               0.69  0.05   -1.4  71%/68%
+  buyback                                  1.32  0.56   -2.0  41%/32% |               0.59  0.03   -0.4  59%/68%
+  noise long                               1.62  0.91   -2.0  44%/32% |               0.77  0.25   -0.7  56%/68%
+  bull call                                1.11  0.27   -2.1  28%/32% |               0.62 -0.16   -1.4  72%/68%
+  rsi2                                    -0.90 -1.91   -2.0  22%/32% |               0.46  0.12   -0.3  78%/68%
+  cef cheap                                0.30 -0.30    4.0  23%/32% |               0.35 -0.16    7.4  77%/68%
+  btc sleeve gated                         1.03  0.18   -2.0  24%/32% |               1.07  0.66   -1.4  76%/68%
+  btc sleeve                               1.26  0.49   -2.0  27%/32% |               1.08  0.67   -1.4  73%/68%
+  btc capitulation                         1.39  0.78   -2.1 100%/32% |              -2.76 -3.87   -1.4   0%/68%
+  shell shorts                             1.71  1.29    6.1   6%/32% |               1.09  0.77    2.4  94%/68%
+  noise short                              0.07 -1.09   -2.1  29%/32% |               0.68  0.19   -1.4  71%/68%
+  short QQQ                               -1.09 -1.61   -8.6  15%/32% |              -0.72 -1.11  -14.7  85%/68%
+  atm short                               -0.00 -0.42   -7.9  23%/32% |              -0.03 -0.34    2.7  77%/68%
+  cef long/short                           0.20 -0.30   -0.5  22%/32% |               1.01  0.75    1.2  78%/68%
+  etf resid                               -1.83 -2.35   -4.3  15%/32% |              -1.09 -1.50   -4.1  85%/68%
+  fx carry                                -0.91 -1.30   -0.8  50%/32% |               0.42  0.13   -0.0  50%/68%
+  short VXX                                0.71  0.34   -2.0  28%/32% |              -0.11 -0.35   -0.3  72%/68%
+  etf trend                               -0.77 -1.25    1.2  37%/32% |               0.10 -0.20    4.1  63%/68%
+
+=== same-day rate moves (bp): mean / median excess bp on the 10% biggest rises and falls; OLS beta bp per +10 bp ===
+
+  DGS10: rise days >= +7.0 bp, fall days <= -7.0 bp
+    MAIN MIX                   rise   15.4 /    5.2 | fall   21.6 /   12.0 | beta  -8.28 (t  -1.8) | IS beta  -5.36 OOS -14.41
+    stack                      rise   14.4 /    8.5 | fall   11.5 /   10.3 | beta  -4.39 (t  -1.2) | IS beta  +1.35 OOS -16.16
+    shares                     rise    2.6 /   -1.8 | fall    9.1 /   -1.7 | beta  -3.65 (t  -1.6) | IS beta  -4.65 OOS  -1.67
+    buyback                    rise   13.2 /   -1.7 | fall    3.0 /   -1.7 | beta  -3.30 (t  -0.5) | IS beta  -3.36 OOS  -3.13
+    noise long                 rise    4.3 /   -1.7 | fall    4.9 /   -1.7 | beta  -1.61 (t  -1.1) | IS beta  -1.75 OOS  -1.43
+    bull call                  rise   29.3 /   -1.7 | fall -101.6 /   -1.8 | beta +44.36 (t  +2.0) | IS beta +61.45 OOS  +8.82
+    rsi2                       rise   -2.1 /   -1.7 | fall   -5.6 /   -1.8 | beta  +1.16 (t  +1.2) | IS beta  +3.03 OOS  -2.65
+    cef cheap                  rise  -26.5 /  -26.5 | fall  -11.6 /    6.1 | beta -13.82 (t  -3.0) | IS beta -11.01 OOS -19.66
+    btc sleeve gated           rise   -7.7 /   -1.7 | fall   -2.7 /   -1.7 | beta  -1.08 (t  -0.2) | IS beta  -3.56 OOS  +3.66
+    btc sleeve                 rise   -4.0 /   -1.7 | fall   -2.9 /   -1.7 | beta  +0.55 (t  +0.1) | IS beta  -1.23 OOS  +3.82
+    btc capitulation           rise    1.0 /   -1.7 | fall   22.3 /   -0.7 | beta  -7.94 (t  -2.9) | IS beta -12.45 OOS  +1.17
+    shell shorts               rise   15.7 /    7.7 | fall    5.7 /    3.7 | beta  +3.82 (t  +1.2) | IS beta  +6.10 OOS  -1.06
+    noise short                rise    3.6 /   -1.7 | fall    4.5 /   -1.7 | beta  -0.22 (t  -0.2) | IS beta  +1.28 OOS  -3.31
+    short QQQ                  rise   -1.4 /   14.5 | fall   25.7 /   -9.4 | beta  -4.98 (t  -0.8) | IS beta  -1.36 OOS -12.35
+    atm short                  rise   28.2 /   43.1 | fall   42.7 /   19.7 | beta  +8.51 (t  +0.9) | IS beta  -3.70 OOS +33.72
+    cef long/short             rise    2.3 /   -0.6 | fall    5.0 /    3.3 | beta  -0.73 (t  -0.4) | IS beta  -1.44 OOS  +0.47
+    etf resid                  rise   -3.9 /   -4.6 | fall   -7.1 /   -7.7 | beta  +0.28 (t  +0.1) | IS beta  +1.57 OOS  -2.33
+    fx carry                   rise   15.7 /    6.9 | fall  -26.6 /  -20.2 | beta +20.98 (t +14.0) | IS beta +14.01 OOS +35.25
+    short VXX                  rise  -25.3 /   -1.7 | fall  -58.1 /   -1.6 | beta  +0.39 (t  +0.0) | IS beta  +8.61 OOS -16.84
+    etf trend                  rise   -5.0 /    5.5 | fall  -18.7 /  -24.2 | beta  +1.82 (t  +0.5) | IS beta +23.92 OOS -43.47
+
+  DGS2: rise days >= +7.0 bp, fall days <= -6.0 bp
+    MAIN MIX                   rise   15.1 /    6.8 | fall   24.7 /   15.1 | beta -10.90 (t  -2.5) | IS beta -15.94 OOS  -2.05
+    stack                      rise   15.5 /    6.8 | fall   18.0 /   13.5 | beta  -6.60 (t  -1.9) | IS beta  -8.04 OOS  -4.03
+    shares                     rise   -0.8 /   -1.8 | fall    3.7 /   -1.8 | beta  -2.46 (t  -1.1) | IS beta  -2.83 OOS  -1.88
+    buyback                    rise   10.0 /   -1.7 | fall   11.8 /   -1.7 | beta  +7.92 (t  +1.4) | IS beta  +6.87 OOS  +9.93
+    noise long                 rise    7.0 /   -1.7 | fall    4.5 /   -1.7 | beta  +1.03 (t  +0.8) | IS beta  -0.40 OOS  +3.49
+    bull call                  rise   40.0 /   -1.8 | fall  -56.6 /   -1.8 | beta +26.80 (t  +1.2) | IS beta  +3.51 OOS +68.07
+    rsi2                       rise   -0.9 /   -1.7 | fall   -3.4 /   -1.8 | beta  +2.19 (t  +2.4) | IS beta  +3.46 OOS  -0.14
+    cef cheap                  rise  -29.5 /  -20.8 | fall   -5.3 /    6.8 | beta -11.29 (t  -2.5) | IS beta -14.90 OOS  -4.90
+    btc sleeve gated           rise   -3.4 /   -1.6 | fall   -0.9 /   -1.7 | beta  -5.37 (t  -0.9) | IS beta  -7.81 OOS  -1.47
+    btc sleeve                 rise   -3.0 /   -1.6 | fall   -1.5 /   -1.7 | beta  -5.22 (t  -0.8) | IS beta  -7.66 OOS  -1.37
+    btc capitulation           rise    4.8 /   -1.6 | fall   18.1 /   -1.7 | beta -11.97 (t  -4.6) | IS beta -19.67 OOS  +1.88
+    shell shorts               rise   15.7 /    7.9 | fall    1.6 /    3.1 | beta  +3.84 (t  +1.2) | IS beta  +5.09 OOS  +1.20
+    noise short                rise    1.8 /   -1.7 | fall    4.7 /   -1.8 | beta  +0.08 (t  +0.1) | IS beta  +1.70 OOS  -2.91
+    short QQQ                  rise   -8.3 /    8.3 | fall   25.6 /  -11.6 | beta  -7.82 (t  -1.3) | IS beta  +5.81 OOS -32.64
+    atm short                  rise   43.7 /   61.2 | fall   16.4 /    2.5 | beta +13.15 (t  +1.5) | IS beta +12.39 OOS +15.08
+    cef long/short             rise   -2.5 /   -1.0 | fall    8.4 /    0.3 | beta  -5.42 (t  -2.8) | IS beta  -6.98 OOS  -2.98
+    etf resid                  rise   -7.9 /   -8.0 | fall   -4.9 /   -6.4 | beta  +1.69 (t  +0.9) | IS beta  +3.37 OOS  -1.35
+    fx carry                   rise   21.1 /   12.7 | fall  -33.2 /  -26.0 | beta +23.09 (t +16.4) | IS beta +15.60 OOS +36.82
+    short VXX                  rise  -12.8 /   -1.6 | fall  -14.7 /   -1.7 | beta  -6.22 (t  -0.6) | IS beta  -0.67 OOS -17.11
+    etf trend                  rise  -11.3 /   -3.9 | fall    0.6 /   13.5 | beta  +0.04 (t  +0.0) | IS beta +24.30 OOS -44.51
+
+  DTB3: rise days >= +2.0 bp, fall days <= -2.0 bp
+    MAIN MIX                   rise   22.2 /   13.4 | fall   22.5 /   12.2 | beta -14.36 (t  -1.8) | IS beta -17.63 OOS  +0.75
+    stack                      rise   18.0 /    7.0 | fall   19.8 /    8.2 | beta  -4.85 (t  -0.8) | IS beta  -8.86 OOS +20.08
+    shares                     rise    3.8 /   -1.7 | fall    4.6 /   -1.7 | beta  -3.04 (t  -0.8) | IS beta  -2.68 OOS  -7.44
+    buyback                    rise    7.8 /   -1.6 | fall   -9.2 /   -1.7 | beta +11.56 (t  +1.1) | IS beta +16.07 OOS -15.74
+    noise long                 rise   12.0 /   -1.5 | fall    1.2 /   -1.6 | beta  +2.83 (t  +1.1) | IS beta  -0.34 OOS +20.91
+    bull call                  rise   98.9 /   -1.7 | fall   -7.1 /   -1.7 | beta +70.24 (t  +1.8) | IS beta +64.68 OOS +87.76
+    rsi2                       rise    1.4 /   -1.4 | fall   -1.5 /   -1.6 | beta  +1.96 (t  +1.2) | IS beta  +1.63 OOS  +3.88
+    cef cheap                  rise   -6.3 /  -10.7 | fall  -13.8 /   12.2 | beta +16.72 (t  +2.1) | IS beta +17.64 OOS  +7.89
+    btc sleeve gated           rise   -2.5 /   -1.5 | fall    8.7 /   -1.5 | beta -16.76 (t  -1.5) | IS beta -19.51 OOS  -9.74
+    btc sleeve                 rise    2.8 /   -1.5 | fall    9.7 /   -1.5 | beta -16.68 (t  -1.5) | IS beta -19.28 OOS -11.67
+    btc capitulation           rise   -0.5 /   -1.5 | fall   12.8 /   -1.5 | beta -16.50 (t  -3.5) | IS beta -19.73 OOS  +0.98
+    shell shorts               rise   16.7 /    8.9 | fall    3.8 /    2.9 | beta +10.20 (t  +1.8) | IS beta  +9.62 OOS  +7.65
+    noise short                rise   -0.2 /   -1.6 | fall    0.5 /   -1.7 | beta  -3.79 (t  -1.5) | IS beta  -3.53 OOS  -6.40
+    short QQQ                  rise  -14.4 /   -0.4 | fall   10.8 /   -7.2 | beta -14.22 (t  -1.3) | IS beta  -0.46 OOS -105.03
+    atm short                  rise   11.6 /   24.9 | fall   -3.7 /  -36.9 | beta +16.16 (t  +1.0) | IS beta +17.43 OOS +18.42
+    cef long/short             rise   -1.5 /   -4.7 | fall   14.8 /   11.4 | beta  -7.41 (t  -2.1) | IS beta  -8.68 OOS  -6.93
+    etf resid                  rise   -4.7 /   -7.1 | fall  -12.1 /   -5.7 | beta  +9.00 (t  +2.5) | IS beta +10.59 OOS  -0.63
+    fx carry                   rise    9.1 /    1.0 | fall  -21.1 /   -1.1 | beta +17.39 (t  +6.4) | IS beta +13.44 OOS +45.39
+    short VXX                  rise  -23.6 /   -1.5 | fall   23.6 /   -0.7 | beta -33.97 (t  -1.8) | IS beta -40.46 OOS  -7.37
+    etf trend                  rise    2.9 /   13.5 | fall    2.2 /    4.7 | beta  -0.74 (t  -0.1) | IS beta  +4.93 OOS -44.32
+
+=== gate: bills in the worst IS trend bucket if its IS Sharpe < 0 (Sharpe IS -> gated | OOS -> gated, OOS days dropped) ===
+
+  bill 63d change
+    MAIN MIX                   no IS bucket below 0 (worst flat 2.74)
+    stack                      no IS bucket below 0 (worst flat 2.03)
+    shares                     no IS bucket below 0 (worst hiking 0.73)
+    buyback                    skip cutting  IS  0.73 ->  1.04 | OOS  0.98 ->  1.05, ex best 10 -0.28 -> -0.21 (26% of OOS days)
+    noise long                 no IS bucket below 0 (worst cutting 0.18)
+    bull call                  no IS bucket below 0 (worst hiking 0.85)
+    rsi2                       skip hiking   IS  0.24 ->  0.43 | OOS -0.05 ->  0.18, ex best 10 -1.17 -> -0.99 (9% of OOS days)
+    cef cheap                  skip hiking   IS  0.47 ->  0.65 | OOS  0.03 ->  0.34, ex best 10 -0.72 -> -0.37 (9% of OOS days)
+    btc sleeve gated           skip hiking   IS  1.35 ->  1.45 | OOS  0.52 ->  0.53, ex best 10 -0.93 -> -0.91 (9% of OOS days)
+    btc sleeve                 no IS bucket below 0 (worst hiking 0.34)
+    btc capitulation           no IS bucket below 0 (worst hiking 0.84)
+    shell shorts               no IS bucket below 0 (worst hiking 1.30)
+    noise short                skip cutting  IS  0.65 ->  0.81 | OOS  0.32 ->  0.04, ex best 10 -1.34 -> -1.74 (26% of OOS days)
+    short QQQ                  skip flat     IS -0.77 -> -0.27 | OOS -0.90 -> -0.44, ex best 10 -1.78 -> -1.68 (65% of OOS days)
+    atm short                  skip cutting  IS -0.36 -> -0.07 | OOS  0.42 ->  0.13, ex best 10 -0.22 -> -0.62 (26% of OOS days)
+    cef long/short             no IS bucket below 0 (worst hiking 0.95)
+    etf resid                  skip hiking   IS -1.14 -> -0.71 | OOS -1.54 -> -1.29, ex best 10 -2.35 -> -2.16 (9% of OOS days)
+    fx carry                   skip hiking   IS -0.37 ->  0.49 | OOS  0.18 ->  0.05, ex best 10 -0.44 -> -0.58 (9% of OOS days)
+    short VXX                  no IS bucket below 0 (worst flat 0.34)
+    etf trend                  skip cutting  IS  0.38 ->  0.57 | OOS -1.03 -> -0.95, ex best 10 -1.70 -> -1.70 (26% of OOS days)
+
+  10y 63d change
+    MAIN MIX                   no IS bucket below 0 (worst rising 2.30)
+    stack                      no IS bucket below 0 (worst falling 2.31)
+    shares                     no IS bucket below 0 (worst rising 0.49)
+    buyback                    no IS bucket below 0 (worst flat 0.47)
+    noise long                 no IS bucket below 0 (worst falling 1.12)
+    bull call                  no IS bucket below 0 (worst rising 0.29)
+    rsi2                       skip rising   IS  0.24 ->  0.37 | OOS -0.05 ->  0.05, ex best 10 -1.17 -> -1.22 (28% of OOS days)
+    cef cheap                  skip rising   IS  0.47 ->  0.54 | OOS  0.03 ->  0.23, ex best 10 -0.72 -> -0.56 (28% of OOS days)
+    btc sleeve gated           no IS bucket below 0 (worst falling 0.65)
+    btc sleeve                 no IS bucket below 0 (worst rising 0.83)
+    btc capitulation           no IS bucket below 0 (worst rising 0.14)
+    shell shorts               no IS bucket below 0 (worst rising 1.39)
+    noise short                skip falling  IS  0.65 ->  0.86 | OOS  0.32 -> -0.08, ex best 10 -1.34 -> -1.84 (20% of OOS days)
+    short QQQ                  skip falling  IS -0.77 -> -0.37 | OOS -0.90 -> -0.82, ex best 10 -1.78 -> -1.73 (20% of OOS days)
+    atm short                  skip falling  IS -0.36 ->  0.10 | OOS  0.42 ->  0.24, ex best 10 -0.22 -> -0.46 (20% of OOS days)
+    cef long/short             no IS bucket below 0 (worst rising 1.19)
+    etf resid                  skip flat     IS -1.14 -> -0.63 | OOS -1.54 -> -1.52, ex best 10 -2.35 -> -2.68 (52% of OOS days)
+    fx carry                   skip rising   IS -0.37 ->  0.37 | OOS  0.18 ->  0.04, ex best 10 -0.44 -> -0.65 (28% of OOS days)
+    short VXX                  skip rising   IS  0.51 ->  0.70 | OOS -0.51 ->  0.05, ex best 10 -1.34 -> -0.79 (28% of OOS days)
+    etf trend                  skip falling  IS  0.38 ->  0.57 | OOS -1.03 -> -0.79, ex best 10 -1.70 -> -1.51 (20% of OOS days)
+
+  curve 10y-2y
+    MAIN MIX                   no IS bucket below 0 (worst normal 2.56)
+    stack                      no IS bucket below 0 (worst normal 2.19)
+    shares                     no IS bucket below 0 (worst normal 0.71)
+    buyback                    skip normal   IS  0.73 ->  1.10 | OOS  0.98 ->  0.10, ex best 10 -0.28 -> -1.05 (77% of OOS days)
+    noise long                 no IS bucket below 0 (worst normal 1.60)
+    bull call                  no IS bucket below 0 (worst normal 0.72)
+    rsi2                       skip inverted IS  0.24 ->  0.68 | OOS -0.05 -> -0.01, ex best 10 -1.17 -> -1.17 (23% of OOS days)
+    cef cheap                  skip inverted IS  0.47 ->  0.52 | OOS  0.03 -> -0.28, ex best 10 -0.72 -> -1.16 (23% of OOS days)
+    btc sleeve gated           no IS bucket below 0 (worst inverted 0.77)
+    btc sleeve                 no IS bucket below 0 (worst inverted 1.13)
+    btc capitulation           no IS bucket below 0 (worst normal 1.14)
+    shell shorts               no IS bucket below 0 (worst normal 1.45)
+    noise short                skip inverted IS  0.65 ->  0.91 | OOS  0.32 ->  0.09, ex best 10 -1.34 -> -1.76 (23% of OOS days)
+    short QQQ                  skip inverted IS -0.77 -> -0.45 | OOS -0.90 -> -0.80, ex best 10 -1.78 -> -1.78 (23% of OOS days)
+    atm short                  skip normal   IS -0.36 ->  0.07 | OOS  0.42 -> -0.11, ex best 10 -0.22 -> -1.18 (77% of OOS days)
+    cef long/short             no IS bucket below 0 (worst inverted 0.08)
+    etf resid                  skip inverted IS -1.14 -> -0.74 | OOS -1.54 -> -1.24, ex best 10 -2.35 -> -2.11 (23% of OOS days)
+    fx carry                   skip inverted IS -0.37 ->  0.62 | OOS  0.18 ->  0.17, ex best 10 -0.44 -> -0.53 (23% of OOS days)
+    short VXX                  skip normal   IS  0.51 ->  1.06 | OOS -0.51 -> -0.78, ex best 10 -1.34 -> -1.47 (77% of OOS days)
+    etf trend                  skip inverted IS  0.38 ->  0.89 | OOS -1.03 -> -1.01, ex best 10 -1.70 -> -1.74 (23% of OOS days)
+
+=== bill carry on the main mix, by year: total CAGR, bills alone, CAGR of the excess over bills, Sharpe on total vs excess ===
+  2020: DTB3 0.13%  total 158.4%  bills  0.1%  excess 158.1%  Sharpe 3.97 -> 3.96
+  2021: DTB3 0.05%  total  25.8%  bills  0.0%  excess  25.7%  Sharpe 1.49 -> 1.49
+  2022: DTB3 2.02%  total  69.8%  bills  2.0%  excess  66.4%  Sharpe 3.17 -> 3.06
+  2023: DTB3 5.07%  total  90.5%  bills  5.2%  excess  81.1%  Sharpe 3.69 -> 3.40
+  2024: DTB3 4.97%  total  35.9%  bills  5.1%  excess  29.3%  Sharpe 1.87 -> 1.58
+  2025: DTB3 4.07%  total  70.1%  bills  4.1%  excess  63.3%  Sharpe 3.38 -> 3.13
+  2026: DTB3 3.78%  total  62.3%  bills  3.9%  excess  56.2%  Sharpe 3.27 -> 3.02
+  all: Sharpe on total 2.97 -> on excess 2.81; IS 3.10 -> 3.00; OOS 2.80 -> 2.54
+  mix scripts' bill series, sum by year: 2020 +0.05%, 2021 -0.10%, 2022 +0.05%, 2023 -0.08%, 2024 +0.05%, 2025 -0.05%, 2026 -0.06%
+time="2026-12-25T21:16:19-05:00" level=warning msg="Found orphan containers (deck-rotation-5df245-thetaterminal-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container deck-rotation-5df245-backend-run-992168069c67 Creating 
+ Container deck-rotation-5df245-backend-run-992168069c67 Created
