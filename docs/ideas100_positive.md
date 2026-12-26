@@ -15,3 +15,19 @@ Near-misses (real effect, not enough at the stack level):
 - 1 open-interest wall strike: put Sharpe 1.59 vs 1.42 in both halves, beats 99th placebo; stack splice flat (2.49 vs 2.48).
 - 28 inverted, ITB while lumber PPI 3m change < 0 (25% on margin over the stack): 51.87/2.45 vs 44.90/2.36, IS 2.68 vs 2.53, OOS Sharpe ties (2.17), positive every year. `ideas100_21_36.md`.
 - 84 eggs: CALM 25% on margin while BLS egg price 3m change > +20% (45-day lag): 48.31/2.45, IS 2.62, OOS 2.26, drop top 10 days 2.15; 6/6 episodes positive, best removed 2.40; n = 6, paper-trade first.
+
+## Against the main strategy, no margin (2026-12-26, `engine/reports/ideas100_mix_new.md`)
+Main strategy = unlevered idle-capital-to-stack mix (`engine/reports/mix_sweep.md`): 67.3 / 2.97 / -12.5, OOS Sharpe 2.80.
+Each lead added as an overlay that takes capital from the stack (no margin), weights refit on IS.
+
+| Lead | Weight | Full CAGR / Sharpe / DD | OOS CAGR / Sharpe | Note |
+|---|---|---|---|---|
+| Egg price -> Cal-Maine (CALM) | 12% | 68.2 / 3.00 / -11.2 | 56.6 / 2.87 (main 55.3 / 2.80) | only lead that lifts the main strategy; drop top 10 days 2.74 vs 2.71; peak use 116% of equity; n = 6 |
+| Crypto rotation (87) | 2% | 69.2 / 2.97 | 2.79 | redundant: main already holds three BTC sleeves |
+| SMH put (6) | 0% | - | - | adds nothing without margin |
+| Timing by "QQQ puts cheap" / "QQQ calm" | - | at best 69.4 / 2.95 | 2.76 | calm weeks are the stack's best weeks; moving capital out then costs more |
+
+**Cal-Maine Foods (CALM)**: largest US egg producer (~20% of US eggs). Sells mostly at spot-linked prices, so earnings
+jump when egg prices spike (bird-flu culls, 2022-23 and 2024-25). Rule: hold CALM while the BLS average egg price (FRED
+APU0000708111) is up > 20% over 3 months, counted 45 days after month-end (publication lag). Risks: 6 episodes since 2020,
+one stock, bird-flu driven, variable dividend (~1/3 of profit). Status: paper-trade first.
