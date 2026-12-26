@@ -38,6 +38,7 @@ on full history.
 | hindsight tangency of all streams | 3.10 ex, IS 3.89, OOS 3.40 | upper bound only; IS-fit scored OOS 1.46 |
 
 ## Tested, small or OOS-only (not adopted)
+- Discounted cash flow gate on shares leg / buyback day trade (value >= market cap): main mix 67.5 / 2.98 -> 64.8-66.2 / 2.88-2.95, OOS no better. `reports/dcf_gate.md`
 - Put hedge QQQ day<-2%, 3% OTM, 7d, hold 5, 0.25%: 46.91 / 2.46 / -10.98 vs 47.83 / 2.45 (IS -0.05, OOS +0.08). `reports/stack_put_hedge.md` Tuned (432 variants): day<-2.5%, 3% OTM, 14d, hold 10, 0.5%: IS 51.03/2.69/-5.83, OOS 42.69/2.35/-9.22; trade sum <0 in every variant. Keep as lead (insurance). `reports/stack_put_hedge_tuned.md`
 - 9-stream blend 2.43 ex (OOS 2.23): +0.01 over the stack + RSI(2) for 8 more books. `reports/best_sharpe_summary.md`
 - Treasury month-end, IEF last 3 days: 0.87 ex alone, +0.06 to the stack. `reports/tsy_month_end.md`. Perfected 2026-12-24 (IEI last 4): no out-of-sample gain on the mix, negative alone at 5 bp: refuted, `reports/tsy_month_end_perfect.md`
