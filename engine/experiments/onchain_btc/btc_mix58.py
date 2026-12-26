@@ -19,7 +19,6 @@ for i, t in enumerate(idx):
     nupl_dca.iloc[i] = cur
 
 S = pd.read_parquet('../../.cache/combo_longonly3_S.parquet'); bill, ix = S.pop('bill'), S.index; IS = ix < pd.Timestamp('2024-01-01')
-assert bill[ix.year == 2023].sum() > .03, "stale combo_longonly3_S.parquet (BIL bills ~0%): rerun engine.experiments.swing_wheel.combo_longonly3"
 q = yf.download('QQQ', start='2018-01-01', progress=False, auto_adjust=True).Close.squeeze(); q.index = q.index.tz_localize(None)
 gate = (q > q.rolling(200).mean()).reindex(idx, method='ffill').fillna(False)
 on_us = lambda x: (1 + x).cumprod().reindex(ix, method='ffill').pct_change().fillna(0)   # calendar-day BTC returns -> US sessions

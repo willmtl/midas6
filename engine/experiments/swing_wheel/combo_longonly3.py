@@ -23,8 +23,7 @@ from engine.experiments.vwap_fade import bars1
 
 X = pd.read_parquet('engine/.cache/combo_all_X.parquet')
 ix = sess[sess >= X.index[0]]
-tb = data.fred('DTB3'); tb.index = pd.to_datetime(tb.index)
-bill = tb.sort_index().shift().reindex(ix, method='ffill') / 100 / 252   # 3-month bill, prior day (BIL's raw close drops its payouts: ~0%/yr)
+bill = data.bars('BIL').close.astype(float).pct_change().reindex(ix).fillna(0)
 g = pd.Series(np.where((vol5 > .35).shift(1).fillna(False), .5, 1.), sess)
 
 T3 = pd.read_csv('engine/.cache/swing_entry3.csv', parse_dates=['d_in', 'd_out'])
@@ -52,7 +51,6 @@ nb = nb.where(~(z > z[:'2023'].quantile(.8)), 0)
 S = pd.DataFrame({'G': (g * base).reindex(ix) - g.reindex(ix) * bill, 'P': P.reindex(ix), 'bcs': bcs.reindex(ix),
                   'rsi2': X.rsi2.reindex(ix), 'cef': X['cef long cheap q'].reindex(ix), 'bb': bb.reindex(ix),
                   'nb': nb.reindex(ix)}).fillna(0)
-S.assign(bill=bill).to_parquet('engine/.cache/combo_longonly3_S.parquet')   # read by combo58_shares_entry.py, btc_mix58.py
 IS = ix < pd.Timestamp('2024-01-01')
 q = c.reindex(ix)
 REG = {'trend': (q > c.rolling(200).mean().reindex(ix)),

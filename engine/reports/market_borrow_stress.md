@@ -56,24 +56,3 @@ Hold 20, dip + stress, placebo = share of 300 circular shifts >= real median.
 | all, fee >= 20% | +2.39 (19) / 11% | — | +2.37 (23) / 25% |
 
 No subset is clearly better. Price $20+ is a hair better on all three ETFs but within noise and picked after the fact; every size bucket alone is weaker or inconsistent (top 500 fails on IWM, mid fails on QQQ). The 5% fee cut beats 1% and 20%. Keep the whole universe: breadth is the signal.
-
-## Market-cap weighting (2026-12-26, `engine/experiments/market_borrow_stress_mcap.py`)
-
-User idea: weight each name by market cap instead of counting names equally. Market cap = SEC dei
-EntityCommonStockSharesOutstanding (usable 10 days after its date) x previous raw close, 50M-5T band; 5,990 of 10,699
-universe tickers have SEC shares. Weighted hard-to-borrow share = sum(w * [fee >= 5%]) / sum(w). Same dip + stress rule,
-300-draw placebo. Output: `market_borrow_stress_mcap.txt`, rows `market_borrow_stress_mcap_rows.csv`.
-
-Weighted share medians: equal weight 8.7%, sqrt market cap 1.5%, dollar volume 2.0%, market cap 0.9%.
-Hard-to-borrow names are small, so cap weighting leaves a near-empty, noisy series.
-
-| weight | IWM med (n) / placebo | QQQ | SPY |
-|---|---|---|---|
-| equal weight (current) | +4.90 (13) / 0.0% | +5.53 (14) / 0.3% | +4.55 (15) / 0.0% |
-| sqrt market cap | +3.67 (19) / 1.7% | +3.97 (21) / 3.7% | +2.45 (22) / 24% |
-| market cap | +3.02 (26) / 3.3% | +3.04 (25) / 19% | +2.85 (27) / 13% |
-| dollar volume | +1.07 (23) / 43% | +1.37 (23) / 70% | +2.19 (26) / 32% |
-
-Dip alone: IWM +0.58, QQQ +1.98, SPY +1.72. Every weighting is positive, but equal weight is best on all three ETFs
-and is the only one that passes placebo everywhere. Verdict: keep equal weight. (The script's "corr with equal weight"
-and "coverage" lines are mislabeled, so ignore them; the trade results are unaffected.)

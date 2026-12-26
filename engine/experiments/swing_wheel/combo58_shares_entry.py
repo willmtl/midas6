@@ -9,7 +9,6 @@ import exchange_calendars as xc
 
 S = pd.read_parquet('engine/.cache/combo_longonly3_S.parquet')
 bill, ix = S.pop('bill'), S.index
-assert bill[ix.year == 2023].sum() > .03, "stale combo_longonly3_S.parquet (BIL bills ~0%): rerun engine.experiments.swing_wheel.combo_longonly3"
 IS = ix < pd.Timestamp('2024-01-01')
 sess = xc.get_calendar('XNYS').sessions_in_range('2019-01-01', '2026-12-31')
 T = pd.read_csv('engine/.cache/swing_entry.csv', parse_dates=['d_in', 'd_out'])

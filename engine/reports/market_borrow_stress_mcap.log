@@ -43,26 +43,29 @@ shares 10000 5612
 shares 10250 5749
 shares 10500 5896
 tickers with SEC shares 5990 of 10699
-mcap coverage median 105% of universe names; weighted htb share medians: dollar volume 2.0%, equal weight (current) 8.7%, market cap 0.9%, sqrt market cap 1.5%
-corr of z-scores with equal weight: dollar volume 1.00, equal weight (current) 0.61, market cap 0.20, sqrt market cap 0.35
+time="2026-12-25T20:20:11-05:00" level=warning msg="Found orphan containers (deck-rotation-5df245-thetaterminal-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container deck-rotation-5df245-backend-run-f351fa0ea1c8 Creating 
+ Container deck-rotation-5df245-backend-run-f351fa0ea1c8 Created 
+AttributeError: 'float' object has no attribute 'sqrt'
 
-IWM: dip alone median +0.58; all-days next-20 median +1.02
-  dollar volume            dip+stress n 23 med +1.07 IS +1.07 OOS n 6 -2.74 | placebo >= real 42.7% | top quintile next 20 IS +3.12 OOS +1.46
-  equal weight (current)   dip+stress n 13 med +4.90 IS +3.39 OOS n 2 +9.52 | placebo >= real  0.0% | top quintile next 20 IS +2.87 OOS +3.64
-  market cap               dip+stress n 26 med +3.02 IS +3.73 OOS n 6 +1.43 | placebo >= real  3.3% | top quintile next 20 IS +1.59 OOS +1.61
-  sqrt market cap          dip+stress n 19 med +3.67 IS +3.67 OOS n 4 +6.90 | placebo >= real  1.7% | top quintile next 20 IS +1.51 OOS +1.76
+The above exception was the direct cause of the following exception:
 
-QQQ: dip alone median +1.98; all-days next-20 median +2.00
-  dollar volume            dip+stress n 23 med +1.37 IS +2.15 OOS n 6 -1.89 | placebo >= real 70.0% | top quintile next 20 IS +2.64 OOS +2.87
-  equal weight (current)   dip+stress n 14 med +5.53 IS +4.76 OOS n 3 +8.60 | placebo >= real  0.3% | top quintile next 20 IS +3.27 OOS +4.51
-  market cap               dip+stress n 25 med +3.04 IS +2.19 OOS n 5 +3.04 | placebo >= real 18.7% | top quintile next 20 IS +4.04 OOS +1.42
-  sqrt market cap          dip+stress n 21 med +3.97 IS +4.06 OOS n 5 +3.04 | placebo >= real  3.7% | top quintile next 20 IS +2.88 OOS +2.64
-
-SPY: dip alone median +1.72; all-days next-20 median +1.63
-  dollar volume            dip+stress n 26 med +2.19 IS +4.11 OOS n 7 +1.33 | placebo >= real 31.7% | top quintile next 20 IS +2.16 OOS +2.35
-  equal weight (current)   dip+stress n 15 med +4.55 IS +4.50 OOS n 3 +4.68 | placebo >= real  0.0% | top quintile next 20 IS +3.02 OOS +3.00
-  market cap               dip+stress n 27 med +2.85 IS +4.46 OOS n 6 +2.43 | placebo >= real 13.3% | top quintile next 20 IS +2.03 OOS +1.55
-  sqrt market cap          dip+stress n 22 med +2.45 IS +3.45 OOS n 6 +1.99 | placebo >= real 24.3% | top quintile next 20 IS +1.87 OOS +1.86
-time="2026-12-25T21:57:58-05:00" level=warning msg="Found orphan containers (deck-rotation-5df245-thetaterminal-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
- Container deck-rotation-5df245-backend-run-551fa1283283 Creating 
- Container deck-rotation-5df245-backend-run-551fa1283283 Created
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/app/engine/experiments/market_borrow_stress_mcap.py", line 36, in <module>
+    W = {'equal weight (current)': F.notna().astype(float), 'market cap': MC, 'sqrt market cap': np.sqrt(MC),
+                                                                                                 ^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pandas/core/generic.py", line 2006, in __array_ufunc__
+    return arraylike.array_ufunc(self, ufunc, method, *inputs, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pandas/core/arraylike.py", line 445, in array_ufunc
+    result = mgr.apply(getattr(ufunc, method))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pandas/core/internals/managers.py", line 454, in apply
+    applied = b.apply(f, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pandas/core/internals/blocks.py", line 354, in apply
+    result = func(self.values, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: loop of ufunc does not support argument 0 of type float which has no callable sqrt method

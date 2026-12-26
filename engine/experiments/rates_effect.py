@@ -7,9 +7,8 @@ over bills, 2020-03 -> 2026-12. Rates from FRED: DTB3 (3-month bill), DGS10 (10-
 2) Same day: excess return on the 10% of days with the biggest 10y / 2y rise and fall (mean, median), and OLS beta per +10 bp.
 3) Gate: drop a stream to bills in its worst IS (2020-23) trend bucket when that bucket's IS Sharpe < 0, read OOS 2024+ once.
 4) Bill carry: what the bill rate adds to total CAGR (mechanical: idle capital and margin cash earn it).
-Bills: the mix scripts' `bill` was BIL's unadjusted close change (~0%/yr, distributions dropped); fixed to DTB3 in combo_longonly3.py
-2026-12-26, so every stream here is already excess over DTB3/252 (prior day). The first version subtracted DTB3 again, which
-double-counted bills on the streams that were already excess (rsi2, cef: combo_is_fit.py).
+Bills: the mix scripts' `bill` is BIL's unadjusted close change (~0%/yr, distributions dropped), so their streams are total returns,
+not excess; the stack accrues DTB3 on its cash (engine/backtest.py). Here excess = stream - DTB3/252 (prior day).
 Caveat: the level regimes line up with calendar years (zero rates 2020-21, hikes 2022-23, high/cutting 2024+), so they are one path,
 not repeated samples; the 63-day trend buckets alternate and are the only ones a gate can be tested on.
 Usage: python -m engine.experiments.rates_effect > engine/reports/rates_effect.txt"""
@@ -26,6 +25,7 @@ r['DGS2'] = r.DGS10 - r.T10Y2Y
 same = r.diff().reindex(ix) * 100                                     # bp, the day's own move (not tradable, sensitivity only)
 p = r.shift().reindex(ix, method='ffill')                             # known at the prior close
 rf = p.DTB3 / 100 / 252
+E = E.sub(rf, axis=0)                                                 # real excess over the 3-month bill
 ch = (r - r.shift(63)).shift().reindex(ix, method='ffill')
 REG = {
     'bill level': pd.cut(p.DTB3, [-1, 1, 4, 99], labels=['<1%', '1-4%', '>=4%']),

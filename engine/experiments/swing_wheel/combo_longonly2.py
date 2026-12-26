@@ -14,8 +14,7 @@ from engine.experiments.bull_call.bull_call_ivr import shares, book
 
 X = pd.read_parquet('engine/.cache/combo_all_X.parquet')
 ix = sess[(sess >= X.index[0]) & (sess <= X.index[-1])]
-tb = data.fred('DTB3'); tb.index = pd.to_datetime(tb.index)
-bill = tb.sort_index().shift().reindex(ix, method='ffill') / 100 / 252   # 3-month bill, prior day (BIL's raw close drops its payouts: ~0%/yr)
+bill = data.bars('BIL').close.astype(float).pct_change().reindex(ix).fillna(0)
 g = pd.Series(np.where((vol5 > .35).shift(1).fillna(False), .5, 1.), sess)
 P = book({i: shares(r) for i, r in zip(T.index, T.itertuples())}, list(T.index))[1]
 S = pd.DataFrame({'G': (g * base).reindex(ix) - g.reindex(ix) * bill, 'P': P.reindex(ix).fillna(0),
