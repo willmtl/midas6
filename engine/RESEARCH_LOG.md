@@ -18712,3 +18712,13 @@ Report engine/reports/goal_round10.md. Targets 40-80%: at main weights +0.01 Sha
 - 326 sigma trigger (ret >= 1.75 x 60-day sd and >= 2.5%): 60.8 / 2.66; vs baseline +0.2/-0.02, +0.6/+0.03, +0.1/+0.00; vs rebuilt base +0.9/+0.03, +0.6/+0.02, +0.7/+0.03; 40 trades changed, -6.1% without its 10 best diff days, 1.5 and 2.25 sd negative: fragile, paper only. 2.0 sd fails OOS.
 - 327 ATR pullback, 328 volume confirmation, 329 close location, 330 idiosyncratic move, 331 red-QQQ size-up, 332 gap vs intraday built, 333 earnings size-up, 334 range position, 335 lone / thrust day, 336 second-day hold, 337 quiet pullback, 338 pullback speed: all killed. Filters sort trades per trade but removed trades are still positive and freed slots refill with average trades; random removal costs the same.
 - Report: engine/reports/ideas100d_326_338_signals.md (raw engine/reports/ideas100d_out/n326_338_raw.txt); scripts engine/experiments/ideas100d/swing_feat.py, sh.py, n326_338.py, n326x.py; cache engine/.cache/ideas100d_swing_feat.csv
+
+## 2026-12-27 Ideas 375-381: BTC sleeves inside the main strategy
+- Froth trim on the ungated sleeve (375): killed. One episode (2021), IS -1.4 CAGR, every threshold neighbour loses.
+- Stablecoin supply growth size-up (376): killed. IS +1.6 but OOS -0.0 and Sharpe down everywhere; random-shift control beats it OOS.
+- Capitulation sleeve in three tranches (377): no effect (the live leg is already a weekly dollar-cost average); lump-entry variant fails the 2020 episode (-2.5% of equity).
+- Gate confirmation by 2 closes (378): formal pass in IS / OOS / ex-top-10 (+0.1 / +0.0 / +0.1 CAGR, Sharpe +0.00) on only 2 avoided flips. Fragile.
+- BTC drift band (379): daily IBIT resize costs only -0.07% of equity at 5 bp; a 20% band cuts IBIT trades 82% with Sharpe within 0.02. Operational option, not an edge. Weekend look-ahead found and fixed in the harness.
+- BTC legs at IBIT hours (380): REALISM CUT. Executing at IBIT closes costs about -1.5 OOS CAGR / -0.05 Sharpe; holding Friday's position over the weekend costs about 1.4 IS points. EODHD eod5m BTC-USD at 16:00 ET is unreliable (corr 0.83 with IBIT).
+- Ungated sleeve via a 0.80-delta 1-year IBIT call (381): killed on a Black-Scholes proxy (no IBIT LEAPS on disk): OOS -1.1 / -0.06, extrinsic ~10% of spot a year.
+- Report: `engine/reports/ideas100d_375_381_btc_sleeves.md`.

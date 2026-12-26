@@ -394,13 +394,13 @@ Caveats: 12-25 #6, #28, #84, #87 beat the stack only on margin; `ideas100_rejudg
 | 372 | 2026-12-27 | 372 | Assigned shares count toward the shares-leg budget | untested | new_ideas_2026-12-27.md | |
 | 373 | 2026-12-27 | 373 | Calendar on the overlays-x0.5 days kept at full size | untested | new_ideas_2026-12-27.md | |
 | 374 | 2026-12-27 | 374 | Assigned-shares call at the next weekly vs the same-day expiry | untested | new_ideas_2026-12-27.md | |
-| 375 | 2026-12-27 | 375 | Froth trim on the ungated BTC sleeve | untested | new_ideas_2026-12-27.md | |
-| 376 | 2026-12-27 | 376 | Stablecoin supply growth as a size-up for the gated sleeve | untested | new_ideas_2026-12-27.md | |
-| 377 | 2026-12-27 | 377 | Capitulation sleeve entered in three tranches | untested | new_ideas_2026-12-27.md | |
-| 378 | 2026-12-27 | 378 | Gate confirmation for the gated sleeve | untested | new_ideas_2026-12-27.md | |
-| 379 | 2026-12-27 | 379 | BTC drift band instead of daily resizing | untested | new_ideas_2026-12-27.md | |
-| 380 | 2026-12-27 | 380 | BTC sleeve in IBIT hours only | untested | new_ideas_2026-12-27.md | |
-| 381 | 2026-12-27 | 381 | Ungated sleeve via an IBIT 0.80-delta long-dated call | untested | new_ideas_2026-12-27.md | |
+| 375 | 2026-12-27 | 375 | Froth trim on the ungated BTC sleeve | tested-refuted | ideas100d_375_381_btc_sleeves.md | 2.0/1.6: IS -1.4, OOS +0.0, ex-top10 -0.7; 1 episode (2021) |
+| 376 | 2026-12-27 | 376 | Stablecoin supply growth as a size-up for the gated sleeve | tested-refuted | ideas100d_375_381_btc_sleeves.md | IS +1.6 / -0.01, OOS -0.0 / -0.01, ex-top10 +0.4 / -0.01; random-shift control beats rule OOS |
+| 377 | 2026-12-27 | 377 | Capitulation sleeve entered in three tranches | tested-neutral | ideas100d_375_381_btc_sleeves.md | DCA already gradual: ~0 everywhere; lump variant 2020 episode -2.5% |
+| 378 | 2026-12-27 | 378 | Gate confirmation for the gated sleeve | fragile positive | ideas100d_375_381_btc_sleeves.md | IS +0.1, OOS +0.0, ex-top10 +0.1, Sharpe +0.00; 2 avoided flips |
+| 379 | 2026-12-27 | 379 | BTC drift band instead of daily resizing | tested-neutral (cost check) | ideas100d_375_381_btc_sleeves.md | daily resize costs -0.07%; 20% band cuts IBIT trades 82%, Sharpe within 0.02 |
+| 380 | 2026-12-27 | 380 | BTC sleeve in IBIT hours only | realism cut (flagged) | ideas100d_375_381_btc_sleeves.md | IBIT-close execution: OOS -1.5 / -0.05, IS +0.0, ex-top10 -0.4 |
+| 381 | 2026-12-27 | 381 | Ungated sleeve via an IBIT 0.80-delta long-dated call | tested-refuted | ideas100d_375_381_btc_sleeves.md | Black-Scholes proxy: OOS -1.1 / -0.06; call minus shares -2.4% |
 | 382 | 2026-12-27 | 382 | Funding order when overlays are busy | untested | new_ideas_2026-12-27.md | |
 | 383 | 2026-12-27 | 383 | Put credit spread on overlay-heavy weeks | untested | new_ideas_2026-12-27.md | |
 | 384 | 2026-12-27 | 384 | Shares-leg trades via 0.80-delta calls in liquid names | untested | new_ideas_2026-12-27.md | |

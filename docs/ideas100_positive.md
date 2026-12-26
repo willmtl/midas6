@@ -94,3 +94,11 @@ Deltas vs baseline 60.3 / 2.66 / -12.4, as IS / OOS / without top 10 days (CAGR 
 - **Sigma trigger for the shares leg (idea 326):** signal day return >= 1.75 x 60-day sd and >= 2.5% instead of a flat 4%: 60.8 / 2.66 / -12.4;
   +0.2/-0.02, +0.6/+0.03, +0.1/+0.00 vs baseline (+0.9/+0.03, +0.6/+0.02, +0.7/+0.03 vs the like-for-like rebuilt base). 40 trades changed,
   -6.1% without its 10 best diff days, 1.5 / 2.25 sd negative. Fragile; paper only. Report: `engine/reports/ideas100d_326_338_signals.md`.
+
+## Ideas 100d batch 375-381 (2026-12-27): BTC sleeves
+- **378 Gate confirmation for the gated BTC sleeve (FRAGILE):** the QQQ 200-day gate switches only after 2 consecutive closes.
+  Main strategy 60.4 / 2.67 / -12.4; IS +0.1 / +0.00, OOS +0.0 / +0.00, ex-top-10 +0.1 / +0.00. Rests on 2 avoided flips
+  (+0.40% of equity, -0.04% without its 10 best diff days). Harmless as an execution rule; not an edge.
+- **380 REALISM FLAG (cuts the baseline):** executing the BTC legs at IBIT closes (15:50 decision, weekend held) costs about
+  **-1.5 OOS CAGR points and -0.05 OOS Sharpe**. Read the main strategy's BTC contribution that much lower live.
+- Report: `engine/reports/ideas100d_375_381_btc_sleeves.md`.
