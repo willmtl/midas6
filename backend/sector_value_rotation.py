@@ -84,6 +84,7 @@ for col in ("spec_z", "comp_z"):
     ic = z.rank(axis=1).corrwith(ret_rk, axis=1, method="pearson").dropna()
     print(f"IC {col}: mean {-ic.mean():+.3f} (positive = cheap outperforms), t {-ic.mean() / ic.std() * len(ic) ** .5:+.2f}, n {len(ic)}")
 
+df.pivot_table(index="month", columns="etf", values="spec_z").to_csv(os.path.join(os.path.dirname(os.environ.get("SCAN_CSV", "/app/.data/x")), "sector_spec_z.csv"))  # for engine/experiments/swing_wheel/cheap_sector_wheel.py
 last = df[df.month == df.month.max()].set_index("etf")
 print(f"\n== today ({df.month.max().date()}): cheapest first, metric z vs own history")
 cols = ["pe", "pb", "ps", "ev_ebit", "p_fcf", "p_ocf", "spec_z", "comp_z"]
