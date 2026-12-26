@@ -18846,3 +18846,18 @@ refit; the rerun 4x row equals the logged stack exactly. Deltas vs baseline 60.3
   -0.3% without its own best days. FRAGILE, paper only (in docs/ideas100_positive.md).
 - 374 assigned-shares 0.50 call at ~10 DTE: -7.3/-0.23, -1.9/-0.03, -4.4/-0.16; ~14 DTE +4.4/-0.05, -5.6/-0.47, -0.9/-0.23. Killed.
 Batch 326-374 done: positives 365 (sector-driven gap skip) and 365+355 (with the 5-day run-up skip); fragile 326, 348, 373.
+## Oil implied vol (OVX) as a gate for selling USO / XLE puts: refuted (2026-12-26)
+`engine/experiments/oil/ovx_puts.py`, report `engine/reports/oil_ovx_puts.md`. Weekly 0.25-delta 30-DTE put at 15:50, bid fill, held to
+expiry; USO 2020-06..2026-11 (15:50 chains fetched for this, `fetch_uso_1550.py`), XLE 2020-2025.
+- USO always sell: median +1.55% IS / +1.26% OOS per trade, hit 90 / 86%, mean without top 5 +1.10 / +0.66%, worst -12.6% (2026-06).
+  This is oil's 2020-26 bull run, not an implied vol edge.
+- OVX / realized > 1.0, 1.2, 1.5: median and tail worse than always sell in both halves; the cheap control (<= 1.0, n 47) did best.
+- OVX > 45: IS median +2.09%, 5% tail +0.18%; OOS median +2.12% but tail -8.0%, worst -12.6%, mean without top 5 +0.55% < always sell.
+- XLE always sell: median +1.42 / +0.82%, but IS sum -6% (2020 crash -49%); OVX gates no better. Refuted.
+
+## OPEC+ meeting days: USO long straddle and short iron fly both refuted (2026-12-26)
+`engine/experiments/oil/opec_options.py`, report `engine/reports/oil_opec_options.md`. 51 meetings 2020-06..2025 (dates from memory,
+unverified), 15:50 entry before, exit on/after; control = 3,190 other session pairs.
+- Realized / per-session implied median 0.87 vs 0.79 control: OPEC moves a bit bigger, still below price.
+- Long straddle median -0.56% IS (= control) / -1.06% OOS (control -0.66%); without top 5 -0.79 / -1.50%.
+- Short iron fly 1.0x median -0.47% / -0.68% of spot (control -0.43 / -0.64%): a USO round trip costs about 0.4-0.6% of spot. Refuted.
