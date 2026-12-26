@@ -18621,3 +18621,19 @@ sleeve (short side via PSQ, capital counted) gets weight 0 at main return in eve
 - 55 QQQ beta budget <= 1.0: 60.7 / 2.68 / -11.6, OOS +0.7 / +0.05, IS flat (never fires in IS), -5.1% without its 10 best diff days.
   Watch item, not a positive.
 - Status: weak candidate, not adopted; paper-follow; user decision needed for plan_live.
+
+## 2026-12-27 Master idea index (1-425) and 100 new ideas for the main strategy (`reports/ideas_master.md`, `reports/new_ideas_2026-12-27.md`)
+- Master index: every idea in new_ideas_2026-12-24 (25), 12-25 (100), 12-26 (100) and 12-26b (100) numbered 1-325 in list
+  order (N = 325; the 12-24 "Suggested first pass" and 12-26b "Test first" lists are summaries, not ideas). Each row: global #,
+  source + local #, name, status, report. Counts 1-325: tested-refuted 231, blocked 33, weak lead 25, positive 3
+  (12-25 #8 NDX/XND tax, 12-26 #47 IBIT covered call OOS-only, 12-26b #58 drawdown attribution), pending 33
+  (12-26b #68-100 = global 293-325, batch running in another agent; update from its reports).
+- New ideas 326-425 (all untested), aimed at higher CAGR and Sharpe of the unlevered main mix (baseline 60.3 / 2.66 / -12.4):
+  shares-leg signals (326-338), shares-leg confirmation from data on disk (339-347), slots and sizing (348-354), buyback day
+  trade (355-365), stack legs inside the main (366-374), BTC sleeves (375-381), capital efficiency without margin (382-387),
+  mix weights / gates / interactions (388-399), new buy-only sleeves (400-404), execution / cost / tax (405-414), robustness
+  checks (415-425). Buy-only, gross <= 100%, strikes by delta, 15:50 fills; hedges, calm-week timing and prediction-market /
+  Binance / Deribit signals avoided. Dedup by grep of RESEARCH_LOG and engine/reports.
+- Ranked first: drop the monthly and held-shares put spreads inside the main; funding order (cut the cash-secured put before
+  the calendars); shares-leg trades via 0.80-delta calls; replace stale losers when slots are full; sigma trigger.
+- Status: idea list only, nothing tested.
