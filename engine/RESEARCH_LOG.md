@@ -18557,6 +18557,26 @@ sleeve (short side via PSQ, capital counted) gets weight 0 at main return in eve
 - Failed: cut all overlays, cut stack, UUP hedge sleeve 5-30%, leverage on falling dollar (245).
 - Status: candidate, not adopted; paper-follow; user decision needed for plan_live.
 
+## (251) Market-wide short dynamics: short-interest change no use; dip + LOW daily short-volume ratio is a lead (2026-12-26)
+- `engine/experiments/market_short_interest_dynamics.py`, report `engine/reports/market_short_interest_dynamics.md`.
+- Change in cap-weighted % shorted over 1 / 2 FINRA reports (2018-26): covering or building fast after a dip is no better than the dip alone (placebo 6-70%).
+- FINRA daily short-volume ratio (off-exchange, 2009-08..2026-12), z over 252 sessions; ETF dip (20-session return < IS 33rd pct) + ratio z < IS 20th pct,
+  buy next open, hold 20 sessions: IWM n 49 median +2.93 (dip alone +0.89), ex-top-5% +2.74, IS +3.03 / OOS +2.86 (n 10), placebo 0.7%;
+  QQQ n 54 +2.98, OOS +1.98, placebo 3.3%; SPY n 48 +2.74, OOS +2.48, placebo 1.3%. High ratio + dip: nothing.
+- Caveats: 12 dip tests per ETF, three correlated ETFs = one finding; off-exchange only, market-maker shorts inflate the ratio.
+- Status: lead; next overlap with borrow stress and gate / sizing on the main strategy.
+
+## (252) Borrow stress on the shares leg (4% rule): no use (2026-12-26)
+- `engine/experiments/swing_wheel/goal_stress_shares.py`, report `engine/reports/goal_stress_shares.md`.
+- Per trade: stress high +20.0% median vs +9.4% not high, but IS +20.0 / OOS +4.4 vs IS +4.3 / OOS +16.0: reverses out of sample.
+- Main strategy refit: no rule beats all trades (Sharpe 2.92) or the x1.5-everything control (2.94, OOS 2.73).
+- Status: refuted for single stocks; borrow stress stays an IWM / QQQ dip signal.
+
+## (253) FINRA % shorted filter on the buyback day trade: no use (2026-12-26)
+- `engine/experiments/swing_wheel/goal_short_buyback.py`, report `engine/reports/goal_short_buyback.md`.
+- 665 events; per trade >= 7.6% shorted +1.06% median (OOS +0.95) vs < 2% +0.77% (OOS +0.07): shorted names slightly better.
+- Main strategy refit: avoid filter (skip >= 7.6%) Sharpe 2.88 vs 2.92, OOS 2.58 vs 2.68; other tilts flat.
+- Status: refuted as a filter; buyback leg unchanged.
 ## 2026-12-26 Ideas 100c 2, 5, 7, 9, 13, 14, 16: put-leg rules inside the live stack (reports/ideas100c_02_05_07_09_13_14_16_stack_variants.md)
 - Baseline (rerun main): 60.3 / 2.66 / -12.4; IS 70.5 / 2.93; OOS 48.1 / 2.29; without the top 10 days 49.9 / 2.39.
 - Refuted: earnings-week half size (OOS -4.1 CAGR), pullback delta (IS -2.2), wide-spread Friday moved to Monday (IS -6.9; 10% gate also fails),
