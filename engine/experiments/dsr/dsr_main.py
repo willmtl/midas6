@@ -4,13 +4,16 @@ weights W1) and the plain stack, at several trial counts N. Null variance of tri
 Usage: python -W ignore -m engine.experiments.dsr.dsr_main > engine/reports/dsr_main.txt"""
 src = open('engine/experiments/swing_wheel/bills_fix_rescore.py').read()
 exec(src[src.index("src = open"):src.index('def line')])
-from scipy.stats import norm, skew, kurtosis
+from statistics import NormalDist
+norm = NormalDist()
+skew = lambda x: (((x - x.mean()) / x.std()) ** 3).mean()
+kurtosis = lambda x, fisher=False: (((x - x.mean()) / x.std()) ** 4).mean()
 
 
 def dsr(e, N):
     T = len(e); s = e.mean() / e.std(); g3 = skew(e); g4 = kurtosis(e, fisher=False)
     g = .5772156649
-    s0 = (1 / T) ** .5 * ((1 - g) * norm.ppf(1 - 1 / N) + g * norm.ppf(1 - 1 / (N * np.e))) if N > 1 else 0.
+    s0 = (1 / T) ** .5 * ((1 - g) * norm.inv_cdf(1 - 1 / N) + g * norm.inv_cdf(1 - 1 / (N * np.e))) if N > 1 else 0.
     return s0 * 252 ** .5, norm.cdf((s - s0) * (T - 1) ** .5 / (1 - g3 * s + (g4 - 1) / 4 * s * s) ** .5)
 
 
