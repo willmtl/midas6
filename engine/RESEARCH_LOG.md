@@ -18168,3 +18168,13 @@ Stack alone 42.1 / 2.56 / -11.0 (OOS 41.1) = best OOS CAGR; mixing only trades C
 BTC sleeve 22). Unconstrained max CAGR (bull call + BTC sleeve) overfit: OOS 17%, DD -35%. With shorting (gross <= 1): max Sharpe
 13.6 / 4.15 / -1.6 (OOS 3.01); Sharpe >= 70%: 31.8 / 3.19 / -4.5 (OOS 23.0); gain mostly CEF long/short, dead OOS. 58.1% live mix
 (58.1 / 2.98) needs leverage. Not wired live.
+
+### 2026-12-26 Calls only when options are cheap (`swing_wheel/iv_cheap_calls.py`, report `iv_cheap_calls.md`)
+Hybrid: calls at entry only if IV/RV20 < 1, IV rank < 30%, or both; else shares. Shares leg plus BTC legs (IBIT, Nov 2024+).
+Baseline (BTC legs as IBIT shares) 69.1 / 3.03. IV/RV < 1 fires on 79 of 103 trades, calls lose tails IS (ex top5 +86% vs +213%)
+and OOS (-13.0% vs +1.6%), mix 69.4 / 2.82. IV rank < 30% fires on 2 trades and 9 of 15 IBIT episodes (IBIT sleeve +6.3% vs +13.0%).
+Both: tie. Refuted.
+
+### 2026-12-26 Box-spread rate on XSP (`box_rate.py`, report `box_rate.md`)
+Last cached day 2026-12-11, 20-56 DTE: implied rate at mid 4.3-4.5%; at the touch 28%+ (spread dominates short boxes). Long
+boxes not measurable (cache <= 60 DTE). Leverage off; reference only.
