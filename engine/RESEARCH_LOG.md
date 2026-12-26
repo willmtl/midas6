@@ -18640,3 +18640,8 @@ Report engine/reports/goal_round10.md. Targets 40-80%: at main weights +0.01 Sha
 - Inverse vol (clip .25-2) and overlay momentum (126d Sharpe, k .25-1) per overlay, on top of the VIX gate; real bills.
 - Inverse vol 60-66% / 2.64-2.85, OOS down to 2.2-2.5. Momentum lifts CAGR to 75% at Sharpe 2.58; keep-return refit 70-71 / 2.69-2.75.
 - Report: engine/reports/goal_round12.md
+
+## 2026-12-26 Growth / cyclical / safety timing rules, standalone (reports/rotation_timing.md)
+- Sector SPDR groups monthly 2006-2026; rules: economic cycle (unemployment trigger + 10y-3m curve), SPY 10-month trend, 6/12m group momentum, dual, classic gauges.
+- None beats holding all three equally (12.4% / 0.76) or always growth (14.9% / 0.77); hit rate on the best group 29-35% (chance 33%); placebo p 0.36-0.94.
+- Trend rule = equal-weight CAGR with DD -37% vs -47%, all from 2008; when it says safety, growth still beats safety next month (+1.9% vs +0.8%). Refuted.
