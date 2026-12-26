@@ -9,10 +9,10 @@ import json, os
 import pandas as pd
 
 src = open("ey_explore.py").read()
-DA_MERGE = '''fr["period_end"] = pd.to_datetime(fr["period_end"])
+DA_MERGE = '''fr["period_end"] = pd.to_datetime(fr["period_end"]).astype("datetime64[ns]")
 _da = [pd.DataFrame([(t[:-5], k, v[0]) for k, v in json.load(open(f"engine/.cache/edgar/da/{t}")).items()], columns=["ticker", "period_end", "da"])
        for t in os.listdir("engine/.cache/edgar/da") if t.endswith(".json")]
-_da = pd.concat(_da).assign(period_end=lambda x: pd.to_datetime(x.period_end)).sort_values("period_end")
+_da = pd.concat(_da).astype({"ticker": fr.ticker.dtype}).assign(period_end=lambda x: pd.to_datetime(x.period_end).astype("datetime64[ns]")).sort_values("period_end")
 fr = pd.merge_asof(fr.sort_values("period_end"), _da, on="period_end", by="ticker", tolerance=pd.Timedelta(days=10), direction="nearest")
 '''
 for a, b in ((('fr = fr.sort_values(["ticker", "period_end"])\n'), DA_MERGE + 'fr = fr.sort_values(["ticker", "period_end"])\n'),
@@ -24,9 +24,11 @@ for a, b in ((('fr = fr.sort_values(["ticker", "period_end"])\n'), DA_MERGE + 'f
              # after the composite, so "value composite" stays the same four measures as in ey_explore
              ('sig["value composite"] = sig.rank(pct=True).mean(1, skipna=False)\n',
               'sig["value composite"] = sig.rank(pct=True).mean(1, skipna=False)\n'
-              '        sig["EBITDA/EV"] = ((f["oi4"] + f["da4"]) / ev).where(ev > 0).replace([np.inf, -np.inf], np.nan)\n'),
+              '        sig["EBITDA/EV"] = ((f["oi4"] + f["da4"]) / ev).where(ev > 0).replace([np.inf, -np.inf], np.nan)\n'
+              # control: D&A exists only for names in SEC's current ticker map (survivors), so FCF yield on the same names
+              '        sig["FCF yield, D&A names"] = sig["FCF yield"].where(sig["EBITDA/EV"].notna())\n'),
              ('book(leg=leg, gc=.5)', 'book(measure="EBITDA/EV", leg=leg, gc=.5)'),
-             ('("earnings yield", "FCF yield", "EBIT/EV", "book/price", "value composite")', '("FCF yield", "EBIT/EV", "EBITDA/EV")')):
+             ('("earnings yield", "FCF yield", "EBIT/EV", "book/price", "value composite")', '("FCF yield", "FCF yield, D&A names", "EBIT/EV", "EBITDA/EV")')):
     assert src.count(a) == 1, a
     src = src.replace(a, b)
 head, rest = src.split('print("\\n== 1.')
@@ -35,8 +37,8 @@ s4 = rest[rest.index('print("\\n== 4.'):]
 exec(compile(head + s2, "ey_explore.py", "exec"))
 da_cov = fr.da4.notna() & fr.oi4.notna()
 print(f"\nreports with TTM operating income: {fr.oi4.notna().sum()}, of them with TTM D&A too: {da_cov.sum()} ({da_cov.sum() / fr.oi4.notna().sum():.0%})")
-for m in ("EBITDA/EV", "FCF yield"):
+for m in ("EBITDA/EV", "FCF yield", "FCF yield, D&A names"):
     print(f"\n######## stability: {m} (labels below say EY: they are {m})")
     exec(compile(s4.replace("book(gc=.5, htb=5)", f'book(measure="{m}", gc=.5, htb=5)'), "ey_explore.py", "exec"))
 print("\ncorrelation of the measures' L/S books (10 bp, GC .5%):")
-print(pd.DataFrame({m: book(measure=m, gc=.5)[0] for m in ("FCF yield", "EBIT/EV", "EBITDA/EV", "earnings yield")})["2020-03-03":].corr().round(2).to_string())
+print(pd.DataFrame({m: book(measure=m, gc=.5)[0] for m in ("FCF yield", "FCF yield, D&A names", "EBIT/EV", "EBITDA/EV", "earnings yield")})["2020-03-03":].corr().round(2).to_string())

@@ -779,3 +779,108 @@ Keyword-checked (with synonyms) against RESEARCH_LOG, pending log, this file, te
 - [ ] 99. GPU rental prices.
 - [ ] 100. Foreign Treasury holdings (TIC).
 - [ ] Borrow-stress gates, paper-track: skip buyback-authorization trades when stress z > IS 80th pct; 1.5x wheel puts for 20 sessions after QQQ dip + stress. `engine/reports/borrow_stress_gate.md`
+
+## 100 new ideas batch (2026-12-26, engine/reports/new_ideas_2026-12-26.md)
+
+Keyword-checked against engine/RESEARCH_LOG.md, docs/things_to_try.md, engine/techniques.md, docs/*.md, all engine/reports and the 2026-12-24 / 2026-12-25 batches. Baseline: main strategy (mix_sweep). Buy-only, strikes by delta, IS 2020-23 / OOS 2024+.
+
+- [ ] 1. Theta-per-day expiry picker.
+- [ ] 2. Intraday implied-volatility spike entry.
+- [ ] 3. Thursday close-out of the weekly put.
+- [ ] 4. Event-free vs event-spanning expiry.
+- [ ] 5. Component put basket vs index put.
+- [ ] 6. Ratio put calendar as the crash hedge.
+- [ ] 7. Long call calendar as the bull leg.
+- [ ] 8. Call-skew-picked bull call deltas.
+- [ ] 9. Bull call delta reset.
+- [ ] 10. Post-FOMC afternoon put sale.
+- [ ] 11. Opex-week vanna drift with shares.
+- [ ] 12. TQQQ cash-secured put at matched tail risk.
+- [ ] 13. Assigned-shares exit on the noise-band sell signal.
+- [ ] 14. Cross-underlying double calendar.
+- [ ] 15. Risk-neutral skewness and kurtosis gate.
+- [ ] 16. Martin SVIX expected-return bound.
+- [ ] 17. Jump-variation gate.
+- [ ] 18. Jobless-claims trend regime.
+- [ ] 19. NY Fed Weekly Economic Index momentum.
+- [ ] 20. Money-market fund asset surge.
+- [ ] 21. QQQ creations and redemptions.
+- [ ] 22. Bank credit growth regime (H.8).
+- [ ] 23. Bottom-up Nasdaq-100 earnings growth.
+- [ ] 24. Withheld-tax nowcast.
+- [ ] 25. Liquidity-drain days.
+- [ ] 26. Exponentiated-gradient online weights.
+- [ ] 27. James-Stein shrinkage of the mix weights.
+- [ ] 28. Maximum-diversification weights.
+- [ ] 29. CVaR-constrained fit.
+- [ ] 30. Quarterly profit ratchet.
+- [ ] 31. Overlay correlation spike cut.
+- [ ] 32. Crude-oil implied-volatility spike gate.
+- [ ] 33. Gold implied-volatility lead.
+- [ ] 34. Japanese 10-year yield jump gate.
+- [ ] 35. Semis-vs-software tilt of the shares slice.
+- [ ] 36. European bank stress lead.
+- [ ] 37. Foreign net purchases of US equities (TIC).
+- [ ] 38. Bitcoin-leads-Nasdaq breakout.
+- [ ] 39. Asian tech currencies.
+- [ ] 40. Safe-haven bid gate.
+- [ ] 41. Deribit put/call volume ratio.
+- [ ] 42. Deribit block call buying.
+- [ ] 43. Deribit term-structure inversion as capitulation buy.
+- [ ] 44. Deribit quarterly expiry drift.
+- [ ] 45. BTC volatility risk premium sizing.
+- [ ] 46. Binance listing count as froth gate.
+- [ ] 47. IBIT covered call on the BTC sleeve.
+- [ ] 48. Spot-BTC ETF creation flow.
+- [ ] 49. BTC hour-of-day entry.
+- [ ] 50. Bitcoin miner equities lead.
+- [ ] 51. Far-out-of-the-money call open interest as froth exit.
+- [ ] 52. BTC on US CPI days.
+- [ ] 53. Billings growth minus revenue growth.
+- [ ] 54. Remaining performance obligation acceleration.
+- [ ] 55. Stock-compensation-adjusted free-cash-flow yield.
+- [ ] 56. Operating leverage.
+- [ ] 57. Effective tax rate drop as an avoid filter.
+- [ ] 58. Goodwill impairment kitchen sink.
+- [ ] 59. Interest coverage in rising-rate regimes.
+- [ ] 60. Days-sales-outstanding jump as an avoid filter.
+- [ ] 61. Capex-to-depreciation harvest.
+- [ ] 62. Gross-margin stability.
+- [ ] 63. R&D jump.
+- [ ] 64. Net operating assets.
+- [ ] 65. Cash-based operating profitability.
+- [ ] 66. Diluted-vs-basic share gap.
+- [ ] 67. Late 10-Q vs own history.
+- [ ] 68. Fundamentally weighted Nasdaq-100.
+- [ ] 69. Dow Jones Industrial Average additions and deletions.
+- [ ] 70. Product-launch keynotes.
+- [ ] 71. Social Security payment Wednesdays.
+- [ ] 72. Dividend initiations.
+- [ ] 73. Negative pre-announcement count.
+- [ ] 74. Year-end bank balance-sheet window.
+- [ ] 75. Hedge-fund crowding from 13F.
+- [ ] 76. Fed speech blackout window.
+- [ ] 77. China Golden Week.
+- [ ] 78. 10b5-1 plan adoptions (Item 408, 2023+).
+- [ ] 79. Polymarket recession odds as stack gate.
+- [ ] 80. Policy odds swings -> sector ETFs.
+- [ ] 81. Category calibration.
+- [ ] 82. Kalshi CPI mean vs consensus.
+- [ ] 83. Tariff odds gate.
+- [ ] 84. Kalshi year-end index range vs options.
+- [ ] 85. Prediction-market uncertainty index.
+- [ ] 86. Late-market momentum.
+- [ ] 87. Earnings markets vs implied move.
+- [ ] 88. First-hour range sets the put delta.
+- [ ] 89. Intraday option-volume bursts.
+- [ ] 90. Fear-price divergence at 11:00.
+- [ ] 91. Monday-morning dip buy.
+- [ ] 92. Top-20 intraday breadth.
+- [ ] 93. IBIT opening premium/discount to BTC.
+- [ ] 94. Software job postings.
+- [ ] 95. Container freight rates.
+- [ ] 96. Bond fund outflow streaks.
+- [ ] 97. Defense vendor payments.
+- [ ] 98. Customs deposits.
+- [ ] 99. Strategic Petroleum Reserve releases.
+- [ ] 100. First-time lobbying registrants.
