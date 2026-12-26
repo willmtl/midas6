@@ -59,3 +59,22 @@ the dollar is a risk-off proxy here, the same thing VIX already measures. The be
 No dollar gate. The dollar's same-day link is the risk-off factor the VIX/VIX3M overlay gate already covers; its trend does not
 sort the main strategy's returns in a way that repeats IS to OOS. Lead: BTC sleeves x0.5 while UUP 63-day change > +2% (both
 halves point the same way, untested as a rule; fit on 2020-23, read 2024+ once). 2026 is a +12.5% dollar year.
+
+## Follow-up: more leverage while the dollar falls? (2026-12-26)
+User: "we could use more leverage if its going down no?". Main mix x L on days the UUP 63-day change is < -2% (prior close), 1x
+otherwise; the borrowed part pays DTB3 + 1.5%. Fair comparison: constant leverage with the same average exposure (falling-dollar days
+are 25% of days), and the mirror rule (L on rising-dollar days). Sharpe on excess over DTB3.
+
+| rule | full CAGR / Sharpe / max DD | IS 2020-23 | OOS 2024+ | ex best 10 days Sharpe |
+|---|---|---|---|---|
+| 1x (main mix) | 67.4% / 2.81 / -12.7% | 77.4% / 3.00 | 55.3% / 2.54 | 2.54 |
+| 1.5x on falling-dollar days | 80.3% / 2.80 / -14.0% | 87.4% / 2.91 | 71.6% / 2.64 | 2.53 |
+| constant 1.13x | 77.2% / 2.80 / -14.4% | 89.4% / 2.99 | 62.7% / 2.53 | 2.53 |
+| 1.5x on rising-dollar days | 82.0% / 2.70 / -17.8% | 100.1% / 2.96 | 61.1% / 2.34 | 2.43 |
+| 2x on falling-dollar days | 93.9% / 2.72 / -15.6% | 97.6% / 2.78 | 89.2% / 2.65 | 2.45 |
+| constant 1.25x | 87.5% / 2.79 / -16.0% | 102.1% / 2.98 | 70.3% / 2.52 | 2.52 |
+
+- Full period: Sharpe equal to constant leverage (2.80 vs 2.80); the extra CAGR is just extra exposure.
+- IS 2020-23 the dollar rule is worse than constant (2.91 vs 2.99); only 2024+ is better (2.64 vs 2.53), and 2024+ is the half
+  where the falling-dollar pattern was seen, so it is not a clean out-of-sample read. Mostly 2025 (dollar -8.9%).
+- Verdict: refuted as a leverage signal. If leverage is wanted, constant leverage does as well with no timing risk.

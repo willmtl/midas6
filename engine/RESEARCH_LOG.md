@@ -18420,3 +18420,7 @@ blowout near-miss (2 episodes; spread now 15th pct, not cheap); main strategy re
 - Gate: none for the main strategy or stack (no IS bucket < 0); where it fires it breaks OOS (shares leg OOS 0.48 -> -1.89).
 - Verdict: no dollar gate. Lead: BTC sleeves weaker while the dollar rises in both halves (BTC sleeve 63d rising IS 1.10 / OOS
   -0.66 vs falling 2.15 / 1.49; ex-5 near 0); test x0.5 while UUP 63d > +2% as a pre-set rule.
+- Follow-up (user: "more leverage if the dollar is going down?"): main mix 1.5x on falling-dollar days (UUP 63d < -2%), margin
+  DTB3 + 1.5%: 80.3% / Sharpe 2.80 vs constant 1.13x (same exposure) 77.2% / 2.80. IS worse (2.91 vs 2.99), OOS better (2.64 vs
+  2.53) only in the half the pattern came from (2025). 2x: 93.9% / 2.72 vs constant 1.25x 87.5% / 2.79. Refuted as a leverage
+  signal. `reports/dollar_effect.md`
