@@ -1,0 +1,66 @@
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+VIX / VIX3M > 0.95 on 20% of days, > 1.0 7%, > 1.05 3%; missing 0%
+main: 0.679 2.828 0.778 3.018 0.559 2.566 2.559  (full CAGR, Sharpe, IS CAGR, Sharpe, OOS CAGR, Sharpe, ex best 10 Sharpe)
+candidate                                 | full CAGR Sharpe DD | IS CAGR Sharpe | OOS CAGR Sharpe | ex10 | goal | strict | boot | weights
+
+phase share of days: growth 40%, cyclical 19%, safety 41%; XLY/XLP weak 43%, HYG/IEF weak 34%, CPER/GLD weak 62%
+safety days by year: 2020:66% 2021:8% 2022:88% 2023:24% 2024:22% 2025:50% 2026:34%
+cyclical days by year: 2020:16% 2021:50% 2022:1% 2023:16% 2024:12% 2025:3% 2026:33%
+
+171 shares-leg trades; sector mapped 100%
+per-trade return by group: n, median, p10 / p90, win, median IS / OOS
+  phase growth       17  +4.7% -18.5% / +20.0%  59%   +5.0% /  +0.4%
+  phase cyclical      4 +15.8%  -0.3% / +20.0%  75%  +20.0% / +11.6%
+  phase safety      150 +15.7%  -2.5% / +20.1%  85%  +16.4% / +15.5%
+  names growth       63 +14.2%  -1.8% / +20.0%  84%  +15.3% / +13.5%
+  names cyclical     93 +20.0%  -3.0% / +20.4%  85%  +20.0% / +20.0%
+  names safety       15  +5.6%  -4.4% / +12.4%  60%   +8.6% /  +2.8%
+  phase-matched      15  +8.6%  -5.3% / +13.4%  67%  +10.1% /  +0.8%
+  sector strong      61 +18.2%  +1.9% / +20.3%  90%  +16.8% / +20.0%
+  sector weak       110 +13.2%  -3.6% / +20.0%  78%  +14.2% / +11.5%
+baseline main + VIX gate: full  69.8% 2.85 | IS  79.4% 3.02 | OOS  58.2% 2.61 | ex10 2.58 DD -12.9%
+VIX 0-13:   4% of days | stack excess Sharpe  1.78 ann +24.1% | QQQ excess Sharpe  2.27 ann +26.0% | corr +0.71
+VIX 13-15:  12% of days | stack excess Sharpe -0.30 ann  -3.7% | QQQ excess Sharpe  0.01 ann  +0.2% | corr +0.51
+VIX 15-20:  42% of days | stack excess Sharpe  2.02 ann +25.1% | QQQ excess Sharpe  0.07 ann  +1.2% | corr +0.39
+VIX 20-30:  34% of days | stack excess Sharpe  3.10 ann +44.2% | QQQ excess Sharpe  0.96 ann +25.8% | corr +0.31
+VIX 30-99:   9% of days | stack excess Sharpe  4.11 ann +86.4% | QQQ excess Sharpe  1.59 ann +78.3% | corr +0.69
+
+== a. VIX < 13: 25% of stack in QQQ (on 4% of days) | main weights: full  69.8% 2.85 | IS  79.5% 3.03 | OOS  58.1% 2.61 | ex10 2.59 DD -12.9%
+  keep return     full  69.8% 2.85 | IS  79.5% 3.03 | OOS  58.1% 2.61 | ex10 2.59 DD -12.9% | no   | 0.86 0.24 0.00 0.04 0.00 0.00 0.20 0.20 0.44
+  main objective  full  66.3% 2.91 | IS  73.9% 3.10 | OOS  56.9% 2.65 | ex10 2.65 DD -11.9% | no   | 0.82 0.20 0.00 0.02 0.00 0.00 0.16 0.18 0.44
+
+== a. VIX < 13: 50% of stack in QQQ (on 4% of days) | main weights: full  69.8% 2.85 | IS  79.6% 3.03 | OOS  58.0% 2.60 | ex10 2.59 DD -12.9%
+  keep return     full  69.7% 2.85 | IS  79.5% 3.03 | OOS  57.9% 2.60 | ex10 2.59 DD -12.9% | no   | 0.84 0.24 0.00 0.04 0.00 0.00 0.20 0.20 0.44
+  main objective  full  67.0% 2.91 | IS  75.6% 3.10 | OOS  56.6% 2.65 | ex10 2.65 DD -12.1% | no   | 0.84 0.20 0.00 0.04 0.00 0.00 0.16 0.18 0.44
+
+== a. VIX < 15: 25% of stack in QQQ (on 16% of days) | main weights: full  70.0% 2.86 | IS  79.6% 3.03 | OOS  58.4% 2.62 | ex10 2.59 DD -12.8%
+  keep return     full  69.9% 2.86 | IS  79.5% 3.03 | OOS  58.4% 2.62 | ex10 2.59 DD -12.8% | no   | 0.84 0.24 0.00 0.04 0.00 0.00 0.20 0.20 0.44
+  main objective  full  67.2% 2.92 | IS  75.7% 3.10 | OOS  56.9% 2.66 | ex10 2.66 DD -11.9% | no   | 0.84 0.20 0.00 0.04 0.00 0.00 0.16 0.18 0.44
+
+== a. VIX < 15: 50% of stack in QQQ (on 16% of days) | main weights: full  70.2% 2.86 | IS  79.8% 3.03 | OOS  58.6% 2.62 | ex10 2.60 DD -12.6%
+  keep return     full  70.0% 2.86 | IS  79.5% 3.04 | OOS  58.4% 2.62 | ex10 2.60 DD -12.6% | no   | 0.84 0.24 0.00 0.04 0.00 0.00 0.20 0.20 0.42
+  main objective  full  67.1% 2.91 | IS  75.1% 3.10 | OOS  57.5% 2.65 | ex10 2.65 DD -11.8% | no   | 0.82 0.20 0.00 0.02 0.00 0.00 0.18 0.18 0.42
+
+== a. VIX < 17: 25% of stack in QQQ (on 35% of days) | main weights: full  68.0% 2.79 | IS  78.8% 3.00 | OOS  55.1% 2.49 | ex10 2.52 DD -12.7%
+  keep return     full  68.3% 2.79 | IS  79.5% 3.00 | OOS  54.8% 2.49 | ex10 2.52 DD -12.9% | no   | 0.88 0.26 0.00 0.06 0.00 0.00 0.18 0.20 0.42
+  main objective  full  63.6% 2.86 | IS  71.9% 3.10 | OOS  53.5% 2.54 | ex10 2.60 DD -11.5% | no   | 0.82 0.20 0.00 0.02 0.00 0.00 0.16 0.16 0.42
+
+== a. VIX < 17: 50% of stack in QQQ (on 35% of days) | main weights: full  66.2% 2.70 | IS  78.1% 2.97 | OOS  52.0% 2.33 | ex10 2.43 DD -12.4%
+  keep return     full  66.9% 2.70 | IS  79.5% 2.96 | OOS  51.9% 2.32 | ex10 2.42 DD -12.8% | no   | 0.86 0.26 0.00 0.06 0.00 0.00 0.20 0.20 0.40
+  main objective  full  60.0% 2.79 | IS  68.7% 3.10 | OOS  49.4% 2.37 | ex10 2.53 DD -10.8% | no   | 0.80 0.18 0.00 0.02 0.00 0.00 0.14 0.14 0.42
+
+== b. stack x0.5 after VIX/VIX3M > 1.0 | main weights: full  67.2% 2.81 | IS  77.1% 2.98 | OOS  55.1% 2.56 | ex10 2.54 DD -12.9%
+  keep return     full  68.2% 2.78 | IS  79.4% 2.96 | OOS  54.8% 2.54 | ex10 2.51 DD -13.2% | no   | 0.84 0.24 0.00 0.06 0.00 0.00 0.22 0.20 0.42
+  main objective  full  62.5% 2.90 | IS  70.4% 3.10 | OOS  52.7% 2.63 | ex10 2.65 DD -11.6% | no   | 0.84 0.18 0.00 0.04 0.00 0.00 0.14 0.16 0.42
+
+== b. stack x0.75 after VIX/VIX3M > 1.0 | main weights: full  68.5% 2.83 | IS  78.3% 3.01 | OOS  56.6% 2.59 | ex10 2.57 DD -12.9%
+  keep return     full  68.8% 2.83 | IS  79.5% 3.01 | OOS  55.9% 2.58 | ex10 2.56 DD -13.1% | no   | 0.86 0.24 0.00 0.06 0.00 0.00 0.20 0.20 0.40
+  main objective  full  64.9% 2.91 | IS  73.1% 3.10 | OOS  54.9% 2.65 | ex10 2.66 DD -11.9% | no   | 0.86 0.20 0.00 0.04 0.00 0.00 0.16 0.16 0.42
+
+== b. stack x0.5 after VIX/VIX3M > 1.05 | main weights: full  69.1% 2.86 | IS  79.3% 3.04 | OOS  56.8% 2.62 | ex10 2.60 DD -12.9%
+  keep return     full  69.3% 2.85 | IS  79.5% 3.03 | OOS  57.0% 2.61 | ex10 2.59 DD -13.2% | no   | 0.88 0.26 0.00 0.04 0.00 0.00 0.20 0.20 0.42
+  main objective  full  66.7% 2.91 | IS  76.1% 3.10 | OOS  55.4% 2.65 | ex10 2.65 DD -12.2% | no   | 0.82 0.20 0.00 0.04 0.00 0.00 0.18 0.18 0.42
+
+== b. stack x0.75 after VIX/VIX3M > 1.05 | main weights: full  69.5% 2.86 | IS  79.4% 3.03 | OOS  57.5% 2.62 | ex10 2.59 DD -12.9%
+  keep return     full  69.5% 2.86 | IS  79.5% 3.03 | OOS  57.5% 2.62 | ex10 2.59 DD -13.0% | no   | 0.88 0.24 0.00 0.04 0.00 0.00 0.20 0.20 0.44
+  main objective  full  66.8% 2.92 | IS  75.5% 3.10 | OOS  56.1% 2.67 | ex10 2.66 DD -12.1% | no   | 0.86 0.20 0.00 0.04 0.00 0.00 0.16 0.18 0.44

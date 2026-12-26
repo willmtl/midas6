@@ -1,0 +1,149 @@
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+row                                full CAGR / Sharpe / DD | IS | OOS | ex-2020 | ex best 10 days of the mix | CAGR by year [2020, 2021, 2022, 2023, 2024, 2025, 2026]
+RERUN MAIN (main weights w0)        60.3% 2.66 -12.4% | IS  70.5% 2.93 -11.6% | OOS  48.1% 2.29 -12.4% | ex-2020  52.3% 2.50 | ex best 10 days  49.9% 2.39 | +131% +23% +72% +82% +35% +81% +34%
+RERUN MAIN refit (IS Sharpe >= w0's)  61.1% 2.66 -12.6% | IS  72.0% 2.93 -11.9% | OOS  48.0% 2.27 -12.6% | ex-2020  52.1% 2.48 | ex best 10 days  50.3% 2.39 | +142% +24% +71% +80% +36% +78% +34%
+    w0: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 12%, btc sleeve 18%, btc capitulation 40%; IS Sharpe floor 2.926
+    refit: shares 72%, buyback 20%, bull call 4%, btc sleeve gated 16%, btc sleeve 18%, btc capitulation 36%
+
+overlays' use at w0: median 24%, max 98%; columns with weight: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 12%, btc sleeve 18%, btc capitulation 40%
+  baseline top-5 drawdowns: 2024-03-04 -12.4%, 2020-09-01 -11.6%, 2020-03-03 -8.9%, 2025-04-02 -8.5%, 2022-01-13 -8.1%
+VIX/VIX3M > 1.05 (prior close) on 2.6% of days, 17 episodes
+41 VIX/VIX3M gate (reference) (main weights + fixed)  60.4% 2.69 -12.4% | IS  69.8% 2.95 -11.6% | OOS  48.9% 2.33 -12.4% | ex-2020  52.7% 2.52 | ex best 10 days  50.4% 2.43 | +127% +23% +72% +82% +35% +83% +34%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR -0.7 Sharpe +0.03 | OOS CAGR +0.8 Sharpe +0.04 | ex-top10 CAGR +0.5 Sharpe +0.04 | FAIL (IS)
+    diff vs baseline: IS sum -1.77%, OOS sum +1.61%, without its 10 best diff days -10.57%; top-5 drawdowns -12.4%, -11.6%, -8.1%, -8.0%, -7.7%
+
+CALM gate on 16% of days, 6 entries; free capital on gate days median 76%, < 12% on 4 gate days
+45c CALM 12% capped at free capital (reference) (main weights + fixed)  60.9% 2.70 -11.6% | IS  70.4% 2.93 -11.6% | OOS  49.3% 2.37 -10.9% | ex-2020  53.0% 2.55 | ex best 10 days  50.5% 2.43 | +130% +23% +73% +81% +39% +79% +34%
+    max use 100% (IS 83%)
+    goal vs rerun main: IS CAGR -0.1 Sharpe +0.01 | OOS CAGR +1.2 Sharpe +0.08 | ex-top10 CAGR +0.6 Sharpe +0.04 | FAIL (IS)
+    diff vs baseline: IS sum -0.27%, OOS sum +2.31%, without its 10 best diff days -3.97%; top-5 drawdowns -11.6%, -10.9%, -8.9%, -8.1%, -7.9%
+45 CALM 12% uncapped (needs margin, old reference) (main weights + fixed)  60.9% 2.70 -11.6% | IS  70.4% 2.93 -11.6% | OOS  49.4% 2.37 -10.9% | ex-2020  53.0% 2.55 | ex best 10 days  50.5% 2.43 | +130% +23% +73% +81% +39% +79% +34%
+    max use 110% (IS 83%)
+    goal vs rerun main: IS CAGR -0.1 Sharpe +0.01 | OOS CAGR +1.2 Sharpe +0.08 | ex-top10 CAGR +0.6 Sharpe +0.04 | FAIL (IS)
+    diff vs baseline: IS sum -0.27%, OOS sum +2.37%, without its 10 best diff days -3.90%; top-5 drawdowns -11.6%, -10.9%, -8.9%, -8.1%, -7.9%
+
+=== 68: CALM exit when the 1-month egg change turns negative ===
+  fixed (3m > 20%): on 16% of days, 6 episodes: 2020-06..2020-07 +5%, 2022-06..2022-09 +29%, 2023-02..2023-04 +1%, 2024-02..2024-05 +3%, 2024-11..2024-12 +24%, 2025-03..2025-06 +9%
+  68a gate and 1m >= 0: on 15% of days, 6 episodes: 2020-06..2020-07 +5%, 2022-06..2022-08 +21%, 2023-02..2023-04 +1%, 2024-02..2024-05 +3%, 2024-11..2024-12 +24%, 2025-03..2025-06 +9%
+  68b latch to first 1m < 0: on 15% of days, 6 episodes: 2020-06..2020-07 +5%, 2022-06..2022-08 +21%, 2023-02..2023-04 +1%, 2024-02..2024-05 +3%, 2024-11..2024-12 +24%, 2025-03..2025-06 +9%
+68a gate and 1m >= 0 (capped) (main weights + fixed)  60.8% 2.70 -11.6% | IS  70.4% 2.93 -11.6% | OOS  49.3% 2.37 -10.9% | ex-2020  53.0% 2.55 | ex best 10 days  50.5% 2.43 | +130% +23% +73% +81% +39% +79% +34%
+    max use 100% (IS 83%)
+    goal vs rerun main: IS CAGR -0.1 Sharpe +0.01 | OOS CAGR +1.2 Sharpe +0.08 | ex-top10 CAGR +0.6 Sharpe +0.04 | FAIL (IS)
+    diff vs baseline: IS sum -0.37%, OOS sum +2.31%, without its 10 best diff days -3.97%; top-5 drawdowns -11.6%, -10.9%, -8.9%, -8.1%, -7.9%
+    goal vs 45c CALM reference: IS CAGR -0.0 Sharpe -0.00 | OOS CAGR +0.0 Sharpe +0.00 | ex-top10 CAGR -0.0 Sharpe -0.00 | FAIL (IS, OOS, ex-top10)
+68b latch to first 1m < 0 (capped) (main weights + fixed)  60.8% 2.70 -11.6% | IS  70.4% 2.93 -11.6% | OOS  49.3% 2.37 -10.9% | ex-2020  53.0% 2.55 | ex best 10 days  50.5% 2.43 | +130% +23% +73% +81% +39% +79% +34%
+    max use 100% (IS 83%)
+    goal vs rerun main: IS CAGR -0.1 Sharpe +0.01 | OOS CAGR +1.2 Sharpe +0.08 | ex-top10 CAGR +0.6 Sharpe +0.04 | FAIL (IS)
+    diff vs baseline: IS sum -0.37%, OOS sum +2.31%, without its 10 best diff days -3.97%; top-5 drawdowns -11.6%, -10.9%, -8.9%, -8.1%, -7.9%
+    goal vs 45c CALM reference: IS CAGR -0.0 Sharpe -0.00 | OOS CAGR +0.0 Sharpe +0.00 | ex-top10 CAGR -0.0 Sharpe -0.00 | FAIL (IS, OOS, ex-top10)
+
+=== 69: CALM through the ex-dividend date ===
+        ex  sleeve_on    div  yield  exday_total
+2021-04-27      False 0.0340 0.0009      -0.0025
+2022-04-26      False 0.1250 0.0023      -0.0152
+2022-07-29       True 0.7490 0.0142      -0.0150
+2022-10-25      False 0.8530 0.0145       0.0253
+2023-01-24      False 1.3510 0.0246       0.0029
+2023-04-25      False 2.1990 0.0405      -0.0440
+2023-08-04      False 0.7550 0.0162      -0.0136
+2023-10-31      False 0.0060 0.0001      -0.0054
+2024-01-30      False 0.1160 0.0021       0.0119
+2024-04-30       True 0.9970 0.0173      -0.0231
+2024-08-05      False 0.7700 0.0109      -0.0179
+2024-10-30      False 1.0190 0.0113      -0.0020
+2025-01-29      False 1.4890 0.0134       0.0239
+2025-04-30       True 3.4950 0.0361       0.0003
+2025-08-04      False 2.3540 0.0218      -0.0178
+2025-10-29      False 1.3780 0.0156       0.0034
+2026-01-28      False 0.7230 0.0087      -0.0164
+2026-04-29      False 0.3570 0.0046      -0.0240
+  ex dates while the sleeve is on: 3; mean ex-day total return -1.26%, mean yield 2.25%
+  hold through, pre-tax: keeps the ex-day total return (sum -3.79% per $1); exit before: gives it up and pays 2 x 10 bp per event (0.6%)
+  after tax (qualified dividend 15%, the price drop is a capital loss offset at the same 15% only if long-term): hold-through tax drag +1.01% per $1 vs exit-before short-term gain treatment of the round trip
+69 CALM exit before ex-div (pre-tax) (main weights + fixed)  61.1% 2.71 -11.6% | IS  70.6% 2.94 -11.6% | OOS  49.7% 2.39 -10.9% | ex-2020  53.3% 2.56 | ex best 10 days  50.8% 2.44 | +130% +23% +74% +81% +40% +79% +34%
+    max use 100% (IS 83%)
+    goal vs rerun main: IS CAGR +0.0 Sharpe +0.01 | OOS CAGR +1.6 Sharpe +0.10 | ex-top10 CAGR +0.9 Sharpe +0.05 | PASS
+    diff vs baseline: IS sum +0.06%, OOS sum +3.08%, without its 10 best diff days -2.86%; top-5 drawdowns -11.6%, -10.9%, -8.9%, -8.1%, -7.9%
+
+=== 70: capitulation exit on DVOL < 90-day median ===
+  DVOL file engine/.cache/deribit/dvol_btc_1d_20261226.parquet, columns ['t', 'o', 'h', 'l', 'c'], 2021-03-24 00:00:00 .. 2026-12-26 00:00:00
+  episode 2020-03-18..2020-11-18: live (NUPL latch) +2.5% per $1, DVOL exit +2.5% (exit NaT)
+  episode 2022-06-15..2024-02-29: live (NUPL latch) +67.0% per $1, DVOL exit +67.0% (exit NaT)
+  episode 2026-12-09..2026-12-24: live (NUPL latch) +0.3% per $1, DVOL exit +0.3% (exit NaT)
+70 capitulation exit on DVOL < 90d median (main weights + fixed)  60.3% 2.66 -12.4% | IS  70.5% 2.93 -11.6% | OOS  48.1% 2.29 -12.4% | ex-2020  52.3% 2.50 | ex best 10 days  49.9% 2.39 | +131% +23% +72% +82% +35% +81% +34%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR +0.0 Sharpe +0.00 | OOS CAGR +0.0 Sharpe +0.00 | ex-top10 CAGR +0.0 Sharpe +0.00 | FAIL (IS, OOS, ex-top10)
+    diff vs baseline: IS sum +0.00%, OOS sum +0.00%, without its 10 best diff days +0.00%; top-5 drawdowns -12.4%, -11.6%, -8.9%, -8.5%, -8.1%
+
+=== 71: RSI(2) on the 3 most oversold top-50 names vs QQQ ===
+  mega-3: 872 name entries, in market 85% of days, mean use when on 82%; QQQ: 58 trades, in market 12%
+    mega-3 per-$1 excess: IS +5.9%, OOS +30.3%, without its 3 best days +0.6%
+    QQQ per-$1 excess: IS +9.1%, OOS +22.8%, without its 3 best days +22.0%
+71 RSI(2) mega-3 at 10% (from the stack) (main weights + fixed)  57.9% 2.59 -11.7% | IS  67.4% 2.83 -11.4% | OOS  46.5% 2.23 -11.7% | ex-2020  49.9% 2.42 | ex best 10 days  47.5% 2.31 | +129% +22% +66% +78% +37% +75% +32%
+    max use 99% (IS 93%)
+    goal vs rerun main: IS CAGR -3.1 Sharpe -0.09 | OOS CAGR -1.6 Sharpe -0.06 | ex-top10 CAGR -2.4 Sharpe -0.08 | FAIL (IS, OOS, ex-top10)
+    diff vs baseline: IS sum -7.18%, OOS sum -3.36%, without its 10 best diff days -17.29%; top-5 drawdowns -11.7%, -11.4%, -9.5%, -9.0%, -8.5%
+71 CONTROL RSI(2) QQQ at 10% (main weights + fixed)  60.1% 2.65 -12.4% | IS  70.4% 2.93 -11.7% | OOS  47.6% 2.27 -12.4% | ex-2020  52.1% 2.50 | ex best 10 days  49.6% 2.39 | +130% +23% +72% +82% +35% +78% +34%
+    max use 98% (IS 93%)
+    goal vs rerun main: IS CAGR -0.1 Sharpe +0.00 | OOS CAGR -0.5 Sharpe -0.02 | ex-top10 CAGR -0.3 Sharpe -0.01 | FAIL (IS, OOS, ex-top10)
+    diff vs baseline: IS sum -0.16%, OOS sum -1.04%, without its 10 best diff days -3.67%; top-5 drawdowns -12.4%, -11.7%, -8.9%, -8.5%, -8.1%
+    goal vs QQQ RSI(2) control: IS CAGR -3.1 Sharpe -0.09 | OOS CAGR -1.1 Sharpe -0.04 | ex-top10 CAGR -2.1 Sharpe -0.07 | FAIL (IS, OOS, ex-top10)
+    diff vs baseline without its 3 best diff days: -13.50% (all -10.53%)
+71 RSI(2) mega-3 at 20% (from the stack) (main weights + fixed)  55.4% 2.47 -11.2% | IS  64.2% 2.71 -11.2% | OOS  44.7% 2.12 -10.9% | ex-2020  47.4% 2.28 | ex best 10 days  45.0% 2.18 | +126% +21% +61% +74% +39% +69% +29%
+    max use 100% (IS 100%)
+    goal vs rerun main: IS CAGR -6.3 Sharpe -0.21 | OOS CAGR -3.4 Sharpe -0.17 | ex-top10 CAGR -4.9 Sharpe -0.21 | FAIL (IS, OOS, ex-top10)
+    diff vs baseline: IS sum -14.37%, OOS sum -6.86%, without its 10 best diff days -34.75%; top-5 drawdowns -11.2%, -10.9%, -10.4%, -9.5%, -9.0%
+71 CONTROL RSI(2) QQQ at 20% (main weights + fixed)  59.8% 2.64 -12.3% | IS  70.4% 2.92 -11.7% | OOS  47.1% 2.25 -12.3% | ex-2020  51.9% 2.49 | ex best 10 days  49.4% 2.37 | +129% +23% +72% +83% +36% +75% +34%
+    max use 100% (IS 100%)
+    goal vs rerun main: IS CAGR -0.1 Sharpe -0.00 | OOS CAGR -1.0 Sharpe -0.04 | ex-top10 CAGR -0.5 Sharpe -0.02 | FAIL (IS, OOS, ex-top10)
+    diff vs baseline: IS sum -0.31%, OOS sum -2.08%, without its 10 best diff days -7.34%; top-5 drawdowns -12.3%, -11.7%, -8.9%, -8.5%, -8.1%
+    goal vs QQQ RSI(2) control: IS CAGR -6.1 Sharpe -0.21 | OOS CAGR -2.4 Sharpe -0.13 | ex-top10 CAGR -4.4 Sharpe -0.19 | FAIL (IS, OOS, ex-top10)
+    diff vs baseline without its 3 best diff days: -27.16% (all -21.23%)
+
+=== 73: RSI(2) dip buy on IBIT while BTC > 200-day average ===
+  kl_spot index [Timestamp('2019-01-01 00:00:00'), Timestamp('2019-01-02 00:00:00'), Timestamp('2019-01-03 00:00:00')] ... (2916 rows)
+  36 trades (21 IS / 15 OOS), in market 9%; overlap with the ungated BTC sleeve 6%, gated 6%; per $1 IS -29.7% OOS +7.5%
+73 IBIT RSI(2) dip at 10% (main weights + fixed)  59.0% 2.59 -12.4% | IS  68.4% 2.82 -12.4% | OOS  47.7% 2.26 -11.8% | ex-2020  51.7% 2.47 | ex best 10 days  48.6% 2.32 | +122% +22% +72% +81% +35% +78% +33%
+    max use 98% (IS 87%)
+    goal vs rerun main: IS CAGR -2.1 Sharpe -0.10 | OOS CAGR -0.4 Sharpe -0.03 | ex-top10 CAGR -1.3 Sharpe -0.08 | FAIL (IS, OOS, ex-top10)
+    diff vs baseline: IS sum -4.70%, OOS sum -0.79%, without its 10 best diff days -15.39%; top-5 drawdowns -12.4%, -11.8%, -11.4%, -8.5%, -8.1%
+73 CONTROL same capital in the ungated BTC sleeve (main weights + fixed)  64.3% 2.62 -13.2% | IS  76.6% 2.88 -12.3% | OOS  49.7% 2.26 -13.2% | ex-2020  54.5% 2.44 | ex best 10 days  52.3% 2.35 | +153% +26% +71% +89% +41% +77% +34%
+    max use 98% (IS 93%)
+    goal vs rerun main: IS CAGR +6.0 Sharpe -0.05 | OOS CAGR +1.5 Sharpe -0.03 | ex-top10 CAGR +2.4 Sharpe -0.05 | FAIL (IS, OOS, ex-top10)
+    diff vs baseline: IS sum +14.54%, OOS sum +3.38%, without its 10 best diff days +7.63%; top-5 drawdowns -13.2%, -12.3%, -8.9%, -8.5%, -8.4%
+    goal vs more ungated BTC sleeve: IS CAGR -8.2 Sharpe -0.05 | OOS CAGR -1.9 Sharpe -0.00 | ex-top10 CAGR -3.6 Sharpe -0.03 | FAIL (IS, OOS, ex-top10)
+73 IBIT RSI(2) dip at 20% (main weights + fixed)  57.6% 2.46 -16.1% | IS  66.1% 2.65 -16.1% | OOS  47.3% 2.21 -11.1% | ex-2020  51.1% 2.40 | ex best 10 days  47.1% 2.19 | +112% +20% +72% +80% +36% +76% +33%
+    max use 98% (IS 97%)
+    goal vs rerun main: IS CAGR -4.4 Sharpe -0.28 | OOS CAGR -0.9 Sharpe -0.08 | ex-top10 CAGR -2.7 Sharpe -0.21 | FAIL (IS, OOS, ex-top10)
+    diff vs baseline: IS sum -9.41%, OOS sum -1.59%, without its 10 best diff days -30.79%; top-5 drawdowns -16.1%, -11.2%, -11.1%, -9.7%, -8.5%
+73 CONTROL same capital in the ungated BTC sleeve (main weights + fixed)  68.2% 2.56 -13.9% | IS  82.7% 2.80 -13.0% | OOS  51.1% 2.21 -13.9% | ex-2020  56.7% 2.36 | ex best 10 days  54.3% 2.27 | +177% +29% +70% +96% +48% +74% +35%
+    max use 103% (IS 103%)
+    goal vs rerun main: IS CAGR +12.2 Sharpe -0.12 | OOS CAGR +3.0 Sharpe -0.08 | ex-top10 CAGR +4.4 Sharpe -0.12 | FAIL (IS, OOS, ex-top10)
+    diff vs baseline: IS sum +29.11%, OOS sum +6.75%, without its 10 best diff days +15.28%; top-5 drawdowns -13.9%, -13.0%, -9.5%, -9.0%, -8.9%
+    goal vs more ungated BTC sleeve: IS CAGR -16.6 Sharpe -0.15 | OOS CAGR -3.9 Sharpe -0.01 | ex-top10 CAGR -7.1 Sharpe -0.09 | FAIL (IS, OOS, ex-top10)
+
+=== 74: VITL as half the CALM sleeve ===
+  VITL from 2020-07-31 00:00:00; on CALM gate days: CALM mean daily +24.4 bp, VITL +66.2 bp; off: CALM +0.6, VITL -16.4
+74 CALM 6% + VITL 6% (capped) (main weights + fixed)  62.3% 2.74 -11.6% | IS  70.7% 2.93 -11.6% | OOS  52.1% 2.48 -10.3% | ex-2020  54.6% 2.61 | ex best 10 days  51.9% 2.48 | +130% +23% +76% +80% +48% +78% +34%
+    max use 100% (IS 83%)
+    goal vs rerun main: IS CAGR +0.2 Sharpe +0.01 | OOS CAGR +4.0 Sharpe +0.19 | ex-top10 CAGR +2.0 Sharpe +0.09 | PASS
+    diff vs baseline: IS sum +0.46%, OOS sum +7.87%, without its 10 best diff days +1.05%; top-5 drawdowns -11.6%, -10.3%, -8.9%, -8.1%, -7.7%
+    goal vs 45c CALM reference: IS CAGR +0.3 Sharpe -0.00 | OOS CAGR +2.8 Sharpe +0.11 | ex-top10 CAGR +1.4 Sharpe +0.05 | FAIL (IS)
+
+=== 75: buyback 12% per-name cap, overflow to the next-ranked authorization ===
+  rows 1017, qualified 513; days with a qualified name 372
+  days the cap binds: 1609; days overflow finds a next-ranked name: 91
+75 CONTROL buyback 12% cap, cut to the stack (main weights + fixed)  59.2% 2.66 -11.7% | IS  70.2% 2.95 -11.6% | OOS  46.1% 2.25 -11.7% | ex-2020  50.0% 2.46 | ex best 10 days  48.7% 2.39 | +144% +25% +67% +75% +34% +75% +33%
+    max use 98% (IS 77%)
+    goal vs rerun main: IS CAGR -0.3 Sharpe +0.03 | OOS CAGR -2.0 Sharpe -0.04 | ex-top10 CAGR -1.1 Sharpe -0.00 | FAIL (IS, OOS, ex-top10)
+    diff vs baseline: IS sum -0.93%, OOS sum -4.18%, without its 10 best diff days -12.96%; top-5 drawdowns -11.7%, -11.6%, -8.5%, -8.1%, -7.6%
+75 buyback 12% cap, overflow to next-ranked (main weights + fixed)  58.8% 2.65 -12.0% | IS  69.7% 2.95 -11.6% | OOS  45.8% 2.21 -12.0% | ex-2020  49.9% 2.45 | ex best 10 days  48.6% 2.38 | +139% +27% +69% +71% +32% +71% +37%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR -0.8 Sharpe +0.03 | OOS CAGR -2.3 Sharpe -0.08 | ex-top10 CAGR -1.3 Sharpe -0.02 | FAIL (IS, OOS, ex-top10)
+    diff vs baseline: IS sum -1.99%, OOS sum -4.84%, without its 10 best diff days -17.77%; top-5 drawdowns -12.0%, -11.6%, -8.5%, -8.1%, -7.6%
+    goal vs cap control: IS CAGR -0.4 Sharpe -0.00 | OOS CAGR -0.4 Sharpe -0.03 | ex-top10 CAGR -0.2 Sharpe -0.01 | FAIL (IS, OOS, ex-top10)
+done
+time="2026-12-26T01:06:02-05:00" level=warning msg="Found orphan containers (deck-rotation-5df245-thetaterminal-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container deck-rotation-5df245-backend-run-548f736e1374 Creating 
+ Container deck-rotation-5df245-backend-run-548f736e1374 Created

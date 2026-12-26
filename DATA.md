@@ -26,7 +26,7 @@ Point-in-time, write-once fetch caches (safe to share between worktrees):
 | `iv_eod/<tk>/<YYYYMMDD>` | ThetaData EOD greeks for one session (17:15 close): expirations <= 50d, 3 strikes around spot, vendor `implied_vol`, `underlying_price`; `engine.data.iv_day()`, 30d ATM IV via `atm_iv30()`. History back to 2019 | ThetaData `option_history_greeks_eod` (expiration=*, one day per call, ~2-4s) |
 | `chain_eod/`, `chain_eod_m/` | option chains, **16:15 EOD** quotes | ThetaData |
 | `chain_1550/` | option chains, **15:50** quotes (the ones to use for fills) | ThetaData |
-| `chain1m/`, `chain5m/`, `q1s/`, `chain_evt/`, `leaps/` | intraday / per-contract option quotes, event and LEAPS chains | ThetaData |
+| `chain1m/`, `chain5m/`, `q1s/`, `chain_evt/`, `leaps/` | intraday / per-contract option quotes, event and LEAPS chains | ThetaData. `chain5m/IBIT`: 2024-11-19+, expirations <= 14d (`engine/experiments/ideas100c/fetch_ibit5m.py`) |
 | `open_interest/` | OI per ticker-year | ThetaData |
 | `splits/`, `dividends/`, `earnings/`, `fred/` | corporate actions, EPS dates, macro series (file name carries the fetch date) | Polygon, EODHD, FRED |
 | `finra/`, `gdelt/` | FINRA weekly OTC volume, GDELT news tone | FINRA, GDELT |
@@ -39,6 +39,11 @@ Point-in-time, write-once fetch caches (safe to share between worktrees):
 | `kalshi/` | Kalshi daily BTC range (KXBTC 5 pm ET): settled event list, `markets/<event>` (strikes, result), `candles/<event>` (hourly yes bid/ask, buckets within 6% of spot), 2024-06 → | Kalshi public API (`experiments/kalshi_btc_range.py`) |
 | `deribit/` | BTC DVOL (30-day implied vol index), hourly, 2024-05 →; daily `dvol_btc_1d_20261226.parquet` 2021-03-24 → (ideas100b/fetch_dvol_daily.py); `options_trades/btc_opt_trades_0800_*.parquet` option prints 08:00-09:00 UTC, 2024-11-21 → | Deribit public API |
 | `deribit/options_trades/` | Deribit BTC option trades (price, mark, iv, index, size, side), `btc_opt_trades_0800_<year>.parquet`; history API has nothing before 2024-11-21 | history.deribit.com (ideas100/fetch/deribit_option_trades.py) |
+| `cboe_vx/` | Cboe VX (VIX futures) monthly contract settlement histories, one CSV per expiry `VX_<expiry>.csv` (Trade Date, Futures, OHLC, Settle, volume, OI), expiries 2019-07..2027-10 | cdn.cboe.com free CSVs (ideas100c/fetch_vx.py) |
+| `cboe_skew/` | Cboe SKEW index daily close 1990-01 →, `SKEW_History.csv` (DATE, SKEW) | cdn.cboe.com, `engine/experiments/ideas100c/fetch_68_100.py skew` |
+| `wiki/views/` | Wikipedia daily pageviews 2015-07 → per article (`<Article>.parquet`: Avian_influenza, H5N1, Bitcoin, Stock_market_crash, ...) | Wikimedia REST API, `fetch_68_100.py wiki` |
+| `bars1m_m/<TK>/<YYYY-MM>.parquet` | Polygon 1-minute bars (unadjusted, with VWAP) per month 2020-01 → 2026-11; QQQ, SPY, IWM | `engine/experiments/vwap_fade.py bars1`, `fetch_68_100.py m1` |
+| `treasury/auctions_10_30.parquet` | TreasuryDirect 10- and 30-year auction results (all fields as strings: auctionDate, highYield, ...) | `fetch_68_100.py auct` |
 | `polymarket_hist/` | `markets.parquet`: 552k closed markets with volume >= \$10k, 2018-06 →; `prices/<YYYY-MM>.parquet` (token, t, p): 12-hour prices only, markets >= \$250k + Fed/FOMC markets >= \$10k; `earnings_prices.parquet`: 12-hour prices of 499 earnings-beat market tokens (ideas100b/fetch_pm_listing_extra.py); AMM era (2020-22) has no prices | Polymarket gamma + data-api v2/prices-history (ideas100/fetch/polymarket_*.py) |
 | `kalshi_hist/` | Kalshi `events_/markets_/candles_<SERIES>.parquet` (hourly yes bid/ask/last, daily if > 4,990 h): CPI, CPI yoy, core CPI, core CPI yoy, NYC high temp 2021 →; Chicago, Miami, Austin, KXINX, KXNASDAQ100 in progress | Kalshi API (ideas100/fetch/kalshi_hist.py, resumes from `_work/`) |
 | `binance_listings/` | Binance new-listing announcements (catalog 48), 2,326 rows 2017-07 → 2026-12; `klines1h.parquet`: 1h spot klines from 24 h before to ~8 days after each spot listing (USDT pair else BTC pair, delisted pairs missing), 78k rows (ideas100b/fetch_pm_listing_extra.py) | Binance CMS API (ideas100/fetch/binance_listings.py) |

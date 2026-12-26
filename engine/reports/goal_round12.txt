@@ -1,0 +1,45 @@
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+VIX / VIX3M > 0.95 on 20% of days, > 1.0 7%, > 1.05 3%; missing 0%
+main: 0.679 2.828 0.778 3.018 0.559 2.566 2.559  (full CAGR, Sharpe, IS CAGR, Sharpe, OOS CAGR, Sharpe, ex best 10 Sharpe)
+candidate                                 | full CAGR Sharpe DD | IS CAGR Sharpe | OOS CAGR Sharpe | ex10 | goal | strict | boot | weights
+
+phase share of days: growth 40%, cyclical 19%, safety 41%; XLY/XLP weak 43%, HYG/IEF weak 34%, CPER/GLD weak 62%
+safety days by year: 2020:66% 2021:8% 2022:88% 2023:24% 2024:22% 2025:50% 2026:34%
+cyclical days by year: 2020:16% 2021:50% 2022:1% 2023:16% 2024:12% 2025:3% 2026:33%
+
+171 shares-leg trades; sector mapped 100%
+per-trade return by group: n, median, p10 / p90, win, median IS / OOS
+  phase growth       17  +4.7% -18.5% / +20.0%  59%   +5.0% /  +0.4%
+  phase cyclical      4 +15.8%  -0.3% / +20.0%  75%  +20.0% / +11.6%
+  phase safety      150 +15.7%  -2.5% / +20.1%  85%  +16.4% / +15.5%
+  names growth       63 +14.2%  -1.8% / +20.0%  84%  +15.3% / +13.5%
+  names cyclical     93 +20.0%  -3.0% / +20.4%  85%  +20.0% / +20.0%
+  names safety       15  +5.6%  -4.4% / +12.4%  60%   +8.6% /  +2.8%
+  phase-matched      15  +8.6%  -5.3% / +13.4%  67%  +10.1% /  +0.8%
+  sector strong      61 +18.2%  +1.9% / +20.3%  90%  +16.8% / +20.0%
+  sector weak       110 +13.2%  -3.6% / +20.0%  78%  +14.2% / +11.5%
+baseline main + VIX gate: full  69.8% 2.85 | IS  79.4% 3.02 | OOS  58.2% 2.61 | ex10 2.58 DD -12.9%
+
+== a. inverse vol clip 0.5-1.5 | main weights: full  65.3% 2.80 | IS  75.6% 3.06 | OOS  52.9% 2.46 | ex10 2.53 DD -12.3%
+  keep return     full  65.9% 2.75 | IS  79.5% 3.02 | OOS  49.9% 2.37 | ex10 2.48 DD -11.9% | no   | 1.00 0.14 0.00 0.06 0.00 0.00 0.22 0.22 0.42
+  main objective  full  64.0% 2.85 | IS  73.5% 3.10 | OOS  52.6% 2.50 | ex10 2.59 DD -11.9% | no   | 0.88 0.22 0.00 0.04 0.00 0.00 0.18 0.18 0.50
+
+== a. inverse vol clip 0.5-2 | main weights: full  65.0% 2.73 | IS  76.2% 2.99 | OOS  51.6% 2.36 | ex10 2.45 DD -12.5%
+  keep return     full  64.9% 2.67 | IS  79.4% 2.96 | OOS  47.8% 2.25 | ex10 2.39 DD -12.1% | no   | 1.00 0.14 0.00 0.06 0.00 0.00 0.22 0.22 0.40
+  main objective  full  61.5% 2.82 | IS  71.0% 3.10 | OOS  50.0% 2.44 | ex10 2.56 DD -11.7% | no   | 0.86 0.20 0.00 0.04 0.00 0.00 0.16 0.16 0.40
+
+== a. inverse vol clip 0.25-2 | main weights: full  63.5% 2.70 | IS  75.0% 2.99 | OOS  49.7% 2.30 | ex10 2.43 DD -12.5%
+  keep return     full  63.8% 2.64 | IS  79.4% 2.94 | OOS  45.7% 2.20 | ex10 2.35 DD -12.7% | no   | 1.00 0.18 0.00 0.08 0.00 0.00 0.22 0.22 0.44
+  main objective  full  60.3% 2.80 | IS  70.1% 3.10 | OOS  48.4% 2.38 | ex10 2.53 DD -11.7% | no   | 0.88 0.20 0.00 0.04 0.00 0.00 0.16 0.16 0.50
+
+== b. overlay momentum k 0.25 | main weights: full  72.9% 2.69 | IS  83.1% 2.82 | OOS  60.6% 2.51 | ex10 2.41 DD -15.2%
+  keep return     full  70.2% 2.75 | IS  79.5% 2.90 | OOS  59.0% 2.56 | ex10 2.48 DD -14.1% | no   | 0.82 0.20 0.00 0.04 0.00 0.00 0.18 0.18 0.42
+  main objective  full  63.8% 2.91 | IS  69.8% 3.10 | OOS  56.5% 2.65 | ex10 2.65 DD -12.5% | no   | 0.80 0.18 0.00 0.02 0.00 0.00 0.12 0.12 0.36
+
+== b. overlay momentum k 0.5 | main weights: full  74.2% 2.60 | IS  84.6% 2.72 | OOS  61.6% 2.46 | ex10 2.32 DD -15.7%
+  keep return     full  70.9% 2.69 | IS  79.5% 2.81 | OOS  60.5% 2.52 | ex10 2.41 DD -14.4% | no   | 0.78 0.20 0.00 0.02 0.00 0.00 0.18 0.18 0.40
+  main objective  full  61.4% 2.91 | IS  66.2% 3.10 | OOS  55.5% 2.66 | ex10 2.66 DD -11.5% | no   | 0.74 0.14 0.00 0.02 0.00 0.00 0.08 0.10 0.36
+
+== b. overlay momentum k 1 | main weights: full  75.3% 2.58 | IS  85.7% 2.68 | OOS  62.9% 2.46 | ex10 2.29 DD -15.8%
+  keep return     full  71.1% 2.70 | IS  79.5% 2.82 | OOS  60.9% 2.54 | ex10 2.43 DD -14.4% | no   | 0.80 0.20 0.00 0.02 0.00 0.00 0.16 0.18 0.38
+  main objective  full  61.6% 2.92 | IS  66.1% 3.10 | OOS  56.0% 2.67 | ex10 2.67 DD -11.8% | no   | 0.78 0.16 0.00 0.02 0.00 0.00 0.08 0.08 0.32
