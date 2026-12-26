@@ -18302,3 +18302,21 @@ the wrong way (expensive +0.81% median vs cheap +0.28%), reverse gate IS-only (O
 - The 44 open-interest pin is BLOCKED (needs Deribit historical open interest, paid).
 - All the rest are REFUTED: 32-46, 49, 50, 52.
 - Reports: `reports/ideas100b_32_40_cross.md`, `_41_45_51_deribit.md`, `_46_52_crypto.md`.
+
+## (243) Short- and long-term rate effect on every technique (2026-12-26)
+- User: "lets study the short term and long term rate effect on all our techniques".
+- Script `experiments/rates_effect.py`. Report `reports/rates_effect.md`, full output in `.txt`.
+- BUG: the mix scripts' `bill` is BIL's unadjusted close change (`combo_longonly3.py:26`), which comes to about 0% every year.
+  - The stack accrues DTB3 on its own cash, so the main strategy's CAGR (67.3%) stands.
+  - Its "excess" Sharpe is really a Sharpe on total return. On real excess over DTB3 it is 2.81 / IS 3.00 / OOS 2.54, not
+    2.97 / 3.10 / 2.80.
+  - Not fixed in the shared scripts yet.
+- Short rate: mostly carry. It adds about 4-5 points of CAGR at 4-5% bills and 0 in 2020-21.
+- Long rate: the main strategy has its best excess Sharpe with a flat 10-year (3.69) and is lower when the 10-year moves 25+ bp
+  in 63 days (falling 2.36, rising 2.01).
+  - The shares leg, buyback day trade and bull call go below 0 without their 5 best days when the 10-year rises.
+  - Their top days still land there at about the bucket's share of days.
+- Level and curve regimes line up with calendar years (one path), so they cannot be judged as a rate effect.
+- Gate test: no gate helps OOS. The buyback day trade with a curve gate goes OOS 0.98 -> 0.10. RSI(2) earns about bills OOS
+  (-0.05) either way.
+- Verdict: no rate gate. Fix the bills series before the next mix comparison.
