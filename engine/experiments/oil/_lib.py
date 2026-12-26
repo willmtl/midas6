@@ -27,6 +27,15 @@ def closes(tk):
     return s
 
 
+def split_factor(tk, d0, d1):
+    """shares per old share for splits executed in (d0, d1]: a contract opened at d0 settles on close x factor"""
+    sp = data.splits(tk); f = 1.
+    for _, x in sp.iterrows():
+        if d0 < pd.Timestamp(x.execution_date) <= d1:
+            f *= x.split_to / x.split_from
+    return f
+
+
 def spot(c):
     """15:50 spot from parity on the nearest expiry: strike where |call mid - put mid| is smallest, S = K + C - P."""
     e = c[c.expiration == c.expiration.min()]
