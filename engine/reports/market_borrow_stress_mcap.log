@@ -1,0 +1,70 @@
+tickers in universe 10699
+shares 0 0
+shares 250 171
+shares 500 350
+shares 750 504
+shares 1000 664
+shares 1250 795
+shares 1500 914
+shares 1750 1076
+shares 2000 1220
+shares 2250 1378
+shares 2500 1557
+shares 2750 1666
+shares 3000 1804
+shares 3250 1954
+shares 3500 2065
+shares 3750 2182
+shares 4000 2306
+shares 4250 2438
+shares 4500 2565
+shares 4750 2710
+shares 5000 2803
+shares 5250 2931
+shares 5500 3025
+shares 5750 3178
+shares 6000 3337
+shares 6250 3493
+shares 6500 3644
+shares 6750 3809
+shares 7000 3958
+shares 7250 4110
+shares 7500 4258
+shares 7750 4397
+shares 8000 4524
+shares 8250 4658
+shares 8500 4782
+shares 8750 4922
+shares 9000 5047
+shares 9250 5195
+shares 9500 5342
+shares 9750 5485
+shares 10000 5612
+shares 10250 5749
+shares 10500 5896
+tickers with SEC shares 5990 of 10699
+time="2026-12-25T19:19:45-05:00" level=warning msg="Found orphan containers (deck-rotation-5df245-thetaterminal-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container deck-rotation-5df245-backend-run-41aca1672341 Creating 
+ Container deck-rotation-5df245-backend-run-41aca1672341 Created 
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/app/engine/experiments/market_borrow_stress_mcap.py", line 35, in <module>
+    MC = (SO * C.shift(1).reindex(index=F.index, columns=F.columns)).where(lambda x: x.between(5e7, 5e12))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pandas/core/generic.py", line 10727, in where
+    return self._where(cond, other, inplace=inplace, axis=axis, level=level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pandas/core/generic.py", line 10353, in _where
+    cond = common.apply_if_callable(cond, self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pandas/core/common.py", line 398, in apply_if_callable
+    return maybe_callable(obj, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/engine/experiments/market_borrow_stress_mcap.py", line 35, in <lambda>
+    MC = (SO * C.shift(1).reindex(index=F.index, columns=F.columns)).where(lambda x: x.between(5e7, 5e12))
+                                                                                     ^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pandas/core/generic.py", line 6434, in __getattr__
+    return object.__getattribute__(self, name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'DataFrame' object has no attribute 'between'

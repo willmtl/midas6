@@ -31,3 +31,27 @@ Each lead added as an overlay that takes capital from the stack (no margin), wei
 jump when egg prices spike (bird-flu culls, 2022-23 and 2024-25). Rule: hold CALM while the BLS average egg price (FRED
 APU0000708111) is up > 20% over 3 months, counted 45 days after month-end (publication lag). Risks: 6 episodes since 2020,
 one stock, bird-flu driven, variable dividend (~1/3 of profit). Status: paper-trade first.
+
+## Re-judged 2026-12-26 (`engine/reports/ideas100_rejudge.md`)
+Main weights fixed, no margin on any day: none survive. CALM at any weight lowers IS Sharpe (its lift above needed 116% use).
+Crypto 2% ties OOS Sharpe (2.79 vs 2.80) with a 42% bootstrap win. SMH and ITB get weight 0.
+
+## Second batch (new ideas 2026-12-26): option-leg leads, not yet tested inside the stack
+
+All on the Friday 0.20-delta QQQ weekly put, sold at the bid, bought back at the ask, cash-secured.
+
+| lead | result | baseline | caveat |
+|---|---|---|---|
+| 1 Theta-per-day expiry picker: each Friday pick the 4-10 DTE expiry with the most premium per day | 9.49% / 1.93 / -7.3, IS 1.99, OOS 1.92, Sharpe without top 5 weeks 1.78 | always 7 DTE: 8.38% / 1.27 / -9.3, OOS 0.47 | gain is all out of sample; needs a stack test (`reports/ideas100b_01_expiry.md`) |
+| 2 Sell the Friday put at 11:00 instead of 15:50 | 11.79% / 1.93, IS 3.77, OOS 0.63, Sharpe without top 5 weeks 1.79 | 15:50: 9.30% / 1.52, OOS 0.54 | 2020 carries much of the edge; only 332 Fridays with 5-minute chains (`reports/ideas100b_02_*.md`) |
+
+Weak lead, too few events for a sleeve: core CPI below consensus is followed by VNQ +1.9% median over the next 5 days
+in-sample (n 11) and +1.0% out of sample (n 12) (`reports/ideas100_unblocked_macro.md`).
+
+## IBIT weekly covered call on the BTC sleeve (new idea 47, 2026-12-26)
+
+While the main strategy holds its BTC sleeve, also sell a 0.20-delta weekly IBIT call. Buy it back when the sleeve exits.
+- 30 calls, 2024-11 to 2026-12: median +48 bp per call, 97% winners, worst -55 bp; it also earned money in rally months.
+- Main strategy with it: 68.7 / 3.02 / -12.5 vs 67.3 / 2.97. OOS 58.2 / 2.92 vs 55.3 / 2.80; without the top 10 days, 56.3 vs 55.0.
+- Caveats: only 30 calls, all out of sample; no daily mark; assumes IBIT tracks spot BTC. Paper-trade before live.
+- Report: `engine/reports/ideas100b_46_52_crypto.md`.
