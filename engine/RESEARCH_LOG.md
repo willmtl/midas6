@@ -18209,3 +18209,7 @@ Buying back a ~0.20 delta 7-day QQQ put at 15:50 costs median 0.61 bp of strike 
 main strategy (2 bp): daily 67.3 / 2.97, OOS 55.3; band 10% 67.3 / 2.97, OOS 54.8 (overlays cut 10% of days); shrink any day, grow
 on the weekly roll 64.7 / 2.92, OOS 52.1; weekly only 60.9 / 2.88, OOS 45.2. Early buy-back needed (user idea confirmed). Shares
 leg 2%/trade instead of 3.6%: -1.7 CAGR points (65.6 / 2.93, OOS 54.2).
+
+## (237) polymm: who wins on BTC/ETH up/down, 24 h of public trades (2026-12-26)
+- 764 windows, 7,644 wallets. Top earners are market-making bots: +$3k to +$11.5k a day each, thousands of 10-40 share fills near 0.50, 400-690 windows each, win 58-68% of windows, few fills in the last 60 s. One late favourite buyer +$3.3k (median price 0.92); the biggest loser does the same thing (-$11.2k).
+- Market making pays for someone at our size; our simulated maker loses, so the gap is fair value/speed. Fees not included; maker or taker unknown. Report: `reports/polymm_wallets_1.md`.
