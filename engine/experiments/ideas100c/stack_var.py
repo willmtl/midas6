@@ -17,6 +17,9 @@ stack, cap 208,627), rest of the stack unchanged; output engine/.cache/studies/n
   vixrb  idea 13: monthly put spread re-bought when VIX is >= 20% under its 10-day high instead of after a +3% rally
   stg    idea 14: put spread take profit staged: half at 2x debit, the rest at 4x or expiry
   acal   idea 16: weekly double calendar with the put side at 0.15 and the call side at 0.10 |delta|
+  badwk  idea 57 (added 2026-12-26): put delta 0.12 (band 0.05-0.20) when the main strategy's last 5 sessions before the sale day
+         (baseline main at the main weights, engine/.cache/studies/n100c_mainret.csv from n57_badwk.py MODE=dump) returned < BW
+         (env, default -0.03; TAGX names the run), else 0.20
   QUOTE=15:50 TK=QQQ THREADS=1 VAR=<v> python -W ignore engine/experiments/_run_cached.py engine/experiments/ideas100c/stack_var.py"""
 import os, json
 import numpy as np
@@ -70,6 +73,11 @@ if VAR == 'd12':
     ratio = (_fred('VIXCLS') / _fred('VXVCLS')).dropna()
 
 
+if VAR == 'badwk':
+    BW = float(os.environ.get('BW', '-0.03'))
+    MR = pd.read_csv(f'{OD}n100c_mainret.csv', index_col=0, parse_dates=True).iloc[:, 0]
+
+
 if VAR == 'share':
     SSH = pd.read_csv(f'{OD}n100c_stackshare.csv', index_col=0, parse_dates=True).iloc[:, 0]
 
@@ -104,6 +112,9 @@ def make_choose2(bt, t):
         if VAR == 'share':
             p = SSH[SSH.index < f]; s_ = p.iloc[-1] if len(p) else .6
             return dsale(f, .25 if s_ < .40 else (.15 if s_ > .80 else .20), surf, cash, costs, 'deltas')
+        if VAR == 'badwk':
+            p = MR[MR.index < f].iloc[-5:]
+            return dsale(f, .12 if len(p) == 5 and (1 + p).prod() - 1 < BW else .20, surf, cash, costs, 'deltas')
         if VAR == 'wide' and f.weekday() == 4:
             r = pick(surf, .20, 7, (.10, .30), costs)
             if r is None or (r.ask - r.bid) <= WTH * (r.ask + r.bid) / 2:
@@ -148,7 +159,7 @@ def wrap(bt, tk, *a, **k):
     global PUTS0
     if VAR == 'd12':
         k['choose'] = make_choose(bt)
-    if VAR in ('ehalf', 'pull', 'share', 'wide'):
+    if VAR in ('ehalf', 'pull', 'share', 'wide', 'badwk'):
         PUTS0 = k.get('puts')
         if VAR == 'ehalf':
             k['puts'] = None
