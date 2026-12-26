@@ -2,23 +2,23 @@ shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
 overlay activity (share of days active): shares 39%, buyback 22%, noise long 100%, bull call 100%, rsi2 100%, cef cheap 100%, btc sleeve gated 28%, btc sleeve 28%, btc capitulation 36%
 
 row                                full CAGR / Sharpe / DD | IS | OOS | ex-2020 | ex best 10 days of the mix | CAGR by year [2020, 2021, 2022, 2023, 2024, 2025, 2026]
-stack alone                         42.1% 2.56 -11.0% | IS  42.9% 2.70  -7.0% | OOS  41.1% 2.40  -9.3% | ex-2020  38.2% 2.45 | ex best 10 days  34.3% 2.29 | +73% +15% +60% +34% +4% +62% +67%
-prior best unlevered (fixed slices)  37.5% 2.92  -7.3% | IS  42.3% 3.10  -4.9% | OOS  31.5% 2.67  -7.3% | ex-2020  32.2% 2.83 | ex best 10 days  30.6% 2.66 | +81% +17% +44% +40% +17% +39% +40%
-max Sharpe                          23.8% 3.25  -4.3% | IS  27.0% 3.81  -3.3% | OOS  19.8% 2.61  -4.3% | ex-2020  22.1% 3.14 | ex best 10 days  19.9% 3.11 | +36% +12% +36% +27% +10% +26% +24%
-    overlays: shares 18%, buyback 4%, noise long 52%, rsi2 10%, btc sleeve 8%, btc capitulation 2% | stack weight mean 34%, min 16%; overlays' max use 84% (IS 80%)
-    same, 5 bp per stack change     23.6% 3.23  -4.3% | IS  26.8% 3.79  -3.3% | OOS  19.6% 2.59  -4.3% | ex-2020  22.0% 3.13 | ex best 10 days  19.8% 3.09 | +36% +12% +36% +27% +10% +26% +24%
-max CAGR                            67.8% 2.12 -22.6% | IS  84.5% 2.13 -22.6% | OOS  48.6% 2.31 -14.6% | ex-2020  53.3% 2.40 | ex best 10 days  41.5% 1.79 | +219% +26% +81% +73% +30% +71% +47%
+stack alone                         42.3% 2.37 -11.0% | IS  43.1% 2.58  -7.0% | OOS  41.2% 2.12  -9.3% | ex-2020  38.4% 2.23 | ex best 10 days  34.4% 2.08 | +74% +16% +61% +34% +4% +62% +68%
+prior best unlevered (fixed slices)  39.0% 2.76  -7.2% | IS  43.3% 3.00  -4.9% | OOS  33.6% 2.42  -7.2% | ex-2020  33.9% 2.63 | ex best 10 days  32.0% 2.49 | +82% +17% +45% +42% +19% +41% +42%
+max Sharpe                          25.3% 3.10  -4.0% | IS  27.5% 3.71  -3.3% | OOS  22.4% 2.40  -3.9% | ex-2020  24.0% 2.97 | ex best 10 days  21.5% 2.95 | +35% +12% +36% +30% +13% +29% +26%
+    overlays: shares 18%, buyback 4%, noise long 50%, rsi2 14%, btc sleeve 8%, btc capitulation 2% | stack weight mean 32%, min 14%; overlays' max use 86% (IS 82%)
+    same, 5 bp per stack change     25.1% 3.08  -4.0% | IS  27.4% 3.70  -3.3% | OOS  22.3% 2.38  -3.9% | ex-2020  23.8% 2.95 | ex best 10 days  21.4% 2.93 | +35% +12% +36% +30% +13% +28% +26%
+max CAGR                            69.2% 2.03 -22.7% | IS  85.5% 2.09 -22.7% | OOS  50.4% 2.14 -14.6% | ex-2020  54.7% 2.27 | ex best 10 days  42.7% 1.69 | +219% +26% +83% +75% +32% +73% +49%
     overlays: shares 30%, buyback 22%, bull call 22%, btc sleeve gated 22%, btc sleeve 20%, btc capitulation 22% | stack weight mean 60%, min 0%; overlays' max use 100% (IS 100%)
-    same, 5 bp per stack change     66.8% 2.09 -22.7% | IS  83.4% 2.11 -22.7% | OOS  47.6% 2.28 -14.6% | ex-2020  52.3% 2.36 | ex best 10 days  40.6% 1.77 | +218% +26% +80% +72% +29% +70% +46%
-max CAGR, IS Sharpe >= 2.9          71.0% 2.78 -13.3% | IS  85.1% 2.92 -10.1% | OOS  54.4% 2.61 -13.3% | ex-2020  57.0% 2.58 | ex best 10 days  56.0% 2.51 | +214% +31% +68% +84% +42% +62% +60%
-    overlays: shares 60%, buyback 16%, bull call 6%, btc sleeve gated 36%, btc sleeve 18%, btc capitulation 36% | stack weight mean 71%, min 0%; overlays' max use 100% (IS 100%)
-    same, 5 bp per stack change     70.1% 2.75 -13.4% | IS  84.2% 2.89 -10.1% | OOS  53.5% 2.58 -13.4% | ex-2020  56.1% 2.55 | ex best 10 days  55.2% 2.48 | +212% +31% +67% +83% +42% +61% +59%
-max CAGR, IS Sharpe >= 3.1          67.3% 2.97 -12.5% | IS  77.4% 3.10  -9.4% | OOS  55.3% 2.80 -12.5% | ex-2020  57.4% 2.81 | ex best 10 days  55.0% 2.71 | +159% +26% +70% +90% +36% +70% +62%
-    overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44% | stack weight mean 73%, min 2%; overlays' max use 98% (IS 93%)
-    same, 5 bp per stack change     66.3% 2.94 -12.6% | IS  76.4% 3.07  -9.4% | OOS  54.3% 2.76 -12.6% | ex-2020  56.4% 2.77 | ex best 10 days  54.1% 2.68 | +157% +25% +69% +89% +35% +69% +61%
-max CAGR, IS Sharpe >= 3.3          60.0% 3.11 -10.8% | IS  67.3% 3.30  -8.4% | OOS  51.1% 2.85 -10.8% | ex-2020  51.8% 2.96 | ex best 10 days  49.9% 2.86 | +132% +22% +69% +72% +24% +71% +63%
-    overlays: shares 66%, buyback 16%, bull call 4%, btc sleeve gated 10%, btc sleeve 14%, btc capitulation 30% | stack weight mean 80%, min 14%; overlays' max use 86% (IS 71%)
-    same, 5 bp per stack change     59.3% 3.08 -10.9% | IS  66.6% 3.27  -8.4% | OOS  50.4% 2.82 -10.9% | ex-2020  51.2% 2.93 | ex best 10 days  49.3% 2.83 | +131% +22% +69% +71% +23% +70% +62%
-max CAGR, IS max DD >= -10%         70.3% 2.63 -13.1% | IS  85.3% 2.73 -10.0% | OOS  52.8% 2.52 -13.1% | ex-2020  55.5% 2.46 | ex best 10 days  53.1% 2.33 | +224% +32% +60% +88% +44% +56% +59%
-    overlays: shares 32%, buyback 10%, bull call 8%, btc sleeve gated 28%, btc sleeve 26%, btc capitulation 48% | stack weight mean 71%, min 1%; overlays' max use 99% (IS 99%)
-    same, 5 bp per stack change     69.6% 2.61 -13.1% | IS  84.5% 2.71 -10.0% | OOS  52.1% 2.50 -13.1% | ex-2020  54.9% 2.44 | ex best 10 days  52.5% 2.31 | +223% +31% +60% +87% +43% +55% +58%
+    same, 5 bp per stack change     68.2% 2.01 -22.7% | IS  84.5% 2.07 -22.7% | OOS  49.4% 2.10 -14.6% | ex-2020  53.8% 2.24 | ex best 10 days  41.8% 1.66 | +218% +26% +82% +74% +31% +72% +48%
+max CAGR, IS Sharpe >= 2.9          71.5% 2.71 -13.2% | IS  85.0% 2.91 -10.7% | OOS  55.5% 2.43 -13.2% | ex-2020  58.5% 2.50 | ex best 10 days  57.0% 2.43 | +200% +30% +72% +89% +41% +66% +61%
+    overlays: shares 70%, buyback 20%, bull call 6%, btc sleeve gated 22%, btc sleeve 28%, btc capitulation 34% | stack weight mean 70%, min 0%; overlays' max use 100% (IS 100%)
+    same, 5 bp per stack change     70.4% 2.68 -13.3% | IS  83.9% 2.89 -10.7% | OOS  54.5% 2.40 -13.3% | ex-2020  57.5% 2.47 | ex best 10 days  56.1% 2.40 | +198% +29% +71% +88% +40% +65% +60%
+max CAGR, IS Sharpe >= 3.1          64.7% 2.89 -11.9% | IS  73.0% 3.10  -9.5% | OOS  54.7% 2.60 -11.9% | ex-2020  56.2% 2.72 | ex best 10 days  53.6% 2.63 | +140% +23% +72% +86% +31% +73% +63%
+    overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 12%, btc sleeve 18%, btc capitulation 40% | stack weight mean 75%, min 2%; overlays' max use 98% (IS 83%)
+    same, 5 bp per stack change     63.8% 2.86 -12.0% | IS  72.1% 3.07  -9.5% | OOS  53.7% 2.57 -12.0% | ex-2020  55.3% 2.68 | ex best 10 days  52.7% 2.59 | +139% +23% +71% +85% +30% +72% +63%
+max CAGR, IS Sharpe >= 3.3          52.5% 3.00  -9.5% | IS  58.6% 3.30  -6.6% | OOS  44.9% 2.59  -9.5% | ex-2020  46.4% 2.82 | ex best 10 days  44.2% 2.74 | +104% +20% +64% +64% +24% +60% +54%
+    overlays: shares 52%, buyback 16%, noise long 16%, bull call 2%, btc sleeve gated 10%, btc sleeve 14%, btc capitulation 22% | stack weight mean 67%, min 14%; overlays' max use 86% (IS 74%)
+    same, 5 bp per stack change     51.8% 2.96  -9.6% | IS  58.0% 3.27  -6.6% | OOS  44.3% 2.55  -9.6% | ex-2020  45.7% 2.79 | ex best 10 days  43.6% 2.71 | +103% +20% +63% +64% +24% +59% +53%
+max CAGR, IS max DD >= -10%         71.0% 2.50 -13.0% | IS  85.8% 2.65 -10.0% | OOS  53.7% 2.31 -13.0% | ex-2020  56.3% 2.30 | ex best 10 days  53.7% 2.19 | +223% +32% +60% +90% +45% +57% +59%
+    overlays: shares 30%, buyback 10%, bull call 8%, btc sleeve gated 28%, btc sleeve 26%, btc capitulation 50% | stack weight mean 71%, min 0%; overlays' max use 100% (IS 100%)
+    same, 5 bp per stack change     70.3% 2.48 -13.1% | IS  85.1% 2.63 -10.0% | OOS  53.0% 2.28 -13.1% | ex-2020  55.6% 2.27 | ex best 10 days  53.0% 2.17 | +222% +31% +60% +90% +45% +56% +59%
