@@ -18306,3 +18306,7 @@ the wrong way (expensive +0.81% median vs cheap +0.28%), reverse gate IS-only (O
 - The 44 open-interest pin is BLOCKED (needs Deribit historical open interest, paid).
 - All the rest are REFUTED: 32-46, 49, 50, 52.
 - Reports: `reports/ideas100b_32_40_cross.md`, `_41_45_51_deribit.md`, `_46_52_crypto.md`.
+
+## 2026-12-26 Main strategy switched by condition, low-parameter: nothing passes (`reports/goal_regime.md`)
+- Tested: stack guard level by condition, overlay multiplier while stressed, per-leg trend switch. Weights refit each time, no margin on any day.
+- The IS fit turns the guard off (IS 84.4 / 3.10), but OOS Sharpe falls to 2.67 vs 2.80. Overlays x0.5 below 200d: Sharpe +0.01-0.02 everywhere, CAGR -1.0. Main unchanged.
