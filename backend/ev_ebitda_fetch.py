@@ -35,7 +35,7 @@ def one(it):
         except Exception as e:               # 404 = concept not filed; anything else: skip the ticker so a rerun retries it
             if getattr(e, "code", None) != 404:
                 print(t, name, e, flush=True); bad = True
-        time.sleep(.4)                       # 4 threads: SEC asks for <= 10 requests/s
+        time.sleep(.3)                       # 1 thread: 4 threads at .4s drew 429s from SEC
     if bad:
         return
     q = _collect_flow(g, DA) | _collect_flow_cumulative(g, DA)
@@ -46,6 +46,6 @@ def one(it):
         print(i, t, len(q), flush=True)
 
 
-with ThreadPoolExecutor(4) as ex:
+with ThreadPoolExecutor(1) as ex:
     list(ex.map(one, enumerate(todo)))
 print("done", flush=True)
