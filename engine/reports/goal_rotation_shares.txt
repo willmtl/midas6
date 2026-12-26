@@ -1,0 +1,38 @@
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+VIX / VIX3M > 0.95 on 20% of days, > 1.0 7%, > 1.05 3%; missing 0%
+main: 0.673 2.971 0.774 3.101 0.553 2.801 2.713  (full CAGR, Sharpe, IS CAGR, Sharpe, OOS CAGR, Sharpe, ex best 10 Sharpe)
+candidate                                 | full CAGR Sharpe DD | IS CAGR Sharpe | OOS CAGR Sharpe | ex10 | goal | strict | boot | weights
+
+phase share of days: growth 40%, cyclical 19%, safety 41%; XLY/XLP weak 43%, HYG/IEF weak 34%, CPER/GLD weak 62%
+safety days by year: 2020:66% 2021:8% 2022:88% 2023:24% 2024:22% 2025:50% 2026:34%
+cyclical days by year: 2020:16% 2021:50% 2022:1% 2023:16% 2024:12% 2025:3% 2026:33%
+
+171 shares-leg trades; sector mapped 100%
+per-trade return by group: n, median, p10 / p90, win, median IS / OOS
+  phase growth       17  +4.7% -18.5% / +20.0%  59%   +5.0% /  +0.4%
+  phase cyclical      4 +15.8%  -0.3% / +20.0%  75%  +20.0% / +11.6%
+  phase safety      150 +15.7%  -2.5% / +20.1%  85%  +16.4% / +15.5%
+  names growth       63 +14.2%  -1.8% / +20.0%  84%  +15.3% / +13.5%
+  names cyclical     93 +20.0%  -3.0% / +20.4%  85%  +20.0% / +20.0%
+  names safety       15  +5.6%  -4.4% / +12.4%  60%   +8.6% /  +2.8%
+  phase-matched      15  +8.6%  -5.3% / +13.4%  67%  +10.1% /  +0.8%
+  sector strong      61 +18.2%  +1.9% / +20.3%  90%  +16.8% / +20.0%
+  sector weak       110 +13.2%  -3.6% / +20.0%  78%  +14.2% / +11.5%
+all trades, cap re-applied (check)        |  69.2% 2.99 -13.0% |  79.0% 3.10 |  57.4% 2.84 | 2.73 | YES | YES |  68% | 0.86 0.24 0.00 0.04 0.00 0.00 0.20 0.20 0.44
+baseline main + VIX gate: 0.692 2.988 0.790 3.102 0.574 2.841 2.734
+candidate                                 | full CAGR Sharpe DD | IS CAGR Sharpe | OOS CAGR Sharpe | ex10 | goal | strict | boot | weights
+all trades (refit)                        |  69.2% 2.99 -13.0% |  79.0% 3.10 |  57.4% 2.84 | 2.73 | YES | YES |   2% | 0.86 0.24 0.00 0.04 0.00 0.00 0.20 0.20 0.44
+== a. market phase at entry
+skip entries on safety days               |  56.4% 2.97 -10.8% |  61.2% 3.10 |  50.5% 2.81 | 2.72 | no  | no  | nan% | 0.94 0.16 0.02 0.00 0.00 0.00 0.12 0.14 0.38
+skip entries on cyclical days             |  68.4% 2.98 -13.0% |  77.8% 3.10 |  57.0% 2.82 | 2.72 | no  | no  | nan% | 0.80 0.26 0.00 0.04 0.00 0.00 0.18 0.20 0.46
+only entries on growth days               |  56.5% 2.95 -10.5% |  61.0% 3.10 |  50.8% 2.76 | 2.70 | no  | no  | nan% | 0.30 0.18 0.00 0.00 0.00 0.00 0.10 0.14 0.38
+size x0.5 on safety days                  |  67.0% 2.99 -13.2% |  74.9% 3.10 |  57.4% 2.84 | 2.73 | no  | no  | nan% | 1.00 0.28 0.00 0.02 0.00 0.00 0.18 0.20 0.44
+size x1.5 on safety days (contrarian)     |  70.4% 3.00 -12.5% |  79.9% 3.10 |  58.9% 2.87 | 2.75 | YES | no  |  57% | 0.74 0.22 0.00 0.04 0.00 0.00 0.18 0.20 0.44
+== b. phase-matched names
+only phase-matched names                  |  57.2% 2.95 -10.7% |  62.0% 3.10 |  51.2% 2.75 | 2.70 | no  | no  | nan% | 0.72 0.20 0.00 0.00 0.00 0.00 0.12 0.14 0.38
+safety days: skip growth + cyclical names |  57.8% 2.97 -11.1% |  62.4% 3.10 |  52.0% 2.80 | 2.72 | no  | no  | nan% | 0.62 0.20 0.00 0.00 0.00 0.00 0.12 0.14 0.40
+== c. sector strength signal
+only sector / SPY above 200d              |  65.6% 2.98 -11.8% |  73.7% 3.10 |  55.7% 2.81 | 2.72 | no  | no  | nan% | 0.86 0.22 0.00 0.02 0.00 0.00 0.16 0.20 0.46
+only sector / SPY below 200d (contrarian) |  64.3% 2.99 -11.9% |  72.0% 3.10 |  54.9% 2.85 | 2.73 | no  | no  | nan% | 0.72 0.20 0.00 0.02 0.00 0.00 0.16 0.18 0.44
+== control for the x1.5 pass (150 of 171 trades are on safety days)
+size x1.5 on every trade (control)        |  70.4% 3.01 -12.7% |  79.8% 3.11 |  59.0% 2.89 | 2.76 | YES | YES |  70% | 0.72 0.22 0.00 0.04 0

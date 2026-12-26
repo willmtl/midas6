@@ -18379,6 +18379,7 @@ blowout near-miss (2 episodes; spread now 15th pct, not cheap); main strategy re
 - Overlay gate on safety days: all fail (safety x0 75.6 / 2.85 but OOS 2.52); adds nothing on top of the VIX/VIX3M candidate.
 - Idle collateral in phase ETF: all fail Sharpe; rotation loses to plain QQQ at every f. TLT hedge fails.
 - GLD sleeve passes, but constant GLD beats safety-gated GLD: 10% always 69.6 / 3.00, OOS 58.5 / 2.87, boot 76%. Lead (gold bull OOS).
+- Shares leg (4% rule) rotation, `reports/goal_rotation.md` section 5: every phase / sector filter fails. 150 of 171 trades enter on safety days (the rule buys dips), growth-phase entries are the weakest. Only pass (x1.5 on safety days) is a size effect: x1.5 on every trade 70.4 / 3.01, OOS 59.0 / 2.89, strict, boot 70% = lead for a bigger shares leg.
 
 - 2026-12-26 Ideas 52 (guidance raise 8-K, n 429) and 54 (director resignation, n 700) rerun: both refuted, stocks lag matched controls 5-63d in both halves. `engine/reports/ideas100_49_60.md`
 ## (244) Short- and long-term rate effect on every technique (2026-12-26)
@@ -18459,9 +18460,31 @@ blowout near-miss (2 episodes; spread now 15th pct, not cheap); main strategy re
 
 - 2026-12-26 New ideas (2026-12-26 list) 69-78 and 88-100, event studies and gates vs the main strategy: no positive. Near-misses (too few events): 70 product-keynote straddle sale (realized/implied 0.70 vs 0.91, OOS n 6), 96 bond-fund outflow streak -> HYG 20d (+2.4% vs +0.6%, n 8 pre-2020, 3 after), 99 SPR release -> XLE minus SPY 20d (5/7 positive, median +3.8%; live release since 2026-11-06, paper test when it ends). Blocked: 75 13F crowding (13F + ADV bulk), 89 option volume bursts (1-minute option bars). Refuted: 69, 71, 72, 73, 74, 76, 77, 78, 88, 90, 91, 92, 93, 94, 95, 97, 98, 100. Harness fix: evh.evret no longer prices events before a ticker's first bar; USE_EOD switch for EODHD daily 2005+. `engine/reports/ideas100b_69_*` ... `ideas100b_100_first_lobbying.md`
 
+## 2026-12-26 New ideas 1 and 2 inside the live stack: theta-per-day expiry picker, Friday put at 11:00 (`reports/ideas100b_01_02_stack.md`)
+- Refuted, alone and together. Applied to the wheel's own put sales in the live stack (`experiments/ideas100b/n01_02_stack.py`).
+- Baseline: `.cache/stack_equity.csv` (44.90 / 2.36) is stale (pre 15:50 bug fix); rerun live stack 36.99 / 1.92 / -16.41 (IS 41.86 / 2.11, OOS 30.97 / 1.66), Sharpe ex top 10 days 1.55.
+- Expiry picker every sale 29.19 / 1.53 (IS 21.85, OOS 39.30; ex top 10 1.15); picker Fridays only 32.04 / 1.71 (OOS 17.39); Friday put at 11:00 34.54 / 1.79 (worse in both halves, ex top 10 1.42); both 33.01 / 1.69.
+- Main strategy (rerun stack, main weights 63.2 / 2.77): picker 55.9 / 2.45, picker Fridays 59.6 / 2.65, 11:00 put 60.8 / 2.66, both 59.3 / 2.58; refits either cannot reach IS Sharpe 3.1 or gain Sharpe only from lower stack weight.
+- Standalone gains (Friday-only, fixed 7 DTE) do not carry: the wheel's assignment path dominates the extra credit.
+
 ## (247) Wheel, put spread and 4% swing on the highest-beta stock of each sector (2026-12-26)
 - Frozen 2019 N-PORT pools with chains, highest trailing beta per sector monthly, 2020-10..2026: equal-weight wheel 11.26% / Sharpe 1.08, + put spread 9.43 / 1.10; cheapest sector's top-beta 5.43 / 0.45; QQQ wheel 23.35 / 1.40, + spread 23.29 / 1.81. Beats plain pool only 2024+.
 - 4% swing, 261 trades: top 10% beta in sector mean 5.3% vs 7.8% rest, bad tail 5.7% vs 1.3%, halves flip (n 35). Refuted. Report: `reports/top_beta_sector.md`.
+
+## 2026-12-26 Drawdown goal round 1 (reports/goal_dd.md)
+- Main max DD -13.0% = 2024-03/04: stack -5.5%, buyback day trades -3.8% (267 of 373 trade days = 24% in ONE name), BTC -3.2%.
+- Portfolio DD throttle refuted (knife-edge, -10% to -20%). Buyback cap 12% per name: 67.7 / 2.99 / -11.3 (-1.5 CAGR).
+- Equal CAGR: buyback cap 12% + GLD 10% sleeve at 1.10x gross = 69.2 / 3.01 / -10.5, OOS 58.6 / -10.5. Needs 10% margin; gain mostly one episode.
+
+## 2026-12-26 Goal round 8: Sharpe 3+ without leverage or margin
+Report engine/reports/goal_round8.md. Bigger shares leg refuted once its capital use is counted (x1.5 69.3/2.99). GLD sleeve
+must be funded from equity (earlier test was margin). Lever = refit Sharpe floor: IS floor 3.3 + GLD 10% funded = 56.1% CAGR,
+Sharpe 3.17, OOS 3.00, ex10 2.92, DD -8.9% (main 69.2 / 2.99). Lower-risk point on the same frontier, not a new edge.
+
+## 2026-12-26 Drawdown goal round 2, fixed rules, no grid (reports/goal_dd2.md)
+- Buyback cap 12%/name 67.7 / -11.3; BTC vol target 60% 67.5 / -12.4; BTC sleeves <= 20% together 61.1 / -12.9; all three 58.7 / 3.06 / -10.7.
+- No rule cuts DD without cutting CAGR at 1.0x; stack-only episodes untouched. Equal CAGR + lower DD needs light margin (round 1, 1.10x).
+- follow-up (226) market-cap weighting: equal-weight count stays best (IWM/QQQ/SPY +4.90/+5.53/+4.55, placebo 0-0.3%); market cap +3.02/+3.04/+2.85 (placebo 3-19%), sqrt cap in between, dollar volume fails. Hard-to-borrow names are small, so cap weighting empties the signal. Report: engine/reports/market_borrow_stress.md
 
 ## (248) Bills fix: mix sweep, main strategy and RSI(2) re-scored on real excess (2026-12-26)
 - User: "do it all" (next steps after (244)). Report `reports/bills_fix_rescore.md`; scripts `swing_wheel/bills_fix_rescore.py`,
