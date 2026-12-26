@@ -15,7 +15,7 @@ import engine.data as D_
 W0 = np.array([dict(zip(O.columns, [.72, .22, 0, .04, 0, 0, .18, .20, .44]))[c] for c in O.columns])
 E = pd.concat([pd.Series(ev(W0), ix, name='MAIN MIX'), ALL], axis=1).loc[:, lambda d: ~d.columns.duplicated()]
 dtb3 = D_.fred('DTB3'); dtb3.index = pd.to_datetime(dtb3.index)
-E = E.sub(dtb3.sort_index().shift().reindex(ix, method='ffill') / 100 / 252, axis=0)   # excess over the 3-month bill
+# E is already excess over DTB3 (combo_longonly3.py bills fix 2026-12-26); subtracting again double-counted bills
 
 u = D_.bars('UUP', '2018-01-01').adj_close; u.index = pd.to_datetime(u.index)          # adjusted is split-only; UUP pays ~1 distribution/yr
 b = D_.fred('DTWEXBGS'); b.index = pd.to_datetime(b.index); b = b.sort_index().ffill()

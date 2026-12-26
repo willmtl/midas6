@@ -60,6 +60,12 @@ No dollar gate. The dollar's same-day link is the risk-off factor the VIX/VIX3M 
 sort the main strategy's returns in a way that repeats IS to OOS. Lead: BTC sleeves x0.5 while UUP 63-day change > +2% (both
 halves point the same way, untested as a rule; fit on 2020-23, read 2024+ once). 2026 is a +12.5% dollar year.
 
+## Rerun after the bills fix (2026-12-26)
+The script first subtracted DTB3 from streams that were already excess over bills (bills_fix_rescore.md). It is rerun without
+that, and `dollar_effect.txt` is replaced. The leverage table below shows the new numbers. Regime and gate verdicts are unchanged.
+The regime cells above are from the first run: streams that were already excess, such as RSI(2) and CEF, read about 0.1-0.2
+Sharpe too low there.
+
 ## Follow-up: more leverage while the dollar falls? (2026-12-26)
 User: "we could use more leverage if its going down no?". Main mix x L on days the UUP 63-day change is < -2% (prior close), 1x
 otherwise; the borrowed part pays DTB3 + 1.5%. Fair comparison: constant leverage with the same average exposure (falling-dollar days
@@ -67,14 +73,14 @@ are 25% of days), and the mirror rule (L on rising-dollar days). Sharpe on exces
 
 | rule | full CAGR / Sharpe / max DD | IS 2020-23 | OOS 2024+ | ex best 10 days Sharpe |
 |---|---|---|---|---|
-| 1x (main mix) | 67.4% / 2.81 / -12.7% | 77.4% / 3.00 | 55.3% / 2.54 | 2.54 |
-| 1.5x on falling-dollar days | 80.3% / 2.80 / -14.0% | 87.4% / 2.91 | 71.6% / 2.64 | 2.53 |
-| constant 1.13x | 77.2% / 2.80 / -14.4% | 89.4% / 2.99 | 62.7% / 2.53 | 2.53 |
-| 1.5x on rising-dollar days | 82.0% / 2.70 / -17.8% | 100.1% / 2.96 | 61.1% / 2.34 | 2.43 |
-| 2x on falling-dollar days | 93.9% / 2.72 / -15.6% | 97.6% / 2.78 | 89.2% / 2.65 | 2.45 |
-| constant 1.25x | 87.5% / 2.79 / -16.0% | 102.1% / 2.98 | 70.3% / 2.52 | 2.52 |
+| 1x (main mix) | 67.9% / 2.83 / -12.5% | 77.8% / 3.02 | 55.9% / 2.56 | 2.56 |
+| 1.5x on falling-dollar days | 81.0% / 2.82 / -13.7% | 88.0% / 2.93 | 72.5% / 2.67 | 2.55 |
+| constant 1.13x | 77.8% / 2.82 / -14.1% | 89.9% / 3.01 | 63.4% / 2.55 | 2.55 |
+| 1.5x on rising-dollar days | 82.5% / 2.72 / -17.6% | 100.6% / 2.98 | 61.5% / 2.36 | 2.44 |
+| 2x on falling-dollar days | 94.8% / 2.75 / -15.6% | 98.3% / 2.79 | 90.3% / 2.68 | 2.48 |
+| constant 1.25x | 88.3% / 2.81 / -15.7% | 102.7% / 3.00 | 71.2% / 2.55 | 2.54 |
 
-- Full period: Sharpe equal to constant leverage (2.80 vs 2.80); the extra CAGR is just extra exposure.
-- IS 2020-23 the dollar rule is worse than constant (2.91 vs 2.99); only 2024+ is better (2.64 vs 2.53), and 2024+ is the half
+- Full period: Sharpe equal to constant leverage (2.82 vs 2.82); the extra CAGR is just extra exposure.
+- IS 2020-23 the dollar rule is worse than constant (2.93 vs 3.01); only 2024+ is better (2.67 vs 2.55), and 2024+ is the half
   where the falling-dollar pattern was seen, so it is not a clean out-of-sample read. Mostly 2025 (dollar -8.9%).
 - Verdict: refuted as a leverage signal. If leverage is wanted, constant leverage does as well with no timing risk.
