@@ -80,7 +80,8 @@ def pit_top(n=100):
         big = {(t, y) for t, y, _ in cur.fetchall()}
     etf = {"SPY", "QQQ", "IWM", "DIA", "TLT", "GLD", "EEM", "XLF", "HYG", "LQD", "EFA", "SLV", "USO", "VXX", "UVXY", "SQQQ", "TQQQ", "SOXL", "XLE", "GDX", "SMH",
            "XLK", "XLV", "XLI", "XLU", "XLP", "XLY", "XBI", "KRE", "IEF", "SH", "SPXL", "SPXS", "TNA", "TZA", "VOO", "IVV", "VTI", "FXI", "EWZ", "SDS", "SSO", "UPRO"}
-    dv = dv[~dv.t.isin(etf) & np.array([(t, y) in big for t, y in zip(dv.t, dv.y)])]
+    dup = {"GOOG", "FOX", "NWS", "BRK-A"}                    # second share class: same company, would double the position
+    dv = dv[~dv.t.isin(etf | dup) & np.array([(t, y) in big for t, y in zip(dv.t, dv.y)])]
     top = {y + 1: set(g.nlargest(n, "dv").t) for y, g in dv.groupby("y")}
     return top
 
