@@ -7,7 +7,7 @@ USO from 2020-06-01 (after the 1:8 reverse split), XLE 15:50 chains 2020-2025. I
 Usage: deck-stack exec backend -- env PYTHONPATH=. timeout 1800 python -W ignore engine/experiments/oil/ovx_puts.py > engine/reports/oil_ovx_puts.txt"""
 import numpy as np
 import pandas as pd
-from engine.experiments.oil._lib import FEE, chains, closes, spot, put_delta, stats
+from engine.experiments.oil._lib import FEE, chains, closes, spot, put_delta, split_factor, stats
 
 ovx = pd.read_csv('engine/.cache/fred/OVXCLS.csv', parse_dates=['observation_date']).set_index('observation_date').OVXCLS
 ovx = pd.to_numeric(ovx, errors='coerce').dropna()
@@ -42,7 +42,7 @@ def trades(tk, start, target):
         se = px[:exp]
         if exp > px.index[-1] or not len(se):
             continue   # not expired yet
-        out.append((d, exp, k, S, bid, (bid - FEE - max(k - se.iloc[-1], 0)) / k))
+        out.append((d, exp, k, S, bid, (bid - FEE - max(k - se.iloc[-1] * split_factor(tk, d, exp), 0)) / k))
     t = pd.DataFrame(out, columns=['d', 'exp', 'k', 'S', 'bid', 'r']).set_index('d')
     t['ovx'] = prior(ovx, t.index).values
     t['rv'] = prior(rv, t.index).values

@@ -7,7 +7,7 @@ US hours or over the weekend); variant exit one session later. Nearest expiratio
 spot). Long straddle: buy at the ask, sell at the bid. Short iron fly: sell the straddle at the bid, buy wings at the ask 1.0x / 1.5x
 the implied move away (nearest listed strikes), close at the opposite side; return per $ of max risk (widest wing - credit).
 $0.65 per contract per leg. Control: the same trade over every other session pair with the same gap (1 session, or Friday->Monday).
-Implied move = straddle mid / spot; realized = |spot exit / spot entry - 1| (15:50 parity spots). IS = 2020-2023, OOS = 2024-2025.
+Implied move = straddle mid / spot (to expiry; also per session = / sqrt(sessions to expiry)); realized = |spot exit / spot entry - 1| (15:50 parity spots). IS = 2020-2023, OOS = 2024-2025.
 Usage: deck-stack exec backend -- env PYTHONPATH=. timeout 1800 python -W ignore engine/experiments/oil/opec_options.py > engine/reports/oil_opec_options.txt"""
 import numpy as np
 import pandas as pd
@@ -51,16 +51,18 @@ def trade(d0, d1):
     if np.isnan([cb0, ca0, pb0, pa0, cb1, ca1, pb1, pa1]).any():
         return None
     im = (cb0 + ca0 + pb0 + pa0) / 2 / s0
-    out = dict(d0=d0, d1=d1, im=im, rm=abs(s1 / s0 - 1), long=(cb1 + pb1 - ca0 - pa0 - 4 * FEE) / s0)
+    n = max(np.busday_count(d0.date(), exp.date()), 1)   # sessions to expiry (holidays ignored)
+    out = dict(d0=d0, d1=d1, im=im, ims=im / n ** .5, rm=abs(s1 / s0 - 1), long=(cb1 + pb1 - ca0 - pa0 - 4 * FEE) / s0)
     for m in (1.0, 1.5):
         kc, kp = ks[np.abs(ks - k * (1 + m * im)).argmin()], ks[np.abs(ks - k * (1 - m * im)).argmin()]
         if kc <= k or kp >= k:
-            out[f'fly{m}'] = np.nan; continue
+            out[f'fly{m}'] = out[f'flys{m}'] = np.nan; continue
         (wcb0, wca0), (wpb0, wpa0), (wcb1, wca1), (wpb1, wpa1) = q(c0, exp, kc, 'C'), q(c0, exp, kp, 'P'), q(c1, exp, kc, 'C'), q(c1, exp, kp, 'P')
         cr = cb0 + pb0 - wca0 - wpa0
         risk = max(kc - k, k - kp) - cr
         pnl = cr - (ca1 + pa1 - wcb1 - wpb1) - 8 * FEE
         out[f'fly{m}'] = pnl / risk if risk > 0 else np.nan
+        out[f'flys{m}'] = pnl / s0
     return out
 
 
@@ -95,12 +97,15 @@ for v, gap in (('exit on/after meeting', 1), ('exit one session later', 2)):
     print(f"\n== {v} ({len(r)} events)")
     print(f"  implied move median {r.im.median():.2%} vs control {C[C.gap == gap].im.median():.2%}; realized median {r.rm.median():.2%} "
           f"vs control {C[C.gap == gap].rm.median():.2%}; realized / implied median {(r.rm / r.im).median():.2f} vs control {(C[C.gap == gap].rm / C[C.gap == gap].im).median():.2f}")
+    print(f"  per-session implied move (straddle / spot / sqrt(sessions to expiry)) median {r.ims.median():.2%} vs control {C[C.gap == gap].ims.median():.2%}; "
+          f"realized / per-session implied median {(r.rm / r.ims).median():.2f} vs control {(C[C.gap == gap].rm / C[C.gap == gap].ims).median():.2f}")
     if gap == 1:
         for w in (False, True):
             rr, cc = r[r.wkend == w], C[(C.gap == 1) & (C.wkend == w)]
             print(f"  {'weekend' if w else 'weekday'} meetings n {len(rr)}: realized / implied median {(rr.rm / rr.im).median():.2f} vs control {(cc.rm / cc.im).median():.2f} (n {len(cc)})")
     is_ = r.d0.dt.year <= 2023; cis = C.d0.dt.year <= 2023; cg = C.gap == gap
-    for col, lbl in (('long', 'long straddle (% of spot)'), ('fly1.0', 'short iron fly 1.0x (per max risk)'), ('fly1.5', 'short iron fly 1.5x (per max risk)')):
+    for col, lbl in (('long', 'long straddle (% of spot)'), ('fly1.0', 'short iron fly 1.0x (per max risk)'), ('fly1.5', 'short iron fly 1.5x (per max risk)'),
+                     ('flys1.0', 'short iron fly 1.0x (% of spot)'), ('flys1.5', 'short iron fly 1.5x (% of spot)')):
         for w, m, cm in (('IS', is_, cis), ('OOS', ~is_, ~cis)):
             print(stats(r[col][m], f"{lbl} OPEC [{w}]", 48))
             print(stats(C[col][cm & cg], f"{lbl} control [{w}]", 48))
