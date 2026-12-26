@@ -18645,3 +18645,8 @@ Report engine/reports/goal_round10.md. Targets 40-80%: at main weights +0.01 Sha
 - Sector SPDR groups monthly 2006-2026; rules: economic cycle (unemployment trigger + 10y-3m curve), SPY 10-month trend, 6/12m group momentum, dual, classic gauges.
 - None beats holding all three equally (12.4% / 0.76) or always growth (14.9% / 0.77); hit rate on the best group 29-35% (chance 33%); placebo p 0.36-0.94.
 - Trend rule = equal-weight CAGR with DD -37% vs -47%, all from 2008; when it says safety, growth still beats safety next month (+1.9% vs +0.8%). Refuted.
+## 2026-12-26 Deflated Sharpe of the open leads (reports/dsr_leads.md)
+- Helper engine/metrics.py dsr(). GLD 10-20% sleeve: difference vs main = GLD over bills, Sharpe 0.57, DSR 0.46 at N 10: not proven.
+- Dollar rule (BTC legs off, UUP 63d > +2%): Sharpe 2.95 vs 2.85 from less risk, difference Sharpe -0.30: drop.
+- Noise band 0.3 on adopted main: Sharpe 2.71 (overlays cut pro rata to fund it): drop. Buyback MOO->MOC per trade: DSR 0.83 at N 100,
+  0.42 without top 10: paper-only. Borrow-stress dip skipped (n 13-14).

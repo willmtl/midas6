@@ -56,3 +56,15 @@ def attribution(ledger, equity):
              costs=L.loc[k == "fee", "amount"].sum())
     a["unrealized"] = (equity.iloc[-1] - equity.iloc[0]) - sum(a.values())
     return a
+
+
+def dsr(r, n_trials):
+    """Deflated Sharpe (Bailey & Lopez de Prado 2014) of per-period returns r after n_trials tries. Null: trial Sharpes are noise
+    (variance 1/T). Returns (hurdle Sharpe per period, probability the true Sharpe beats it)."""
+    from statistics import NormalDist
+    nd, r = NormalDist(), np.asarray(r, float)
+    T, s = len(r), r.mean() / r.std()
+    z = (r - r.mean()) / r.std(); g3, g4 = (z ** 3).mean(), (z ** 4).mean()
+    g = .5772156649
+    s0 = T ** -.5 * ((1 - g) * nd.inv_cdf(1 - 1 / n_trials) + g * nd.inv_cdf(1 - 1 / (n_trials * np.e))) if n_trials > 1 else 0.
+    return s0, nd.cdf((s - s0) * (T - 1) ** .5 / (1 - g3 * s + (g4 - 1) / 4 * s * s) ** .5)
