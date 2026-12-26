@@ -18420,3 +18420,7 @@ blowout near-miss (2 episodes; spread now 15th pct, not cheap); main strategy re
 - Gate: none for the main strategy or stack (no IS bucket < 0); where it fires it breaks OOS (shares leg OOS 0.48 -> -1.89).
 - Verdict: no dollar gate. Lead: BTC sleeves weaker while the dollar rises in both halves (BTC sleeve 63d rising IS 1.10 / OOS
   -0.66 vs falling 2.15 / 1.49; ex-5 near 0); test x0.5 while UUP 63d > +2% as a pre-set rule.
+
+## (246) What drives each sector: multi-factor regression (2026-12-26)
+- Weekly SPDR sectors 2014-2026 on market, size, value, momentum, quality, low vol (ETF spreads) + 10y yield, curve, Baa credit spread, breakeven, oil, dollar. Market = 47-80% of variance.
+- Beyond the market: value vs growth (Tech -, Financials/Energy/Industrials/Materials +), low vol (Utilities, Staples, Real Estate, Health Care), oil (Energy only, 26%). Rates minor (Utilities/Real Estate -, Financials +). Curve and credit add nothing. Explanatory only. Report: `reports/sector_factors.md`.
