@@ -18475,3 +18475,5 @@ blowout near-miss (2 episodes; spread now 15th pct, not cheap); main strategy re
 - Main max DD -13.0% = 2024-03/04: stack -5.5%, buyback day trades -3.8% (267 of 373 trade days = 24% in ONE name), BTC -3.2%.
 - Portfolio DD throttle refuted (knife-edge, -10% to -20%). Buyback cap 12% per name: 67.7 / 2.99 / -11.3 (-1.5 CAGR).
 - Equal CAGR: buyback cap 12% + GLD 10% sleeve at 1.10x gross = 69.2 / 3.01 / -10.5, OOS 58.6 / -10.5. Needs 10% margin; gain mostly one episode.
+
+## 2026-12-26 100 new ideas, batch b, skewed to the main strategy's own legs, sleeve income, allocation and drawdown (`reports/new_ideas_2026-12-26b.md`): 9 sections, untested; test-first list of 10 at the end.
