@@ -1,0 +1,54 @@
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+row                                full CAGR / Sharpe / DD | IS | OOS | ex-2020 | ex best 10 days of the mix | CAGR by year [2020, 2021, 2022, 2023, 2024, 2025, 2026]
+RERUN MAIN (main weights w0)        60.3% 2.66 -12.4% | IS  70.5% 2.93 -11.6% | OOS  48.1% 2.29 -12.4% | ex-2020  52.3% 2.50 | ex best 10 days  49.9% 2.39 | +131% +23% +72% +82% +35% +81% +34%
+RERUN MAIN refit (IS Sharpe >= w0's)  61.1% 2.66 -12.6% | IS  72.0% 2.93 -11.9% | OOS  48.0% 2.27 -12.6% | ex-2020  52.1% 2.48 | ex best 10 days  50.3% 2.39 | +142% +24% +71% +80% +36% +78% +34%
+    w0: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 12%, btc sleeve 18%, btc capitulation 40%; IS Sharpe floor 2.926
+    refit: shares 72%, buyback 20%, bull call 4%, btc sleeve gated 16%, btc sleeve 18%, btc capitulation 36%
+
+wheel notional share of the main strategy (median): 57.6%
+SKEW rows 9298, 1990-01-02 .. 2026-12-24, median since 2019 138.8
+
+=== 97a 180-DTE tail put, SKEW lowest decile: gate on 12% of days (IS 16%, OOS 7%), 37 episodes; QQQ next 60 sessions after gate days +2.96% vs all +5.02%
+  97a 180-DTE tail put, SKEW lowest decile: 17 trades, P&L per trade median -24.9 bp of equity, hit 0%, sum -3.96% (IS -3.03, OOS -0.93), best -12.3 bp, premium spent 4.25% of equity
+    by year (bp): 2020 -49.8 (2), 2021 -12.3 (1), 2022 -240.4 (10), 2024 -43.1 (2), 2025 -50.0 (2)
+    top-5 baseline drawdowns: 2024-03-04->2024-04-19 -12.4% hedge -0.9 bp; 2020-09-01->2020-09-18 -11.6% hedge +0.0 bp; 2020-03-03->2020-03-23 -8.9% hedge -9.8 bp; 2025-04-02->2025-04-08 -8.5% hedge +70.1 bp; 2022-01-13->2022-01-27 -8.1% hedge +29.6 bp
+97a 180-DTE tail put, SKEW lowest decile (main weights + fixed)  59.3% 2.66 -12.4% | IS  69.0% 2.92 -11.6% | OOS  47.6% 2.30 -12.4% | ex-2020  51.3% 2.51 | ex best 10 days  49.1% 2.39 | +129% +23% +68% +81% +34% +80% +34%
+    max use 99% (IS 83%)
+    goal vs rerun main: IS CAGR -1.5 Sharpe -0.01 | OOS CAGR -0.5 Sharpe +0.01 | ex-top10 CAGR -0.8 Sharpe -0.00 | FAIL (IS, OOS, ex-top10)
+    diff vs baseline: IS sum -3.61%, OOS sum -1.07%, without its 10 best diff days -8.80%
+97a 180-DTE tail put, SKEW lowest decile CONTROL (stack cut only, no put) (main weights + fixed)  60.2% 2.66 -12.4% | IS  70.3% 2.92 -11.6% | OOS  48.1% 2.29 -12.4% | ex-2020  52.2% 2.50 | ex best 10 days  49.7% 2.39 | +130% +23% +71% +82% +35% +80% +34%
+    max use 99% (IS 83%)
+    goal vs rerun main: IS CAGR -0.2 Sharpe -0.00 | OOS CAGR -0.1 Sharpe -0.00 | ex-top10 CAGR -0.1 Sharpe -0.00 | FAIL (IS, OOS, ex-top10)
+    diff vs baseline: IS sum -0.58%, OOS sum -0.14%, without its 10 best diff days -0.92%
+    put alone (with - control): IS sum -3.03%, OOS sum -0.93%
+    worst 5 weeks: base -9.6% -7.2% -6.7% -5.1% -4.8% | with -9.6% -7.2% -6.2% -4.9% -4.8%
+
+=== 97b 180-DTE tail put, SKEW highest decile: gate on 18% of days (IS 21%, OOS 15%), 65 episodes; QQQ next 60 sessions after gate days +4.31% vs all +5.02%
+  97b 180-DTE tail put, SKEW highest decile: 27 trades, P&L per trade median -24.4 bp of equity, hit 0%, sum -6.46% (IS -4.32, OOS -2.14), best -14.0 bp, premium spent 6.75% of equity
+    by year (bp): 2020 -99.1 (4), 2021 -160.5 (7), 2023 -172.6 (7), 2024 -189.3 (8), 2025 -24.2 (1)
+    top-5 baseline drawdowns: 2024-03-04->2024-04-19 -12.4% hedge +13.9 bp; 2020-09-01->2020-09-18 -11.6% hedge -3.4 bp; 2020-03-03->2020-03-23 -8.9% hedge +0.0 bp; 2025-04-02->2025-04-08 -8.5% hedge +372.2 bp; 2022-01-13->2022-01-27 -8.1% hedge +33.1 bp
+97b 180-DTE tail put, SKEW highest decile (main weights + fixed)  58.8% 2.67 -12.2% | IS  68.6% 2.89 -11.5% | OOS  47.0% 2.35 -12.2% | ex-2020  50.9% 2.51 | ex best 10 days  48.9% 2.40 | +129% +21% +72% +79% +33% +79% +34%
+    max use 99% (IS 84%)
+    goal vs rerun main: IS CAGR -1.9 Sharpe -0.03 | OOS CAGR -1.1 Sharpe +0.06 | ex-top10 CAGR -1.0 Sharpe +0.01 | FAIL (IS, OOS, ex-top10)
+    diff vs baseline: IS sum -4.41%, OOS sum -2.62%, without its 10 best diff days -15.94%
+97b 180-DTE tail put, SKEW highest decile CONTROL (stack cut only, no put) (main weights + fixed)  60.2% 2.66 -12.4% | IS  70.4% 2.93 -11.5% | OOS  48.0% 2.29 -12.4% | ex-2020  52.2% 2.50 | ex best 10 days  49.8% 2.39 | +131% +23% +72% +82% +35% +80% +34%
+    max use 99% (IS 84%)
+    goal vs rerun main: IS CAGR -0.1 Sharpe -0.00 | OOS CAGR -0.1 Sharpe +0.00 | ex-top10 CAGR -0.1 Sharpe +0.00 | FAIL (IS, OOS, ex-top10)
+    diff vs baseline: IS sum -0.35%, OOS sum -0.22%, without its 10 best diff days -0.82%
+    put alone (with - control): IS sum -4.06%, OOS sum -2.39%
+    worst 5 weeks: base -9.6% -7.2% -6.7% -5.1% -4.8% | with -9.4% -7.0% -4.8% -4.8% -4.3%
+
+=== 97c 180-DTE tail put, SKEW lowest quintile: gate on 20% of days (IS 24%, OOS 16%), 56 episodes; QQQ next 60 sessions after gate days +4.01% vs all +5.02%
+  97c 180-DTE tail put, SKEW lowest quintile: 24 trades, P&L per trade median -24.8 bp of equity, hit 4%, sum -5.47% (IS -3.33, OOS -2.14), best +0.5 bp, premium spent 6.00% of equity
+    by year (bp): 2020 -49.9 (2), 2021 -21.4 (2), 2022 -262.1 (11), 2024 -43.2 (2), 2025 -170.7 (7)
+    top-5 baseline drawdowns: 2024-03-04->2024-04-19 -12.4% hedge +3.3 bp; 2020-09-01->2020-09-18 -11.6% hedge +0.0 bp; 2020-03-03->2020-03-23 -8.9% hedge +31.0 bp; 2025-04-02->2025-04-08 -8.5% hedge +67.5 bp; 2022-01-13->2022-01-27 -8.1% hedge +59.8 bp
+97c 180-DTE tail put, SKEW lowest quintile (main weights + fixed)  58.9% 2.65 -12.4% | IS  68.9% 2.92 -11.6% | OOS  46.9% 2.27 -12.4% | ex-2020  50.9% 2.50 | ex best 10 days  48.7% 2.39 | +129% +22% +68% +81% +34% +78% +33%
+    max use 99% (IS 83%)
+    goal vs rerun main: IS CAGR -1.7 Sharpe -0.00 | OOS CAGR -1.2 Sharpe -0.02 | ex-top10 CAGR -1.2 Sharpe -0.01 | FAIL (IS, OOS, ex-top10)
+    diff vs baseline: IS sum -3.96%, OOS sum -2.51%, without its 10 best diff days -11.41%
+97c 180-DTE tail put, SKEW lowest quintile CONTROL (stack cut only, no put) (main weights + fixed)  60.1% 2.66 -12.4% | IS  70.3% 2.92 -11.6% | OOS  48.0% 2.29 -12.4% | ex-2020  52.1% 2.50 | ex best 10 days  49.7% 2.39 | +130% +23% +71% +82% +35% +80% +34%
+    max use 99% (IS 83%)
+    goal vs rerun main: IS CAGR -0.3 Sharpe -0.00 | OOS CAGR -0.2 Sharpe -0.00 | ex-top10 CAGR -0.2 Sharpe -0.00 | FAIL (IS, OOS, ex-top10)
+    diff vs baseline: IS sum -0.62%, OOS sum -0.37%, without its 10 best diff days -1.23%
+    put alone (with - control): IS sum -3.33%, OOS sum -2.14%
+    worst 5 weeks: base -9.6% -7.2% -6.7% -5.1% -4.8% | with -9.6% -7.2% -6.3% -4.7% -4.6%

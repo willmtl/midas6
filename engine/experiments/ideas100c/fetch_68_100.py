@@ -65,7 +65,7 @@ if 'auct' in what:
         keep = [c for c in ['cusip', 'auctionDate', 'securityType', 'securityTerm', 'originalSecurityTerm', 'highYield', 'averageMedianYield',
                             'lowYield', 'bidToCoverRatio', 'reopening', 'offeringAmount', 'primaryDealerAccepted', 'indirectBidderAccepted',
                             'directBidderAccepted', 'type'] if c in df.columns]
-        df = df[keep]; df.to_parquet(f)
+        print('auction fields:', list(df.columns)[:80]); df.astype(str).to_parquet(f)          # every field (auctionDate etc.)
     df = pd.read_parquet(f); print('auctions', len(df), df.securityTerm.value_counts().head(8).to_dict())
 
 if 'bars' in what:
