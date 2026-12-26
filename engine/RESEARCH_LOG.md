@@ -18353,3 +18353,7 @@ blowout near-miss (2 episodes; spread now 15th pct, not cheap); main strategy re
 - Thresholds 1.02-1.06 x multiplier 0-0.75: 13 of 16 cells pass. 1.00 and >= 1.08 fail. Stack gates fail.
 - Episodes: +0.076 log total, +0.054 without the best (April 2025); most of the gain is the larger shares leg (0.86) the gate allows. DD 0.5 worse.
 - New main candidate, weights .86 .24 0 .04 0 0 .20 .20 .44. Not wired live.
+
+## 2026-12-26 Classic growth / cyclical / safety rotation (`reports/goal_rotation.md`)
+- Wheel + put spread on the phase's sector (QQQ / XLF+XLI / XLP+XLV, gauges XLY/XLP, HYG/IEF, CPER/GLD vs 200d): 6.64 / 0.62 vs QQQ 28.90 / 1.93, refuted. QQQ made +212% in "safety" days.
+- Overlay gate, idle collateral in phase ETF, TLT/GLD hedge sleeve: pending rerun.
