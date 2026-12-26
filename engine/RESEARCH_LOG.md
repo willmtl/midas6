@@ -18243,3 +18243,7 @@ leg 2%/trade instead of 3.6%: -1.7 CAGR points (65.6 / 2.93, OOS 54.2).
 ## (238) Sector rotation on each GICS sector's own valuation metrics (2026-12-26)
 - Each of the 11 SPDR sectors gets its usual metrics (Financials P/B+P/E, Real Estate P/OCF as a P/FFO proxy, Energy EV/EBIT+P/OCF+P/FCF, Technology P/S+P/E, ...); z vs own history, hold the cheapest K next month. 2010-04..2026-10, point-in-time, 10bp.
 - No edge: best cheapest 4 +2.3%/yr vs equal-weight, t 1.70, +0.9% without its 5 best months, DD -31% vs -23%, Sharpe 0.94 vs SPY 0.96. IC +0.027 t 1.06 (uniform P/E+P/B +0.010). Report: `reports/sector_value_rotation.md`.
+
+## (239) Wheel, put spread and 4% swing on the cheapest sector (2026-12-26)
+- Cheapest sector of 6 with chains (mostly XLE/XLV), monthly: wheel 8.35% CAGR / Sharpe 0.58, + put spread 8.33 / 0.53, vs QQQ 29.09 / 1.53 and 28.90 / 1.93. Refuted.
+- 4% swing, 261 trades: cheapest 3 sectors mean 8.6% vs 6.9% rest (more +20% wins), but 2024+ 2.6% vs 4.6%; cheapest 1 worse. No edge. Report: `reports/cheap_sector_wheel.md`.
