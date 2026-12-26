@@ -18177,3 +18177,23 @@ Stack alone 42.1 / 2.56 / -11.0 (OOS 41.1) = best OOS CAGR; mixing only trades C
 BTC sleeve 22). Unconstrained max CAGR (bull call + BTC sleeve) overfit: OOS 17%, DD -35%. With shorting (gross <= 1): max Sharpe
 13.6 / 4.15 / -1.6 (OOS 3.01); Sharpe >= 70%: 31.8 / 3.19 / -4.5 (OOS 23.0); gain mostly CEF long/short, dead OOS. 58.1% live mix
 (58.1 / 2.98) needs leverage. Not wired live.
+
+## 2026-12-25/26 100-ideas batch results (`engine/reports/ideas100_*.md`, positives in `docs/ideas100_positive.md`)
+- 1-14 options:
+  - 6 SMH put sleeve gated by SMH > 200d positive on margin;
+  - 8 NDX/XND tax +5.2 CAGR after tax;
+  - 1 open-interest wall a near-miss.
+- 15-20 stack risk: all refuted. CPPI's Sharpe is T-bill padding.
+- 21-36 macro: no positive. 28 inverted (ITB while lumber falls) a near-miss.
+- 37-48 calendar: all refuted.
+- 61-100: Ichimoku, new highs/lows, Parabolic SAR, Aroon, efficiency ratio, cocoa, coffee, Cass freight refuted. Most
+  factor and alt-data ideas blocked (no fundamentals history).
+  - 87 crypto rotation while BTC > 50d positive on margin over the live stack (55.93 / 2.67, OOS 2.33).
+  - 84 eggs -> CALM a near-miss (n 6).
+- Against the main unlevered strategy (mix_sweep), as overlays that take capital from the stack (`ideas100_mix_new.md`):
+  - no lead is worth adopting;
+  - crypto rotation is redundant with the existing BTC sleeves;
+  - the SMH put gets 0 weight;
+  - CALM eggs lifts OOS Sharpe 2.80 -> 2.87 but peaks at 116% of equity;
+  - the "QQQ put cheap" / "QQQ calm" triggers add nothing.
+- 49-54 (8-K events) run pending.
