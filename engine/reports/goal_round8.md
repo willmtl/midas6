@@ -1,5 +1,7 @@
 # Goal round 8: full-period Sharpe 3+ without leverage or margin
 
+> **Stale bills (found 2026-12-26 after this round):** these runs used the old ~0% bills; on real excess returns main is 69.8% / 2.85, so every Sharpe below is ~0.14 too high. See goal_round9.md.
+
 User 2026-12-26: "keep iterating until you reach 3+ sharpe without leverage or margin". Script
 `engine/experiments/swing_wheel/goal_round8.py`, raw output `goal_round8.txt`. Baseline = main (idle-capital-to-stack mix)
 with overlays x0.5 after VIX / VIX3M > 1.05: 69.2% / Sharpe 2.99, DD -13.0%, IS 79.0 / 3.10, OOS 57.4 / 2.84, ex best 10 days 2.73.

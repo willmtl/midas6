@@ -18492,6 +18492,9 @@ Sharpe 3.17, OOS 3.00, ex10 2.92, DD -8.9% (main 69.2 / 2.99). Lower-risk point 
 - DD cut is one episode (2024-03); other drawdowns unchanged. Needs 10% margin. Not wired into plan_live.
 - follow-up (226) market-cap weighting: equal-weight count stays best (IWM/QQQ/SPY +4.90/+5.53/+4.55, placebo 0-0.3%); market cap +3.02/+3.04/+2.85 (placebo 3-19%), sqrt cap in between, dollar volume fails. Hard-to-borrow names are small, so cap weighting empties the signal. Report: engine/reports/market_borrow_stress.md
 
+## 2026-12-26 Goal round 9: noise-band sleeve inside main (real bills)
+Report engine/reports/goal_round9.md. On DTB3 bills main = 69.8% / 2.85 (round 8 figures ~0.14 too high). QQQ noise-band
+sleeve (short side via PSQ, capital counted) gets weight 0 at main return in every cost / side variant: refuted.
 ## 2026-12-26 SPX box vs IBKR margin, live (reports/box_rate.md)
 - Box mid 4.76% (3m) / 4.97% (6m) / 5.21% (1y) vs IBKR 5.64% (<$100k) / 5.14% ($100k-1M) / 4.64% ($1M+). Box helps only the first $100k, 0.4-0.9 pt. Recheck on a normal day.
 ## (249) Short interest (FINRA, 2018-26): % of market shorted, sector, stock, squeeze: avoid signals only
@@ -18542,11 +18545,14 @@ Sharpe 3.17, OOS 3.00, ex10 2.92, DD -8.9% (main 69.2 / 2.99). Lower-risk point 
 - IS Sharpe >= 3.1 floor now cuts CAGR about 3 points for +0.06 Sharpe; the old floor sat on inflated Sharpes.
 - RSI(2): in the main strategy every slice size lowers OOS CAGR (carve-out funding -0.8 to -3.9 points, Sharpe +0.01 to +0.06,
   ex best 10 flat, bootstrap 0%). Weight stays 0; the live carve-out costs CAGR for a small Sharpe gain.
-## (248) Goal: the dollar as an indicator for the main strategy (2026-12-26)
-- Report engine/reports/goal_dollar.md, script engine/experiments/swing_wheel/goal_dollar.py.
-- Candidate: halve (or zero) the BTC legs while UUP 63d change > +2% (prior close). Main 69.2% / Sharpe 2.99 / DD -13.0% ->
-  71.0% / 3.01 / -12.2% (x0.5) or 69.6% / 3.03 / -10.8% (x0); OOS Sharpe 2.84 -> 2.90 / 2.96; bootstrap 67% / 59%. Not strict (IS CAGR
-  lower for x0). BTC's own trend and QQQ trend as controls fail; dollar rule passes inside BTC / QQQ uptrends.
+## (250) Goal: the dollar as an indicator for the main strategy (2026-12-26)
+- Report engine/reports/goal_dollar.md, scripts engine/experiments/swing_wheel/goal_dollar.py, goal_dollar_placebo.py.
+- Candidate: halve (or zero) the BTC legs while UUP 63d change > +2% (prior close). After main's bill fix: main 66.0% / Sharpe 2.91 /
+  DD -11.9% -> 68.8% / 2.93 / -11.7% (x0.5) or 67.3% / 2.95 / -10.1% (x0); OOS Sharpe 2.65 -> 2.71 / 2.75; bootstrap 67% / 63%.
+  Not strict (IS CAGR lower). BTC's own trend and QQQ trend as controls fail; dollar rule passes inside BTC / QQQ uptrends.
+- Coincidence check (user: "could be a coincidence"): 200 circular shifts of the on/off mask, fixed main weights. Real beats the
+  shifted masks on full Sharpe, OOS Sharpe and ex10 together in 96.5% (x0) / 95.5% (x0.5); alone OOS only 86-88%, IS 63-77%.
+  Random cuts on 38% of days beat main on all three 16% (x0) / 43% (x0.5) of the time. p ~ 0.04 before counting the ~30 variants tried.
 - Fragile: only the 63-day lookback, thresholds 0-2%; costs 2020 and 2023; OOS not clean. Mostly risk reduction.
 - Failed: cut all overlays, cut stack, UUP hedge sleeve 5-30%, leverage on falling dollar (245).
 - Status: candidate, not adopted; paper-follow; user decision needed for plan_live.
@@ -18580,6 +18586,49 @@ Sharpe 3.17, OOS 3.00, ex10 2.92, DD -8.9% (main 69.2 / 2.99). Lower-risk point 
 ## 2026-12-26 Ideas 100c 22, 25, 26, 27, 28, 29: BLOCKED (reports/ideas100c_22_25_26_27_28_29_blocked.md)
 - 22: no IBIT intraday chains (flat files are a 7-day window). 25: no ETHA chains, no ETH sleeve. 26, 27: GLD sleeve not in main (needed margin).
   28, 29: no CALM chains, and the CALM sleeve needs margin (110% use).
+- Status: weak candidate, not adopted; paper-follow; user decision needed for plan_live.
+
+## 2026-12-26 Goal round 10: BTC sleeves vol-targeted (real bills)
+Report engine/reports/goal_round10.md. Targets 40-80%: at main weights +0.01 Sharpe for up to -4 CAGR; keep-return refit 2.76-2.85. Refuted.
+
+## 2026-12-26 Ideas 100c 57: lower put delta after a bad main-strategy week (reports/ideas100c_57_badweek_delta.md)
+- Stack Friday put sold at 0.12 delta instead of 0.20 after a 5-session main return under -2 / -3 / -4%: fires on only 14 / 6 / 2 puts
+  in 6.8 years. Effect about zero (-0.1 CAGR at -2%, both halves); max DD unchanged at -12.4. Refuted.
+
+## 2026-12-26 Ideas 100c 33-39: bought hedges on the main strategy (reports/ideas100c_33_39_hedges.md)
+- 33 TLT calls when QQQ/TLT correlation < -0.3: 4 buys, all 2020, -0.43%: killed (fragile).
+- 34 drawdown-triggered 30-DTE 0.15-delta QQQ put at 3 / 4 / 5% under the high: 42 / 31 / 21 puts, -1.2 to -2.5 CAGR in both halves; puts
+  arrive late in short, sharp drawdowns. Killed.
+- 35 shares-leg crowding put spread (2 trades), 36 IBIT put spread on hot funding (2 trades), 37 180-DTE tail put on flat skew (25, none
+  green, -2.0 IS CAGR), 38 earnings-night 1-DTE put (28, no payoff in any top-5 drawdown): all killed. 39 capitulation knife-catch: blocked
+  (1 entry since IBIT options). Every CONTROL (same capital cut from the stack) stays at baseline, so the losses come from the hedges.
+
+## 2026-12-26 Ideas 100c 41-52, 66: capital allocation inside the main strategy (reports/ideas100c_41_52_allocation.md)
+- 41 VIX/VIX3M > 1.05 overlays x0.5: freed capital is best left in the stack (T-bills and GLD worse in all three periods). The gate is still
+  60.4 / 2.69, IS -0.7 CAGR, Sharpe up everywhere; its gain is concentrated (-10.6% without its 10 best diff days).
+- 42 BTC legs by BTC-QQQ correlation: -0.7 to -4.1 IS CAGR at every band, killed. 43 priority queue: moot (overlays never over 98% of equity).
+- 44 shares slot = free cash / free slots: needs 214% use, Sharpe -0.19 IS, killed. 45 CALM 12% from the stack: OOS +1.3 / +0.08 but
+  IS -0.1 and 110% use (same as idea 40); from the BTC legs or pro rata: loses IS. 46 cash floor / 47 stack floor: cost 0.6-4.2 CAGR, killed.
+- 48 regime-break cap fires only on the gated BTC sleeve (OOS), ~0. 49 >= 3 overlays -> x0.8: -4 to -8 IS CAGR, killed.
+- 50 top-50 dispersion shares x1.25 / x0.75: +0.3 / +1.1 / +0.5 CAGR, but IS Sharpe -0.01 and 116% use: killed. 51 NUPL-sized
+  capitulation: shrinks the two big winners (n = 3), killed. 52 / 66 BTC <= 40%: binds on 24 IS days only, -1.1 IS CAGR, killed.
+
+## 2026-12-26 Ideas 100c 54-56, 59-65: risk rules on the main strategy (reports/ideas100c_54_65_risk_rules.md)
+- New data: Cboe VX futures settlements, engine/.cache/cboe_vx/ (100 contracts, 2018-10 on; fetch_vx.py, published).
+- 54 semis cap 35% (binds 14 days): -1.7 OOS CAGR. 56 staggered re-entry after the VIX/VIX3M gate: loses to the plain gate everywhere.
+  59 GLD 10% from overlays 52.3 CAGR (CONTROL without GLD 54.8: the loss is mostly the cut). 62 Kritzman-Li turbulence gate -4.9 IS CAGR.
+  63 buyback -3% intraday stop (117 of 484 stopped, 16% would close green) +0.9 IS but -2.3 OOS. 64 DVOL jump gate -1.1 IS.
+  65 VX1 > VX2 gate flags all 17 VIX/VIX3M episodes early but fires on 16% of days: -5.4 IS CAGR. All killed.
+- 60 BTC -15% stop: 0 stops in 94 episodes (moot). 61 buyback max 2 per name per month: never binds (moot).
+- 55 QQQ beta budget <= 1.0: 60.7 / 2.68 / -11.6, OOS +0.7 / +0.05, IS flat (never fires in IS), -5.1% without its 10 best diff days.
+  Watch item, not a positive.
+- Status: weak candidate, not adopted; paper-follow; user decision needed for plan_live.
+
+## 2026-12-26 Goal round 11: stack-level VIX moves (refuted)
+- Low-VIX swap of 25-50% of the stack into QQQ (VIX<13/15/17) and stack cut x0.5/x0.75 after VIX/VIX3M > 1.0/1.05; real bills.
+- Best 70.2% / 2.86 vs main 69.8 / 2.85; keep-return refits 2.85-2.86; main-objective refits 2.91-2.92 at 66-67%.
+- Stack is weak only at VIX 13-15 (Sharpe -0.30), where QQQ is flat too; stack Sharpe rises with VIX (4.1 above 30), so cutting it on spikes costs return.
+- Report: engine/reports/goal_round11.md
 
 ## 2026-12-26 Deflated Sharpe of the main strategy (reports/dsr_main.md)
 - From the kairoship "20 quant concepts" post (card 2). Null = noise trials, N = 10 / 100 / 1191 (log entries) / 10000.
