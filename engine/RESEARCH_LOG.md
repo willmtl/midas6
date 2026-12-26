@@ -18334,3 +18334,6 @@ Report: `reports/bond_value.md`.
 ## 2026-12-26 Goal round 4: volatility-targeted stack, refuted (`reports/goal_round4.md`)
 - Stack x min(1, target / realized vol), L 10/20/60, target 20-60%, with or without the 5d guard: 0 of 30 pass.
 - Without the guard: 68.6-72.2 / 2.91-2.94, OOS Sharpe 2.65-2.73. Target 20% + guard: 62.9-64.0 / 2.97-2.99, OOS 2.80-2.85. A Sharpe-for-CAGR trade-off, never both.
+
+## 2026-12-26 Goal round 5: gates refit for max IS Sharpe at the main's IS CAGR, refuted (`reports/goal_round5.md`)
+- Downtrend overlay cut: IS Sharpe 3.14-3.17, but OOS 50.7-52.8 / 2.66-2.75 vs 55.3 / 2.80. Vol target: lower Sharpe even IS. Rounds 1-5 trade CAGR for Sharpe, never both OOS.
