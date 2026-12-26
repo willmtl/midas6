@@ -1,0 +1,23 @@
+events with a priced post-announcement hour: 355 (2017-12 .. 2026-12); new tokens 340, already trading elsewhere on Binance 15; BTC-quoted 32; median wait to first bar 4.4 h
+already-trading tokens: 24h run-up before the announcement median +nan% (n 0)
+#93 all             IS <=2023 1h  raw n  282 med   -1.3% mean   -2.1% hit 35% p10  -11.0% ex best 10 mean   -2.8% | vs BTC n   88 med   -1.8% mean   -2.4% hit 35% p10  -13.1% ex best 10 mean   -4.1%
+#93 all             IS <=2023 24h raw n  279 med   -5.7% mean   -5.0% hit 30% p10  -26.3% ex best 10 mean   -7.8% | vs BTC n   59 med  -10.9% mean  -10.6% hit 19% p10  -34.8% ex best 10 mean  -16.5%
+#93 all             IS <=2023 7d  raw n  280 med  -12.6% mean   -9.6% hit 27% p10  -45.8% ex best 10 mean  -14.1% | vs BTC n   77 med  -18.4% mean  -10.4% hit 23% p10  -42.5% ex best 10 mean  -21.3%
+#93 all             OOS 2024+ 1h  raw n   72 med   -0.3% mean   -0.8% hit 42% p10   -7.7% ex best 10 mean   -2.4% | vs BTC n   31 med   -1.2% mean   -0.8% hit 42% p10   -5.2% ex best 10 mean   -3.1%
+#93 all             OOS 2024+ 24h raw n   72 med   -4.8% mean   -4.5% hit 33% p10  -24.5% ex best 10 mean  -10.1% | vs BTC n   17 med   -3.0% mean   -7.6% hit 29% p10  -25.5% ex best 10 mean  -24.6%
+#93 all             OOS 2024+ 7d  raw n   72 med  -14.2% mean   -2.6% hit 28% p10  -41.5% ex best 10 mean  -17.9% | vs BTC n   29 med  -10.0% mean   +0.2% hit 31% p10  -34.7% ex best 10 mean  -23.5%
+#93 new tokens      IS <=2023 1h  raw n  267 med   -1.0% mean   -1.7% hit 37% p10  -10.4% ex best 10 mean   -2.5% | vs BTC n   73 med   -1.0% mean   -1.1% hit 41% p10   -9.9% ex best 10 mean   -3.1%
+#93 new tokens      IS <=2023 24h raw n  265 med   -5.5% mean   -4.5% hit 31% p10  -25.3% ex best 10 mean   -7.5% | vs BTC n   45 med   -8.7% mean   -9.4% hit 20% p10  -32.4% ex best 10 mean  -16.6%
+#93 new tokens      IS <=2023 7d  raw n  267 med  -12.0% mean   -9.1% hit 27% p10  -45.9% ex best 10 mean  -13.8% | vs BTC n   64 med  -15.1% mean   -8.5% hit 23% p10  -41.7% ex best 10 mean  -21.0%
+#93 new tokens      OOS 2024+ 1h  raw n   72 med   -0.3% mean   -0.8% hit 42% p10   -7.7% ex best 10 mean   -2.4% | vs BTC n   31 med   -1.2% mean   -0.8% hit 42% p10   -5.2% ex best 10 mean   -3.1%
+#93 new tokens      OOS 2024+ 24h raw n   72 med   -4.8% mean   -4.5% hit 33% p10  -24.5% ex best 10 mean  -10.1% | vs BTC n   17 med   -3.0% mean   -7.6% hit 29% p10  -25.5% ex best 10 mean  -24.6%
+#93 new tokens      OOS 2024+ 7d  raw n   72 med  -14.2% mean   -2.6% hit 28% p10  -41.5% ex best 10 mean  -17.9% | vs BTC n   29 med  -10.0% mean   +0.2% hit 31% p10  -34.7% ex best 10 mean  -23.5%
+#93 already trading IS <=2023 1h  raw n   15 med   -6.0% mean   -8.6% hit 7% p10  -18.5% ex best 10 mean  -18.5% | vs BTC n   15 med   -6.0% mean   -8.6% hit 7% p10  -18.5% ex best 10 mean  -18.5%
+#93 already trading IS <=2023 24h raw n   14 med  -13.5% mean  -14.5% hit 14% p10  -35.2% ex best 10 mean  -34.9% | vs BTC n   14 med  -13.5% mean  -14.5% hit 14% p10  -35.2% ex best 10 mean  -34.9%
+#93 already trading IS <=2023 7d  raw n   13 med  -27.9% mean  -19.7% hit 23% p10  -42.2% ex best 10 mean  -51.4% | vs BTC n   13 med  -27.9% mean  -19.7% hit 23% p10  -42.2% ex best 10 mean  -51.4%
+#93 already trading OOS 2024+ 1h  raw n    0 med   +nan% mean   +nan% hit nan% p10   +nan% ex best 10 mean   +nan% | vs BTC n    0 med   +nan% mean   +nan% hit nan% p10   +nan% ex best 10 mean   +nan%
+#93 already trading OOS 2024+ 24h raw n    0 med   +nan% mean   +nan% hit nan% p10   +nan% ex best 10 mean   +nan% | vs BTC n    0 med   +nan% mean   +nan% hit nan% p10   +nan% ex best 10 mean   +nan%
+#93 already trading OOS 2024+ 7d  raw n    0 med   +nan% mean   +nan% hit nan% p10   +nan% ex best 10 mean   +nan% | vs BTC n    0 med   +nan% mean   +nan% hit nan% p10   +nan% ex best 10 mean   +nan%
+
+#93 7d raw by year: 2017: n 15 med -0.2%, 2018: n 56 med -11.2%, 2019: n 21 med -19.3%, 2020: n 66 med -7.7%, 2021: n 85 med -13.7%, 2022: n 21 med -27.9%, 2023: n 19 med -16.4%, 2024: n 28 med -14.2%, 2025: n 24 med -6.1%, 2026: n 20 med -18.1%
+#93 24h raw by year: 2017: n 15 med -5.5%, 2018: n 56 med -2.3%, 2019: n 21 med -10.1%, 2020: n 66 med -5.3%, 2021: n 85 med -5.7%, 2022: n 21 med -9.0%, 2023: n 19 med -9.6%, 2024: n 28 med -1.2%, 2025: n 24 med -8.0%, 2026: n 20 med -6.4%
