@@ -1,0 +1,69 @@
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+VIX / VIX3M > 0.95 on 20% of days, > 1.0 7%, > 1.05 3%; missing 0%
+main: 0.679 2.828 0.778 3.018 0.559 2.566 2.559  (full CAGR, Sharpe, IS CAGR, Sharpe, OOS CAGR, Sharpe, ex best 10 Sharpe)
+candidate                                 | full CAGR Sharpe DD | IS CAGR Sharpe | OOS CAGR Sharpe | ex10 | goal | strict | boot | weights
+
+phase share of days: growth 40%, cyclical 19%, safety 41%; XLY/XLP weak 43%, HYG/IEF weak 34%, CPER/GLD weak 62%
+safety days by year: 2020:66% 2021:8% 2022:88% 2023:24% 2024:22% 2025:50% 2026:34%
+cyclical days by year: 2020:16% 2021:50% 2022:1% 2023:16% 2024:12% 2025:3% 2026:33%
+
+171 shares-leg trades; sector mapped 100%
+per-trade return by group: n, median, p10 / p90, win, median IS / OOS
+  phase growth       17  +4.7% -18.5% / +20.0%  59%   +5.0% /  +0.4%
+  phase cyclical      4 +15.8%  -0.3% / +20.0%  75%  +20.0% / +11.6%
+  phase safety      150 +15.7%  -2.5% / +20.1%  85%  +16.4% / +15.5%
+  names growth       63 +14.2%  -1.8% / +20.0%  84%  +15.3% / +13.5%
+  names cyclical     93 +20.0%  -3.0% / +20.4%  85%  +20.0% / +20.0%
+  names safety       15  +5.6%  -4.4% / +12.4%  60%   +8.6% /  +2.8%
+  phase-matched      15  +8.6%  -5.3% / +13.4%  67%  +10.1% /  +0.8%
+  sector strong      61 +18.2%  +1.9% / +20.3%  90%  +16.8% / +20.0%
+  sector weak       110 +13.2%  -3.6% / +20.0%  78%  +14.2% / +11.5%
+baseline main + VIX gate: full  69.8% 2.85 | IS  79.4% 3.02 | OOS  58.2% 2.61 | ex10 2.58 DD -12.9%
+
+== noise band both 0.3bp: stand-alone Sharpe 1.39 (IS 1.53 OOS 1.20), traded 53%
+  main objective  full  65.9% 2.92 | IS  73.6% 3.10 | OOS  56.5% 2.67 | ex10 2.66 DD -11.8% | no   | 0.82 0.20 0.00 0.02 0.00 0.00 0.16 0.18 0.44 0.02
+  keep return     full  69.8% 2.85 | IS  79.4% 3.02 | OOS  58.2% 2.61 | ex10 2.58 DD -12.9% | no   | 0.86 0.24 0.00 0.04 0.00 0.00 0.20 0.20 0.44 0.00
+
+== noise band both 0.3bp skip-big: stand-alone Sharpe 1.90 (IS 2.23 OOS 1.47), traded 43%
+  main objective  full  66.9% 2.92 | IS  75.4% 3.10 | OOS  56.5% 2.66 | ex10 2.66 DD -12.0% | no   | 0.84 0.20 0.00 0.04 0.00 0.00 0.16 0.18 0.44 0.02
+  keep return     full  69.8% 2.85 | IS  79.4% 3.02 | OOS  58.2% 2.61 | ex10 2.58 DD -12.9% | no   | 0.86 0.24 0.00 0.04 0.00 0.00 0.20 0.20 0.44 0.00
+
+== noise band both 1.0bp: stand-alone Sharpe 1.13 (IS 1.27 OOS 0.94), traded 53%
+  main objective  full  66.8% 2.91 | IS  75.3% 3.10 | OOS  56.5% 2.65 | ex10 2.65 DD -12.1% | no   | 0.84 0.20 0.00 0.04 0.00 0.00 0.16 0.18 0.42 0.00
+  keep return     full  69.8% 2.85 | IS  79.4% 3.02 | OOS  58.2% 2.61 | ex10 2.58 DD -12.9% | no   | 0.86 0.24 0.00 0.04 0.00 0.00 0.20 0.20 0.44 0.00
+
+== noise band both 1.0bp skip-big: stand-alone Sharpe 1.66 (IS 1.99 OOS 1.24), traded 43%
+  main objective  full  66.1% 2.92 | IS  73.8% 3.10 | OOS  56.8% 2.67 | ex10 2.66 DD -11.9% | no   | 0.84 0.20 0.00 0.02 0.00 0.00 0.16 0.18 0.44 0.02
+  keep return     full  69.8% 2.85 | IS  79.4% 3.02 | OOS  58.2% 2.61 | ex10 2.58 DD -12.9% | no   | 0.86 0.24 0.00 0.04 0.00 0.00 0.20 0.20 0.44 0.00
+
+== noise band both 2.0bp: stand-alone Sharpe 0.75 (IS 0.89 OOS 0.55), traded 53%
+  main objective  full  66.8% 2.91 | IS  75.3% 3.10 | OOS  56.5% 2.65 | ex10 2.65 DD -12.1% | no   | 0.84 0.20 0.00 0.04 0.00 0.00 0.16 0.18 0.42 0.00
+  keep return     full  69.8% 2.85 | IS  79.4% 3.02 | OOS  58.2% 2.61 | ex10 2.58 DD -12.9% | no   | 0.86 0.24 0.00 0.04 0.00 0.00 0.20 0.20 0.44 0.00
+
+== noise band both 2.0bp skip-big: stand-alone Sharpe 1.32 (IS 1.65 OOS 0.91), traded 43%
+  main objective  full  66.0% 2.92 | IS  73.6% 3.10 | OOS  56.6% 2.66 | ex10 2.66 DD -11.9% | no   | 0.82 0.20 0.00 0.02 0.00 0.00 0.16 0.18 0.44 0.02
+  keep return     full  69.8% 2.85 | IS  79.4% 3.02 | OOS  58.2% 2.61 | ex10 2.58 DD -12.9% | no   | 0.86 0.24 0.00 0.04 0.00 0.00 0.20 0.20 0.44 0.00
+
+== noise band long 0.3bp: stand-alone Sharpe 1.17 (IS 1.81 OOS 0.43), traded 28%
+  main objective  full  66.8% 2.91 | IS  75.3% 3.10 | OOS  56.5% 2.65 | ex10 2.65 DD -12.1% | no   | 0.84 0.20 0.00 0.04 0.00 0.00 0.16 0.18 0.42 0.00
+  keep return     full  69.8% 2.85 | IS  79.4% 3.02 | OOS  58.2% 2.61 | ex10 2.58 DD -12.9% | no   | 0.86 0.24 0.00 0.04 0.00 0.00 0.20 0.20 0.44 0.00
+
+== noise band long 0.3bp skip-big: stand-alone Sharpe 1.56 (IS 2.15 OOS 0.90), traded 22%
+  main objective  full  66.8% 2.91 | IS  75.3% 3.10 | OOS  56.5% 2.65 | ex10 2.65 DD -12.1% | no   | 0.84 0.20 0.00 0.04 0.00 0.00 0.16 0.18 0.42 0.00
+  keep return     full  69.8% 2.85 | IS  79.4% 3.02 | OOS  58.2% 2.61 | ex10 2.58 DD -12.9% | no   | 0.86 0.24 0.00 0.04 0.00 0.00 0.20 0.20 0.44 0.00
+
+== noise band long 1.0bp: stand-alone Sharpe 0.98 (IS 1.60 OOS 0.26), traded 28%
+  main objective  full  66.8% 2.91 | IS  75.3% 3.10 | OOS  56.5% 2.65 | ex10 2.65 DD -12.1% | no   | 0.84 0.20 0.00 0.04 0.00 0.00 0.16 0.18 0.42 0.00
+  keep return     full  69.8% 2.85 | IS  79.4% 3.02 | OOS  58.2% 2.61 | ex10 2.58 DD -12.9% | no   | 0.86 0.24 0.00 0.04 0.00 0.00 0.20 0.20 0.44 0.00
+
+== noise band long 1.0bp skip-big: stand-alone Sharpe 1.40 (IS 1.97 OOS 0.76), traded 22%
+  main objective  full  66.8% 2.91 | IS  75.3% 3.10 | OOS  56.5% 2.65 | ex10 2.65 DD -12.1% | no   | 0.84 0.20 0.00 0.04 0.00 0.00 0.16 0.18 0.42 0.00
+  keep return     full  69.8% 2.85 | IS  79.4% 3.02 | OOS  58.2% 2.61 | ex10 2.58 DD -12.9% | no   | 0.86 0.24 0.00 0.04 0.00 0.00 0.20 0.20 0.44 0.00
+
+== noise band long 2.0bp: stand-alone Sharpe 0.70 (IS 1.30 OOS 0.01), traded 28%
+  main objective  full  66.8% 2.91 | IS  75.3% 3.10 | OOS  56.5% 2.65 | ex10 2.65 DD -12.1% | no   | 0.84 0.20 0.00 0.04 0.00 0.00 0.16 0.18 0.42 0.00
+  keep return     full  69.8% 2.85 | IS  79.4% 3.02 | OOS  58.2% 2.61 | ex10 2.58 DD -12.9% | no   | 0.86 0.24 0.00 0.04 0.00 0.00 0.20 0.20 0.44 0.00
+
+== noise band long 2.0bp skip-big: stand-alone Sharpe 1.16 (IS 1.72 OOS 0.54), traded 22%
+  main objective  full  66.8% 2.91 | IS  75.3% 3.10 | OOS  56.5% 2.65 | ex10 2.65 DD -12.1% | no   | 0.84 0.20 0.00 0.04 0.00 0.00 0.16 0.18 0.42 0.00
+  keep return     full  69.8% 2.85 | IS  79.4% 3.02 | OOS  58.2% 2.61 | ex10 2.58 DD -12.9% | no   | 0.86 0.24 0.00 0.04 0.00 0.00 0.20 0.20 0.44 0.00
