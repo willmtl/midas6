@@ -9,6 +9,7 @@ Gates: VP >= 1 (cheap), VP >= 0.5, FCF > 0, and the complements. Per trade tails
 with the gated legs (weights fixed; the stack absorbs the freed capital as in mix_sweep).
 Usage: python -m engine.experiments.dcf_gate > engine/reports/dcf_gate.txt"""
 import time
+import urllib.error
 import numpy as np
 import pandas as pd
 from engine import data
@@ -29,8 +30,12 @@ CIK = _cik_map()
 
 def facts(tk):
     def build():
-        time.sleep(.15)
-        return pd.DataFrame(_extract_reports(_get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{CIK[tk]:010d}.json")))
+        for wait in (1, 60, 300, 600):                                    # SEC answers 429 for ~10 min after a burst
+            time.sleep(wait)
+            try: return pd.DataFrame(_extract_reports(_get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{CIK[tk]:010d}.json")))
+            except urllib.error.HTTPError as e:
+                if e.code != 429: raise
+        raise RuntimeError('SEC 429')
     try:
         r = data._cached(f"edgar/cfacts/{tk}", build).dropna(subset=['avail_date'])
     except Exception as e:                                               # no CIK / no XBRL (ETFs, foreign filers)
