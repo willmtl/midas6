@@ -45,12 +45,12 @@ SI = SI.groupby(['date', 'symbolCode']).currentShortPositionQuantity.sum().unsta
 G = sorted(p.stem for p in Path('engine/.cache/grouped').glob('*.parquet') if p.stem >= '2017-06-01')
 g = pd.concat([pd.read_parquet(f'engine/.cache/grouped/{d}.parquet', columns=['ticker', 'open', 'close', 'volume']).assign(date=pd.Timestamp(d)) for d in G])
 g = g[g.ticker.isin(set(SI.columns))]
-C = g.pivot_table(index='date', columns='ticker', values='close').astype(float)
-O = g.pivot_table(index='date', columns='ticker', values='open').reindex_like(C).astype(float)
-VOL = g.pivot_table(index='date', columns='ticker', values='volume').reindex_like(C).astype(float)
+C = g.pivot_table(index='date', columns='ticker', values='close').astype('float32')
+O = g.pivot_table(index='date', columns='ticker', values='open').reindex_like(C).astype('float32')
+VOL = g.pivot_table(index='date', columns='ticker', values='volume').reindex_like(C).astype('float32')
 del g
 DV = (C * VOL).rolling(20, 10).mean(); AV = VOL.rolling(20, 10).mean()
-LIQ = (C >= 5) & (DV >= 5e6)
+LIQ = (C >= 5) & (DV >= 5e6); del DV, VOL
 cols = list(C.columns); idx = C.index
 say('price panel', C.shape)
 
@@ -63,7 +63,7 @@ for f in Path('engine/.cache/splits').glob('*.parquet'):
         if len(s): SPL.append(s.assign(t=t))
 SPL = pd.concat(SPL).drop_duplicates(['t', 'execution_date'])
 SPL['d'] = pd.to_datetime(SPL.execution_date)
-F = pd.DataFrame(1.0, index=idx, columns=cols)
+F = pd.DataFrame(np.float32(1.0), index=idx, columns=cols)
 for r in SPL.itertuples():
     i = idx.searchsorted(r.d)
     if i < len(idx) and r.split_from and r.split_to: F.iat[i, F.columns.get_loc(r.t)] *= r.split_to / r.split_from
@@ -72,7 +72,7 @@ Cf = C.ffill(limit=60)
 RR = (Cf / Cf.shift(1) * F)
 BAD = (RR > 3) | (RR < 1 / 3)
 I = RR.fillna(1.0).cumprod().where(Cf.notna())
-GAP = O / C.shift(1) * F   # split-adjusted open vs previous close
+GAP = O / C.shift(1) * F; del F, RR, O   # split-adjusted open vs previous close
 
 # shares outstanding (as market_short_interest)
 cmap = json.load(open('engine/.cache/sec_ticker_cik.json'))

@@ -49,9 +49,9 @@ SI.index = SI.index + pd.offsets.BDay(8); SIchg.index = SI.index
 
 G = sorted(p.stem for p in Path('engine/.cache/grouped').glob('*.parquet'))
 g = pd.concat([pd.read_parquet(f'engine/.cache/grouped/{d}.parquet', columns=['ticker', 'open', 'close', 'volume']).assign(date=pd.Timestamp(d)) for d in G])
-C = g.pivot_table(index='date', columns='ticker', values='close').astype(float)
-O = g.pivot_table(index='date', columns='ticker', values='open').astype(float)
-V = g.pivot_table(index='date', columns='ticker', values='volume').astype(float)
+C = g.pivot_table(index='date', columns='ticker', values='close').astype('float32')
+O = g.pivot_table(index='date', columns='ticker', values='open').astype('float32')
+V = g.pivot_table(index='date', columns='ticker', values='volume').astype('float32')
 del g
 DV = (C * V).rolling(20, 10).mean()
 LIQ = (C >= 5) & (DV >= 5e6)
@@ -101,7 +101,7 @@ Cf = C.ffill(limit=25).values; Ov = O.values; nT, nC = C.shape
 HS = (5, 10, 20)
 R, X = {}, {}
 for h in HS:
-    ent = np.full((nT, nC), np.nan); ex = np.full((nT, nC), np.nan)
+    ent = np.full((nT, nC), np.nan, np.float32); ex = np.full((nT, nC), np.nan, np.float32)
     ent[:-1] = Ov[1:]; ex[:nT - h] = Cf[h:]
     spl = pd.DataFrame(S).rolling(h + 1, 1).max().shift(-h).fillna(1).values.astype(bool)   # split in [t, t+h]
     r = ex / ent - 1; r[spl] = np.nan
