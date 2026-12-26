@@ -18231,6 +18231,12 @@ leg 2%/trade instead of 3.6%: -1.7 CAGR points (65.6 / 2.93, OOS 54.2).
 - 764 windows, 7,644 wallets. Top earners are market-making bots: +$3k to +$11.5k a day each, thousands of 10-40 share fills near 0.50, 400-690 windows each, win 58-68% of windows, few fills in the last 60 s. One late favourite buyer +$3.3k (median price 0.92); the biggest loser does the same thing (-$11.2k).
 - Market making pays for someone at our size; our simulated maker loses, so the gap is fair value/speed. Fees not included; maker or taker unknown. Report: `reports/polymm_wallets_1.md`.
 
+## 2026-12-26 discounted cash flow gate on the main strategy (reports/dcf_gate.md): rejected
+Point-in-time DCF (SEC companyfacts TTM FCF, 10y fade to 3%, discount 10%) as a gate on the main strategy's stock legs (shares
+leg, buyback day trade). Main mix 67.5 / 2.98, OOS 55.3; shares VP >= 1 66.0 / 2.91, OOS 54.2; buyback VP >= 1 66.2 / 2.95, OOS
+55.0; both 64.8 / 2.88. Per trade: cheap shares trades median +15.3% vs +13.1% expensive, but no-DCF trades +20.0%; buyback runs
+the wrong way (expensive +0.81% median vs cheap +0.28%), reverse gate IS-only (OOS 50.5). Untested: index-level DCF gate on QQQ.
+
 ## 2026-12-26 100-ideas leads re-judged, no margin on any day (`reports/ideas100_rejudge.md`)
 - Main weights stay fixed. Each lead gets an IS-picked weight that must not cut IS Sharpe. Overlays are cut pro rata whenever use goes above equity.
 - Crypto rotation at 2%: OOS 55.8 / 2.79 vs main 55.3 / 2.80. Bootstrap wins on only 42% of paths; one episode = 49% of the gain. Rejected.
