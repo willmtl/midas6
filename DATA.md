@@ -38,9 +38,13 @@ Point-in-time, write-once fetch caches (safe to share between worktrees):
 | `onchain_btc/` | BTC on-chain + Binance inputs of the saved BTC sleeve (cm_btc, cm_usdt, bn_klines, bn_funding, bn_metrics parquet), fetched 2026-12-25 to 12-24; copy into `engine/experiments/onchain_btc/` to run its scripts | Coin Metrics community API, Binance (`onchain_btc/fetch_a.py`, `fetch_bnm.py`; fetch_bnm needs `mkdir bnm`) |
 | `kalshi/` | Kalshi daily BTC range (KXBTC 5 pm ET): settled event list, `markets/<event>` (strikes, result), `candles/<event>` (hourly yes bid/ask, buckets within 6% of spot), 2024-06 → | Kalshi public API (`experiments/kalshi_btc_range.py`) |
 | `deribit/` | BTC DVOL (30-day implied vol index), hourly, 2024-05 →; daily `dvol_btc_1d_20261226.parquet` 2021-03-24 → (ideas100b/fetch_dvol_daily.py); `options_trades/btc_opt_trades_0800_*.parquet` option prints 08:00-09:00 UTC, 2024-11-21 → | Deribit public API |
+| `deribit/options_trades/` | Deribit BTC option trades (price, mark, iv, index, size, side), `btc_opt_trades_0800_<year>.parquet`; history API has nothing before 2024-11-21 | history.deribit.com (ideas100/fetch/deribit_option_trades.py) |
+| `polymarket_hist/` | `markets.parquet`: 552k closed markets with volume >= \$10k, 2018-06 →; `prices/<YYYY-MM>.parquet` (token, t, p): 12-hour prices only, markets >= \$250k + Fed/FOMC markets >= \$10k; AMM era (2020-22) has no prices | Polymarket gamma + data-api v2/prices-history (ideas100/fetch/polymarket_*.py) |
+| `kalshi_hist/` | Kalshi `events_/markets_/candles_<SERIES>.parquet` (hourly yes bid/ask/last, daily if > 4,990 h): CPI, CPI yoy, core CPI, core CPI yoy, NYC high temp 2021 →; Chicago, Miami, Austin, KXINX, KXNASDAQ100 in progress | Kalshi API (ideas100/fetch/kalshi_hist.py, resumes from `_work/`) |
+| `binance_listings/` | Binance new-listing announcements (catalog 48), 2,326 rows 2017-07 → 2026-12 | Binance CMS API (ideas100/fetch/binance_listings.py) |
 | `jgb/` | Japan government bond yields by tenor, daily (MoF jgbcm CSVs, shift_jis) | MoF Japan (ideas100b/fetch_jgb.py) |
 | `treasury/` | `dts_deposits_withdrawals.parquet` Daily Treasury Statement deposits/withdrawals 2005-10 → (category names change over time; individual refunds = "Taxes - Individual Tax Refunds (EFT)" from 2023-02); `tic_monthly.parquet` TIC net foreign purchases (s1 1977-2023-01, SLT 2023-02 →) | Fiscal Data API, Treasury TIC (`experiments/ideas100/fetch/`) |
-| `eia/` | EIA weekly petroleum: gasoline product supplied (WGFUPUS2), gasoline stocks (WGTSTUS1), crude stocks incl. SPR (WCRSTUS1), refinery utilisation (WPULEUS3), 1990 → | EIA HTML history pages (xls returns 403) |
+| `eia/` | EIA weekly petroleum: gasoline product supplied (WGFUPUS2), gasoline stocks (WGTSTUS1), crude stocks incl. SPR (WCRSTUS1), refinery utilisation (WPULEUS3), SPR stocks (WCSSTUS1, `eia/WCSSTUS1.parquet`), 1990 → | EIA HTML history pages (xls returns 403) |
 | `ici/ici_flows.parquet` | ICI fund flows: monthly mutual funds 2007 →, ETFs 2014 →; weekly gappy (Wayback snapshots) | ici.org |
 | `ports/port_teu_monthly.parquet` | Port of Los Angeles 2015 → and Long Beach 1996 → monthly TEUs (loaded/empty imports/exports) | port sites, Wayback |
 | `dow/` | Dow Jones Industrial Average changes 1896 → and membership at every change since 1999 (with tickers) | Wikipedia |
@@ -67,7 +71,11 @@ output or scratch, rewritten in place by its script: worktree-local, never share
 | `leaps/`, `chain_evt/` | 151, 57 names | | 0.3G |
 | `open_interest/` | 37 large caps + SPY QQQ IWM GLD | 2020 → | 0.2G |
 | `earnings/`, `dividends/`, `splits/` | 6,334 / 1,426 tickers | | small |
-| `fred/` | 64 series (VIXCLS, VXNCLS, BAA10Y, DTB3, CPIAUCSL, WALCL, DEXCAUS, OVXCLS, GVZCLS, DEXKOUS, DEXTAUS, DEXSZUS, ...) | | small |
+| `fred/` | 64 series (VIXCLS, VXNCLS, BAA10Y, DTB3, CPIAUCSL, WALCL, DEXCAUS, OVXCLS, GVZCLS, DEXKOUS, DEXTAUS, DEXSZUS, IHLIDXUS / IHLIDXUSTPSOFTDEVE Indeed postings, PCU483111483111 / PCU4841214841212 freight PPI, ...) | | small |
+| `eod_daily/<TK>.parquet` | EODHD daily OHLCV + adjusted close, 2005 → (HYG LQD IEF XRT ITA XLE USO SPY IGV QQQ ZIM MATX XOP); use when `bars/` (2016-12 →) is too short | `engine/experiments/ideas100b/fetch_eoddaily.py` | small |
+| `eod5m/<TK>.parquet` | EODHD 5-minute bars, UTC index, 2020 → (40 large Nasdaq names, IBIT 2024-01 →, BTC-USD from BTC-USD.CC) | `engine/experiments/ideas100b/fetch_eod5m.py` | ~150 MB |
+| `vol_idx5m/` | EODHD 5-minute VIX and VXN index bars | `engine/experiments/ideas100b/fetch_volidx5m.py` | small |
+| `edgar/rule10b51/hits.parquet` | EDGAR full-text search hits for Item 408 Rule 10b5-1 adopt / terminate phrases in 10-Q/10-K, 2023 → (cik, accession, file_date, phrase) | `engine/experiments/ideas100b/fetch_10b51.py` | small |
 | `finra/` | weekly OTC / ATS volume, daily short volume | 2018 → | 0.8G |
 | `iborrowdesk/` | 45.8M daily rows, 39k tickers; 09:30 snapshot only before 2021-02-01 and 2024-01-12..02-16, 2024-03-29..10-04; ticker = latest symbol | 2015-07-13 → 2026-12-22 | 0.36G |
 | `gdelt/` | `day/`, `actors/`, `gkg/` | 2016-09 → 2026-12 | 1.6G |

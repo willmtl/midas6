@@ -18376,7 +18376,9 @@ blowout near-miss (2 episodes; spread now 15th pct, not cheap); main strategy re
 
 ## 2026-12-26 Classic growth / cyclical / safety rotation (`reports/goal_rotation.md`)
 - Wheel + put spread on the phase's sector (QQQ / XLF+XLI / XLP+XLV, gauges XLY/XLP, HYG/IEF, CPER/GLD vs 200d): 6.64 / 0.62 vs QQQ 28.90 / 1.93, refuted. QQQ made +212% in "safety" days.
-- Overlay gate, idle collateral in phase ETF, TLT/GLD hedge sleeve: pending rerun.
+- Overlay gate on safety days: all fail (safety x0 75.6 / 2.85 but OOS 2.52); adds nothing on top of the VIX/VIX3M candidate.
+- Idle collateral in phase ETF: all fail Sharpe; rotation loses to plain QQQ at every f. TLT hedge fails.
+- GLD sleeve passes, but constant GLD beats safety-gated GLD: 10% always 69.6 / 3.00, OOS 58.5 / 2.87, boot 76%. Lead (gold bull OOS).
 
 - 2026-12-26 Ideas 52 (guidance raise 8-K, n 429) and 54 (director resignation, n 700) rerun: both refuted, stocks lag matched controls 5-63d in both halves. `engine/reports/ideas100_49_60.md`
 ## (244) Short- and long-term rate effect on every technique (2026-12-26)
@@ -18397,7 +18399,17 @@ blowout near-miss (2 episodes; spread now 15th pct, not cheap); main strategy re
   (-0.05) either way.
 - Verdict: no rate gate. Fix the bills series before the next mix comparison.
 
-## (245) US dollar effect on every technique (2026-12-26)
+## 2026-12-26 Margin versions of the main model (reports/goal_margin.md)
+- Overlays uncut (no pro-rata cut): 69.4 / 2.99 / -13.0, same as main (overlays exceed equity on 0.2% of days).
+- Stack 100% beside overlays, gross <= 1.5, borrow at bills + 1.5%: 108.3 / 3.00 / -17.8, OOS 83.8 / 2.90, ex10 2.74, bootstrap 61%.
+  Gross <= 2: 128.7 / 3.01 / -20.0, OOS 97.5 / 2.92. Whole model x1.5: 115.8 / 2.96 / -19.2.
+- Verdict: margin buys CAGR for drawdown at flat Sharpe; candidate only if user accepts margin; main stays unlevered.
+## (240) polymm: settlement price access and Binance accuracy (2026-12-26)
+- Chainlink Data Streams key: self-serve, paid, from $150/month per feed; sources unnamed (aggregators, liquidity-weighted). Mempool has no early price (resolution tx 22 s after end, outcome only).
+- Binance TWAP vs Chainlink: +6.4 bp basis; with start-basis correction it calls the winner 374/380 at 30 s, 377/380 at 10 s before the end. Little edge left for a better price source.
+- Polymarket geoblock from our connection: CA-QC, close-only, no new positions via frontend or API. Live trading blocked here. Report: `reports/polymm_possibilities_1.md`.
+
+## (241) US dollar effect on every technique (2026-12-26)
 - User: "check the dollar index and check it effect it has on everyone of our strategies".
 - Script `experiments/dollar_effect.py`. Report `reports/dollar_effect.md`, full output in `.txt`. UUP (DXY futures ETF) for
   regimes and gate, FRED DTWEXBGS as a same-day cross-check; streams as `rates_effect` (main mix_sweep weights, stack, every sleeve).

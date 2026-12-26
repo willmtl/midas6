@@ -24,14 +24,14 @@ print("last 10 sessions of December, per year (QQQ, stack stream, SOFR max in wi
 for _, r in W[W.m == 12].iterrows():
     y = int(r.y); s = sofr[f'{y}-12-01':f'{y}-12-31'] if y >= 2018 else pd.Series(dtype=float)
     sp = f"{(s.max() - s.iloc[0]) * 100:+5.0f} bp" if len(s) else "   n/a"
-    print(f"  {y}: QQQ {r.qqq:+6.2%}  stack {r.stack:+6.2%}  SOFR {sp}" if np.isfinite(r.stack) else f"  {y}: QQQ {r.qqq:+6.2%}  SOFR {sp}")
+    print(f"  {y}: QQQ {r.qqq:+6.2%}  stack {r['stack']:+6.2%}  SOFR {sp}" if np.isfinite(r['stack']) else f"  {y}: QQQ {r.qqq:+6.2%}  SOFR {sp}")
 for nm, m in (('2005-2019', (W.y >= 2005) & (W.y < 2020)), ('2020-2023', (W.y >= 2020) & (W.y < 2024)), ('2024-2025', W.y >= 2024)):
     d, o, qe = W[m & (W.m == 12)], W[m & (W.m != 12)], W[m & W.m.isin([3, 6, 9])]
     print(f"\n  {nm}:")
     print("    QQQ   " + ann("Dec", d.qqq) + " | " + ann("other months", o.qqq).split(': ', 1)[1])
     print("    QQQ   " + ann("Mar/Jun/Sep", qe.qqq))
-    if d.stack.notna().any():
-        print("    stack " + ann("Dec", d.stack) + " | " + ann("other months", o.stack).split(': ', 1)[1])
+    if d['stack'].notna().any():
+        print("    stack " + ann("Dec", d['stack']) + " | " + ann("other months", o['stack']).split(': ', 1)[1])
 # SOFR spikes: year-end vs other month-ends (SOFR known daily)
 s = sofr['2018-04':]; sm = s.groupby(s.index.to_period('M')).apply(lambda x: (x.max() - x.iloc[0]) * 100)
 print("\nSOFR max-minus-first-day within the month (bp), Dec vs others: "
