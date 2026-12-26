@@ -18587,3 +18587,6 @@ sleeve (short side via PSQ, capital counted) gets weight 0 at main return in eve
 - 22: no IBIT intraday chains (flat files are a 7-day window). 25: no ETHA chains, no ETH sleeve. 26, 27: GLD sleeve not in main (needed margin).
   28, 29: no CALM chains, and the CALM sleeve needs margin (110% use).
 - Status: weak candidate, not adopted; paper-follow; user decision needed for plan_live.
+
+## 2026-12-26 Goal round 10: BTC sleeves vol-targeted (real bills)
+Report engine/reports/goal_round10.md. Targets 40-80%: at main weights +0.01 Sharpe for up to -4 CAGR; keep-return refit 2.76-2.85. Refuted.
