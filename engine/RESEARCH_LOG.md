@@ -18667,3 +18667,11 @@ Report engine/reports/goal_round10.md. Targets 40-80%: at main weights +0.01 Sha
 - Noise band 0.3 on adopted main: Sharpe 2.71 (overlays cut pro rata to fund it): drop. Buyback MOO->MOC per trade: DSR 0.83 at N 100,
   0.42 without top 10: paper-only. Borrow-stress dip skipped (n 13-14).
 - Follow-up: group correlation 0.58-0.74, same sign 65% of months (92% in SPY moves > 5%); best-worst gap still 4.0%/month, 15.1%/year median: rotation fails on predictability, not on a small gap.
+
+## 2026-12-26 Idea 22 (#247): IBIT covered call sold at 09:45 after an overnight BTC jump (not adopted, too few trades)
+- 5-minute IBIT chain (new), 102 Fridays 2024-11..2026-12, OOS only; spot from put-call parity; 0.20-delta call in the lead's expiry; credit at bid (0.68 fill same within 1 bp).
+- BTC > +3% since prior 16:00: n 8, credit 71 vs 63 bp (+10% median, kill not hit), IV +3.2 pts, cycle diff median +6 bp, 7/8 better; only 2 lead weeks.
+- Same morning premium on every Friday (all: +5 bp median, down jumps +7, quiet +4): the jump is not the driver. 15:50 has the widest spread (8.0% vs 5.4-5.7% midday).
+- Timing sweep (all Fridays): 09:35..12:00 all beat 15:50 by +3-8 bp median; sums without best 10 cycles -1.1..+0.9%; 12:00 steadiest by year.
+- Splice into the covered-call lead: jump rule 60.9 / 2.68 (= lead); best 10:00 every Friday 61.0 / 2.69 (+0.4 OOS CAGR, 19 changed calls). Execution note only: sell midday, not 15:50, if the lead is paper-traded.
+- Report: engine/reports/ideas100c_22_ibit_call_timing.md; script engine/experiments/ideas100c/n22_ibit_timing.py

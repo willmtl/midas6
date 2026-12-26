@@ -69,7 +69,7 @@ def pick(d0, ex, hhmm, delta=.20):
 
 # ---- every Friday with a lead expiry (5-9 DTE nearest 7), every time mark
 icl_days = ICL.dropna().index
-rows = []
+rows = []; nfri = 0
 for d0, g in ICALLS.groupby('date'):
     g = g[(g.dte >= 5) & (g.dte <= 9)]
     if not len(g):
@@ -80,7 +80,7 @@ for d0, g in ICALLS.groupby('date'):
     prev = icl_days[icl_days < d0]
     if not len(prev) or d0 not in ICL.index:
         continue
-    prev = prev[-1]; S0 = ICL[d0]; st = ICL.asof(ex)
+    prev = prev[-1]; S0 = ICL[d0]; st = ICL.asof(ex); nfri += 1
     b16 = BO.asof(pd.Timestamp(f"{prev:%Y-%m-%d} 16:00", tz=NY))
     for t in TIMES:
         z = pick(d0, ex, t)
@@ -93,7 +93,7 @@ for d0, g in ICALLS.groupby('date'):
                          cr=z['bid'] / S0, cr68=f68 / S0, pnl=(z['bid'] - pay) / S0, pnl68=(f68 - pay) / S0, bid=z['bid'], f68=f68,
                          btc=bt / b16 - 1, ibit_gap=z['S'] / ICL[prev] - 1, exp_move=st / z['S'] - 1))
 X = pd.DataFrame(rows)
-print(f"\n{X.d0.nunique()} Fridays with a 5m chain ({X.d0.min():%Y-%m-%d}..{X.d0.max():%Y-%m-%d}); marks per time: "
+print(f"\n{X.d0.nunique()} of {nfri} settled Fridays with a 5m chain ({X.d0.min():%Y-%m-%d}..{X.d0.max():%Y-%m-%d}); marks per time: "
       + ", ".join(f"{t} {(X.t == t).sum()}" for t in TIMES))
 c15 = X[X.t == '15:50'].set_index('d0')
 _chk = ICALLS[ICALLS.date.isin(c15.index)]
@@ -144,6 +144,11 @@ print("\n=== timing sweep, all Fridays (credit at bid; 0.68 fill below) ===")
 for fill in ('', '68'):
     for t in TIMES[:-1]:
         compare(f"{t}{' fill .68' if fill else ''}", bt.notna() | True, t, fill)
+print("\n=== by year, time minus 15:50 cycle P&L (all Fridays, bid): n / median bp / sum % ===")
+for t in TIMES[:-1]:
+    d = (W[('pnl', t)] - W[('pnl', '15:50')]).dropna()
+    print(f"  {t}: " + " | ".join(f"{y} n {len(v)} med {v.median() * 1e4:+.0f} sum {v.sum() * 100:+.2f}%"
+                                  for y, v in d.groupby(d.index.year)))
 print("\n=== timing sweep on BTC > +3% Fridays ===")
 for t in TIMES[:-1]:
     compare(f"{t} BTC > +3%", bt > .03, t)

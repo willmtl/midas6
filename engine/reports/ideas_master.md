@@ -266,7 +266,7 @@ Caveats: 12-25 #6, #28, #84, #87 beat the stack only on margin; `ideas100_rejudg
 | 244 | 2026-12-26b | 19 | Monthly 0.15 vs weekly 0.20 IBIT call | tested-refuted | ideas100c_18_19_21_23_24_ibit_calls.md | OOS -0.4 |
 | 245 | 2026-12-26b | 20 | Covered call on the BTC capitulation sleeve | blocked | ideas100c_20_17_40_crypto.md | 1 call since IBIT options; untestable |
 | 246 | 2026-12-26b | 21 | Which BTC slice to overwrite | tested-refuted | ideas100c_18_19_21_23_24_ibit_calls.md | one leg only -0.7 / -0.5; keep both |
-| 247 | 2026-12-26b | 22 | IBIT call at 09:45 after an overnight jump | blocked | ideas100c_22_25_26_27_28_29_blocked.md | no IBIT intraday chain history |
+| 247 | 2026-12-26b | 22 | IBIT call at 09:45 after an overnight jump | refuted (too few trades) | ideas100c_22_ibit_call_timing.md | credit +10% on BTC > +3% mornings but 8 Fridays / 2 lead weeks, stack 60.9 / 2.68 unchanged; any pre-close sale beats 15:50 by +3-8 bp median (execution note) |
 | 248 | 2026-12-26b | 23 | IBIT call only when IV rich to DVOL | tested-refuted | ideas100c_18_19_21_23_24_ibit_calls.md | 2 calls, OOS -0.9 |
 | 249 | 2026-12-26b | 24 | IBIT expiry around weekends | tested-refuted | ideas100c_18_19_21_23_24_ibit_calls.md | Friday sale beats Monday by 11 bp/week; keep |
 | 250 | 2026-12-26b | 25 | ETHA covered call | blocked | ideas100c_22_25_26_27_28_29_blocked.md | no ETHA chains, no ETH sleeve |
