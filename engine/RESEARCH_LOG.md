@@ -18316,3 +18316,13 @@ signal is in the top 40% of its trailing 10 years, else bills (CAGR / excess Sha
 -11.5, 1980 -11.9, 2024 -6.3). Full-sample quintile Q5 +7.4% median for real yield and term spread is look-ahead and
 ~2 episodes. Now: 10y 5.02%, 82nd pct vs 5y-mean history but term spread 34th pct: no buy signal. Keep bills.
 Report: `reports/bond_value.md`.
+
+## 2026-12-26: bonds while cheap, part 2: real ETF prices, TIPS, corporates, main strategy (`experiments/bond_more.py`)
+Real total returns (dividends on ex-date) 2003+, switch = hold when the cheap signal is in the top 40% of its trailing
+10y, else bills; OOS 2015+ (bills 2.16%). TLT hold -0.91% / DD -47.6, switch 0.54% (on 6%), cheap tercile fwd 12m
+median -16.4% (n 5, win 0%). IEF 1.05 vs switch 1.27, both below bills. TIP on real yield: hold 2.21, switch 1.42
+(worse); now 99th pct. LQD on Baa spread: hold 2.38 / DD -23.3, switch 3.67 / Sharpe 0.66 / DD -1.2 (on 10%, 12 months,
+2 episodes 2020-03 and 2022); HYG switch 3.17 vs hold 4.07. Main strategy + each ETF as overlay (always and gated),
+refit: 0% weight everywhere, 67.3 / 2.97 / -12.5 unchanged. Verdict: Treasuries and TIPS refuted; credit after a spread
+blowout near-miss (2 episodes; spread now 15th pct, not cheap); main strategy refuted. Report: `reports/bond_more.md`.
+
