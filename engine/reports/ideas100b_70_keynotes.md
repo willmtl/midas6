@@ -23,9 +23,11 @@ spot - 1|. Chains cover 2020 onward only (n 17). Drift is measured from the keyn
   - NVDA: +2.99% vs +0.57%, hit 89% (n 9).
   - GOOGL: +1.25% vs +0.14% (n 8).
   - The signs are opposite across hosts and there are 8-9 events per host, so this is not evidence. QQQ itself shows
-    nothing after any keynote.
+    nothing after any keynote (5 sessions: IS median -0.03%, hit 50%, n 20; OOS +2.03%, n 6).
 - Variants tried: straddle sale against the two control weeks; drift at 1, 5 and 20 sessions, raw and minus QQQ, per host;
   10-day run-up into the keynote.
+- Re-run 2026-12-26 after the evh.evret() fix (events dated before a ticker's history were silently priced from its first
+  bars): only the QQQ-after-keynote rows changed (n 30 -> 26); verdict unchanged.
 
 ## Output
 
@@ -82,15 +84,15 @@ spot - 1|. Chains cover 2020 onward only (n 17). Drift is measured from the keyn
     r20   OOS 2024+: n   6 med  +2.36% p10  -1.99% p90  +7.57% mean  +2.65% hit 67%
     r20   all      : n  30 med  +1.14% p10  -6.14% p90  +9.33% mean  +2.01% hit 63%
   QQQ raw after any keynote close
-    r1    IS <2024 : n  24 med  +0.13% p10  -1.30% p90  +1.03% mean  +0.08% hit 54%
+    r1    IS <2024 : n  20 med  +0.33% p10  -1.37% p90  +1.07% mean  +0.11% hit 65%
     r1    OOS 2024+: n   6 med  +0.59% p10  -0.68% p90  +1.45% mean  +0.45% hit 83%
-    r1    all      : n  30 med  +0.19% p10  -1.36% p90  +1.10% mean  +0.16% hit 60%
-    r5    IS <2024 : n  24 med  -0.26% p10  -2.16% p90  +3.04% mean  +0.13% hit 42%
+    r1    all      : n  26 med  +0.33% p10  -1.37% p90  +1.13% mean  +0.19% hit 69%
+    r5    IS <2024 : n  20 med  -0.03% p10  -2.36% p90  +3.19% mean  +0.27% hit 50%
     r5    OOS 2024+: n   6 med  +2.03% p10  +0.70% p90  +4.06% mean  +2.26% hit 83%
-    r5    all      : n  30 med  -0.03% p10  -1.75% p90  +3.40% mean  +0.56% hit 50%
-    r20   IS <2024 : n  24 med  +2.24% p10  -5.22% p90  +5.88% mean  +1.00% hit 62%
+    r5    all      : n  26 med  +0.54% p10  -2.02% p90  +3.66% mean  +0.73% hit 58%
+    r20   IS <2024 : n  20 med  +1.60% p10  -5.42% p90  +5.94% mean  +0.75% hit 55%
     r20   OOS 2024+: n   6 med  +2.91% p10  -2.47% p90  +6.21% mean  +2.21% hit 67%
-    r20   all      : n  30 med  +2.24% p10  -4.88% p90  +6.11% mean  +1.24% hit 63%
+    r20   all      : n  26 med  +1.96% p10  -5.11% p90  +6.21% mean  +1.09% hit 58%
   host run-up into the keynote (10 sessions, raw)
     run   IS <2024 : n  24 med  +1.34% p10  -4.44% p90  +9.65% mean  +2.67% hit 62%
     run   OOS 2024+: n   6 med  +3.12% p10  -0.12% p90  +5.78% mean  +2.93% hit 83%

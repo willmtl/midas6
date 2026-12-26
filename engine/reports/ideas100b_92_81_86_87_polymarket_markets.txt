@@ -1,0 +1,82 @@
+markets with Yes/No outcome, clean resolution and price history: 12262; by end year {2023: 54, 2024: 1542, 2025: 7311, 2026: 3280, 2027: 75}
+by category: {'other': 3489, 'crypto': 2938, 'politics': 2637, 'sports': 2382, 'economy': 816}
+
+#92 favourite-longshot: entry = last 12h price at end_date - 48h; market still open (closed_time > entry); either side
+#92 all                                      n  1501 hit  92.2% vs paid  95.9c edge -3.65c | ret/trade mean  -3.81% (t -5.3) | per event n 945 mean  -4.84% median  +3.68% ex best 10 events  -5.00%
+#92 end 2023                                 n    15 hit  86.7% vs paid  96.9c edge -10.22c | ret/trade mean -10.68% (t -1.1) | per event n 10 mean -17.39% median  +1.98% ex best 10 events   +nan%
+#92 end 2024                                 n   229 hit  96.5% vs paid  95.7c edge +0.81c | ret/trade mean  +0.91% (t +0.7) | per event n 148 mean  +0.42% median  +3.69% ex best 10 events  -0.20%
+#92 end 2025                                 n   827 hit  93.2% vs paid  95.9c edge -2.67c | ret/trade mean  -2.79% (t -3.1) | per event n 552 mean  -3.09% median  +3.73% ex best 10 events  -3.33%
+#92 end 2026                                 n   430 hit  88.1% vs paid  95.8c edge -7.68c | ret/trade mean  -8.03% (t -4.9) | per event n 236 mean -11.65% median  +3.61% ex best 10 events -12.58%
+#92 cat crypto                               n   549 hit  89.3% vs paid  95.9c edge -6.65c | ret/trade mean  -6.96% (t -5.0) | per event n 349 mean  -7.55% median  +3.63% ex best 10 events  -8.05%
+#92 cat economy                              n   111 hit  97.3% vs paid  96.5c edge +0.84c | ret/trade mean  +0.96% (t +0.6) | per event n 73 mean  +0.92% median  +3.10% ex best 10 events  -0.19%
+#92 cat other                                n   420 hit  92.9% vs paid  96.0c edge -3.15c | ret/trade mean  -3.27% (t -2.5) | per event n 231 mean  -4.68% median  +3.59% ex best 10 events  -5.29%
+#92 cat politics                             n   329 hit  95.4% vs paid  95.7c edge -0.29c | ret/trade mean  -0.28% (t -0.2) | per event n 219 mean  -1.41% median  +3.73% ex best 10 events  -1.93%
+#92 cat sports                               n    92 hit  89.1% vs paid  94.6c edge -5.50c | ret/trade mean  -5.81% (t -1.7) | per event n 80 mean  -7.43% median  +5.26% ex best 10 events  -9.81%
+#92 band 0.90-0.92                           n   237 hit  87.3% vs paid  92.1c edge -4.72c | ret/trade mean  -5.10% (t -2.2) | per event n 217 mean  -5.87% median  +8.23% ex best 10 events  -6.63%
+#92 band 0.92-0.94                           n   354 hit  91.0% vs paid  94.0c edge -3.07c | ret/trade mean  -3.26% (t -2.0) | per event n 309 mean  -3.81% median  +6.16% ex best 10 events  -4.19%
+#92 band 0.94-0.96                           n   394 hit  92.9% vs paid  96.0c edge -3.16c | ret/trade mean  -3.28% (t -2.4) | per event n 339 mean  -4.03% median  +3.98% ex best 10 events  -4.31%
+#92 band 0.96-0.98                           n   596 hit  94.0% vs paid  98.1c edge -4.18c | ret/trade mean  -4.27% (t -4.3) | per event n 474 mean  -5.28% median  +1.78% ex best 10 events  -5.46%
+#92 IS (end <= 2024)                         n   244 hit  95.9% vs paid  95.8c edge +0.13c | ret/trade mean  +0.20% (t +0.2) | per event n 158 mean  -0.71% median  +3.65% ex best 10 events  -1.36%
+#92 OOS (end 2025+)                          n  1257 hit  91.5% vs paid  95.9c edge -4.39c | ret/trade mean  -4.59% (t -5.6) | per event n 787 mean  -5.67% median  +3.68% ex best 10 events  -5.87%
+#92 losses: 117 of 1501; one loss costs ~26 wins
+
+#81 category calibration: YES price at end_date - 7d in 10-40c; pick categories with edge > 0 on end <= 2024, test end 2025+
+#81 crypto IS                                n    20 hit  25.0% vs paid  25.4c edge -0.42c | ret/trade mean  -3.20% (t -0.1) | per event n 18 mean  +7.55% median -100.00% ex best 10 events -100.00%
+#81 crypto OOS                               n    75 hit  14.7% vs paid  22.0c edge -7.33c | ret/trade mean -31.65% (t -1.5) | per event n 59 mean -19.55% median -100.00% ex best 10 events -98.72%
+#81 economy IS                               n    13 hit   7.7% vs paid  23.2c edge -15.47c | ret/trade mean -69.83% (t -2.3) | per event n 11 mean -64.35% median -100.00% ex best 10 events -100.00%
+#81 economy OOS                              n    80 hit  30.0% vs paid  26.2c edge +3.84c | ret/trade mean  +9.69% (t +0.5) | per event n 40 mean +37.26% median -10.94% ex best 10 events -42.72%
+#81 other IS                                 n    38 hit  18.4% vs paid  24.7c edge -6.32c | ret/trade mean -33.76% (t -1.4) | per event n 26 mean -37.29% median -100.00% ex best 10 events -100.00%
+#81 other OOS                                n   238 hit  14.3% vs paid  17.8c edge -3.50c | ret/trade mean -22.30% (t -1.7) | per event n 117 mean -17.27% median -100.00% ex best 10 events -56.68%
+#81 politics IS                              n    95 hit  22.1% vs paid  23.2c edge -1.09c | ret/trade mean -10.54% (t -0.6) | per event n 70 mean  -6.17% median -100.00% ex best 10 events -62.59%
+#81 politics OOS                             n   164 hit  29.9% vs paid  23.8c edge +6.13c | ret/trade mean +32.85% (t +1.9) | per event n 126 mean +33.52% median -100.00% ex best 10 events -10.49%
+#81 sports IS                                n     5 hit   0.0% vs paid  30.7c edge -30.68c | ret/trade mean -100.00% (t -inf) | per event n 4 mean -100.00% median -100.00% ex best 10 events   +nan%
+#81 sports OOS                               n   449 hit  35.4% vs paid  27.1c edge +8.27c | ret/trade mean +31.01% (t +3.4) | per event n 361 mean +33.47% median -100.00% ex best 10 events +19.51%
+#81 IS-picked categories: []
+#81 OOS picked categories                    n 0
+#81 OOS all categories                       n  1006 hit  27.5% vs paid  23.9c edge +3.62c | ret/trade mean +12.33% (t +2.0) | per event n 696 mean +21.16% median -100.00% ex best 10 events +11.84%
+#81 2025-picked categories: ['economy', 'politics', 'sports']
+#81 picked, end 2025                         n   381 hit  33.6% vs paid  25.8c edge +7.79c | ret/trade mean +31.86% (t +3.1) | per event n 287 mean +34.74% median -100.00% ex best 10 events +15.22%
+#81 all categories, end 2025                 n   619 hit  25.7% vs paid  23.5c edge +2.20c | ret/trade mean  +5.19% (t +0.7) | per event n 419 mean +12.50% median -100.00% ex best 10 events  -2.05%
+#81 picked, end 2026                         n   312 hit  33.3% vs paid  26.7c edge +6.59c | ret/trade mean +25.48% (t +2.3) | per event n 241 mean +33.22% median -100.00% ex best 10 events +12.42%
+#81 all categories, end 2026                 n   387 hit  30.5% vs paid  24.6c edge +5.88c | ret/trade mean +23.76% (t +2.3) | per event n 279 mean +35.38% median -100.00% ex best 10 events +15.07%
+#81 economy end 2025                         n    59 hit  33.9% vs paid  26.6c edge +7.35c | ret/trade mean +18.57% (t +0.8) | per event n 29 mean +56.00% median  +2.56% ex best 10 events -53.73%
+#81 economy end 2026                         n    21 hit  19.0% vs paid  25.1c edge -6.03c | ret/trade mean -15.28% (t -0.3) | per event n 11 mean -12.14% median -100.00% ex best 10 events -100.00%
+#81 politics end 2025                        n   128 hit  32.0% vs paid  23.2c edge +8.80c | ret/trade mean +42.80% (t +2.1) | per event n 96 mean +40.04% median -100.00% ex best 10 events -15.32%
+#81 politics end 2026                        n    36 hit  22.2% vs paid  25.6c edge -3.37c | ret/trade mean  -2.56% (t -0.1) | per event n 30 mean +12.65% median -100.00% ex best 10 events -100.00%
+#81 sports end 2025                          n   194 hit  34.5% vs paid  27.3c edge +7.26c | ret/trade mean +28.67% (t +2.1) | per event n 162 mean +27.79% median -100.00% ex best 10 events  +1.16%
+#81 sports end 2026                          n   255 hit  36.1% vs paid  27.0c edge +9.03c | ret/trade mean +32.79% (t +2.7) | per event n 200 mean +38.80% median -100.00% ex best 10 events +15.08%
+
+#86 late-market momentum: move = p(end-24h) - p(end-72h), |move| >= 15c; buy the rising side (continue) or the falling side (revert) at p(end-24h) + 1c
+#86 continue all                             n   853 hit  64.8% vs paid  66.5c edge -1.63c | ret/trade mean  +1.59% (t +0.5) | per event n 593 mean  +2.24% median  +7.90% ex best 10 events  -2.30%
+#86 revert   all                             n   853 hit  35.2% vs paid  35.5c edge -0.37c | ret/trade mean  +9.36% (t +1.2) | per event n 593 mean  +8.44% median -100.00% ex best 10 events -10.53%
+#86 continue end 2023                        n 3
+#86 revert   end 2023                        n 3
+#86 continue end 2024                        n    55 hit  72.7% vs paid  74.0c edge -1.30c | ret/trade mean  -5.42% (t -0.6) | per event n 52 mean  -4.68% median  +5.71% ex best 10 events -25.18%
+#86 revert   end 2024                        n    55 hit  27.3% vs paid  28.0c edge -0.70c | ret/trade mean -15.41% (t -0.6) | per event n 52 mean -14.19% median -100.00% ex best 10 events -88.71%
+#86 continue end 2025                        n   549 hit  63.6% vs paid  66.3c edge -2.75c | ret/trade mean  -1.06% (t -0.3) | per event n 384 mean  +1.17% median  +7.41% ex best 10 events  -5.30%
+#86 revert   end 2025                        n   549 hit  36.4% vs paid  35.7c edge +0.75c | ret/trade mean +15.29% (t +1.5) | per event n 384 mean +11.29% median -100.00% ex best 10 events -11.99%
+#86 continue end 2026                        n   246 hit  65.4% vs paid  64.8c edge +0.68c | ret/trade mean  +8.95% (t +1.3) | per event n 154 mean  +7.12% median +11.02% ex best 10 events  -7.14%
+#86 revert   end 2026                        n   246 hit  34.6% vs paid  37.2c edge -2.68c | ret/trade mean  +2.99% (t +0.2) | per event n 154 mean +11.09% median -100.00% ex best 10 events -41.45%
+#86 continue cat crypto                      n   545 hit  67.5% vs paid  71.0c edge -3.52c | ret/trade mean  +0.10% (t +0.0) | per event n 367 mean  +1.15% median  +7.99% ex best 10 events  -5.46%
+#86 revert   cat crypto                      n   545 hit  32.5% vs paid  31.0c edge +1.52c | ret/trade mean +20.51% (t +1.8) | per event n 367 mean +17.46% median -100.00% ex best 10 events  -9.32%
+#86 continue cat economy                     n    17 hit  64.7% vs paid  53.4c edge +11.28c | ret/trade mean  +6.61% (t +0.3) | per event n 11 mean +14.65% median +38.89% ex best 10 events -100.00%
+#86 revert   cat economy                     n    17 hit  35.3% vs paid  48.6c edge -13.28c | ret/trade mean -43.33% (t -2.1) | per event n 11 mean -45.36% median -100.00% ex best 10 events -100.00%
+#86 continue cat other                       n   208 hit  56.2% vs paid  55.0c edge +1.22c | ret/trade mean  +5.23% (t +0.6) | per event n 149 mean  +5.93% median  +6.95% ex best 10 events  -9.53%
+#86 revert   cat other                       n   208 hit  43.8% vs paid  47.0c edge -3.22c | ret/trade mean  -6.33% (t -0.5) | per event n 149 mean  -1.94% median -49.26% ex best 10 events -39.06%
+#86 continue cat politics                    n    54 hit  77.8% vs paid  72.2c edge +5.56c | ret/trade mean +11.27% (t +1.1) | per event n 42 mean  +2.57% median  +6.60% ex best 10 events -24.99%
+#86 revert   cat politics                    n    54 hit  22.2% vs paid  29.8c edge -7.56c | ret/trade mean -30.51% (t -1.3) | per event n 42 mean -17.04% median -100.00% ex best 10 events -96.08%
+#86 continue cat sports                      n    29 hit  51.7% vs paid  59.3c edge -7.62c | ret/trade mean -17.64% (t -1.1) | per event n 24 mean -10.22% median  +1.81% ex best 10 events -67.29%
+#86 revert   cat sports                      n    29 hit  48.3% vs paid  42.7c edge +5.62c | ret/trade mean +17.41% (t +0.6) | per event n 24 mean  +4.14% median -66.40% ex best 10 events -90.13%
+
+#87 earnings: Polymarket P(beat EPS) at 12:00 UTC on the session before the report date (from the slug) vs options; entry 15:50 that session, exit 15:50 the session after the report date (marked bid for longs, ask for shorts)
+#87 earnings markets 497; with P(beat) price 479; with stock move 490; with options + exit quotes 37
+#87 P(beat) median 0.81; realised beat rate 0.73; P(beat) calibration: 0.0-0.2: n 17 beat 0.06 0.2-0.4: n 39 beat 0.36 0.4-0.6: n 47 beat 0.60 0.6-0.8: n 121 beat 0.70 0.8-1.0: n 247 beat 0.88
+#87 H1 2025: stock move session before -> session after report, high vs low P(beat): median +0.39% vs -0.47% hit up 0.53 vs 0.41 (n 134/138)
+#87 H2 2026: stock move session before -> session after report, high vs low P(beat): median -0.47% vs -0.88% hit up 0.50 vs 0.47 (n 101/101)
+#87 H1 2025 cheaper side (bull call if beat odds > option P(up), median split) n  16 median  -79.2% mean  -28.1% hit 0.25 ex best 5 mean  -87.7%
+#87 H1 2025 always bull call spread                                            n  16 median  -50.9% mean  -21.4% hit 0.25 ex best 5 mean  -75.8%
+#87 H1 2025 always bear put spread                                             n  16 median  -43.9% mean  -11.1% hit 0.38 ex best 5 mean  -65.8%
+#87 H2 2026 cheaper side (bull call if beat odds > option P(up), median split) n  21 median  -74.5% mean   -0.4% hit 0.43 ex best 5 mean  -48.5%
+#87 H2 2026 always bull call spread                                            n  21 median  -96.7% mean  -19.2% hit 0.38 ex best 5 mean  -74.7%
+#87 H2 2026 always bear put spread                                             n  21 median  +33.5% mean  +19.7% hit 0.57 ex best 5 mean  -16.9%
+#87 implied move (ATM straddle at ask / spot) median 6.5%, realised |move| median 5.2%

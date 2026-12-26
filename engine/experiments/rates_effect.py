@@ -7,6 +7,8 @@ over bills, 2020-03 -> 2026-12. Rates from FRED: DTB3 (3-month bill), DGS10 (10-
 2) Same day: excess return on the 10% of days with the biggest 10y / 2y rise and fall (mean, median), and OLS beta per +10 bp.
 3) Gate: drop a stream to bills in its worst IS (2020-23) trend bucket when that bucket's IS Sharpe < 0, read OOS 2024+ once.
 4) Bill carry: what the bill rate adds to total CAGR (mechanical: idle capital and margin cash earn it).
+Bills: the mix scripts' `bill` is BIL's unadjusted close change (~0%/yr, distributions dropped), so their streams are total returns,
+not excess; the stack accrues DTB3 on its cash (engine/backtest.py). Here excess = stream - DTB3/252 (prior day).
 Caveat: the level regimes line up with calendar years (zero rates 2020-21, hikes 2022-23, high/cutting 2024+), so they are one path,
 not repeated samples; the 63-day trend buckets alternate and are the only ones a gate can be tested on.
 Usage: python -m engine.experiments.rates_effect > engine/reports/rates_effect.txt"""
@@ -22,6 +24,8 @@ r.index = pd.to_datetime(r.index); r = r.sort_index().ffill()
 r['DGS2'] = r.DGS10 - r.T10Y2Y
 same = r.diff().reindex(ix) * 100                                     # bp, the day's own move (not tradable, sensitivity only)
 p = r.shift().reindex(ix, method='ffill')                             # known at the prior close
+rf = p.DTB3 / 100 / 252
+E = E.sub(rf, axis=0)                                                 # real excess over the 3-month bill
 ch = (r - r.shift(63)).shift().reindex(ix, method='ffill')
 REG = {
     'bill level': pd.cut(p.DTB3, [-1, 1, 4, 99], labels=['<1%', '1-4%', '>=4%']),
@@ -76,8 +80,10 @@ for name in ('bill 63d change', '10y 63d change', 'curve 10y-2y'):
         print(f"    {c[:26]:26s} skip {b:8s} IS {shr(e[IS]):5.2f} -> {shr(eg[IS]):5.2f} | OOS {shr(e[~IS]):5.2f} -> {shr(eg[~IS]):5.2f}, "
               f"ex best 10 {shr(e[~IS].drop(e[~IS].nlargest(10).index)):5.2f} -> {shr(eg[~IS].drop(eg[~IS].nlargest(10).index)):5.2f} ({((g == b) & ~IS).mean() / (~IS).mean():.0%} of OOS days)")
 
-print("\n=== bill carry on the main mix: CAGR of excess alone vs excess + bills, by year (mean DTB3) ===")
+print("\n=== bill carry on the main mix, by year: total CAGR, bills alone, CAGR of the excess over bills, Sharpe on total vs excess ===")
 e = E['MAIN MIX']
 for y in sorted(set(ix.year)):
     m = ix.year == y
-    print(f"  {y}: DTB3 {p.DTB3[m].mean():4.2f}%  excess {cagr(e[m]):6.1%}  total {cagr(e[m] + bill[m]):6.1%}  bills alone {cagr(bill[m]):5.1%}")
+    print(f"  {y}: DTB3 {p.DTB3[m].mean():4.2f}%  total {cagr(e[m] + rf[m]):6.1%}  bills {cagr(rf[m]):5.1%}  excess {cagr(e[m]):6.1%}  Sharpe {shr(e[m] + rf[m]):4.2f} -> {shr(e[m]):4.2f}")
+print(f"  all: Sharpe on total {shr(e + rf):.2f} -> on excess {shr(e):.2f}; IS {shr(e[IS] + rf[IS]):.2f} -> {shr(e[IS]):.2f}; OOS {shr(e[~IS] + rf[~IS]):.2f} -> {shr(e[~IS]):.2f}")
+print(f"  mix scripts' bill series, sum by year: " + ", ".join(f"{y} {bill[ix.year == y].sum():+.2%}" for y in sorted(set(ix.year))))

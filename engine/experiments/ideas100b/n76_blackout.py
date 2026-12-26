@@ -16,7 +16,7 @@ for d in F:
     first = d - pd.Timedelta(days=1)
     sat = first - pd.Timedelta(days=(first.weekday() - 5) % 7 or 7) - pd.Timedelta(days=7)
     i_d = ix.searchsorted(d)
-    if i_d >= len(ix) or ix[i_d] != d: continue
+    if i_d < 1 or i_d >= len(ix) or ix[i_d] != d: continue      # ix starts 2020-03-03; skips Sunday emergency cut
     m = (ix >= sat) & (ix < ix[i_d - 1]); body[m] = True
     last2.iloc[i_d - 1] = True; dd.iloc[i_d] = True
 print(f"sessions: blackout body {int(body.sum())}, day before decision {int(last2.sum())}, decision day {int(dd.sum())}, of {len(ix)}")
