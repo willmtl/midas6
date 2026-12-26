@@ -52,3 +52,36 @@ for w in (.05, .1, .2, .3):
     goal = s[0] >= s0[0] and s[1] >= s0[1] and s[4] >= s0[4] and s[5] >= s0[5] and s[6] >= s0[6]
     print(f"  UUP {w:.0%}: {' '.join(f'{x:.3f}' for x in s)} goal {'YES' if goal else 'no'} | weights {np.round(W, 2)}")
 Ov, Av = Ov0, Av0
+
+print("\n== 5. robustness of the BTC rule: threshold x lookback band (weights refit), then fixed main weights (no refit)")
+for n in (42, 63, 126):
+    cn = chg(n)
+    for th in (0, .01, .02, .03, .04):
+        for m in (0, .5):
+            show(f"BTC x{m} while UUP {n}d > +{th:.0%}", Gv, legs(cn > th, m))
+for m in (0, .5):
+    e = evp(W6, Gv, legs(c63 > .02, m)); s = st(e)
+    print(f"  fixed main weights, BTC x{m} while UUP 63d > +2%: {' '.join(f'{x:.3f}' for x in s)}")
+
+print("\n== 6. by year: main vs BTC x0.5 / x0 while UUP 63d > +2% (fixed main weights), CAGR and the BTC legs' P&L on the gated days")
+eh, ez = evp(W6, Gv, legs(c63 > .02, .5)), evp(W6, Gv, legs(c63 > .02, 0))
+g = c63 > .02
+for y in sorted(set(ix.year)):
+    m = (ix.year == y)
+    print(f"  {y}: gated days {g[m].mean():4.0%} | main {cg(e0[m], bv[m]):6.1%} | x0.5 {cg(eh[m], bv[m]):6.1%} | x0 {cg(ez[m], bv[m]):6.1%}"
+          f" | main sum on gated days {e0[m & g].sum():+6.1%}, x0 {ez[m & g].sum():+6.1%}")
+d = e0 - ez
+print(f"  daily difference main - x0: 10 biggest gains given up {np.sort(d)[-10:].sum():+.1%}, 10 biggest losses avoided {-np.sort(d)[:10].sum():+.1%}, total {d.sum():+.1%}")
+
+print("\n== 7. controls: is the dollar just BTC's own trend or the stock trend? Same BTC-leg cut on other conditions (weights refit)")
+cm = pd.read_parquet('engine/.cache/onchain_btc/cm_btc.parquet')
+bp = (cm['PriceUSD'] if 'PriceUSD' in cm else cm['CapMrktCurUSD']).astype(float); bp.index = pd.to_datetime(bp.index).normalize()
+b63 = (bp / bp.shift(63) - 1).shift(1).reindex(ix, method='ffill').to_numpy()
+q63 = (qc / qc.shift(63) - 1).shift(1).reindex(ix).to_numpy()
+du = c63 > .02
+CTL = {'BTC 63d < 0': b63 < 0, 'QQQ 63d < 0': q63 < 0, 'QQQ < 200d': below,
+       'UUP 63d > +2% and BTC 63d >= 0': du & (b63 >= 0), 'UUP 63d > +2% and QQQ 63d >= 0': du & (q63 >= 0)}
+for cn, c in CTL.items():
+    print(f"  {cn}: {c.mean():.0%} of days, overlap with UUP 63d > +2% {(c & du).sum() / max(c.sum(), 1):.0%}")
+    for m in (0, .5):
+        show(f"BTC x{m} while {cn}", Gv, legs(c, m))

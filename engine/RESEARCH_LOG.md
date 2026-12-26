@@ -18462,3 +18462,12 @@ blowout near-miss (2 episodes; spread now 15th pct, not cheap); main strategy re
 ## (247) Wheel, put spread and 4% swing on the highest-beta stock of each sector (2026-12-26)
 - Frozen 2019 N-PORT pools with chains, highest trailing beta per sector monthly, 2020-10..2026: equal-weight wheel 11.26% / Sharpe 1.08, + put spread 9.43 / 1.10; cheapest sector's top-beta 5.43 / 0.45; QQQ wheel 23.35 / 1.40, + spread 23.29 / 1.81. Beats plain pool only 2024+.
 - 4% swing, 261 trades: top 10% beta in sector mean 5.3% vs 7.8% rest, bad tail 5.7% vs 1.3%, halves flip (n 35). Refuted. Report: `reports/top_beta_sector.md`.
+
+## (248) Goal: the dollar as an indicator for the main strategy (2026-12-26)
+- Report engine/reports/goal_dollar.md, script engine/experiments/swing_wheel/goal_dollar.py.
+- Candidate: halve (or zero) the BTC legs while UUP 63d change > +2% (prior close). Main 69.2% / Sharpe 2.99 / DD -13.0% ->
+  71.0% / 3.01 / -12.2% (x0.5) or 69.6% / 3.03 / -10.8% (x0); OOS Sharpe 2.84 -> 2.90 / 2.96; bootstrap 67% / 59%. Not strict (IS CAGR
+  lower for x0). BTC's own trend and QQQ trend as controls fail; dollar rule passes inside BTC / QQQ uptrends.
+- Fragile: only the 63-day lookback, thresholds 0-2%; costs 2020 and 2023; OOS not clean. Mostly risk reduction.
+- Failed: cut all overlays, cut stack, UUP hedge sleeve 5-30%, leverage on falling dollar (245).
+- Status: candidate, not adopted; paper-follow; user decision needed for plan_live.
