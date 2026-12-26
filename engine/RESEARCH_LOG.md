@@ -18768,3 +18768,19 @@ Can the four leads that beat the stack only on margin add CAGR and Sharpe to the
 - 386 covered calls on open swing trades: killed (all thresholds lose, OOS -0.6/-0.03 at 70%).
 - 387 settlement-day bills: realism cut -0.1 IS / -0.3 OOS CAGR, -0.01 OOS Sharpe.
 - Report: engine/reports/ideas100d_382_387_capital.md (raw engine/reports/ideas100d_382_387_raw.txt); script engine/experiments/ideas100d/n382_387_capital.py
+
+## 2026-12-27 Ideas 388-399: mix weights, gates and cross-leg interactions
+- Baseline: the main strategy at the main weights, 60.3 / 2.66 / -12.4 (IS 70.5 / 2.93, OOS 48.1 / 2.29, without top 10 days 49.9 / 2.39).
+- 388 VIX/VIX3M gate by leg: **fragile**. Only gating buyback plus one BTC sleeve passes formally (17 changed days; IS +0.5/+0.02, OOS +0.0/+0.00, ex-top10 +0.3/+0.01; -0.8% without its own 10 best difference days). Noise-sized, not adopted. Gating the shares leg alone gives IS -0.9/-0.02. Gating all the equity legs gives IS -0.3/+0.04 and OOS +0.7/+0.03, failing on IS CAGR.
+- 389 BTC legs exempt from the gate, or gated by BTC's own 50/100-day trend: refuted (IS CAGR -0.5 to -1.7 in every variant).
+- 390 shares leg x0.5 after a QQQ -4% day: refuted. The 41 post-crash trades average +15.1% against +9.7% for all trades, so these are the best trades. The rule matches its random control (0/20 seeds pass).
+- 391 buyback and swing agreement: no sample (0 overlaps even within 60 sessions; 12 shared tickers).
+- 392 stack put delta 0.15 when the swing book is crowded: only 6 Fridays with 15 or more trades open, so killed for sample size; the stack rerun was not run.
+- 393 drawdown-contribution weights: refuted (IS -5.5, OOS -5.3/-0.12).
+- 394 refit every two years: refuted. OOS 30.4% / 2.28 against 48.1% / 2.29 with fixed weights. The fitted weights swing a lot between windows.
+- 395 year-to-date drawdown brake on the shares leg: refuted. It triggers on 15 sessions or fewer (2 episodes, 0 OOS), and IS falls by 0.9 to 1.8 CAGR points.
+- 396 capital clash between legs: no-op (max overlay use 98%, 0 days above 100%).
+- 397 bull call sized against the shares-leg book: refuted, because the bull call earns most when the book is full.
+- 398 BTC legs x0.5 on a strong dollar (UUP over 63 days): refuted (IS -1.8 to -3.8).
+- 399 Sharpe bar sweep: the 3.1 bar sits on the frontier. Bar 3.0 gives full 64.5 / 2.62 (IS +6.1/-0.07, OOS +2.0/-0.02); bar 3.2 gives 54.5 / 2.69. No bar beats both CAGR and Sharpe, so the main weights stay.
+- Report: engine/reports/ideas100d_388_399_mix.md (raw engine/reports/ideas100d_388_399_raw.txt); scripts engine/experiments/ideas100d/n388_399_mix.py and n392_stack.py (not run).

@@ -1,0 +1,175 @@
+### run a: SEC=392p,388,389,390,391,393,395,396,397,398 (391/395 superseded by run b)
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+row                                full CAGR / Sharpe / DD | IS | OOS | ex-2020 | ex best 10 days of the mix | CAGR by year [2020, 2021, 2022, 2023, 2024, 2025, 2026]
+RERUN MAIN (main weights w0)        60.3% 2.66 -12.4% | IS  70.5% 2.93 -11.6% | OOS  48.1% 2.29 -12.4% | ex-2020  52.3% 2.50 | ex best 10 days  49.9% 2.39 | +131% +23% +72% +82% +35% +81% +34%
+RERUN MAIN refit (IS Sharpe >= w0's)  61.1% 2.66 -12.6% | IS  72.0% 2.93 -11.9% | OOS  48.0% 2.27 -12.6% | ex-2020  52.1% 2.48 | ex best 10 days  50.3% 2.39 | +142% +24% +71% +80% +36% +78% +34%
+    w0: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 12%, btc sleeve 18%, btc capitulation 40%; IS Sharpe floor 2.926
+    refit: shares 72%, buyback 20%, bull call 4%, btc sleeve gated 16%, btc sleeve 18%, btc capitulation 36%
+
+active overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 12%, btc sleeve 18%, btc capitulation 40%
+quiet evaluator vs EB: max abs diff 0.0e+00
+VIX/VIX3M > 1.05 gate days 45 (25 IS, 20 OOS)
+  SUM 41 all overlays gated (reference)                full 60.4% / 2.69 / -12.4% | IS -0.7 / +0.03 | OOS +0.8 / +0.04 | ex-top10 +0.5 / +0.04 | diff sum -0.16% w/o 10 best diff days -10.57% | changed days 62 | fail
+shares-leg trades taken: 126 (IS 87, OOS 39)
+
+== 388 VIX/VIX3M gate by leg (x0.5 at the prior close), freed capital to the stack
+  SUM 388 gate shares                                  full 60.3% / 2.67 / -12.4% | IS -0.9 / -0.02 | OOS +0.9 / +0.03 | ex-top10 +0.0 / +0.00 | diff sum -0.28% w/o 10 best diff days -13.13% | changed days 45 | fail
+  SUM 388 gate buyback                                 full 60.7% / 2.68 / -12.4% | IS +0.7 / +0.02 | OOS -0.0 / -0.00 | ex-top10 +0.3 / +0.01 | diff sum +1.46% w/o 10 best diff days -0.45% | changed days 12 | fail
+  SUM 388 gate bull call                               full 60.2% / 2.66 / -12.4% | IS -0.2 / +0.01 | OOS -0.1 / -0.00 | ex-top10 -0.1 / +0.00 | diff sum -0.69% w/o 10 best diff days -5.45% | changed days 62 | fail
+  SUM 388 gate btc sleeve gated                        full 60.3% / 2.66 / -12.4% | IS -0.1 / -0.00 | OOS +0.0 / +0.00 | ex-top10 -0.1 / -0.00 | diff sum -0.24% w/o 10 best diff days -0.33% | changed days 7 | fail
+  SUM 388 gate btc sleeve                              full 60.3% / 2.66 / -12.4% | IS -0.2 / -0.01 | OOS +0.1 / +0.00 | ex-top10 -0.1 / -0.00 | diff sum -0.36% w/o 10 best diff days -0.49% | changed days 7 | fail
+  SUM 388 gate btc capitulation                        full 60.3% / 2.66 / -12.4% | IS -0.0 / -0.00 | OOS +0.0 / +0.00 | ex-top10 -0.0 / -0.00 | diff sum -0.05% w/o 10 best diff days -0.08% | changed days 20 | fail
+  SUM 388 gate shares + buyback                        full 60.6% / 2.68 / -12.4% | IS -0.2 / +0.00 | OOS +0.9 / +0.03 | ex-top10 +0.4 / +0.02 | diff sum +1.18% w/o 10 best diff days -13.23% | changed days 49 | fail
+  SUM 388 gate shares + bull call                      full 60.2% / 2.69 / -12.4% | IS -1.0 / +0.02 | OOS +0.8 / +0.04 | ex-top10 +0.3 / +0.03 | diff sum -0.97% w/o 10 best diff days -9.85% | changed days 62 | fail
+  SUM 388 gate shares + btc sleeve gated               full 60.2% / 2.66 / -12.4% | IS -1.0 / -0.02 | OOS +0.9 / +0.04 | ex-top10 -0.0 / +0.00 | diff sum -0.52% w/o 10 best diff days -13.37% | changed days 45 | fail
+  SUM 388 gate shares + btc sleeve                     full 60.2% / 2.66 / -12.4% | IS -1.1 / -0.02 | OOS +0.9 / +0.04 | ex-top10 -0.0 / +0.00 | diff sum -0.64% w/o 10 best diff days -13.49% | changed days 45 | fail
+  SUM 388 gate shares + btc capitulation               full 60.3% / 2.67 / -12.4% | IS -0.9 / -0.02 | OOS +0.9 / +0.03 | ex-top10 +0.0 / +0.00 | diff sum -0.33% w/o 10 best diff days -13.19% | changed days 45 | fail
+  SUM 388 gate buyback + bull call                     full 60.5% / 2.68 / -12.4% | IS +0.5 / +0.03 | OOS -0.2 / -0.00 | ex-top10 +0.2 / +0.02 | diff sum +0.78% w/o 10 best diff days -5.47% | changed days 62 | fail
+  SUM 388 gate buyback + btc sleeve gated              full 60.6% / 2.67 / -12.4% | IS +0.5 / +0.02 | OOS +0.0 / +0.00 | ex-top10 +0.3 / +0.01 | diff sum +1.22% w/o 10 best diff days -0.77% | changed days 17 | PASS
+  SUM 388 gate buyback + btc sleeve                    full 60.6% / 2.67 / -12.4% | IS +0.5 / +0.02 | OOS +0.0 / +0.00 | ex-top10 +0.2 / +0.01 | diff sum +1.10% w/o 10 best diff days -0.93% | changed days 17 | PASS
+  SUM 388 gate buyback + btc capitulation              full 60.7% / 2.68 / -12.4% | IS +0.7 / +0.02 | OOS -0.0 / -0.00 | ex-top10 +0.3 / +0.01 | diff sum +1.41% w/o 10 best diff days -0.53% | changed days 29 | fail
+  SUM 388 gate bull call + btc sleeve gated            full 60.1% / 2.66 / -12.4% | IS -0.3 / +0.00 | OOS -0.1 / -0.00 | ex-top10 -0.1 / +0.00 | diff sum -0.93% w/o 10 best diff days -5.69% | changed days 62 | fail
+  SUM 388 gate bull call + btc sleeve                  full 60.1% / 2.66 / -12.4% | IS -0.4 / -0.00 | OOS -0.1 / +0.00 | ex-top10 -0.2 / -0.00 | diff sum -1.05% w/o 10 best diff days -5.81% | changed days 62 | fail
+  SUM 388 gate bull call + btc capitulation            full 60.2% / 2.66 / -12.4% | IS -0.2 / +0.00 | OOS -0.1 / -0.00 | ex-top10 -0.1 / +0.00 | diff sum -0.74% w/o 10 best diff days -5.48% | changed days 62 | fail
+  SUM 388 gate btc sleeve gated + btc sleeve           full 60.2% / 2.66 / -12.4% | IS -0.3 / -0.01 | OOS +0.1 / +0.00 | ex-top10 -0.1 / -0.01 | diff sum -0.60% w/o 10 best diff days -0.81% | changed days 7 | fail
+  SUM 388 gate btc sleeve gated + btc capitulation     full 60.3% / 2.66 / -12.4% | IS -0.2 / -0.01 | OOS +0.0 / +0.00 | ex-top10 -0.1 / -0.00 | diff sum -0.29% w/o 10 best diff days -0.41% | changed days 22 | fail
+  SUM 388 gate btc sleeve + btc capitulation           full 60.2% / 2.66 / -12.4% | IS -0.2 / -0.01 | OOS +0.1 / +0.00 | ex-top10 -0.1 / -0.00 | diff sum -0.41% w/o 10 best diff days -0.57% | changed days 22 | fail
+  SUM 388 gate equity legs                             full 60.5% / 2.70 / -12.4% | IS -0.3 / +0.04 | OOS +0.7 / +0.03 | ex-top10 +0.6 / +0.04 | diff sum +0.49% w/o 10 best diff days -9.93% | changed days 62 | fail
+  SUM 388 gate equity legs vs all gated                full 60.5% / 2.70 / -12.4% | IS +0.4 / +0.01 | OOS -0.1 / -0.00 | ex-top10 +0.1 / +0.01 | diff sum +0.65% w/o 10 best diff days -0.23% | changed days 22 | fail
+  SUM 388 gate BTC legs                                full 60.2% / 2.66 / -12.4% | IS -0.4 / -0.01 | OOS +0.1 / +0.00 | ex-top10 -0.1 / -0.01 | diff sum -0.65% w/o 10 best diff days -0.89% | changed days 22 | fail
+  SUM 388 gate BTC legs vs all gated                   full 60.2% / 2.66 / -12.4% | IS +0.3 / -0.04 | OOS -0.7 / -0.03 | ex-top10 -0.6 / -0.04 | diff sum -0.49% w/o 10 best diff days -11.52% | changed days 62 | fail
+      2020: all-gated minus main -1.77%      2021: all-gated minus main +0.00%      2022: all-gated minus main +0.00%      2023: all-gated minus main +0.00%      2024: all-gated minus main +0.17%      2025: all-gated minus main +1.37%      2026: all-gated minus main +0.07%
+
+== 389 BTC legs exempt from the equity gate; BTC's own trend gate
+  SUM 389 equity legs gated, BTC legs ungated          full 60.5% / 2.70 / -12.4% | IS -0.3 / +0.04 | OOS +0.7 / +0.03 | ex-top10 +0.6 / +0.04 | diff sum +0.49% w/o 10 best diff days -9.93% | changed days 62 | fail
+  SUM 389   same vs all gated (control = main gated)   full 60.5% / 2.70 / -12.4% | IS +0.4 / +0.01 | OOS -0.1 / -0.00 | ex-top10 +0.1 / +0.01 | diff sum +0.65% w/o 10 best diff days -0.23% | changed days 22 | fail
+  BTC < 50-day average: 794 sessions, BTC legs active then 280 (25 OOS), flips 118
+  SUM 389 BTC legs x0.5 below 50d, no equity gate      full 60.1% / 2.67 / -12.0% | IS -0.5 / +0.01 | OOS +0.1 / +0.01 | ex-top10 -0.2 / +0.01 | diff sum -0.99% w/o 10 best diff days -6.10% | changed days 309 | fail
+  SUM 389 equity gated + BTC x0.5 below 50d            full 60.3% / 2.71 / -12.0% | IS -0.8 / +0.05 | OOS +0.8 / +0.04 | ex-top10 +0.4 / +0.05 | diff sum -0.50% w/o 10 best diff days -11.45% | changed days 356 | fail
+  SUM 389   same vs all gated                          full 60.3% / 2.71 / -12.0% | IS -0.1 / +0.02 | OOS +0.0 / +0.00 | ex-top10 -0.1 / +0.01 | diff sum -0.34% w/o 10 best diff days -5.45% | changed days 308 | fail
+  SUM 389 all gated + BTC x0.5 below 50d (stacked)     full 60.2% / 2.70 / -12.0% | IS -0.5 / +0.01 | OOS +0.1 / +0.01 | ex-top10 -0.2 / +0.01 | diff sum -0.98% w/o 10 best diff days -6.09% | changed days 309 | fail
+  BTC < 100-day average: 750 sessions, BTC legs active then 242 (12 OOS), flips 75
+  SUM 389 BTC legs x0.5 below 100d, no equity gate     full 59.7% / 2.65 / -12.4% | IS -1.4 / -0.02 | OOS +0.1 / +0.00 | ex-top10 -0.3 / -0.01 | diff sum -2.96% w/o 10 best diff days -7.33% | changed days 257 | fail
+  SUM 389 equity gated + BTC x0.5 below 100d           full 59.8% / 2.69 / -12.4% | IS -1.7 / +0.02 | OOS +0.8 / +0.04 | ex-top10 +0.3 / +0.04 | diff sum -2.47% w/o 10 best diff days -13.46% | changed days 303 | fail
+  SUM 389   same vs all gated                          full 59.8% / 2.69 / -12.4% | IS -1.0 / -0.00 | OOS +0.0 / -0.00 | ex-top10 -0.2 / -0.00 | diff sum -2.31% w/o 10 best diff days -6.76% | changed days 255 | fail
+  SUM 389 all gated + BTC x0.5 below 100d (stacked)    full 59.7% / 2.68 / -12.4% | IS -1.4 / -0.02 | OOS +0.1 / +0.00 | ex-top10 -0.3 / -0.01 | diff sum -2.95% w/o 10 best diff days -7.32% | changed days 257 | fail
+
+== 390 shares-leg trades entered the session after a QQQ <= -4% close at half size
+  QQQ <= -4% closes: 22 (2020-03-09, 2020-03-11, 2020-03-12, 2020-03-16, 2020-04-01, 2020-06-11, 2020-09-03, 2020-09-08, 2022-02-03, 2022-04-29, 2022-05-05, 2022-05-18, 2022-06-13, 2022-06-16, 2022-08-26, 2022-09-13, 2025-04-03, 2025-04-04, 2025-04-10, 2026-06-05, 2026-11-05, 2026-11-20)
+  trades entered session after: 41 (IS 24, OOS 17), on 7 days; per trade mean +15.05% median +17.36% vs all +9.72% / +12.56%
+  SUM 390 x0.5 session after                           full 59.5% / 2.66 / -12.4% | IS -0.9 / +0.00 | OOS -0.7 / -0.01 | ex-top10 -0.4 / -0.00 | diff sum -3.59% w/o 10 best diff days -18.88% | changed days 102 | fail
+  CONTROL 390 random trades x0.5 (same count)            20-seed median IS -0.7 / +0.00 | OOS -0.7 / -0.02 | ex-top10 -0.4 / -0.01 | seeds passing 0/20
+  trades entered crash day or session after: 42 (IS 25, OOS 17), on 8 days; per trade mean +14.35% median +16.43% vs all +9.72% / +12.56%
+  SUM 390 x0.5 crash day or session after              full 59.6% / 2.66 / -12.4% | IS -0.8 / +0.00 | OOS -0.7 / -0.01 | ex-top10 -0.3 / -0.00 | diff sum -3.36% w/o 10 best diff days -18.65% | changed days 103 | fail
+
+== 391 buyback event and shares-leg trade in the same name within 5 sessions
+  buyback rebuild max abs diff 2.2e-02
+  overlaps: 0 buyback events, 0 shares trades (rule needs >= 30)
+
+== 392 prep: shares-leg slots open at the prior close
+  sessions with >= 15 open: 37 (18 IS); Fridays 6; >= 10 open 59; max open 23
+
+== 393 overlay weights by IS drawdown contribution
+  10 worst IS drawdowns: -11.6%, -8.9%, -8.1%, -7.6%, -7.6%, -6.4%, -6.3%, -5.8%, -5.8%, -4.9% (168 days)
+                    ret     dd  ret share  dd share  ratio
+leg                                                       
+shares            0.129 -0.040      0.159     0.094  1.690
+buyback           0.064 -0.128      0.080     0.304  0.262
+bull call         0.080 -0.038      0.099     0.090  1.092
+btc sleeve gated  0.158 -0.063      0.196     0.151  1.297
+btc sleeve        0.263 -0.102      0.326     0.244  1.337
+btc capitulation  0.114 -0.049      0.141     0.117  1.207
+  full: shares 80%, buyback 4%, bull call 3%, btc sleeve gated 10%, btc sleeve 16%, btc capitulation 32%; max use 86%
+  SUM 393 full                                         full 54.9% / 2.62 / -11.5% | IS -5.5 / +0.01 | OOS -5.3 / -0.12 | ex-top10 -5.0 / -0.05 | diff sum -24.64% w/o 10 best diff days -38.40% | changed days 1712 | fail
+  square-root damped: shares 79%, buyback 9%, bull call 4%, btc sleeve gated 12%, btc sleeve 18%, btc capitulation 37%; max use 92%
+  SUM 393 square-root damped                           full 57.9% / 2.65 / -11.7% | IS -2.0 / +0.02 | OOS -3.0 / -0.06 | ex-top10 -2.5 / -0.01 | diff sum -11.30% w/o 10 best diff days -20.74% | changed days 1712 | fail
+
+== 395 year-to-date drawdown brake on the shares leg (x2/3, own $1 down > X% YTD, until a new YTD high)
+  5%: brake on 5 sessions (0 OOS), 2 episodes, years [2020, 2022]
+  SUM 395 brake 5%                                     full 59.4% / 2.64 / -12.4% | IS -1.8 / -0.03 | OOS +0.0 / +0.00 | ex-top10 -0.5 / -0.01 | diff sum -4.31% w/o 10 best diff days -4.31% | changed days 7 | fail
+  8%: brake on 0 sessions (0 OOS), 0 episodes, years []
+  SUM 395 brake 8%                                     full 60.3% / 2.66 / -12.4% | IS +0.0 / +0.00 | OOS +0.0 / +0.00 | ex-top10 +0.0 / +0.00 | diff sum +0.00% w/o 10 best diff days +0.00% | changed days 0 | fail
+  CONTROL 395 random brake windows (same length)         20-seed median IS +0.0 / +0.00 | OOS +0.0 / +0.00 | ex-top10 +0.0 / +0.00 | seeds passing 0/20
+  12%: brake on 0 sessions (0 OOS), 0 episodes, years []
+  SUM 395 brake 12%                                    full 60.3% / 2.66 / -12.4% | IS +0.0 / +0.00 | OOS +0.0 / +0.00 | ex-top10 +0.0 / +0.00 | diff sum +0.00% w/o 10 best diff days +0.00% | changed days 0 | fail
+
+== 396 BTC capitulation vs shares-leg capital clash
+  overlay use max 98%; days > 100% 0; > 95% 3; capitulation active 613, with shares open 238, and use > 90% 0
+  -> the idle-capital-to-stack frame never needs > 100%: the rule changes nothing (no-op)
+
+== 397 bull call follows the shares-leg count (1.5x when <= 5 open, 0.5x when >= 15, prior close)
+  <= 5: 1610 days, >= 15: 37 days; max use 96%
+  SUM 397 bull call x1.5 (<= 5) / x0.5 (>= 15)         full 58.6% / 2.62 / -12.5% | IS -2.1 / -0.05 | OOS -1.5 / -0.03 | ex-top10 -1.7 / -0.05 | diff sum -7.83% w/o 10 best diff days -13.13% | changed days 1651 | fail
+  <= 5: 1610 days, >= 15: 37 days; max use 98%
+  SUM 397 bull call x1.5 (<= 5) / x1.0 (>= 15)         full 59.9% / 2.65 / -12.5% | IS -0.2 / -0.02 | OOS -0.8 / -0.02 | ex-top10 -0.6 / -0.02 | diff sum -2.09% w/o 10 best diff days -4.76% | changed days 1613 | fail
+  <= 5: 1610 days, >= 15: 37 days; max use 96%
+  SUM 397 bull call x1.0 (<= 5) / x0.5 (>= 15)         full 59.0% / 2.64 / -12.4% | IS -1.8 / -0.03 | OOS -0.7 / -0.02 | ex-top10 -1.1 / -0.03 | diff sum -5.75% w/o 10 best diff days -10.43% | changed days 39 | fail
+  <= 3: 1528 days, >= 12: 55 days; max use 96%
+  SUM 397 bull call x1.5 (<= 3) / x0.5 (>= 12)         full 58.0% / 2.61 / -12.5% | IS -3.2 / -0.07 | OOS -1.4 / -0.03 | ex-top10 -2.2 / -0.05 | diff sum -10.42% w/o 10 best diff days -15.81% | changed days 1590 | fail
+    bull call per $1 when <= 5 open: mean +3.4 bp/day, Sharpe 0.28, days 1610
+    bull call per $1 when 6-14: mean +43.9 bp/day, Sharpe 0.58, days 67
+    bull call per $1 when >= 15: mean +832.7 bp/day, Sharpe 4.30, days 37
+
+== 398 BTC legs x0.5 while UUP 63-day return > +2% (prior close)
+  UUP on disk 2016-01-04..2026-12-21; gate on 647 sessions, BTC legs active then 303 (69 OOS), episodes 54
+  SUM 398 BTC x0.5 when UUP 63d > 1%                   full 57.7% / 2.65 / -11.6% | IS -3.8 / -0.01 | OOS -1.4 / -0.02 | ex-top10 -1.8 / -0.01 | diff sum -12.12% w/o 10 best diff days -21.43% | changed days 464 | fail
+  SUM 398 same on top of the all-gated main            full 57.7% / 2.68 / -11.6% | IS -3.7 / -0.00 | OOS -1.5 / -0.02 | ex-top10 -1.8 / -0.00 | diff sum -12.20% w/o 10 best diff days -21.51% | changed days 464 | fail
+  SUM 398 BTC x0.5 when UUP 63d > 2%                   full 59.4% / 2.68 / -11.6% | IS -1.8 / +0.01 | OOS +0.1 / +0.03 | ex-top10 -0.1 / +0.03 | diff sum -4.38% w/o 10 best diff days -11.88% | changed days 341 | fail
+  SUM 398 same on top of the all-gated main            full 59.4% / 2.71 / -11.6% | IS -1.8 / +0.02 | OOS +0.0 / +0.03 | ex-top10 -0.2 / +0.03 | diff sum -4.46% w/o 10 best diff days -11.95% | changed days 341 | fail
+  SUM 398 BTC x0.5 when UUP 63d > 3%                   full 59.2% / 2.65 / -11.6% | IS -1.8 / -0.02 | OOS -0.4 / +0.01 | ex-top10 -0.6 / -0.00 | diff sum -4.98% w/o 10 best diff days -11.06% | changed days 231 | fail
+  SUM 398 same on top of the all-gated main            full 59.2% / 2.68 / -11.6% | IS -1.8 / -0.02 | OOS -0.4 / +0.01 | ex-top10 -0.6 / -0.01 | diff sum -5.05% w/o 10 best diff days -11.13% | changed days 231 | fail
+time="2026-12-26T02:37:22-05:00" level=warning msg="Found orphan containers (deck-rotation-5df245-thetaterminal-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container deck-rotation-5df245-backend-run-21a5b7c5f7ae Creating 
+ Container deck-rotation-5df245-backend-run-21a5b7c5f7ae Created
+
+### run b: SEC=391,395,394,399
+shares-leg trades taken: 126 (IS 87, OOS 39)
+
+== 391 buyback event and shares-leg trade in the same name within 5 sessions
+  buyback rebuild max abs diff 2.2e-02
+  diagnostic: 309 buyback names, 72 shares-leg names, 12 in both (ADBE, AVGO, DVN, FCX, FDX, JPM, LRCX, LUV, MRNA, NKE, QCOM, UAL)
+  overlaps within 20 sessions: 0 events
+  overlaps within 60 sessions: 0 events
+  overlaps: 0 buyback events, 0 shares trades (rule needs >= 30)
+
+== 394 weights refit every two years on the past 3 years (2022, 2024, 2026), frozen between; OOS decides
+  fit 2019-2021 (IS Sharpe >= 3.1 bar, window Sharpe 3.10) -> 2022-2023: shares 40%, noise long 8%, bull call 2%, rsi2 28%, btc sleeve gated 8%, btc sleeve 10%, btc capitulation 100%
+  fit 2021-2023 (IS Sharpe >= 3.1 bar, window Sharpe 3.10) -> 2024-2025: shares 58%, buyback 12%, noise long 44%, bull call 6%, btc sleeve gated 8%, btc sleeve 10%, btc capitulation 14%
+  fit 2023-2025 (IS Sharpe >= 3.1 bar (infeasible: max Sharpe), window Sharpe 2.95) -> 2026-2027: shares 30%, buyback 16%, noise long 28%, rsi2 26%, btc sleeve 10%, btc capitulation 22%
+  OOS 2024+: refit 30.4% / 2.28 vs fixed w0 48.1% / 2.29; without own 10 best days 19.1% vs 32.8%
+  SUM 394 refit every 2 years (2020-21 = w0)           full 45.0% / 2.15 / -11.6% | IS -13.2 / -0.68 | OOS -17.7 / -0.01 | ex-top10 -17.0 / -0.60 | diff sum -69.44% w/o 10 best diff days -96.49% | changed days 1250 | fail
+
+== 395 year-to-date drawdown brake on the shares leg (x2/3, own $1 down > X% YTD, until a new YTD high)
+  shares slice in use: mean 7% (8% of deployed capital ~ 0.6% of the slice)
+  2%: brake on 15 sessions (0 OOS), 2 episodes, years [2020, 2022]
+  SUM 395 brake 2%                                     full 59.9% / 2.66 / -12.4% | IS -0.9 / -0.00 | OOS +0.0 / +0.00 | ex-top10 -0.2 / -0.00 | diff sum -2.09% w/o 10 best diff days -6.56% | changed days 17 | fail
+  CONTROL 395 random brake windows (same length)         20-seed median IS -0.0 / +0.00 | OOS +0.0 / +0.00 | ex-top10 -0.0 / -0.00 | seeds passing 0/20
+  3%: brake on 7 sessions (0 OOS), 2 episodes, years [2020, 2022]
+  SUM 395 brake 3%                                     full 59.8% / 2.65 / -12.4% | IS -1.0 / -0.01 | OOS +0.0 / +0.00 | ex-top10 -0.2 / -0.01 | diff sum -2.32% w/o 10 best diff days -4.26% | changed days 9 | fail
+  CONTROL 395 random brake windows (same length)         20-seed median IS +0.0 / +0.00 | OOS +0.0 / +0.00 | ex-top10 -0.0 / -0.00 | seeds passing 1/20
+  5%: brake on 5 sessions (0 OOS), 2 episodes, years [2020, 2022]
+  SUM 395 brake 5%                                     full 59.4% / 2.64 / -12.4% | IS -1.8 / -0.03 | OOS +0.0 / +0.00 | ex-top10 -0.5 / -0.01 | diff sum -4.31% w/o 10 best diff days -4.31% | changed days 7 | fail
+  8%: brake on 0 sessions (0 OOS), 0 episodes, years []
+  SUM 395 brake 8%                                     full 60.3% / 2.66 / -12.4% | IS +0.0 / +0.00 | OOS +0.0 / +0.00 | ex-top10 +0.0 / +0.00 | diff sum +0.00% w/o 10 best diff days +0.00% | changed days 0 | fail
+  12%: brake on 0 sessions (0 OOS), 0 episodes, years []
+  SUM 395 brake 12%                                    full 60.3% / 2.66 / -12.4% | IS +0.0 / +0.00 | OOS +0.0 / +0.00 | ex-top10 +0.0 / +0.00 | diff sum +0.00% w/o 10 best diff days +0.00% | changed days 0 | fail
+
+== 399 main weights at other IS Sharpe bars
+  logged stack (as mix_sweep) bar 3.0: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 22%, btc capitulation 44%; max use 98%
+  SUM 399 logged bar 3.0                               full 64.5% / 2.62 / -13.2% | IS +6.1 / -0.07 | OOS +2.0 / -0.02 | ex-top10 +2.5 / -0.05 | diff sum +19.19% w/o 10 best diff days +8.58% | changed days 921 | fail
+  logged stack (as mix_sweep) bar 3.05: shares 66%, buyback 20%, bull call 4%, btc sleeve gated 14%, btc sleeve 22%, btc capitulation 44%; max use 90%
+  SUM 399 logged bar 3.05                              full 62.4% / 2.64 / -12.7% | IS +3.3 / -0.03 | OOS +0.6 / -0.02 | ex-top10 +1.3 / -0.03 | diff sum +9.38% w/o 10 best diff days +2.46% | changed days 1442 | fail
+  logged stack (as mix_sweep) bar 3.1: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 12%, btc sleeve 18%, btc capitulation 40%; max use 98%
+  SUM 399 logged bar 3.1                               full 60.3% / 2.66 / -12.4% | IS +0.0 / +0.00 | OOS +0.0 / +0.00 | ex-top10 +0.0 / +0.00 | diff sum +0.00% w/o 10 best diff days +0.00% | changed days 0 | fail
+  logged stack (as mix_sweep) bar 3.15: shares 68%, buyback 20%, bull call 4%, btc sleeve gated 12%, btc sleeve 16%, btc capitulation 34%; max use 92%
+  SUM 399 logged bar 3.15                              full 58.4% / 2.67 / -12.2% | IS -2.4 / +0.03 | OOS -1.5 / -0.02 | ex-top10 -1.4 / +0.01 | diff sum -8.90% w/o 10 best diff days -11.61% | changed days 1442 | fail
+  logged stack (as mix_sweep) bar 3.2: shares 60%, buyback 18%, noise long 6%, bull call 4%, btc sleeve gated 12%, btc sleeve 14%, btc capitulation 28%; max use 88%
+  SUM 399 logged bar 3.2                               full 54.5% / 2.69 / -11.4% | IS -7.0 / +0.07 | OOS -4.6 / -0.03 | ex-top10 -4.7 / +0.02 | diff sum -27.18% w/o 10 best diff days -32.61% | changed days 1713 | fail
+  rerun stack bar 2.826: shares 78%, buyback 22%, bull call 6%, btc sleeve gated 22%, btc sleeve 20%, btc capitulation 44%; max use 106%
+  SUM 399 rerun bar 2.826                              full 66.4% / 2.60 / -13.4% | IS +9.2 / -0.10 | OOS +2.6 / -0.02 | ex-top10 +3.4 / -0.08 | diff sum +27.86% w/o 10 best diff days +13.97% | changed days 1711 | fail
+  rerun stack bar 2.876: shares 76%, buyback 20%, bull call 4%, btc sleeve gated 18%, btc sleeve 22%, btc capitulation 40%; max use 100%
+  SUM 399 rerun bar 2.876                              full 64.0% / 2.62 / -13.1% | IS +5.8 / -0.05 | OOS +1.3 / -0.02 | ex-top10 +2.0 / -0.05 | diff sum +16.89% w/o 10 best diff days +6.49% | changed days 1267 | fail
+  rerun stack bar 2.926: shares 72%, buyback 20%, bull call 4%, btc sleeve gated 16%, btc sleeve 18%, btc capitulation 36%; max use 96%
+  SUM 399 rerun bar 2.926                              full 61.1% / 2.66 / -12.6% | IS +1.5 / -0.00 | OOS -0.1 / -0.02 | ex-top10 +0.4 / -0.01 | diff sum +3.43% w/o 10 best diff days -0.70% | changed days 1245 | fail
+  rerun stack bar 2.976: shares 66%, buyback 18%, noise long 8%, bull call 4%, btc sleeve gated 12%, btc sleeve 18%, btc capitulation 32%; max use 96%
+  SUM 399 rerun bar 2.976                              full 56.2% / 2.69 / -11.5% | IS -4.4 / +0.05 | OOS -3.9 / -0.01 | ex-top10 -3.6 / +0.02 | diff sum -19.37% w/o 10 best diff days -23.23% | changed days 1713 | fail

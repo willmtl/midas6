@@ -407,18 +407,18 @@ Caveats: 12-25 #6, #28, #84, #87 beat the stack only on margin; `ideas100_rejudg
 | 385 | 2026-12-27 | 385 | Buyback day trade via the 0.80-delta weekly call | tested-refuted | ideas100d_382_387_capital.md | 09:35 call bid-ask median 25.9%, 0 events <5%; any bid-ask IS -18.8/-0.67, OOS -16.6/-0.75 |
 | 386 | 2026-12-27 | 386 | Swing trades held through a covered 0.30-delta call only while the stack is small | tested-refuted | ideas100d_382_387_capital.md | th .70 (58 calls): IS -0.9/-0.02, OOS -0.6/-0.03; all thresholds lose |
 | 387 | 2026-12-27 | 387 | Bills on overlay cash at the T+1 settlement lag | realism-cut | ideas100d_382_387_capital.md | no bills on settlement day: IS -0.1, OOS -0.3/-0.01 on the baseline; tiny |
-| 388 | 2026-12-27 | 388 | VIX/VIX3M gate by leg | untested | new_ideas_2026-12-27.md | |
-| 389 | 2026-12-27 | 389 | BTC legs exempt from the equity gate, gated by BTC's own trend | untested | new_ideas_2026-12-27.md | |
-| 390 | 2026-12-27 | 390 | Shares leg x0.5 on the day after a QQQ 4%-down day | untested | new_ideas_2026-12-27.md | |
-| 391 | 2026-12-27 | 391 | Buyback and swing agreement | untested | new_ideas_2026-12-27.md | |
-| 392 | 2026-12-27 | 392 | Stack put delta after a crowded swing book | untested | new_ideas_2026-12-27.md | |
-| 393 | 2026-12-27 | 393 | Overlay weight by its IS drawdown contribution | untested | new_ideas_2026-12-27.md | |
-| 394 | 2026-12-27 | 394 | Overlay weights refit every two years, frozen between | untested | new_ideas_2026-12-27.md | |
-| 395 | 2026-12-27 | 395 | Year-to-date drawdown brake on the shares leg only | untested | new_ideas_2026-12-27.md | |
-| 396 | 2026-12-27 | 396 | BTC capitulation and shares-leg capital clash | untested | new_ideas_2026-12-27.md | |
-| 397 | 2026-12-27 | 397 | Bull call leg follows the shares-leg count | untested | new_ideas_2026-12-27.md | |
-| 398 | 2026-12-27 | 398 | Dollar gate for the BTC legs inside the main | untested | new_ideas_2026-12-27.md | |
-| 399 | 2026-12-27 | 399 | Main-strategy weights at IS Sharpe >= 3.0 instead of >= 3.1 | untested | new_ideas_2026-12-27.md | |
+| 388 | 2026-12-27 | 388 | VIX/VIX3M gate by leg | tested-fragile | ideas100d_388_399_mix.md | only pairs gating buyback + a BTC sleeve pass (17 changed days; IS +0.5/+0.02, OOS +0.0/+0.00, ex-top10 +0.3/+0.01; -0.8% w/o own 10 best diff days); shares-leg gate IS -0.9/-0.02; equity legs gated IS -0.3/+0.04 OOS +0.7/+0.03 fails IS CAGR; noise-sized, not adopted |
+| 389 | 2026-12-27 | 389 | BTC legs exempt from the equity gate, gated by BTC's own trend | tested-refuted | ideas100d_388_399_mix.md | equity legs gated, BTC ungated vs all-gated IS +0.4/+0.01 OOS -0.1/-0.00; BTC legs x0.5 below 50d IS -0.5/+0.01 OOS +0.1/+0.01; below 100d IS -1.4/-0.02; killed |
+| 390 | 2026-12-27 | 390 | Shares leg x0.5 on the day after a QQQ 4%-down day | tested-refuted | ideas100d_388_399_mix.md | 22 crash days, 41 trades on 7 days; post-crash trades avg +15.1% vs +9.7% all; x0.5 IS -0.9/+0.00 OOS -0.7/-0.01 ex-top10 -0.4; same as random control (0/20 seeds pass); killed (they are the best trades) |
+| 391 | 2026-12-27 | 391 | Buyback and swing agreement | tested-refuted | ideas100d_388_399_mix.md | 0 buyback/swing overlaps within 5, 20 or 60 sessions (12 shared tickers out of 309 / 72); rule needs >= 30; no sample, killed |
+| 392 | 2026-12-27 | 392 | Stack put delta after a crowded swing book | tested-refuted | ideas100d_388_399_mix.md | >= 15 open slots on 37 sessions but only 6 Fridays (>= 10 open: 59 sessions); < 10 stack events, stack rerun not run; killed for sample size |
+| 393 | 2026-12-27 | 393 | Overlay weight by its IS drawdown contribution | tested-refuted | ideas100d_388_399_mix.md | drawdown-contribution weights: full IS -5.5/+0.01 OOS -5.3/-0.12; square-root damped IS -2.0/+0.02 OOS -3.0/-0.06; killed |
+| 394 | 2026-12-27 | 394 | Overlay weights refit every two years, frozen between | tested-refuted | ideas100d_388_399_mix.md | refit every 2 years on past 3 years: OOS 2024+ 30.4%/2.28 vs fixed 48.1%/2.29 (-17.7 CAGR); weights swing a lot between windows; fixed main weights kept |
+| 395 | 2026-12-27 | 395 | Year-to-date drawdown brake on the shares leg only | tested-refuted | ideas100d_388_399_mix.md | YTD brake x2/3 on shares leg: 2% IS -0.9/-0.00 (15 sessions, 2 episodes, 0 OOS); 3% IS -1.0; 5% IS -1.8/-0.03; 8%/12% never trigger; killed |
+| 396 | 2026-12-27 | 396 | BTC capitulation and shares-leg capital clash | no-op | ideas100d_388_399_mix.md | max overlay use 98%, 0 days > 100%, 0 capitulation days with use > 90%; no capital clash to fix |
+| 397 | 2026-12-27 | 397 | Bull call leg follows the shares-leg count | tested-refuted | ideas100d_388_399_mix.md | bull call x1.5 when book empty / x0.5 when full: IS -2.1/-0.05 OOS -1.5/-0.03; bull call earns most when the book is full (reverse of the hypothesis); killed |
+| 398 | 2026-12-27 | 398 | Dollar gate for the BTC legs inside the main | tested-refuted | ideas100d_388_399_mix.md | BTC legs x0.5 when UUP 63d > 2%: IS -1.8/+0.01 OOS +0.1/+0.03; > 1% IS -3.8; > 3% IS -1.8/-0.02; killed |
+| 399 | 2026-12-27 | 399 | Main-strategy weights at IS Sharpe >= 3.0 instead of >= 3.1 | tested-refuted | ideas100d_388_399_mix.md | main bar 3.1 is on the frontier: lower bars add CAGR but cut Sharpe (bar 3.0 IS +6.1/-0.07 OOS +2.0/-0.02), higher bars cut CAGR (3.2 IS -7.0/+0.07 OOS -4.6/-0.03); no bar beats both; weights kept |
 | 400 | 2026-12-27 | 400 | Pullback swing trades on sector and country ETFs | untested | new_ideas_2026-12-27.md | |
 | 401 | 2026-12-27 | 401 | Buyback day trade extended to mid-caps $1-5B at half size | untested | new_ideas_2026-12-27.md | |
 | 402 | 2026-12-27 | 402 | Inverse-ETF day trade after a failed QQQ rally | untested | new_ideas_2026-12-27.md | |

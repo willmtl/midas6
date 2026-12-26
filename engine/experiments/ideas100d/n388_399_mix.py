@@ -141,6 +141,16 @@ if '391' in SEC:
         z = z[(z.d_in.map(pos) - pos[r.td]).abs() <= 5]
         if len(z): ov_e.append(j); ov_t += list(z.i)
     ov_t = sorted(set(ov_t))
+    nrm = lambda s: s.astype(str).str.replace('-', '.').str.upper()
+    shared = set(nrm(EV.ticker)) & set(nrm(TK.t))
+    print(f"  diagnostic: {EV.ticker.nunique()} buyback names, {TK.t.nunique()} shares-leg names, {len(shared)} in both "
+          f"({', '.join(sorted(shared)[:20])})")
+    for wd in (20, 60):
+        n_ = 0
+        for j, r in EV.iterrows():
+            z = TK[nrm(TK.t) == str(r.ticker).replace('-', '.').upper()]
+            n_ += int(((z.d_in.map(pos) - pos[r.td]).abs() <= wd).any())
+        print(f"  overlaps within {wd} sessions: {n_} events")
     print(f"  overlaps: {len(ov_e)} buyback events, {len(ov_t)} shares trades (rule needs >= 30)")
     if len(ov_e):
         print(f"  overlapping events: excess per event mean {EV.x[ov_e].mean():+.2%} median {EV.x[ov_e].median():+.2%} vs all {EV.x.mean():+.2%}")
@@ -232,7 +242,8 @@ if '394' in SEC:
 if '395' in SEC:
     print("\n== 395 year-to-date drawdown brake on the shares leg (x2/3, own $1 down > X% YTD, until a new YTD high)")
     q = (1 + O0['shares'] + bill).cumprod()
-    for th in (.05, .08, .12):
+    print(f"  shares slice in use: mean {A0['shares'].mean():.0%} (8% of deployed capital ~ {.08 * A0['shares'].mean():.1%} of the slice)")
+    for th in (.02, .03, .05, .08, .12):
         on = False; g = []; yr = None; y0 = hi = None; prev = None
         for d, v in q.items():
             if d.year != yr:
@@ -247,7 +258,7 @@ if '395' in SEC:
         print(f"  {th:.0%}: brake on {int((g < 1).sum())} sessions ({int((g < 1)[~IS].sum())} OOS), {sw // 2 + sw % 2} episodes, "
               f"years {sorted(set(ix[g < 1].year))}")
         e, _ = qe({'shares': g}); dsum(f"395 brake {th:.0%}", e)
-        if th == .08:
+        if (g < 1).sum() > 0 and th <= .03:
             nb = int((g < 1).sum())
             ctrl("395 random brake windows (same length)", lambda r: qe({'shares': pd.Series(np.roll(g.to_numpy(), int(r.integers(60, len(ix) - 60))), ix)})[0])
 

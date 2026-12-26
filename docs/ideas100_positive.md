@@ -130,6 +130,15 @@ Deltas vs baseline 60.3 / 2.66 / -12.4, as IS / OOS / without top 10 days (CAGR 
   points, -0.01 OOS Sharpe.
 - Report: `engine/reports/ideas100d_382_387_capital.md`.
 
+## Ideas 100d batch 388-399 (2026-12-27): mix weights, gates and interactions
+- **388 VIX/VIX3M gate on buyback + one BTC sleeve only (FRAGILE, noise-sized):** halve the buyback leg and either the gated
+  BTC sleeve or the plain BTC sleeve on gate days (VIX/VIX3M > 1.05, 45 days). Results: 60.6 / 2.67 / -12.4; IS +0.5 / +0.02,
+  OOS +0.0 / +0.00, ex-top-10 +0.3 / +0.01. Only 17 changed days, and the result turns negative (-0.8%) without its own 10
+  best difference days. Not adopted. The all-overlays gate (idea 41) stays the reference.
+- Everything else in 388-399 was refuted or no-op (`engine/reports/ideas100d_388_399_mix.md`).
+- 399 shows the main weights' Sharpe bar of 3.1 sits on the CAGR/Sharpe frontier. For a higher CAGR at a small Sharpe cost,
+  bar 3.0 gives 64.5 / 2.62 (IS +6.1 / -0.07, OOS +2.0 / -0.02, max use 98%). This is a trade-off, not a win.
+
 ## Margin-only leads proved without margin? (2026-12-26, `engine/reports/ideas100c_margin_leads_proof.md`)
 None is PROVEN (better CAGR and Sharpe in IS, OOS, without top 10 days and without the lead's own 10 best days, peak gross <= 100%,
 >= 10 episodes). Baseline: main strategy 65.7 / 2.65 / -13.3 (brief baseline 60.3 / 2.66).
