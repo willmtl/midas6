@@ -1,6 +1,86 @@
-Traceback (most recent call last):
-  File "/app/engine/experiments/oil/ovx_puts.py", line 10, in <module>
-    from engine.experiments.oil._lib import FEE, chains, closes, spot, put_delta, stats
-  File "/app/engine/experiments/oil/_lib.py", line 5, in <module>
-    from scipy.optimize import brentq
-ModuleNotFoundError: No module named 'scipy'
+
+-- USO 0.25-delta 30-DTE put, 2020-06..2026-11: OVX median 39.1, OVX / realized median 1.25
+always sell [all]                            n  339 | med +1.48% mean +0.99% hit  88% sum +335.8% | ex top5 mean +0.94% | q05 -3.71% worst -12.57%
+always sell [IS]                             n  187 | med +1.55% mean +1.16% hit  90% sum +217.4% | ex top5 mean +1.10% | q05 -3.47% worst -7.87%
+always sell [OOS]                            n  152 | med +1.26% mean +0.78% hit  86% sum +118.4% | ex top5 mean +0.66% | q05 -3.44% worst -12.57%
+OVX / realized > 1.0 [all]                   n  292 | med +1.46% mean +0.93% hit  87% sum +273.0% | ex top5 mean +0.88% | q05 -3.99% worst -12.57%
+OVX / realized > 1.0 [IS]                    n  161 | med +1.54% mean +1.14% hit  89% sum +184.0% | ex top5 mean +1.07% | q05 -3.71% worst -7.87%
+OVX / realized > 1.0 [OOS]                   n  131 | med +1.26% mean +0.68% hit  84% sum  +89.0% | ex top5 mean +0.54% | q05 -4.02% worst -12.57%
+OVX / realized > 1.2 [all]                   n  195 | med +1.40% mean +0.85% hit  86% sum +165.3% | ex top5 mean +0.76% | q05 -4.85% worst -8.60%
+OVX / realized > 1.2 [IS]                    n  108 | med +1.52% mean +1.00% hit  89% sum +108.5% | ex top5 mean +0.90% | q05 -4.98% worst -7.87%
+OVX / realized > 1.2 [OOS]                   n   87 | med +1.17% mean +0.65% hit  83% sum  +56.8% | ex top5 mean +0.45% | q05 -3.97% worst -8.60%
+OVX / realized > 1.5 [all]                   n   74 | med +1.43% mean +0.70% hit  84% sum  +51.9% | ex top5 mean +0.51% | q05 -5.36% worst -8.60%
+OVX / realized > 1.5 [IS]                    n   46 | med +1.45% mean +0.75% hit  85% sum  +34.7% | ex top5 mean +0.55% | q05 -4.49% worst -7.79%
+OVX / realized > 1.5 [OOS]                   n   28 | med +1.26% mean +0.61% hit  82% sum  +17.2% | ex top5 mean +0.05% | q05 -5.91% worst -8.60%
+OVX / realized <= 1.0 (control) [all]        n   47 | med +1.61% mean +1.34% hit  94% sum  +62.8% | ex top5 mean +1.16% | q05 -1.69% worst -7.42%
+OVX / realized <= 1.0 (control) [IS]         n   26 | med +1.70% mean +1.29% hit  92% sum  +33.4% | ex top5 mean +1.02% | q05 -1.92% worst -7.42%
+OVX / realized <= 1.0 (control) [OOS]        n   21 | med +1.46% mean +1.40% hit  95% sum  +29.4% | ex top5 mean +1.06% | q05 +0.61% worst -2.67%
+OVX > 35 [all]                               n  242 | med +1.65% mean +1.18% hit  89% sum +285.4% | ex top5 mean +1.11% | q05 -4.72% worst -12.57%
+OVX > 35 [IS]                                n  154 | med +1.71% mean +1.24% hit  90% sum +190.8% | ex top5 mean +1.17% | q05 -3.55% worst -7.87%
+OVX > 35 [OOS]                               n   88 | med +1.58% mean +1.08% hit  89% sum  +94.7% | ex top5 mean +0.89% | q05 -4.90% worst -12.57%
+OVX > 45 [all]                               n  118 | med +2.10% mean +1.42% hit  90% sum +167.2% | ex top5 mean +1.29% | q05 -5.12% worst -12.57%
+OVX > 45 [IS]                                n   67 | med +2.09% mean +1.80% hit  96% sum +120.9% | ex top5 mean +1.68% | q05 +0.18% worst -5.33%
+OVX > 45 [OOS]                               n   51 | med +2.12% mean +0.91% hit  82% sum  +46.3% | ex top5 mean +0.55% | q05 -7.99% worst -12.57%
+OVX <= 35 (control) [all]                    n   97 | med +1.08% mean +0.52% hit  85% sum  +50.4% | ex top5 mean +0.44% | q05 -2.78% worst -7.42%
+OVX <= 35 (control) [IS]                     n   33 | med +1.26% mean +0.81% hit  91% sum  +26.7% | ex top5 mean +0.61% | q05 -2.14% worst -7.42%
+OVX <= 35 (control) [OOS]                    n   64 | med +1.00% mean +0.37% hit  81% sum  +23.7% | ex top5 mean +0.28% | q05 -2.64% worst -5.14%
+OVX > 35 and OVX / realized > 1.2 [all]      n  130 | med +1.60% mean +1.03% hit  88% sum +134.3% | ex top5 mean +0.91% | q05 -5.28% worst -8.60%
+OVX > 35 and OVX / realized > 1.2 [IS]       n   88 | med +1.67% mean +1.06% hit  89% sum  +92.9% | ex top5 mean +0.93% | q05 -5.25% worst -7.87%
+OVX > 35 and OVX / realized > 1.2 [OOS]      n   42 | med +1.54% mean +0.99% hit  86% sum  +41.5% | ex top5 mean +0.59% | q05 -5.18% worst -8.60%
+  worst 5 trades: 2026-06-05 -12.6% (OVX 60, rich 1.15), 2026-05-29 -9.0% (OVX 58, rich 1.02), 2026-10-30 -8.6% (OVX 57, rich 2.00), 2022-11-11 -7.9% (OVX 43, rich 1.27), 2021-11-05 -7.8% (OVX 39, rich 1.75)
+  by year (median, sum): 2020 +1.90% +55%, 2021 +1.49% +56%, 2022 +1.94% +70%, 2023 +1.37% +37%, 2024 +1.10% +32%, 2025 +1.25% +45%, 2026 +2.11% +41%
+
+-- USO 0.20-delta robustness (always sell / OVX / realized > 1.2):
+always sell [IS]                             n  187 | med +1.27% mean +1.01% hit  94% sum +189.4% | ex top5 mean +0.97% | q05 -1.95% worst -6.42%
+always sell [OOS]                            n  152 | med +0.99% mean +0.68% hit  89% sum +103.1% | ex top5 mean +0.58% | q05 -2.41% worst -11.65%
+OVX / realized > 1.2 [IS]                    n  108 | med +1.26% mean +0.93% hit  92% sum +100.5% | ex top5 mean +0.85% | q05 -3.07% worst -6.42%
+OVX / realized > 1.2 [OOS]                   n   87 | med +0.92% mean +0.61% hit  87% sum  +53.1% | ex top5 mean +0.44% | q05 -2.84% worst -6.82%
+
+-- USO 0.30-delta robustness (always sell / OVX / realized > 1.2):
+always sell [IS]                             n  187 | med +1.94% mean +1.29% hit  85% sum +241.3% | ex top5 mean +1.21% | q05 -4.70% worst -8.99%
+always sell [OOS]                            n  152 | med +1.57% mean +0.90% hit  82% sum +136.9% | ex top5 mean +0.73% | q05 -4.34% worst -13.82%
+OVX / realized > 1.2 [IS]                    n  108 | med +1.90% mean +1.10% hit  82% sum +119.1% | ex top5 mean +0.97% | q05 -5.97% worst -8.99%
+OVX / realized > 1.2 [OOS]                   n   87 | med +1.43% mean +0.66% hit  77% sum  +57.6% | ex top5 mean +0.37% | q05 -4.96% worst -9.74%
+
+-- XLE 0.25-delta 30-DTE put, 2020-01..2025-12: OVX median 37.6, OVX / realized median 1.26
+always sell [all]                            n  314 | med +1.04% mean -0.56% hit  82% sum -177.3% | ex top5 mean -0.66% | q05 -7.36% worst -49.26%
+always sell [IS]                             n  209 | med +1.42% mean -0.03% hit  82% sum   -6.2% | ex top5 mean -0.15% | q05 -7.28% worst -49.26%
+always sell [OOS]                            n  105 | med +0.81% mean -1.63% hit  81% sum -171.1% | ex top5 mean -1.81% | q05 -7.31% worst -48.44%
+OVX / realized > 1.0 [all]                   n  265 | med +0.98% mean -0.92% hit  80% sum -242.7% | ex top5 mean -1.01% | q05 -10.00% worst -49.26%
+OVX / realized > 1.0 [IS]                    n  174 | med +1.38% mean -0.38% hit  79% sum  -65.9% | ex top5 mean -0.51% | q05 -9.67% worst -49.26%
+OVX / realized > 1.0 [OOS]                   n   91 | med +0.82% mean -1.94% hit  81% sum -176.8% | ex top5 mean -2.16% | q05 -8.74% worst -48.44%
+OVX / realized > 1.2 [all]                   n  184 | med +0.96% mean -0.77% hit  79% sum -142.4% | ex top5 mean -0.88% | q05 -7.40% worst -48.44%
+OVX / realized > 1.2 [IS]                    n  118 | med +1.42% mean -0.48% hit  79% sum  -56.2% | ex top5 mean -0.63% | q05 -9.50% worst -37.82%
+OVX / realized > 1.2 [OOS]                   n   66 | med +0.79% mean -1.30% hit  80% sum  -86.1% | ex top5 mean -1.51% | q05 -6.48% worst -48.44%
+OVX / realized > 1.5 [all]                   n   68 | med +0.97% mean -0.55% hit  75% sum  -37.7% | ex top5 mean -0.77% | q05 -8.69% worst -27.63%
+OVX / realized > 1.5 [IS]                    n   50 | med +1.37% mean -0.79% hit  78% sum  -39.7% | ex top5 mean -1.13% | q05 -9.84% worst -27.63%
+OVX / realized > 1.5 [OOS]                   n   18 | med +0.79% mean +0.11% hit  67% sum   +2.0% | ex top5 mean -0.23% | q05 -2.12% worst -4.16%
+OVX / realized <= 1.0 (control) [all]        n   49 | med +1.36% mean +1.33% hit  92% sum  +65.3% | ex top5 mean +1.03% | q05 -1.21% worst -4.80%
+OVX / realized <= 1.0 (control) [IS]         n   35 | med +1.47% mean +1.70% hit  97% sum  +59.7% | ex top5 mean +1.31% | q05 +0.97% worst -4.80%
+OVX / realized <= 1.0 (control) [OOS]        n   14 | med +0.73% mean +0.41% hit  79% sum   +5.7% | ex top5 mean -0.04% | q05 -1.86% worst -2.06%
+OVX > 35 [all]                               n  212 | med +1.37% mean -0.09% hit  84% sum  -18.2% | ex top5 mean -0.21% | q05 -8.55% worst -48.44%
+OVX > 35 [IS]                                n  171 | med +1.52% mean +0.38% hit  84% sum  +65.4% | ex top5 mean +0.24% | q05 -6.85% worst -37.82%
+OVX > 35 [OOS]                               n   41 | med +0.87% mean -2.04% hit  83% sum  -83.6% | ex top5 mean -2.59% | q05 -10.16% worst -48.44%
+OVX > 45 [all]                               n   90 | med +1.77% mean +0.89% hit  88% sum  +80.0% | ex top5 mean +0.64% | q05 -6.87% worst -27.63%
+OVX > 45 [IS]                                n   81 | med +1.82% mean +0.87% hit  88% sum  +70.1% | ex top5 mean +0.59% | q05 -7.04% worst -27.63%
+OVX > 45 [OOS]                               n    9 | med +0.98% mean +1.11% hit  89% sum  +10.0% | ex top5 mean +0.65% | q05 +0.29% worst -0.07%
+OVX <= 35 (control) [all]                    n  102 | med +0.79% mean -1.56% hit  76% sum -159.1% | ex top5 mean -1.72% | q05 -7.29% worst -49.26%
+OVX <= 35 (control) [IS]                     n   38 | med +0.96% mean -1.88% hit  71% sum  -71.6% | ex top5 mean -2.40% | q05 -7.72% worst -49.26%
+OVX <= 35 (control) [OOS]                    n   64 | med +0.75% mean -1.37% hit  80% sum  -87.5% | ex top5 mean -1.57% | q05 -6.49% worst -47.68%
+OVX > 35 and OVX / realized > 1.2 [all]      n  115 | med +1.40% mean -1.03% hit  81% sum -118.1% | ex top5 mean -1.21% | q05 -14.04% worst -48.44%
+OVX > 35 and OVX / realized > 1.2 [IS]       n   94 | med +1.56% mean -0.26% hit  83% sum  -24.0% | ex top5 mean -0.43% | q05 -11.09% worst -37.82%
+OVX > 35 and OVX / realized > 1.2 [OOS]      n   21 | med +0.90% mean -4.48% hit  71% sum  -94.1% | ex top5 mean -6.22% | q05 -47.65% worst -48.44%
+  worst 5 trades: 2020-02-21 -49.3% (OVX 33, rich 1.15), 2025-11-28 -48.4% (OVX 36, rich 1.48), 2025-11-14 -47.7% (OVX 33, rich 1.20), 2025-11-21 -47.6% (OVX 36, rich 1.35), 2025-11-07 -45.6% (OVX 34, rich 1.18)
+  by year (median, sum): 2020 +1.87% -113%, 2021 +1.40% +58%, 2022 +1.67% +29%, 2023 +0.99% +20%, 2024 +0.75% +3%, 2025 +0.83% -174%
+
+-- XLE 0.20-delta robustness (always sell / OVX / realized > 1.2):
+always sell [IS]                             n  209 | med +1.10% mean -0.09% hit  86% sum  -18.9% | ex top5 mean -0.19% | q05 -6.57% worst -48.68%
+always sell [OOS]                            n  105 | med +0.63% mean -1.59% hit  85% sum -167.1% | ex top5 mean -1.73% | q05 -5.64% worst -47.82%
+OVX / realized > 1.2 [IS]                    n  118 | med +1.14% mean -0.45% hit  82% sum  -52.9% | ex top5 mean -0.57% | q05 -7.71% worst -37.40%
+OVX / realized > 1.2 [OOS]                   n   66 | med +0.63% mean -1.22% hit  85% sum  -80.7% | ex top5 mean -1.39% | q05 -4.72% worst -47.82%
+
+-- XLE 0.30-delta robustness (always sell / OVX / realized > 1.2):
+always sell [IS]                             n  209 | med +1.72% mean +0.04% hit  79% sum   +8.8% | ex top5 mean -0.11% | q05 -8.56% worst -49.26%
+always sell [OOS]                            n  105 | med +0.96% mean -1.57% hit  80% sum -165.0% | ex top5 mean -1.75% | q05 -8.01% worst -48.14%
+OVX / realized > 1.2 [IS]                    n  118 | med +1.70% mean -0.49% hit  75% sum  -57.8% | ex top5 mean -0.66% | q05 -10.39% worst -38.18%
+OVX / realized > 1.2 [OOS]                   n   66 | med +0.94% mean -1.25% hit  80% sum  -82.4% | ex top5 mean -1.47% | q05 -7.27% worst -48.00%
