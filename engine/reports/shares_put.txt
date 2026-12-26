@@ -1,0 +1,29 @@
+shares-leg trades 126; with bars 123; with a 0.50-delta put 78, 0.30 78
+
+per trade, same trades (rows with every column): n | mean | median | p10 | p90 | worst | win | sum without best 10 | IS median / OOS median
+  shares      78 | +9.56% | +12.56% | -5.12% | +20.00% | -28.1% | 77% | +5.3 of +7.5 | +9.99% / +19.01%
+  0.5 swing   78 | +3.44% | +4.56% | -3.53% | +7.33% | -19.8% | 87% | +1.9 of +2.7 | +4.56% / +4.55%
+  0.5 expiry  78 | +4.16% | +4.67% | -0.36% | +7.65% | -7.8% | 88% | +2.4 of +3.2 | +4.61% / +4.76%
+  0.3 swing   78 | +1.82% | +2.58% | -1.24% | +3.87% | -16.2% | 87% | +1.0 of +1.4 | +2.49% / +2.87%
+  0.3 expiry  78 | +2.50% | +2.70% | +1.24% | +3.94% | -6.2% | 96% | +1.5 of +2.0 | +2.63% / +2.89%
+
+calendar days held: shares median 28; put to expiry median 23
+
+by shares outcome (tails split): median of each column
+            shares 0.5 swing 0.5 expiry 0.3 swing 0.3 expiry
+bucket                                                      
+worst 10%  -11.40%    -7.90%     -2.12%    -5.22%     +0.56%
+10-50%      +3.64%    +4.25%     +3.94%    +2.49%     +2.45%
+50-90%     +20.00%    +5.70%     +5.92%    +2.85%     +2.96%
+best 10%   +22.43%    +6.09%     +6.10%    +3.21%     +3.37%
+
+by year: sum of per-trade returns
+     shares 0.5 swing 0.5 expiry 0.3 swing 0.3 expiry
+d_in                                                 
+2020  +2.34     +0.98      +1.01     +0.48      +0.52
+2021  +0.70     +0.26      +0.24     +0.14      +0.15
+2022  +1.37     +0.70      +1.04     +0.35      +0.72
+2023  +0.51     +0.04      +0.15     +0.02      +0.06
+2024  +0.03     -0.06      +0.02     -0.03      +0.05
+2025  +2.52     +0.76      +0.78     +0.44      +0.44
+2026  -0.01     +0.01      +0.02     +0.01      +0.01

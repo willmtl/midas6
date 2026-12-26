@@ -18235,3 +18235,7 @@ leg 2%/trade instead of 3.6%: -1.7 CAGR points (65.6 / 2.93, OOS 54.2).
 - Main weights stay fixed. Each lead gets an IS-picked weight that must not cut IS Sharpe. Overlays are cut pro rata whenever use goes above equity.
 - Crypto rotation at 2%: OOS 55.8 / 2.79 vs main 55.3 / 2.80. Bootstrap wins on only 42% of paths; one episode = 49% of the gain. Rejected.
 - SMH put, CALM eggs, ITB lumber: weight 0. CALM's earlier lift needed 116% peak use. All rejected; main unchanged.
+
+## 2026-12-26 Shares leg as short puts: refuted (`reports/shares_put.md`)
+- 78 of 126 shares-leg trades with chains. Put 0.50 delta to expiry: median +4.7% vs shares +12.6%; best 10% of trades +6.1% vs +22.4%.
+- In the main strategy at 3.6% per trade: put IS/OOS Sharpe 2.83 / 2.64 vs shares 3.05 / 2.77 vs no leg 2.84 / 2.66. The put adds nothing; keep shares.
