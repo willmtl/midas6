@@ -18658,3 +18658,19 @@ Reports `engine/reports/oil_gate.md`, `engine/reports/oil_timing.md`. Scripts ar
 - Sleeves (XLE, USO, XLE down wheel, XLE/USO only in backwardation) all lower CAGR, corr +0.02 to +0.14. SCO (buy-only short oil) 5%: 60.3 / 2.72, the worst.
 - Futures-curve timing (hold USO/XLE only in backwardation, 2008+): timed Sharpe below hold OOS in every cell. XLE in deep backwardation keeps Sharpe 0.43 vs 0.46 with DD -15% vs -66%: less risk, not edge.
 - Short oil now (WTI 252d > +40% and 63d < 0, as on 2026-12-22): n 16 since 1986, fwd 63d median +6.4%, down 44%. 2010+ n 5 median -8.9%. SCO 63d after the 6 events since 2008: -18, +13, +27, -29, +50, -27%. No short signal.
+
+## Oil implied vol (OVX) as a gate for selling USO / XLE puts: refuted (2026-12-26)
+`engine/experiments/oil/ovx_puts.py`, report `engine/reports/oil_ovx_puts.md`. Weekly 0.25-delta 30-DTE put at 15:50, bid fill, held to
+expiry; USO 2020-06..2026-11 (15:50 chains fetched for this, `fetch_uso_1550.py`), XLE 2020-2025.
+- USO always sell: median +1.55% IS / +1.26% OOS per trade, hit 90 / 86%, mean without top 5 +1.10 / +0.66%, worst -12.6% (2026-06).
+  This is oil's 2020-26 bull run, not an implied vol edge.
+- OVX / realized > 1.0, 1.2, 1.5: median and tail worse than always sell in both halves; the cheap control (<= 1.0, n 47) did best.
+- OVX > 45: IS median +2.09%, 5% tail +0.18%; OOS median +2.12% but tail -8.0%, worst -12.6%, mean without top 5 +0.55% < always sell.
+- XLE always sell: median +1.42 / +0.82%, but IS sum -6% (2020 crash -49%); OVX gates no better. Refuted.
+
+## OPEC+ meeting days: USO long straddle and short iron fly both refuted (2026-12-26)
+`engine/experiments/oil/opec_options.py`, report `engine/reports/oil_opec_options.md`. 51 meetings 2020-06..2025 (dates from memory,
+unverified), 15:50 entry before, exit on/after; control = 3,190 other session pairs.
+- Realized / per-session implied median 0.87 vs 0.79 control: OPEC moves a bit bigger, still below price.
+- Long straddle median -0.56% IS (= control) / -1.06% OOS (control -0.66%); without top 5 -0.79 / -1.50%.
+- Short iron fly 1.0x median -0.47% / -0.68% of spot (control -0.43 / -0.64%): a USO round trip costs about 0.4-0.6% of spot. Refuted.
