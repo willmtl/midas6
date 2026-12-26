@@ -13,6 +13,8 @@ import pandas as pd
 C = 'engine/.cache/'
 OD = C + 'studies/'
 VAR = os.environ['VAR']
+TH = float(os.environ.get('TH', '1.05'))                      # d12 gate threshold (robustness run: TH=1.00)
+TAG = VAR + ('' if TH == 1.05 else f'_th{TH:.2f}')
 import engine.experiments.wheel as WH
 from engine.backtest import pick
 DG = dict(sales=0, cut=0, rolls=[], roll_skip=0)
@@ -64,7 +66,7 @@ def make_choose(bt):
             return None
         DG['sales'] += 1
         prev = ratio[ratio.index < f]
-        if not len(prev) or prev.iloc[-1] <= 1.05:
+        if not len(prev) or prev.iloc[-1] <= TH:
             return None
         r = pick(surf, .12, 7, (.05, .20), costs)
         if r is None:
@@ -93,6 +95,6 @@ s = s.replace('"reports/stack_realism.txt", "reports/stack_iter_check.txt"', '"e
 s = s.replace("for k in (3, 4, 5, 6):", "for k in (4,):").replace("for a_ in (0.5, 1.5):", "for a_ in ():")
 assert '/tmp/n100c_realism.txt' in s and 'for k in (4,):' in s
 exec(s)
-pd.DataFrame({k: v for k, v in G.items()}).to_csv(f'{OD}n100c_stack_{VAR}.csv')
-json.dump(DG, open(f'{OD}n100c_diag_{VAR}.json', 'w'), indent=1, default=str)
-print('saved', VAR, {k: (v if k != 'rolls' else len(v)) for k, v in DG.items()})
+pd.DataFrame({k: v for k, v in G.items()}).to_csv(f'{OD}n100c_stack_{TAG}.csv')
+json.dump(DG, open(f'{OD}n100c_diag_{TAG}.json', 'w'), indent=1, default=str)
+print('saved', TAG, {k: (v if k != 'rolls' else len(v)) for k, v in DG.items()})
