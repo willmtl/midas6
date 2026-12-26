@@ -1,0 +1,98 @@
+"""Ideas 67 and 3 (engine/reports/new_ideas_2026-12-26b.md) inside the live stack, 2026-12-26. Same machinery as
+ideas100b/n01_02_stack.py (MODE=run): the rule is put on the wheel's own put sales (QQQ 0.20-delta ~7 DTE wheel of the
+stack, cap 208,627), rest of the stack unchanged; output engine/.cache/studies/n100c_stack_<VAR>.csv (G columns as n0102).
+  d12   idea 67: on sales whose prior close had VIX / VIX3M > 1.05 (FRED VIXCLS / VXVCLS), sell the 0.12-delta put
+        (pick() band 0.05-0.20) instead of 0.20; other sales unchanged.
+  roll  idea 3: on a put's expiry session, if the 15:50 spot is in the money by < 1% (0.99 K < S < K), buy it back at the
+        15:50 ask and sell the same strike in the expiry nearest 7 days out (5-9 DTE) at the bid, if that nets a credit;
+        else let it settle (assignment) as before. Patched into wheel() just before the expiry settle.
+  QUOTE=15:50 TK=QQQ THREADS=1 VAR=<v> python -W ignore engine/experiments/_run_cached.py engine/experiments/ideas100c/stack_var.py"""
+import os, json
+import numpy as np
+import pandas as pd
+C = 'engine/.cache/'
+OD = C + 'studies/'
+VAR = os.environ['VAR']
+import engine.experiments.wheel as WH
+from engine.backtest import pick
+DG = dict(sales=0, cut=0, rolls=[], roll_skip=0)
+
+if VAR == 'roll':
+    import inspect, linecache
+    src = inspect.getsource(WH.wheel)
+    anchor = '        if short and d >= short["exp_s"]:                          # expiry: settle on this close\n'
+    patch = '''        if short and d >= short["exp_s"] and short["right"] == "P" and i + 1 < len(sess) and sess[i + 1] not in t.splits and short["n"] == int(short["n"]):
+            _g = t.surface(d, "P", bt.rate[d])
+            _sp = float(_g.spot.iloc[0]) if _g is not None and len(_g) else S[d]
+            if _g is not None and len(_g) and 0.99 * short["strike"] < _sp < short["strike"]:
+                _q = t.quote(d, "P", short["strike"], short["expiration"])
+                _ask = _q[1] if _q else short["strike"] - _sp
+                _n = _g[(_g.strike == short["strike"]) & (_g.dte >= 5) & (_g.dte <= 9)]
+                _n = _n.iloc[[(_n.dte - 7).abs().argmin()]] if len(_n) else _n
+                if len(_n) and _n.bid.iloc[0] > _ask:
+                    _r = _n.iloc[0]; n = short["n"]
+                    cash += (_r.bid - _ask) * 100 * n
+                    k = np.searchsorted(sess, _r.expiration, side="right") - 1; xe = pd.Timestamp(_r.expiration)
+                    ROLLS.append((f"{d:%Y-%m-%d}", float(short["strike"]), float(_sp), float(_ask), float(_r.bid), int(n), f"{xe:%Y-%m-%d}"))
+                    short = dict(right="P", strike=_r.strike, expiration=_r.expiration, n=n, exp_s=xe if xe > sess[-1] else sess[min(max(k, i + 1), len(sess) - 1)],
+                                 bid=_r.bid, spot=_sp, iv=_r.iv, day=d)
+                    log.append((d, "rolled out", _r.strike, _r.bid, _r.expiration))
+                else:
+                    ROLLS.append((f"{d:%Y-%m-%d}", float(short["strike"]), float(_sp), float(_ask), float(_n.bid.iloc[0]) if len(_n) else -1., 0, "skip"))
+'''
+    assert anchor in src
+    src = src.replace(anchor, patch + anchor, 1)
+    fn = '/tmp/wheel_roll_patched.py'
+    open(fn, 'w').write(src); linecache.checkcache(fn)
+    WH.ROLLS = DG['rolls']
+    exec(compile(src, fn, 'exec'), WH.__dict__)            # WH.wheel is now the patched function (getsource works via fn)
+
+_wheel = WH.wheel
+if VAR == 'd12':
+    def _fred(sid):
+        import glob
+        v = pd.read_parquet(sorted(glob.glob(f'{C}fred/{sid}_*.parquet'))[-1])
+        return v.set_index(pd.to_datetime(v['date']))['value'] if 'date' in v else v.iloc[:, 0]
+    ratio = (_fred('VIXCLS') / _fred('VXVCLS')).dropna()
+
+
+def make_choose(bt):
+    costs = bt.cfg.costs
+
+    def ch(f, right, surf, sh, cash):
+        if right != 'P' or surf is None or surf.empty:
+            return None
+        DG['sales'] += 1
+        prev = ratio[ratio.index < f]
+        if not len(prev) or prev.iloc[-1] <= 1.05:
+            return None
+        r = pick(surf, .12, 7, (.05, .20), costs)
+        if r is None:
+            return None
+        n = int(cash // (r.strike * 100))
+        DG['cut'] += bool(n)
+        return (r, n) if n else None
+    return ch
+
+
+def wrap(bt, tk, *a, **k):
+    if not (tk == 'QQQ' and k.get('cap') == 208_627 and k.get('dte') == 7 and k.get('exp_same')):
+        return _wheel(bt, tk, *a, **k)
+    if VAR == 'd12':
+        k['choose'] = make_choose(bt)
+    eq, log = _wheel(bt, tk, *a, **k)
+    DG['n_puts'] = sum(1 for l in log if l[1] == 'sold P'); DG['assigned'] = sum(1 for l in log if l[1] == 'assigned')
+    return eq, log
+
+
+wrap.__wrapped__ = _wheel
+WH.wheel = wrap
+s = open('engine/experiments/stack_iter_check.py').read()
+s = s[:s.index('W20 = []')]
+s = s.replace('"reports/stack_realism.txt", "reports/stack_iter_check.txt"', '"engine/reports/stack_realism.txt", "/tmp/n100c_realism.txt"')
+s = s.replace("for k in (3, 4, 5, 6):", "for k in (4,):").replace("for a_ in (0.5, 1.5):", "for a_ in ():")
+assert '/tmp/n100c_realism.txt' in s and 'for k in (4,):' in s
+exec(s)
+pd.DataFrame({k: v for k, v in G.items()}).to_csv(f'{OD}n100c_stack_{VAR}.csv')
+json.dump(DG, open(f'{OD}n100c_diag_{VAR}.json', 'w'), indent=1, default=str)
+print('saved', VAR, {k: (v if k != 'rolls' else len(v)) for k, v in DG.items()})
