@@ -1,0 +1,38 @@
+(a) buyback lead: events 665, with short interest 376, si quantiles 50/90/99% [0.032, 0.099, 0.167]
+  si top third (>= 0.0391)     oc IS n   63 median +0.44% mean ex-top5% -0.57% win  56% | OOS n   87 median +0.50% mean ex-top5% -0.16% win  56%
+  si top third (>= 0.0391)     y5 IS n   63 median -0.44% mean ex-top5% -1.87% win  49% | OOS n   87 median -0.80% mean ex-top5% -1.31% win  40%
+  si rest                      oc IS n  124 median +0.43% mean ex-top5% -0.03% win  57% | OOS n  102 median +0.26% mean ex-top5% +0.22% win  60%
+  si rest                      y5 IS n  117 median -0.06% mean ex-top5% +0.16% win  50% | OOS n   98 median -0.11% mean ex-top5% -0.69% win  49%
+  si unknown                   oc IS n  210 median +0.66% mean ex-top5% +0.45% win  60% | OOS n   79 median +0.31% mean ex-top5% +0.25% win  56%
+  si unknown                   y5 IS n  207 median -0.34% mean ex-top5% -0.89% win  45% | OOS n   77 median -0.40% mean ex-top5% -0.88% win  47%
+  dtc top third (>= 6.09)      oc IS n   63 median +0.00% mean ex-top5% -0.78% win  51% | OOS n   54 median +0.43% mean ex-top5% -0.26% win  54%
+  dtc top third (>= 6.09)      y5 IS n   63 median +0.36% mean ex-top5% -0.48% win  52% | OOS n   54 median -1.13% mean ex-top5% -2.20% win  37%
+  dtc rest                     oc IS n  124 median +0.53% mean ex-top5% +0.06% win  60% | OOS n  135 median +0.44% mean ex-top5% +0.17% win  60%
+  dtc rest                     y5 IS n  117 median -0.16% mean ex-top5% -0.67% win  48% | OOS n  131 median -0.15% mean ex-top5% -0.48% win  48%
+  dtc unknown                  oc IS n  210 median +0.66% mean ex-top5% +0.45% win  60% | OOS n   79 median +0.31% mean ex-top5% +0.25% win  56%
+  dtc unknown                  y5 IS n  207 median -0.34% mean ex-top5% -0.89% win  45% | OOS n   77 median -0.40% mean ex-top5% -0.88% win  47%
+  score top third (>= -5.32)   oc IS n   22 median +0.85% mean ex-top5% +0.00% win  68% | OOS n   24 median +0.87% mean ex-top5% -0.34% win  58%
+  score top third (>= -5.32)   y5 IS n   22 median +0.07% mean ex-top5% -1.14% win  50% | OOS n   24 median -1.70% mean ex-top5% -3.22% win  33%
+  score rest                   oc IS n   43 median -0.65% mean ex-top5% -1.22% win  44% | OOS n   35 median +0.06% mean ex-top5% -0.32% win  51%
+  score rest                   y5 IS n   43 median +0.36% mean ex-top5% -0.30% win  53% | OOS n   34 median -0.79% mean ex-top5% -1.34% win  38%
+  score unknown                oc IS n  332 median +0.57% mean ex-top5% +0.31% win  60% | OOS n  209 median +0.44% mean ex-top5% +0.20% win  58%
+  score unknown                y5 IS n  322 median -0.24% mean ex-top5% -0.84% win  46% | OOS n  204 median -0.15% mean ex-top5% -0.64% win  48%
+  si >= 10%                    oc IS n   15 median +0.45% mean ex-top5% -0.01% win  67% | OOS n   23 median +1.00% mean ex-top5% +0.72% win  61%
+  si >= 15%                    oc IS n    1 median +0.12% mean ex-top5% +0.12% win 100% | OOS n    6 median +1.09% mean ex-top5% +0.41% win  67%
+
+(b) squeeze waves -> QQQ (days 1755); signal on day d, QQQ from the next open
+  basket beat universe >= 5% over 5 sessions: on 3.9% of days
+    on  h1 IS +0.22% OOS +0.11%  h5 IS +2.04% OOS -0.60%  h20 IS +4.90% OOS -1.76%  7d low <= -3%: IS 22% OOS 52% (n 46/23)
+    off h1 IS +0.13% OOS +0.06%  h5 IS +0.41% OOS +0.51%  h20 IS +2.37% OOS +1.58%  7d low <= -3%: IS 36% OOS 29% (n 960/726)
+  basket beat universe >= 5% over 10 sessions: on 10.2% of days
+    on  h1 IS +0.22% OOS +0.00%  h5 IS +1.10% OOS +0.19%  h20 IS +3.72% OOS +1.68%  7d low <= -3%: IS 27% OOS 31% (n 102/77)
+    off h1 IS +0.13% OOS +0.07%  h5 IS +0.39% OOS +0.51%  h20 IS +2.34% OOS +1.55%  7d low <= -3%: IS 36% OOS 30% (n 904/672)
+  basket beat universe >= 10% over 10 sessions: on 1.0% of days
+    on  h1 IS +0.39% OOS -1.24%  h5 IS +0.95% OOS -4.56%  h20 IS -1.94% OOS -4.70%  7d low <= -3%: IS 43% OOS 100% (n 14/3)
+    off h1 IS +0.13% OOS +0.07%  h5 IS +0.50% OOS +0.49%  h20 IS +2.62% OOS +1.57%  7d low <= -3%: IS 35% OOS 30% (n 992/746)
+  basket beat universe >= 10% over 20 sessions: on 6.0% of days
+    on  h1 IS +0.17% OOS -0.02%  h5 IS +0.67% OOS +0.13%  h20 IS +3.14% OOS +1.97%  7d low <= -3%: IS 33% OOS 26% (n 79/27)
+    off h1 IS +0.13% OOS +0.07%  h5 IS +0.49% OOS +0.50%  h20 IS +2.49% OOS +1.50%  7d low <= -3%: IS 35% OOS 30% (n 927/722)
+  basket beat universe >= 15% over 20 sessions: on 1.1% of days
+    on  h1 IS +0.14% OOS -0.79%  h5 IS +1.01% OOS -0.54%  h20 IS -2.31% OOS +3.21%  7d low <= -3%: IS 39% OOS 50% (n 18/2)
+    off h1 IS +0.13% OOS +0.07%  h5 IS +0.49% OOS +0.48%  h20 IS +2.64% OOS +1.55%  7d low <= -3%: IS 35% OOS 30% (n 988/747)

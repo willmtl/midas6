@@ -11,6 +11,7 @@ def ncdf(x):
     return 0.5 * (1 + np.vectorize(erf)(x / 2 ** .5))
 
 def bsp(S, K, T, v, r):
+    S, K, T, v, r = (np.asarray(a, float) for a in (S, K, T, v, r))
     d1 = (np.log(S / K) + (r + v * v / 2) * T) / (v * np.sqrt(T)); d2 = d1 - v * np.sqrt(T)
     return K * np.exp(-r * T) * ncdf(-d2) - S * ncdf(-d1), ncdf(d1) - 1
 
@@ -42,7 +43,9 @@ def cycles(tk, src='chain_1550', lo=5, hi=9, wd=4):
     ch = ch[ch.dte == ch.groupby('date').dte.transform(lambda d: d.iloc[(d - 7).abs().argmin()])]
     cl = px(tk, 'close'); cl.index = pd.to_datetime(cl.index)
     ch['S'] = cl.reindex(ch.date).values
-    ch['ST'] = cl.reindex(cl.index.union(ch.expiration.unique())).ffill().reindex(ch.expiration).values
+    af = px(tk) / cl                                                   # split (and dividend) factor: settle in entry-day shares
+    ix = cl.index.union(ch.expiration.unique())
+    ch['ST'] = (cl * af).reindex(ix).ffill().reindex(ch.expiration).values / af.reindex(ch.date).values
     ch['mid'] = (ch.bid + ch.ask) / 2
     ch = ch[(ch.mid > 0.02) & (ch.strike > 0.75 * ch.S) & (ch.strike < 1.02 * ch.S) & (ch.ask > 0)].dropna(subset=['S', 'ST'])
     ch = ch[ch.expiration <= cl.index[-1]]
