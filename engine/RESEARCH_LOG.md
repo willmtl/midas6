@@ -18262,3 +18262,19 @@ leg 2%/trade instead of 3.6%: -1.7 CAGR points (65.6 / 2.93, OOS 54.2).
 - Taker at fibre speed loses in every form (-$4k to -$23k / 18.5 h); last-seconds taking worst per share (-4.6c to -13c markout).
 - Jump-only taking (>= 5/10 bp Binance moves): +$0.4-0.5k, positive markout, negative without best 5%; small lead.
 - Oracle upper bound: knowing the outcome 60 s early = +$40k (+$18.8k without best 5%, both halves positive); 10 s early = nothing. Money is in reading the Chainlink settlement stream 10-60 s ahead. Rebates too small alone. `polymm_taker_1.md` fee curve was wrong; superseded by `reports/polymm_possibilities_1.md`.
+
+## (241) New ideas 2 and 5-14: option legs (2026-12-26)
+- No idea is positive.
+- 2 implied-volatility spike entry: REFUTED. Side lead: selling the Friday put at 11:00 gives 11.79% / 1.93 vs 15:50 at 9.30% / 1.52 (OOS 0.63 vs 0.54). 2020-heavy.
+- 5 basket of puts across names: NEAR-MISS. 8.97% / 1.32 vs QQQ 8.21% / 1.23; OOS is better, IS is worse.
+- Refuted:
+  - 6 ratio put calendar: it loses in crashes.
+  - 7 call calendar.
+  - 8 bull call strikes by skew.
+  - 9 bull call reset at 0.80 delta.
+  - 10 FOMC-week put handling.
+  - 11 expiry-week vanna drift.
+  - 12 TQQQ put: about half the credit per unit of tail risk.
+  - 13 noise-band exit on assigned shares: locks in losses and gets reassigned.
+  - 14 cross-underlying double calendar.
+- Reports: `reports/ideas100b_02..14_*.md`. Leads 1 (expiry picker) and 2 (11:00 entry) still need a test inside the stack.
