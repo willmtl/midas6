@@ -1,2 +1,5 @@
 # shell scripts run inside Linux containers: never check them out with CRLF (core.autocrlf=true on the Windows host)
 *.sh text eol=lf
+# every text file is checked out with LF: the project folder is shared with Linux session containers (one .git),
+# and CRLF on the Windows side made git there see every file as modified (slow push-to-checkout, stale locks)
+* text=auto eol=lf

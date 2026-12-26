@@ -18178,6 +18178,23 @@ BTC sleeve 22). Unconstrained max CAGR (bull call + BTC sleeve) overfit: OOS 17%
 13.6 / 4.15 / -1.6 (OOS 3.01); Sharpe >= 70%: 31.8 / 3.19 / -4.5 (OOS 23.0); gain mostly CEF long/short, dead OOS. 58.1% live mix
 (58.1 / 2.98) needs leverage. Not wired live.
 
+### 2026-12-26 Calls only when options are cheap (`swing_wheel/iv_cheap_calls.py`, report `iv_cheap_calls.md`)
+Hybrid: calls at entry only if IV/RV20 < 1, IV rank < 30%, or both; else shares. Shares leg plus BTC legs (IBIT, Nov 2024+).
+Baseline (BTC legs as IBIT shares) 69.1 / 3.03. IV/RV < 1 fires on 79 of 103 trades, calls lose tails IS (ex top5 +86% vs +213%)
+and OOS (-13.0% vs +1.6%), mix 69.4 / 2.82. IV rank < 30% fires on 2 trades and 9 of 15 IBIT episodes (IBIT sleeve +6.3% vs +13.0%).
+Both: tie. Refuted.
+
+### 2026-12-26 Box-spread rate on XSP (`box_rate.py`, report `box_rate.md`)
+Last cached day 2026-12-11, 20-56 DTE: implied rate at mid 4.3-4.5%; at the touch 28%+ (spread dominates short boxes). Long
+boxes not measurable (cache <= 60 DTE). Leverage off; reference only.
+Follow-up IV rank < 20% / < 10%: shares leg still 2 trades; IBIT 8 / 4-5 of 15 episodes, BTC sleeve +7-10% vs +13.0% on shares;
+mix 3.02 / 3.03-3.04 vs 3.03 (tie, 4-5 episodes, threshold picked after the fact). Still refuted.
+
+### 2026-12-26 Calls as leverage on every technique (`swing_wheel/call_leverage.py`, report `call_leverage.md`)
+Shares leg + 3 BTC legs on equal-delta calls (delta 0.50/0.70/0.85 x 30-60/90-150/250-500 DTE), premium as capital, rest to stack.
+All 9 variants: mix 67.0-69.4 CAGR / Sharpe 2.61-2.68 vs 69.1 / 3.03 (BTC legs as IBIT shares); refit at IS Sharpe 3.1 gives
+56.5-57.9 CAGR. Shares-leg tails ex top5 worse IS and OOS everywhere; IBIT calls -11% to +2% vs +13% shares. Refuted.
+
 ## 2026-12-25/26 100-ideas batch results (`engine/reports/ideas100_*.md`, positives in `docs/ideas100_positive.md`)
 - 1-14 options:
   - 6 SMH put sleeve gated by SMH > 200d positive on margin;
@@ -18203,3 +18220,26 @@ Follow-ups: stack's idle half to overlays = IS-only gain (OOS 55.1 vs 55.3); noi
 below VXN 20 stack slice to QQQ shares = 69.3 / 2.99, OOS 56.3 / 2.75 (marginal lead; VXN < 15 only 1 day since 2020; stack still
 Sharpe 3.46 IS at VXN 15-20). Bootstrap: CAGR 48 / 68 / 90%, P(DD < -20%) 2%; IS-resampled refits read OOS give median 53.5% / 2.60
 (all above stack alone 41.1 / 2.40), adopted OOS near the top of that range: expect ~50%, Sharpe ~2.6.
+
+## 2026-12-26 main strategy with a real wheel: resize rules (reports/mix_resize.md)
+Buying back a ~0.20 delta 7-day QQQ put at 15:50 costs median 0.61 bp of strike (90th pct 3.42; 2022 worst). Resize rules on the
+main strategy (2 bp): daily 67.3 / 2.97, OOS 55.3; band 10% 67.3 / 2.97, OOS 54.8 (overlays cut 10% of days); shrink any day, grow
+on the weekly roll 64.7 / 2.92, OOS 52.1; weekly only 60.9 / 2.88, OOS 45.2. Early buy-back needed (user idea confirmed). Shares
+leg 2%/trade instead of 3.6%: -1.7 CAGR points (65.6 / 2.93, OOS 54.2).
+
+## (237) polymm: who wins on BTC/ETH up/down, 24 h of public trades (2026-12-26)
+- 764 windows, 7,644 wallets. Top earners are market-making bots: +$3k to +$11.5k a day each, thousands of 10-40 share fills near 0.50, 400-690 windows each, win 58-68% of windows, few fills in the last 60 s. One late favourite buyer +$3.3k (median price 0.92); the biggest loser does the same thing (-$11.2k).
+- Market making pays for someone at our size; our simulated maker loses, so the gap is fair value/speed. Fees not included; maker or taker unknown. Report: `reports/polymm_wallets_1.md`.
+
+## 2026-12-26 100-ideas leads re-judged, no margin on any day (`reports/ideas100_rejudge.md`)
+- Main weights stay fixed. Each lead gets an IS-picked weight that must not cut IS Sharpe. Overlays are cut pro rata whenever use goes above equity.
+- Crypto rotation at 2%: OOS 55.8 / 2.79 vs main 55.3 / 2.80. Bootstrap wins on only 42% of paths; one episode = 49% of the gain. Rejected.
+- SMH put, CALM eggs, ITB lumber: weight 0. CALM's earlier lift needed 116% peak use. All rejected; main unchanged.
+## (238) polymm: reverse-engineering top wallet 0x9efda3d6 (2026-12-26)
+- 15,762 of its 12-25 fills lined up with our recording: almost only BTC 5m, 20-share clips, about 885 shares per window, ends nearly flat (median net 17), direction a coin flip.
+- Both maker (3,372 matched fills) and taker (8,512); both have small positive edge vs our fair value (+0.4/+0.6c) and +0.5c 30 s markout, where our simulated maker gets -1.5c. Taker edge below the 1.25c fee: his fair value is better than ours or he has a rebate tier.
+- +$11.5k on 405 windows before fees, median +$7.20. Can't mirror live (no wallet in the feed); copy the style instead. Report: `reports/polymm_copycat_1.md`.
+
+## (238) Sector rotation on each GICS sector's own valuation metrics (2026-12-26)
+- Each of the 11 SPDR sectors gets its usual metrics (Financials P/B+P/E, Real Estate P/OCF as a P/FFO proxy, Energy EV/EBIT+P/OCF+P/FCF, Technology P/S+P/E, ...); z vs own history, hold the cheapest K next month. 2010-04..2026-10, point-in-time, 10bp.
+- No edge: best cheapest 4 +2.3%/yr vs equal-weight, t 1.70, +0.9% without its 5 best months, DD -31% vs -23%, Sharpe 0.94 vs SPY 0.96. IC +0.027 t 1.06 (uniform P/E+P/B +0.010). Report: `reports/sector_value_rotation.md`.
