@@ -14,8 +14,16 @@ def _rd(f):
     return s[~s.index.duplicated(keep='last')].sort_index()
 
 
+USE_EOD = False   # set True to prefer engine/.cache/eod_daily/<TK>.parquet (EODHD adjusted daily, 2005 ->; fetch_eoddaily.py)
+
+
 def pxc(tk):
-    """P.px's file (latest end), spliced backwards with the earliest-starting cached file, rescaled at the overlap."""
+    """P.px's file (latest end), spliced backwards with the earliest-starting cached file, rescaled at the overlap.
+    With USE_EOD, the EODHD daily file wins when it exists."""
+    import os as _os
+    if USE_EOD and tk not in _PX and _os.path.exists(f'engine/.cache/eod_daily/{tk}.parquet'):
+        e = pd.read_parquet(f'engine/.cache/eod_daily/{tk}.parquet')['adjusted_close'].astype(float).dropna()
+        e.index = pd.to_datetime(e.index); _PX[tk] = e.sort_index()
     if tk not in _PX:
         s = P.px(tk)
         if s is not None:
@@ -37,6 +45,8 @@ def pxc(tk):
 def evret(tk, d, hs=(1, 5, 20, 60), bm='SPY', lag=1):
     s, b = pxc(tk), pxc(bm) if bm else None
     if s is None or len(s) == 0:
+        return None
+    if pd.Timestamp(d) < s.index[0] - pd.Timedelta(days=5):      # event before the ticker's history starts
         return None
     i = s.index.searchsorted(pd.Timestamp(d)) + lag - 1          # lag=1: close of the first session on/after d
     if i < 0 or i >= len(s):
