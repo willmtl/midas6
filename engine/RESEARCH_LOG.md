@@ -18542,3 +18542,33 @@ Sharpe 3.17, OOS 3.00, ex10 2.92, DD -8.9% (main 69.2 / 2.99). Lower-risk point 
 - Fragile: only the 63-day lookback, thresholds 0-2%; costs 2020 and 2023; OOS not clean. Mostly risk reduction.
 - Failed: cut all overlays, cut stack, UUP hedge sleeve 5-30%, leverage on falling dollar (245).
 - Status: candidate, not adopted; paper-follow; user decision needed for plan_live.
+
+## 2026-12-26 Ideas 100c 2, 5, 7, 9, 13, 14, 16: put-leg rules inside the live stack (reports/ideas100c_02_05_07_09_13_14_16_stack_variants.md)
+- Baseline (rerun main): 60.3 / 2.66 / -12.4; IS 70.5 / 2.93; OOS 48.1 / 2.29; without the top 10 days 49.9 / 2.39.
+- Refuted: earnings-week half size (OOS -4.1 CAGR), pullback delta (IS -2.2), wide-spread Friday moved to Monday (IS -6.9; 10% gate also fails),
+  delta by stack share (IS -1.0, OOS -1.8), re-buy after a volatility crush (-1.2 / -1.0), staged take-profit (-1.9 / -0.5).
+- Asymmetric double calendar: call side 0.10 fails OOS; call side 0.125 passes (61.4 / 2.70; IS +1.9, OOS +0.1, ex-top10 +1.0) but is fragile:
+  -0.8% without its 10 best diff days, drawdown slightly worse, second setting tried. Marginal lead, paper only.
+
+## 2026-12-26 Ideas 100c 18, 19, 21, 23, 24: IBIT covered-call variants (reports/ideas100c_18_19_21_23_24_ibit_calls.md)
+- OOS only (IBIT options from 2024-11). Comparator: covered-call lead (idea 47) 60.9 / 2.68, OOS 49.3 / 2.34.
+- Refuted vs the lead: skip calls near a breakout (OOS -1.1; breakout-Friday calls were the best, 32 calls, median +48 bp), monthly 0.15-delta
+  (OOS -0.4), one leg only (-0.7 / -0.5), only when IV rich to DVOL (2 calls, OOS -0.9). Friday-sold weekly beats Monday-sold by a median 11 bp a week.
+- Keep the lead as it was: weekly 0.20-delta call on both sleeve legs.
+
+## 2026-12-26 Ideas 100c 4, 6, 8, 11: wheel execution measurements (reports/ideas100c_04_06_08_11_execution.md)
+- Limit ladder: conservative-fill gain median +0.15 bp of strike (OOS 0), under the 0.5 bp line. Killed.
+- Put-call parity switch: fires on 26 of 97 sales, median -2.2 bp; synthetic never pays. Refuted.
+- Expiry pin: 3 cases in 6.8 years. Killed. Ex-dividend early assignment: 0 at risk. Killed.
+
+## 2026-12-26 Ideas 100c 1, 10, 12, 15, 30, 31: overlays on the live stack (reports/ideas100c_01_10_12_15_30_31_overlays.md)
+- Second put after a midweek dip: main "passes" at every trigger, but the control (same capital cut from the stack, no put) passes as well
+  or better; the put itself adds IS +0.4 to +1.1%, OOS -0.8 to +0.1%, and peak capital use is 134% (margin). Refuted; the gain is the stack cut.
+- Covered strangle while assigned: worst -1.63% of equity (kill 0.5%), main 54.5 / 2.52, use 148%. Killed.
+- Top-10 skip while assigned (10 trades, fragile): IS -0.6, OOS -0.6. Refuted. Take-profit cash to shares (13 events): IS -0.1. Refuted.
+- 0.10-delta put at bull-call entries: x0.1 and x0.3 both slightly negative. Refuted. VIX/VIX3M-gated hedge: 17 hedges, almost all gain in 2020,
+  OOS -0.2. Refuted.
+
+## 2026-12-26 Ideas 100c 22, 25, 26, 27, 28, 29: BLOCKED (reports/ideas100c_22_25_26_27_28_29_blocked.md)
+- 22: no IBIT intraday chains (flat files are a 7-day window). 25: no ETHA chains, no ETH sleeve. 26, 27: GLD sleeve not in main (needed margin).
+  28, 29: no CALM chains, and the CALM sleeve needs margin (110% use).

@@ -72,3 +72,8 @@ without the top 10 days 49.9 / 2.39). That uses corrected T-bill returns; the ea
 - **New ideas from this round:**
   - None passes robustly. The VIX/VIX3M-gated 0.12-delta put passes at the 1.05 threshold, but on only 6 trades, and it breaks at 1.00.
   - Details: `engine/reports/ideas100c_67_03_stack_variants.md`.
+
+## Ideas 100c batch 1-31 (2026-12-26, `engine/reports/ideas100c_02_05_07_09_13_14_16_stack_variants.md`)
+- Asymmetric double calendar, call side 0.125 delta: 61.4 / 2.70 / -12.8 vs 60.3 / 2.66 / -12.4; IS +1.9 / +0.05, OOS +0.1 / +0.00,
+  without the top 10 days +1.0 / +0.04. Marginal and fragile (-0.8% without its 10 best diff days, drawdown worse, second setting tried).
+  Paper-trade only, do not switch live.
