@@ -781,7 +781,8 @@ Keyword-checked (with synonyms) against RESEARCH_LOG, pending log, this file, te
 - [ ] Borrow-stress gates, paper-track: skip buyback-authorization trades when stress z > IS 80th pct; 1.5x wheel puts for 20 sessions after QQQ dip + stress. `engine/reports/borrow_stress_gate.md`
 - [ ] Short-interest avoid list for long picks: drop top-quintile % shorted names (FINRA), and sectors with short covering (-0.70%/month). `engine/reports/stock_short_interest.md`, `sector_short_interest.md`
 - [ ] Buyback-authorization trades: prefer high % shorted names (+0.65 vs +0.17, p 0.04), paper-track. Recheck sector short interest industrials when OOS n >= 15.
-- [ ] Finish market short-interest dynamics (`engine/experiments/market_short_interest_dynamics.py`, job died before output).
+- [x] Finish market short-interest dynamics: done (250); lead = dip + low daily short-volume ratio.
+- [ ] Dip + low FINRA daily short-volume ratio (250): overlap with borrow stress dip; test as gate / sizing on the main strategy; paper-track IWM / QQQ.
 
 ## 100 new ideas batch (2026-12-26, engine/reports/new_ideas_2026-12-26.md)
 
