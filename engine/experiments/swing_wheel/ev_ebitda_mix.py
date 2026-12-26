@@ -13,7 +13,7 @@ exec(src[:src.index('print(f"overlay activity')])
 from engine.experiments.bull_call.bull_call_swing2 import T as T2, run as bc_run, sess as sess2
 
 F = pd.read_parquet('engine/.cache/ev_ebitda_pit.parquet').dropna(subset=['avail_date', 'oi4', 'da4', 'shares_outstanding'])
-F = F.assign(avail_date=pd.to_datetime(F.avail_date)).sort_values('avail_date').rename(columns={'ticker': 'tk'})
+F = F.assign(avail_date=pd.to_datetime(F.avail_date).astype('datetime64[ns]')).sort_values('avail_date').rename(columns={'ticker': 'tk'}).astype({'tk': str})
 CL = {}
 
 
@@ -28,7 +28,7 @@ def prev_close(tk, day):
 
 def bucket(tk, day):
     """per trade: (EBITDA/EV, bucket); terciles cut on IS trades with positive EBITDA"""
-    q = pd.DataFrame({'tk': list(tk), 'day': pd.to_datetime(list(day))}).reset_index()
+    q = pd.DataFrame({'tk': pd.Series([str(x) for x in tk], dtype=str), 'day': pd.to_datetime(list(day)).astype('datetime64[ns]')}).reset_index()
     m = pd.merge_asof(q.sort_values('day'), F, left_on='day', right_on='avail_date', by='tk', allow_exact_matches=False).set_index('index').sort_index()
     ev_ = np.array([prev_close(t, d) for t, d in zip(m.tk, m.day)]) * m.shares_outstanding + m.total_debt.fillna(0) - m.cash_and_equivalents.fillna(0)
     eb = m.oi4 + m.da4; y = (eb / ev_).where(ev_ > 0)

@@ -18231,6 +18231,13 @@ leg 2%/trade instead of 3.6%: -1.7 CAGR points (65.6 / 2.93, OOS 54.2).
 - 764 windows, 7,644 wallets. Top earners are market-making bots: +$3k to +$11.5k a day each, thousands of 10-40 share fills near 0.50, 400-690 windows each, win 58-68% of windows, few fills in the last 60 s. One late favourite buyer +$3.3k (median price 0.92); the biggest loser does the same thing (-$11.2k).
 - Market making pays for someone at our size; our simulated maker loses, so the gap is fair value/speed. Fees not included; maker or taker unknown. Report: `reports/polymm_wallets_1.md`.
 
+## 2026-12-26 EV/EBITDA in every stock-picking technique (reports/ev_ebitda.md)
+D&A fetched from SEC XBRL (1780 current tickers, `engine/.cache/edgar/da`); EBITDA/EV point in time. Factor book: p4 + .5 EBITDA/EV
+track OOS 2.59 vs FCF yield 2.67 and FCF yield on the same (survivor) names 2.62; monthly gain median -0.17 pp OOS, negative
+without the top 5 months: no gain. Main strategy: shares leg and bull call filters lose OOS; buyback day trade without
+EBITDA <= 0 + expensive tercile 69.2 / 3.05 / -12.3 (OOS 56.1 / 2.87) vs 67.3 / 2.97 (OOS 55.3 / 2.80), but per trade the OOS
+edge shows in the mean only (median and trimmed mean disagree) and 60% of trades have no data. Weak lead, not adopted.
+
 ## 2026-12-26 discounted cash flow gate on the main strategy (reports/dcf_gate.md): rejected
 Point-in-time DCF (SEC companyfacts TTM FCF, 10y fade to 3%, discount 10%) as a gate on the main strategy's stock legs (shares
 leg, buyback day trade). Main mix 67.5 / 2.98, OOS 55.3; shares VP >= 1 66.0 / 2.91, OOS 54.2; buyback VP >= 1 66.2 / 2.95, OOS
@@ -18241,6 +18248,10 @@ the wrong way (expensive +0.81% median vs cheap +0.28%), reverse gate IS-only (O
 - Main weights stay fixed. Each lead gets an IS-picked weight that must not cut IS Sharpe. Overlays are cut pro rata whenever use goes above equity.
 - Crypto rotation at 2%: OOS 55.8 / 2.79 vs main 55.3 / 2.80. Bootstrap wins on only 42% of paths; one episode = 49% of the gain. Rejected.
 - SMH put, CALM eggs, ITB lumber: weight 0. CALM's earlier lift needed 116% peak use. All rejected; main unchanged.
+
+## 2026-12-26 Shares leg as short puts: refuted (`reports/shares_put.md`)
+- 78 of 126 shares-leg trades with chains. Put 0.50 delta to expiry: median +4.7% vs shares +12.6%; best 10% of trades +6.1% vs +22.4%.
+- In the main strategy at 3.6% per trade: put IS/OOS Sharpe 2.83 / 2.64 vs shares 3.05 / 2.77 vs no leg 2.84 / 2.66. The put adds nothing; keep shares.
 ## (238) polymm: reverse-engineering top wallet 0x9efda3d6 (2026-12-26)
 - 15,762 of its 12-25 fills lined up with our recording: almost only BTC 5m, 20-share clips, about 885 shares per window, ends nearly flat (median net 17), direction a coin flip.
 - Both maker (3,372 matched fills) and taker (8,512); both have small positive edge vs our fair value (+0.4/+0.6c) and +0.5c 30 s markout, where our simulated maker gets -1.5c. Taker edge below the 1.25c fee: his fair value is better than ours or he has a rebate tier.
@@ -18316,3 +18327,49 @@ the wrong way (expensive +0.81% median vs cheap +0.28%), reverse gate IS-only (O
 - BLOCKED: 12-25 #66 analyst neglect (no coverage data), #67 headcount growth (employee tag not in frames).
 - Reports: `reports/ideas100_sec_factors.md`, `ideas100_sec_events.md`, `ideas100_sec_blocked_66_67.md`,
   `ideas100b_sec_factors.md`, `_fetched.md`, `_mix.md`, `_macro.md`, `_late10q.md`. Scripts `experiments/ideas100b/sec_*.py`.
+## 2026-12-26 Main strategy switched by condition, low-parameter: nothing passes (`reports/goal_regime.md`)
+- Tested: stack guard level by condition, overlay multiplier while stressed, per-leg trend switch. Weights refit each time, no margin on any day.
+- The IS fit turns the guard off (IS 84.4 / 3.10), but OOS Sharpe falls to 2.67 vs 2.80. Overlays x0.5 below 200d: Sharpe +0.01-0.02 everywhere, CAGR -1.0. Main unchanged.
+## 2026-12-26: buy bonds while they are cheap? 10y value timing 1962-2026: refuted (`engine/experiments/bond_value.py`)
+Synthetic 10y total return from FRED DGS10 (corr 0.955 with IEF daily). Point-in-time switch, hold the 10y when the
+signal is in the top 40% of its trailing 10 years, else bills (CAGR / excess Sharpe / max DD), OOS 2000-26: always 10y
+3.71 / 0.26 / -26.2; 10y minus 5y mean 2.90 / 0.21; real yield (10y minus CPI) 1.81 / -0.03; real yield vs its 10y mean
+2.71 / 0.18; 10y minus 3m bill 3.40 / 0.30 / -10.2 (2010-26 2.47 / 0.30 / -5.0 vs always 10y 2.08 / 0.11, ex-6-best
+1.22 vs bills 1.36). Years after the 10y closed >= 1pp above its 5y mean: 3 of 10 positive (wins 1970, 1982; 1969
+-11.5, 1980 -11.9, 2024 -6.3). Full-sample quintile Q5 +7.4% median for real yield and term spread is look-ahead and
+~2 episodes. Now: 10y 5.02%, 82nd pct vs 5y-mean history but term spread 34th pct: no buy signal. Keep bills.
+Report: `reports/bond_value.md`.
+
+## 2026-12-26: bonds while cheap, part 2: real ETF prices, TIPS, corporates, main strategy (`experiments/bond_more.py`)
+Real total returns (dividends on ex-date) 2003+, switch = hold when the cheap signal is in the top 40% of its trailing
+10y, else bills; OOS 2015+ (bills 2.16%). TLT hold -0.91% / DD -47.6, switch 0.54% (on 6%), cheap tercile fwd 12m
+median -16.4% (n 5, win 0%). IEF 1.05 vs switch 1.27, both below bills. TIP on real yield: hold 2.21, switch 1.42
+(worse); now 99th pct. LQD on Baa spread: hold 2.38 / DD -23.3, switch 3.67 / Sharpe 0.66 / DD -1.2 (on 10%, 12 months,
+2 episodes 2020-03 and 2022); HYG switch 3.17 vs hold 4.07. Main strategy + each ETF as overlay (always and gated),
+refit: 0% weight everywhere, 67.3 / 2.97 / -12.5 unchanged. Verdict: Treasuries and TIPS refuted; credit after a spread
+blowout near-miss (2 episodes; spread now 15th pct, not cheap); main strategy refuted. Report: `reports/bond_more.md`.
+
+
+## (243) Wheel, put spread and 4% swing on the cheapest sector (2026-12-26)
+- Cheapest sector of 6 with chains (mostly XLE/XLV), monthly: wheel 8.35% CAGR / Sharpe 0.58, + put spread 8.33 / 0.53, vs QQQ 29.09 / 1.53 and 28.90 / 1.93. Refuted.
+- 4% swing, 261 trades: cheapest 3 sectors mean 8.6% vs 6.9% rest (more +20% wins), but 2024+ 2.6% vs 4.6%; cheapest 1 worse. No edge. Report: `reports/cheap_sector_wheel.md`.
+
+## 2026-12-26 Goal round 2: weight bound 2, wider shares universe (`reports/goal_round2.md`)
+- Top-300 shares universe (alone or merged, cap 20 or 30): CAGR 57.7-62.6 vs 67.3. Refuted; the main list's 97 names are better.
+- Overlays x0.5 while QQQ < 200d with weight bound 2: full 67.5 / 2.99, OOS 57.3 / 2.84 (main 67.3 / 2.97, 55.3 / 2.80), IS CAGR 75.9 vs 77.4; shares 6.4% per trade above the 200-day. Lead, round 3 checks neighbours.
+
+## 2026-12-26 Goal round 3: smaller overlays in a QQQ downtrend, neighbour grid (`reports/goal_round3.md`)
+- Multiplier 0.25/0.5/0.75 x trend 150/200/250 days, refit at bound 2: 3 of 9 pass full + OOS, at most +1.1 CAGR and +0.02 Sharpe, bootstrap 36-57%, max DD worse (-13.3 to -14.2). Noise-level; not adopted.
+
+## 2026-12-26 Goal round 4: volatility-targeted stack, refuted (`reports/goal_round4.md`)
+- Stack x min(1, target / realized vol), L 10/20/60, target 20-60%, with or without the 5d guard: 0 of 30 pass.
+- Without the guard: 68.6-72.2 / 2.91-2.94, OOS Sharpe 2.65-2.73. Target 20% + guard: 62.9-64.0 / 2.97-2.99, OOS 2.80-2.85. A Sharpe-for-CAGR trade-off, never both.
+
+## 2026-12-26 Goal round 5: gates refit for max IS Sharpe at the main's IS CAGR, refuted (`reports/goal_round5.md`)
+- Downtrend overlay cut: IS Sharpe 3.14-3.17, but OOS 50.7-52.8 / 2.66-2.75 vs 55.3 / 2.80. Vol target: lower Sharpe even IS. Rounds 1-5 trade CAGR for Sharpe, never both OOS.
+
+## 2026-12-26 Goal rounds 6-7: overlays x0.5 while VIX/VIX3M > 1.05 beats the main strategy (`reports/goal_round6.md`)
+- Prior-close VIX/VIX3M > 1.05 (2.7% of days): overlays x0.5, refit. 69.2 / 2.99 / -13.0, IS 79.0 / 3.10, OOS 57.4 / 2.84, ex best 10 2.73 (main 67.3 / 2.97 / -12.5, 77.4 / 3.10, 55.3 / 2.80, 2.71). Bootstrap 68%.
+- Thresholds 1.02-1.06 x multiplier 0-0.75: 13 of 16 cells pass. 1.00 and >= 1.08 fail. Stack gates fail.
+- Episodes: +0.076 log total, +0.054 without the best (April 2025); most of the gain is the larger shares leg (0.86) the gate allows. DD 0.5 worse.
+- New main candidate, weights .86 .24 0 .04 0 0 .20 .20 .44. Not wired live.

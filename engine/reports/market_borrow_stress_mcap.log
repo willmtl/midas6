@@ -43,28 +43,29 @@ shares 10000 5612
 shares 10250 5749
 shares 10500 5896
 tickers with SEC shares 5990 of 10699
-time="2026-12-25T19:19:45-05:00" level=warning msg="Found orphan containers (deck-rotation-5df245-thetaterminal-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
- Container deck-rotation-5df245-backend-run-41aca1672341 Creating 
- Container deck-rotation-5df245-backend-run-41aca1672341 Created 
+time="2026-12-25T20:20:11-05:00" level=warning msg="Found orphan containers (deck-rotation-5df245-thetaterminal-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container deck-rotation-5df245-backend-run-f351fa0ea1c8 Creating 
+ Container deck-rotation-5df245-backend-run-f351fa0ea1c8 Created 
+AttributeError: 'float' object has no attribute 'sqrt'
+
+The above exception was the direct cause of the following exception:
+
 Traceback (most recent call last):
   File "<frozen runpy>", line 198, in _run_module_as_main
   File "<frozen runpy>", line 88, in _run_code
-  File "/app/engine/experiments/market_borrow_stress_mcap.py", line 35, in <module>
-    MC = (SO * C.shift(1).reindex(index=F.index, columns=F.columns)).where(lambda x: x.between(5e7, 5e12))
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/local/lib/python3.12/site-packages/pandas/core/generic.py", line 10727, in where
-    return self._where(cond, other, inplace=inplace, axis=axis, level=level)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/local/lib/python3.12/site-packages/pandas/core/generic.py", line 10353, in _where
-    cond = common.apply_if_callable(cond, self)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/local/lib/python3.12/site-packages/pandas/core/common.py", line 398, in apply_if_callable
-    return maybe_callable(obj, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/app/engine/experiments/market_borrow_stress_mcap.py", line 35, in <lambda>
-    MC = (SO * C.shift(1).reindex(index=F.index, columns=F.columns)).where(lambda x: x.between(5e7, 5e12))
-                                                                                     ^^^^^^^^^
-  File "/usr/local/lib/python3.12/site-packages/pandas/core/generic.py", line 6434, in __getattr__
-    return object.__getattribute__(self, name)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AttributeError: 'DataFrame' object has no attribute 'between'
+  File "/app/engine/experiments/market_borrow_stress_mcap.py", line 36, in <module>
+    W = {'equal weight (current)': F.notna().astype(float), 'market cap': MC, 'sqrt market cap': np.sqrt(MC),
+                                                                                                 ^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pandas/core/generic.py", line 2006, in __array_ufunc__
+    return arraylike.array_ufunc(self, ufunc, method, *inputs, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pandas/core/arraylike.py", line 445, in array_ufunc
+    result = mgr.apply(getattr(ufunc, method))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pandas/core/internals/managers.py", line 454, in apply
+    applied = b.apply(f, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pandas/core/internals/blocks.py", line 354, in apply
+    result = func(self.values, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: loop of ufunc does not support argument 0 of type float which has no callable sqrt method
