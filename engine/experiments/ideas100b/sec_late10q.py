@@ -48,16 +48,18 @@ for h in (20, 60):
 # monthly avoid filter
 q['m'] = q.filingDate.dt.to_period('M')
 late = q[q.d >= 5]
-fl = pd.DataFrame(False, index=M, columns=U.columns)
+fl = np.zeros(U.shape, bool)
 for k in range(3):
     z = late.assign(m=late.m + k)
     z = z[z.m.isin(M) & z.cik.isin(U.columns)]
-    fl.values[M.get_indexer(z.m), U.columns.get_indexer(z.cik)] = True
+    fl[M.get_indexer(z.m), U.columns.get_indexer(z.cik)] = True
+fl = pd.DataFrame(fl, index=M, columns=U.columns)
 say('')
 L.avoid('late 10-Q in the last 3 months (monthly avoid filter)', P, fl, U, start='2012-01')
-early = q[q.d <= -5]; fe = pd.DataFrame(False, index=M, columns=U.columns)
+early = q[q.d <= -5]; fe = np.zeros(U.shape, bool)
 for k in range(3):
     z = early.assign(m=early.m + k); z = z[z.m.isin(M) & z.cik.isin(U.columns)]
-    fe.values[M.get_indexer(z.m), U.columns.get_indexer(z.cik)] = True
+    fe[M.get_indexer(z.m), U.columns.get_indexer(z.cik)] = True
+fe = pd.DataFrame(fe, index=M, columns=U.columns)
 L.avoid('early 10-Q in the last 3 months (read the flagged line as the long leg)', P, fe, U, start='2012-01')
 open('engine/reports/ideas100b_sec_late10q.txt', 'w').write('\n'.join(L.OUT) + '\n')
