@@ -1,0 +1,13 @@
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+VIX / VIX3M > 0.95 on 20% of days, > 1.0 7%, > 1.05 3%; missing 0%
+main: 0.679 2.828 0.778 3.018 0.559 2.566 2.559  (full CAGR, Sharpe, IS CAGR, Sharpe, OOS CAGR, Sharpe, ex best 10 Sharpe)
+candidate                                 | full CAGR Sharpe DD | IS CAGR Sharpe | OOS CAGR Sharpe | ex10 | goal | strict | boot | weights
+main (adopted)       full       T 1714 Sh 2.85 skew  0.50 kurt   7.9 | N1: hurdle 0.00 DSR 1.000 N10: hurdle 0.60 DSR 1.000 N100: hurdle 0.97 DSR 1.000 N1191: hurdle 1.27 DSR 1.000 N10000: hurdle 1.48 DSR 1.000
+main (adopted)       IS 2020-23 T  965 Sh 3.02 skew  0.68 kurt   8.0 | N1: hurdle 0.00 DSR 1.000 N10: hurdle 0.80 DSR 1.000 N100: hurdle 1.29 DSR 1.000 N1191: hurdle 1.69 DSR 0.996 N10000: hurdle 1.97 DSR 0.983
+main (adopted)       OOS 2024+  T  749 Sh 2.61 skew  0.06 kurt   6.8 | N1: hurdle 0.00 DSR 1.000 N10: hurdle 0.91 DSR 0.998 N100: hurdle 1.47 DSR 0.974 N1191: hurdle 1.92 DSR 0.881 N10000: hurdle 2.24 DSR 0.736
+plain main mix W0    full       T 1714 Sh 2.83 skew  0.50 kurt   7.9 | N1: hurdle 0.00 DSR 1.000 N10: hurdle 0.60 DSR 1.000 N100: hurdle 0.97 DSR 1.000 N1191: hurdle 1.27 DSR 1.000 N10000: hurdle 1.48 DSR 1.000
+plain main mix W0    IS 2020-23 T  965 Sh 3.02 skew  0.72 kurt   8.0 | N1: hurdle 0.00 DSR 1.000 N10: hurdle 0.80 DSR 1.000 N100: hurdle 1.29 DSR 1.000 N1191: hurdle 1.69 DSR 0.997 N10000: hurdle 1.97 DSR 0.983
+plain main mix W0    OOS 2024+  T  749 Sh 2.57 skew -0.01 kurt   6.8 | N1: hurdle 0.00 DSR 1.000 N10: hurdle 0.91 DSR 0.997 N100: hurdle 1.47 DSR 0.968 N1191: hurdle 1.92 DSR 0.864 N10000: hurdle 2.24 DSR 0.709
+stack only (G)       full       T 1714 Sh 2.37 skew  0.27 kurt   9.2 | N1: hurdle 0.00 DSR 1.000 N10: hurdle 0.60 DSR 1.000 N100: hurdle 0.97 DSR 1.000 N1191: hurdle 1.27 DSR 0.998 N10000: hurdle 1.48 DSR 0.989
+stack only (G)       IS 2020-23 T  965 Sh 2.58 skew  0.56 kurt  11.0 | N1: hurdle 0.00 DSR 1.000 N10: hurdle 0.80 DSR 1.000 N100: hurdle 1.29 DSR 0.995 N1191: hurdle 1.69 DSR 0.962 N10000: hurdle 1.97 DSR 0.886
+stack only (G)       OOS 2024+  T  749 Sh 2.12 skew -0.02 kurt   7.5 | N1: hurdle 0.00 DSR 1.000 N10: hurdle 0.91 DSR 0.980 N100: hurdle 1.47 DSR 0.866 N1191: hurdle 1.92 DSR 0.636 N10000: hurdle 2.24 DSR 0.420

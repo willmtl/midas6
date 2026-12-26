@@ -18588,6 +18588,8 @@ sleeve (short side via PSQ, capital counted) gets weight 0 at main return in eve
   28, 29: no CALM chains, and the CALM sleeve needs margin (110% use).
 - Status: weak candidate, not adopted; paper-follow; user decision needed for plan_live.
 
+## 2026-12-26 Goal round 10: BTC sleeves vol-targeted (real bills)
+Report engine/reports/goal_round10.md. Targets 40-80%: at main weights +0.01 Sharpe for up to -4 CAGR; keep-return refit 2.76-2.85. Refuted.
 
 ## 2026-12-26 Ideas 100c 57: lower put delta after a bad main-strategy week (reports/ideas100c_57_badweek_delta.md)
 - Stack Friday put sold at 0.12 delta instead of 0.20 after a 5-session main return under -2 / -3 / -4%: fires on only 14 / 6 / 2 puts
@@ -18637,3 +18639,31 @@ sleeve (short side via PSQ, capital counted) gets weight 0 at main return in eve
 - Ranked first: drop the monthly and held-shares put spreads inside the main; funding order (cut the cash-secured put before
   the calendars); shares-leg trades via 0.80-delta calls; replace stale losers when slots are full; sigma trigger.
 - Status: idea list only, nothing tested.
+
+## 2026-12-26 Goal round 11: stack-level VIX moves (refuted)
+- Low-VIX swap of 25-50% of the stack into QQQ (VIX<13/15/17) and stack cut x0.5/x0.75 after VIX/VIX3M > 1.0/1.05; real bills.
+- Best 70.2% / 2.86 vs main 69.8 / 2.85; keep-return refits 2.85-2.86; main-objective refits 2.91-2.92 at 66-67%.
+- Stack is weak only at VIX 13-15 (Sharpe -0.30), where QQQ is flat too; stack Sharpe rises with VIX (4.1 above 30), so cutting it on spikes costs return.
+- Report: engine/reports/goal_round11.md
+
+## 2026-12-26 Deflated Sharpe of the main strategy (reports/dsr_main.md)
+- From the kairoship "20 quant concepts" post (card 2). Null = noise trials, N = 10 / 100 / 1191 (log entries) / 10000.
+- Main (adopted VIX/VIX3M gate): full Sharpe 2.85, DSR 1.000 at every N (hurdle 1.48 at N 10000). OOS 2024+ 2.61: 0.998 / 0.974 / 0.881 / 0.736.
+- Stack only OOS 2.12: 0.980 / 0.866 / 0.636 / 0.420. Plain mix OOS 0.997 / 0.968 / 0.864 / 0.709.
+- Verdict: passes on the full sample; 2024+ alone is too short to prove the edge after whole-repo search. No live change.
+
+## 2026-12-26 Goal round 12: per-overlay daily sizing (refuted)
+- Inverse vol (clip .25-2) and overlay momentum (126d Sharpe, k .25-1) per overlay, on top of the VIX gate; real bills.
+- Inverse vol 60-66% / 2.64-2.85, OOS down to 2.2-2.5. Momentum lifts CAGR to 75% at Sharpe 2.58; keep-return refit 70-71 / 2.69-2.75.
+- Report: engine/reports/goal_round12.md
+
+## 2026-12-26 Growth / cyclical / safety timing rules, standalone (reports/rotation_timing.md)
+- Sector SPDR groups monthly 2006-2026; rules: economic cycle (unemployment trigger + 10y-3m curve), SPY 10-month trend, 6/12m group momentum, dual, classic gauges.
+- None beats holding all three equally (12.4% / 0.76) or always growth (14.9% / 0.77); hit rate on the best group 29-35% (chance 33%); placebo p 0.36-0.94.
+- Trend rule = equal-weight CAGR with DD -37% vs -47%, all from 2008; when it says safety, growth still beats safety next month (+1.9% vs +0.8%). Refuted.
+## 2026-12-26 Deflated Sharpe of the open leads (reports/dsr_leads.md)
+- Helper engine/metrics.py dsr(). GLD 10-20% sleeve: difference vs main = GLD over bills, Sharpe 0.57, DSR 0.46 at N 10: not proven.
+- Dollar rule (BTC legs off, UUP 63d > +2%): Sharpe 2.95 vs 2.85 from less risk, difference Sharpe -0.30: drop.
+- Noise band 0.3 on adopted main: Sharpe 2.71 (overlays cut pro rata to fund it): drop. Buyback MOO->MOC per trade: DSR 0.83 at N 100,
+  0.42 without top 10: paper-only. Borrow-stress dip skipped (n 13-14).
+- Follow-up: group correlation 0.58-0.74, same sign 65% of months (92% in SPY moves > 5%); best-worst gap still 4.0%/month, 15.1%/year median: rotation fails on predictability, not on a small gap.
