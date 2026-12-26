@@ -18172,3 +18172,8 @@ Result: 27 of 60 kept a positive out-of-sample edge, coin-flip median 30 (95th p
 - Taker at fibre speed loses in every form (-$4k to -$23k / 18.5 h); last-seconds taking worst per share (-4.6c to -13c markout).
 - Jump-only taking (>= 5/10 bp Binance moves): +$0.4-0.5k, positive markout, negative without best 5%; small lead.
 - Oracle upper bound: knowing the outcome 60 s early = +$40k (+$18.8k without best 5%, both halves positive); 10 s early = nothing. Money is in reading the Chainlink settlement stream 10-60 s ahead. Rebates too small alone. `polymm_taker_1.md` fee curve was wrong; superseded by `reports/polymm_possibilities_1.md`.
+
+## (240) polymm: settlement price access and Binance accuracy (2026-12-26)
+- Chainlink Data Streams key: self-serve, paid, from $150/month per feed; sources unnamed (aggregators, liquidity-weighted). Mempool has no early price (resolution tx 22 s after end, outcome only).
+- Binance TWAP vs Chainlink: +6.4 bp basis; with start-basis correction it calls the winner 374/380 at 30 s, 377/380 at 10 s before the end. Little edge left for a better price source.
+- Polymarket geoblock from our connection: CA-QC, close-only, no new positions via frontend or API. Live trading blocked here. Report: `reports/polymm_possibilities_1.md`.
