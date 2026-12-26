@@ -1,0 +1,42 @@
+CPI releases with a Kalshi distribution the day before: 62 (2021-11..2026-12); with consensus 60
+Kalshi mean error vs actual: median abs 0.060; consensus median abs error 0.100; Kalshi sd median 0.105
+
+#82 Kalshi CPI mean minus consensus: below = < -0.03 pp (softer than consensus); buy close of the session before, sell close on release day
+does the gap predict the surprise (actual - consensus)? corr +0.27; sign agreement when |gap| >= .03 and surprise != 0: 0.73 (n 26)
+#82 all        TLT: below n 22 median -0.11% mean -0.27% hit 0.45 ex best 2 mean -0.42% | other n 38 median -0.24% hit 0.39 | all CPI days median -0.18%
+#82 all        QQQ: below n 22 median +0.04% mean -0.11% hit 0.50 ex best 2 mean -0.31% | other n 38 median +0.39% hit 0.66 | all CPI days median +0.21%
+#82 IS 2021-23 TLT: below n  8 median -0.18% mean -0.26% hit 0.38 ex best 2 mean -0.72% | other n 18 median -0.17% hit 0.39 | all CPI days median -0.18%
+#82 IS 2021-23 QQQ: below n  8 median +0.27% mean +0.04% hit 0.50 ex best 2 mean -0.28% | other n 18 median +0.47% hit 0.67 | all CPI days median +0.47%
+#82 OOS 2024+  TLT: below n 14 median +0.03% mean -0.27% hit 0.50 ex best 2 mean -0.51% | other n 20 median -0.26% hit 0.40 | all CPI days median -0.17%
+#82 OOS 2024+  QQQ: below n 14 median +0.04% mean -0.20% hit 0.50 ex best 2 mean -0.55% | other n 20 median +0.18% hit 0.65 | all CPI days median +0.12%
+#82 per release (below only): 2111:-1.8 2203:-1.4 2204:-0.1 2207:+1.1 2302:-0.2 2306:-1.0 2307:+1.1 2312:+0.3 2402:-1.7 2405:+1.4 2407:+1.0 2409:-0.1 2504:-2.8 2505:-0.4 2506:+0.3 2507:-0.7 2512:+0.5 2602:+0.5 2603:-1.3 2607:+0.1 2610:+0.7 2611:-1.3
+
+#88 QQQ: long ATM straddle (buy at ask) vs long iron fly (sell ATM straddle at bid, buy 0.10-delta wings at ask); nearest expiry on/after release day; exit 15:50 release day at bid/ask (intrinsic on the release close if a quote is missing). Choose straddle when Kalshi sd / option implied move is above its expanding median (first 6 releases: none)
+#88 releases with QQQ quotes: 62; implied move median 1.18%, realised |move| median 1.09%, expiry dte median 1
+#88 all chosen by Kalshi sd / implied    n 56 median  -38.7% mean  -20.6% hit 0.38 ex best 3 mean  -28.9% worst -142.0%
+#88 all always straddle                  n 56 median  -32.2% mean   -8.4% hit 0.39 ex best 3 mean  -16.4% worst  -92.6%
+#88 all always iron fly                  n 56 median   +0.5% mean   -8.6% hit 0.50 ex best 3 mean  -14.0% worst -142.0%
+#88 IS 2021-23 chosen by Kalshi sd / implied n 20 median  -16.5% mean  -23.4% hit 0.50 ex best 3 mean  -39.1% worst -142.0%
+#88 IS 2021-23 always straddle           n 20 median  -39.5% mean  -13.7% hit 0.40 ex best 3 mean  -38.0% worst  -92.6%
+#88 IS 2021-23 always iron fly           n 20 median  +11.0% mean   -5.4% hit 0.60 ex best 3 mean  -21.8% worst -142.0%
+#88 OOS 2024+ chosen by Kalshi sd / implied n 36 median  -42.5% mean  -19.1% hit 0.31 ex best 3 mean  -32.3% worst -103.0%
+#88 OOS 2024+ always straddle            n 36 median  -12.4% mean   -5.5% hit 0.39 ex best 3 mean  -17.4% worst  -86.0%
+#88 OOS 2024+ always iron fly            n 36 median  -13.6% mean  -10.4% hit 0.44 ex best 3 mean  -18.2% worst -119.7%
+#88 check: straddle return when ratio high vs low: median -38.7% vs -1.2%; corr(ratio, |move| / implied) -0.12
+
+#90 NYC daily high (KXHIGHNY, bucket / tail markets with strike_type): price = last hourly mid at or before 04:00 UTC on the event day (midnight New York); fee 0.07 * p * (1 - p) per contract (Kalshi taker formula) + nothing else; payoff at resolution
+#90 NYC markets priced: 7966 on 1458 days (2022-12-22..2026-12-24)
+#90 band 0.02-0.10 IS 2021-23 n   361 hit   2.5% vs paid   5.5c edge -3.04c | per day mean  -52.8% median -100.0% ex best 10 days -100.0%
+#90 band 0.02-0.10 OOS 2024+  n  1798 hit   2.8% vs paid   5.2c edge -2.32c | per day mean  -42.9% median -100.0% ex best 10 days  -69.1%
+#90 band 0.10-0.25 IS 2021-23 n   531 hit  13.9% vs paid  17.3c edge -3.34c | per day mean  -19.5% median -100.0% ex best 10 days  -37.8%
+#90 band 0.10-0.25 OOS 2024+  n  1332 hit  13.7% vs paid  17.3c edge -3.61c | per day mean  -23.5% median -100.0% ex best 10 days  -32.2%
+#90 band 0.25-0.50 IS 2021-23 n   686 hit  33.8% vs paid  36.7c edge -2.85c | per day mean   -1.3% median  +13.2% ex best 10 days   -8.2%
+#90 band 0.25-0.50 OOS 2024+  n  1689 hit  33.6% vs paid  38.2c edge -4.53c | per day mean  -12.9% median   +1.5% ex best 10 days  -15.9%
+#90 band 0.50-0.75 IS 2021-23 n   163 hit  24.5% vs paid  56.6c edge -32.05c | per day mean  -53.2% median -100.0% ex best 10 days  -64.7%
+#90 band 0.50-0.75 OOS 2024+  n   403 hit  56.1% vs paid  58.2c edge -2.13c | per day mean   -2.9% median  +48.0% ex best 10 days   -5.5%
+#90 band 0.75-0.90 IS 2021-23 n    12 hit  83.3% vs paid  80.3c edge +3.02c | per day mean   +3.8% median  +25.1% ex best 10 days -100.0%
+#90 band 0.75-0.90 OOS 2024+  n    29 hit  86.2% vs paid  82.6c edge +3.58c | per day mean   +4.5% median  +19.7% ex best 10 days   -7.7%
+#90 band 0.90-0.98 IS 2021-23 n     1 hit 100.0% vs paid  91.1c edge +8.90c | per day mean   +9.8% median   +9.8% ex best 10 days   +nan%
+#90 band 0.90-0.98 OOS 2024+  n     5 hit  80.0% vs paid  92.2c edge -12.23c | per day mean  -13.6% median   +8.1% ex best 10 days   +nan%
+#90 buy the top-priced bucket each day IS 2021-23 n  374 price median 0.45 hit 0.38 edge -10.83c ret mean -19.9% by year 2022:-2.9c 2023:-11.1c
+#90 buy the top-priced bucket each day OOS 2024+  n 1084 price median 0.47 hit 0.47 edge -3.57c ret mean -8.3% by year 2024:-9.8c 2025:-4.9c 2026:+4.1c

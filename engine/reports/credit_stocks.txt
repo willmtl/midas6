@@ -1,0 +1,101 @@
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+Now (2026-12-12): BAA10Y 1.60pp, pct vs trailing 10y 14; wide trigger 2.24pp; 60d change pct 81
+
+== wide: on 23% of days since 1996
+  start       spread pct | SPY     20     60    120    250 | QQQ     20     60    120    250
+  1992-10-02   2.39  81 | SPY      .      .      .      . | QQQ      .      .      .      .
+  1998-08-28   2.05  85 | SPY   +1.8  +15.5  +23.4  +32.3 | QQQ      .      .      .      .
+  2000-03-14   2.17  83 | SPY  +10.1   +7.5  +11.6  -13.6 | QQQ   -9.0  -13.2   -4.4  -60.6
+  2008-01-19   2.87  84 | SPY   +4.0   +5.4   -5.2  -33.4 | QQQ   -0.5   +2.5   +0.1  -33.4
+  2010-10-08   3.18  80 | SPY   +5.3   +9.5  +14.9   +0.1 | QQQ   +7.9  +11.1  +15.6   +8.2
+  2011-08-24   3.19  80 | SPY   -3.9   +3.9  +15.3  +22.6 | QQQ   +1.9   +6.2  +19.7  +30.5
+  2012-05-16   3.24  80 | SPY   +0.5   +6.6   +6.3  +27.2 | QQQ   -0.9   +6.5   +2.5  +18.5
+  2015-08-27   3.20  81 | SPY   -2.7   +5.6   -2.6  +11.7 | QQQ   -2.3   +8.6   -3.3  +11.8
+  2020-03-13   3.20  89 | SPY   +3.0  +19.8  +34.2  +48.9 | QQQ   +5.8  +26.8  +58.0  +66.5
+  SPY IS <=2014: 20: med +2.9 vs all +1.2, win 83%, n6, worst -3.9 | 60: med +7.0 vs all +3.0, win 100%, n6, worst +3.9 | 120: med +13.2 vs all +5.8, win 83%, n6, worst -5.2 | 250: med +11.4 vs all +12.9, win 67%, n6, worst -33.4
+  SPY OOS 2015+: 20: med +0.1 vs all +1.6, win 50%, n2, worst -2.7 | 60: med +12.7 vs all +4.0, win 100%, n2, worst +5.6 | 120: med +15.8 vs all +7.3, win 50%, n2, worst -2.6 | 250: med +30.3 vs all +15.9, win 100%, n2, worst +11.7
+  QQQ IS <=2014: 20: med -0.5 vs all +1.3, win 40%, n5, worst -9.0 | 60: med +6.2 vs all +3.6, win 80%, n5, worst -13.2 | 120: med +2.5 vs all +6.5, win 80%, n5, worst -4.4 | 250: med +8.2 vs all +12.0, win 60%, n5, worst -60.6
+  QQQ OOS 2015+: 20: med +1.7 vs all +1.9, win 50%, n2, worst -2.3 | 60: med +17.7 vs all +4.9, win 100%, n2, worst +8.6 | 120: med +27.4 vs all +10.3, win 50%, n2, worst -3.3 | 250: med +39.2 vs all +23.5, win 100%, n2, worst +11.8
+
+== turn: on 11% of days since 1996
+  start       spread pct | SPY     20     60    120    250 | QQQ     20     60    120    250
+  1998-10-27   2.57  99 | SPY  +10.9  +15.7  +26.1  +21.0 | QQQ      .      .      .      .
+  2000-04-26   2.36  94 | SPY   -4.3   +0.8   -5.7  -17.0 | QQQ   -9.0  +11.0   -6.2  -49.3
+  2002-10-22   3.70  99 | SPY   +0.9   +1.3   +0.7  +18.7 | QQQ   +6.3   +5.8   +8.9  +46.4
+  2008-04-19   3.26  92 | SPY   +3.2  -10.1  -33.8  -35.5 | QQQ   +5.5   -3.6  -33.0  -29.2
+  2009-01-01   5.82  99 | SPY  -11.2  -13.8   +0.3  +23.9 | QQQ   -5.2   -2.3  +17.0  +48.8
+  2011-11-30   3.22  81 | SPY   +1.5  +10.8   +7.0  +16.1 | QQQ   -0.4  +15.1  +11.5  +18.0
+  2012-08-01   3.27  81 | SPY   +2.8   +3.3  +10.6  +26.8 | QQQ   +5.9   +1.1   +4.6  +20.1
+  2016-03-05   3.43  90 | SPY   +2.3   +5.4   +9.7  +21.4 | QQQ   +4.0   +5.4  +11.7  +26.2
+  2020-03-27   4.04 100 | SPY  +13.3  +23.7  +33.1  +56.3 | QQQ  +16.3  +34.5  +46.1  +69.1
+  SPY IS <=2014: 20: med +1.5 vs all +1.2, win 71%, n7, worst -11.2 | 60: med +1.3 vs all +3.0, win 71%, n7, worst -13.8 | 120: med +0.7 vs all +5.8, win 71%, n7, worst -33.8 | 250: med +18.7 vs all +12.9, win 71%, n7, worst -35.5
+  SPY OOS 2015+: 20: med +7.8 vs all +1.6, win 100%, n2, worst +2.3 | 60: med +14.5 vs all +4.0, win 100%, n2, worst +5.4 | 120: med +21.4 vs all +7.3, win 100%, n2, worst +9.7 | 250: med +38.8 vs all +15.9, win 100%, n2, worst +21.4
+  QQQ IS <=2014: 20: med +2.6 vs all +1.3, win 50%, n6, worst -9.0 | 60: med +3.5 vs all +3.6, win 67%, n6, worst -3.6 | 120: med +6.7 vs all +6.5, win 67%, n6, worst -33.0 | 250: med +19.1 vs all +12.0, win 67%, n6, worst -49.3
+  QQQ OOS 2015+: 20: med +10.2 vs all +1.9, win 100%, n2, worst +4.0 | 60: med +20.0 vs all +4.9, win 100%, n2, worst +5.4 | 120: med +28.9 vs all +10.3, win 100%, n2, worst +11.7 | 250: med +47.6 vs all +23.5, win 100%, n2, worst +26.2
+
+== widen: on 19% of days since 1996
+  start       spread pct | SPY     20     60    120    250 | QQQ     20     60    120    250
+  1991-09-21   1.94  46 | SPY      .      .      .      . | QQQ      .      .      .      .
+  1992-07-16   1.96  49 | SPY      .      .      .      . | QQQ      .      .      .      .
+  1995-03-21   1.53  13 | SPY   +2.3   +9.5  +16.7  +29.7 | QQQ      .      .      .      .
+  1998-01-10   1.71  46 | SPY   +8.8  +17.4  +23.4  +35.9 | QQQ      .      .      .      .
+  1998-08-22   1.80  65 | SPY   -5.8   +4.4  +12.5  +22.6 | QQQ      .      .      .      .
+  1999-09-04   2.28  92 | SPY   -3.6   +3.6   +0.5  +12.5 | QQQ   -0.6  +20.4  +66.7  +62.9
+  2000-03-14   2.17  83 | SPY  +10.1   +7.5  +11.6  -13.6 | QQQ   -9.0  -13.2   -4.4  -60.6
+  2001-08-09   2.88  98 | SPY   -8.5   -5.3   -8.6  -25.2 | QQQ  -17.1   -7.2  -11.3  -44.4
+  2002-06-05   3.01  97 | SPY   -9.6  -12.8  -11.5   -7.1 | QQQ  -16.6  -19.8   -7.3   +0.7
+  2004-08-07   2.22  52 | SPY   +5.5   +6.6  +10.7  +17.6 | QQQ   +4.9  +13.4  +12.6  +21.0
+  2005-05-06   1.84  38 | SPY   +2.5   +6.7   +2.8  +14.2 | QQQ   +6.3  +11.8   +8.2  +16.7
+  2005-10-25   1.85  37 | SPY   +5.5   +6.2  +10.4  +16.9 | QQQ   +6.9   +5.8   +9.3   +8.8
+  2007-07-28   1.87  37 | SPY   -0.3   +3.5   -9.5  -13.2 | QQQ   -1.4  +11.6   -6.6   -6.8
+  2008-08-26   3.30  93 | SPY   -6.1  -35.7  -37.1  -17.0 | QQQ  -12.0  -42.1  -37.0  -13.3
+  2010-05-28   2.89  67 | SPY   -1.2   -3.1   +9.2  +23.4 | QQQ   -1.1   -4.3  +13.2  +24.7
+  2011-06-28   2.87  62 | SPY   +0.8  -12.5   -5.1   +3.5 | QQQ   +3.6   -4.3   -1.7  +11.8
+  2012-01-28   3.28  83 | SPY   +4.7   +6.4   +4.9  +17.2 | QQQ   +7.0  +10.1   +6.7  +12.5
+  2012-05-25   3.36  86 | SPY   -0.1   +7.9   +4.3  +28.7 | QQQ   +0.3  +10.0   +0.9  +20.6
+  2014-10-16   2.44  41 | SPY   +9.6   +9.1  +13.9   +9.2 | QQQ  +12.1  +11.0  +18.1  +16.7
+  2015-05-19   2.73  53 | SPY   -1.1   -1.6   -0.4   -0.8 | QQQ   -0.8   +0.6   +4.9   -1.8
+  2018-04-28   1.80   3 | SPY   +1.7   +7.9   +5.4  +13.3 | QQQ   +5.0  +13.8   +8.0  +19.7
+  2018-10-27   2.02  11 | SPY   +1.7   +0.6  +11.9  +17.2 | QQQ   +0.1   +0.2  +16.8  +22.1
+  2019-06-07   2.44  34 | SPY   +3.7   +1.6  +10.2  +10.5 | QQQ   +5.0   +2.8  +13.5  +30.9
+  2020-02-28   2.27  31 | SPY  -13.9   +1.6  +15.0  +31.5 | QQQ   -9.8  +11.5  +34.7  +53.1
+  2022-01-25   1.89  11 | SPY   -2.9   +1.1   -9.0   -6.4 | QQQ   -4.5   -3.1  -13.3  -15.8
+  2023-03-14   2.14  32 | SPY   +4.6  +10.0  +15.6  +33.9 | QQQ   +5.4  +18.9  +27.5  +50.2
+  2024-07-25   1.65   7 | SPY   +3.3   +8.9  +10.6  +19.8 | QQQ   +3.6   +8.1  +12.3  +24.3
+  2025-03-01   1.57   8 | SPY   -3.9   +1.0  +11.2  +19.0 | QQQ   -5.5   +4.6  +15.4  +23.0
+  2026-04-21   1.72  18 | SPY   +4.2   +5.8  +11.1      . | QQQ   +8.9   +8.0  +16.0      .
+  2026-08-15   1.69  18 | SPY   -2.0   -2.7      .      . | QQQ   -3.5   -7.5      .      .
+  2026-12-12   1.60  14 | SPY      .      .      .      . | QQQ      .      .      .      .
+  SPY IS <=2014: 20: med +0.8 vs all +1.2, win 53%, n17, worst -9.6 | 60: med +6.2 vs all +3.0, win 71%, n17, worst -35.7 | 120: med +4.9 vs all +5.8, win 71%, n17, worst -37.1 | 250: med +14.2 vs all +12.9, win 71%, n17, worst -25.2
+  SPY OOS 2015+: 20: med +1.7 vs all +1.6, win 55%, n11, worst -13.9 | 60: med +1.6 vs all +4.0, win 82%, n11, worst -2.7 | 120: med +10.8 vs all +7.3, win 80%, n10, worst -9.0 | 250: med +17.2 vs all +15.9, win 78%, n9, worst -6.4
+  QQQ IS <=2014: 20: med -0.1 vs all +1.3, win 50%, n14, worst -17.1 | 60: med +7.9 vs all +3.6, win 57%, n14, worst -42.1 | 120: med +3.8 vs all +6.5, win 57%, n14, worst -37.0 | 250: med +12.1 vs all +12.0, win 71%, n14, worst -60.6
+  QQQ OOS 2015+: 20: med +0.1 vs all +1.9, win 55%, n11, worst -9.8 | 60: med +4.6 vs all +4.9, win 82%, n11, worst -7.5 | 120: med +14.4 vs all +10.3, win 90%, n10, worst -13.3 | 250: med +23.0 vs all +23.5, win 78%, n9, worst -15.8
+
+B. Main strategy + stock overlay while the trigger is on (refit; 2020-04+)
+row                                full CAGR / Sharpe / DD | IS | OOS | ex-2020 | ex best 10 days of the mix | CAGR by year [2020, 2021, 2022, 2023, 2024, 2025, 2026]
+stack alone                         42.1% 2.56 -11.0% | IS  42.9% 2.70  -7.0% | OOS  41.1% 2.40  -9.3% | ex-2020  38.2% 2.45 | ex best 10 days  34.3% 2.29 | +73% +15% +60% +34% +4% +62% +67%
+MAIN (max CAGR, IS Sharpe >= 3.1)   67.3% 2.97 -12.5% | IS  77.4% 3.10  -9.4% | OOS  55.3% 2.80 -12.5% | ex-2020  57.4% 2.81 | ex best 10 days  55.0% 2.71 | +159% +26% +70% +90% +36% +70% +62%
+  QQQ wide: on 3% of days; activity corr with btc capitulation -0.08
++QQQ while wide                     67.3% 2.97 -12.5% | IS  77.4% 3.10  -9.4% | OOS  55.3% 2.80 -12.5% | ex-2020  57.4% 2.81 | ex best 10 days  55.0% 2.71 | +159% +26% +70% +90% +36% +70% +62%
+    overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44%; max use 98%
+    same, 5 bp per stack change     66.3% 2.94 -12.6% | IS  76.4% 3.07  -9.4% | OOS  54.3% 2.76 -12.6% | ex-2020  56.4% 2.77 | ex best 10 days  54.1% 2.68 | +157% +25% +69% +89% +35% +69% +61%
+  QQQ turn: on 3% of days; activity corr with btc capitulation -0.07
++QQQ while turn                     67.9% 2.97 -12.5% | IS  78.3% 3.10  -9.5% | OOS  55.4% 2.80 -12.5% | ex-2020  57.5% 2.81 | ex best 10 days  55.4% 2.71 | +164% +26% +70% +91% +36% +70% +62%
+    overlays: shares 76%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44%, QQQ turn 18%; max use 102%
+    same, 5 bp per stack change     66.9% 2.94 -12.6% | IS  77.3% 3.07  -9.5% | OOS  54.4% 2.76 -12.6% | ex-2020  56.6% 2.77 | ex best 10 days  54.5% 2.68 | +162% +25% +69% +89% +35% +69% +61%
+  QQQ widen: on 17% of days; activity corr with btc capitulation -0.05
++QQQ while widen                    67.4% 2.97 -12.5% | IS  77.5% 3.10  -9.7% | OOS  55.3% 2.80 -12.5% | ex-2020  57.5% 2.81 | ex best 10 days  55.0% 2.71 | +158% +26% +70% +91% +36% +70% +62%
+    overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44%, QQQ widen 2%; max use 100%
+    same, 5 bp per stack change     66.4% 2.94 -12.6% | IS  76.5% 3.07  -9.7% | OOS  54.3% 2.76 -12.6% | ex-2020  56.5% 2.77 | ex best 10 days  54.1% 2.67 | +157% +25% +69% +90% +35% +68% +62%
+  SPY wide: on 3% of days; activity corr with btc capitulation -0.08
++SPY while wide                     67.3% 2.97 -12.5% | IS  77.4% 3.10  -9.4% | OOS  55.3% 2.80 -12.5% | ex-2020  57.4% 2.81 | ex best 10 days  55.0% 2.71 | +159% +26% +70% +90% +36% +70% +62%
+    overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44%; max use 98%
+    same, 5 bp per stack change     66.3% 2.94 -12.6% | IS  76.4% 3.07  -9.4% | OOS  54.3% 2.76 -12.6% | ex-2020  56.4% 2.77 | ex best 10 days  54.1% 2.68 | +157% +25% +69% +89% +35% +69% +61%
+  SPY turn: on 3% of days; activity corr with btc capitulation -0.07
++SPY while turn                     67.4% 2.97 -12.5% | IS  77.4% 3.10  -9.4% | OOS  55.3% 2.80 -12.5% | ex-2020  57.4% 2.81 | ex best 10 days  55.0% 2.71 | +159% +26% +70% +90% +36% +70% +62%
+    overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44%, SPY turn 2%; max use 98%
+    same, 5 bp per stack change     66.4% 2.94 -12.6% | IS  76.4% 3.07  -9.4% | OOS  54.3% 2.76 -12.6% | ex-2020  56.4% 2.77 | ex best 10 days  54.1% 2.68 | +158% +25% +69% +89% +35% +69% +61%
+  SPY widen: on 17% of days; activity corr with btc capitulation -0.05
++SPY while widen                    67.3% 2.97 -12.5% | IS  77.4% 3.10  -9.4% | OOS  55.3% 2.80 -12.5% | ex-2020  57.4% 2.81 | ex best 10 days  55.0% 2.71 | +159% +26% +70% +90% +36% +70% +62%
+    overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44%; max use 98%
+    same, 5 bp per stack change     66.3% 2.94 -12.6% | IS  76.4% 3.07  -9.4% | OOS  54.3% 2.76 -12.6% | ex-2020  56.4% 2.77 | ex best 10 days  54.1% 2.68 | +157% +25% +69% +89% +35% +69% +61%

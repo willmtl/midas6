@@ -34,11 +34,10 @@ ETF = dict(tech='XLK', financials='XLF', energy='XLE', health='XLV', industrials
 cmap = json.load(open('engine/.cache/sec_ticker_cik.json'))
 sic0 = json.load(open('engine/.cache/backend/bb/sic.json'))
 def sic_of(c):
-    if str(c) in sic0: return sic0[str(c)]
-    def build():
-        try: return pd.DataFrame({'sic': [json.loads(sec_get(f'https://data.sec.gov/submissions/CIK{int(c):010d}.json')).get('sic') or '']})
-        except Exception: return pd.DataFrame({'sic': ['']})
-    return str(D._cached(f'edgar/sic/{int(c)}', build).sic.iloc[0])
+    if str(int(c)) in sic0: return sic0[str(int(c))]
+    build = lambda: pd.DataFrame({'sic': [json.loads(sec_get(f'https://data.sec.gov/submissions/CIK{int(c):010d}.json')).get('sic') or '']})
+    try: return str(D._cached(f'edgar/sic/{int(c)}', build).sic.iloc[0])
+    except Exception: return ''   # fetch failure: not cached, retried next run
 SEC, SH = {}, {}
 for n, t in enumerate(F.columns):
     if n % 500 == 0: print(n, flush=True)
@@ -57,12 +56,13 @@ S = pd.DataFrame({k: H.loc[:, sec.index[sec == k]].mean(1) for k in sorted(set(s
 N = pd.DataFrame({k: H.loc[:, sec.index[sec == k]].notna().sum(1) for k in S})
 S['whole universe'] = H.mean(1)
 SO = pd.DataFrame({t: v[~v.index.duplicated()].reindex(v.index.union(F.index)).ffill().reindex(F.index) for t, v in SH.items()}).reindex(columns=F.columns).astype(float)
-MC = (SO * C.shift(1).reindex(index=F.index, columns=F.columns)).where(lambda x: (x >= 5e7) & (x <= 5e12)).where(F.notna())
+MC = (SO * C.shift(1).reindex(index=F.index, columns=F.columns)).astype(float).where(lambda x: (x >= 5e7) & (x <= 5e12)).where(F.notna())
 for k in sorted(set(sec)):
     m = MC.loc[:, sec.index[sec == k]]; S[k + ' mcap'] = (m * H[m.columns]).sum(1) / m.sum(1).replace(0, np.nan)
 S['whole universe mcap'] = (MC * H).sum(1) / MC.sum(1).replace(0, np.nan)
 S = S[F.notna().sum(1) >= 300]; N = N.reindex(S.index)
 S.to_csv('engine/reports/market_borrow_stress_sector_rows.csv')
+S = S.astype(float)
 Z = (S - S.rolling(252, 120).mean().shift(1)) / S.rolling(252, 120).std().shift(1)
 secs = [k for k in ETF if N[k].median() >= 30]
 Z['sector-balanced'] = Z[secs].mean(1); Z['sector-balanced mcap'] = Z[[k + ' mcap' for k in secs]].mean(1)
