@@ -37,7 +37,8 @@ Point-in-time, write-once fetch caches (safe to share between worktrees):
 | `crypto1h/` | crypto 1h bars (BTC ETH SOL ADA AVAX BNB DOGE XRP, `<SYM>-USD.CC_<fetch date>`), 2020-10 → | EODHD (`intraday_data.fetch_1h`) |
 | `onchain_btc/` | BTC on-chain + Binance inputs of the saved BTC sleeve (cm_btc, cm_usdt, bn_klines, bn_funding, bn_metrics parquet), fetched 2026-12-25 to 12-24; copy into `engine/experiments/onchain_btc/` to run its scripts | Coin Metrics community API, Binance (`onchain_btc/fetch_a.py`, `fetch_bnm.py`; fetch_bnm needs `mkdir bnm`) |
 | `kalshi/` | Kalshi daily BTC range (KXBTC 5 pm ET): settled event list, `markets/<event>` (strikes, result), `candles/<event>` (hourly yes bid/ask, buckets within 6% of spot), 2024-06 → | Kalshi public API (`experiments/kalshi_btc_range.py`) |
-| `deribit/` | BTC DVOL (30-day implied vol index), hourly, 2024-05 → | Deribit public API |
+| `deribit/` | BTC DVOL (30-day implied vol index), hourly, 2024-05 →; daily `dvol_btc_1d_20261226.parquet` 2021-03-24 → (ideas100b/fetch_dvol_daily.py); `options_trades/btc_opt_trades_0800_*.parquet` option prints 08:00-09:00 UTC, 2024-11-21 → | Deribit public API |
+| `jgb/` | Japan government bond yields by tenor, daily (MoF jgbcm CSVs, shift_jis) | MoF Japan (ideas100b/fetch_jgb.py) |
 | `treasury/` | `dts_deposits_withdrawals.parquet` Daily Treasury Statement deposits/withdrawals 2005-10 → (category names change over time; individual refunds = "Taxes - Individual Tax Refunds (EFT)" from 2023-02); `tic_monthly.parquet` TIC net foreign purchases (s1 1977-2023-01, SLT 2023-02 →) | Fiscal Data API, Treasury TIC (`experiments/ideas100/fetch/`) |
 | `eia/` | EIA weekly petroleum: gasoline product supplied (WGFUPUS2), gasoline stocks (WGTSTUS1), crude stocks incl. SPR (WCRSTUS1), refinery utilisation (WPULEUS3), 1990 → | EIA HTML history pages (xls returns 403) |
 | `ici/ici_flows.parquet` | ICI fund flows: monthly mutual funds 2007 →, ETFs 2014 →; weekly gappy (Wayback snapshots) | ici.org |
@@ -66,7 +67,7 @@ output or scratch, rewritten in place by its script: worktree-local, never share
 | `leaps/`, `chain_evt/` | 151, 57 names | | 0.3G |
 | `open_interest/` | 37 large caps + SPY QQQ IWM GLD | 2020 → | 0.2G |
 | `earnings/`, `dividends/`, `splits/` | 6,334 / 1,426 tickers | | small |
-| `fred/` | 59 series (VIXCLS, VXNCLS, BAA10Y, DTB3, CPIAUCSL, WALCL, DEXCAUS, ...) | | small |
+| `fred/` | 64 series (VIXCLS, VXNCLS, BAA10Y, DTB3, CPIAUCSL, WALCL, DEXCAUS, OVXCLS, GVZCLS, DEXKOUS, DEXTAUS, DEXSZUS, ...) | | small |
 | `finra/` | weekly OTC / ATS volume, daily short volume | 2018 → | 0.8G |
 | `iborrowdesk/` | 45.8M daily rows, 39k tickers; 09:30 snapshot only before 2021-02-01 and 2024-01-12..02-16, 2024-03-29..10-04; ticker = latest symbol | 2015-07-13 → 2026-12-22 | 0.36G |
 | `gdelt/` | `day/`, `actors/`, `gkg/` | 2016-09 → 2026-12 | 1.6G |

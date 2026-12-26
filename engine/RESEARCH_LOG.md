@@ -18284,3 +18284,14 @@ the wrong way (expensive +0.81% median vs cheap +0.28%), reverse gate IS-only (O
   - 13 noise-band exit on assigned shares: locks in losses and gets reassigned.
   - 14 cross-underlying double calendar.
 - Reports: `reports/ideas100b_02..14_*.md`. Leads 1 (expiry picker) and 2 (11:00 entry) still need a test inside the stack.
+
+## (242) New ideas 32-52: cross-asset, Deribit flow, crypto (2026-12-26)
+- 47 IBIT 0.20-delta weekly covered call on the BTC sleeve: POSITIVE lead, OOS only.
+  - 30 calls; median +48 bp per call; 97% winners; worst -55 bp.
+  - Mix: 68.7 / 3.02 / -12.5 vs main 67.3 / 2.97; OOS 58.2 / 2.92 vs 55.3 / 2.80; without top 10 days 56.3 vs 55.0.
+  - Paper-trade first.
+- 51 rising far out-of-the-money call share: NEAR-MISS. Mix gain is a weighting side effect.
+- 48 IBIT flows: BLOCKED (needs IBIT daily shares outstanding or Farside flows).
+- The 44 open-interest pin is BLOCKED (needs Deribit historical open interest, paid).
+- All the rest are REFUTED: 32-46, 49, 50, 52.
+- Reports: `reports/ideas100b_32_40_cross.md`, `_41_45_51_deribit.md`, `_46_52_crypto.md`.

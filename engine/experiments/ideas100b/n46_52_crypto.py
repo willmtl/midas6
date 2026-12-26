@@ -30,9 +30,9 @@ _t = pd.to_datetime(h1.dt); _t = _t.dt.tz_convert(None) if _t.dt.tz is not None 
 hop = pd.Series(h1.open.astype(float).to_numpy(), _t.to_numpy()).sort_index(); hop = hop[~hop.index.duplicated()]   # price at the hour
 print(f"\ncrypto1h BTC: {hop.index[0]} .. {hop.index[-1]}")
 br = btc.reindex(btc.index.union(ix)).ffill().reindex(ix).pct_change()
-for sh in (0, 1):
-    print(f"  timing check: corr(sleeve per $1, BTC close-to-close on session date shifted {sh}) "
-          f"{per1().corr(br.shift(sh)):.3f}")
+for _k in (0, 1):
+    print(f"  timing check: corr(sleeve per $1, BTC close-to-close on session date shifted {_k}) "
+          f"{per1().corr(br.shift(_k)):.3f}")
 
 # ---------------------------------------------------------------- 46
 print("\n=== 46: Binance new-listing count as a froth gate ===")

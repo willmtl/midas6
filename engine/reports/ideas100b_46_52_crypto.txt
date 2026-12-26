@@ -1,0 +1,199 @@
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+row                                full CAGR / Sharpe / DD | IS | OOS | ex-2020 | ex best 10 days of the mix | CAGR by year [2020, 2021, 2022, 2023, 2024, 2025, 2026]
+stack alone                         42.1% 2.56 -11.0% | IS  42.9% 2.70  -7.0% | OOS  41.1% 2.40  -9.3% | ex-2020  38.2% 2.45 | ex best 10 days  34.3% 2.29 | +73% +15% +60% +34% +4% +62% +67%
+MAIN (max CAGR, IS Sharpe >= 3.1)   67.3% 2.97 -12.5% | IS  77.4% 3.10  -9.4% | OOS  55.3% 2.80 -12.5% | ex-2020  57.4% 2.81 | ex best 10 days  55.0% 2.71 | +159% +26% +70% +90% +36% +70% +62%
+
+crypto1h BTC: 2020-10-24 02:00:00 .. 2026-12-23 03:00:00
+  timing check: corr(sleeve per $1, BTC close-to-close on session date shifted 0) 0.990
+  timing check: corr(sleeve per $1, BTC close-to-close on session date shifted 1) -0.007
+
+=== 46: Binance new-listing count as a froth gate ===
+  'Will List' announcements: 298; monthly median 2, max 11 (2020-11); hot months (above trailing 36-month 90th pct) 15
+    2018-09 count   4 (thr 1.9) | BTC next 30d   +nan% | next 90d   +nan%
+    2018-10 count   4 (thr 2.8) | BTC next 30d   +nan% | next 90d   +nan%
+    2020-08 count   4 (thr 3.0) | BTC next 30d   -7.5% | next 90d  +56.1%
+    2020-09 count   8 (thr 3.0) | BTC next 30d  +25.8% | next 90d +154.1%
+    2020-10 count   6 (thr 3.5) | BTC next 30d  +42.8% | next 90d +148.4%
+    2020-11 count  11 (thr 4.0) | BTC next 30d  +46.6% | next 90d +129.2%
+    2020-12 count   9 (thr 4.0) | BTC next 30d  +18.5% | next 90d +103.1%
+    2021-01 count   6 (thr 5.0) | BTC next 30d  +46.4% | next 90d  +74.7%
+    2021-02 count   7 (thr 6.0) | BTC next 30d  +30.2% | next 90d  -23.3%
+    2021-03 count  11 (thr 6.5) | BTC next 30d   -1.8% | next 90d  -38.9%
+    2021-05 count   8 (thr 7.5) | BTC next 30d   -5.9% | next 90d  +30.9%
+    2021-11 count  11 (thr 8.0) | BTC next 30d  -17.3% | next 90d  -24.2%
+    2021-12 count  10 (thr 8.5) | BTC next 30d  -18.0% | next 90d   -1.5%
+    2025-09 count   5 (thr 4.0) | BTC next 30d   -5.0% | next 90d  -23.5%
+    2026-01 count   5 (thr 4.5) | BTC next 30d  -12.6% | next 90d   -0.6%
+    2019-23 rest n  49 | 30d med  +3.3% hit 57% | 90d med +11.0% hit 65%
+    2019-23 hot  n  11 | 30d med +18.5% hit 55% | 90d med +56.1% hit 64%
+    2024+ rest n  34 | 30d med  +3.9% hit 50% | 90d med  +4.8% hit 50%
+    2024+ hot  n   2 | 30d med  -8.8% hit 0% | 90d med -12.1% hit 0%
+
+== 46 sleeve off the month after a hot listing month: BTC sleeve legs scaled to 75% on average on their active days, cut on 122 active days (6 OOS)
+  leg alone: btc sleeve gated (base)  29.5% 1.17 -21.5% | IS  44.0% 1.42 -17.2% | OOS  12.9% 0.75 -21.5% | ex-2020  15.7% 0.80 | ex best 10 days  11.5% 0.63 | +187% +30% +0% +28% +62% -15% +4%
+  leg alone: btc sleeve gated (gated)  18.0% 0.94 -17.3% | IS  19.2% 0.94 -17.0% | OOS  16.3% 0.94 -17.3% | ex-2020  13.8% 0.85 | ex best 10 days   3.2% 0.28 | +52% +7% +0% +28% +62% -7% +4%
+  leg alone: btc sleeve (base)      32.1% 1.24 -20.6% | IS  48.8% 1.51 -17.2% | OOS  13.3% 0.77 -20.6% | ex-2020  18.4% 0.89 | ex best 10 days  13.8% 0.72 | +187% +30% -4% +52% +62% -14% +4%
+  leg alone: btc sleeve (gated)     20.4% 1.02 -16.3% | IS  23.2% 1.07 -15.0% | OOS  16.8% 0.97 -16.3% | ex-2020  16.4% 0.95 | ex best 10 days   5.2% 0.40 | +52% +7% -4% +52% +62% -6% +4%
+  main weights, gated BTC legs      60.9% 2.87 -12.5% | IS  64.5% 2.88  -9.4% | OOS  56.5% 2.86 -12.5% | ex-2020  56.0% 2.84 | ex best 10 days  49.2% 2.60 | +101% +16% +70% +90% +36% +74% +62%
+  refit mix, gated BTC legs         54.9% 3.00 -10.8% | IS  58.2% 3.10  -8.3% | OOS  50.7% 2.88 -10.8% | ex-2020  49.8% 2.97 | ex best 10 days  45.2% 2.75 | +96% +16% +70% +68% +24% +71% +61%
+    overlays: shares 64%, buyback 16%, noise long 2%, bull call 4%, btc sleeve gated 14%, btc sleeve 12%, btc capitulation 24%
+
+== 46 sleeve off the 3 months after a hot listing month: BTC sleeve legs scaled to 73% on average on their active days, cut on 130 active days (6 OOS)
+  leg alone: btc sleeve gated (base)  29.5% 1.17 -21.5% | IS  44.0% 1.42 -17.2% | OOS  12.9% 0.75 -21.5% | ex-2020  15.7% 0.80 | ex best 10 days  11.5% 0.63 | +187% +30% +0% +28% +62% -15% +4%
+  leg alone: btc sleeve gated (gated)  18.2% 0.96 -17.3% | IS  19.7% 0.97 -17.0% | OOS  16.2% 0.94 -17.3% | ex-2020  14.0% 0.87 | ex best 10 days   3.4% 0.30 | +52% +9% +0% +28% +62% -7% +4%
+  leg alone: btc sleeve (base)      32.1% 1.24 -20.6% | IS  48.8% 1.51 -17.2% | OOS  13.3% 0.77 -20.6% | ex-2020  18.4% 0.89 | ex best 10 days  13.8% 0.72 | +187% +30% -4% +52% +62% -14% +4%
+  leg alone: btc sleeve (gated)     20.6% 1.04 -16.3% | IS  23.7% 1.10 -15.0% | OOS  16.7% 0.96 -16.3% | ex-2020  16.7% 0.98 | ex best 10 days   5.4% 0.41 | +52% +9% -4% +52% +62% -6% +4%
+  main weights, gated BTC legs      61.3% 2.89 -12.5% | IS  65.2% 2.92  -9.4% | OOS  56.4% 2.86 -12.5% | ex-2020  56.3% 2.87 | ex best 10 days  49.5% 2.63 | +101% +18% +70% +90% +36% +74% +62%
+  refit mix, gated BTC legs         56.8% 3.00 -11.1% | IS  60.4% 3.10  -8.4% | OOS  52.2% 2.88 -11.1% | ex-2020  51.5% 2.97 | ex best 10 days  46.6% 2.75 | +100% +18% +70% +71% +26% +73% +63%
+    overlays: shares 66%, buyback 16%, bull call 4%, btc sleeve gated 16%, btc sleeve 12%, btc capitulation 28%
+
+=== 47: IBIT 0.20-delta weekly covered call on the BTC sleeve ===
+  Fridays with a 5-9 day IBIT call: 166 (2024-11-22..2026-12-11); median delta 0.19, strike/spot 1.056, credit 49 bp, IV 41%
+  btc sleeve gated: 30 calls written, 20 bought back early; per call median +48 bp, hit 97%, worst -55 bp, sum +17.5%
+  btc sleeve: 30 calls written, 20 bought back early; per call median +48 bp, hit 97%, worst -55 bp, sum +17.5%
+  per month (btc sleeve leg weeks): month IBIT return | covered-call P&L per $1 | calls
+    2024-11 IBIT  +38.8% | calls +4.96% | n 3
+    2024-12 IBIT   -3.9% | calls +3.16% | n 3
+    2025-01 IBIT   +8.8% | calls +0.72% | n 1
+    2025-05 IBIT  +11.1% | calls +1.21% | n 4
+    2025-07 IBIT   +8.3% | calls +1.82% | n 5
+    2025-09 IBIT   +5.8% | calls +0.24% | n 1
+    2025-10 IBIT   -4.2% | calls +0.95% | n 3
+    2026-05 IBIT   -3.9% | calls +0.75% | n 2
+    2026-08 IBIT  +25.3% | calls +1.12% | n 2
+    2026-09 IBIT   +6.0% | calls +2.16% | n 5
+    2026-10 IBIT   -8.4% | calls +0.38% | n 1
+  rally months (IBIT > +10%): n 3, call P&L sum +7.3% | other months: n 8, sum +10.2%
+
+== 47 BTC sleeve legs plus the IBIT covered call
+  leg alone: btc sleeve gated (base)  29.5% 1.17 -21.5% | IS  44.0% 1.42 -17.2% | OOS  12.9% 0.75 -21.5% | ex-2020  15.7% 0.80 | ex best 10 days  11.5% 0.63 | +187% +30% +0% +28% +62% -15% +4%
+  leg alone: btc sleeve gated + covered call  32.3% 1.26 -17.2% | IS  44.0% 1.42 -17.2% | OOS  18.5% 1.02 -15.7% | ex-2020  18.6% 0.91 | ex best 10 days  14.0% 0.73 | +187% +30% +0% +28% +71% -11% +9%
+  leg alone: btc sleeve (base)      32.1% 1.24 -20.6% | IS  48.8% 1.51 -17.2% | OOS  13.3% 0.77 -20.6% | ex-2020  18.4% 0.89 | ex best 10 days  13.8% 0.72 | +187% +30% -4% +52% +62% -14% +4%
+  leg alone: btc sleeve + covered call  35.0% 1.32 -17.2% | IS  48.8% 1.51 -17.2% | OOS  19.0% 1.04 -15.6% | ex-2020  21.3% 1.00 | ex best 10 days  16.3% 0.82 | +187% +30% -4% +52% +71% -10% +9%
+  main weights, legs + covered call  68.7% 3.02 -12.5% | IS  77.4% 3.10  -9.4% | OOS  58.2% 2.92 -12.5% | ex-2020  58.8% 2.86 | ex best 10 days  56.3% 2.76 | +159% +26% +70% +90% +39% +73% +65%
+  refit mix, legs + covered call    68.7% 3.02 -12.5% | IS  77.4% 3.10  -9.4% | OOS  58.2% 2.92 -12.5% | ex-2020  58.8% 2.86 | ex best 10 days  56.3% 2.76 | +159% +26% +70% +90% +39% +73% +65%
+    overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44%
+
+=== 49: hour-of-day execution of BTC sleeve entries and exits ===
+  entrys: n IS 12, OOS 14 (offsets in hours from the modeled UTC-close fill)
+    offset -14h (best IS) IS med +440.6 bp mean +414.5 hit 100% | OOS med   +7.6 mean  +47.9 hit 55%
+    offset  -9h           IS med  -21.0 bp mean  +83.3 hit 46% | OOS med  +70.4 mean  +38.3 hit 67%
+    offset  -3h           IS med  +50.2 bp mean  +94.1 hit 89% | OOS med  -10.7 mean  -17.4 hit 22%
+    offset +14h           IS med  -85.4 bp mean -175.5 hit 29% | OOS med  +19.6 mean  -50.5 hit 60%
+    offset +15h           IS med  -86.6 bp mean -157.9 hit 40% | OOS med   -7.2 mean   -1.5 hit 38%
+    offset +20h           IS med  -94.8 bp mean -121.3 hit 38% | OOS med  -84.4 mean -100.3 hit 29%
+    (OOS best offset would be -19h: OOS med +183.2 bp; IS med there +351.5 bp)
+    best-IS offset, size-weighted saving per year on the leg: IS +704 bp, OOS +239 bp
+  exits: n IS 13, OOS 17 (offsets in hours from the modeled UTC-close fill)
+    offset  -9h           IS med  +47.7 bp mean  +37.8 hit 50% | OOS med  +25.1 mean  +84.6 hit 75%
+    offset  -3h           IS med  -23.1 bp mean   +5.1 hit 40% | OOS med   +4.9 mean   +3.5 hit 60%
+    offset +14h           IS med  -28.2 bp mean   -7.9 hit 33% | OOS med  -53.5 mean -139.2 hit 25%
+    offset +15h           IS med  +44.6 bp mean   -1.1 hit 50% | OOS med  -68.7 mean  -33.8 hit 29%
+    offset +20h (best IS) IS med  +96.2 bp mean +211.1 hit 83% | OOS med  +12.6 mean -125.0 hit 67%
+    (OOS best offset would be -23h: OOS med +109.9 bp; IS med there +41.8 bp)
+    best-IS offset, size-weighted saving per year on the leg: IS +209 bp, OOS -84 bp
+
+=== 50: miner basket (MARA, RIOT, CLSK) 5-day return minus BTC's ===
+  spread available 2020-11-04..; IS tercile cut-offs -4.1% / +5.5% (T1 = miners lag BTC)
+    BTC next 5 sessions IS  T1 n   42 med  148.3 p10  -676.0 hit 62% | T2 n   41 med   32.9 p10  -615.2 hit 56% | T3 n   42 med  178.6 p10  -838.6 hit 62%
+    BTC next 5 sessions OOS T1 n   47 med   68.8 p10  -702.6 hit 60% | T2 n   46 med  -43.4 p10  -540.0 hit 43% | T3 n   28 med   97.3 p10  -595.3 hit 61%
+  miner spread tercile (T1 = miners lag BTC): BTC sleeve leg on held sessions, by group (daily bp, Sharpe)
+    IS  1.0 n   62 mean   45.2 med   49.2 Sharpe  1.89 | 2.0 n   65 mean   43.0 med    7.8 Sharpe  1.81 | 3.0 n  121 mean   92.4 med   31.9 Sharpe  3.26
+    OOS 1.0 n   57 mean   49.2 med   18.9 Sharpe  2.53 | 2.0 n   56 mean   70.9 med    1.4 Sharpe  3.32 | 3.0 n   51 mean   21.2 med   13.9 Sharpe  1.39
+  worst IS tercile for the sleeve: T2 (IS daily Sharpe {1.0: 0.119, 2.0: 0.114, 3.0: 0.206})
+
+== 50 sleeve off in miner tercile T2 (picked in IS): BTC sleeve legs scaled to 93% on average on their active days, cut on 35 active days (18 OOS)
+  leg alone: btc sleeve gated (base)  29.5% 1.17 -21.5% | IS  44.0% 1.42 -17.2% | OOS  12.9% 0.75 -21.5% | ex-2020  15.7% 0.80 | ex best 10 days  11.5% 0.63 | +187% +30% +0% +28% +62% -15% +4%
+  leg alone: btc sleeve gated (gated)  26.9% 1.11 -20.5% | IS  42.2% 1.39 -17.3% | OOS   9.5% 0.61 -20.5% | ex-2020  14.4% 0.76 | ex best 10 days   9.3% 0.54 | +164% +28% +0% +33% +52% -14% -0%
+  leg alone: btc sleeve (base)      32.1% 1.24 -20.6% | IS  48.8% 1.51 -17.2% | OOS  13.3% 0.77 -20.6% | ex-2020  18.4% 0.89 | ex best 10 days  13.8% 0.72 | +187% +30% -4% +52% +62% -14% +4%
+  leg alone: btc sleeve (gated)     28.9% 1.16 -19.8% | IS  45.8% 1.46 -17.3% | OOS   9.9% 0.62 -19.8% | ex-2020  16.5% 0.83 | ex best 10 days  11.0% 0.61 | +164% +28% -4% +53% +52% -13% -0%
+  main weights, gated BTC legs      65.8% 2.93 -13.2% | IS  76.2% 3.07  -9.4% | OOS  53.4% 2.73 -13.2% | ex-2020  56.5% 2.78 | ex best 10 days  53.6% 2.67 | +150% +25% +70% +92% +33% +71% +59%
+  refit mix, gated BTC legs         65.1% 2.95 -12.8% | IS  75.2% 3.10  -9.1% | OOS  52.9% 2.75 -12.8% | ex-2020  55.8% 2.80 | ex best 10 days  53.0% 2.69 | +149% +25% +69% +90% +32% +70% +60%
+    overlays: shares 74%, buyback 20%, bull call 4%, btc sleeve gated 16%, btc sleeve 20%, btc capitulation 44%
+
+=== 52: BTC on US CPI days ===
+  CPI days with DVOL: 68 (2021-04-13..)
+    2021-04-13 implied  4.4% realized  6.0% ratio 1.36
+    2021-05-12 implied  4.5% realized 13.3% ratio 2.94
+    2021-06-10 implied  5.5% realized  1.9% ratio 0.35
+    2021-07-13 implied  4.7% realized  1.1% ratio 0.23
+    2021-08-11 implied  5.4% realized  0.2% ratio 0.03
+    2021-09-14 implied  4.8% realized  4.7% ratio 0.98
+    2021-10-13 implied  4.9% realized  2.4% ratio 0.49
+    2021-11-10 implied  4.4% realized  3.1% ratio 0.71
+    2021-12-10 implied  4.7% realized  0.9% ratio 0.18
+    2022-01-12 implied  3.9% realized  2.7% ratio 0.69
+    2022-02-10 implied  3.7% realized  2.0% ratio 0.55
+    2022-03-10 implied  4.2% realized  6.2% ratio 1.46
+    2022-04-12 implied  3.6% realized  1.4% ratio 0.38
+    2022-05-11 implied  4.3% realized  6.4% ratio 1.49
+    2022-06-10 implied  3.8% realized  3.4% ratio 0.91
+    2022-07-13 implied  4.5% realized  4.6% ratio 1.02
+    2022-08-10 implied  3.9% realized  3.4% ratio 0.87
+    2022-09-13 implied  4.1% realized 10.4% ratio 2.52
+    2022-10-13 implied  3.7% realized  1.1% ratio 0.31
+    2022-11-10 implied  6.0% realized 10.0% ratio 1.67
+    2022-12-13 implied  3.2% realized  3.2% ratio 1.01
+    2023-01-12 implied  2.5% realized  4.9% ratio 1.97
+    2023-02-14 implied  2.7% realized  1.9% ratio 0.73
+    2023-03-14 implied  3.3% realized  2.3% ratio 0.70
+    2023-04-12 implied  3.1% realized  1.0% ratio 0.33
+    2023-05-10 implied  2.7% realized  0.1% ratio 0.04
+    2023-06-13 implied  2.4% realized  0.1% ratio 0.05
+    2023-07-12 implied  2.3% realized  0.8% ratio 0.34
+    2023-08-10 implied  2.0% realized  0.4% ratio 0.21
+    2023-09-13 implied  2.3% realized  1.5% ratio 0.64
+    2023-10-12 implied  1.9% realized  0.4% ratio 0.22
+    2023-11-14 implied  2.9% realized  2.5% ratio 0.86
+    2023-12-12 implied  2.9% realized  0.6% ratio 0.20
+    2024-01-11 implied  3.3% realized  0.7% ratio 0.21
+    2024-02-13 implied  2.8% realized  0.4% ratio 0.15
+    2024-03-12 implied  4.3% realized  0.9% ratio 0.20
+    2024-04-10 implied  3.9% realized  2.1% ratio 0.55
+    2024-05-15 implied  2.9% realized  7.2% ratio 2.46
+    2024-06-12 implied  2.7% realized  1.4% ratio 0.51
+    2024-07-11 implied  2.5% realized  0.7% ratio 0.26
+    2024-08-14 implied  3.0% realized  3.2% ratio 1.07
+    2024-09-11 implied  3.0% realized  0.5% ratio 0.17
+    2024-10-10 implied  2.9% realized  0.5% ratio 0.17
+    2024-11-13 implied  3.0% realized  2.7% ratio 0.90
+    2024-12-11 implied  3.1% realized  4.6% ratio 1.48
+    2025-01-15 implied  3.2% realized  4.0% ratio 1.25
+    2025-02-12 implied  2.8% realized  2.2% ratio 0.76
+    2025-03-12 implied  3.1% realized  0.9% ratio 0.29
+    2025-04-10 implied  2.8% realized  3.7% ratio 1.34
+    2025-05-13 implied  2.4% realized  1.3% ratio 0.53
+    2025-06-11 implied  2.2% realized  1.5% ratio 0.67
+    2025-07-15 implied  2.1% realized  1.8% ratio 0.85
+    2025-08-12 implied  1.9% realized  1.2% ratio 0.63
+    2025-09-11 implied  1.9% realized  1.3% ratio 0.69
+    2025-10-24 implied  2.4% realized  0.8% ratio 0.35
+    2025-12-18 implied  2.5% realized  0.8% ratio 0.34
+    2026-01-13 implied  2.2% realized  4.4% ratio 2.04
+    2026-02-13 implied  2.9% realized  3.8% ratio 1.32
+    2026-03-11 implied  2.9% realized  0.3% ratio 0.12
+    2026-04-10 implied  2.3% realized  1.6% ratio 0.70
+    2026-05-12 implied  2.0% realized  1.5% ratio 0.76
+    2026-06-10 implied  2.4% realized  0.4% ratio 0.15
+    2026-07-14 implied  2.0% realized  4.3% ratio 2.15
+    2026-08-12 implied  1.9% realized  0.2% ratio 0.10
+    2026-09-11 implied  2.1% realized  0.9% ratio 0.41
+    2026-10-14 implied  2.0% realized  1.8% ratio 0.90
+    2026-11-10 implied  2.1% realized  2.1% ratio 1.01
+    2026-12-10 implied  3.6% realized  7.2% ratio 1.98
+  IS 2021-23: CPI n 33 median ratio 0.69, share > 1 27% | other days n 979 median 0.41, share > 1 16%
+  OOS 2024+: CPI n 35 median ratio 0.67, share > 1 29% | other days n 1055 median 0.48, share > 1 22%
+  CPI session (1) vs other (0): BTC sleeve leg on held sessions, by group (daily bp, Sharpe)
+    IS  0.0 n  313 mean   65.0 med   41.0 Sharpe  2.49 | 1.0 n   10 mean  106.2 med   -6.4 Sharpe  3.79
+    OOS 0.0 n  154 mean   51.6 med   16.1 Sharpe  2.67 | 1.0 n   10 mean   -9.1 med  -82.9 Sharpe -0.89
+    sleeve on CPI sessions IS: n 10, sum +10.6%, worst -3.5%, best +10.6%
+    sleeve on CPI sessions OOS: n 10, sum -0.9%, worst -1.8%, best +2.6%
+
+== 52 sleeve paused on CPI sessions: BTC sleeve legs scaled to 96% on average on their active days, cut on 20 active days (10 OOS)
+  leg alone: btc sleeve gated (base)  29.5% 1.17 -21.5% | IS  44.0% 1.42 -17.2% | OOS  12.9% 0.75 -21.5% | ex-2020  15.7% 0.80 | ex best 10 days  11.5% 0.63 | +187% +30% +0% +28% +62% -15% +4%
+  leg alone: btc sleeve gated (gated)  27.2% 1.11 -22.3% | IS  40.2% 1.34 -22.3% | OOS  12.3% 0.73 -19.6% | ex-2020  13.4% 0.71 | ex best 10 days   9.6% 0.55 | +187% +16% +0% +30% +57% -14% +4%
+  leg alone: btc sleeve (base)      32.1% 1.24 -20.6% | IS  48.8% 1.51 -17.2% | OOS  13.3% 0.77 -20.6% | ex-2020  18.4% 0.89 | ex best 10 days  13.8% 0.72 | +187% +30% -4% +52% +62% -14% +4%
+  leg alone: btc sleeve (gated)     29.5% 1.17 -22.3% | IS  44.9% 1.43 -22.3% | OOS  12.1% 0.72 -19.9% | ex-2020  15.8% 0.80 | ex best 10 days  11.6% 0.63 | +187% +16% -4% +54% +57% -14% +4%
+  main weights, gated BTC legs      66.1% 2.94 -13.0% | IS  75.9% 3.07 -10.5% | OOS  54.4% 2.76 -13.0% | ex-2020  56.1% 2.77 | ex best 10 days  53.9% 2.68 | +159% +20% +70% +92% +34% +71% +61%
+  refit mix, gated BTC legs         65.2% 2.96 -12.6% | IS  74.7% 3.10 -10.0% | OOS  53.7% 2.78 -12.6% | ex-2020  55.3% 2.79 | ex best 10 days  53.3% 2.70 | +156% +20% +68% +91% +33% +70% +61%
+    overlays: shares 70%, buyback 20%, bull call 4%, btc sleeve gated 14%, btc sleeve 22%, btc capitulation 44%

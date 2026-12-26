@@ -47,3 +47,11 @@ All on the Friday 0.20-delta QQQ weekly put, sold at the bid, bought back at the
 
 Weak lead, too few events for a sleeve: core CPI below consensus is followed by VNQ +1.9% median over the next 5 days
 in-sample (n 11) and +1.0% out of sample (n 12) (`reports/ideas100_unblocked_macro.md`).
+
+## IBIT weekly covered call on the BTC sleeve (new idea 47, 2026-12-26)
+
+While the main strategy holds its BTC sleeve, also sell a 0.20-delta weekly IBIT call. Buy it back when the sleeve exits.
+- 30 calls, 2024-11 to 2026-12: median +48 bp per call, 97% winners, worst -55 bp; it also earned money in rally months.
+- Main strategy with it: 68.7 / 3.02 / -12.5 vs 67.3 / 2.97. OOS 58.2 / 2.92 vs 55.3 / 2.80; without the top 10 days, 56.3 vs 55.0.
+- Caveats: only 30 calls, all out of sample; no daily mark; assumes IBIT tracks spot BTC. Paper-trade before live.
+- Report: `engine/reports/ideas100b_46_52_crypto.md`.
