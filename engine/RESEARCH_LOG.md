@@ -18184,3 +18184,9 @@ Follow-ups: stack's idle half to overlays = IS-only gain (OOS 55.1 vs 55.3); noi
 below VXN 20 stack slice to QQQ shares = 69.3 / 2.99, OOS 56.3 / 2.75 (marginal lead; VXN < 15 only 1 day since 2020; stack still
 Sharpe 3.46 IS at VXN 15-20). Bootstrap: CAGR 48 / 68 / 90%, P(DD < -20%) 2%; IS-resampled refits read OOS give median 53.5% / 2.60
 (all above stack alone 41.1 / 2.40), adopted OOS near the top of that range: expect ~50%, Sharpe ~2.6.
+
+## 2026-12-26 main strategy with a real wheel: resize rules (reports/mix_resize.md)
+Buying back a ~0.20 delta 7-day QQQ put at 15:50 costs median 0.61 bp of strike (90th pct 3.42; 2022 worst). Resize rules on the
+main strategy (2 bp): daily 67.3 / 2.97, OOS 55.3; band 10% 67.3 / 2.97, OOS 54.8 (overlays cut 10% of days); shrink any day, grow
+on the weekly roll 64.7 / 2.92, OOS 52.1; weekly only 60.9 / 2.88, OOS 45.2. Early buy-back needed (user idea confirmed). Shares
+leg 2%/trade instead of 3.6%: -1.7 CAGR points (65.6 / 2.93, OOS 54.2).
