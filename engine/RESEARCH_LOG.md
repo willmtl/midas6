@@ -18489,3 +18489,6 @@ Sharpe 3.17, OOS 3.00, ex10 2.92, DD -8.9% (main 69.2 / 2.99). Lower-risk point 
 - Buyback cap 12%/name + GLD 10% at x1.10 gross: 69.2 / 3.01 / -10.5 vs main 69.2 / 2.99 / -13.0; OOS 58.6 / -10.5. Holds at 3% borrow spread and with best 10 days removed.
 - DD cut is one episode (2024-03); other drawdowns unchanged. Needs 10% margin. Not wired into plan_live.
 - follow-up (226) market-cap weighting: equal-weight count stays best (IWM/QQQ/SPY +4.90/+5.53/+4.55, placebo 0-0.3%); market cap +3.02/+3.04/+2.85 (placebo 3-19%), sqrt cap in between, dollar volume fails. Hard-to-borrow names are small, so cap weighting empties the signal. Report: engine/reports/market_borrow_stress.md
+
+## 2026-12-26 SPX box vs IBKR margin, live (reports/box_rate.md)
+- Box mid 4.76% (3m) / 4.97% (6m) / 5.21% (1y) vs IBKR 5.64% (<$100k) / 5.14% ($100k-1M) / 4.64% ($1M+). Box helps only the first $100k, 0.4-0.9 pt. Recheck on a normal day.
