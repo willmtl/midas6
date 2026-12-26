@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/app/engine/experiments/oil/ovx_puts.py", line 10, in <module>
+    from engine.experiments.oil._lib import FEE, chains, closes, spot, put_delta, stats
+  File "/app/engine/experiments/oil/_lib.py", line 5, in <module>
+    from scipy.optimize import brentq
+ModuleNotFoundError: No module named 'scipy'
