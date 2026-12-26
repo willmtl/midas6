@@ -3,13 +3,14 @@
 (submissions, cached edgar/sic/<cik>; backend/bb/sic.json reused) bucketed by the EDGES map of backend/fcf_full.py.
 Per sector: hard-to-borrow share (fee >= 5%) -> 252-day z -> dip + stress rule (stress > IS 80th pct, ETF past 20 sessions
 < IS 33rd pct, hold 20, no overlap, 2 bp a side) on the sector SPDR, vs the same rule with the whole-universe z;
-plus a sector-balanced market z (mean of sector z) on IWM / QQQ / SPY. 300-draw circular-shift placebo.
+plus a sector-balanced market z (mean of sector z) on IWM / QQQ / SPY. Each sector also market-cap weighted inside
+(user idea; SEC dei shares outstanding usable 10 days after its date x previous raw close, 50M-5T band, as _mcap). 300-draw circular-shift placebo.
 Shortcut: tickers map to today's SEC CIK/SIC, so a reused ticker can land in the wrong sector.
   deck-stack exec backend -- timeout 4h python -W ignore -m engine.experiments.market_borrow_stress_sector"""
 import bisect, json, numpy as np, pandas as pd
 from pathlib import Path
 import engine.data as D
-from engine.experiments.short_squeeze_warn import sec_get, cik_of
+from engine.experiments.short_squeeze_warn import sec_get, cik_of, shares_out
 
 B = pd.read_parquet('engine/.cache/iborrowdesk/usa.parquet', columns=['ticker', 'date', 'fee'])
 B['ticker'] = B.ticker.astype(str)
@@ -38,23 +39,33 @@ def sic_of(c):
         try: return pd.DataFrame({'sic': [json.loads(sec_get(f'https://data.sec.gov/submissions/CIK{int(c):010d}.json')).get('sic') or '']})
         except Exception: return pd.DataFrame({'sic': ['']})
     return str(D._cached(f'edgar/sic/{int(c)}', build).sic.iloc[0])
-SEC = {}
+SEC, SH = {}, {}
 for n, t in enumerate(F.columns):
     if n % 500 == 0: print(n, flush=True)
     try: c = cik_of(t, cmap)
     except Exception: c = None
     s = sic_of(c) if c else ''
+    if c:
+        try:
+            v = shares_out(c)
+            if len(v): SH[t] = v.set_axis(v.index + pd.Timedelta(days=10))
+        except Exception: pass
     SEC[t] = EDGES[max(bisect.bisect_right(KEYS, int(s)) - 1, 0)][1] if str(s).isdigit() else 'unknown'
 sec = pd.Series(SEC)
 H = (F >= 5).astype(float).where(F.notna())
 S = pd.DataFrame({k: H.loc[:, sec.index[sec == k]].mean(1) for k in sorted(set(sec))})
 N = pd.DataFrame({k: H.loc[:, sec.index[sec == k]].notna().sum(1) for k in S})
 S['whole universe'] = H.mean(1)
+SO = pd.DataFrame({t: v[~v.index.duplicated()].reindex(v.index.union(F.index)).ffill().reindex(F.index) for t, v in SH.items()}).reindex(columns=F.columns)
+MC = (SO * C.shift(1).reindex(index=F.index, columns=F.columns)).where(lambda x: x.between(5e7, 5e12)).where(F.notna())
+for k in sorted(set(sec)):
+    m = MC.loc[:, sec.index[sec == k]]; S[k + ' mcap'] = (m * H[m.columns]).sum(1) / m.sum(1).replace(0, np.nan)
+S['whole universe mcap'] = (MC * H).sum(1) / MC.sum(1).replace(0, np.nan)
 S = S[F.notna().sum(1) >= 300]; N = N.reindex(S.index)
 S.to_csv('engine/reports/market_borrow_stress_sector_rows.csv')
 Z = (S - S.rolling(252, 120).mean().shift(1)) / S.rolling(252, 120).std().shift(1)
 secs = [k for k in ETF if N[k].median() >= 30]
-Z['sector-balanced'] = Z[secs].mean(1)
+Z['sector-balanced'] = Z[secs].mean(1); Z['sector-balanced mcap'] = Z[[k + ' mcap' for k in secs]].mean(1)
 Z = Z.dropna(subset=['whole universe'])
 idx = Z.index; IS = idx < '2024-01-01'; n = len(idx)
 def trades(sig, Ox, Cx, h=20):
@@ -76,16 +87,19 @@ def test(z, etf):
                f'IS {r[~o].median() * 100:+5.2f} OOS n {o.sum()} {r[o].median() * 100:+5.2f} | placebo >= real {(np.array(pl) >= r.median()).mean():5.1%}')
 out = ['names per sector (median/day): ' + ', '.join(f'{k} {N[k].median():.0f}' for k in N),
        'htb share medians: ' + ', '.join(f'{k} {S[k].median():.1%}' for k in S),
-       'corr of sector z with whole-universe z: ' + ', '.join(f'{k} {Z[k].corr(Z["whole universe"]):.2f}' for k in secs + ['sector-balanced']), '']
-own, mkt = [], []
+       'corr of sector z with whole-universe z: ' + ', '.join(f'{k} {Z[k].corr(Z["whole universe"]):.2f}' for k in secs + ['sector-balanced']),
+       'mcap coverage of universe names (median): ' + f'{(MC.notna().sum(1) / F.notna().sum(1)).median():.0%}', '']
+own, ownm, mkt = [], [], []
 for k in secs:
     if ETF[k] not in C or C[ETF[k]].reindex(idx).notna().mean() < .8: out.append(f'{k}: {ETF[k]} missing'); continue
     r1, a = test(Z[k], ETF[k]); r2, b = test(Z['whole universe'], ETF[k]); own.append(r1); mkt.append(r2)
-    out += [f'{k} ({ETF[k]})', f'  own-sector z    {a}', f'  whole-universe z {b}']
-own, mkt = pd.concat(own), pd.concat(mkt)
+    r3, m = test(Z[k + ' mcap'], ETF[k]); ownm.append(r3)
+    out += [f'{k} ({ETF[k]})', f'  own-sector z      {a}', f'  own-sector mcap z {m}', f'  whole-universe z  {b}']
+own, ownm, mkt = pd.concat(own), pd.concat(ownm), pd.concat(mkt)
 out += ['', f'pooled sector ETFs: own-sector z n {len(own)} med {own.median() * 100:+5.2f} ex-top5% {own[own < own.quantile(.95)].median() * 100:+5.2f} '
-        f'distinct entry dates {own.index.nunique()} | whole-universe z n {len(mkt)} med {mkt.median() * 100:+5.2f} ex-top5% {mkt[mkt < mkt.quantile(.95)].median() * 100:+5.2f} distinct dates {mkt.index.nunique()}', '']
+        f'distinct entry dates {own.index.nunique()} | whole-universe z n {len(mkt)} med {mkt.median() * 100:+5.2f} ex-top5% {mkt[mkt < mkt.quantile(.95)].median() * 100:+5.2f} distinct dates {mkt.index.nunique()}',
+        f'pooled own-sector mcap z n {len(ownm)} med {ownm.median() * 100:+5.2f} ex-top5% {ownm[ownm < ownm.quantile(.95)].median() * 100:+5.2f} distinct dates {ownm.index.nunique()}', '']
 for etf in ('IWM', 'QQQ', 'SPY'):
-    for k in ('whole universe', 'sector-balanced'):
-        out.append(f'{etf} {k:16s} {test(Z[k], etf)[1]}')
+    for k in ('whole universe', 'whole universe mcap', 'sector-balanced', 'sector-balanced mcap'):
+        out.append(f'{etf} {k:20s} {test(Z[k], etf)[1]}')
 print('\n'.join(out)); open('engine/reports/market_borrow_stress_sector.txt', 'w').write('\n'.join(out) + '\n')
