@@ -44,6 +44,7 @@ Point-in-time, write-once fetch caches (safe to share between worktrees):
 | `ports/port_teu_monthly.parquet` | Port of Los Angeles 2015 → and Long Beach 1996 → monthly TEUs (loaded/empty imports/exports) | port sites, Wayback |
 | `dow/` | Dow Jones Industrial Average changes 1896 → and membership at every change since 1999 (with tickers) | Wikipedia |
 | `lobbying/` | Senate LDA filings (> \$500k first, 2015 →) and client x quarter spend; fetch in progress via `lda_fetch.sh` | lda.gov API |
+| `sec_xbrl/` | SEC XBRL frames (31 tags, 2009-2026, latest filed value per period, not point-in-time), company_tickers, MSTR companyfacts, DEF 14A pledge hits 2010-2026 | data.sec.gov frames API, efts.sec.gov |
 | `backend/<name>/` | backend study panels (were `backend/_<name>/`): `alt` EODHD earnings/insider/sentiment, `bb` buyback/share-count panels, `intraday` EODHD 1m, `chain_SPY`, `0dte`, `flow`, `eflow`, `straddle`, `iv_month`, `iv_wk` option pulls; scripts run from `/app` read `engine/.cache/backend/<name>/` | EODHD, ThetaData, SEC (`backend/sharpe3_*_fetch.py`, `buyback_explore_prep.py`) |
 
 Everything else (top-level `*.csv`/`*.pkl`/`*.parquet`, `studies/`, `paper/`, `tv/`, `tools/`, `pydeps/`) is study
