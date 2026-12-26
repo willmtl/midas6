@@ -107,6 +107,10 @@ Deltas vs baseline 60.3 / 2.66 / -12.4, as IS / OOS / without top 10 days (CAGR 
   +4.5/+0.13, +0.6/+0.02, +2.2/+0.09; 137 events skipped (IS 73, OOS 64); -1.7% without its 10 best difference days; positive in
   6 of 7 years (2025 -1.9%); random control -1.2 OOS (4/20 seeds pass). Run-up skip alone fails OOS (-0.3). Paper first.
   Report: `engine/reports/ideas100d_355_365_buyback.md`.
+- **FRAGILE - double calendar 1.5x on cycles opened while VIX/VIX3M > 1.05 (idea 373):** 60.5 / 2.67 / -12.4; +0.2/+0.01 in IS,
+  OOS and without the top 10 days (1.25x +0.1, 2x +0.4/+0.02 agree), but only 6 gate cycles (2020 and 2025) and the gain is gone
+  without its own best days (-0.3%). Paper only. The other stack-leg ideas 366-372 and 374 are killed (the monthly 2/8% put spread,
+  the held-shares put spread, the 4x take profit and the ~7 DTE covered call all stay). Report: `engine/reports/ideas100d_366_374_stack.md`.
 
 ## Ideas 100d batch 375-381 (2026-12-27): BTC sleeves
 - **378 Gate confirmation for the gated BTC sleeve (FRAGILE):** the QQQ 200-day gate switches only after 2 consecutive closes.

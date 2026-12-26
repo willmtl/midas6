@@ -18831,3 +18831,18 @@ Report engine/reports/ideas100d_415_425_robust.md; script engine/experiments/ide
 - 423, each overlay without its 10 best trades: shares -0.7 / -0.01, buyback IS -3.5 / OOS -4.1, bull call IS -5.7, BTC sleeve gated IS -9.5 / OOS -3.3, BTC sleeve IS -14.6 / OOS -4.9, BTC capitulation (only 3 episodes) IS -4.7 / OOS -3.5. All still beat the stack alone. FLAG: the BTC legs rest on few episodes.
 - 424, IBKR paper fills: blocked, because there are no paper fills on disk (TWS is the live account with a read-only API).
 - 425, weights +-20%: every one-at-a-time move and 100% of 200 joint draws stay within 0.1 Sharpe (p5-p95 2.64-2.67). Robust. Peak use goes above 1 in 41% of joint draws (w0 sits at 0.98).
+
+## 2026-12-27 Ideas 366-374: stack option legs inside the main strategy (`engine/reports/ideas100d_366_374_stack.md`)
+Live stack rerun with extra rows (`engine/experiments/ideas100d/n366_374_stack.py` + `n366_374_inj.py`), swapped into the main, no
+refit; the rerun 4x row equals the logged stack exactly. Deltas vs baseline 60.3 / 2.66 (IS / OOS / without top 10 days, CAGR/Sharpe):
+- 366 drop the monthly 2/8% put spread: -1.6/-0.28, -0.9/-0.29, -1.8/-0.30, DD -14.2 (2022 -16.4%). Killed; the spread is not drag.
+- 367 drop the held-shares put spread: -3.4/+0.04, -5.0/+0.05, -3.6/+0.04 (DD -9.3, CAGR lower everywhere). Killed.
+- 368 re-centre the double calendar when QQQ passes a strike (69 re-centres, natural fills): -4.1/-0.18, -1.8/-0.04, -2.8/-0.13 vs hold. Killed.
+- 369 1.5x Friday + 1.5x Wednesday calendars from 2023: +0.3/+0.01, -1.2/-0.01, -0.4/+0.00. Killed.
+- 370 calendar 2x after 2 losing weeks: -0.0, -0.3/-0.01, -0.2/-0.01; 1 week worse, 3 weeks flat. Killed.
+- 371 put spread take profit 3x/5x/6x: all below the live 4x inside the main (3x IS -4.1/-0.17). Killed; 4x stays.
+- 372 15 shares-leg slots while assigned QQQ is held (10 trades dropped): -0.9/-0.06, -0.4/+0.00, -0.7/-0.03. Killed.
+- 373 calendar 1.5x on cycles opened while VIX/VIX3M > 1.05: +0.2/+0.01 in all three, neighbours 1.25x/2x agree, but 6 cycles and
+  -0.3% without its own best days. FRAGILE, paper only (in docs/ideas100_positive.md).
+- 374 assigned-shares 0.50 call at ~10 DTE: -7.3/-0.23, -1.9/-0.03, -4.4/-0.16; ~14 DTE +4.4/-0.05, -5.6/-0.47, -0.9/-0.23. Killed.
+Batch 326-374 done: positives 365 (sector-driven gap skip) and 365+355 (with the 5-day run-up skip); fragile 326, 348, 373.

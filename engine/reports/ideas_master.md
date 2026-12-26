@@ -385,15 +385,15 @@ Caveats: 12-25 #6, #28, #84, #87 beat the stack only on margin; `ideas100_rejudg
 | 363 | 2026-12-27 | 363 | High short-volume names | tested-refuted | ideas100d_355_365_buyback.md | short-volume top tercile 1.5x: OOS -0.1/-0.03; known for 194 of 665 |
 | 364 | 2026-12-27 | 364 | Filing time split | tested-refuted | ideas100d_355_365_buyback.md | after-close 1.5x: Sharpe -0.01/-0.01/-0.02; skip pre-market OOS -1.4 |
 | 365 | 2026-12-27 | 365 | Sector move filter | positive | ideas100d_355_365_buyback.md | skip sector-driven gap: +1.2/+0.03, +0.4/+0.01, +0.8/+0.02, 83 events, 30/70% neighbours agree; concentrated (-6.2% w/o own 10 best days) |
-| 366 | 2026-12-27 | 366 | Drop the monthly 2/8% put spread inside the main | untested | new_ideas_2026-12-27.md | |
-| 367 | 2026-12-27 | 367 | Drop the held-shares put spread inside the main | untested | new_ideas_2026-12-27.md | |
-| 368 | 2026-12-27 | 368 | Re-centre the double calendar when QQQ crosses a strike | untested | new_ideas_2026-12-27.md | |
-| 369 | 2026-12-27 | 369 | Wednesday-expiry double calendar as a second cycle | untested | new_ideas_2026-12-27.md | |
-| 370 | 2026-12-27 | 370 | Calendar size follows its own recent results | untested | new_ideas_2026-12-27.md | |
-| 371 | 2026-12-27 | 371 | Put spread take-profit inside the main | untested | new_ideas_2026-12-27.md | |
-| 372 | 2026-12-27 | 372 | Assigned shares count toward the shares-leg budget | untested | new_ideas_2026-12-27.md | |
-| 373 | 2026-12-27 | 373 | Calendar on the overlays-x0.5 days kept at full size | untested | new_ideas_2026-12-27.md | |
-| 374 | 2026-12-27 | 374 | Assigned-shares call at the next weekly vs the same-day expiry | untested | new_ideas_2026-12-27.md | |
+| 366 | 2026-12-27 | 366 | Drop the monthly 2/8% put spread inside the main | killed | ideas100d_366_374_stack.md | drop monthly put spread: -1.6/-0.28, -0.9/-0.29, -1.8/-0.30; DD -14.2 |
+| 367 | 2026-12-27 | 367 | Drop the held-shares put spread inside the main | killed | ideas100d_366_374_stack.md | drop held-shares spread: CAGR -3.4/-5.0/-3.6 (Sharpe +0.04, DD -9.3) |
+| 368 | 2026-12-27 | 368 | Re-centre the double calendar when QQQ crosses a strike | killed | ideas100d_366_374_stack.md | 69 re-centres: -4.1/-0.18, -1.8/-0.04, -2.8/-0.13 vs hold |
+| 369 | 2026-12-27 | 369 | Wednesday-expiry double calendar as a second cycle | killed | ideas100d_366_374_stack.md | 1.5x Fri + 1.5x Wed from 2023: +0.3/+0.01, -1.2/-0.01, -0.4/+0.00 |
+| 370 | 2026-12-27 | 370 | Calendar size follows its own recent results | killed | ideas100d_366_374_stack.md | 2x after 2 losing weeks: -0.0, -0.3/-0.01, -0.2/-0.01; neighbours flat/negative |
+| 371 | 2026-12-27 | 371 | Put spread take-profit inside the main | killed | ideas100d_366_374_stack.md | take 3x/5x/6x all below 4x inside the main |
+| 372 | 2026-12-27 | 372 | Assigned shares count toward the shares-leg budget | killed | ideas100d_366_374_stack.md | 15 slots while held: -0.9/-0.06, -0.4/+0.00, -0.7/-0.03 |
+| 373 | 2026-12-27 | 373 | Calendar on the overlays-x0.5 days kept at full size | fragile | ideas100d_366_374_stack.md | calendar 1.5x on gate cycles +0.2/+0.01 all splits, neighbours agree, only 6 cycles, gone w/o best days |
+| 374 | 2026-12-27 | 374 | Assigned-shares call at the next weekly vs the same-day expiry | killed | ideas100d_366_374_stack.md | call ~10 DTE -7.3/-0.23, -1.9/-0.03, -4.4/-0.16; ~14 DTE OOS -5.6/-0.47 |
 | 375 | 2026-12-27 | 375 | Froth trim on the ungated BTC sleeve | tested-refuted | ideas100d_375_381_btc_sleeves.md | 2.0/1.6: IS -1.4, OOS +0.0, ex-top10 -0.7; 1 episode (2021) |
 | 376 | 2026-12-27 | 376 | Stablecoin supply growth as a size-up for the gated sleeve | tested-refuted | ideas100d_375_381_btc_sleeves.md | IS +1.6 / -0.01, OOS -0.0 / -0.01, ex-top10 +0.4 / -0.01; random-shift control beats rule OOS |
 | 377 | 2026-12-27 | 377 | Capitulation sleeve entered in three tranches | tested-neutral | ideas100d_375_381_btc_sleeves.md | DCA already gradual: ~0 everywhere; lump variant 2020 episode -2.5% |
