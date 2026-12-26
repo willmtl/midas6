@@ -18162,3 +18162,8 @@ Result: 27 of 60 kept a positive out-of-sample edge, coin-flip median 30 (95th p
 ## (237) polymm: who wins on BTC/ETH up/down, 24 h of public trades (2026-12-26)
 - 764 windows, 7,644 wallets. Top earners are market-making bots: +$3k to +$11.5k a day each, thousands of 10-40 share fills near 0.50, 400-690 windows each, win 58-68% of windows, few fills in the last 60 s. One late favourite buyer +$3.3k (median price 0.92); the biggest loser does the same thing (-$11.2k).
 - Market making pays for someone at our size; our simulated maker loses, so the gap is fair value/speed. Fees not included; maker or taker unknown. Report: `reports/polymm_wallets_1.md`.
+
+## (238) polymm: reverse-engineering top wallet 0x9efda3d6 (2026-12-26)
+- 15,762 of its 12-25 fills lined up with our recording: almost only BTC 5m, 20-share clips, about 885 shares per window, ends nearly flat (median net 17), direction a coin flip.
+- Both maker (3,372 matched fills) and taker (8,512); both have small positive edge vs our fair value (+0.4/+0.6c) and +0.5c 30 s markout, where our simulated maker gets -1.5c. Taker edge below the 1.25c fee: his fair value is better than ours or he has a rebate tier.
+- +$11.5k on 405 windows before fees, median +$7.20. Can't mirror live (no wallet in the feed); copy the style instead. Report: `reports/polymm_copycat_1.md`.
