@@ -358,22 +358,22 @@ Caveats: 12-25 #6, #28, #84, #87 beat the stack only on margin; `ideas100_rejudg
 | 336 | 2026-12-27 | 336 | Second-day hold before arming | tested-refuted | ideas100d_326_338_signals.md | kept and removed same quality |
 | 337 | 2026-12-27 | 337 | Quiet pullback in single names | tested-refuted | ideas100d_326_338_signals.md | -3.1 IS CAGR |
 | 338 | 2026-12-27 | 338 | Pullback speed split | tested-refuted | ideas100d_326_338_signals.md | fast pullbacks are the best OOS; slow fail OOS |
-| 339 | 2026-12-27 | 339 | Insider purchase in the last 90 days | untested | new_ideas_2026-12-27.md | |
-| 340 | 2026-12-27 | 340 | Big buyback authorization in the last 90 days | untested | new_ideas_2026-12-27.md | |
-| 341 | 2026-12-27 | 341 | Off-exchange short-volume ratio on the pullback days | untested | new_ideas_2026-12-27.md | |
-| 342 | 2026-12-27 | 342 | Call open interest building on the signal day | untested | new_ideas_2026-12-27.md | |
-| 343 | 2026-12-27 | 343 | Implied-volatility term inversion on the pullback | untested | new_ideas_2026-12-27.md | |
-| 344 | 2026-12-27 | 344 | News tone on the signal day | untested | new_ideas_2026-12-27.md | |
-| 345 | 2026-12-27 | 345 | 8-K on the signal day | untested | new_ideas_2026-12-27.md | |
-| 346 | 2026-12-27 | 346 | Sector ETF already rallied | untested | new_ideas_2026-12-27.md | |
-| 347 | 2026-12-27 | 347 | Options volume on the signal day | untested | new_ideas_2026-12-27.md | |
-| 348 | 2026-12-27 | 348 | Replace stale losers when the 20 slots are full | untested | new_ideas_2026-12-27.md | |
-| 349 | 2026-12-27 | 349 | Slot size by the name's typical holding time | untested | new_ideas_2026-12-27.md | |
-| 350 | 2026-12-27 | 350 | Name hit-rate weighting | untested | new_ideas_2026-12-27.md | |
-| 351 | 2026-12-27 | 351 | Name cooldown after three straight losses | untested | new_ideas_2026-12-27.md | |
-| 352 | 2026-12-27 | 352 | No re-entry right after a loss in the same name | untested | new_ideas_2026-12-27.md | |
-| 353 | 2026-12-27 | 353 | Slot size by market-wide pullback count | untested | new_ideas_2026-12-27.md | |
-| 354 | 2026-12-27 | 354 | Shares-leg cap tied to QQQ trend | untested | new_ideas_2026-12-27.md | |
+| 339 | 2026-12-27 | 339 | Insider purchase in the last 90 days | tested-refuted | ideas100d_339_347_confirmation.md | 47 trades 1.5x: -0.3/+0.1/-0.9 CAGR, IS Sharpe -0.10; insider-bought trades weaker IS |
+| 340 | 2026-12-27 | 340 | Big buyback authorization in the last 90 days | tested-refuted | ideas100d_339_347_confirmation.md | no sample: press-release buyback parse hits 0 of 162 live trades in 90 days |
+| 341 | 2026-12-27 | 341 | Off-exchange short-volume ratio on the pullback days | tested-refuted | ideas100d_339_347_confirmation.md | -1.6/-1.4/-1.7 CAGR; removed trades still +11.4% |
+| 342 | 2026-12-27 | 342 | Call open interest building on the signal day | blocked | ideas100d_339_347_confirmation.md | open_interest covers 38 tickers, OI known for 30 of 162 trades; 10 flagged, no effect |
+| 343 | 2026-12-27 | 343 | Implied-volatility term inversion on the pullback | tested-refuted | ideas100d_339_347_confirmation.md | -0.3/-1.4/-0.8 CAGR; inverted cohort better OOS |
+| 344 | 2026-12-27 | 344 | News tone on the signal day | blocked | ideas100d_339_347_confirmation.md | GDELT name match 2-32 trades a year (< 30 rule); info filters fail |
+| 345 | 2026-12-27 | 345 | 8-K on the signal day | tested-refuted | ideas100d_339_347_confirmation.md | IS-chosen 8-K cohort 1.25x: -0.5/-0.0/-0.9; OOS cohort 6 trades +5% |
+| 346 | 2026-12-27 | 346 | Sector ETF already rallied | tested-refuted | ideas100d_339_347_confirmation.md | +0.2/-0.8/-0.7; sector-beta days are the better trades |
+| 347 | 2026-12-27 | 347 | Options volume on the signal day | tested-refuted | ideas100d_339_347_confirmation.md | 4-8 trades flagged, weaker cohort, no effect |
+| 348 | 2026-12-27 | 348 | Replace stale losers when the 20 slots are full | tested-fragile | ideas100d_348_354_slots.md | held > 5: +1.3/+0.6/+0.9 vs swaps off, 11 swaps mostly 2020; > 10: 6 swaps, killed; paper only |
+| 349 | 2026-12-27 | 349 | Slot size by the name's typical holding time | tested-refuted | ideas100d_348_354_slots.md | only 11 trades with >= 3 past trades in the name; no effect |
+| 350 | 2026-12-27 | 350 | Name hit-rate weighting | tested-refuted | ideas100d_348_354_slots.md | no name has 8 trades in 3 years; no sample |
+| 351 | 2026-12-27 | 351 | Name cooldown after three straight losses | tested-refuted | ideas100d_348_354_slots.md | no name had three straight losses; no sample |
+| 352 | 2026-12-27 | 352 | No re-entry right after a loss in the same name | tested-refuted | ideas100d_348_354_slots.md | 1 trade skipped 2020+ (+8.2%) |
+| 353 | 2026-12-27 | 353 | Slot size by market-wide pullback count | tested-refuted | ideas100d_348_354_slots.md | crowded-day trades +17% vs +7% per trade but -0.10 IS Sharpe, 112% peak use; equals random control |
+| 354 | 2026-12-27 | 354 | Shares-leg cap tied to QQQ trend | tested-refuted | ideas100d_348_354_slots.md | slots fill only in downtrends: 0 change; 25 always -0.10 IS Sharpe, 116% use |
 | 355 | 2026-12-27 | 355 | Pre-announcement run-up filter | untested | new_ideas_2026-12-27.md | |
 | 356 | 2026-12-27 | 356 | Day-after opening gap filter | untested | new_ideas_2026-12-27.md | |
 | 357 | 2026-12-27 | 357 | First authorization vs renewal | untested | new_ideas_2026-12-27.md | |

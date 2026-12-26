@@ -94,6 +94,10 @@ Deltas vs baseline 60.3 / 2.66 / -12.4, as IS / OOS / without top 10 days (CAGR 
 - **Sigma trigger for the shares leg (idea 326):** signal day return >= 1.75 x 60-day sd and >= 2.5% instead of a flat 4%: 60.8 / 2.66 / -12.4;
   +0.2/-0.02, +0.6/+0.03, +0.1/+0.00 vs baseline (+0.9/+0.03, +0.6/+0.02, +0.7/+0.03 vs the like-for-like rebuilt base). 40 trades changed,
   -6.1% without its 10 best diff days, 1.5 / 2.25 sd negative. Fragile; paper only. Report: `engine/reports/ideas100d_326_338_signals.md`.
+- **Stale-loser swap for the shares leg (idea 348, held > 5 sessions):** when all 20 slots are full and a new signal arms, sell the
+  oldest position held > 5 sessions and below entry: 61.6 / 2.68 / -12.5; vs the same simulator with swaps off +1.3/+0.05, +0.6/+0.01,
+  +0.9/+0.03 (vs baseline +0.5/-0.02, +2.0/+0.06, +0.7/+0.01: fails IS Sharpe). Only 11 swaps, most in the April 2020 rebound;
+  the held > 10 version has 6 swaps. Fragile; paper only. Report: `engine/reports/ideas100d_348_354_slots.md`.
 
 ## Ideas 100d batch 375-381 (2026-12-27): BTC sleeves
 - **378 Gate confirmation for the gated BTC sleeve (FRAGILE):** the QQQ 200-day gate switches only after 2 consecutive closes.

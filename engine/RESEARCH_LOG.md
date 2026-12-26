@@ -18722,3 +18722,17 @@ Report engine/reports/goal_round10.md. Targets 40-80%: at main weights +0.01 Sha
 - BTC legs at IBIT hours (380): REALISM CUT. Executing at IBIT closes costs about -1.5 OOS CAGR / -0.05 Sharpe; holding Friday's position over the weekend costs about 1.4 IS points. EODHD eod5m BTC-USD at 16:00 ET is unreliable (corr 0.83 with IBIT).
 - Ungated sleeve via a 0.80-delta 1-year IBIT call (381): killed on a Black-Scholes proxy (no IBIT LEAPS on disk): OOS -1.1 / -0.06, extrinsic ~10% of spot a year.
 - Report: `engine/reports/ideas100d_375_381_btc_sleeves.md`.
+
+## 2026-12-27 Ideas 339-347 (confirmation data for the shares leg) on the main strategy, no margin: none positive
+- Baseline 60.3 / 2.66 / -12.4; deltas IS / OOS / without top 10 (CAGR / Sharpe); same rebuilt shares-leg harness as 326-338, random controls of the same count (20 seeds).
+- 339 insider open-market purchase 90 days 1.5x: -0.3/-0.10, +0.1/+0.01, -0.9/-0.06; insider-bought trades weaker IS; killed. 340 buyback authorization 90 days: 0 of 162 live trades hit (press-release parse misses megacaps); killed, no sample.
+- 341 FINRA short-volume ratio filter: -1.6/-1.4/-1.7 CAGR; killed. 343 IV term inversion skip: -1.4 OOS; killed. 345 8-K cohort 1.25x: OOS 6 trades; killed. 346 sector ETF already rallied skip: sector-beta days are the better trades; killed. 347 option volume spike: 4-8 trades; killed.
+- Blocked: 342 call open interest build (open_interest covers 38 tickers, 30 of 162 trades known), 344 GDELT news tone (name match 2-32 trades a year, below its 30 rule).
+- Report: engine/reports/ideas100d_339_347_confirmation.md (raw engine/reports/ideas100d_out/n339_347_raw.txt); script engine/experiments/ideas100d/n339_347.py
+
+## 2026-12-27 Ideas 348-354 (slots, sizing, name rules for the shares leg) on the main strategy, no margin: one fragile, rest killed
+- 348 stale-loser swap when 20 slots are full: held > 5 sessions +1.3/+0.05, +0.6/+0.01, +0.9/+0.03 vs the same simulator with swaps off, but 11 swaps, mostly April 2020; fails IS Sharpe vs baseline; fragile, paper only. Held > 10: 6 swaps, killed.
+- 349 holding-time sizing, 350 name hit rate, 351 three-loss cooldown, 352 no re-entry after a loss: no sample (the live leg rarely repeats a name; 11 of 162 trades have >= 3 earlier trades in the name).
+- 353 same-day arm count sizing: crowded-day trades +17% vs +7% per trade (IS and OOS), but size-up lowers Sharpe (-0.10 IS), needs 112% capital, and equals its random control; killed.
+- 354 25 slots in a QQQ uptrend: slots only fill in downtrends, no change; 25 always needs 116% capital; killed.
+- Report: engine/reports/ideas100d_348_354_slots.md (raw engine/reports/ideas100d_out/n348_354_raw.txt); script engine/experiments/ideas100d/n348_354.py
