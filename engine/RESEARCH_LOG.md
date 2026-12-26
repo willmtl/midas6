@@ -18330,3 +18330,7 @@ Report: `reports/bond_value.md`.
 
 ## 2026-12-26 Goal round 3: smaller overlays in a QQQ downtrend, neighbour grid (`reports/goal_round3.md`)
 - Multiplier 0.25/0.5/0.75 x trend 150/200/250 days, refit at bound 2: 3 of 9 pass full + OOS, at most +1.1 CAGR and +0.02 Sharpe, bootstrap 36-57%, max DD worse (-13.3 to -14.2). Noise-level; not adopted.
+
+## 2026-12-26 Goal round 4: volatility-targeted stack, refuted (`reports/goal_round4.md`)
+- Stack x min(1, target / realized vol), L 10/20/60, target 20-60%, with or without the 5d guard: 0 of 30 pass.
+- Without the guard: 68.6-72.2 / 2.91-2.94, OOS Sharpe 2.65-2.73. Target 20% + guard: 62.9-64.0 / 2.97-2.99, OOS 2.80-2.85. A Sharpe-for-CAGR trade-off, never both.
