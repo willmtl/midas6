@@ -1,0 +1,21 @@
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+
+row                                full CAGR / Sharpe / DD | IS | OOS | ex-2020 | ex best 10 days of the mix | CAGR by year [2020, 2021, 2022, 2023, 2024, 2025, 2026]
+main mix (shares, BTC)              67.3% 2.97 -12.5% | IS  77.4% 3.10  -9.4% | OOS  55.3% 2.80 -12.5% | ex-2020  57.4% 2.81 | ex best 10 days  55.0% 2.71 | +159% +26% +70% +90% +36% +70% +62%
+    weights: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44% | stack weight mean 73%; overlays' max capital use 98%
+BTC legs as IBIT shares from 2024   69.1% 3.03 -12.5% | IS  77.4% 3.10  -9.4% | OOS  59.0% 2.95 -12.5% | ex-2020  59.2% 2.88 | ex best 10 days  56.6% 2.78 | +159% +26% +70% +90% +36% +79% +65%
+    weights: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44% | stack weight mean 73%; overlays' max capital use 98%
+
+== delta 0.85, 90-150 DTE
+  shares leg: 116 of 126 trades on calls, median premium 29% of notional
+    IS 2020-23 n  77 | shares +672.1% ex top5 +499.4% worst5 -80.9% win 79% | calls +458.6% ex top5 +296.2% worst5 -72.3% win 75% | capture up 0.74 down 1.07
+    OOS 2024+ n  39 | shares +411.1% ex top5  +85.1% worst5 -31.2% win 77% | calls +332.2% ex top5   -0.4% worst5 -39.9% win 67% | capture up 0.86 down 1.51
+  btc sleeve gated 2024+: IBIT shares sum +11.4% vs calls -1.8%; mean capital 0.05 vs 0.16
+  btc sleeve 2024+: IBIT shares sum +13.0% vs calls -0.0%; mean capital 0.05 vs 0.16
+  btc capitulation 2024+: IBIT shares sum -0.1% vs calls -0.2%; mean capital 0.00 vs 0.00
+  same weights, calls               68.7% 2.62 -14.4% | IS  76.5% 2.62 -14.4% | OOS  59.1% 2.68 -12.6% | ex-2020  59.7% 2.63 | ex best 10 days  51.9% 2.34 | +148% +25% +73% +91% +33% +84% +65%
+    weights: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44% | stack weight mean 77%; overlays' max capital use 90%
+  refit, weights <= 1               57.1% 2.93 -10.6% | IS  61.8% 3.10  -8.1% | OOS  51.4% 2.70 -10.6% | ex-2020  50.2% 2.79 | ex best 10 days  47.3% 2.67 | +116% +22% +68% +62% +23% +69% +68%
+    weights: shares 8%, buyback 16%, btc sleeve gated 16%, btc sleeve 14%, btc capitulation 14% | stack weight mean 89%; overlays' max capital use 53%
+  refit, weights <= 3               57.1% 2.93 -10.6% | IS  61.8% 3.10  -8.1% | OOS  51.4% 2.70 -10.6% | ex-2020  50.2% 2.79 | ex best 10 days  47.3% 2.67 | +116% +22% +68% +62% +23% +69% +68%
+    weights: shares 8%, buyback 16%, btc sleeve gated 16%, btc sleeve 14%, btc capitulation 14% | stack weight mean 89%; overlays' max capital use 53%

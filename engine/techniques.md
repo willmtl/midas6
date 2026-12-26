@@ -2,6 +2,18 @@
 Curated summary on top; the full per-technique tables (all of RESEARCH_LOG.md + engine/reports/*.md swept) below. Numbers are
 CAGR % / Sharpe / maxDD %, IS 2020-23, OOS 2024+, from the log as written. When a row repeats, the later log line is current.
 
+## MAIN STRATEGY (user decision 2026-12-26; dry-run advisor engine/live/plan_live.py open)
+Idle capital to the stack, no leverage, no shorting (reports/goal_round6.md): each overlay takes its weight x its activity that
+day, the guarded stack + swing sleeve holds the rest; on days after a close with VIX/VIX3M > 1.05 every overlay is at half size.
+Overlays: shares leg 86% (4.3% per trade, cap 20 open), buyback day trade 24% on trade days, bull call 4%, BTC sleeve gated 20% +
+BTC sleeve ungated 20% (x position), capitulation buying 44% (x position). On real excess over bills (bills fix 2026-12-26,
+reports/bills_fix_rescore.md): full 69.8% / 2.85 / -12.9%, IS 79.4% / 3.02, OOS 58.2% / 2.61, ex best 10 days Sharpe 2.58; plain
+mix 67.9% / 2.83, OOS 55.9% / 2.57 (first reported 69.2% / 2.99, OOS 57.4% / 2.84 on near-zero bills). Robust for thresholds 1.02-1.06. Replaced the 2026-12-25 mix (67.3% / 2.97 / -12.5%,
+reports/mix_sweep.md). Caveats: the stack holds option calendars, so only its shares/ETF part can flex daily; BTC rules fitted on
+full history and their signals are not automated yet (plan_live prints targets only).
+Margin version (user: support both, no margin first; `plan_live.py open --gross 1.25`): stack 100% + overlays on top, gross <= 1.25,
+weights shares 5.3%/trade, buyback 32%, bull call 8%, BTC 24/24/48%: 89.0% / 2.99 / -15.8%, OOS 70.7% / 2.85 (reports/goal_margin.md).
+
 ## Live now (engine/live)
 | technique | rule | numbers | file |
 |---|---|---|---|
@@ -30,6 +42,7 @@ CAGR % / Sharpe / maxDD %, IS 2020-23, OOS 2024+, from the log as written. When 
 | hindsight tangency of all streams | 3.10 ex, IS 3.89, OOS 3.40 | upper bound only; IS-fit scored OOS 1.46 |
 
 ## Tested, small or OOS-only (not adopted)
+- Discounted cash flow gate on shares leg / buyback day trade (value >= market cap): main mix 67.5 / 2.98 -> 64.8-66.2 / 2.88-2.95, OOS no better. `reports/dcf_gate.md`
 - Put hedge QQQ day<-2%, 3% OTM, 7d, hold 5, 0.25%: 46.91 / 2.46 / -10.98 vs 47.83 / 2.45 (IS -0.05, OOS +0.08). `reports/stack_put_hedge.md` Tuned (432 variants): day<-2.5%, 3% OTM, 14d, hold 10, 0.5%: IS 51.03/2.69/-5.83, OOS 42.69/2.35/-9.22; trade sum <0 in every variant. Keep as lead (insurance). `reports/stack_put_hedge_tuned.md`
 - 9-stream blend 2.43 ex (OOS 2.23): +0.01 over the stack + RSI(2) for 8 more books. `reports/best_sharpe_summary.md`
 - Treasury month-end, IEF last 3 days: 0.87 ex alone, +0.06 to the stack. `reports/tsy_month_end.md`. Perfected 2026-12-24 (IEI last 4): no out-of-sample gain on the mix, negative alone at 5 bp: refuted, `reports/tsy_month_end_perfect.md`
@@ -37,6 +50,7 @@ CAGR % / Sharpe / maxDD %, IS 2020-23, OOS 2024+, from the log as written. When 
 - Momentum sleeve (beta-hedged top 3 by 252-day momentum): refuted when perfected (out-of-sample 0.32 alone, lowers the mix). `reports/momentum_sleeve_perfect.md`
 
 ## Open contradictions in the log (check before relying)
+- Bills bug (2026-12-26, reports/rates_effect.md, fixed in reports/bills_fix_rescore.md): the mix scripts' `bill` was BIL's unadjusted close change (~0%/yr); now FRED DTB3. Sharpes in mix reports dated before 2026-12-26 are about 0.1-0.25 too high (main strategy 2.85 / OOS 2.61 on real excess); CAGRs stand. Reports built on combo_longonly3_S other than mix_sweep / rates / dollar are not rerun. Rate regimes: no gate helps OOS. RSI(2) OOS excess Sharpe 1.12 alone, but any slice in the main strategy lowers OOS CAGR.
 - RSI(2): `rsi2_carveout.md` says not worth 15 ETF positions; it was added to live anyway at the user's choice.
 - Settled 2026-12-24 (stack_live_fix.md): held bull put A stays (dropping it costs ~9 CAGR, Sharpe tied OOS); live-stack figure 46.31 / 2.35 / -10.91, OOS 43.4 / 2.17 (VIX>13 gate in live code since 2026-12-24).
 - stack_gate.md, stack_leg_grid.md predate the bug fixes; stack_vix13_check.md "not adopted" is overridden later.

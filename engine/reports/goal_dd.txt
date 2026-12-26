@@ -1,0 +1,55 @@
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+VIX / VIX3M > 0.95 on 20% of days, > 1.0 7%, > 1.05 3%; missing 0%
+main: 0.673 2.971 0.774 3.101 0.553 2.801 2.713  (full CAGR, Sharpe, IS CAGR, Sharpe, OOS CAGR, Sharpe, ex best 10 Sharpe)
+candidate                                 | full CAGR Sharpe DD | IS CAGR Sharpe | OOS CAGR Sharpe | ex10 | goal | strict | boot | weights
+== part 1: deepest drawdowns of the main model, log loss peak -> trough by sleeve
+2024-03-05 .. 2024-04-23 (recovered 2024-07-05): -13.0%  stack -0.055, shares leg -0.010, buyback -0.038, bull call -0.006, BTC sleeve gated -0.016, BTC sleeve -0.016
+2021-01-11 .. 2021-02-05 (recovered 2021-02-19):  -8.3%  stack -0.010, buyback -0.008, BTC sleeve gated -0.034, BTC sleeve -0.034
+2024-07-11 .. 2024-07-25 (recovered 2024-11-11):  -8.1%  stack -0.087
+2022-01-14 .. 2022-01-27 (recovered 2022-03-10):  -8.1%  stack -0.057, shares leg -0.019, buyback -0.003, bull call -0.005
+2023-12-26 .. 2024-01-03 (recovered 2024-02-07):  -7.6%  stack -0.072, capitulation -0.006
+2020-03-04 .. 2020-03-23 (recovered 2020-03-26):  -7.5%  stack -0.008, shares leg -0.033, buyback -0.017, bull call -0.025
+
+candidate                                   | full CAGR Sharpe DD | IS CAGR DD | OOS CAGR DD | top-5 DD avg | goal
+main model                                  |  69.2% 2.99 -13.0% |  79.0%  -8.3% |  57.4% -13.0% |  -9.0% | no
+throttle x0 while DD from 60d high > 4%     |  25.1% 1.81 -15.4% |  23.8% -10.7% |  26.8% -11.8% |  -9.9% | no
+throttle x0.5 while DD from 60d high > 4%   |  58.9% 2.90  -9.1% |  64.2%  -7.8% |  52.4%  -9.1% |  -7.7% | no
+throttle x0 while DD from 60d high > 6%     |  29.2% 1.83 -18.9% |  24.5% -15.9% |  35.4% -15.1% | -12.2% | no
+throttle x0.5 while DD from 60d high > 6%   |  62.1% 2.85 -10.7% |  69.1%  -9.4% |  53.5% -10.7% |  -8.8% | no
+throttle x0 while DD from 60d high > 8%     |  63.4% 2.92 -11.9% |  69.4% -11.9% |  56.0%  -8.6% |  -9.2% | no
+throttle x0.5 while DD from 60d high > 8%   |  67.7% 2.96 -10.7% |  77.4%  -8.3% |  56.0% -10.7% |  -8.6% | no
+throttle x0 while DD from 60d high > 10%    |  69.5% 3.00 -10.1% |  79.0%  -8.3% |  57.9% -10.1% |  -8.5% | YES
+throttle x0.5 while DD from 60d high > 10%  |  69.2% 2.99 -11.5% |  79.0%  -8.3% |  57.4% -11.5% |  -8.7% | no
+GLD sleeve 5% pro rata                      |  66.1% 3.01 -11.9% |  74.7%  -8.0% |  55.6% -11.9% |  -8.6% | no
+GLD sleeve 10% pro rata                     |  62.9% 3.02 -10.9% |  70.4%  -7.7% |  53.8% -10.9% |  -8.1% | no
+GLD sleeve 15% pro rata                     |  59.8% 3.01  -9.8% |  66.2%  -7.4% |  52.0%  -9.8% |  -7.7% | no
+GLD sleeve 20% pro rata                     |  56.8% 3.00  -8.8% |  62.1%  -7.1% |  50.1%  -8.8% |  -7.3% | no
+btc_legs columns: ['btc sleeve gated', 'btc sleeve', 'btc capitulation', 'pos btc sleeve gated', 'pos btc sleeve', 'pos btc capitulation']
+
+== part 3: buyback day trades capped per name (main weight 24% split equally; one filing = 24% in one name)
+buyback trade days 373, of them one name 267, median names 1
+buyback sleeve worst 5 days: 2024-03-05 -2.22% (n 1), 2022-11-15 -2.09% (n 1), 2026-05-07 -1.90% (n 2), 2022-11-04 -1.76% (n 1), 2024-04-23 -1.67% (n 1)
+buyback cap 4% per name                     |  65.7% 2.93 -11.6% |  75.6%  -8.1% |  53.7% -11.6% |  -8.7% | no
+  same, weights refit                       |  63.8% 2.98 -11.2% |  72.1%  -8.0% |  53.6% -11.2% |  -8.6% | no
+   weights 0.82 0.26 0.00 0.02 0.00 0.00 0.16 0.20 0.46
+  same refit + throttle x0 at 10% DD        |  61.9% 2.92 -12.7% |  72.1%  -8.0% |  49.7% -12.7% |  -8.4% | no
+buyback cap 6% per name                     |  65.9% 2.94 -11.5% |  75.7%  -8.1% |  54.1% -11.5% |  -8.8% | no
+  same, weights refit                       |  64.2% 2.99 -11.0% |  72.1%  -8.0% |  54.5% -11.0% |  -8.6% | no
+   weights 0.82 0.34 0.00 0.02 0.00 0.00 0.16 0.20 0.46
+  same refit + throttle x0 at 10% DD        |  61.6% 2.91 -14.8% |  72.1%  -8.0% |  49.0% -14.8% |  -9.1% | no
+buyback cap 8% per name                     |  66.3% 2.95 -11.4% |  76.0%  -8.1% |  54.6% -11.4% |  -8.7% | no
+  same, weights refit                       |  65.0% 2.98 -11.1% |  73.2%  -8.0% |  54.9% -11.1% |  -8.7% | no
+   weights 0.80 0.28 0.00 0.02 0.00 0.00 0.18 0.20 0.44
+  same refit + throttle x0 at 10% DD        |  60.7% 2.85 -20.3% |  73.2%  -8.0% |  45.9% -20.3% | -10.1% | no
+buyback cap 12% per name                    |  67.7% 2.99 -11.3% |  77.6%  -8.1% |  55.7% -11.3% |  -8.7% | no
+  same, weights refit                       |  68.3% 2.98 -11.6% |  78.7%  -8.3% |  55.8% -11.6% |  -8.8% | no
+   weights 0.88 0.32 0.00 0.06 0.00 0.00 0.18 0.20 0.44
+  same refit + throttle x0 at 10% DD        |  64.1% 2.85 -19.8% |  78.7%  -8.3% |  47.0% -19.8% | -10.3% | no
+main + throttle x0 at 10% DD                |  69.5% 3.00 -10.1% |  79.0%  -8.3% |  57.9% -10.1% |  -8.5% | YES
+
+== part 4: drawdown at equal CAGR: scale each candidate x k (borrowed part pays bills + 1.5%/yr) until full CAGR = main
+buyback cap 12% x1.019                      |  69.2% 2.99 -11.5% |  79.4%  -8.3% |  57.0% -11.5% |  -8.8% | no
+GLD 5% x1.040                               |  69.2% 3.00 -12.4% |  78.3%  -8.3% |  58.2% -12.4% |  -8.9% | YES
+GLD 10% x1.083                              |  69.2% 3.01 -11.8% |  77.6%  -8.3% |  59.0% -11.8% |  -8.8% | YES
+buyback cap 12% + GLD 5% x1.059             |  69.2% 3.00 -10.9% |  78.7%  -8.3% |  57.7% -10.9% |  -8.7% | YES
+buyback cap 12% + GLD 10% x1.103            |  69.2% 3.01 -10.5% |  78.0%  -8.2% |  58.6% -10.5% |  -8.6% | YES

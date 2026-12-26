@@ -1,0 +1,1067 @@
+MR K3 all (exp 0.58)               | 2000-2012  17.2%  -24% S1.01 | 2013-now   9.8%  -25% S0.79 | 2020-now  16.9%  -22% S1.10 | 2020-2022  17.5%  -22% S0.95 | 2023-now  16.5%  -11% S1.35
+MR K3 above200 (exp 0.45)          | 2000-2012  10.5%  -16% S1.04 | 2013-now   6.4%  -17% S0.67 | 2020-now   9.9%  -10% S0.93 | 2020-2022  10.3%   -9% S0.93 | 2023-now   9.6%  -10% S0.93
+MR K5 all (exp 0.46)               | 2000-2012  13.5%  -25% S0.90 | 2013-now   7.7%  -26% S0.69 | 2020-now  13.5%  -22% S0.99 | 2020-2022  14.9%  -22% S0.87 | 2023-now  12.6%   -8% S1.23
+MR K5 above200 (exp 0.35)          | 2000-2012   8.0%  -16% S0.95 | 2013-now   5.5%  -14% S0.70 | 2020-now   8.8%   -8% S1.04 | 2020-2022  10.2%   -5% S1.15 | 2023-now   7.8%   -8% S0.96
+MR K10 all (exp 0.31)              | 2000-2012   9.2%  -21% S0.77 | 2013-now   5.4%  -27% S0.58 | 2020-now   9.9%  -22% S0.85 | 2020-2022  11.8%  -22% S0.77 | 2023-now   8.6%   -7% S1.09
+MR K10 above200 (exp 0.21)         | 2000-2012   5.1%  -15% S0.83 | 2013-now   4.3%  -10% S0.78 | 2020-now   6.4%   -6% S1.18 | 2020-2022   7.8%   -4% S1.34 | 2023-now   5.5%   -6% S1.05
+TSMOM 8 ETF                        | 2000-2012   6.3%  -27% S0.53 | 2013-now   3.9%  -38% S0.32 | 2020-now   4.6%  -25% S0.35 | 2020-2022  -1.8%  -24% S-0.01 | 2023-now   9.4%  -17% S0.65
+TLT+GLD when SPY<200d              | 2000-2012   1.8%  -17% S0.25 | 2013-now   0.8%  -24% S0.16 | 2020-now  -0.6%  -24% S-0.04 | 2020-2022  -4.9%  -24% S-0.41 | 2023-now   2.5%   -5% S0.55
+
+== wheel + MR sleeve, 2020-03+ (weights picked on 2020-22, judged 2023+) ==
+wheel                              | 2000-2012   nan%  nan% S nan | 2013-now  31.3%  -10% S1.83 | 2020-now  31.3%  -10% S1.83 | 2020-2022  35.3%   -9% S1.81 | 2023-now  28.6%  -10% S1.88
+  corr wheel/MR K5 above200: 2020-22 0.26  2023+ 0.39
+  0.80 wheel + 0.20 MR K5 above200 | 2000-2012   nan%  nan% S nan | 2013-now  26.7%   -8% S1.87 | 2020-now  26.7%   -8% S1.87 | 2020-2022  30.1%   -8% S1.88 | 2023-now  24.3%   -8% S1.89
+  0.70 wheel + 0.30 MR K5 above200 | 2000-2012   nan%  nan% S nan | 2013-now  24.4%   -7% S1.89 | 2020-now  24.4%   -7% S1.89 | 2020-2022  27.6%   -7% S1.91 | 2023-now  22.2%   -7% S1.89
+  0.50 wheel + 0.50 MR K5 above200 *IS pick | 2000-2012   nan%  nan% S nan | 2013-now  19.9%   -7% S1.87 | 2020-now  19.9%   -7% S1.87 | 2020-2022  22.5%   -6% S1.94 | 2023-now  18.0%   -7% S1.82
+  corr wheel/TSMOM 8 ETF: 2020-22 0.08  2023+ 0.51
+  1.00 wheel + 0.00 TSMOM 8 ETF *IS pick | 2000-2012   nan%  nan% S nan | 2013-now  31.3%  -10% S1.83 | 2020-now  31.3%  -10% S1.83 | 2020-2022  35.3%   -9% S1.81 | 2023-now  28.6%  -10% S1.88
+  0.80 wheel + 0.20 TSMOM 8 ETF    | 2000-2012   nan%  nan% S nan | 2013-now  25.9%  -10% S1.74 | 2020-now  25.9%  -10% S1.74 | 2020-2022  27.5%   -8% S1.71 | 2023-now  24.8%  -10% S1.76
+  0.70 wheel + 0.30 TSMOM 8 ETF    | 2000-2012   nan%  nan% S nan | 2013-now  23.2%  -10% S1.64 | 2020-now  23.2%  -10% S1.64 | 2020-2022  23.6%   -8% S1.60 | 2023-now  22.9%  -10% S1.67
+  0.50 wheel + 0.50 TSMOM 8 ETF    | 2000-2012   nan%  nan% S nan | 2013-now  17.8%  -11% S1.32 | 2020-now  17.8%  -11% S1.32 | 2020-2022  16.1%   -9% S1.20 | 2023-now  19.1%  -11% S1.42
+  corr wheel/TLT+GLD when SPY<200d: 2020-22 -0.03  2023+ 0.08
+  1.00 wheel + 0.00 TLT+GLD when SPY<200d *IS pick | 2000-2012   nan%  nan% S nan | 2013-now  31.3%  -10% S1.83 | 2020-now  31.3%  -10% S1.83 | 2020-2022  35.3%   -9% S1.81 | 2023-now  28.6%  -10% S1.88
+  0.80 wheel + 0.20 TLT+GLD when SPY<200d | 2000-2012   nan%  nan% S nan | 2013-now  24.5%   -9% S1.81 | 2020-now  24.5%   -9% S1.81 | 2020-2022  26.5%   -9% S1.73 | 2023-now  23.1%   -8% S1.91
+  0.70 wheel + 0.30 TLT+GLD when SPY<200d | 2000-2012   nan%  nan% S nan | 2013-now  21.2%   -9% S1.78 | 2020-now  21.2%   -9% S1.78 | 2020-2022  22.3%   -9% S1.65 | 2023-now  20.4%   -7% S1.92
+  0.50 wheel + 0.50 TLT+GLD when SPY<200d | 2000-2012   nan%  nan% S nan | 2013-now  14.7%  -10% S1.62 | 2020-now  14.7%  -10% S1.62 | 2020-2022  14.1%  -10% S1.34 | 2023-now  15.2%   -6% S1.92
+
+== stack + MR sleeve, 2020-03+ (weights picked on 2020-22, judged 2023+) ==
+stack                              | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+  corr stack/MR K5 above200: 2020-22 0.11  2023+ 0.26
+  0.80 stack + 0.20 MR K5 above200 | 2000-2012   nan%  nan% S nan | 2013-now  37.1%   -9% S2.42 | 2020-now  37.1%   -9% S2.42 | 2020-2022  44.1%   -6% S2.66 | 2023-now  32.3%   -9% S2.23
+  0.70 stack + 0.30 MR K5 above200 | 2000-2012   nan%  nan% S nan | 2013-now  33.4%   -8% S2.43 | 2020-now  33.4%   -8% S2.43 | 2020-2022  39.5%   -5% S2.70 | 2023-now  29.1%   -8% S2.24
+  0.60 stack + 0.40 MR K5 above200 *IS pick | 2000-2012   nan%  nan% S nan | 2013-now  29.7%   -7% S2.43 | 2020-now  29.7%   -7% S2.43 | 2020-2022  35.1%   -5% S2.71 | 2023-now  25.9%   -7% S2.22
+  0.50 stack + 0.50 MR K5 above200 | 2000-2012   nan%  nan% S nan | 2013-now  26.0%   -6% S2.40 | 2020-now  26.0%   -6% S2.40 | 2020-2022  30.7%   -5% S2.70 | 2023-now  22.8%   -6% S2.17
+  corr stack/TSMOM 8 ETF: 2020-22 0.04  2023+ 0.35
+  1.00 stack + 0.00 TSMOM 8 ETF *IS pick | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+  0.80 stack + 0.20 TSMOM 8 ETF    | 2000-2012   nan%  nan% S nan | 2013-now  36.3%   -9% S2.27 | 2020-now  36.3%   -9% S2.27 | 2020-2022  41.2%   -6% S2.46 | 2023-now  32.9%   -9% S2.12
+  0.70 stack + 0.30 TSMOM 8 ETF    | 2000-2012   nan%  nan% S nan | 2013-now  32.1%   -9% S2.15 | 2020-now  32.1%   -9% S2.15 | 2020-2022  35.2%   -6% S2.30 | 2023-now  29.9%   -9% S2.04
+  0.50 stack + 0.50 TSMOM 8 ETF    | 2000-2012   nan%  nan% S nan | 2013-now  23.9%  -11% S1.73 | 2020-now  23.9%  -11% S1.73 | 2020-2022  23.7%   -9% S1.72 | 2023-now  24.0%  -11% S1.73
+  corr stack/TLT+GLD when SPY<200d: 2020-22 -0.02  2023+ 0.08
+  1.00 stack + 0.00 TLT+GLD when SPY<200d *IS pick | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+  0.80 stack + 0.20 TLT+GLD when SPY<200d | 2000-2012   nan%  nan% S nan | 2013-now  34.8%   -9% S2.34 | 2020-now  34.8%   -9% S2.34 | 2020-2022  40.1%   -6% S2.48 | 2023-now  31.1%   -9% S2.22
+  0.70 stack + 0.30 TLT+GLD when SPY<200d | 2000-2012   nan%  nan% S nan | 2013-now  29.9%   -8% S2.30 | 2020-now  29.9%   -8% S2.30 | 2020-2022  33.7%   -5% S2.39 | 2023-now  27.2%   -8% S2.23
+  0.50 stack + 0.50 TLT+GLD when SPY<200d | 2000-2012   nan%  nan% S nan | 2013-now  20.5%   -6% S2.10 | 2020-now  20.5%   -6% S2.10 | 2020-2022  21.5%   -5% S1.98 | 2023-now  19.8%   -6% S2.23
+
+== stack + sleeves overlay (stack weight 1, sleeves added on margin) ==
+BTC 20d trend                      | 2000-2012   nan%  nan% S nan | 2013-now  44.4%  -51% S1.10 | 2020-now  44.4%  -51% S1.10 | 2020-2022  55.6%  -51% S1.13 | 2023-now  36.9%  -33% S1.11
+corr with stack 2020-22 / 2023+: {'MR K5 above200': 0.11, 'BTC 20d trend': 0.05, 'TSMOM 8 ETF': 0.04} {'MR K5 above200': 0.26, 'BTC 20d trend': 0.02, 'TSMOM 8 ETF': 0.35}
+IS pick MR 0.6 BTC 0.15 TS 0.0     | 2000-2012   nan%  nan% S nan | 2013-now  62.5%  -12% S2.61 | 2020-now  62.5%  -12% S2.61 | 2020-2022  76.5%   -9% S2.88 | 2023-now  53.2%  -12% S2.41
+MR 0.4 BTC 0.1 TS 0                | 2000-2012   nan%  nan% S nan | 2013-now  56.6%  -12% S2.59 | 2020-now  56.6%  -12% S2.59 | 2020-2022  68.7%   -8% S2.85 | 2023-now  48.4%  -12% S2.39
+MR 0.3 BTC 0.1 TS 0.2              | 2000-2012   nan%  nan% S nan | 2013-now  56.8%  -11% S2.49 | 2020-now  56.8%  -11% S2.49 | 2020-2022  66.8%   -8% S2.73 | 2023-now  50.0%  -11% S2.31
+MR 0.5 BTC 0.1 TS 0.3              | 2000-2012   nan%  nan% S nan | 2013-now  60.1%  -13% S2.42 | 2020-now  60.1%  -13% S2.42 | 2020-2022  69.7%   -9% S2.66 | 2023-now  53.5%  -13% S2.24
+stack Sharpe by year {2020: 3.13, 2021: 1.09, 2022: 3.25, 2023: 2.67, 2024: 0.4, 2025: 2.69, 2026: 3.09} | without 10 best days 2.05
+IS pick Sharpe by year {2020: 3.96, 2021: 2.05, 2022: 2.51, 2023: 3.55, 2024: 0.95, 2025: 2.61, 2026: 3.01} | without 10 best days 2.33
+MR K3 all hedged                   | 2000-2012   6.3%  -13% S0.71 | 2013-now  -1.6%  -27% S-0.21 | 2020-now   0.4%  -13% S0.08 | 2020-2022   0.7%   -9% S0.13 | 2023-now   0.1%  -11% S0.05
+MR K3 above200 hedged              | 2000-2012   2.1%  -19% S0.31 | 2013-now  -2.2%  -33% S-0.33 | 2020-now  -2.7%  -27% S-0.32 | 2020-2022  -3.4%  -14% S-0.40 | 2023-now  -2.1%  -18% S-0.26
+MR K5 all hedged                   | 2000-2012   3.7%  -10% S0.60 | 2013-now  -1.9%  -28% S-0.35 | 2020-now  -1.0%  -15% S-0.14 | 2020-2022  -0.7%   -7% S-0.08 | 2023-now  -1.3%  -13% S-0.19
+MR K5 above200 hedged              | 2000-2012   1.0%  -13% S0.23 | 2013-now  -1.8%  -28% S-0.41 | 2020-now  -2.4%  -22% S-0.42 | 2020-2022  -2.4%   -9% S-0.44 | 2023-now  -2.3%  -16% S-0.41
+resid rev L5 z1.5 (gross 0.99)     | 2000-2012   5.6%  -13% S0.69 | 2013-now  -2.1%  -33% S-0.22 | 2020-now  -2.4%  -33% S-0.19 | 2020-2022  -3.2%  -25% S-0.20 | 2023-now  -1.9%  -20% S-0.17
+resid rev L5 z2 (gross 0.47)       | 2000-2012   3.8%  -10% S0.71 | 2013-now  -0.4%  -22% S-0.04 | 2020-now  -0.2%  -20% S0.01 | 2020-2022  -0.8%  -17% S-0.04 | 2023-now   0.2%  -11% S0.06
+resid rev L10 z1.5 (gross 1.07)    | 2000-2012   4.5%  -20% S0.55 | 2013-now  -1.2%  -36% S-0.10 | 2020-now   0.2%  -23% S0.07 | 2020-2022  -3.4%  -23% S-0.22 | 2023-now   2.9%  -20% S0.35
+resid rev L3 z1.5 (gross 0.91)     | 2000-2012   5.8%  -15% S0.75 | 2013-now  -3.3%  -39% S-0.36 | 2020-now  -2.8%  -26% S-0.22 | 2020-2022  -1.7%  -18% S-0.07 | 2023-now  -3.6%  -17% S-0.38
+
+== round 2 vs stack (corr 2020-22/2023+; IS-picked overlay weight) ==
+stack + 0.3 MR K3 all hedged c-0.10/-0.14 | 2000-2012   nan%  nan% S nan | 2013-now  45.3%  -11% S2.39 | 2020-now  45.3%  -11% S2.39 | 2020-2022  54.1%   -6% S2.60 | 2023-now  39.2%  -11% S2.23
+stack + 0.0 MR K3 above200 hedged c-0.14/-0.10 | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+stack + 0.2 MR K5 all hedged c-0.12/-0.14 | 2000-2012   nan%  nan% S nan | 2013-now  44.7%  -11% S2.37 | 2020-now  44.7%  -11% S2.37 | 2020-2022  53.5%   -6% S2.58 | 2023-now  38.7%  -11% S2.20
+stack + 0.0 MR K5 above200 hedged c-0.14/-0.07 | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+stack + 0.0 resid rev L5 z1.5 c0.05/-0.01 | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+stack + 0.0 resid rev L5 z2 c0.07/0.04 | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+stack + 0.0 resid rev L10 z1.5 c-0.02/-0.03 | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+stack + 0.0 resid rev L3 z1.5 c0.08/0.02 | 2000-2012   nan%  nan% S nan | 2013-now  44.9%  -11% S2.36 | 2020-now  44.9%  -11% S2.36 | 2020-2022  53.6%   -7% S2.57 | 2023-now  38.9%  -11% S2.20
+stack vol-timed 10d tgt 15% (avg 1.37) | 2000-2012   nan%  nan% S nan | 2013-now  44.7%  -12% S2.29 | 2020-now  44.7%  -12% S2.29 | 2020-2022  48.8%  -12% S2.42 | 2023-now  41.7%  -12% S2.19
+stack vol-timed 10d tgt 25% (avg 1.71) | 2000-2012   nan%  nan% S nan | 2013-now  68.4%  -15% S2.37 | 2020-now  68.4%  -15% S2.37 | 2020-2022  75.8%  -14% S2.53 | 2023-now  63.3%  -15% S2.25
+stack vol-timed 20d tgt 15% (avg 1.32) | 2000-2012   nan%  nan% S nan | 2013-now  46.5%  -13% S2.32 | 2020-now  46.5%  -13% S2.32 | 2020-2022  52.4%  -13% S2.42 | 2023-now  42.4%  -11% S2.25
+stack vol-timed 20d tgt 25% (avg 1.70) | 2000-2012   nan%  nan% S nan | 2013-now  67.4%  -16% S2.31 | 2020-now  67.4%  -16% S2.31 | 2020-2022  76.8%  -14% S2.51 | 2023-now  60.9%  -16% S2.16
+stack vol-timed 60d tgt 15% (avg 1.22) | 2000-2012   nan%  nan% S nan | 2013-now  46.2%  -12% S2.24 | 2020-now  46.2%  -12% S2.24 | 2020-2022  50.2%  -11% S2.28 | 2023-now  43.4%  -12% S2.21
+stack vol-timed 60d tgt 25% (avg 1.67) | 2000-2012   nan%  nan% S nan | 2013-now  72.0%  -17% S2.30 | 2020-now  72.0%  -17% S2.30 | 2020-2022  76.9%  -14% S2.41 | 2023-now  68.6%  -17% S2.22
+stack | ac1 daily -0.14 | W-FRI S2.51 (IS 2.96 OOS 2.20, neg 38%) | ME S2.42 (IS 2.79 OOS 2.17, neg 26%) | QE S1.97 (IS 2.09 OOS 1.83, neg 7%)
+overlay IS pick | ac1 daily -0.13 | W-FRI S2.88 (IS 3.37 OOS 2.53, neg 32%) | ME S2.88 (IS 3.40 OOS 2.55, neg 17%) | QE S2.36 (IS 2.77 OOS 2.06, neg 4%)
+
+== round 3: non-QQQ wheels vs stack ==
+GLD down c0.05/0.13                | 2000-2012   nan%  nan% S nan | 2013-now   4.7%  -21% S0.45 | 2020-now   4.7%  -21% S0.45 | 2020-2022   3.4%  -13% S0.34 | 2023-now   5.7%  -21% S0.54
+GLD down+intra c0.02/0.14          | 2000-2012   nan%  nan% S nan | 2013-now   4.5%  -24% S0.41 | 2020-now   4.5%  -24% S0.41 | 2020-2022   3.0%  -19% S0.29 | 2023-now   5.6%  -24% S0.51
+TLT down c0.04/0.08                | 2000-2012   nan%  nan% S nan | 2013-now  -1.1%  -36% S-0.02 | 2020-now  -1.1%  -36% S-0.02 | 2020-2022 -10.2%  -36% S-0.68 | 2023-now   6.0%  -15% S0.57
+TLT down+intra c0.04/0.08          | 2000-2012   nan%  nan% S nan | 2013-now  -1.1%  -36% S-0.03 | 2020-now  -1.1%  -36% S-0.03 | 2020-2022 -10.4%  -36% S-0.70 | 2023-now   6.1%  -15% S0.57
+XLE down c0.08/0.12                | 2000-2012   nan%  nan% S nan | 2013-now  18.8%  -15% S1.05 | 2020-now  18.8%  -15% S1.05 | 2020-2022  20.6%  -15% S1.06 | 2023-now  17.5%  -14% S1.04
+XLE down+intra c0.07/0.12          | 2000-2012   nan%  nan% S nan | 2013-now  16.8%  -17% S0.94 | 2020-now  16.8%  -17% S0.94 | 2020-2022  18.2%  -17% S0.93 | 2023-now  15.8%  -14% S0.95
+IWM down c0.30/0.28                | 2000-2012   nan%  nan% S nan | 2013-now  13.0%  -29% S0.67 | 2020-now  13.0%  -29% S0.67 | 2020-2022  12.8%  -29% S0.58 | 2023-now  13.1%  -25% S0.81
+IWM down+intra c0.31/0.27          | 2000-2012   nan%  nan% S nan | 2013-now  12.8%  -29% S0.66 | 2020-now  12.8%  -29% S0.66 | 2020-2022  12.7%  -29% S0.57 | 2023-now  12.8%  -25% S0.80
+corr among the down wheels 2020+: [[1.0, 0.2, -0.02, 0.18], [0.2, 1.0, -0.11, 0.1], [-0.02, -0.11, 1.0, 0.25], [0.18, 0.1, 0.25, 1.0]]
+stack + (0, 0, 0.25, 0) GLD/TLT/XLE/IWM | 2000-2012   nan%  nan% S nan | 2013-now  51.6%  -11% S2.49 | 2020-now  51.6%  -11% S2.49 | 2020-2022  61.5%   -7% S2.71 | 2023-now  44.9%  -11% S2.33
+stack + 0.25 each                  | 2000-2012   nan%  nan% S nan | 2013-now  58.2%  -12% S2.30 | 2020-now  58.2%  -12% S2.30 | 2020-2022  64.2%  -10% S2.30 | 2023-now  54.0%  -12% S2.31
+stack + 0.5 each                   | 2000-2012   nan%  nan% S nan | 2013-now  71.1%  -17% S2.05 | 2020-now  71.1%  -17% S2.05 | 2020-2022  73.4%  -15% S1.93 | 2023-now  69.5%  -17% S2.18
+stack + MR .6 + BTC .15 + wheels IS pick | 2000-2012   nan%  nan% S nan | 2013-now  69.9%  -12% S2.69 | 2020-now  69.9%  -12% S2.69 | 2020-2022  85.3%  -10% S2.93 | 2023-now  59.7%  -12% S2.50
+
+== round 4: non-tech wheel basket ==
+  CVX down       S 0.54 cagr   8.1% dd  -22% corr stack 0.08
+  KO down        S 1.07 cagr  12.4% dd  -15% corr stack -0.05
+  MCD down       S 0.60 cagr   8.4% dd  -24% corr stack 0.08
+  JNJ down       S 0.57 cagr   7.3% dd  -17% corr stack -0.01
+  MRK down       S 0.63 cagr  11.1% dd  -32% corr stack 0.11
+  ABBV down      S 0.74 cagr  12.2% dd  -23% corr stack 0.03
+  LLY down       S 1.25 cagr  33.4% dd  -23% corr stack 0.07
+  LIN down       S 0.60 cagr   8.6% dd  -18% corr stack 0.09
+  JPM down       S 0.71 cagr  11.5% dd  -30% corr stack 0.09
+  PG down        S 0.94 cagr  13.0% dd  -18% corr stack -0.02
+  PEP down       S 0.28 cagr   3.1% dd  -28% corr stack -0.00
+  WMT down       S 1.01 cagr  16.6% dd  -24% corr stack 0.06
+  UNH down       S 0.14 cagr   0.6% dd  -54% corr stack 0.03
+  XOM down       S 0.53 cagr  10.3% dd  -36% corr stack 0.14
+  HD down        S 0.54 cagr   8.1% dd  -28% corr stack 0.08
+  COST down      S 0.83 cagr  13.5% dd  -29% corr stack 0.03
+  V down         S 0.77 cagr  13.6% dd  -23% corr stack 0.15
+  MA down        S 0.85 cagr  17.7% dd  -20% corr stack 0.13
+  BRK.B down     S 1.03 cagr  13.3% dd  -24% corr stack 0.11
+  GS down        S 0.76 cagr  15.5% dd  -30% corr stack 0.20
+  ABT down       S-0.01 cagr  -1.6% dd  -42% corr stack 0.02
+  DIS down       S 0.13 cagr  -0.1% dd  -51% corr stack 0.26
+  IBM down       S 0.66 cagr   6.1% dd  -17% corr stack 0.00
+avg pairwise corr 0.2
+basket all (23) c0.19/0.17         | 2000-2012   nan%  nan% S nan | 2013-now  11.8%  -10% S1.33 | 2020-now  11.8%  -10% S1.33 | 2020-2022  13.2%  -10% S1.39 | 2023-now  10.8%   -9% S1.29
+stack + 0.7 basket all             | 2000-2012   nan%  nan% S nan | 2013-now  56.5%  -12% S2.53 | 2020-now  56.5%  -12% S2.53 | 2020-2022  67.4%   -9% S2.73 | 2023-now  49.1%  -12% S2.38
+stack + MR/BTC/XLE/basket (0.4, 0.15, 0.25, np.float64(0.25)) | 2000-2012   nan%  nan% S nan | 2013-now  71.8%  -13% S2.73 | 2020-now  71.8%  -13% S2.73 | 2020-2022  87.4%  -10% S2.95 | 2023-now  61.4%  -13% S2.56
+    monthly S3.01 (OOS 2.78) | by year {2020: 4.04, 2021: 2.16, 2022: 2.58, 2023: 3.82, 2024: 1.14, 2025: 2.38, 2026: 3.61} | ex 10 best days 2.47 | gross extra 1.05
+basket ex LLY (22) c0.19/0.16      | 2000-2012   nan%  nan% S nan | 2013-now  10.8%  -10% S1.23 | 2020-now  10.8%  -10% S1.23 | 2020-2022  12.2%  -10% S1.28 | 2023-now   9.7%   -8% S1.19
+stack + 0.6 basket ex LLY          | 2000-2012   nan%  nan% S nan | 2013-now  54.0%  -11% S2.50 | 2020-now  54.0%  -11% S2.50 | 2020-2022  64.5%   -9% S2.69 | 2023-now  46.8%  -11% S2.35
+stack + MR/BTC/XLE/basket (0.4, 0.15, 0.25, np.float64(0.25)) | 2000-2012   nan%  nan% S nan | 2013-now  71.4%  -13% S2.72 | 2020-now  71.4%  -13% S2.72 | 2020-2022  87.0%  -10% S2.94 | 2023-now  61.0%  -13% S2.55
+    monthly S2.99 (OOS 2.77) | by year {2020: 4.04, 2021: 2.13, 2022: 2.56, 2023: 3.78, 2024: 1.13, 2025: 2.38, 2026: 3.61} | ex 10 best days 2.46 | gross extra 1.05
+p4 alone: track IS 2.94 OOS 2.55 ex10 2.12 | alt IS 3.01 OOS 2.37 ex10 1.77
+stack alone: track OOS 2.20 alt OOS 2.17
+
+== 2. legs and k plateau (10 bp, GC .5% on shorts) ==
+                       case    k  f_IS  f_OOS  corr  track_IS  track_OOS  track_OOSex10  alt_IS  alt_OOS  alt_OOSex10
+                 long/short 0.00  0.14  -0.24 -0.18      2.94       2.55           2.12    3.01     2.37         1.77
+                 long/short 0.10  0.14  -0.24 -0.18      2.96       2.57           2.14    3.02     2.39         1.80
+                 long/short 0.25  0.14  -0.24 -0.18      2.98       2.58           2.16    3.02     2.42         1.83
+                 long/short 0.40  0.14  -0.24 -0.18      2.98       2.59           2.17    3.01     2.43         1.86
+                 long/short 0.50  0.14  -0.24 -0.18      2.97       2.59           2.17    3.00     2.44         1.87
+         long/short [stack] 0.50  0.14  -0.24 -0.18      2.57       2.23           1.75    2.48     2.24         1.63
+                 long/short 0.60  0.14  -0.24 -0.18      2.96       2.58           2.17    2.98     2.45         1.88
+                 long/short 0.75  0.14  -0.24 -0.18      2.94       2.57           2.15    2.94     2.45         1.88
+                 long/short 1.00  0.14  -0.24 -0.18      2.87       2.52           2.10    2.85     2.43         1.86
+                  long only 0.00  0.61   0.95  0.48      2.94       2.55           2.12    3.01     2.37         1.77
+                  long only 0.10  0.61   0.95  0.48      2.90       2.54           2.12    2.97     2.36         1.77
+                  long only 0.25  0.61   0.95  0.48      2.84       2.53           2.10    2.91     2.35         1.75
+                  long only 0.40  0.61   0.95  0.48      2.77       2.51           2.08    2.85     2.33         1.73
+                  long only 0.50  0.61   0.95  0.48      2.73       2.49           2.07    2.81     2.32         1.72
+          long only [stack] 0.50  0.61   0.95  0.28      2.44       2.24           1.77    2.44     2.18         1.55
+                  long only 0.60  0.61   0.95  0.48      2.69       2.48           2.06    2.76     2.30         1.71
+                  long only 0.75  0.61   0.95  0.48      2.62       2.46           2.03    2.70     2.28         1.69
+                  long only 1.00  0.61   0.95  0.48      2.51       2.42           1.99    2.59     2.25         1.65
+        long minus universe 0.00  0.32   0.04 -0.03      2.94       2.55           2.12    3.01     2.37         1.77
+        long minus universe 0.10  0.32   0.04 -0.03      2.95       2.56           2.13    3.01     2.38         1.79
+        long minus universe 0.25  0.32   0.04 -0.03      2.95       2.56           2.15    3.01     2.39         1.81
+        long minus universe 0.40  0.32   0.04 -0.03      2.94       2.56           2.15    2.99     2.40         1.82
+        long minus universe 0.50  0.32   0.04 -0.03      2.93       2.56           2.15    2.97     2.40         1.82
+long minus universe [stack] 0.50  0.32   0.04 -0.11      2.58       2.25           1.79    2.52     2.23         1.62
+        long minus universe 0.60  0.32   0.04 -0.03      2.91       2.55           2.14    2.94     2.40         1.82
+        long minus universe 0.75  0.32   0.04 -0.03      2.87       2.54           2.13    2.90     2.39         1.82
+        long minus universe 1.00  0.32   0.04 -0.03      2.79       2.50           2.08    2.81     2.37         1.80
+
+== 3. value measures and report lag (L/S, 10 bp, GC .5%) ==
+                          case    k  f_IS  f_OOS  corr  track_IS  track_OOS  track_OOSex10  alt_IS  alt_OOS  alt_OOSex10
+            FCF yield, lag +0d 0.25  0.74   0.18 -0.16      3.03       2.63           2.21    3.09     2.44         1.86
+            FCF yield, lag +0d 0.50  0.74   0.18 -0.16      3.09       2.67           2.26    3.14     2.48         1.91
+            FCF yield, lag +0d 1.00  0.74   0.18 -0.16      3.08       2.64           2.23    3.11     2.46         1.90
+           FCF yield, lag +30d 0.25  0.64   0.16 -0.17      3.03       2.62           2.21    3.09     2.44         1.86
+           FCF yield, lag +30d 0.50  0.64   0.16 -0.17      3.07       2.66           2.26    3.13     2.47         1.90
+           FCF yield, lag +30d 1.00  0.64   0.16 -0.17      3.06       2.62           2.22    3.09     2.45         1.88
+           FCF yield, lag +60d 0.25  0.57   0.09 -0.16      3.02       2.61           2.20    3.08     2.43         1.84
+           FCF yield, lag +60d 0.50  0.57   0.09 -0.16      3.06       2.64           2.24    3.11     2.45         1.88
+           FCF yield, lag +60d 1.00  0.57   0.09 -0.16      3.02       2.59           2.18    3.06     2.41         1.84
+ FCF yield, D&A names, lag +0d 0.25  0.29   0.01 -0.16      2.98       2.61           2.19    3.04     2.43         1.85
+ FCF yield, D&A names, lag +0d 0.50  0.29   0.01 -0.16      2.98       2.62           2.21    3.03     2.46         1.88
+ FCF yield, D&A names, lag +0d 1.00  0.29   0.01 -0.16      2.88       2.52           2.10    2.90     2.39         1.81
+FCF yield, D&A names, lag +30d 0.25  0.17  -0.01 -0.16      2.97       2.60           2.19    3.03     2.43         1.85
+FCF yield, D&A names, lag +30d 0.50  0.17  -0.01 -0.16      2.96       2.61           2.20    3.00     2.46         1.88
+FCF yield, D&A names, lag +30d 1.00  0.17  -0.01 -0.16      2.84       2.51           2.08    2.86     2.39         1.80
+FCF yield, D&A names, lag +60d 0.25  0.17  -0.06 -0.15      2.97       2.59           2.18    3.02     2.42         1.84
+FCF yield, D&A names, lag +60d 0.50  0.17  -0.06 -0.15      2.96       2.60           2.19    3.00     2.44         1.87
+FCF yield, D&A names, lag +60d 1.00  0.17  -0.06 -0.15      2.84       2.49           2.06    2.84     2.37         1.79
+              EBIT/EV, lag +0d 0.25  0.45  -0.17 -0.19      3.01       2.59           2.17    3.05     2.43         1.85
+              EBIT/EV, lag +0d 0.50  0.45  -0.17 -0.19      3.04       2.61           2.20    3.05     2.47         1.90
+              EBIT/EV, lag +0d 1.00  0.45  -0.17 -0.19      2.98       2.56           2.14    2.94     2.48         1.91
+             EBIT/EV, lag +30d 0.25  0.39  -0.18 -0.18      3.00       2.59           2.17    3.04     2.43         1.84
+             EBIT/EV, lag +30d 0.50  0.39  -0.18 -0.18      3.01       2.61           2.19    3.03     2.46         1.89
+             EBIT/EV, lag +30d 1.00  0.39  -0.18 -0.18      2.94       2.55           2.13    2.91     2.46         1.89
+             EBIT/EV, lag +60d 0.25  0.35  -0.16 -0.19      2.99       2.60           2.18    3.04     2.43         1.84
+             EBIT/EV, lag +60d 0.50  0.35  -0.16 -0.19      3.01       2.61           2.20    3.03     2.47         1.89
+             EBIT/EV, lag +60d 1.00  0.35  -0.16 -0.19      2.94       2.57           2.15    2.91     2.47         1.90
+            EBITDA/EV, lag +0d 0.25  0.14  -0.24 -0.18      2.98       2.58           2.16    3.02     2.42         1.83
+            EBITDA/EV, lag +0d 0.50  0.14  -0.24 -0.18      2.97       2.59           2.17    3.00     2.44         1.87
+            EBITDA/EV, lag +0d 1.00  0.14  -0.24 -0.18      2.87       2.52           2.10    2.85     2.43         1.86
+           EBITDA/EV, lag +30d 0.25  0.11  -0.25 -0.18      2.97       2.58           2.16    3.01     2.42         1.83
+           EBITDA/EV, lag +30d 0.50  0.11  -0.25 -0.18      2.96       2.58           2.17    2.98     2.44         1.87
+           EBITDA/EV, lag +30d 1.00  0.11  -0.25 -0.18      2.84       2.52           2.10    2.82     2.44         1.86
+           EBITDA/EV, lag +60d 0.25  0.09  -0.25 -0.18      2.97       2.58           2.16    3.01     2.42         1.83
+           EBITDA/EV, lag +60d 0.50  0.09  -0.25 -0.18      2.96       2.58           2.17    2.98     2.45         1.87
+           EBITDA/EV, lag +60d 1.00  0.09  -0.25 -0.18      2.83       2.52           2.10    2.81     2.44         1.87
+signal coverage of top-1000 universe:
+        earnings yield  FCF yield  EBIT/EV  book/price  value composite  EBITDA/EV  FCF yield, D&A names
+first            0.90       0.86     0.89        0.90             0.85       0.53                  0.53
+mid              0.92       0.91     0.91        0.92             0.90       0.60                  0.60
+last             0.92       0.92     0.92        0.92             0.91       0.69                  0.68
+
+reports with TTM operating income: 96169, of them with TTM D&A too: 35789 (37%)
+
+######## stability: EBITDA/EV (labels below say EY: they are EBITDA/EV)
+
+== 4. stability of p4 + .5 EY (L/S, 10 bp, GC .5% + HTB 5% illiquid third) ==
+rolling 12m Sharpe gain vs p4: share > 0 0.50, median 0.01, 10th pct -0.26, worst -0.47 at 2021-03-02
+  2021-03..2022: share > 0 0.58 median 0.33
+  2023: share > 0 0.34 median -0.09
+  2024: share > 0 0.68 median 0.11
+  2025: share > 0 0.02 median -0.12
+  2026: share > 0 0.85 median 0.19
+by year Sharpe p4 -> p4 + .5: {2020: (np.float64(4.04), np.float64(3.58)), 2021: (np.float64(2.13), np.float64(2.3)), 2022: (np.float64(2.56), np.float64(2.97)), 2023: (np.float64(3.78), np.float64(3.43)), 2024: (np.float64(1.13), np.float64(1.13)), 2025: (np.float64(2.38), np.float64(2.3)), 2026: (np.float64(3.61), np.float64(3.95))}
+monthly gain (pp) all: n 82 sum -3.8 median -0.19 pos 0.44 without top 5 -18.1 without top 10% -24.0 worst 5 -12.6
+monthly gain (pp) track IS: n 34 sum 1.5 median -0.24 pos 0.41 without top 5 -11.0 without top 10% -6.9 worst 5 -10.4
+monthly gain (pp) track OOS: n 48 sum -5.3 median -0.17 pos 0.46 without top 5 -16.2 without top 10% -14.7 worst 5 -10.4
+monthly gain (pp) alt IS: n 46 sum -1.3 median -0.24 pos 0.41 without top 5 -13.7 without top 10% -11.9 worst 5 -11.6
+monthly gain (pp) alt OOS: n 36 sum -2.6 median -0.17 pos 0.47 without top 5 -13.1 without top 10% -10.3 worst 5 -9.4
+track OOS: p4 61.0 / 2.55 / -13.0 ex10 2.12 ex top5 months 1.87 | p4 + .5 59.1 / 2.57 / -13.5 ex10 2.15 ex top5 months 1.92
+alt OOS: p4 61.9 / 2.37 / -13.0 ex10 1.77 ex top5 months 1.57 | p4 + .5 60.8 / 2.43 / -13.5 ex10 1.86 ex top5 months 1.63
+stack track OOS: 38.9 / 2.20 / -11.0 -> + .5 EY 37.2 / 2.20 / -10.8, ex10 1.71 -> 1.72
+stack alt OOS: 42.5 / 2.17 / -9.2 -> + .5 EY 41.5 / 2.23 / -10.8, ex10 1.53 -> 1.61
+
+######## stability: FCF yield (labels below say EY: they are FCF yield)
+
+== 4. stability of p4 + .5 EY (L/S, 10 bp, GC .5% + HTB 5% illiquid third) ==
+rolling 12m Sharpe gain vs p4: share > 0 0.61, median 0.09, 10th pct -0.12, worst -0.31 at 2021-03-17
+  2021-03..2022: share > 0 0.63 median 0.39
+  2023: share > 0 0.79 median 0.11
+  2024: share > 0 0.99 median 0.22
+  2025: share > 0 0.06 median -0.07
+  2026: share > 0 0.56 median 0.07
+by year Sharpe p4 -> p4 + .5: {2020: (np.float64(4.04), np.float64(3.78)), 2021: (np.float64(2.13), np.float64(2.37)), 2022: (np.float64(2.56), np.float64(3.0)), 2023: (np.float64(3.78), np.float64(3.76)), 2024: (np.float64(1.13), np.float64(1.19)), 2025: (np.float64(2.38), np.float64(2.3)), 2026: (np.float64(3.61), np.float64(3.98))}
+monthly gain (pp) all: n 82 sum 8.6 median 0.04 pos 0.56 without top 5 -3.9 without top 10% -8.7 worst 5 -7.4
+monthly gain (pp) track IS: n 34 sum 7.4 median 0.11 pos 0.59 without top 5 -2.0 without top 10% 0.5 worst 5 -6.1
+monthly gain (pp) track OOS: n 48 sum 1.2 median 0.02 pos 0.54 without top 5 -9.2 without top 10% -7.9 worst 5 -6.7
+monthly gain (pp) alt IS: n 46 sum 8.6 median 0.14 pos 0.59 without top 5 -1.4 without top 10% -0.0 worst 5 -6.4
+monthly gain (pp) alt OOS: n 36 sum -0.0 median 0.01 pos 0.53 without top 5 -9.5 without top 10% -7.3 worst 5 -6.7
+track OOS: p4 61.0 / 2.55 / -13.0 ex10 2.12 ex top5 months 1.87 | p4 + .5 61.7 / 2.64 / -13.5 ex10 2.23 ex top5 months 1.97
+alt OOS: p4 61.9 / 2.37 / -13.0 ex10 1.77 ex top5 months 1.57 | p4 + .5 62.2 / 2.45 / -13.5 ex10 1.88 ex top5 months 1.61
+stack track OOS: 38.9 / 2.20 / -11.0 -> + .5 EY 39.5 / 2.28 / -10.5, ex10 1.71 -> 1.81
+stack alt OOS: 42.5 / 2.17 / -9.2 -> + .5 EY 42.7 / 2.24 / -9.7, ex10 1.53 -> 1.62
+
+######## stability: FCF yield, D&A names (labels below say EY: they are FCF yield, D&A names)
+
+== 4. stability of p4 + .5 EY (L/S, 10 bp, GC .5% + HTB 5% illiquid third) ==
+rolling 12m Sharpe gain vs p4: share > 0 0.52, median 0.02, 10th pct -0.17, worst -0.31 at 2021-04-28
+  2021-03..2022: share > 0 0.60 median 0.26
+  2023: share > 0 0.44 median -0.02
+  2024: share > 0 0.91 median 0.18
+  2025: share > 0 0.01 median -0.11
+  2026: share > 0 0.55 median 0.06
+by year Sharpe p4 -> p4 + .5: {2020: (np.float64(4.04), np.float64(3.72)), 2021: (np.float64(2.13), np.float64(2.32)), 2022: (np.float64(2.56), np.float64(2.87)), 2023: (np.float64(3.78), np.float64(3.66)), 2024: (np.float64(1.13), np.float64(1.15)), 2025: (np.float64(2.38), np.float64(2.29)), 2026: (np.float64(3.61), np.float64(3.96))}
+monthly gain (pp) all: n 82 sum 1.2 median -0.10 pos 0.48 without top 5 -11.1 without top 10% -15.2 worst 5 -7.8
+monthly gain (pp) track IS: n 34 sum 2.3 median -0.10 pos 0.47 without top 5 -5.4 without top 10% -3.4 worst 5 -6.1
+monthly gain (pp) track OOS: n 48 sum -1.1 median -0.08 pos 0.48 without top 5 -11.9 without top 10% -10.6 worst 5 -7.1
+monthly gain (pp) alt IS: n 46 sum 2.0 median -0.10 pos 0.48 without top 5 -6.5 without top 10% -5.3 worst 5 -6.8
+monthly gain (pp) alt OOS: n 36 sum -0.8 median -0.09 pos 0.47 without top 5 -10.8 without top 10% -8.7 worst 5 -7.1
+track OOS: p4 61.0 / 2.55 / -13.0 ex10 2.12 ex top5 months 1.87 | p4 + .5 60.7 / 2.60 / -13.5 ex10 2.19 ex top5 months 1.93
+alt OOS: p4 61.9 / 2.37 / -13.0 ex10 1.77 ex top5 months 1.57 | p4 + .5 61.7 / 2.44 / -13.5 ex10 1.86 ex top5 months 1.59
+stack track OOS: 38.9 / 2.20 / -11.0 -> + .5 EY 38.6 / 2.23 / -10.6, ex10 1.71 -> 1.76
+stack alt OOS: 42.5 / 2.17 / -9.2 -> + .5 EY 42.3 / 2.22 / -10.0, ex10 1.53 -> 1.60
+
+correlation of the measures' L/S books (10 bp, GC .5%):
+                      FCF yield  FCF yield, D&A names  EBIT/EV  EBITDA/EV  earnings yield
+FCF yield                  1.00                  0.97     0.93       0.90            0.92
+FCF yield, D&A names       0.97                  1.00     0.90       0.91            0.89
+EBIT/EV                    0.93                  0.90     1.00       0.95            0.99
+EBITDA/EV                  0.90                  0.91     0.95       1.00            0.94
+earnings yield             0.92                  0.89     0.99       0.94            1.00
+time="2026-12-25T20:38:56-05:00" level=warning msg="Found orphan containers (deck-rotation-5df245-thetaterminal-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container deck-rotation-5df245-backend-run-a87a9e5801b3 Creating 
+ Container deck-rotation-5df245-backend-run-a87a9e5801b3 Created 
+ey_explore.py:16: UserWarning: pandas only supports SQLAlchemy connectable (engine/connection) or database string URI or sqlite3 DBAPI2 connection. Other DBAPI2 objects are not tested. Please consider using SQLAlchemy.
+  q = lambda s: pd.read_sql(s, connection)
+ey_explore.py:20: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  C = C[C.notna().sum(1) > 500]  # trading days only: crypto weekend rows put month-end snapshots on 1-ticker days and zero Monday returns
+ey_explore.py:16: UserWarning: pandas only supports SQLAlchemy connectable (engine/connection) or database string URI or sqlite3 DBAPI2 connection. Other DBAPI2 objects are not tested. Please consider using SQLAlchemy.
+  q = lambda s: pd.read_sql(s, connection)
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+ey_explore.py:53: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  htb = borrow %/yr on hard-to-borrow shorts (bottom third of the universe by dollar volume, or every short if htb_all)."""
+sharpe3.py:31: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  n = P.sum(1)
+sharpe3.py:33: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  ret = (W.shift() * R).sum(1) - W.diff().abs().sum(1) * cost
+sharpe3.py:34: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  return ret, W.sum(1)
+sharpe3.py:31: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  n = P.sum(1)
+sharpe3.py:33: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  ret = (W.shift() * R).sum(1) - W.diff().abs().sum(1) * cost
+sharpe3.py:34: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  return ret, W.sum(1)
+sharpe3.py:31: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  n = P.sum(1)
+sharpe3.py:33: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  ret = (W.shift() * R).sum(1) - W.diff().abs().sum(1) * cost
+sharpe3.py:34: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  return ret, W.sum(1)
+sharpe3.py:31: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  n = P.sum(1)
+sharpe3.py:33: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  ret = (W.shift() * R).sum(1) - W.diff().abs().sum(1) * cost
+sharpe3.py:34: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  return ret, W.sum(1)
+sharpe3.py:31: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  n = P.sum(1)
+sharpe3.py:33: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  ret = (W.shift() * R).sum(1) - W.diff().abs().sum(1) * cost
+sharpe3.py:34: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  return ret, W.sum(1)
+sharpe3.py:31: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  n = P.sum(1)
+sharpe3.py:33: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  ret = (W.shift() * R).sum(1) - W.diff().abs().sum(1) * cost
+sharpe3.py:34: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  return ret, W.sum(1)
+sharpe3.py:68: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  S["TSMOM 8 ETF"] = (W * DR).sum(1) - W.diff().abs().sum(1) * .0005
+sharpe3.py:71: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  S["TLT+GLD when SPY<200d"] = DR[["TLT", "GLD"]].mean(1).where(dfn, 0)
+sharpe3.py:80: Pandas4Warning: DatetimeIndex.dayofweek is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_week instead.
+  w = w[w.index.dayofweek < 5]
+sharpe3.py:80: Pandas4Warning: DatetimeIndex.dayofweek is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_week instead.
+  w = w[w.index.dayofweek < 5]
+sharpe3.py:31: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  n = P.sum(1)
+sharpe3.py:33: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  ret = (W.shift() * R).sum(1) - W.diff().abs().sum(1) * cost
+sharpe3.py:34: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  return ret, W.sum(1)
+sharpe3.py:31: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  n = P.sum(1)
+sharpe3.py:33: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  ret = (W.shift() * R).sum(1) - W.diff().abs().sum(1) * cost
+sharpe3.py:34: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  return ret, W.sum(1)
+sharpe3.py:31: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  n = P.sum(1)
+sharpe3.py:33: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  ret = (W.shift() * R).sum(1) - W.diff().abs().sum(1) * cost
+sharpe3.py:34: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  return ret, W.sum(1)
+sharpe3.py:31: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  n = P.sum(1)
+sharpe3.py:33: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  ret = (W.shift() * R).sum(1) - W.diff().abs().sum(1) * cost
+sharpe3.py:34: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  return ret, W.sum(1)
+sharpe3.py:128: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  S[f"resid rev L{L} z{zin}"] = (W.shift() * res).sum(1) - (W.diff().abs().sum(1) * 2) * .0002
+sharpe3.py:129: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  line(f"resid rev L{L} z{zin} (gross {W.abs().sum(1)['2013':].mean():.2f})", S[f"resid rev L{L} z{zin}"])
+sharpe3.py:128: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  S[f"resid rev L{L} z{zin}"] = (W.shift() * res).sum(1) - (W.diff().abs().sum(1) * 2) * .0002
+sharpe3.py:129: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  line(f"resid rev L{L} z{zin} (gross {W.abs().sum(1)['2013':].mean():.2f})", S[f"resid rev L{L} z{zin}"])
+sharpe3.py:128: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  S[f"resid rev L{L} z{zin}"] = (W.shift() * res).sum(1) - (W.diff().abs().sum(1) * 2) * .0002
+sharpe3.py:129: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  line(f"resid rev L{L} z{zin} (gross {W.abs().sum(1)['2013':].mean():.2f})", S[f"resid rev L{L} z{zin}"])
+sharpe3.py:128: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  S[f"resid rev L{L} z{zin}"] = (W.shift() * res).sum(1) - (W.diff().abs().sum(1) * 2) * .0002
+sharpe3.py:129: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  line(f"resid rev L{L} z{zin} (gross {W.abs().sum(1)['2013':].mean():.2f})", S[f"resid rev L{L} z{zin}"])
+sharpe3.py:171: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  bk = N[cols].mean(1)
+sharpe3.py:171: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
+  bk = N[cols].mean(1)
+ey_explore.py:78: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  CE, RE = C, R
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:83: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  SPLITS = {"track": (slice("2020-03-03", "2022"), slice("2023", None)), "alt": (slice("2020-03-03", "2023"), slice("2024", None))}
+ey_explore.py:78: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  CE, RE = C, R
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:83: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  SPLITS = {"track": (slice("2020-03-03", "2022"), slice("2023", None)), "alt": (slice("2020-03-03", "2023"), slice("2024", None))}
+ey_explore.py:78: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  CE, RE = C, R
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:83: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  SPLITS = {"track": (slice("2020-03-03", "2022"), slice("2023", None)), "alt": (slice("2020-03-03", "2023"), slice("2024", None))}
+ey_explore.py:78: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  CE, RE = C, R
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:83: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  SPLITS = {"track": (slice("2020-03-03", "2022"), slice("2023", None)), "alt": (slice("2020-03-03", "2023"), slice("2024", None))}
+ey_explore.py:78: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  CE, RE = C, R
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:83: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  SPLITS = {"track": (slice("2020-03-03", "2022"), slice("2023", None)), "alt": (slice("2020-03-03", "2023"), slice("2024", None))}
+ey_explore.py:78: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  CE, RE = C, R
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:83: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  SPLITS = {"track": (slice("2020-03-03", "2022"), slice("2023", None)), "alt": (slice("2020-03-03", "2023"), slice("2024", None))}
+ey_explore.py:78: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  CE, RE = C, R
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:83: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  SPLITS = {"track": (slice("2020-03-03", "2022"), slice("2023", None)), "alt": (slice("2020-03-03", "2023"), slice("2024", None))}
+ey_explore.py:78: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  CE, RE = C, R
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:83: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  SPLITS = {"track": (slice("2020-03-03", "2022"), slice("2023", None)), "alt": (slice("2020-03-03", "2023"), slice("2024", None))}
+ey_explore.py:78: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  CE, RE = C, R
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:83: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  SPLITS = {"track": (slice("2020-03-03", "2022"), slice("2023", None)), "alt": (slice("2020-03-03", "2023"), slice("2024", None))}
+ey_explore.py:78: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  CE, RE = C, R
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:83: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  SPLITS = {"track": (slice("2020-03-03", "2022"), slice("2023", None)), "alt": (slice("2020-03-03", "2023"), slice("2024", None))}
+ey_explore.py:78: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  CE, RE = C, R
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:83: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  SPLITS = {"track": (slice("2020-03-03", "2022"), slice("2023", None)), "alt": (slice("2020-03-03", "2023"), slice("2024", None))}
+ey_explore.py:78: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  CE, RE = C, R
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:83: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  SPLITS = {"track": (slice("2020-03-03", "2022"), slice("2023", None)), "alt": (slice("2020-03-03", "2023"), slice("2024", None))}
+ey_explore.py:78: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  CE, RE = C, R
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:83: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  SPLITS = {"track": (slice("2020-03-03", "2022"), slice("2023", None)), "alt": (slice("2020-03-03", "2023"), slice("2024", None))}
+ey_explore.py:78: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  CE, RE = C, R
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:83: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  SPLITS = {"track": (slice("2020-03-03", "2022"), slice("2023", None)), "alt": (slice("2020-03-03", "2023"), slice("2024", None))}
+ey_explore.py:78: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  CE, RE = C, R
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:83: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  SPLITS = {"track": (slice("2020-03-03", "2022"), slice("2023", None)), "alt": (slice("2020-03-03", "2023"), slice("2024", None))}
+ey_explore.py:78: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  CE, RE = C, R
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:83: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  SPLITS = {"track": (slice("2020-03-03", "2022"), slice("2023", None)), "alt": (slice("2020-03-03", "2023"), slice("2024", None))}
+ey_explore.py:78: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  CE, RE = C, R
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:83: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  SPLITS = {"track": (slice("2020-03-03", "2022"), slice("2023", None)), "alt": (slice("2020-03-03", "2023"), slice("2024", None))}
+ey_explore.py:78: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  CE, RE = C, R
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:83: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  SPLITS = {"track": (slice("2020-03-03", "2022"), slice("2023", None)), "alt": (slice("2020-03-03", "2023"), slice("2024", None))}
+ey_explore.py:78: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  CE, RE = C, R
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:83: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  SPLITS = {"track": (slice("2020-03-03", "2022"), slice("2023", None)), "alt": (slice("2020-03-03", "2023"), slice("2024", None))}
+ey_explore.py:78: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  CE, RE = C, R
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:83: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  SPLITS = {"track": (slice("2020-03-03", "2022"), slice("2023", None)), "alt": (slice("2020-03-03", "2023"), slice("2024", None))}
+ey_explore.py:78: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  CE, RE = C, R
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:83: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  SPLITS = {"track": (slice("2020-03-03", "2022"), slice("2023", None)), "alt": (slice("2020-03-03", "2023"), slice("2024", None))}
+ey_explore.py:78: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  CE, RE = C, R
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:83: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  SPLITS = {"track": (slice("2020-03-03", "2022"), slice("2023", None)), "alt": (slice("2020-03-03", "2023"), slice("2024", None))}
+ey_explore.py:78: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  CE, RE = C, R
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:83: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  SPLITS = {"track": (slice("2020-03-03", "2022"), slice("2023", None)), "alt": (slice("2020-03-03", "2023"), slice("2024", None))}
+ey_explore.py:78: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  CE, RE = C, R
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:80: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  exec(compile(src2, "sharpe3.py", "exec"))
+ey_explore.py:83: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  SPLITS = {"track": (slice("2020-03-03", "2022"), slice("2023", None)), "alt": (slice("2020-03-03", "2023"), slice("2024", None))}

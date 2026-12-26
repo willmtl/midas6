@@ -1,0 +1,13 @@
+date 2026-12-11 00:00:00 expiries [Timestamp('2027-01-22 00:00:00'), Timestamp('2027-01-29 00:00:00'), Timestamp('2027-02-05 00:00:00')]
+2026-12-31 T 20d boxes 440 | rate at mid median 4.27% | at the touch best 27.76% median 303.94%
+2027-01-05 T 25d boxes 17 | rate at mid median 3.13% | at the touch best 139.58% median 410.14%
+2027-01-06 T 26d boxes 18 | rate at mid median 3.95% | at the touch best 159.30% median 428.21%
+2027-01-07 T 27d boxes 57 | rate at mid median 3.28% | at the touch best 120.69% median 390.79%
+2027-01-08 T 28d boxes 936 | rate at mid median 4.02% | at the touch best 24.74% median 172.42%
+2027-01-11 T 31d boxes 165 | rate at mid median 3.57% | at the touch best 44.27% median 292.24%
+2027-01-12 T 32d boxes 150 | rate at mid median 3.66% | at the touch best 40.78% median 237.66%
+2027-01-14 T 34d boxes 135 | rate at mid median 3.42% | at the touch best 64.03% median 240.21%
+2027-01-15 T 35d boxes 289 | rate at mid median 4.53% | at the touch best 17.15% median 58.75%
+2027-01-22 T 42d boxes 246 | rate at mid median 3.90% | at the touch best 73.82% median 123.47%
+2027-01-29 T 49d boxes 319 | rate at mid median 4.50% | at the touch best 35.63% median 106.08%
+2027-02-05 T 56d boxes 84 | rate at mid median 4.29% | at the touch best 36.39% median 120.33%

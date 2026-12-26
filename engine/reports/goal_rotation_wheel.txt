@@ -1,0 +1,21 @@
+XLE: wheel  13.47 /  0.69 /  -26.70 |  14.55 /  0.72 /  -26.70 |  12.08 /  0.65 /  -18.44   wheel+spread  10.68 /  0.54 /  -39.79 |   7.38 /  0.44 /  -39.79 |  15.08 /  0.66 /  -19.50
+XLF: wheel   9.44 /  0.63 /  -19.10 |   8.57 /  0.60 /  -19.10 |  10.58 /  0.66 /  -11.05   wheel+spread   9.76 /  0.65 /  -12.62 |  11.22 /  0.80 /  -10.74 |   7.90 /  0.51 /  -12.62
+XLI: wheel   7.70 /  0.56 /  -22.28 |   3.11 /  0.29 /  -22.28 |  13.94 /  0.84 /  -18.86   wheel+spread  10.30 /  0.71 /  -21.78 |   7.80 /  0.54 /  -21.78 |  13.60 /  0.94 /  -14.53
+XLK: wheel   9.80 /  0.57 /  -33.53 |  16.59 /  0.80 /  -33.53 |   1.61 /  0.18 /  -23.83   wheel+spread  11.77 /  0.73 /  -18.58 |  19.01 /  0.98 /  -18.58 |   3.07 /  0.29 /  -15.84
+XLP: wheel   4.80 /  0.46 /  -16.51 |   4.00 /  0.38 /  -16.51 |   5.85 /  0.56 /   -6.20   wheel+spread   5.41 /  0.39 /  -17.96 |   3.12 /  0.26 /  -17.96 |   8.45 /  0.55 /   -8.89
+XLV: wheel   3.02 /  0.36 /  -15.67 |   0.15 /  0.07 /  -15.67 |   6.86 /  1.08 /   -6.62   wheel+spread   3.40 /  0.34 /  -20.15 |   1.09 /  0.15 /  -20.15 |   6.48 /  0.67 /   -7.03
+QQQ: wheel  29.09 /  1.53 /  -13.49 |  32.33 /  1.62 /  -11.81 |  25.03 /  1.41 /  -13.49   wheel+spread  28.90 /  1.93 /   -8.35 |  33.00 /  2.05 /   -8.35 |  23.80 /  1.78 /   -7.25
+
+days by phase (month-end read): {'growth': 752, 'safety': 673, 'cyclical': 290}
+                                    full CAGR / Sharpe | 2020-23 | 2024+
+wheel                rotation          4.51 /  0.42 |   3.61 /  0.35 |   5.68 /  0.50 | ex best 10 Sharpe  0.07
+wheel                QQQ              29.09 /  1.53 |  32.33 /  1.62 |  25.03 /  1.41 | ex best 10 Sharpe  1.18
+  cyclical months: rotation   -4.9% vs QQQ  +35.2% (compounded over 290 days)
+  safety months: rotation   +5.9% vs QQQ +213.6% (compounded over 673 days)
+wheel + put spread   rotation          6.64 /  0.62 |   4.42 /  0.42 |   9.58 /  0.91 | ex best 10 Sharpe  0.25
+wheel + put spread   QQQ              28.90 /  1.93 |  33.00 /  2.05 |  23.80 /  1.78 | ex best 10 Sharpe  1.59
+  cyclical months: rotation   -1.7% vs QQQ  +20.8% (compounded over 290 days)
+  safety months: rotation   +5.5% vs QQQ +211.9% (compounded over 673 days)
+time="2026-12-25T21:26:06-05:00" level=warning msg="Found orphan containers (deck-rotation-5df245-thetaterminal-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container deck-rotation-5df245-backend-run-0137872a97ed Creating 
+ Container deck-rotation-5df245-backend-run-0137872a97ed Created

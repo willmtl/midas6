@@ -1,13 +1,17 @@
-"""Dry-run advisor for the long-only 58% CAGR strategy (docs/longonly_58cagr_strategy.md): computes each day's actions and
-alerts them; it places NO orders (IBKR read-only, used only for net liquidation and QQQ 1-minute bars).
-  open  (before 09:30 ET): stack size from the guard (QQQ 5d realized vol > 35% at the prior close -> 50%), buyback day trades
+"""Dry-run advisor for the MAIN STRATEGY (engine/techniques.md; reports/goal_round6.md): idle capital to the stack, no leverage,
+no shorting, overlays at half size after a prior close with VIX/VIX3M > 1.05. Computes each day's actions and alerts them; it places
+NO orders (IBKR read-only, used only for net liquidation and QQQ 1-minute bars).
+  open  (before 09:30 ET): backwardation gate (FRED VIXCLS / VXVCLS at the prior close > 1.05 -> overlays x0.5); buyback day trades
         (new 8-K buyback authorization >= 5% of market cap, cap >= $1B, filed since the prior session: market-on-open buy,
-        market-on-close sell, 10% of equity split equally), swing trades (pullback10 entries of the 4% rule and the filtered
-        3%-day variant: shares leg 2% of equity each, no slot cap; the stack's sleeve 6% each while fewer than 5 are open,
-        halved by the guard; exit +20% limit, else at the close of the 21st session), noise-band skip day
-  nb    (just after each hourly check, 10:00 .. 15:00 ET): noise-band QQQ long only, 40% of equity, band 1 sigma 14 days,
+        market-on-close sell, 24% of equity split equally); swing trades (pullback10 entries of the 4% rule and the filtered
+        3%-day variant: shares leg 4.3% of equity each, cap 20 open, plus a 30d 0.85/0.20-delta bull call spread from a 4% budget
+        (--gross 1.25, needs margin: 5.3% / 32% buyback / 8% bull call / BTC 24-24-48%, stack 100% capped at 125% gross);
+        the stack's sleeve 6% each while fewer than 5 are open, halved by the guard; exit +20% limit, else at the close of the
+        21st session); BTC sleeve targets (signals manual, techniques.md); the stack takes the rest, at 50% when QQQ 5d realized
+        vol > 35% at the prior close
+  nb    noise-band QQQ long (weight 0 in the main model, paper only; not scheduled by loop): 40% of equity, band 1 sigma 14 days,
         exit below max(band, VWAP), flat at the close
-  loop  open at 09:20, nb at each check + 30 s, every session
+  loop  open at 09:20, every session
 Alerts: printed, appended to engine/live/state/plan.log, and POSTed to $ALERT_WEBHOOK (Slack / Discord / generic) when set.
   deck-stack exec backend -- sh -c 'pip install -q --target /tmp/ib -r engine/live/requirements.txt;
     PYTHONPATH=/app:/app/backend:/tmp/ib python engine/live/plan_live.py open|nb|loop [--equity 100000]'
@@ -174,6 +178,23 @@ def swing(D, top, q):
     return out
 
 
+# overlay weights by max gross exposure (reports/goal_round6.md no margin; reports/goal_margin.md 1.25 = stack 100% + overlays on top):
+# shares leg per trade (weight / 20 slots), buyback, bull call budget, BTC sleeve gated, BTC sleeve, capitulation buying
+WEIGHTS = {1.0: (.043, .24, .04, .20, .20, .44), 1.25: (.053, .32, .08, .24, .24, .48)}
+
+
+def vix_ratio(before):
+    """(date, VIX / VIX3M) at the last FRED close before `before` (VIXCLS / VXVCLS, the backtest's source), None when FRED fails"""
+    try:
+        v = [pd.read_csv(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={i}", index_col=0, parse_dates=True,
+                         na_values=".").iloc[:, 0] for i in ("VIXCLS", "VXVCLS")]
+        r = (v[0] / v[1]).dropna()
+        r = r[r.index < before]
+        return r.index[-1], float(r.iloc[-1])
+    except Exception as e:
+        print(f"VIX / VIX3M from FRED failed ({str(e)[:80]})", flush=True)
+
+
 def do_open(args):
     ib = ib_connect(args)
     try:
@@ -188,35 +209,41 @@ def do_open(args):
     except Exception as e:
         print(f"PIT list n/a ({str(e)[:60]}), ST only", flush=True)
         top = {today.year: set(ST)}
-    D = daily(sorted(set().union(*top.values())) + ["QQQ"])
+    D = daily(sorted(set().union(*top.values())) + ["QQQ", "^VIX", "^VIX3M"])
     q = D["QQQ"].Close
     last = q.index[-1]
     now = pd.Timestamp.now(tz=NY)
     ref = CAL.next_session(today) if CAL.is_session(today) and now.hour >= 16 else CAL.date_to_session(today, "next")
     vol5 = q.pct_change().iloc[-5:].std() * 252 ** .5
     g = .5 if vol5 > .35 else 1.
+    r = (D["^VIX"].Close / D["^VIX3M"].Close).dropna()          # same CBOE closes as FRED, without its one-day lag
+    vr = (r.index[-1], float(r.iloc[-1])) if len(r) else vix_ratio(ref)
+    m = .5 if vr is None or vr[1] > 1.05 else 1.               # FRED down: half size, the safe side
+    sh, bw, bc, b1, b2, b3 = WEIGHTS[args.gross]
     lines = [f"equity ${eq:,.0f}; plan for the {ref.date()} session; prior close {last.date()}; QQQ 5d vol {vol5:.0%}",
-             f"STACK: run the wheel, held-shares put spread, weekly double calendar (15:30) and 2%/8% put spread at {g:.0%} size"
-             + ("  (GUARD ON: half size, rest in cash)" if g < 1 else "")]
+             (f"GATE: VIX/VIX3M {vr[1]:.3f} at {vr[0].date()}" if vr else "GATE: VIX/VIX3M n/a (FRED failed)")
+             + (": BACKWARDATION, overlays at HALF size" if m < 1 else ": overlays full size")]
+    if vr and vr[0] != last:
+        lines.append(f"WARNING: FRED VIX/VIX3M ends {vr[0].date()}, not {last.date()}: check the prior close by hand")
     if last != CAL.previous_session(ref):
         lines.insert(0, f"WARNING: daily data ends {last.date()}, expected {CAL.previous_session(ref).date()}: plan is stale, rerun later")
 
     z, zq = skip_z()
-    lines.append(f"NOISE BAND today: {'SKIP (prior-day move z ' + f'{z:.2f} > {zq:.2f})' if z > zq else 'active'}"
-                 f"; checks 10:00 .. 15:00 ET, 40% of equity = ${.4 * eq:,.0f}")
+    lines.append(f"NOISE BAND (weight 0 in the main model, paper only) today: "
+                 f"{'SKIP (prior-day move z ' + f'{z:.2f} > {zq:.2f})' if z > zq else 'active'}")
 
     try:
         bb = buybacks(pd.Timestamp(last), today)
     except Exception as e:
         bb = None; lines.append(f"BUYBACK scan FAILED ({str(e)[:80]}): check EDGAR by hand")
     if bb:
-        lines.append(f"BUYBACK day trades ({len(bb)}): BUY market-on-open, SELL market-on-close, ${.1 * eq / len(bb):,.0f} each")
+        lines.append(f"BUYBACK day trades ({len(bb)}): BUY market-on-open, SELL market-on-close, ${bw * m * eq / len(bb):,.0f} each")
         lines += [f"  {t}: authorization ${a / 1e6:,.0f}M = {sz:.1%} of ${mc / 1e9:,.1f}B cap" for t, a, mc, sz in bb]
     elif bb is not None:
         lines.append("BUYBACK: no qualifying new authorization")
 
     T = sorted(swing(D, top, q), key=lambda x: (x[4].index[x[3]] if x[3] is not None else pd.Timestamp.max, x[0]))
-    buy, hold, sell, watch, slots = [], [], [], [], []
+    buy, hold, sell, watch, slots, legs = [], [], [], [], [], []
     for t, k, s, j, b in T:
         n, o, hi = len(b) - 1, b.Open.values, b.High.values      # n = last completed session
         if j is None:
@@ -226,11 +253,15 @@ def do_open(args):
             continue
         start, t_in, t_out = j + 1, CAL.next_session(b.index[j]), CAL.session_offset(b.index[j], 21)
         slots = [x for x in slots if x >= t_in]                 # exit session of each open sleeve trade
-        sleeve = len(slots) < 5
+        legs = [x for x in legs if x >= t_in]                   # same for the shares leg, cap 20
+        sleeve, leg = len(slots) < 5, len(legs) < 20
         if j == n:
             if sleeve:
                 slots.append(t_out)
-            buy.append(f"  {t} ({k}, {b.index[s].date()}): BUY at open ${.02 * eq:,.0f} shares leg"
+            if leg:
+                legs.append(t_out)
+            buy.append(f"  {t} ({k}, {b.index[s].date()}): BUY at open "
+                       + (f"${sh * m * eq:,.0f} shares leg + bull call spread (30d, 0.85/0.20 delta, to expiry)" if leg else "(shares leg full)")
                        + (f" + ${.06 * g * eq:,.0f} stack sleeve" if sleeve else " (stack sleeve full)")
                        + f"; then limit sell at +20% of the fill, time exit at the close of {t_out.date()}")
             continue
@@ -239,12 +270,26 @@ def do_open(args):
         x = start + hit[0] if hit.size else j + 21
         if sleeve:
             slots.append(b.index[x] if x <= n else t_out)
+        if leg:
+            legs.append(b.index[x] if x <= n else t_out)
         if x <= n:                                              # closed: target hit, or time exit passed
             continue
         line = f"  {t} (in {b.index[start].date()} at {e:.2f}, last {b.Close.iloc[-1]:.2f}, target {1.2 * e:.2f}{', sleeve' if sleeve else ''})"
         (sell if x == n + 1 else hold).append(line + (": SELL market-on-close today (21st session)" if x == n + 1 else ""))
     lines += ["SWING buys:"] + (buy or ["  none"]) + ["SWING exits today:"] + (sell or ["  none"])
     lines += ["SWING open (keep the +20% limit sells working):"] + (hold or ["  none"]) + ["SWING watching:"] + (watch or ["  none"])
+    nleg = sum(x >= ref for x in legs)
+    u = m * (sh * nleg + bc + (bw if bb else 0))
+    i = next(i for i, l in enumerate(lines) if l.startswith("GATE")) + 1
+    lines.insert(i + lines[i].startswith("WARNING: FRED"),                         # right below the gate lines
+        f"OVERLAYS today: shares leg {nleg} open x {sh * m:.2%}, bull call budget {bc * m:.0%}"
+        + (f", buyback {bw * m:.0%}" if bb else "") + f" = {u:.0%}; BTC targets x position (signals manual, techniques.md): "
+        f"sleeve gated {b1 * m:.0%}, sleeve {b2 * m:.0%}, capitulation buying {b3 * m:.0%}\n"
+        f"STACK: wheel, held-shares put spread, weekly double calendar (15:30), 2%/8% put spread on "
+        + (f"(1 - {u:.0%} - BTC held) at {g:.0%} size" if args.gross == 1 else
+           f"min(100%, {args.gross:.0%} - {u:.0%} - BTC held) at {g:.0%} size, MARGIN: borrows what exceeds equity")
+        + ("  (GUARD ON: half size, rest in bills)" if g < 1 else "")
+        + f"; overlays above {args.gross:.0%} of equity are cut pro rata")
     alert("PLAN open (dry run, no orders placed)", lines)
 
 
@@ -321,8 +366,7 @@ def loop(args):
         day = now.normalize().tz_localize(None)
         if not CAL.is_session(day):
             day = CAL.date_to_session(day, "next")
-        sched = [("open", day + pd.Timedelta(hours=9, minutes=20))] + [
-            ("nb", day + pd.Timedelta(hours=h, seconds=30)) for h in range(10, 16)]
+        sched = [("open", day + pd.Timedelta(hours=9, minutes=20))]
         todo = [(m, t.tz_localize(NY)) for m, t in sched if now < t.tz_localize(NY) < CAL.session_close(day)]
         if not todo:
             time.sleep((day + pd.Timedelta(days=1) - now.tz_localize(None)).total_seconds() + 60); continue
@@ -337,6 +381,8 @@ def loop(args):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=("open", "nb", "loop"))
+    ap.add_argument("--gross", type=float, default=1.0, choices=sorted(WEIGHTS),
+                    help="max gross exposure: 1.0 = main model, no margin; 1.25 = stack 100%% + overlays on top (needs margin)")
     ap.add_argument("--equity", type=float, help="account equity; default IBKR net liquidation")
     ap.add_argument("--host", default="host.docker.internal")
     ap.add_argument("--port", type=int, default=7496)

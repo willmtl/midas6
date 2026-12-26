@@ -20,12 +20,16 @@ def px(tk, col='adj_close'):
           if (m := re.search(rf'/{re.escape(tk)}_(\d{{4}}-\d\d-\d\d)_(\d{{4}}-\d\d-\d\d)\.parquet$', f))]
     if not fs:
         return None
-    f = max(fs, key=lambda x: (x[0], -pd.Timestamp(x[1]).value))[2]
+    f = max(fs, key=lambda x: (x[0][:7], -pd.Timestamp(x[1]).value))[2]
     d = pd.read_parquet(f)
     return d if col is None else d[col].astype(float)
 
 def fred(s):
-    import engine.data as D
+    import os, engine.data as D
+    if os.path.exists(f'{C}fred/{s}.csv'):                  # curl'd fredgraph csv (container FRED API times out)
+        f = pd.read_csv(f'{C}fred/{s}.csv', index_col=0).iloc[:, 0]
+        f.index = pd.to_datetime(f.index)
+        return pd.to_numeric(f, errors='coerce').dropna().sort_index()
     try:
         f = D.fred(s)
     except Exception:
@@ -69,12 +73,25 @@ def lag(sig):
     """signal at close t -> usable on t+1 (stack session index)."""
     return sig.reindex(IDX.union(sig.index)).ffill().shift(1).reindex(IDX)
 
-def gate(nm, on, w=0.0, cost=0.002):
-    """on: bool series known at the close (lagged here). Off days: stack weight w, rest in T-bills."""
+def gate(nm, on, w=0.0, cost=0.002, hi=1.0):
+    """on: bool series known at the close (lagged here). Off days: stack weight w, rest in T-bills; on days weight hi
+    (hi > 1 borrows at T-bill + 1.5%)."""
     on = lag(on.astype(float)).fillna(1)
-    x = on + (1 - on) * w
-    r = x * RS + (1 - x) * TB - x.diff().abs().fillna(0) * cost
-    return row(f'{nm} (off->{w:g})', r)
+    x = on * hi + (1 - on) * w
+    r = x * RS + (1 - x) * TB - (x - 1).clip(lower=0) * 0.015 / 252 - x.diff().abs().fillna(0) * cost
+    return row(f'{nm} (off->{w:g}' + (f', on->{hi:g})' if hi != 1 else ')'), r)
+
+def lev(k):
+    """constant-leverage control for a gate with the same average exposure."""
+    return row(f'  control: stack x{k:.2f} constant', k * RS + (1 - k) * TB - max(k - 1, 0) * 0.015 / 252)
+
+def gates(nm, on):
+    """standard battery: cut to 0.5 when off; boost to 1.5 when on (else 1); matched constant-leverage controls."""
+    o = lag(on.astype(float)).fillna(1)
+    a = gate(nm, on, .5); lev(float((o + (1 - o) * .5).mean()))
+    b = gate(nm, on, 1.0, hi=1.5); lev(float((o * 1.5 + (1 - o)).mean()))
+    c = gate(nm + ' inverted', ~on.astype(bool), 1.0, hi=1.5)
+    return a, b, c
 
 def sleeve(nm, R, act, w):
     """R: sleeve daily return on its active days; act: share of the sleeve invested (0..1), both lagged by caller."""

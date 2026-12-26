@@ -641,6 +641,7 @@ Checked against RESEARCH_LOG and this file: none tried yet. Baseline = full live
 - [x] Short-squeeze way in: calls bought on the alarm day, before confirmation (all 1,993 alarms). **Refuted** (log 223): mean -42% at delta 0.50, spreads 40-110% of mid, mid-to-mid ~0. engine/reports/squeeze_calls.md
 - [x] Short-squeeze way in on the Rule 201 short-sale restriction (high-SI names, 10% intraday drop). **Refuted** (log 224): hold 3 -2.3% / -2.4% vs near miss -1.3% / -1.2%; restricted names keep falling. engine/reports/squeeze_ssr.md
 - [x] Short-squeeze fade, walk-forward by year with borrow fees. **Still weak** (log 225): next-year mean ex-top 5% +0.7% (n 63) at best; loses in squeeze-wave years. Paper only. engine/reports/squeeze_fade_wf.md
+- [x] Squeeze signals (short interest, alarm score, squeeze waves) as accelerant to the buyback lead and the QQQ wheel: none ([report](../engine/reports/squeeze_accel.md), log 236)
 - [x] Bull call spread to reach Sharpe 3 (grid, sleeves, overlay on the stack + shells; QQQ/SPY, AAPL/MSFT/NVDA, top-5, top-10, sector ETFs + IWM; 16:15 and 15:50). **Refuted** (engine/reports/bull_call_all.md): no out-of-sample result beats the base (best 2.62 vs 2.65).
 - [x] Bull call on the stack's own entry days (pullback10 swing trades, 15:50). *Top-20 names (88 of 163 trades): best 30d expiry w10% full 2.98, OOS 2.68 vs base 2.65 on 14 OOS trades; noise-sized. Next: all ~100 names (day-only fetch, ~20 min), then paper-trade (engine/reports/bull_call_all.md).*
 - [ ] Paper-trade the shares sleeve on swing entries (pullback10, 4% rule, top 100, +20% / 21 sessions, 10% per trade, 10% of the stack): 3.08 / OOS 2.77 backtest, the bull call version fails when marked daily (engine/reports/bull_call_all.md). Check overlap with the stack's own swing exposure first.
@@ -731,25 +732,25 @@ Keyword-checked (with synonyms) against RESEARCH_LOG, pending log, this file, te
 - [ ] 52. Guidance raise without an EPS beat
 - [ ] 53. AI-mention intensity in earnings releases
 - [ ] 54. Director (non-CEO/CFO) resignation 8-K Item 5.02
-- [ ] 55. Insider share pledging
-- [ ] 56. Bitcoin-treasury companies' mNAV.
+- [x] 55. Insider share pledging REFUTED (log 243): flagged -0.08%/mo, removal gain 0. `engine/reports/ideas100_sec_events.md`
+- [x] 56. Bitcoin-treasury companies' mNAV. NEAR-MISS (log 243): mNAV<=1.5 MSTR else BTC 43.8%/0.80/-65% vs MSTR 31.4%/0.72; 45 months, stale XBRL holdings; needs weekly 8-K holdings. `engine/reports/ideas100_sec_events.md`
 - [ ] 57. Rising-star upgrades
 - [ ] 58. Founder-led companies
-- [ ] 59. Beneish M-score
-- [ ] 60. R&D-capitalised value.
-- [ ] 61. Quality minus junk
-- [ ] 62. Asset growth
-- [ ] 63. Net-net (NCAV) stocks.
-- [ ] 64. Acquirer's multiple
+- [x] 59. Beneish M-score REFUTED (log 243): flagged names do not lag. `engine/reports/ideas100_sec_factors.md`
+- [x] 60. R&D-capitalised value. REFUTED (log 243): +0.05%/mo, OOS -0.29. `engine/reports/ideas100_sec_factors.md`
+- [x] 61. Quality minus junk REFUTED (log 243): -0.01%/mo, OOS -0.42. `engine/reports/ideas100_sec_factors.md`
+- [x] 62. Asset growth REFUTED (log 243): +0.09%/mo t 0.8, ex best 10 months -0.12. `engine/reports/ideas100_sec_factors.md`
+- [x] 63. Net-net (NCAV) stocks. REFUTED (log 243): median month -0.05%, DD -72.7%. `engine/reports/ideas100_sec_factors.md`
+- [x] 64. Acquirer's multiple REFUTED (log 243): -0.13%/mo. `engine/reports/ideas100_sec_factors.md`
 - [ ] 65. Dogs of the Dow / Small Dogs.
-- [ ] 66. Analyst neglect.
-- [ ] 67. Headcount growth
+- [ ] 66. Analyst neglect. *Blocked: no analyst-coverage history.* `engine/reports/ideas100_sec_blocked_66_67.md`
+- [ ] 67. Headcount growth *Blocked: employee count not in XBRL frames; needs per-company companyfacts / 10-K text.* `engine/reports/ideas100_sec_blocked_66_67.md`
 - [ ] 68. Lobbying spend
 - [ ] 69. Tax-refund season.
 - [ ] 70. Stocktwits message volume and bull ratio.
 - [ ] 71. Robinhood popularity
 - [ ] 72. App downloads / web traffic
-- [ ] 73. BDC NAV discount.
+- [x] 73. BDC NAV discount. REFUTED (log 243, thin data): cheapest tercile -0.21%/mo. `engine/reports/ideas100_sec_events.md`
 - [ ] 74. Port of LA/Long Beach container imports
 - [ ] 75. Ichimoku cloud on QQQ
 - [ ] 76. Nasdaq-100 new highs minus new lows
@@ -774,10 +775,115 @@ Keyword-checked (with synonyms) against RESEARCH_LOG, pending log, this file, te
 - [ ] 95. Polymarket recorder: book imbalance as BTC 15m predictor.
 - [ ] 96. Deribit 25-delta risk reversal extremes -> IBIT call / put spread choice
 - [ ] 97. CPI component surprise.
-- [ ] 98. Semiconductor inventory days.
+- [x] 98. Semiconductor inventory days. REFUTED (log 243): SMH when inventory days fall 10.0%/0.60 vs hold 27.8%/0.97. `engine/reports/ideas100_sec_events.md`
 - [ ] 99. GPU rental prices.
 - [ ] 100. Foreign Treasury holdings (TIC).
 - [ ] Borrow-stress gates, paper-track: skip buyback-authorization trades when stress z > IS 80th pct; 1.5x wheel puts for 20 sessions after QQQ dip + stress. `engine/reports/borrow_stress_gate.md`
 - [ ] Short-interest avoid list for long picks: drop top-quintile % shorted names (FINRA), and sectors with short covering (-0.70%/month). `engine/reports/stock_short_interest.md`, `sector_short_interest.md`
 - [ ] Buyback-authorization trades: prefer high % shorted names (+0.65 vs +0.17, p 0.04), paper-track. Recheck sector short interest industrials when OOS n >= 15.
 - [ ] Finish market short-interest dynamics (`engine/experiments/market_short_interest_dynamics.py`, job died before output).
+
+## 100 new ideas batch (2026-12-26, engine/reports/new_ideas_2026-12-26.md)
+
+Keyword-checked against engine/RESEARCH_LOG.md, docs/things_to_try.md, engine/techniques.md, docs/*.md, all engine/reports and the 2026-12-24 / 2026-12-25 batches. Baseline: main strategy (mix_sweep). Buy-only, strikes by delta, IS 2020-23 / OOS 2024+.
+
+- [ ] 1. Theta-per-day expiry picker.
+- [ ] 2. Intraday implied-volatility spike entry.
+- [ ] 3. Thursday close-out of the weekly put.
+- [ ] 4. Event-free vs event-spanning expiry.
+- [ ] 5. Component put basket vs index put.
+- [ ] 6. Ratio put calendar as the crash hedge.
+- [ ] 7. Long call calendar as the bull leg.
+- [ ] 8. Call-skew-picked bull call deltas.
+- [ ] 9. Bull call delta reset.
+- [ ] 10. Post-FOMC afternoon put sale.
+- [ ] 11. Opex-week vanna drift with shares.
+- [ ] 12. TQQQ cash-secured put at matched tail risk.
+- [ ] 13. Assigned-shares exit on the noise-band sell signal.
+- [ ] 14. Cross-underlying double calendar.
+- [ ] 15. Risk-neutral skewness and kurtosis gate.
+- [ ] 16. Martin SVIX expected-return bound.
+- [ ] 17. Jump-variation gate.
+- [ ] 18. Jobless-claims trend regime.
+- [ ] 19. NY Fed Weekly Economic Index momentum.
+- [ ] 20. Money-market fund asset surge.
+- [ ] 21. QQQ creations and redemptions.
+- [ ] 22. Bank credit growth regime (H.8).
+- [x] 23. Bottom-up Nasdaq-100 earnings growth. REFUTED (log 243): IS works, OOS reverses; QQQ-when-rising 10.1%/0.84 vs QQQ 18.9%/1.00. `engine/reports/ideas100b_sec_macro.md`
+- [ ] 24. Withheld-tax nowcast.
+- [ ] 25. Liquidity-drain days.
+- [ ] 26. Exponentiated-gradient online weights.
+- [ ] 27. James-Stein shrinkage of the mix weights.
+- [ ] 28. Maximum-diversification weights.
+- [ ] 29. CVaR-constrained fit.
+- [ ] 30. Quarterly profit ratchet.
+- [ ] 31. Overlay correlation spike cut.
+- [ ] 32. Crude-oil implied-volatility spike gate.
+- [ ] 33. Gold implied-volatility lead.
+- [ ] 34. Japanese 10-year yield jump gate.
+- [ ] 35. Semis-vs-software tilt of the shares slice.
+- [ ] 36. European bank stress lead.
+- [ ] 37. Foreign net purchases of US equities (TIC).
+- [ ] 38. Bitcoin-leads-Nasdaq breakout.
+- [ ] 39. Asian tech currencies.
+- [ ] 40. Safe-haven bid gate.
+- [ ] 41. Deribit put/call volume ratio.
+- [ ] 42. Deribit block call buying.
+- [ ] 43. Deribit term-structure inversion as capitulation buy.
+- [ ] 44. Deribit quarterly expiry drift.
+- [ ] 45. BTC volatility risk premium sizing.
+- [ ] 46. Binance listing count as froth gate.
+- [ ] 47. IBIT covered call on the BTC sleeve.
+- [ ] 48. Spot-BTC ETF creation flow.
+- [ ] 49. BTC hour-of-day entry.
+- [ ] 50. Bitcoin miner equities lead.
+- [ ] 51. Far-out-of-the-money call open interest as froth exit.
+- [ ] 52. BTC on US CPI days.
+- [x] 53. Billings growth minus revenue growth. REFUTED (log 243): +0.14%/mo, ex best 10 -0.30. `engine/reports/ideas100b_sec_fetched.md`
+- [x] 54. Remaining performance obligation acceleration. REFUTED (log 243): +0.10%/mo, ex best 10 -0.44. `engine/reports/ideas100b_sec_fetched.md`
+- [x] 55. Stock-compensation-adjusted free-cash-flow yield. REFUTED (log 243): -0.02%/mo. `engine/reports/ideas100b_sec_fetched.md`
+- [x] 56. Operating leverage. REFUTED (log 243): -0.02%/mo, gated +0.07. `engine/reports/ideas100b_sec_factors.md`
+- [x] 57. Effective tax rate drop as an avoid filter. REFUTED (log 243). `engine/reports/ideas100b_sec_factors.md`
+- [x] 58. Goodwill impairment kitchen sink. REFUTED (log 243): median -0.22%, drop 10 best -3.48%. `engine/reports/ideas100b_sec_fetched.md`
+- [x] 59. Interest coverage in rising-rate regimes. REFUTED (log 243): IS +0.23 / OOS -0.31 flip. `engine/reports/ideas100b_sec_factors.md`
+- [x] 60. Days-sales-outstanding jump as an avoid filter. REFUTED as avoid; long leg NEAR-MISS (log 243): flagged +0.38%/mo t 2.4, 0 weight in main. `engine/reports/ideas100b_sec_factors.md`
+- [x] 61. Capex-to-depreciation harvest. REFUTED (log 243): median -0.43%/mo. `engine/reports/ideas100b_sec_fetched.md`
+- [x] 62. Gross-margin stability. REFUTED (log 243). `engine/reports/ideas100b_sec_factors.md`
+- [x] 63. R&D jump. NEAR-MISS (log 243): +0.42%/mo t 2.7 (OOS +0.83), half Nasdaq tilt, 0 weight in main. `engine/reports/ideas100b_sec_factors.md`
+- [x] 64. Net operating assets. NEAR-MISS weak (log 243): +0.17%/mo t 1.6, ex best 10 months +0.03, 0 weight in main. `engine/reports/ideas100b_sec_factors.md`
+- [x] 65. Cash-based operating profitability. REFUTED (log 243). `engine/reports/ideas100b_sec_factors.md`
+- [x] 66. Diluted-vs-basic share gap. REFUTED as avoid; largest-gap long leg NEAR-MISS (log 243): +0.26%/mo t 2.6, 0 weight in main. `engine/reports/ideas100b_sec_fetched.md`
+- [x] 67. Late 10-Q vs own history. REFUTED (log 243): late filers -0.35% vs on-time -0.10% over 60 sessions. `engine/reports/ideas100b_sec_late10q.md`
+- [x] 68. Fundamentally weighted Nasdaq-100. REFUTED on return (log 243): revenue-weighted 16.1%/1.09/-24% vs cap 17.3%/1.02/-32%. `engine/reports/ideas100b_sec_macro.md`
+- [ ] 69. Dow Jones Industrial Average additions and deletions.
+- [ ] 70. Product-launch keynotes.
+- [ ] 71. Social Security payment Wednesdays.
+- [ ] 72. Dividend initiations.
+- [ ] 73. Negative pre-announcement count.
+- [ ] 74. Year-end bank balance-sheet window.
+- [ ] 75. Hedge-fund crowding from 13F.
+- [ ] 76. Fed speech blackout window.
+- [ ] 77. China Golden Week.
+- [ ] 78. 10b5-1 plan adoptions (Item 408, 2023+).
+- [ ] 79. Polymarket recession odds as stack gate.
+- [ ] 80. Policy odds swings -> sector ETFs.
+- [ ] 81. Category calibration.
+- [ ] 82. Kalshi CPI mean vs consensus.
+- [ ] 83. Tariff odds gate.
+- [ ] 84. Kalshi year-end index range vs options.
+- [ ] 85. Prediction-market uncertainty index.
+- [ ] 86. Late-market momentum.
+- [ ] 87. Earnings markets vs implied move.
+- [ ] 88. First-hour range sets the put delta.
+- [ ] 89. Intraday option-volume bursts.
+- [ ] 90. Fear-price divergence at 11:00.
+- [ ] 91. Monday-morning dip buy.
+- [ ] 92. Top-20 intraday breadth.
+- [ ] 93. IBIT opening premium/discount to BTC.
+- [ ] 94. Software job postings.
+- [ ] 95. Container freight rates.
+- [ ] 96. Bond fund outflow streaks.
+- [ ] 97. Defense vendor payments.
+- [ ] 98. Customs deposits.
+- [ ] 99. Strategic Petroleum Reserve releases.
+- [ ] 100. First-time lobbying registrants.
