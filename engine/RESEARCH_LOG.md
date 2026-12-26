@@ -18379,6 +18379,7 @@ blowout near-miss (2 episodes; spread now 15th pct, not cheap); main strategy re
 - Overlay gate on safety days: all fail (safety x0 75.6 / 2.85 but OOS 2.52); adds nothing on top of the VIX/VIX3M candidate.
 - Idle collateral in phase ETF: all fail Sharpe; rotation loses to plain QQQ at every f. TLT hedge fails.
 - GLD sleeve passes, but constant GLD beats safety-gated GLD: 10% always 69.6 / 3.00, OOS 58.5 / 2.87, boot 76%. Lead (gold bull OOS).
+- Shares leg (4% rule) rotation, `reports/goal_rotation.md` section 5: every phase / sector filter fails. 150 of 171 trades enter on safety days (the rule buys dips), growth-phase entries are the weakest. Only pass (x1.5 on safety days) is a size effect: x1.5 on every trade 70.4 / 3.01, OOS 59.0 / 2.89, strict, boot 70% = lead for a bigger shares leg.
 
 - 2026-12-26 Ideas 52 (guidance raise 8-K, n 429) and 54 (director resignation, n 700) rerun: both refuted, stocks lag matched controls 5-63d in both halves. `engine/reports/ideas100_49_60.md`
 ## (244) Short- and long-term rate effect on every technique (2026-12-26)
