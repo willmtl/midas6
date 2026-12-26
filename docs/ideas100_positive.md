@@ -31,3 +31,7 @@ Each lead added as an overlay that takes capital from the stack (no margin), wei
 jump when egg prices spike (bird-flu culls, 2022-23 and 2024-25). Rule: hold CALM while the BLS average egg price (FRED
 APU0000708111) is up > 20% over 3 months, counted 45 days after month-end (publication lag). Risks: 6 episodes since 2020,
 one stock, bird-flu driven, variable dividend (~1/3 of profit). Status: paper-trade first.
+
+## Re-judged 2026-12-26 (`engine/reports/ideas100_rejudge.md`)
+Main weights fixed, no margin on any day: none survive. CALM at any weight lowers IS Sharpe (its lift above needed 116% use).
+Crypto 2% ties OOS Sharpe (2.79 vs 2.80) with a 42% bootstrap win. SMH and ITB get weight 0.
