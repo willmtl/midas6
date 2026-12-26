@@ -82,6 +82,32 @@ if VAR == 'share':
     SSH = pd.read_csv(f'{OD}n100c_stackshare.csv', index_col=0, parse_dates=True).iloc[:, 0]
 
 
+if VAR == 'tbill':                                              # idea 93: 3-month bill (FRED DTB3, %, known the day before)
+    import glob as _g
+    _v = pd.read_parquet(sorted(_g.glob(f'{C}fred/DTB3_*.parquet'))[-1])
+    DTB3 = (_v.set_index(pd.to_datetime(_v['date']))['value'] if 'date' in _v else _v.iloc[:, 0]).astype(float).dropna()
+    DTB3.index = pd.to_datetime(DTB3.index)
+    TBK = float(os.environ.get('TBK', '0.5'))                   # fire when bill >= TBK x the put's annualised credit
+
+
+if VAR == 'oiwall':                                             # idea 99: QQQ call open interest by day (ThetaData, on disk)
+    import glob as _g
+    _fs = {}
+    for _p in sorted(_g.glob(f'{C}open_interest/QQQ/*.parquet')):
+        _fs[os.path.basename(_p)[:4]] = _p                      # newest file per year
+    _oi = pd.concat([pd.read_parquet(p) for p in _fs.values()], ignore_index=True)
+    _oi = _oi[_oi['right'].astype(str).str[0].str.upper() == 'C']
+    for _c in ('date', 'expiration'):
+        _x = _oi[_c]
+        _oi[_c] = pd.to_datetime(_x.astype(str), format='%Y%m%d') if np.issubdtype(_x.dtype, np.number) else pd.to_datetime(_x)
+    _oi = _oi.drop_duplicates(['date', 'expiration', 'strike'], keep='last')
+    OIC = {d: g.set_index(['expiration', 'strike'])['open_interest'] for d, g in _oi.groupby('date')}
+    OID = pd.DatetimeIndex(sorted(OIC))
+    WALLK = float(os.environ.get('WALLK', '2.0'))
+    WB = float(os.environ.get('WB', '0'))                         # >0: wall search band = call delta +- WB (else 0.10-0.30)
+    print('oiwall: OI days', len(OID), OID[0], OID[-1], flush=True)
+
+
 def dsale(f, dl, surf, cash, costs, tag):
     r = pick(surf, dl, 7, (dl - .1, dl + .1), costs)
     if r is None:
@@ -94,9 +120,42 @@ def make_choose2(bt, t):
     costs = bt.cfg.costs; sess = list(t.close.index); EB = WH.earnings_block(bt.sessions)
 
     def ch(f, right, surf, sh, cash):
+        if VAR == 'oiwall' and right == 'C' and surf is not None and not surf.empty:
+            DG['calls'] = DG.get('calls', 0) + 1
+            r0 = pick(surf, CD, CDTE, (CD - .1, CD + .1), costs)
+            if r0 is None:
+                return None
+            k = OID.searchsorted(pd.Timestamp(f), side='left') - 1      # prior day's OI only
+            if k < 0:
+                return None
+            g = surf[(surf.expiration == r0.expiration) & surf.delta.abs().between(*((CD - WB, CD + WB) if WB else (.10, .30))) & (surf.bid > 0)
+                     & ((surf.ask - surf.bid) <= costs.max_spread_pct * (surf.ask + surf.bid) / 2 + .05)]
+            oi = OIC[OID[k]]
+            o = pd.Series([oi.get((pd.Timestamp(r0.expiration), float(s)), np.nan) for s in g.strike], g.index).dropna()
+            if len(o) < 3:
+                DG['nooi'] = DG.get('nooi', 0) + 1
+                return None
+            j = o.idxmax()
+            if o[j] < WALLK * o.median() or g.loc[j].strike == r0.strike:
+                return None
+            DG['wall'] = DG.get('wall', 0) + 1
+            DG.setdefault('walls', []).append((str(f.date()), float(r0.strike), float(g.loc[j].strike), float(r0.delta), float(g.loc[j].delta)))
+            return g.loc[j], sh // 100
         if right != 'P' or surf is None or surf.empty:
             return None
         DG['sales'] += 1
+        if VAR == 'tbill':
+            r0 = pick(surf, .20, 7, (.10, .30), costs)
+            if r0 is None:
+                return None
+            p = DTB3[DTB3.index < f]
+            if not len(p):
+                return None
+            cr = float(r0.bid) / float(r0.strike) * 365 / max(float(r0.dte), 1)
+            DG.setdefault('tb', []).append((str(f.date()), round(cr, 4), float(p.iloc[-1]) / 100))
+            if float(p.iloc[-1]) / 100 >= TBK * cr:
+                return dsale(f, .15, surf, cash, costs, 'deltas')
+            return None
         if VAR == 'ehalf':
             i = sess.index(f) if f in sess else 0
             if PUTS0.get(sess[max(i - 1, 0)], True):          # not in the window (as the live rule saw it on the signal day)
@@ -156,10 +215,11 @@ def make_choose(bt):
 def wrap(bt, tk, *a, **k):
     if not (tk == 'QQQ' and k.get('cap') == 208_627 and k.get('dte') == 7 and k.get('exp_same')):
         return _wheel(bt, tk, *a, **k)
-    global PUTS0
+    global PUTS0, CD, CDTE
+    CD, CDTE = (k.get('cd', .20) if not isinstance(k.get('cd', .20), pd.Series) else .20), (k.get('cdte') or k.get('dte'))
     if VAR == 'd12':
         k['choose'] = make_choose(bt)
-    if VAR in ('ehalf', 'pull', 'share', 'wide', 'badwk'):
+    if VAR in ('ehalf', 'pull', 'share', 'wide', 'badwk', 'tbill', 'oiwall'):
         PUTS0 = k.get('puts')
         if VAR == 'ehalf':
             k['puts'] = None

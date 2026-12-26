@@ -18557,6 +18557,26 @@ sleeve (short side via PSQ, capital counted) gets weight 0 at main return in eve
 - Failed: cut all overlays, cut stack, UUP hedge sleeve 5-30%, leverage on falling dollar (245).
 - Status: candidate, not adopted; paper-follow; user decision needed for plan_live.
 
+## (251) Market-wide short dynamics: short-interest change no use; dip + LOW daily short-volume ratio is a lead (2026-12-26)
+- `engine/experiments/market_short_interest_dynamics.py`, report `engine/reports/market_short_interest_dynamics.md`.
+- Change in cap-weighted % shorted over 1 / 2 FINRA reports (2018-26): covering or building fast after a dip is no better than the dip alone (placebo 6-70%).
+- FINRA daily short-volume ratio (off-exchange, 2009-08..2026-12), z over 252 sessions; ETF dip (20-session return < IS 33rd pct) + ratio z < IS 20th pct,
+  buy next open, hold 20 sessions: IWM n 49 median +2.93 (dip alone +0.89), ex-top-5% +2.74, IS +3.03 / OOS +2.86 (n 10), placebo 0.7%;
+  QQQ n 54 +2.98, OOS +1.98, placebo 3.3%; SPY n 48 +2.74, OOS +2.48, placebo 1.3%. High ratio + dip: nothing.
+- Caveats: 12 dip tests per ETF, three correlated ETFs = one finding; off-exchange only, market-maker shorts inflate the ratio.
+- Status: lead; next overlap with borrow stress and gate / sizing on the main strategy.
+
+## (252) Borrow stress on the shares leg (4% rule): no use (2026-12-26)
+- `engine/experiments/swing_wheel/goal_stress_shares.py`, report `engine/reports/goal_stress_shares.md`.
+- Per trade: stress high +20.0% median vs +9.4% not high, but IS +20.0 / OOS +4.4 vs IS +4.3 / OOS +16.0: reverses out of sample.
+- Main strategy refit: no rule beats all trades (Sharpe 2.92) or the x1.5-everything control (2.94, OOS 2.73).
+- Status: refuted for single stocks; borrow stress stays an IWM / QQQ dip signal.
+
+## (253) FINRA % shorted filter on the buyback day trade: no use (2026-12-26)
+- `engine/experiments/swing_wheel/goal_short_buyback.py`, report `engine/reports/goal_short_buyback.md`.
+- 665 events; per trade >= 7.6% shorted +1.06% median (OOS +0.95) vs < 2% +0.77% (OOS +0.07): shorted names slightly better.
+- Main strategy refit: avoid filter (skip >= 7.6%) Sharpe 2.88 vs 2.92, OOS 2.58 vs 2.68; other tilts flat.
+- Status: refuted as a filter; buyback leg unchanged.
 ## 2026-12-26 Ideas 100c 2, 5, 7, 9, 13, 14, 16: put-leg rules inside the live stack (reports/ideas100c_02_05_07_09_13_14_16_stack_variants.md)
 - Baseline (rerun main): 60.3 / 2.66 / -12.4; IS 70.5 / 2.93; OOS 48.1 / 2.29; without the top 10 days 49.9 / 2.39.
 - Refuted: earnings-week half size (OOS -4.1 CAGR), pullback delta (IS -2.2), wide-spread Friday moved to Monday (IS -6.9; 10% gate also fails),
@@ -18624,6 +18644,22 @@ Report engine/reports/goal_round10.md. Targets 40-80%: at main weights +0.01 Sha
   Watch item, not a positive.
 - Status: weak candidate, not adopted; paper-follow; user decision needed for plan_live.
 
+## 2026-12-27 Master idea index (1-425) and 100 new ideas for the main strategy (`reports/ideas_master.md`, `reports/new_ideas_2026-12-27.md`)
+- Master index: every idea in new_ideas_2026-12-24 (25), 12-25 (100), 12-26 (100) and 12-26b (100) numbered 1-325 in list
+  order (N = 325; the 12-24 "Suggested first pass" and 12-26b "Test first" lists are summaries, not ideas). Each row: global #,
+  source + local #, name, status, report. Counts 1-325: tested-refuted 231, blocked 33, weak lead 25, positive 3
+  (12-25 #8 NDX/XND tax, 12-26 #47 IBIT covered call OOS-only, 12-26b #58 drawdown attribution), pending 33
+  (12-26b #68-100 = global 293-325, batch running in another agent; update from its reports).
+- New ideas 326-425 (all untested), aimed at higher CAGR and Sharpe of the unlevered main mix (baseline 60.3 / 2.66 / -12.4):
+  shares-leg signals (326-338), shares-leg confirmation from data on disk (339-347), slots and sizing (348-354), buyback day
+  trade (355-365), stack legs inside the main (366-374), BTC sleeves (375-381), capital efficiency without margin (382-387),
+  mix weights / gates / interactions (388-399), new buy-only sleeves (400-404), execution / cost / tax (405-414), robustness
+  checks (415-425). Buy-only, gross <= 100%, strikes by delta, 15:50 fills; hedges, calm-week timing and prediction-market /
+  Binance / Deribit signals avoided. Dedup by grep of RESEARCH_LOG and engine/reports.
+- Ranked first: drop the monthly and held-shares put spreads inside the main; funding order (cut the cash-secured put before
+  the calendars); shares-leg trades via 0.80-delta calls; replace stale losers when slots are full; sigma trigger.
+- Status: idea list only, nothing tested.
+
 ## 2026-12-26 Goal round 11: stack-level VIX moves (refuted)
 - Low-VIX swap of 25-50% of the stack into QQQ (VIX<13/15/17) and stack cut x0.5/x0.75 after VIX/VIX3M > 1.0/1.05; real bills.
 - Best 70.2% / 2.86 vs main 69.8 / 2.85; keep-return refits 2.85-2.86; main-objective refits 2.91-2.92 at 66-67%.
@@ -18637,3 +18673,59 @@ Report engine/reports/goal_round10.md. Targets 40-80%: at main weights +0.01 Sha
 - NEW capitulation reversal rule (20-40% off high, -10% in 5 sessions, +3% day) + pullback10: IS 9.3 / OOS 6.2 per trade, but added to the shares leg
   65.8/2.61/-14.6 (refuted as add-on). NEW 50-day reclaim: ~1% per trade, refuted.
 - Cache: engine/.cache/swing_entry2.csv, swing_capit.csv, swing_reclaim50.csv. Report: engine/reports/swing_entry2.md
+## 2026-12-26 Deflated Sharpe of the main strategy (reports/dsr_main.md)
+- From the kairoship "20 quant concepts" post (card 2). Null = noise trials, N = 10 / 100 / 1191 (log entries) / 10000.
+- Main (adopted VIX/VIX3M gate): full Sharpe 2.85, DSR 1.000 at every N (hurdle 1.48 at N 10000). OOS 2024+ 2.61: 0.998 / 0.974 / 0.881 / 0.736.
+- Stack only OOS 2.12: 0.980 / 0.866 / 0.636 / 0.420. Plain mix OOS 0.997 / 0.968 / 0.864 / 0.709.
+- Verdict: passes on the full sample; 2024+ alone is too short to prove the edge after whole-repo search. No live change.
+
+## 2026-12-26 Goal round 12: per-overlay daily sizing (refuted)
+- Inverse vol (clip .25-2) and overlay momentum (126d Sharpe, k .25-1) per overlay, on top of the VIX gate; real bills.
+- Inverse vol 60-66% / 2.64-2.85, OOS down to 2.2-2.5. Momentum lifts CAGR to 75% at Sharpe 2.58; keep-return refit 70-71 / 2.69-2.75.
+- Report: engine/reports/goal_round12.md
+
+## 2026-12-26 Growth / cyclical / safety timing rules, standalone (reports/rotation_timing.md)
+- Sector SPDR groups monthly 2006-2026; rules: economic cycle (unemployment trigger + 10y-3m curve), SPY 10-month trend, 6/12m group momentum, dual, classic gauges.
+- None beats holding all three equally (12.4% / 0.76) or always growth (14.9% / 0.77); hit rate on the best group 29-35% (chance 33%); placebo p 0.36-0.94.
+- Trend rule = equal-weight CAGR with DD -37% vs -47%, all from 2008; when it says safety, growth still beats safety next month (+1.9% vs +0.8%). Refuted.
+## 2026-12-26 Deflated Sharpe of the open leads (reports/dsr_leads.md)
+- Helper engine/metrics.py dsr(). GLD 10-20% sleeve: difference vs main = GLD over bills, Sharpe 0.57, DSR 0.46 at N 10: not proven.
+- Dollar rule (BTC legs off, UUP 63d > +2%): Sharpe 2.95 vs 2.85 from less risk, difference Sharpe -0.30: drop.
+- Noise band 0.3 on adopted main: Sharpe 2.71 (overlays cut pro rata to fund it): drop. Buyback MOO->MOC per trade: DSR 0.83 at N 100,
+  0.42 without top 10: paper-only. Borrow-stress dip skipped (n 13-14).
+- Follow-up: group correlation 0.58-0.74, same sign 65% of months (92% in SPY moves > 5%); best-worst gap still 4.0%/month, 15.1%/year median: rotation fails on predictability, not on a small gap.
+
+## 2026-12-26 Idea 22 (#247): IBIT covered call sold at 09:45 after an overnight BTC jump (not adopted, too few trades)
+- 5-minute IBIT chain (new), 102 Fridays 2024-11..2026-12, OOS only; spot from put-call parity; 0.20-delta call in the lead's expiry; credit at bid (0.68 fill same within 1 bp).
+- BTC > +3% since prior 16:00: n 8, credit 71 vs 63 bp (+10% median, kill not hit), IV +3.2 pts, cycle diff median +6 bp, 7/8 better; only 2 lead weeks.
+- Same morning premium on every Friday (all: +5 bp median, down jumps +7, quiet +4): the jump is not the driver. 15:50 has the widest spread (8.0% vs 5.4-5.7% midday).
+- Timing sweep (all Fridays): 09:35..12:00 all beat 15:50 by +3-8 bp median; sums without best 10 cycles -1.1..+0.9%; 12:00 steadiest by year.
+- Splice into the covered-call lead: jump rule 60.9 / 2.68 (= lead); best 10:00 every Friday 61.0 / 2.69 (+0.4 OOS CAGR, 19 changed calls). Execution note only: sell midday, not 15:50, if the lead is paper-traded.
+- Report: engine/reports/ideas100c_22_ibit_call_timing.md; script engine/experiments/ideas100c/n22_ibit_timing.py
+
+## 2026-12-26 Ideas 68-100 (batch c) on the main strategy, no margin (fragile positives 74/74c, 92, 99; rest killed or blocked)
+- Baseline 60.3 / 2.66 / -12.4 (IS 70.5 / 2.93, OOS 48.1 / 2.29, without top 10 days 49.9 / 2.39); deltas are IS / OOS / without top 10 (CAGR / Sharpe).
+- 68-75 sleeve rules (CALM sleeve capped at free capital): CALM + Vital Farms 6% each passes +0.2/+0.01, +4.0/+0.19, +2.0/+0.09 (best with CALM out over ex-dividend: +0.3/+0.01, +4.2/+0.20, +2.1/+0.09), but only 6 episodes and one VITL earnings run is most of it: fragile. Egg-peak exit, DVOL capitulation exit, mega-cap RSI(2), IBIT RSI(2) dip, buyback cap overflow killed.
+- 72 noise band SPY / IWM (long-only, short side as inverse ETF), 30% sleeve: all about -10 CAGR vs baseline; IWM negative at 0 cost; SPY long-only OOS Sharpe 0.04 at 0.3 bp/side. Killed.
+- 79-82, 84-86, 88-91, 95-97, 100 killed (avian-flu / Bitcoin / crash pageviews, egg/feed ratio, BLS price scan, lumber -> ITB, dei share count, Reg SHO, dividend cuts, washout, new-low size-up (needs 129% capital), borrow-fee jump, auction tail, SKEW put timer, real-yield GLD gate).
+- 92 repo stress (SOFR - IORB > 5 bp -> overlays x0.5): 61.4 / 2.70, +1.6/+0.06, +0.3/+0.02, +1.0/+0.04; 10 and 15 bp also pass; IS gain is the 4 days of 2020-03 only, -2.5% without its 10 best diff days: fragile, monitor.
+- 99 wheel call at the QQQ open-interest wall (within 0.15 delta, wall 2x median): 61.6 / 2.72, +1.7/+0.08, +0.8/+0.03, +1.2/+0.06, neighbours pass, -5.7% without 10 best diff days: fragile, strike tie-break on paper. 93 bill-yield sizing and 99 wide band killed.
+- 98 IBIT call at the open-interest wall: wall is further OTM, -0.2 OOS CAGR vs the covered-call lead (19 calls): killed.
+- Blocked: 78 (NASS API key), 83 (CALM price per dozen not in XBRL), 87 (IBKR bid/ask only since 2026-05), 94 (needs a GLD sleeve). 76/77 blocked earlier.
+- Reports: engine/reports/ideas100c_68_75_sleeve_rules.md, ideas100c_72_78_100_signals.md, ideas100c_93_99_wheel_variants.md (raw: ideas100c_68_75_raw.txt, ideas100c_72_78_100_raw.txt, ideas100c_97_skew_raw.txt); scripts engine/experiments/ideas100c/n68_75*.py, n72_noise.py, n78_100.py, n93_99_stack.py, n97_skew.py, n98_ibit_wall.py
+
+## 2026-12-27 Ideas 326-338 (shares-leg 4% day signals) on the main strategy, no margin: one fragile, rest killed
+- Baseline 60.3 / 2.66 / -12.4; deltas IS / OOS / without top 10 (CAGR / Sharpe). Shares leg rebuilt with signal features (swing_feat.py; rebuilt base 60.0 / 2.64, corr 0.986 with the harness column), so rules are shown vs the baseline and the rebuilt base; random removal / resizing controls of the same count (20 seeds).
+- 326 sigma trigger (ret >= 1.75 x 60-day sd and >= 2.5%): 60.8 / 2.66; vs baseline +0.2/-0.02, +0.6/+0.03, +0.1/+0.00; vs rebuilt base +0.9/+0.03, +0.6/+0.02, +0.7/+0.03; 40 trades changed, -6.1% without its 10 best diff days, 1.5 and 2.25 sd negative: fragile, paper only. 2.0 sd fails OOS.
+- 327 ATR pullback, 328 volume confirmation, 329 close location, 330 idiosyncratic move, 331 red-QQQ size-up, 332 gap vs intraday built, 333 earnings size-up, 334 range position, 335 lone / thrust day, 336 second-day hold, 337 quiet pullback, 338 pullback speed: all killed. Filters sort trades per trade but removed trades are still positive and freed slots refill with average trades; random removal costs the same.
+- Report: engine/reports/ideas100d_326_338_signals.md (raw engine/reports/ideas100d_out/n326_338_raw.txt); scripts engine/experiments/ideas100d/swing_feat.py, sh.py, n326_338.py, n326x.py; cache engine/.cache/ideas100d_swing_feat.csv
+
+## 2026-12-27 Ideas 375-381: BTC sleeves inside the main strategy
+- Froth trim on the ungated sleeve (375): killed. One episode (2021), IS -1.4 CAGR, every threshold neighbour loses.
+- Stablecoin supply growth size-up (376): killed. IS +1.6 but OOS -0.0 and Sharpe down everywhere; random-shift control beats it OOS.
+- Capitulation sleeve in three tranches (377): no effect (the live leg is already a weekly dollar-cost average); lump-entry variant fails the 2020 episode (-2.5% of equity).
+- Gate confirmation by 2 closes (378): formal pass in IS / OOS / ex-top-10 (+0.1 / +0.0 / +0.1 CAGR, Sharpe +0.00) on only 2 avoided flips. Fragile.
+- BTC drift band (379): daily IBIT resize costs only -0.07% of equity at 5 bp; a 20% band cuts IBIT trades 82% with Sharpe within 0.02. Operational option, not an edge. Weekend look-ahead found and fixed in the harness.
+- BTC legs at IBIT hours (380): REALISM CUT. Executing at IBIT closes costs about -1.5 OOS CAGR / -0.05 Sharpe; holding Friday's position over the weekend costs about 1.4 IS points. EODHD eod5m BTC-USD at 16:00 ET is unreliable (corr 0.83 with IBIT).
+- Ungated sleeve via a 0.80-delta 1-year IBIT call (381): killed on a Black-Scholes proxy (no IBIT LEAPS on disk): OOS -1.1 / -0.06, extrinsic ~10% of spot a year.
+- Report: `engine/reports/ideas100d_375_381_btc_sleeves.md`.

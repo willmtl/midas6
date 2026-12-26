@@ -1,0 +1,192 @@
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+row                                full CAGR / Sharpe / DD | IS | OOS | ex-2020 | ex best 10 days of the mix | CAGR by year [2020, 2021, 2022, 2023, 2024, 2025, 2026]
+RERUN MAIN (main weights w0)        60.3% 2.66 -12.4% | IS  70.5% 2.93 -11.6% | OOS  48.1% 2.29 -12.4% | ex-2020  52.3% 2.50 | ex best 10 days  49.9% 2.39 | +131% +23% +72% +82% +35% +81% +34%
+RERUN MAIN refit (IS Sharpe >= w0's)  61.1% 2.66 -12.6% | IS  72.0% 2.93 -11.9% | OOS  48.0% 2.27 -12.6% | ex-2020  52.1% 2.48 | ex best 10 days  50.3% 2.39 | +142% +24% +71% +80% +36% +78% +34%
+    w0: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 12%, btc sleeve 18%, btc capitulation 40%; IS Sharpe floor 2.926
+    refit: shares 72%, buyback 20%, bull call 4%, btc sleeve gated 16%, btc sleeve 18%, btc capitulation 36%
+
+=== 375: froth trim on the ungated BTC sleeve ===
+  trim 2.0/1.6 on btc sleeve: flag on 80 sessions, sleeve active and trimmed 61 (0 OOS); episodes ['2020-12-28..2021-04-22']
+375 trim 2.0/1.6 x0.5 btc sleeve (main weights + fixed)  59.6% 2.66 -12.4% | IS  69.1% 2.92 -11.6% | OOS  48.1% 2.29 -12.4% | ex-2020  51.8% 2.51 | ex best 10 days  49.2% 2.39 | +127% +21% +72% +82% +35% +81% +34%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR -1.4 Sharpe -0.00 | OOS CAGR +0.0 Sharpe +0.00 | ex-top10 CAGR -0.7 Sharpe -0.00 | FAIL (IS, OOS, ex-top10)
+    top-5 drawdowns -12.4%, -11.6%, -8.9%, -8.5%, -8.1%
+  SUM 375 trim 2.0/1.6 x0.5 btc sleeve                 full 59.6% / 2.66 / -12.4% | IS -1.4 / -0.00 | OOS +0.0 / +0.00 | ex-top10 -0.7 / -0.00 | diff sum -3.32% w/o 10 best diff days -7.90% | changed days 66 | fail
+    per episode (diff in % of equity, through 20 sessions after): 2020-12-28..2021-04-22 (80 d) -3.32%
+  trim 1.8/1.4 on btc sleeve: flag on 126 sessions, sleeve active and trimmed 79 (14 OOS); episodes ['2020-12-21..2021-05-13', '2024-03-06..2024-04-12']
+375 trim 1.8/1.4 x0.5 btc sleeve (main weights + fixed)  59.6% 2.66 -12.3% | IS  69.1% 2.92 -11.6% | OOS  48.2% 2.29 -12.3% | ex-2020  51.9% 2.51 | ex best 10 days  49.2% 2.39 | +127% +21% +72% +82% +35% +81% +34%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR -1.4 Sharpe -0.00 | OOS CAGR +0.1 Sharpe +0.00 | ex-top10 CAGR -0.6 Sharpe -0.00 | FAIL (IS, ex-top10)
+    top-5 drawdowns -12.3%, -11.6%, -8.9%, -8.5%, -8.1%
+  SUM 375 trim 1.8/1.4 x0.5 btc sleeve                 full 59.6% / 2.66 / -12.3% | IS -1.4 / -0.00 | OOS +0.1 / +0.00 | ex-top10 -0.6 / -0.00 | diff sum -3.28% w/o 10 best diff days -7.99% | changed days 87 | fail
+    per episode (diff in % of equity, through 20 sessions after): 2020-12-21..2021-05-13 (99 d) -3.46%; 2024-03-06..2024-04-12 (27 d) +0.19%
+  trim 2.2/1.8 on btc sleeve: flag on 73 sessions, sleeve active and trimmed 57 (0 OOS); episodes ['2021-01-04..2021-04-19']
+375 trim 2.2/1.8 x0.5 btc sleeve (main weights + fixed)  59.9% 2.67 -12.4% | IS  69.7% 2.94 -11.6% | OOS  48.1% 2.29 -12.4% | ex-2020  51.8% 2.51 | ex best 10 days  49.5% 2.40 | +131% +20% +72% +82% +35% +81% +34%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR -0.8 Sharpe +0.01 | OOS CAGR +0.0 Sharpe +0.00 | ex-top10 CAGR -0.4 Sharpe +0.01 | FAIL (IS, OOS, ex-top10)
+    top-5 drawdowns -12.4%, -11.6%, -8.9%, -8.5%, -8.1%
+  SUM 375 trim 2.2/1.8 x0.5 btc sleeve                 full 59.9% / 2.67 / -12.4% | IS -0.8 / +0.01 | OOS +0.0 / +0.00 | ex-top10 -0.4 / +0.01 | diff sum -2.07% w/o 10 best diff days -6.65% | changed days 62 | fail
+    per episode (diff in % of equity, through 20 sessions after): 2021-01-04..2021-04-19 (73 d) -2.07%
+  trim 2.0/1.6 on btc sleeve, btc sleeve gated: flag on 80 sessions, sleeve active and trimmed 61 (0 OOS); episodes ['2020-12-28..2021-04-22']
+375 trim 2.0/1.6 x0.5 btc sleeve+btc sleeve gated (main weights + fixed)  59.1% 2.65 -12.4% | IS  68.2% 2.91 -11.6% | OOS  48.1% 2.29 -12.4% | ex-2020  51.5% 2.51 | ex best 10 days  48.8% 2.38 | +125% +19% +72% +82% +35% +81% +34%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR -2.3 Sharpe -0.01 | OOS CAGR +0.0 Sharpe +0.00 | ex-top10 CAGR -1.1 Sharpe -0.01 | FAIL (IS, OOS, ex-top10)
+    top-5 drawdowns -12.4%, -11.6%, -8.9%, -8.5%, -8.1%
+  SUM 375 trim 2.0/1.6 x0.5 btc sleeve+btc sleeve gated full 59.1% / 2.65 / -12.4% | IS -2.3 / -0.01 | OOS +0.0 / +0.00 | ex-top10 -1.1 / -0.01 | diff sum -5.53% w/o 10 best diff days -13.16% | changed days 66 | fail
+    per episode (diff in % of equity, through 20 sessions after): 2020-12-28..2021-04-22 (80 d) -5.53%
+
+=== 376: gated sleeve x4/3 while 30-day USDT supply growth > 5% ===
+  growth > 5%: on 28% of sessions, active and sized up 242 (37 OOS), 16 episodes
+376 USDT growth > 5%: gated sleeve x4/3 (main weights + fixed)  61.2% 2.65 -12.6% | IS  72.2% 2.91 -11.9% | OOS  48.1% 2.28 -12.6% | ex-2020  52.6% 2.49 | ex best 10 days  50.3% 2.38 | +138% +24% +72% +83% +34% +81% +34%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR +1.6 Sharpe -0.01 | OOS CAGR -0.0 Sharpe -0.01 | ex-top10 CAGR +0.4 Sharpe -0.01 | FAIL (IS, OOS, ex-top10)
+    top-5 drawdowns -12.6%, -11.9%, -8.9%, -8.5%, -8.1%
+  SUM 376 USDT growth > 5%: gated sleeve x4/3          full 61.2% / 2.65 / -12.6% | IS +1.6 / -0.01 | OOS -0.0 / -0.01 | ex-top10 +0.4 / -0.01 | diff sum +3.98% w/o 10 best diff days +0.27% | changed days 269 | fail
+    max overlay use 98%
+    random-timing control (20 circular shifts): IS diff sum median +0.81% (rule +4.00%, rule beats 100%), OOS median +0.38% (rule -0.03%, beats 35%)
+  growth > 3%: on 40% of sessions, active and sized up 308 (70 OOS), 27 episodes
+376 USDT growth > 3%: gated sleeve x4/3 (main weights + fixed)  61.1% 2.64 -12.7% | IS  72.1% 2.90 -11.9% | OOS  48.0% 2.27 -12.7% | ex-2020  52.5% 2.48 | ex best 10 days  50.3% 2.37 | +138% +24% +72% +83% +35% +80% +34%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR +1.6 Sharpe -0.02 | OOS CAGR -0.1 Sharpe -0.02 | ex-top10 CAGR +0.4 Sharpe -0.02 | FAIL (IS, OOS, ex-top10)
+    top-5 drawdowns -12.7%, -11.9%, -8.9%, -8.5%, -8.1%
+  SUM 376 USDT growth > 3%: gated sleeve x4/3          full 61.1% / 2.64 / -12.7% | IS +1.6 / -0.02 | OOS -0.1 / -0.02 | ex-top10 +0.4 / -0.02 | diff sum +3.72% w/o 10 best diff days -0.00% | changed days 352 | fail
+  growth > 8%: on 20% of sessions, active and sized up 182 (15 OOS), 10 episodes
+376 USDT growth > 8%: gated sleeve x4/3 (main weights + fixed)  60.9% 2.65 -12.4% | IS  71.6% 2.91 -11.9% | OOS  48.1% 2.29 -12.4% | ex-2020  52.5% 2.49 | ex best 10 days  50.2% 2.38 | +136% +23% +72% +83% +35% +81% +34%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR +1.1 Sharpe -0.02 | OOS CAGR -0.0 Sharpe -0.00 | ex-top10 CAGR +0.3 Sharpe -0.01 | FAIL (IS, OOS, ex-top10)
+    top-5 drawdowns -12.4%, -11.9%, -8.9%, -8.5%, -8.1%
+  SUM 376 USDT growth > 8%: gated sleeve x4/3          full 60.9% / 2.65 / -12.4% | IS +1.1 / -0.02 | OOS -0.0 / -0.00 | ex-top10 +0.3 / -0.01 | diff sum +2.73% w/o 10 best diff days -0.66% | changed days 201 | fail
+
+=== 377: capitulation sleeve in three tranches ===
+  rebuilt DCA leg vs btc_legs.parquet: corr 0.998, position match 0.000
+  NUPL < 0 runs (calendar): ['2018-11-19..2019-04-01', '2020-03-12..2020-03-12', '2020-03-14..2020-03-18', '2022-06-13..2022-07-17', '2022-07-25..2022-07-26', '2022-08-19..2022-09-09', '2022-09-13..2022-11-03', '2022-11-06..2023-01-12', '2026-12-04..2026-12-24']
+377 control: rebuilt DCA (1/52 weekly) (main weights + fixed)  60.3% 2.66 -12.4% | IS  70.5% 2.93 -11.6% | OOS  48.1% 2.29 -12.4% | ex-2020  52.3% 2.50 | ex best 10 days  49.8% 2.39 | +131% +23% +72% +82% +34% +81% +34%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR +0.0 Sharpe +0.00 | OOS CAGR -0.1 Sharpe -0.00 | ex-top10 CAGR -0.1 Sharpe -0.00 | FAIL (OOS, ex-top10)
+    top-5 drawdowns -12.4%, -11.6%, -8.8%, -8.5%, -8.1%
+  SUM 377 control: rebuilt DCA (1/52 weekly)           full 60.3% / 2.66 / -12.4% | IS +0.0 / +0.00 | OOS -0.1 / -0.00 | ex-top10 -0.1 / -0.00 | diff sum -0.08% w/o 10 best diff days -1.24% | changed days 612 | fail
+377 three tranches of each weekly buy (0 / 5 / 10 sessions) (main weights + fixed)  60.3% 2.66 -12.4% | IS  70.5% 2.93 -11.6% | OOS  48.0% 2.29 -12.4% | ex-2020  52.3% 2.50 | ex best 10 days  49.8% 2.39 | +131% +23% +72% +82% +34% +81% +34%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR -0.0 Sharpe +0.00 | OOS CAGR -0.1 Sharpe -0.00 | ex-top10 CAGR -0.1 Sharpe -0.00 | FAIL (IS, OOS, ex-top10)
+    top-5 drawdowns -12.4%, -11.6%, -9.0%, -8.5%, -8.1%
+  SUM 377 three tranches of each weekly buy (0 / 5 / 10 sessions) full 60.3% / 2.66 / -12.4% | IS -0.0 / +0.00 | OOS -0.1 / -0.00 | ex-top10 -0.1 / -0.00 | diff sum -0.21% w/o 10 best diff days -1.46% | changed days 612 | fail
+  SUM 377 tranches vs rebuilt DCA                      full 60.3% / 2.66 / -12.4% | IS -0.0 / +0.00 | OOS -0.0 / -0.00 | ex-top10 -0.0 / -0.00 | diff sum -0.13% w/o 10 best diff days -0.70% | changed days 168 | fail
+    per episode (diff in % of equity, through 20 sessions after): 2020-03-18..2020-11-18 (172 d) -0.10%; 2022-06-15..2024-02-29 (429 d) +0.03%; 2026-12-09..2026-12-24 (12 d) -0.06%
+377b lump entry 50% at the trigger (no DCA) (main weights + fixed)  62.9% 2.62 -12.5% | IS  75.0% 2.85 -12.5% | OOS  48.4% 2.30 -12.4% | ex-2020  50.7% 2.39 | ex best 10 days  50.9% 2.34 | +182% +23% +60% +82% +34% +81% +35%
+    max use 98% (IS 96%)
+    goal vs rerun main: IS CAGR +4.5 Sharpe -0.08 | OOS CAGR +0.3 Sharpe +0.01 | ex-top10 CAGR +1.0 Sharpe -0.05 | FAIL (IS, ex-top10)
+    top-5 drawdowns -12.5%, -12.4%, -9.2%, -8.5%, -8.1%
+  SUM 377b lump entry 50% at the trigger (no DCA)      full 62.9% / 2.62 / -12.5% | IS +4.5 / -0.08 | OOS +0.3 / +0.01 | ex-top10 +1.0 / -0.05 | diff sum +11.71% w/o 10 best diff days -6.32% | changed days 614 | fail
+377b lump entry in three tranches (main weights + fixed)  62.7% 2.62 -12.5% | IS  74.4% 2.83 -12.5% | OOS  48.7% 2.31 -12.4% | ex-2020  51.2% 2.42 | ex best 10 days  50.7% 2.34 | +174% +23% +62% +82% +34% +81% +35%
+    max use 98% (IS 96%)
+    goal vs rerun main: IS CAGR +3.9 Sharpe -0.10 | OOS CAGR +0.6 Sharpe +0.02 | ex-top10 CAGR +0.8 Sharpe -0.05 | FAIL (IS, ex-top10)
+    top-5 drawdowns -12.5%, -12.4%, -9.2%, -8.5%, -8.1%
+  SUM 377b lump entry in three tranches                full 62.7% / 2.62 / -12.5% | IS +3.9 / -0.10 | OOS +0.6 / +0.02 | ex-top10 +0.8 / -0.05 | diff sum +10.96% w/o 10 best diff days -5.70% | changed days 614 | fail
+  SUM 377b tranches vs lump                            full 62.7% / 2.62 / -12.5% | IS -0.6 / -0.01 | OOS +0.3 / +0.02 | ex-top10 -0.2 / -0.00 | diff sum -0.75% w/o 10 best diff days -4.82% | changed days 32 | fail
+    per episode (diff in % of equity, through 20 sessions after): 2020-03-18..2020-11-18 (172 d) -2.50%; 2022-06-15..2024-02-29 (429 d) +1.22%; 2026-12-09..2026-12-24 (12 d) +0.53%
+
+=== 378: QQQ 200-day gate confirmed by 2 consecutive closes ===
+  plain gate rebuild matches pos gated on 100.0% of sessions; QQQ gate flips 38 -> confirmed 20; flips while the sleeve is on: plain 4, confirmed 2
+378 control: plain gate rebuilt (main weights + fixed)  60.3% 2.66 -12.4% | IS  70.5% 2.93 -11.6% | OOS  48.1% 2.29 -12.4% | ex-2020  52.3% 2.50 | ex best 10 days  49.9% 2.39 | +131% +23% +72% +82% +35% +81% +34%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR -0.0 Sharpe -0.00 | OOS CAGR +0.0 Sharpe -0.00 | ex-top10 CAGR -0.0 Sharpe -0.00 | FAIL (IS, OOS, ex-top10)
+    top-5 drawdowns -12.4%, -11.6%, -8.9%, -8.5%, -8.1%
+  SUM 378 control: plain gate rebuilt                  full 60.3% / 2.66 / -12.4% | IS -0.0 / -0.00 | OOS +0.0 / -0.00 | ex-top10 -0.0 / -0.00 | diff sum -0.00% w/o 10 best diff days -0.00% | changed days 1 | fail
+378 gate confirmed by 2 closes (main weights + fixed)  60.4% 2.67 -12.4% | IS  70.6% 2.93 -11.6% | OOS  48.2% 2.29 -12.4% | ex-2020  52.4% 2.51 | ex best 10 days  50.0% 2.40 | +131% +23% +72% +83% +35% +81% +34%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR +0.1 Sharpe +0.00 | OOS CAGR +0.0 Sharpe +0.00 | ex-top10 CAGR +0.1 Sharpe +0.00 | PASS
+    top-5 drawdowns -12.4%, -11.6%, -8.9%, -8.5%, -8.1%
+  SUM 378 gate confirmed by 2 closes                   full 60.4% / 2.67 / -12.4% | IS +0.1 / +0.00 | OOS +0.0 / +0.00 | ex-top10 +0.1 / +0.00 | diff sum +0.40% w/o 10 best diff days -0.04% | changed days 5 | PASS
+  SUM 378 vs plain gate rebuilt                        full 60.4% / 2.67 / -12.4% | IS +0.1 / +0.00 | OOS +0.0 / +0.00 | ex-top10 +0.1 / +0.00 | diff sum +0.40% w/o 10 best diff days -0.04% | changed days 4 | PASS
+378 gate confirmed by 3 closes (main weights + fixed)  60.4% 2.66 -12.4% | IS  70.6% 2.93 -11.6% | OOS  48.2% 2.29 -12.4% | ex-2020  52.4% 2.51 | ex best 10 days  50.0% 2.40 | +131% +23% +72% +83% +35% +81% +34%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR +0.1 Sharpe +0.00 | OOS CAGR +0.1 Sharpe +0.00 | ex-top10 CAGR +0.1 Sharpe +0.00 | PASS
+    top-5 drawdowns -12.4%, -11.6%, -8.9%, -8.5%, -8.1%
+  SUM 378 gate confirmed by 3 closes                   full 60.4% / 2.66 / -12.4% | IS +0.1 / +0.00 | OOS +0.1 / +0.00 | ex-top10 +0.1 / +0.00 | diff sum +0.25% w/o 10 best diff days -0.20% | changed days 9 | PASS
+  SUM 378 3 closes vs plain gate rebuilt               full 60.4% / 2.66 / -12.4% | IS +0.1 / +0.00 | OOS +0.1 / +0.00 | ex-top10 +0.1 / +0.00 | diff sum +0.25% w/o 10 best diff days -0.20% | changed days 9 | PASS
+
+=== 379: drift band for the BTC legs (IBIT holding, 5 bp per IBIT trade) ===
+  btc sleeve gated: US-session BTC return rebuild vs leg / position: corr 0.990
+  btc sleeve: US-session BTC return rebuild vs leg / position: corr 0.990
+  btc capitulation: US-session BTC return rebuild vs leg / position: corr 0.995
+379 daily resize FREE (backtest assumption; same position timing) (main weights + fixed)  59.5% 2.62 -11.7% | IS  69.2% 2.86 -11.7% | OOS  47.9% 2.28 -11.2% | ex-2020  52.2% 2.49 | ex best 10 days  49.0% 2.35 | +123% +22% +73% +82% +35% +83% +31%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR -1.4 Sharpe -0.07 | OOS CAGR -0.3 Sharpe -0.01 | ex-top10 CAGR -0.9 Sharpe -0.05 | FAIL (IS, OOS, ex-top10)
+    top-5 drawdowns -11.7%, -11.2%, -8.8%, -8.5%, -8.1%
+  SUM 379 daily resize FREE (backtest assumption; same position timing) full 59.5% / 2.62 / -11.7% | IS -1.4 / -0.07 | OOS -0.3 / -0.01 | ex-top10 -0.9 / -0.05 | diff sum -3.51% w/o 10 best diff days -13.28% | changed days 940 | fail
+379 daily resize, 5 bp per IBIT trade (main weights + fixed)  59.5% 2.62 -11.7% | IS  69.1% 2.86 -11.7% | OOS  47.9% 2.28 -11.2% | ex-2020  52.1% 2.49 | ex best 10 days  49.0% 2.35 | +123% +22% +73% +82% +35% +83% +31%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR -1.4 Sharpe -0.07 | OOS CAGR -0.3 Sharpe -0.01 | ex-top10 CAGR -0.9 Sharpe -0.05 | FAIL (IS, OOS, ex-top10)
+    top-5 drawdowns -11.7%, -11.2%, -8.8%, -8.5%, -8.1%
+  SUM 379 daily resize, 5 bp per IBIT trade            full 59.5% / 2.62 / -11.7% | IS -1.4 / -0.07 | OOS -0.3 / -0.01 | ex-top10 -0.9 / -0.05 | diff sum -3.58% w/o 10 best diff days -13.34% | changed days 940 | fail
+    IBIT trades per leg {'btc sleeve gated': 387, 'btc sleeve': 393, 'btc capitulation': 616}
+379 band 20%, 5 bp per IBIT trade (main weights + fixed)  60.0% 2.61 -11.7% | IS  69.6% 2.84 -11.7% | OOS  48.3% 2.29 -11.2% | ex-2020  52.3% 2.47 | ex best 10 days  49.2% 2.34 | +126% +21% +72% +83% +37% +83% +31%
+    max use 98% (IS 85%)
+    goal vs rerun main: IS CAGR -0.9 Sharpe -0.09 | OOS CAGR +0.2 Sharpe -0.00 | ex-top10 CAGR -0.7 Sharpe -0.06 | FAIL (IS, OOS, ex-top10)
+    top-5 drawdowns -11.7%, -11.2%, -8.8%, -8.5%, -8.1%
+  SUM 379 band 20%, 5 bp per IBIT trade                full 60.0% / 2.61 / -11.7% | IS -0.9 / -0.09 | OOS +0.2 / -0.00 | ex-top10 -0.7 / -0.06 | diff sum -1.34% w/o 10 best diff days -11.46% | changed days 940 | fail
+    IBIT trades per leg {'btc sleeve gated': 106, 'btc sleeve': 105, 'btc capitulation': 39}
+379 band 10%, 5 bp per IBIT trade (main weights + fixed)  59.7% 2.62 -11.6% | IS  69.3% 2.85 -11.6% | OOS  48.1% 2.28 -11.2% | ex-2020  52.2% 2.48 | ex best 10 days  49.1% 2.34 | +124% +22% +73% +82% +36% +83% +31%
+    max use 98% (IS 85%)
+    goal vs rerun main: IS CAGR -1.3 Sharpe -0.07 | OOS CAGR -0.0 Sharpe -0.01 | ex-top10 CAGR -0.8 Sharpe -0.05 | FAIL (IS, OOS, ex-top10)
+    top-5 drawdowns -11.6%, -11.2%, -8.8%, -8.5%, -8.1%
+  SUM 379 band 10%, 5 bp per IBIT trade                full 59.7% / 2.62 / -11.6% | IS -1.3 / -0.07 | OOS -0.0 / -0.01 | ex-top10 -0.8 / -0.05 | diff sum -2.75% w/o 10 best diff days -12.64% | changed days 939 | fail
+    IBIT trades per leg {'btc sleeve gated': 109, 'btc sleeve': 108, 'btc capitulation': 56}
+  SUM 379 daily resize 5 bp vs free resize             full 59.5% / 2.62 / -11.7% | IS -0.0 / -0.00 | OOS -0.0 / -0.00 | ex-top10 -0.0 / -0.00 | diff sum -0.07% w/o 10 best diff days -0.07% | changed days 599 | fail
+  SUM 379 band 20% vs free resize                      full 60.0% / 2.61 / -11.7% | IS +0.5 / -0.02 | OOS +0.5 / +0.01 | ex-top10 +0.3 / -0.01 | diff sum +2.17% w/o 10 best diff days -0.92% | changed days 773 | fail
+  SUM 379 band 20% vs daily resize (both 5 bp)         full 60.0% / 2.61 / -11.7% | IS +0.5 / -0.02 | OOS +0.5 / +0.01 | ex-top10 +0.3 / -0.01 | diff sum +2.24% w/o 10 best diff days -0.85% | changed days 788 | fail
+  SUM 379 band 10% vs daily resize (both 5 bp)         full 59.7% / 2.62 / -11.6% | IS +0.1 / -0.01 | OOS +0.2 / +0.00 | ex-top10 +0.1 / -0.00 | diff sum +0.83% w/o 10 best diff days -0.62% | changed days 778 | fail
+
+=== 380: BTC legs in IBIT hours (15:50 decision, BTC 16:00 ET close to close) ===
+  BTC 16:00 ET price (as of 15:55 bar): stale > 30 min on 5.0% of sessions; corr of 16:00-ET session return with the UTC-close session return 0.823; by year stale share 2020 0%, 2021 0%, 2022 0%, 2023 0%, 2024 33%, 2025 0%, 2026 0%
+  btc sleeve gated: leg alone Sharpe base 1.15 -> IBIT hours 1.07; leg CAGR 29.5% -> 25.1%
+  btc sleeve: leg alone Sharpe base 1.21 -> IBIT hours 1.13; leg CAGR 32.2% -> 27.1%
+  btc capitulation: leg alone Sharpe base 0.92 -> IBIT hours 0.68; leg CAGR 10.2% -> 7.1%
+380 control: same positions, BTC at the UTC close (30 bp) (main weights + fixed)  59.5% 2.62 -11.7% | IS  69.1% 2.86 -11.7% | OOS  47.9% 2.28 -11.2% | ex-2020  52.2% 2.49 | ex best 10 days  49.0% 2.35 | +123% +22% +73% +82% +35% +83% +31%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR -1.4 Sharpe -0.07 | OOS CAGR -0.3 Sharpe -0.01 | ex-top10 CAGR -0.9 Sharpe -0.05 | FAIL (IS, OOS, ex-top10)
+    top-5 drawdowns -11.7%, -11.2%, -8.8%, -8.5%, -8.1%
+  SUM 380 control: same positions, BTC at the UTC close (30 bp) full 59.5% / 2.62 / -11.7% | IS -1.4 / -0.07 | OOS -0.3 / -0.01 | ex-top10 -0.9 / -0.05 | diff sum -3.52% w/o 10 best diff days -13.52% | changed days 915 | fail
+380 all three BTC legs in IBIT hours, 30 bp per change (main weights + fixed)  56.6% 2.58 -10.9% | IS  70.6% 2.95 -10.9% | OOS  40.3% 2.04 -10.9% | ex-2020  48.1% 2.38 | ex best 10 days  46.7% 2.31 | +132% +24% +73% +78% +14% +84% +31%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR +0.0 Sharpe +0.02 | OOS CAGR -7.9 Sharpe -0.25 | ex-top10 CAGR -3.2 Sharpe -0.09 | FAIL (OOS, ex-top10)
+    top-5 drawdowns -10.9%, -10.9%, -8.9%, -8.5%, -8.1%
+  SUM 380 all three BTC legs in IBIT hours, 30 bp per change full 56.6% / 2.58 / -10.9% | IS +0.0 / +0.02 | OOS -7.9 / -0.25 | ex-top10 -3.2 / -0.09 | diff sum -16.58% w/o 10 best diff days -31.38% | changed days 916 | fail
+  SUM 380 IBIT hours vs same positions at the UTC close full 56.6% / 2.58 / -10.9% | IS +1.4 / +0.09 | OOS -7.6 / -0.24 | ex-top10 -2.3 / -0.04 | diff sum -13.06% w/o 10 best diff days -28.17% | changed days 891 | fail
+  IBIT close-to-close vs BTC 16:00 ET (eod5m) session returns, 733 sessions: corr 0.834, sum IBIT +34.1% vs BTC 16:00 +44.7% vs BTC UTC close +32.5%
+380 IBIT hours, actual IBIT closes from 2024-01-12 (30 bp) (main weights + fixed)  59.6% 2.65 -11.0% | IS  70.6% 2.95 -10.9% | OOS  46.6% 2.24 -11.0% | ex-2020  51.4% 2.47 | ex best 10 days  49.5% 2.39 | +132% +24% +73% +78% +31% +84% +31%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR +0.0 Sharpe +0.02 | OOS CAGR -1.5 Sharpe -0.05 | ex-top10 CAGR -0.4 Sharpe -0.01 | FAIL (OOS, ex-top10)
+    top-5 drawdowns -11.0%, -10.9%, -8.9%, -8.5%, -8.1%
+  SUM 380 IBIT hours, actual IBIT closes from 2024-01-12 (30 bp) full 59.6% / 2.65 / -11.0% | IS +0.0 / +0.02 | OOS -1.5 / -0.05 | ex-top10 -0.4 / -0.01 | diff sum -3.12% w/o 10 best diff days -18.21% | changed days 916 | fail
+  SUM 380 IBIT closes vs same positions at the UTC close full 59.6% / 2.65 / -11.0% | IS +1.4 / +0.09 | OOS -1.3 / -0.04 | ex-top10 +0.5 / +0.04 | diff sum +0.40% w/o 10 best diff days -15.07% | changed days 891 | fail
+  btc sleeve gated OOS leg CAGR: UTC close 17.1%, BTC 16:00 7.0%, IBIT closes 15.8%
+  btc sleeve OOS leg CAGR: UTC close 17.6%, BTC 16:00 8.0%, IBIT closes 16.9%
+  btc capitulation OOS leg CAGR: UTC close 11.3%, BTC 16:00 4.3%, IBIT closes 9.6%
+380 IBIT hours, 5 bp per change (main weights + fixed)  58.0% 2.63 -10.8% | IS  71.8% 2.99 -10.8% | OOS  41.7% 2.11 -10.6% | ex-2020  49.3% 2.43 | ex best 10 days  47.9% 2.36 | +135% +25% +73% +80% +16% +86% +32%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR +1.3 Sharpe +0.06 | OOS CAGR -6.4 Sharpe -0.18 | ex-top10 CAGR -2.0 Sharpe -0.03 | FAIL (OOS, ex-top10)
+    top-5 drawdowns -10.8%, -10.6%, -8.9%, -8.5%, -8.1%
+  SUM 380 IBIT hours, 5 bp per change                  full 58.0% / 2.63 / -10.8% | IS +1.3 / +0.06 | OOS -6.4 / -0.18 | ex-top10 -2.0 / -0.03 | diff sum -10.70% w/o 10 best diff days -25.68% | changed days 931 | fail
+
+=== 381: ungated sleeve via a 0.80-delta ~1-year IBIT call (Black-Scholes proxy) ===
+  proxy IV (longest listed expiry, ~0.80 delta): 517 days 2024-11-19..2026-12-14, median IV 49%, median DTE 51, median spread 2.1% of mid
+  call trades 35; extrinsic at entry median 9.9% of spot; capital in calls on active days median 0% of the leg's $1 (shares: 67%)
+  window 2024-11-19..2026-12-24 (526 sessions): main CAGR / Sharpe / DD
+  baseline main                                         52.1%  2.54  -8.5% | ex own top-10  30.7%  1.72
+381 control: ungated sleeve as IBIT shares (IBIT hours, 5 bp) (main weights + fixed)  60.4% 2.67 -12.4% | IS  70.5% 2.93 -11.6% | OOS  48.2% 2.30 -12.4% | ex-2020  52.4% 2.51 | ex best 10 days  49.9% 2.40 | +131% +23% +72% +82% +33% +85% +33%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR +0.0 Sharpe +0.00 | OOS CAGR +0.1 Sharpe +0.01 | ex-top10 CAGR +0.0 Sharpe +0.00 | FAIL (IS)
+    top-5 drawdowns -12.4%, -11.6%, -8.9%, -8.5%, -8.1%
+  SUM 381 control: ungated sleeve as IBIT shares (IBIT hours, 5 bp) full 60.4% / 2.67 / -12.4% | IS +0.0 / +0.00 | OOS +0.1 / +0.01 | ex-top10 +0.0 / +0.00 | diff sum +0.19% w/o 10 best diff days -3.91% | changed days 118 | fail
+    control in window                                   52.2%  2.56  -8.5% | ex own top-10  30.8%  1.74
+381 ungated sleeve as 0.80-delta 1y IBIT call (proxy) (main weights + fixed)  59.8% 2.64 -12.4% | IS  70.5% 2.93 -11.6% | OOS  47.0% 2.23 -12.4% | ex-2020  51.7% 2.47 | ex best 10 days  49.3% 2.37 | +131% +23% +72% +82% +31% +84% +32%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR +0.0 Sharpe +0.00 | OOS CAGR -1.1 Sharpe -0.06 | ex-top10 CAGR -0.6 Sharpe -0.03 | FAIL (IS, OOS, ex-top10)
+    top-5 drawdowns -12.4%, -11.6%, -8.9%, -8.5%, -8.1%
+  SUM 381 ungated sleeve as 0.80-delta 1y IBIT call (proxy) full 59.8% / 2.64 / -12.4% | IS +0.0 / +0.00 | OOS -1.1 / -0.06 | ex-top10 -0.6 / -0.03 | diff sum -2.25% w/o 10 best diff days -6.91% | changed days 122 | fail
+    call in window                                      50.4%  2.45  -8.5% | ex own top-10  29.0%  1.62
+  call - shares in window: sum -2.44%, without its 10 best days -5.43%, halves -1.67% / -0.77%
+time="2026-12-26T02:12:35-05:00" level=warning msg="Found orphan containers (deck-rotation-5df245-thetaterminal-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container deck-rotation-5df245-backend-run-386d17f861a0 Creating 
+ Container deck-rotation-5df245-backend-run-386d17f861a0 Created

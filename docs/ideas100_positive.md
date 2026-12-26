@@ -77,3 +77,28 @@ without the top 10 days 49.9 / 2.39). That uses corrected T-bill returns; the ea
 - Asymmetric double calendar, call side 0.125 delta: 61.4 / 2.70 / -12.8 vs 60.3 / 2.66 / -12.4; IS +1.9 / +0.05, OOS +0.1 / +0.00,
   without the top 10 days +1.0 / +0.04. Marginal and fragile (-0.8% without its 10 best diff days, drawdown worse, second setting tried).
   Paper-trade only, do not switch live.
+
+## Ideas 100c batch 68-100 (2026-12-26): all fragile, paper or monitor only
+Deltas vs baseline 60.3 / 2.66 / -12.4, as IS / OOS / without top 10 days (CAGR / Sharpe). No margin (peak use <= 100%).
+- **CALM + Vital Farms (VITL) 6% each while the egg gate is on, CALM out over its ex-dividend day (ideas 74 / 74c):** 62.5 / 2.75 / -11.6;
+  +0.3/+0.01, +4.2/+0.20, +2.1/+0.09. Only 6 episodes; one VITL earnings run (2024-02..05) is most of the gain; +1.05% without the 10 best diff days.
+  Report: `engine/reports/ideas100c_68_75_sleeve_rules.md`.
+- **Wheel call at the QQQ open-interest wall (idea 99):** sell the strike with the largest prior-day call OI (at least 2x median) within
+  0.15 delta of the target: 61.6 / 2.72 / -12.4; +1.7/+0.08, +0.8/+0.03, +1.2/+0.06; nearby settings pass too, but -5.7% without the 10
+  best diff days. Use as a strike tie-break on paper. Report: `engine/reports/ideas100c_93_99_wheel_variants.md`.
+- **Repo stress trim (idea 92):** overlays x0.5 while SOFR - IORB > 5 bp: 61.4 / 2.70; +1.6/+0.06, +0.3/+0.02, +1.0/+0.04 (10 bp and 15 bp
+  pass smaller). The IS gain is the 4 days of 2020-03 only. Monitor as a second crash flag. Report: `engine/reports/ideas100c_72_78_100_signals.md`.
+
+## Ideas 100d batch 326-374 (2026-12-27): fragile only, paper
+Deltas vs baseline 60.3 / 2.66 / -12.4, as IS / OOS / without top 10 days (CAGR / Sharpe). No margin.
+- **Sigma trigger for the shares leg (idea 326):** signal day return >= 1.75 x 60-day sd and >= 2.5% instead of a flat 4%: 60.8 / 2.66 / -12.4;
+  +0.2/-0.02, +0.6/+0.03, +0.1/+0.00 vs baseline (+0.9/+0.03, +0.6/+0.02, +0.7/+0.03 vs the like-for-like rebuilt base). 40 trades changed,
+  -6.1% without its 10 best diff days, 1.5 / 2.25 sd negative. Fragile; paper only. Report: `engine/reports/ideas100d_326_338_signals.md`.
+
+## Ideas 100d batch 375-381 (2026-12-27): BTC sleeves
+- **378 Gate confirmation for the gated BTC sleeve (FRAGILE):** the QQQ 200-day gate switches only after 2 consecutive closes.
+  Main strategy 60.4 / 2.67 / -12.4; IS +0.1 / +0.00, OOS +0.0 / +0.00, ex-top-10 +0.1 / +0.00. Rests on 2 avoided flips
+  (+0.40% of equity, -0.04% without its 10 best diff days). Harmless as an execution rule; not an edge.
+- **380 REALISM FLAG (cuts the baseline):** executing the BTC legs at IBIT closes (15:50 decision, weekend held) costs about
+  **-1.5 OOS CAGR points and -0.05 OOS Sharpe**. Read the main strategy's BTC contribution that much lower live.
+- Report: `engine/reports/ideas100d_375_381_btc_sleeves.md`.

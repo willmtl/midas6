@@ -159,6 +159,7 @@ def line(label, r, sig, Ox, Cx, idx, placebo=True, base=None):
     return (f'  {label:44s} n {len(r):3d} med {f(r.median())} ex-top5% {f(extop(r))} win {(r > 0).mean() if len(r) else np.nan:4.0%} '
             f'| IS n {(~o).sum():3d} {f(r[~o].median())} | OOS n {o.sum():2d} {f(r[o].median())} | placebo>=real {pl}')
 
+sp = lambda a, b: pd.concat([a, b], axis=1).dropna().rank().corr().iloc[0, 1]   # spearman without scipy (not in the image)
 out = [splice, f'short volume ratio {SV.index[0].date()} .. {SV.index[-1].date()} n {len(SV)}, median {SV.median():.1%}, latest {SV.iloc[-1]:.1%}',
        f'short-interest reports {len(R)} ({R.index[0].date()} .. {R.index[-1].date()}), names median {R.names.median():.0f}; '
        f'1-report change median {R["change over 1 report"].median():+.2%}, IS 20th / 80th pct '
@@ -187,7 +188,7 @@ for etf in ('IWM', 'QQQ', 'SPY'):
             lo, hi = s_is.quantile(.2), s_is.quantile(.8)
             q = pd.qcut(s.rank(method='first'), 5, labels=False)
             qs = ' '.join(f'Q{j + 1} {f20[(q == j) & IS].median() * 100:+.2f}/{f20[(q == j) & ~IS].median() * 100:+.2f}/{f40[q == j].median() * 100:+.2f}' for j in range(5))
-            out.append(f'  {k}: quintiles low->high, next 20 IS/OOS, next 40 all: {qs}; rank corr next 20 IS {s[IS].corr(f20[IS], "spearman"):+.3f} OOS {s[~IS].corr(f20[~IS], "spearman"):+.3f}')
+            out.append(f'  {k}: quintiles low->high, next 20 IS/OOS, next 40 all: {qs}; rank corr next 20 IS {sp(s[IS], f20[IS]):+.3f} OOS {sp(s[~IS], f20[~IS]):+.3f}')
             for side, sig in (('falling fast (< IS 20th)', (s < lo).values), ('rising fast (> IS 80th)', (s > hi).values)):
                 if 'volume' in k: side = side.replace('falling fast', 'low').replace('rising fast', 'high')
                 out.append(line(f'{k} {side}', trades(sig, Ov, Cv, idx), sig, Ov, Cv, idx))
