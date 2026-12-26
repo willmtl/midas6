@@ -18801,3 +18801,19 @@ Report: `engine/reports/ideas100d_400_404_sleeves.md`. No positives.
 - 402, inverse Nasdaq ETF after a failed QQQ rally: refuted. Weight 0.1 gives IS +0.2 and OOS -0.7; the edge decays to +0.009% per day out of sample.
 - 403, shares-leg swing rules on names newly added to the Nasdaq-100: no-op. 11 new trades, only 5 taken under the cap; IS +0.0, OOS +0.1. New shared cache `ndx_hist/`.
 - 404, SGOV instead of the T-bill rate on idle cash: realism cut of about 0.4 CAGR points (IS -0.5, OOS -0.3).
+
+## 2026-12-27 Ideas 405-414: execution, cost and tax
+
+Report: `engine/reports/ideas100d_405_414_exec.md` (raw `ideas100d_405_414_raw.txt`; scripts `ideas100d/n405_414_exec.py`,
+`n411_assign_open.py`). Baseline main 60.3 / 2.66 / -12.4. No positives.
+- 405, stack resize no-trade band: 5-15% bands are a no-op (IS +0.0, OOS -0.1 to -0.2). The 30% band gains Sharpe (IS +0.05, OOS +0.08) by holding a smaller stack, but OOS CAGR is flat and the difference is -5.9% without its 10 best days: refuted.
+- 405b, whole QQQ contracts: **REALISM CUT** of about 4 CAGR points at a $250k account (IS -4.1, OOS -5.2), about 3 at $1M.
+- 406, Friday-only stack sizing: IS -6.4, OOS -8.6 / -0.27; refuted, confirms mix_resize.md.
+- 407, shares-leg entry at 15:50 of the pullback day: the 15:50 price is 0.15% dearer on average; IS -0.3, OOS -0.0; refuted.
+- 408, buyback trade by estimated spread (Abdi-Ranaldo, noisy): skipping wide names loses IS (-1.6) and gains OOS (+0.3); refuted.
+- 409, Canadian tax-loss sale: no-op (only 5 trades span a year end, none down > 5%).
+- 410, Section 1256 index options: not relevant (US tax rule, Canadian resident).
+- 411, selling assigned wheel shares at 09:35: per event vs the live weak-day call, IS -1.64, OOS -0.23 at 21 sessions; -3.4 at 63 sessions with puts resold; refuted.
+- 412, IBIT at 15:50 vs the close: 15:50 is cheaper by 3.4 bp (noise 13 bp), +0.14 points a year; no change needed.
+- 413, calendar fills at 0.68 of the spread: **REALISM CUT** IS -2.4 / -0.08, OOS -5.5 / -0.24, ex-top10 -3.7 / -0.16; the calendar weight needs a refit or the IBKR combo paper test.
+- 414, doubled costs on VIX/VIX3M > 1.05 gate days: IS -0.1, OOS -0.1; robust.

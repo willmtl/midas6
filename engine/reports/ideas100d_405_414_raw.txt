@@ -1,0 +1,131 @@
+# raw output, ideas 405-414 (n405_414_exec.py by SEC; n411_assign_open.py)
+
+## SEC=405
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+row                                full CAGR / Sharpe / DD | IS | OOS | ex-2020 | ex best 10 days of the mix | CAGR by year [2020, 2021, 2022, 2023, 2024, 2025, 2026]
+RERUN MAIN (main weights w0)        60.3% 2.66 -12.4% | IS  70.5% 2.93 -11.6% | OOS  48.1% 2.29 -12.4% | ex-2020  52.3% 2.50 | ex best 10 days  49.9% 2.39 | +131% +23% +72% +82% +35% +81% +34%
+RERUN MAIN refit (IS Sharpe >= w0's)  61.1% 2.66 -12.6% | IS  72.0% 2.93 -11.9% | OOS  48.0% 2.27 -12.6% | ex-2020  52.1% 2.48 | ex best 10 days  50.3% 2.39 | +142% +24% +71% +80% +36% +78% +34%
+    w0: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 12%, btc sleeve 18%, btc capitulation 40%; IS Sharpe floor 2.926
+    refit: shares 72%, buyback 20%, bull call 4%, btc sleeve gated 16%, btc sleeve 18%, btc capitulation 36%
+evaluator check: daily resize vs EB max abs diff 0.0e+00
+daily resize: stack size changes 699 days (103/yr)
+
+== 405 stack resize no-trade band (grow only when target > held x (1 + band); shrink forced)
+  SUM 405 band 5%, 2 bp/unit + 0.0 bp/ticket (98 tickets/yr vs 103) full 60.3% / 2.66 / -12.4% | IS +0.0 / +0.00 | OOS -0.1 / -0.00 | ex-top10 -0.0 / -0.00 | diff sum -0.24% w/o 10 best diff days -0.70% | changed days 90 | fail
+  SUM 405 band 5%, 2 bp/unit + 0.5 bp/ticket (98 tickets/yr vs 103) full 59.5% / 2.63 / -12.5% | IS -0.8 / -0.02 | OOS -0.8 / -0.03 | ex-top10 -0.8 / -0.03 | diff sum -3.58% w/o 10 best diff days -4.05% | changed days 740 | fail
+  SUM 405 band 5%, 5 bp/unit + 0.5 bp/ticket (98 tickets/yr vs 103) full 58.6% / 2.60 / -12.5% | IS -1.7 / -0.05 | OOS -1.8 / -0.07 | ex-top10 -1.6 / -0.07 | diff sum -7.52% w/o 10 best diff days -7.98% | changed days 740 | fail
+  SUM 405 band 10%, 2 bp/unit + 0.0 bp/ticket (96 tickets/yr vs 103) full 60.3% / 2.66 / -12.4% | IS +0.0 / +0.00 | OOS -0.2 / -0.01 | ex-top10 -0.1 / -0.00 | diff sum -0.42% w/o 10 best diff days -1.17% | changed days 158 | fail
+  SUM 405 band 10%, 2 bp/unit + 0.5 bp/ticket (96 tickets/yr vs 103) full 59.5% / 2.63 / -12.5% | IS -0.8 / -0.02 | OOS -0.9 / -0.04 | ex-top10 -0.8 / -0.03 | diff sum -3.68% w/o 10 best diff days -4.43% | changed days 778 | fail
+  SUM 405 band 10%, 5 bp/unit + 0.5 bp/ticket (96 tickets/yr vs 103) full 58.6% / 2.60 / -12.5% | IS -1.7 / -0.05 | OOS -1.8 / -0.07 | ex-top10 -1.7 / -0.06 | diff sum -7.60% w/o 10 best diff days -8.34% | changed days 778 | fail
+  SUM 405 band 15%, 2 bp/unit + 0.0 bp/ticket (94 tickets/yr vs 103) full 60.3% / 2.66 / -12.4% | IS +0.0 / +0.00 | OOS -0.2 / -0.00 | ex-top10 -0.1 / +0.00 | diff sum -0.39% w/o 10 best diff days -1.18% | changed days 183 | fail
+  SUM 405 band 15%, 2 bp/unit + 0.5 bp/ticket (94 tickets/yr vs 103) full 59.5% / 2.64 / -12.5% | IS -0.8 / -0.02 | OOS -0.9 / -0.03 | ex-top10 -0.8 / -0.03 | diff sum -3.59% w/o 10 best diff days -4.39% | changed days 788 | fail
+  SUM 405 band 15%, 5 bp/unit + 0.5 bp/ticket (94 tickets/yr vs 103) full 58.6% / 2.60 / -12.5% | IS -1.7 / -0.05 | OOS -1.8 / -0.07 | ex-top10 -1.6 / -0.06 | diff sum -7.48% w/o 10 best diff days -8.28% | changed days 788 | fail
+  SUM 405 band 30%, 2 bp/unit + 0.0 bp/ticket (67 tickets/yr vs 103) full 60.4% / 2.73 / -10.4% | IS +0.2 / +0.05 | OOS -0.0 / +0.08 | ex-top10 +0.1 / +0.07 | diff sum -0.18% w/o 10 best diff days -5.93% | changed days 642 | fail
+  SUM 405 band 30%, 2 bp/unit + 0.5 bp/ticket (67 tickets/yr vs 103) full 59.9% / 2.71 / -10.4% | IS -0.5 / +0.03 | OOS -0.4 / +0.07 | ex-top10 -0.4 / +0.05 | diff sum -2.47% w/o 10 best diff days -8.22% | changed days 1036 | fail
+  SUM 405 band 30%, 5 bp/unit + 0.5 bp/ticket (67 tickets/yr vs 103) full 59.2% / 2.68 / -10.4% | IS -1.2 / +0.00 | OOS -1.0 / +0.04 | ex-top10 -1.0 / +0.02 | diff sum -5.25% w/o 10 best diff days -11.00% | changed days 1036 | fail
+  SUM 405 daily, 2 bp/unit + 0.5 bp/ticket             full 59.5% / 2.63 / -12.5% | IS -0.9 / -0.03 | OOS -0.7 / -0.03 | ex-top10 -0.8 / -0.03 | diff sum -3.50% w/o 10 best diff days -3.50% | changed days 699 | fail
+  SUM 405 daily, 5 bp/unit + 0.5 bp/ticket             full 58.6% / 2.60 / -12.5% | IS -1.8 / -0.06 | OOS -1.7 / -0.07 | ex-top10 -1.6 / -0.07 | diff sum -7.46% w/o 10 best diff days -7.46% | changed days 699 | fail
+  QQQ closes: NaN 0, range 169-760
+  whole contracts $250k band 0%: mean held / target 0.894, contracts 3.3-14.8 for a full stack
+  SUM 405 whole contracts $250k, band 0% (96 tickets/yr) full 55.7% / 2.60 / -11.5% | IS -4.1 / -0.07 | OOS -5.2 / -0.06 | ex-top10 -4.2 / -0.07 | diff sum -20.83% w/o 10 best diff days -26.00% | changed days 1712 | fail
+  SUM 405   control: same band, fractional size, no ticket fee full 60.3% / 2.66 / -12.4% | IS +0.0 / +0.00 | OOS +0.0 / +0.00 | ex-top10 +0.0 / +0.00 | diff sum +0.00% w/o 10 best diff days +0.00% | changed days 0 | fail
+  whole contracts $250k band 15%: mean held / target 0.892, contracts 3.3-14.8 for a full stack
+  SUM 405 whole contracts $250k, band 15% (94 tickets/yr) full 55.4% / 2.59 / -11.5% | IS -4.3 / -0.07 | OOS -5.7 / -0.08 | ex-top10 -4.5 / -0.08 | diff sum -22.33% w/o 10 best diff days -27.55% | changed days 1712 | fail
+  SUM 405   control: same band, fractional size, no ticket fee full 60.3% / 2.66 / -12.4% | IS +0.0 / +0.00 | OOS -0.2 / -0.00 | ex-top10 -0.1 / +0.00 | diff sum -0.39% w/o 10 best diff days -1.18% | changed days 183 | fail
+  whole contracts $1000k band 0%: mean held / target 0.972, contracts 13.2-59.1 for a full stack
+  SUM 405 whole contracts $1000k, band 0% (132 tickets/yr) full 58.3% / 2.62 / -12.3% | IS -2.0 / -0.05 | OOS -2.0 / -0.04 | ex-top10 -1.9 / -0.05 | diff sum -8.85% w/o 10 best diff days -10.07% | changed days 1710 | fail
+  SUM 405   control: same band, fractional size, no ticket fee full 60.3% / 2.66 / -12.4% | IS +0.0 / +0.00 | OOS +0.0 / +0.00 | ex-top10 +0.0 / +0.00 | diff sum +0.00% w/o 10 best diff days +0.00% | changed days 0 | fail
+  whole contracts $1000k band 15%: mean held / target 0.972, contracts 13.2-59.1 for a full stack
+  SUM 405 whole contracts $1000k, band 15% (126 tickets/yr) full 58.3% / 2.62 / -12.3% | IS -1.9 / -0.04 | OOS -2.1 / -0.04 | ex-top10 -1.9 / -0.04 | diff sum -8.93% w/o 10 best diff days -10.41% | changed days 1710 | fail
+  SUM 405   control: same band, fractional size, no ticket fee full 60.3% / 2.66 / -12.4% | IS +0.0 / +0.00 | OOS -0.2 / -0.00 | ex-top10 -0.1 / +0.00 | diff sum -0.39% w/o 10 best diff days -1.18% | changed days 183 | fail
+
+## SEC=406,409,413,414
+== 406 stack sized on Friday only (overlays cut pro rata to the cash left)
+  weekly: overlays cut on 23% of days, mean cut on those days 48%; changes 32/yr
+  SUM 406 weekly only (Friday size, overlays cut)      full 52.9% / 2.53 / -13.0% | IS -6.4 / -0.03 | OOS -8.6 / -0.27 | ex-top10 -6.6 / -0.14 | diff sum -33.59% w/o 10 best diff days -48.34% | changed days 1214 | fail
+  SUM 406 shrink any day, grow on the weekly roll only (74 changes/yr) full 58.7% / 2.65 / -12.4% | IS -0.8 / +0.02 | OOS -2.6 / -0.06 | ex-top10 -1.5 / -0.01 | diff sum -7.36% w/o 10 best diff days -12.72% | changed days 558 | fail
+
+== 409 tax-loss sale of shares-leg trades down > 5% in the 5th-last session of the year
+  no trades
+
+== 413 stack calendars at 0.68 of the spread (stack_cal_fill.csv drag applied to the rerun stack)
+  stack alone drag phi 0.50: -17.9% summed, -2.63 points/yr
+  SUM 413 calendars at 0.50 of the spread              full 57.5% / 2.56 / -12.5% | IS -1.8 / -0.06 | OOS -4.1 / -0.18 | ex-top10 -2.7 / -0.11 | diff sum -12.36% w/o 10 best diff days -12.36% | changed days 254 | fail
+  stack alone drag phi 0.68: -24.4% summed, -3.58 points/yr
+  SUM 413 calendars at 0.68 of the spread              full 56.4% / 2.51 / -12.5% | IS -2.4 / -0.08 | OOS -5.5 / -0.24 | ex-top10 -3.7 / -0.16 | diff sum -16.82% w/o 10 best diff days -16.82% | changed days 254 | fail
+  stack alone drag phi 1.00: -35.9% summed, -5.27 points/yr
+  SUM 413 calendars at 1.00 of the spread              full 54.6% / 2.44 / -12.5% | IS -3.6 / -0.12 | OOS -8.1 / -0.37 | ex-top10 -5.4 / -0.23 | diff sum -24.73% w/o 10 best diff days -24.73% | changed days 254 | fail
+
+== 414 doubled costs on VIX/VIX3M > 1.05 gate days
+  gate days 45 (3%); IS 25, OOS 20
+    extra stack resize 2 bp: 0.06% summed (0.008 points/yr)
+  SUM 414 doubled on gate days: stack resize 2 bp      full 60.3% / 2.66 / -12.4% | IS -0.0 / -0.00 | OOS -0.0 / -0.00 | ex-top10 -0.0 / -0.00 | diff sum -0.06% w/o 10 best diff days -0.06% | changed days 12 | fail
+    extra buyback 10 bp round trip: 0.07% summed (0.010 points/yr)
+  SUM 414 doubled on gate days: buyback 10 bp round trip full 60.3% / 2.66 / -12.4% | IS -0.0 / -0.00 | OOS +0.0 / +0.00 | ex-top10 -0.0 / -0.00 | diff sum -0.07% w/o 10 best diff days -0.07% | changed days 3 | fail
+    extra BTC legs 30 bp per change: 0.00% summed (0.000 points/yr)
+  SUM 414 doubled on gate days: BTC legs 30 bp per change full 60.3% / 2.66 / -12.4% | IS -0.0 / -0.00 | OOS +0.0 / +0.00 | ex-top10 -0.0 / -0.00 | diff sum -0.00% w/o 10 best diff days -0.00% | changed days 1 | fail
+    extra shares leg 5 bp per side: 0.07% summed (0.010 points/yr)
+  SUM 414 doubled on gate days: shares leg 5 bp per side full 60.3% / 2.66 / -12.4% | IS -0.0 / -0.00 | OOS -0.0 / -0.00 | ex-top10 -0.0 / -0.00 | diff sum -0.07% w/o 10 best diff days -0.07% | changed days 6 | fail
+    extra stack's Friday put sale 3.4 bp of strike (90th pct half-spread): 0.22% summed (0.033 points/yr)
+  SUM 414 doubled on gate days: stack's Friday put sale 3.4 bp full 60.3% / 2.66 / -12.4% | IS -0.0 / -0.00 | OOS -0.1 / -0.00 | ex-top10 -0.0 / -0.00 | diff sum -0.22% w/o 10 best diff days -0.22% | changed days 9 | fail
+  SUM 414 all doubled on gate days                     full 60.2% / 2.66 / -12.4% | IS -0.1 / -0.00 | OOS -0.1 / -0.00 | ex-top10 -0.1 / -0.00 | diff sum -0.42% w/o 10 best diff days -0.42% | changed days 24 | fail
+  SUM 414 all doubled every day (upper bound)          full 54.0% / 2.43 / -13.0% | IS -6.3 / -0.21 | OOS -6.3 / -0.27 | ex-top10 -5.9 / -0.25 | diff sum -27.52% w/o 10 best diff days -27.52% | changed days 1012 | fail
+
+## SEC=407,408,412
+== 407 shares-leg entry at 15:50 of the pullback day vs the next open
+  taken trades 126, with a 15:50 price 121 (Polygon 5m days fetched 4)
+    all n 121: next open vs 15:50 mean -0.15% median -0.01% (positive = the 15:50 buy is cheaper); close below 15:50 on 51%; |x| mean 1.41%
+    IS  n 82: next open vs 15:50 mean -0.21% median -0.10% (positive = the 15:50 buy is cheaper); close below 15:50 on 61%; |x| mean 1.54%
+    OOS n 39: next open vs 15:50 mean -0.04% median +0.27% (positive = the 15:50 buy is cheaper); close below 15:50 on 31%; |x| mean 1.14%
+    10 largest gains from 15:50: +4.6%, +4.5%, +4.4%, +4.2%, +3.8%, +3.1%, +2.9%, +2.8%, +2.2%, +2.1%; without them mean -0.48%
+    15:50 price above the close (the close trigger might not hold at 15:50): 62 of 121
+407 (main weights + fixed)          60.2% 2.65 -12.5% | IS  70.2% 2.91 -11.6% | OOS  48.1% 2.29 -12.5% | ex-2020  52.2% 2.50 | ex best 10 days  49.7% 2.38 | +130% +23% +72% +82% +34% +80% +34%
+    max use 98% (IS 83%)
+    goal vs rerun main: IS CAGR -0.3 Sharpe -0.02 | OOS CAGR -0.0 Sharpe -0.00 | ex-top10 CAGR -0.2 Sharpe -0.01 | FAIL (IS, OOS, ex-top10)
+  SUM 407 shares leg bought at 15:50 of the pullback day full 60.2% / 2.65 / -12.5% | IS -0.3 / -0.02 | OOS -0.0 / -0.00 | ex-top10 -0.2 / -0.01 | diff sum -0.66% w/o 10 best diff days -2.23% | changed days 75 | fail
+
+== 408 buyback day trade by estimated spread (Abdi-Ranaldo, 21 sessions before filing)
+  events 513, with a spread estimate 509; estimate median 29 bp, p75 91, p90 145
+    <=10bp   n 238 (IS 115, OOS 123): mean +0.47% median +0.35% win 54%; IS +0.27% OOS +0.66%; mcap median $5.4B
+    10-20bp  n   3 (IS 2, OOS 1): mean -0.05% median +0.73% win 67%; IS -1.59% OOS +3.04%; mcap median $19.3B
+    20-50bp  n  53 (IS 21, OOS 32): mean +0.44% median +0.52% win 58%; IS -0.03% OOS +0.74%; mcap median $6.5B
+    >50bp    n 215 (IS 103, OOS 112): mean +0.21% median +0.06% win 52%; IS +0.42% OOS +0.02%; mcap median $6.3B
+  SUM 408 skip > 20 bp (events kept 241)               full 59.7% / 2.65 / -12.3% | IS -1.6 / -0.04 | OOS +0.3 / +0.04 | ex-top10 -1.0 / -0.01 | diff sum -3.02% w/o 10 best diff days -18.16% | changed days 385 | fail
+  SUM 408 skip > 50 bp (events kept 298)               full 59.7% / 2.66 / -11.9% | IS -1.5 / -0.04 | OOS +0.3 / +0.04 | ex-top10 -1.0 / -0.01 | diff sum -3.02% w/o 10 best diff days -18.16% | changed days 318 | fail
+  SUM 408 own spread as cost (min 10 bp) (events kept 513) full 51.5% / 2.34 / -13.4% | IS -8.8 / -0.28 | OOS -8.8 / -0.39 | ex-top10 -8.1 / -0.34 | diff sum -38.72% w/o 10 best diff days -38.72% | changed days 220 | fail
+  SUM 408 own spread cost, skip > 20 bp (events kept 241) full 59.7% / 2.65 / -12.3% | IS -1.6 / -0.04 | OOS +0.3 / +0.04 | ex-top10 -1.0 / -0.01 | diff sum -3.05% w/o 10 best diff days -18.19% | changed days 388 | fail
+
+== 412 BTC legs in IBIT: 15:50 vs the close (MOC)
+  BTC position change days since IBIT listed 57 (of 153 overall)
+  days with a 15:50 price 57; signed 15:50 vs close (+ = 15:50 worse): mean -3.9 bp, median -2.6 bp, |15:50 - close| mean 13.4 bp, p90 33.1 bp
+  size-weighted signed mean -3.4 bp; by year 2024: -3.0 bp (n 24), 2025: -5.3 bp (n 20), 2026: -3.6 bp (n 13)
+  effect on the main: -0.136 CAGR points per year (15:50 instead of MOC, plus ~1 bp half-spread on IBIT)
+
+## n411_assign_open.py
+assignments 46 (2020-02-28..2026-11-05; IS 28, OOS 18); weekday of the assignment session {'Friday': 16, 'Monday': 14, 'Tuesday': 7, 'Wednesday': 5, 'Thursday': 4}
+replay check vs ttt_22 run(): live max abs diff 1.11e-16, none 1.11e-16
+09:35 prices found 46 of 46; first-session move: close->09:35 mean +0.25%, 09:35->close mean +0.19% median +0.16%
+
+== H = 21 sessions, per-event return % of 100 x strike
+            mean    10%   50%   90%    min    max
+none       -0.84 -11.77 -0.33  7.96 -17.09  11.57
+live       -0.69  -6.48 -1.20  6.75 -16.14  11.57
+open_idle  -1.78  -4.23 -1.40  0.20  -9.13   0.99
+open_wheel -1.46  -6.04 -0.22  1.49 -16.06   3.67
+live_wheel -0.97  -8.80 -1.09  6.75 -16.14  11.57
+  open_idle - live: all mean -1.09 median -0.18 (n 46, changed 46) | IS -1.64 (n 28) | OOS -0.23 (n 18) | win 48% | w/o 5 best -1.97 w/o 10 best -2.62 | w/o 5 worst +0.07 | worst -12.1 best +7.3
+  open_wheel - live_wheel: all mean -0.48 median -0.26 (n 46, changed 46) | IS -0.78 (n 28) | OOS -0.01 (n 18) | win 48% | w/o 5 best -1.51 w/o 10 best -2.20 | w/o 5 worst +0.53 | worst -10.4 best +10.0
+  open_idle - none: all mean -0.94 median -0.97 (n 46, changed 46) | IS -0.94 (n 28) | OOS -0.94 (n 18) | win 41% | w/o 5 best -2.45 w/o 10 best -3.54 | w/o 5 worst +0.31 | worst -12.1 best +15.0
+  live_wheel - live: all mean -0.28 median +0.00 (n 46, changed 27) | IS -0.60 (n 28) | OOS +0.22 (n 18) | win 41% | w/o 5 best -0.59 w/o 10 best -0.77 | w/o 5 worst +0.32 | worst -9.1 best +5.7
+
+== H = 63 sessions, per-event return % of 100 x strike
+            mean    10%   50%    90%    min    max
+none        2.02 -10.95  2.36  14.44 -18.85  23.46
+live        1.91  -5.51 -0.68  14.93  -9.81  23.46
+open_idle  -1.78  -4.23 -1.40   0.20  -9.13   0.99
+open_wheel -0.73  -5.54 -0.54   3.53 -11.42   6.98
+live_wheel  2.67  -7.63  1.73  14.93 -10.66  23.46
+  open_idle - live: all mean -3.69 median -0.38 (n 46, changed 46) | IS -5.34 (n 28) | OOS -1.13 (n 18) | win 46% | w/o 5 best -4.75 w/o 10 best -5.71 | w/o 5 worst -1.67 | worst -22.6 best +6.2
+  open_wheel - live_wheel: all mean -3.40 median -2.88 (n 46, changed 46) | IS -3.40 (n 28) | OOS -3.42 (n 18) | win 28% | w/o 5 best -4.92 w/o 10 best -6.20 | w/o 5 worst -1.85 | worst -17.8 best +12.7
+  open_idle - none: all mean -3.79 median -3.98 (n 46, changed 46) | IS -3.79 (n 28) | OOS -3.80 (n 18) | win 33% | w/o 5 best -5.87 w/o 10 best -7.65 | w/o 5 worst -1.79 | worst -22.6 best +18.1
+  live_wheel - live: all mean +0.76 median +0.00 (n 46, changed 34) | IS -0.91 (n 28) | OOS +3.37 (n 18) | win 46% | w/o 5 best -0.15 w/o 10 best -0.89 | w/o 5 worst +1.68 | worst -9.7 best +8.8

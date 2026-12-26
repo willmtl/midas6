@@ -424,16 +424,16 @@ Caveats: 12-25 #6, #28, #84, #87 beat the stack only on margin; `ideas100_rejudg
 | 402 | 2026-12-27 | 402 | Inverse-ETF day trade after a failed QQQ rally | tested-refuted | ideas100d_400_404_sleeves.md | 73 days; IS +0.2 / +0.01, OOS -0.7 / -0.03; edge decays |
 | 403 | 2026-12-27 | 403 | Pullback swing trades on the 4% day of a newly added Nasdaq-100 name | tested-refuted | ideas100d_400_404_sleeves.md | no-op: 11 new trades, 5 taken; IS +0.0, OOS +0.1 |
 | 404 | 2026-12-27 | 404 | Treasury-bill ETF vs cash for the idle part | realism-cut | ideas100d_400_404_sleeves.md | SGOV vs T-bill rate on idle cash: about -0.4 CAGR points, Sharpe -0.01 |
-| 405 | 2026-12-27 | 405 | Stack resize no-trade band | untested | new_ideas_2026-12-27.md | |
-| 406 | 2026-12-27 | 406 | Weekly stack sizing on Friday only | untested | new_ideas_2026-12-27.md | |
-| 407 | 2026-12-27 | 407 | Swing entries at 15:50 vs the next open | untested | new_ideas_2026-12-27.md | |
-| 408 | 2026-12-27 | 408 | Buyback trade cost by spread bucket | untested | new_ideas_2026-12-27.md | |
-| 409 | 2026-12-27 | 409 | Tax lot order: realize swing losses before year end | untested | new_ideas_2026-12-27.md | |
-| 410 | 2026-12-27 | 410 | Section 1256 index options for the stack's put spreads | untested | new_ideas_2026-12-27.md | |
-| 411 | 2026-12-27 | 411 | Assignment-day share sale at 09:35 vs holding | untested | new_ideas_2026-12-27.md | |
-| 412 | 2026-12-27 | 412 | IBIT trades at 15:50 vs MOC | untested | new_ideas_2026-12-27.md | |
-| 413 | 2026-12-27 | 413 | Calendar fill at 0.5 of the spread vs 0.68 from prints | untested | new_ideas_2026-12-27.md | |
-| 414 | 2026-12-27 | 414 | Overlay entry timing on gate days | untested | new_ideas_2026-12-27.md | |
+| 405 | 2026-12-27 | 405 | Stack resize no-trade band | tested-refuted | ideas100d_405_414_exec.md | bands 5-15%: IS +0.0, OOS -0.1/-0.2; 30% band IS +0.2/+0.05, OOS -0.0/+0.08 but -5.9% w/o its 10 best diff days (de-risking). Whole contracts: REALISM CUT -4 pts at $250k, -3 at $1M |
+| 406 | 2026-12-27 | 406 | Weekly stack sizing on Friday only | tested-refuted | ideas100d_405_414_exec.md | weekly: IS -6.4 / -0.03, OOS -8.6 / -0.27; shrink daily + grow weekly IS -0.8, OOS -2.6; confirms mix_resize.md |
+| 407 | 2026-12-27 | 407 | Swing entries at 15:50 vs the next open | tested-refuted | ideas100d_405_414_exec.md | 15:50 buy dearer by 0.15% mean; IS -0.3 / -0.02, OOS -0.0 |
+| 408 | 2026-12-27 | 408 | Buyback trade cost by spread bucket | tested-refuted | ideas100d_405_414_exec.md | Abdi-Ranaldo spread (noisy): skip > 20 bp IS -1.6 / -0.04, OOS +0.3; own-spread cost IS -8.8 (upper bound) |
+| 409 | 2026-12-27 | 409 | Tax lot order: realize swing losses before year end | tested-no-op | ideas100d_405_414_exec.md | only 5 trades span a year end, none down > 5% |
+| 410 | 2026-12-27 | 410 | Section 1256 index options for the stack's put spreads | not-relevant | ideas100d_405_414_exec.md | US 60/40 tax rule; user is Canadian resident; spy_xsp_tax.md: fills decide |
+| 411 | 2026-12-27 | 411 | Assignment-day share sale at 09:35 vs holding | tested-refuted | ideas100d_405_414_exec.md | 46 assignments; 09:35 sale vs live call, 21 sessions IS -1.64, OOS -0.23 per event; with puts resold 63 sessions -3.4 (IS and OOS) |
+| 412 | 2026-12-27 | 412 | IBIT trades at 15:50 vs MOC | tested-no-change | ideas100d_405_414_exec.md | 15:50 cheaper than close by 3.4 bp (n 57, noise 13 bp): +0.14 pts/yr, noise-sized |
+| 413 | 2026-12-27 | 413 | Calendar fill at 0.5 of the spread vs 0.68 from prints | realism-cut | ideas100d_405_414_exec.md | REALISM CUT: 0.68 fills IS -2.4 / -0.08, OOS -5.5 / -0.24, ex-top10 -3.7 / -0.16; calendar weight needs refit / combo paper test |
+| 414 | 2026-12-27 | 414 | Overlay entry timing on gate days | tested-robust | ideas100d_405_414_exec.md | 45 gate days; all costs doubled there IS -0.1, OOS -0.1; doubled every day IS -6.3, OOS -6.3 |
 | 415 | 2026-12-27 | 415 | Main without 2020 | untested | new_ideas_2026-12-27.md | |
 | 416 | 2026-12-27 | 416 | Main with weights fit on 2022-25 and tested on 2020-21 | untested | new_ideas_2026-12-27.md | |
 | 417 | 2026-12-27 | 417 | Block bootstrap of the main's weekly returns | untested | new_ideas_2026-12-27.md | |
