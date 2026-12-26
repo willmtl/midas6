@@ -1,0 +1,198 @@
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+row                                full CAGR / Sharpe / DD | IS | OOS | ex-2020 | ex best 10 days of the mix | CAGR by year [2020, 2021, 2022, 2023, 2024, 2025, 2026]
+stack alone                         42.1% 2.56 -11.0% | IS  42.9% 2.70  -7.0% | OOS  41.1% 2.40  -9.3% | ex-2020  38.2% 2.45 | ex best 10 days  34.3% 2.29 | +73% +15% +60% +34% +4% +62% +67%
+MAIN (max CAGR, IS Sharpe >= 3.1)   67.3% 2.97 -12.5% | IS  77.4% 3.10  -9.4% | OOS  55.3% 2.80 -12.5% | ex-2020  57.4% 2.81 | ex best 10 days  55.0% 2.71 | +159% +26% +70% +90% +36% +70% +62%
+
+=== 32: OVX 5-day jump above IS 95th percentile ===
+  q0.95: OVX 5d change > 26.4%; on 9% of days; IS 10% OOS 10%
+  episodes: 2020-03-09..2020-03-31, 2020-04-21..2020-05-01, 2020-09-08..2020-09-17, 2020-10-05..2020-10-09, 2020-10-30..2020-11-10, 2021-03-19..2021-03-31, 2021-07-08..2021-07-14, 2021-07-21..2021-07-27, 2021-11-29..2021-12-09, 2021-12-21..2021-12-28, 2022-03-04..2022-03-14, 2023-03-15..2023-03-27, 2024-08-05..2024-08-13, 2024-10-02..2024-10-10, 2025-04-07..2025-04-17, 2025-06-13..2025-06-27, 2026-01-12..2026-01-22, 2026-02-20..2026-03-03, 2026-03-05..2026-03-19, 2026-07-14..2026-07-24, 2026-09-11..2026-09-22
+  OVX jump q0.95: next-5d P&L, flag on vs off (bp)
+    IS  off n  869 med    51.5 mean    72.8 p5  -155.7 hit 68% | on  n   96 med     9.5 mean    48.3 p5  -153.1 hit 56%
+    OOS off n  668 med    52.3 mean    76.4 p5  -256.4 hit 65% | on  n   77 med    27.5 mean    54.7 p5  -179.8 hit 62%
+
+== 32 OVX 5d jump > q0.95 -> stack 50% for 5 sessions: stack on 95% avg exposure, 9% of days cut, 42 changes
+  gated stack alone [20 bp/chg]     39.6% 2.57 -11.0% | IS  40.0% 2.77  -7.7% | OOS  39.0% 2.37  -9.3% | ex-2020  36.4% 2.45 | ex best 10 days  32.6% 2.31 | +64% +12% +60% +34% +4% +58% +64%
+  main weights, gated stack [20 bp/chg]  65.6% 2.96 -12.5% | IS  75.8% 3.09  -9.8% | OOS  53.3% 2.77 -12.5% | ex-2020  55.8% 2.79 | ex best 10 days  53.6% 2.70 | +156% +23% +70% +90% +36% +66% +60%
+  refit mix, gated stack [20 bp/chg]  65.3% 2.96 -12.3% | IS  75.6% 3.10  -9.5% | OOS  52.9% 2.77 -12.3% | ex-2020  55.2% 2.79 | ex best 10 days  53.3% 2.70 | +158% +23% +68% +89% +35% +65% +61%
+    overlays: shares 72%, buyback 20%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44%
+  refit mix, gated stack [2 bp/chg]  66.9% 2.97 -12.8% | IS  77.1% 3.10 -10.1% | OOS  54.5% 2.80 -12.8% | ex-2020  57.0% 2.81 | ex best 10 days  54.6% 2.71 | +156% +24% +71% +92% +36% +68% +62%
+
+== 32 OVX 5d jump > q0.95 -> stack 0% for 5 sessions: stack on 91% avg exposure, 9% of days cut, 42 changes
+  gated stack alone [20 bp/chg]     36.9% 2.48 -11.0% | IS  37.0% 2.67  -9.4% | OOS  36.9% 2.28  -9.4% | ex-2020  34.6% 2.37 | ex best 10 days  30.1% 2.21 | +55% +9% +60% +33% +4% +53% +61%
+  main weights, gated stack [20 bp/chg]  63.8% 2.90 -12.5% | IS  74.2% 3.05 -10.3% | OOS  51.3% 2.71 -12.5% | ex-2020  54.1% 2.74 | ex best 10 days  52.0% 2.64 | +152% +21% +69% +90% +35% +62% +59%
+  refit mix, gated stack [20 bp/chg]  62.3% 2.94 -12.2% | IS  71.9% 3.10 -10.3% | OOS  50.7% 2.73 -12.2% | ex-2020  53.3% 2.79 | ex best 10 days  51.2% 2.69 | +143% +19% +70% +87% +33% +63% +59%
+    overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 14%, btc sleeve 20%, btc capitulation 42%
+  refit mix, gated stack [2 bp/chg]  64.8% 2.96 -12.3% | IS  75.3% 3.10  -9.9% | OOS  52.2% 2.76 -12.3% | ex-2020  54.7% 2.79 | ex best 10 days  53.0% 2.70 | +158% +23% +68% +89% +36% +61% +61%
+  q0.90: OVX 5d change > 16.2%; on 22% of days; IS 20% OOS 26%
+  episodes: 2020-03-04..2020-03-31, 2020-04-21..2020-05-01, 2020-09-04..2020-09-18, 2020-10-05..2020-10-12, 2020-10-27..2020-11-10, 2021-03-19..2021-03-31, 2021-04-22..2021-05-03, 2021-07-07..2021-07-27, 2021-08-05..2021-08-16, 2021-10-01..2021-10-14, 2021-11-29..2021-12-09, 2021-12-16..2021-12-28, 2022-01-20..2022-01-27, 2022-02-16..2022-02-25, 2022-03-02..2022-03-16, 2022-03-24..2022-03-30, 2022-07-07..2022-07-13, 2022-08-05..2022-08-11, 2022-09-27..2022-10-03, 2023-03-15..2023-03-27, 2023-09-20..2023-09-28, 2023-10-10..2023-10-26, 2024-01-03..2024-01-09, 2024-04-05..2024-04-12, 2024-04-16..2024-04-22, 2024-07-31..2024-08-13, 2024-09-05..2024-09-13, 2024-09-27..2024-10-15, 2024-11-22..2024-11-29, 2024-12-17..2024-12-23, 2025-02-07..2025-02-13, 2025-02-26..2025-03-13, 2025-04-04..2025-04-17, 2025-05-01..2025-05-08, 2025-05-29..2025-06-04, 2025-06-13..2025-06-27, 2025-07-30..2025-08-08, 2025-09-29..2025-10-03, 2025-10-15..2025-10-23, 2025-12-17..2025-12-24
+  OVX jump q0.90: next-5d P&L, flag on vs off (bp)
+    IS  off n  769 med    55.1 mean    81.0 p5  -126.7 hit 70% | on  n  196 med     7.2 mean    28.7 p5  -233.0 hit 54%
+    OOS off n  548 med    50.2 mean    75.2 p5  -246.0 hit 65% | on  n  197 med    42.3 mean    71.2 p5  -196.9 hit 62%
+
+== 32 OVX 5d jump > q0.90 -> stack 50% for 5 sessions: stack on 89% avg exposure, 22% of days cut, 92 changes
+  gated stack alone [20 bp/chg]     37.7% 2.62 -11.1% | IS  40.9% 2.95  -5.9% | OOS  33.5% 2.25 -11.1% | ex-2020  34.1% 2.48 | ex best 10 days  30.9% 2.36 | +65% +13% +59% +37% +2% +47% +59%
+  main weights, gated stack [20 bp/chg]  63.8% 2.95 -12.1% | IS  76.4% 3.14  -8.9% | OOS  48.8% 2.69 -12.1% | ex-2020  53.6% 2.78 | ex best 10 days  51.9% 2.69 | +158% +23% +70% +91% +34% +58% +56%
+  refit mix, gated stack [20 bp/chg]  65.2% 2.92 -12.7% | IS  78.6% 3.10 -11.2% | OOS  49.4% 2.67 -12.7% | ex-2020  54.6% 2.77 | ex best 10 days  52.6% 2.65 | +164% +23% +75% +90% +34% +62% +54%
+    overlays: shares 78%, buyback 26%, bull call 6%, btc sleeve gated 20%, btc sleeve 18%, btc capitulation 40%
+  refit mix, gated stack [2 bp/chg]  67.4% 2.94 -12.3% | IS  81.3% 3.11 -10.9% | OOS  51.1% 2.73 -12.3% | ex-2020  56.2% 2.79 | ex best 10 days  54.4% 2.68 | +174% +25% +74% +93% +37% +62% +56%
+
+=== 33: GVZ rising while VXN flat ===
+  GVZ 5d change > 6.5% and |VXN 5d change| < 5%: on 7% of days (IS 7%, OOS 7%)
+  GVZ up, VXN flat vs QQQ: next-5d P&L, flag on vs off (bp)
+    IS  off n  896 med    59.6 mean    37.9 p5  -541.8 hit 57% | on  n   69 med    96.4 mean    70.0 p5  -474.4 hit 68%
+    OOS off n  689 med    57.4 mean    39.5 p5  -442.5 hit 58% | on  n   56 med    39.4 mean    34.7 p5  -446.3 hit 55%
+  GVZ up, VXN flat vs QQQ: next-20d P&L, flag on vs off (bp)
+    IS  off n  896 med   277.0 mean   177.3 p5  -971.7 hit 65% | on  n   69 med   360.0 mean   307.6 p5  -790.6 hit 72%
+    OOS off n  674 med   169.2 mean   141.2 p5  -834.5 hit 66% | on  n   56 med   163.6 mean   208.2 p5  -424.4 hit 64%
+  GVZ up, VXN flat vs stack: next-5d P&L, flag on vs off (bp)
+    IS  off n  896 med    46.6 mean    70.5 p5  -143.5 hit 67% | on  n   69 med    51.1 mean    68.1 p5  -276.2 hit 72%
+    OOS off n  689 med    45.3 mean    70.9 p5  -235.5 hit 64% | on  n   56 med    69.1 mean   114.3 p5  -210.3 hit 64%
+
+== 33 GVZ up & VXN flat -> stack 50% for 5 sessions: stack on 88% avg exposure, 24% of days cut, 126 changes
+  gated stack alone [20 bp/chg]     33.0% 2.37 -11.0% | IS  34.3% 2.49  -7.0% | OOS  31.3% 2.22 -11.0% | ex-2020  31.2% 2.33 | ex best 10 days  26.3% 2.09 | +47% +13% +51% +32% +4% +44% +53%
+  main weights, gated stack [20 bp/chg]  60.4% 2.84 -11.2% | IS  70.4% 2.95  -9.3% | OOS  48.3% 2.70 -11.2% | ex-2020  52.0% 2.71 | ex best 10 days  48.6% 2.57 | +134% +23% +63% +89% +35% +58% +54%
+  refit mix, gated stack [20 bp/chg]  54.3% 2.96  -9.9% | IS  62.1% 3.10  -8.7% | OOS  44.9% 2.78  -9.9% | ex-2020  47.7% 2.86 | ex best 10 days  44.7% 2.71 | +111% +20% +62% +75% +25% +59% +53%
+    overlays: shares 70%, buyback 18%, bull call 4%, btc sleeve gated 10%, btc sleeve 16%, btc capitulation 34%
+  refit mix, gated stack [2 bp/chg]  59.1% 2.99 -10.5% | IS  67.6% 3.10  -9.1% | OOS  48.8% 2.84 -10.5% | ex-2020  51.7% 2.88 | ex best 10 days  48.6% 2.73 | +123% +23% +66% +82% +32% +61% +55%
+
+=== 34: JGB 10y up >= 15 bp in 10 business days ===
+  flagged 4% of days; JGB days >= 15bp since 2019: 66
+  episodes: 2020-03-16..2020-03-17, 2020-03-19..2020-03-25, 2022-12-21..2022-12-23, 2022-12-28..2023-01-05, 2023-04-05..2023-04-05, 2023-08-03..2023-08-08, 2023-11-01..2023-11-01, 2024-01-30..2024-01-30, 2025-01-15..2025-01-16, 2025-02-14..2025-02-14, 2025-02-19..2025-02-19, 2025-02-21..2025-02-25, 2025-03-13..2025-03-14, 2025-04-22..2025-04-22, 2025-05-16..2025-05-16, 2025-05-20..2025-05-27, 2025-07-16..2025-07-16, 2025-12-02..2025-12-02, 2025-12-05..2025-12-05, 2025-12-09..2025-12-10, 2026-01-07..2026-01-07, 2026-01-21..2026-01-22, 2026-01-26..2026-01-26, 2026-03-17..2026-03-17, 2026-03-30..2026-03-30, 2026-04-06..2026-04-06, 2026-05-14..2026-05-27, 2026-07-08..2026-07-10, 2026-09-28..2026-09-30
+  episodes (29), QQQ next 10 sessions from the first flagged session: 2020-03-16 -2.1%, 2020-03-19 +3.9%, 2022-12-21 -2.9%, 2022-12-28 +5.3%, 2023-04-05 -0.1%, 2023-08-03 -3.2%, 2023-11-01 +9.5%, 2024-01-30 +1.7%, 2025-01-15 +3.2%, 2025-02-14 -5.2%, 2025-02-19 -8.4%, 2025-02-21 -9.4%, 2025-03-13 +1.7%, 2025-04-22 +11.6%, 2025-05-16 +0.0%, 2025-05-20 +1.1%, 2025-07-16 +1.9%, 2025-12-02 -1.1%, 2025-12-05 -2.2%, 2025-12-09 -0.8%, 2026-01-07 -1.1%, 2026-01-21 +1.4%, 2026-01-26 -2.0%, 2026-03-17 -7.2%, 2026-03-30 +9.4%, 2026-04-06 +10.5%, 2026-05-14 +2.9%, 2026-07-08 +0.0%, 2026-09-28 +0.9%
+  episodes (29), stack next 10 sessions from the first flagged session: 2020-03-16 +3.5%, 2020-03-19 +4.1%, 2022-12-21 +1.0%, 2022-12-28 -0.2%, 2023-04-05 +0.7%, 2023-08-03 +1.3%, 2023-11-01 +10.7%, 2024-01-30 +3.2%, 2025-01-15 +3.4%, 2025-02-14 +2.8%, 2025-02-19 +3.5%, 2025-02-21 +2.9%, 2025-03-13 +0.3%, 2025-04-22 +8.9%, 2025-05-16 +0.0%, 2025-05-20 +1.0%, 2025-07-16 +1.6%, 2025-12-02 +0.1%, 2025-12-05 +0.7%, 2025-12-09 +0.1%, 2026-01-07 +0.2%, 2026-01-21 +2.0%, 2026-01-26 +1.9%, 2026-03-17 +2.6%, 2026-03-30 +8.2%, 2026-04-06 +10.3%, 2026-05-14 +2.7%, 2026-07-08 -0.7%, 2026-09-28 +0.2%
+  JGB jump vs stack: next-10d P&L, flag on vs off (bp)
+    IS  off n  943 med   100.9 mean   137.7 p5  -155.1 hit 75% | on  n   22 med   163.0 mean   266.0 p5   -15.1 hit 77%
+    OOS off n  696 med   104.4 mean   147.2 p5  -237.7 hit 72% | on  n   44 med   157.3 mean   205.3 p5  -111.8 hit 80%
+
+== 34 JGB 10y +15bp/10d -> stack 50% for 10 sessions: stack on 93% avg exposure, 14% of days cut, 36 changes
+  gated stack alone [20 bp/chg]     35.3% 2.37 -11.0% | IS  38.8% 2.61  -7.0% | OOS  31.0% 2.07  -9.3% | ex-2020  31.3% 2.21 | ex best 10 days  28.3% 2.09 | +67% +15% +59% +24% +2% +45% +52%
+  main weights, gated stack [20 bp/chg]  62.6% 2.86 -12.5% | IS  75.5% 3.05  -9.1% | OOS  47.4% 2.61 -12.5% | ex-2020  52.5% 2.68 | ex best 10 days  50.6% 2.59 | +157% +26% +69% +84% +35% +60% +48%
+  refit mix, gated stack [20 bp/chg]  60.5% 2.90 -12.0% | IS  72.6% 3.10  -8.7% | OOS  46.3% 2.63 -12.0% | ex-2020  50.9% 2.72 | ex best 10 days  49.2% 2.64 | +149% +25% +69% +80% +32% +60% +49%
+    overlays: shares 70%, buyback 20%, bull call 4%, btc sleeve gated 16%, btc sleeve 18%, btc capitulation 42%
+  refit mix, gated stack [2 bp/chg]  61.1% 2.92 -12.0% | IS  72.8% 3.10  -8.6% | OOS  47.2% 2.67 -12.0% | ex-2020  51.6% 2.74 | ex best 10 days  49.8% 2.66 | +149% +25% +68% +81% +32% +61% +50%
+
+== 34 JGB 10y +15bp/10d -> stack 0% for 10 sessions: stack on 86% avg exposure, 14% of days cut, 36 changes
+  gated stack alone [20 bp/chg]     28.7% 2.03 -11.0% | IS  34.7% 2.42  -7.0% | OOS  21.4% 1.55  -9.3% | ex-2020  24.7% 1.83 | ex best 10 days  22.0% 1.72 | +61% +15% +59% +14% +1% +30% +37%
+  main weights, gated stack [20 bp/chg]  57.9% 2.71 -12.5% | IS  73.6% 2.99  -8.8% | OOS  39.8% 2.30 -12.5% | ex-2020  47.7% 2.50 | ex best 10 days  46.3% 2.43 | +154% +26% +69% +79% +34% +51% +36%
+  refit mix, gated stack [20 bp/chg]  51.5% 2.77 -11.2% | IS  65.1% 3.10  -7.8% | OOS  35.6% 2.30 -11.2% | ex-2020  42.7% 2.56 | ex best 10 days  41.8% 2.50 | +132% +23% +66% +65% +27% +47% +34%
+    overlays: shares 60%, buyback 18%, noise long 4%, bull call 4%, btc sleeve gated 12%, btc sleeve 18%, btc capitulation 36%
+  refit mix, gated stack [2 bp/chg]  54.1% 2.81 -11.5% | IS  67.7% 3.10  -7.8% | OOS  38.1% 2.38 -11.5% | ex-2020  44.6% 2.60 | ex best 10 days  43.9% 2.54 | +141% +24% +68% +67% +28% +51% +37%
+
+=== 35: SMH vs IGV 3-month relative trend in a shares overlay ===
+  SMH held 61% of days, switches 72
+  alone: QQQ                        18.0% 0.78 -35.6% | IS  18.1% 0.75 -35.6% | OOS  17.9% 0.85 -22.9% | ex-2020  13.5% 0.67 | ex best 10 days   6.5% 0.39 | +55% +27% -33% +54% +25% +20% +9%
+  alone: SMH                        30.4% 0.88 -45.3% | IS  27.8% 0.85 -45.3% | OOS  33.7% 0.92 -40.2% | ex-2020  25.1% 0.78 | ex best 10 days  12.9% 0.52 | +75% +41% -34% +73% +38% +49% +16%
+  alone: IGV                        10.5% 0.48 -45.9% | IS  14.3% 0.58 -45.9% | OOS   5.8% 0.34 -36.6% | ex-2020   5.2% 0.32 | ex best 10 days  -1.2% 0.10 | +56% +12% -36% +59% +23% +6% -9%
+  alone: SMH/IGV tilt               32.5% 0.99 -38.4% | IS  21.2% 0.73 -38.4% | OOS  48.5% 1.33 -29.9% | ex-2020  30.1% 0.96 | ex best 10 days  18.0% 0.67 | +50% +39% -33% +60% +53% +38% +55%
+MAIN + QQQ shares overlay (all days)  67.3% 2.97 -12.5% | IS  77.4% 3.10  -9.4% | OOS  55.3% 2.80 -12.5% | ex-2020  57.4% 2.81 | ex best 10 days  55.0% 2.71 | +159% +26% +70% +90% +36% +70% +62%
+    overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44%; max use 98%
+    same, 5 bp per stack change     66.3% 2.94 -12.6% | IS  76.4% 3.07  -9.4% | OOS  54.3% 2.76 -12.6% | ex-2020  56.4% 2.77 | ex best 10 days  54.1% 2.68 | +157% +25% +69% +89% +35% +69% +61%
+MAIN + SMH/IGV tilt shares overlay (all days)  67.3% 2.97 -12.5% | IS  77.4% 3.10  -9.4% | OOS  55.3% 2.80 -12.5% | ex-2020  57.4% 2.81 | ex best 10 days  55.0% 2.71 | +159% +26% +70% +90% +36% +70% +62%
+    overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44%; max use 98%
+    same, 5 bp per stack change     66.3% 2.94 -12.6% | IS  76.4% 3.07  -9.4% | OOS  54.3% 2.76 -12.6% | ex-2020  56.4% 2.77 | ex best 10 days  54.1% 2.68 | +157% +25% +69% +89% +35% +69% +61%
+
+== 35 20% of stack -> SMH/IGV tilt: stack on 80% avg exposure, 100% of days cut, 0 changes
+  gated stack alone [0 bp/chg]      41.2% 2.30 -11.1% | IS  39.4% 2.32  -9.3% | OOS  43.6% 2.29 -11.1% | ex-2020  37.6% 2.24 | ex best 10 days  32.4% 2.01 | +70% +21% +36% +40% +13% +57% +67%
+  main weights, gated stack [0 bp/chg]  65.2% 2.75 -12.7% | IS  72.7% 2.84 -12.3% | OOS  56.0% 2.63 -12.7% | ex-2020  55.5% 2.58 | ex best 10 days  52.6% 2.48 | +153% +30% +47% +96% +42% +65% +62%
+  refit mix, gated stack [0 bp/chg]  44.8% 2.90  -8.9% | IS  49.8% 3.10  -8.3% | OOS  38.5% 2.63  -8.9% | ex-2020  39.3% 2.76 | ex best 10 days  36.9% 2.64 | +90% +22% +41% +60% +27% +46% +43%
+    overlays: shares 50%, buyback 14%, noise long 28%, bull call 2%, btc sleeve gated 8%, btc sleeve 16%, btc capitulation 18%
+  refit mix, gated stack [2 bp/chg]  44.8% 2.90  -8.9% | IS  49.8% 3.10  -8.3% | OOS  38.5% 2.63  -8.9% | ex-2020  39.3% 2.76 | ex best 10 days  36.9% 2.64 | +90% +22% +41% +60% +27% +46% +43%
+
+== 35 20% of stack -> QQQ (control): stack on 80% avg exposure, 100% of days cut, 0 changes
+  gated stack alone [0 bp/chg]      37.5% 2.30  -9.5% | IS  38.3% 2.38  -8.4% | OOS  36.5% 2.21  -9.1% | ex-2020  33.4% 2.23 | ex best 10 days  29.1% 2.00 | +71% +18% +35% +39% +8% +53% +54%
+  main weights, gated stack [0 bp/chg]  62.3% 2.75 -12.1% | IS  71.5% 2.85 -12.0% | OOS  51.1% 2.62 -12.1% | ex-2020  52.4% 2.58 | ex best 10 days  50.0% 2.48 | +153% +28% +46% +94% +40% +62% +52%
+  refit mix, gated stack [0 bp/chg]  45.4% 2.91  -8.7% | IS  51.6% 3.10  -8.3% | OOS  37.7% 2.65  -8.7% | ex-2020  39.3% 2.76 | ex best 10 days  37.3% 2.65 | +96% +22% +40% +64% +27% +48% +40%
+    overlays: shares 52%, buyback 14%, noise long 22%, bull call 2%, btc sleeve gated 8%, btc sleeve 16%, btc capitulation 24%
+  refit mix, gated stack [2 bp/chg]  45.4% 2.91  -8.7% | IS  51.6% 3.10  -8.3% | OOS  37.7% 2.65  -8.7% | ex-2020  39.3% 2.76 | ex best 10 days  37.3% 2.65 | +96% +22% +40% +64% +27% +48% +40%
+
+== 35 50% of stack -> SMH/IGV tilt: stack on 50% avg exposure, 100% of days cut, 0 changes
+  gated stack alone [0 bp/chg]      38.9% 1.66 -17.0% | IS  33.3% 1.50 -17.0% | OOS  46.4% 1.86 -15.2% | ex-2020  35.7% 1.61 | ex best 10 days  28.0% 1.34 | +64% +28% +5% +48% +27% +51% +64%
+  main weights, gated stack [0 bp/chg]  61.2% 2.25 -17.5% | IS  65.2% 2.30 -17.5% | OOS  56.3% 2.19 -14.4% | ex-2020  52.1% 2.07 | ex best 10 days  48.3% 1.96 | +143% +36% +17% +103% +51% +58% +60%
+  refit mix, gated stack [0 bp/chg] (IS Sharpe 3.1 infeasible: max Sharpe)  25.7% 2.42  -8.0% | IS  28.3% 2.60  -8.0% | OOS  22.4% 2.19  -5.9% | ex-2020  22.8% 2.29 | ex best 10 days  20.8% 2.15 | +48% +18% +16% +37% +20% +25% +23%
+    overlays: shares 34%, buyback 10%, noise long 34%, bull call 2%, rsi2 28%, btc sleeve 16%, btc capitulation 8%
+  refit mix, gated stack [2 bp/chg] (IS Sharpe 3.1 infeasible: max Sharpe)  25.7% 2.42  -8.0% | IS  28.3% 2.60  -8.0% | OOS  22.4% 2.19  -5.9% | ex-2020  22.8% 2.29 | ex best 10 days  20.8% 2.15 | +48% +18% +16% +37% +20% +25% +23%
+
+== 35 50% of stack -> QQQ (control): stack on 50% avg exposure, 100% of days cut, 0 changes
+  gated stack alone [0 bp/chg]      30.4% 1.65 -14.9% | IS  31.0% 1.62 -14.9% | OOS  29.6% 1.69 -11.1% | ex-2020  26.0% 1.58 | ex best 10 days  21.0% 1.29 | +66% +22% +5% +45% +15% +40% +36%
+  main weights, gated stack [0 bp/chg]  54.6% 2.29 -16.8% | IS  62.7% 2.37 -16.8% | OOS  44.7% 2.19 -11.6% | ex-2020  44.9% 2.10 | ex best 10 days  42.4% 1.99 | +144% +31% +17% +100% +47% +51% +37%
+  refit mix, gated stack [0 bp/chg] (IS Sharpe 3.1 infeasible: max Sharpe)  21.3% 2.46  -7.0% | IS  24.5% 2.68  -7.0% | OOS  17.3% 2.15  -4.6% | ex-2020  18.6% 2.33 | ex best 10 days  17.0% 2.19 | +42% +15% +15% +32% +15% +22% +15%
+    overlays: shares 32%, buyback 8%, noise long 32%, bull call 2%, rsi2 32%, btc sleeve 12%, btc capitulation 6%
+  refit mix, gated stack [2 bp/chg] (IS Sharpe 3.1 infeasible: max Sharpe)  21.3% 2.46  -7.0% | IS  24.5% 2.68  -7.0% | OOS  17.3% 2.15  -4.6% | ex-2020  18.6% 2.33 | ex best 10 days  17.0% 2.19 | +42% +15% +15% +32% +15% +22% +15%
+
+=== 36: EUFN 20-day drawdown beyond 10% ===
+  on 6% of days (IS 12%, OOS 2%)
+  episodes: 2020-03-04..2020-04-08, 2020-04-17..2020-04-17, 2020-04-22..2020-04-24, 2020-05-14..2020-05-18, 2020-06-12..2020-06-12, 2020-06-19..2020-06-23, 2020-06-25..2020-06-25, 2020-06-29..2020-07-01, 2020-09-22..2020-09-28, 2021-12-01..2021-12-02, 2022-02-25..2022-03-17, 2022-04-27..2022-04-28, 2022-05-09..2022-05-13, 2022-06-13..2022-07-08, 2022-07-15..2022-07-15, 2022-09-02..2022-09-07, 2022-09-26..2022-10-04, 2022-10-07..2022-10-17, 2023-03-16..2023-03-21, 2023-03-24..2023-03-29, 2025-04-07..2025-04-09, 2026-03-13..2026-03-16, 2026-03-19..2026-03-25, 2026-03-27..2026-03-27, 2026-10-02..2026-10-02, 2026-12-16..2026-12-16
+  episodes (26), stack next 20 sessions from the first flagged session: 2020-03-04 +6.0%, 2020-04-17 +4.3%, 2020-04-22 +8.0%, 2020-05-14 +9.1%, 2020-06-12 +9.5%, 2020-06-19 +5.6%, 2020-06-25 +5.2%, 2020-06-29 +7.7%, 2020-09-22 +1.9%, 2021-12-01 +1.9%, 2022-02-25 -0.3%, 2022-04-27 +2.8%, 2022-05-09 +4.3%, 2022-06-13 +0.9%, 2022-07-15 +9.4%, 2022-09-02 +4.5%, 2022-09-26 +7.8%, 2022-10-07 +5.4%, 2023-03-16 +1.2%, 2023-03-24 +1.9%, 2025-04-07 +10.0%, 2026-03-13 +10.1%, 2026-03-19 +15.1%, 2026-03-27 +19.4%, 2026-10-02 +2.7%, 2026-12-16 -2.7%
+  episodes (26), QQQ next 20 sessions from the first flagged session: 2020-03-04 -6.4%, 2020-04-17 +4.3%, 2020-04-22 +10.5%, 2020-05-14 +6.7%, 2020-06-12 +12.2%, 2020-06-19 +6.2%, 2020-06-25 +5.9%, 2020-06-29 +8.2%, 2020-09-22 +6.2%, 2021-12-01 +2.2%, 2022-02-25 +5.9%, 2022-04-27 -9.1%, 2022-05-09 -0.1%, 2022-06-13 -0.4%, 2022-07-15 +12.6%, 2022-09-02 -11.0%, 2022-09-26 +0.4%, 2022-10-07 -6.7%, 2023-03-16 +6.7%, 2023-03-24 +2.3%, 2025-04-07 +14.9%, 2026-03-13 +2.5%, 2026-03-19 +7.6%, 2026-03-27 +14.8%, 2026-10-02 -3.5%, 2026-12-16 +6.4%
+  false alarms (stack next 20 sessions > 0): 24 of 26
+  EUFN stress vs stack: next-5d P&L, flag on vs off (bp)
+    IS  off n  851 med    41.2 mean    60.3 p5  -148.4 hit 66% | on  n  114 med   111.0 mean   145.3 p5  -165.6 hit 76%
+    OOS off n  732 med    47.3 mean    71.6 p5  -234.7 hit 64% | on  n   13 med   192.2 mean   220.9 p5  -114.6 hit 77%
+
+== 36 EUFN 20d DD < -10% -> stack 50%: stack on 97% avg exposure, 6% of days cut, 52 changes
+  gated stack alone [20 bp/chg]     37.4% 2.47 -11.0% | IS  35.6% 2.57  -7.0% | OOS  39.9% 2.38  -9.3% | ex-2020  35.7% 2.42 | ex best 10 days  30.6% 2.20 | +51% +16% +47% +34% +4% +58% +67%
+  main weights, gated stack [20 bp/chg]  63.8% 2.90 -12.5% | IS  71.7% 2.99  -8.9% | OOS  54.2% 2.79 -12.5% | ex-2020  55.3% 2.78 | ex best 10 days  51.8% 2.64 | +139% +26% +60% +90% +36% +67% +62%
+  refit mix, gated stack [20 bp/chg]  59.9% 2.99 -11.5% | IS  66.3% 3.10  -8.4% | OOS  51.9% 2.84 -11.5% | ex-2020  52.3% 2.89 | ex best 10 days  49.3% 2.74 | +125% +24% +59% +81% +29% +67% +62%
+    overlays: shares 72%, buyback 18%, bull call 4%, btc sleeve gated 12%, btc sleeve 18%, btc capitulation 38%
+  refit mix, gated stack [2 bp/chg]  62.0% 2.99 -12.1% | IS  68.8% 3.10  -8.7% | OOS  53.6% 2.85 -12.1% | ex-2020  54.4% 2.88 | ex best 10 days  51.1% 2.74 | +127% +24% +62% +87% +32% +68% +63%
+
+== 36 EUFN 20d DD < -10% -> stack 0%: stack on 94% avg exposure, 6% of days cut, 52 changes
+  gated stack alone [20 bp/chg]     32.8% 2.26 -11.0% | IS  28.5% 2.21  -7.0% | OOS  38.6% 2.33  -9.3% | ex-2020  33.2% 2.30 | ex best 10 days  26.2% 1.97 | +30% +16% +36% +33% +4% +55% +66%
+  main weights, gated stack [20 bp/chg]  60.2% 2.79 -12.5% | IS  66.0% 2.83  -8.5% | OOS  53.0% 2.76 -12.5% | ex-2020  53.2% 2.72 | ex best 10 days  48.5% 2.52 | +120% +26% +50% +90% +36% +64% +61%
+  refit mix, gated stack [20 bp/chg]  43.0% 2.98  -8.7% | IS  47.5% 3.10  -6.8% | OOS  37.4% 2.81  -8.7% | ex-2020  38.4% 2.95 | ex best 10 days  35.4% 2.72 | +81% +21% +43% +57% +22% +47% +44%
+    overlays: shares 50%, buyback 12%, noise long 24%, bull call 4%, btc sleeve gated 8%, btc sleeve 16%, btc capitulation 20%
+  refit mix, gated stack [2 bp/chg]  51.4% 3.00 -10.3% | IS  56.0% 3.10  -7.3% | OOS  45.7% 2.87 -10.3% | ex-2020  45.9% 2.95 | ex best 10 days  42.6% 2.75 | +97% +23% +49% +70% +25% +58% +56%
+
+=== 37: TIC foreign net purchases of US equities turning up ===
+  monthly eqty_net 2021-07..2023-06 (s1 -> SLT splice at 2023-02): -34,307 8,633 -10,951 -21,827 8,352 30,450 -50,628 -25,374 -94,422 -6,882 -9,150 -25,364 -60,319 -27,394 -829 -24,369 42,907 54,980 -27,521 29,811 26,914 -41,387 -33,982 122,698
+  regime on 54% of days (IS 53%, OOS 56%)
+    QQQ month IS: regime on n 24 med 4.20% hit 67% | off n 22 med 1.51% hit 55%
+    QQQ month OOS: regime on n 20 med 0.70% hit 55% | off n 16 med 2.12% hit 75%
+  TIC regime vs stack: next-20d P&L, flag on vs off (bp)
+    IS  off n  452 med   307.0 mean   295.1 p5  -292.5 hit 80% | on  n  513 med   165.8 mean   270.7 p5   -89.4 hit 81%
+    OOS off n  308 med   353.2 mean   430.7 p5  -338.9 hit 80% | on  n  422 med   157.7 mean   209.4 p5  -244.6 hit 78%
+MAIN + QQQ shares while TIC regime on  67.2% 2.96 -12.5% | IS  77.5% 3.10  -9.7% | OOS  54.7% 2.78 -12.5% | ex-2020  57.2% 2.80 | ex best 10 days  54.8% 2.70 | +158% +26% +70% +91% +36% +69% +61%
+    overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44%, qqq tic 2%; max use 100%
+    same, 5 bp per stack change     66.1% 2.93 -12.6% | IS  76.4% 3.07  -9.7% | OOS  53.7% 2.74 -12.6% | ex-2020  56.2% 2.76 | ex best 10 days  53.8% 2.67 | +157% +25% +69% +90% +35% +68% +60%
+
+=== 38: BTC at a 20-day high while QQQ is not -> QQQ 5 sessions ===
+  signal days 173 (IS 100, OOS 73); QQQ held 28% of days
+  BTC breakout, QQQ not vs QQQ: next-5d P&L, flag on vs off (bp)
+    IS  off n  865 med    59.0 mean    36.0 p5  -560.8 hit 57% | on  n  100 med    86.1 mean    76.3 p5  -432.6 hit 66%
+    OOS off n  672 med    56.9 mean    37.7 p5  -445.6 hit 57% | on  n   73 med    57.1 mean    52.3 p5  -345.9 hit 66%
+MAIN + QQQ shares 5 sessions after BTC-only breakout  67.3% 2.97 -12.5% | IS  77.4% 3.10  -9.4% | OOS  55.3% 2.80 -12.5% | ex-2020  57.4% 2.81 | ex best 10 days  55.0% 2.71 | +159% +26% +70% +90% +36% +70% +62%
+    overlays: shares 72%, buyback 22%, bull call 4%, btc sleeve gated 18%, btc sleeve 20%, btc capitulation 44%; max use 98%
+    same, 5 bp per stack change     66.3% 2.94 -12.6% | IS  76.4% 3.07  -9.4% | OOS  54.3% 2.76 -12.6% | ex-2020  56.4% 2.77 | ex best 10 days  54.1% 2.68 | +157% +25% +69% +89% +35% +69% +61%
+
+=== 39: KRW and TWD both down 3%+ in 20 days ===
+  on 1% of days (IS 2%, OOS 0%)
+  episodes: 2022-05-06..2022-05-06, 2022-05-13..2022-05-13, 2022-09-19..2022-10-11, 2023-08-21..2023-08-21, 2023-08-23..2023-08-23
+  Asia FX stress vs SMH: next-20d P&L, flag on vs off (bp)
+    IS  off n  944 med   330.9 mean   293.7 p5 -1152.2 hit 67% | on  n   21 med  -236.1 mean  -334.8 p5 -1390.4 hit 29%
+    OOS off n  730 med   314.2 mean   307.5 p5 -1324.8 hit 65%
+  Asia FX stress vs stack: next-5d P&L, flag on vs off (bp)
+    IS  off n  944 med    45.7 mean    68.8 p5  -157.6 hit 67% | on  n   21 med   130.8 mean   139.8 p5   -47.6 hit 86%
+    OOS off n  745 med    50.0 mean    74.2 p5  -236.5 hit 64%
+
+== 39 KRW & TWD -3%/20d -> stack 50%: stack on 99% avg exposure, 1% of days cut, 10 changes
+  gated stack alone [20 bp/chg]     41.5% 2.53 -11.0% | IS  41.8% 2.65  -7.0% | OOS  41.1% 2.40  -9.3% | ex-2020  37.5% 2.42 | ex best 10 days  33.6% 2.26 | +73% +15% +56% +33% +4% +62% +67%
+  main weights, gated stack [20 bp/chg]  66.7% 2.95 -12.5% | IS  76.2% 3.07  -9.4% | OOS  55.3% 2.80 -12.5% | ex-2020  56.7% 2.78 | ex best 10 days  54.4% 2.69 | +159% +26% +66% +89% +36% +70% +62%
+  refit mix, gated stack [20 bp/chg]  65.5% 2.98 -12.1% | IS  74.6% 3.10  -9.1% | OOS  54.5% 2.81 -12.1% | ex-2020  55.6% 2.81 | ex best 10 days  53.6% 2.72 | +156% +25% +65% +86% +34% +70% +62%
+    overlays: shares 72%, buyback 20%, bull call 4%, btc sleeve gated 18%, btc sleeve 18%, btc capitulation 42%
+  refit mix, gated stack [2 bp/chg]  65.9% 2.98 -12.1% | IS  75.1% 3.10  -9.1% | OOS  54.7% 2.82 -12.1% | ex-2020  56.0% 2.81 | ex best 10 days  53.8% 2.72 | +156% +25% +66% +87% +35% +70% +62%
+
+=== 40: JPY and CHF both up 1%+ vs USD in 5 days (FXY, FXF) ===
+  signal days 131; on 7% of days
+  safe-haven bid vs stack: next-5d P&L, flag on vs off (bp)
+    IS  off n  891 med    50.5 mean    71.7 p5  -148.4 hit 68% | on  n   74 med    17.7 mean    54.7 p5  -226.1 hit 62%
+    OOS off n  691 med    50.2 mean    74.8 p5  -244.0 hit 65% | on  n   54 med    28.7 mean    65.9 p5  -139.1 hit 59%
+  safe-haven bid vs QQQ: next-5d P&L, flag on vs off (bp)
+    IS  off n  891 med    59.3 mean    38.9 p5  -504.7 hit 58% | on  n   74 med   100.0 mean    56.1 p5  -859.5 hit 62%
+    OOS off n  691 med    58.7 mean    37.7 p5  -439.9 hit 59% | on  n   54 med    13.0 mean    57.8 p5  -466.6 hit 54%
+
+== 40 JPY & CHF +1%/5d -> stack 50% for 5 sessions: stack on 91% avg exposure, 19% of days cut, 92 changes
+  gated stack alone [20 bp/chg]     37.2% 2.56  -8.4% | IS  37.8% 2.74  -5.9% | OOS  36.4% 2.37  -8.4% | ex-2020  34.0% 2.46 | ex best 10 days  30.7% 2.29 | +62% +13% +51% +34% +7% +50% +59%
+  main weights, gated stack [20 bp/chg]  63.8% 2.93 -12.5% | IS  74.1% 3.06  -9.1% | OOS  51.4% 2.76 -12.5% | ex-2020  54.2% 2.78 | ex best 10 days  52.1% 2.67 | +151% +24% +64% +91% +38% +61% +57%
+  refit mix, gated stack [20 bp/chg]  62.4% 2.96 -12.1% | IS  72.2% 3.10  -8.7% | OOS  50.5% 2.77 -12.1% | ex-2020  53.1% 2.79 | ex best 10 days  51.2% 2.70 | +147% +24% +62% +89% +36% +59% +57%
+    overlays: shares 66%, buyback 20%, bull call 4%, btc sleeve gated 16%, btc sleeve 20%, btc capitulation 44%
+  refit mix, gated stack [2 bp/chg]  65.6% 2.96 -12.8% | IS  76.2% 3.10  -9.1% | OOS  52.9% 2.79 -12.8% | ex-2020  56.0% 2.81 | ex best 10 days  53.9% 2.71 | +153% +25% +67% +94% +40% +62% +57%

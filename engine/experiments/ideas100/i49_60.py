@@ -14,6 +14,6 @@ EV = [
                                                                 filings(['"resigned as Chief Executive Officer"', '"resigned as Chief Financial Officer"'])), 180)),
 ]
 out = []
-for label, f in EV:
+for label, f in [e for e in EV if e[0][:2] in sys.argv[1:]] or EV:
     o, R = study(f(), label); out += o + ['']; print('\n'.join(o), flush=True)
-open('engine/reports/ideas100_49_60.md', 'w').write('# Ideas 49-60: single-name events, long-only\n\nVERDICT\n\n```\n' + '\n'.join(out) + '\n```\n')
+open(f'/tmp/i49_{"_".join(sys.argv[1:])}.md', 'w').write('# Ideas 49-60: single-name events, long-only\n\nVERDICT\n\n```\n' + '\n'.join(out) + '\n```\n')

@@ -1,0 +1,50 @@
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+overlay activity (share of days active): shares 39%, buyback 22%, noise long 100%, bull call 100%, rsi2 100%, cef cheap 100%, btc sleeve gated 28%, btc sleeve 28%, btc capitulation 36%
+
+row                                full CAGR / Sharpe / DD | IS | OOS | ex-2020 | ex best 10 days of the mix | CAGR by year [2020, 2021, 2022, 2023, 2024, 2025, 2026]
+stack alone                         42.1% 2.56 -11.0% | IS  42.9% 2.70  -7.0% | OOS  41.1% 2.40  -9.3% | ex-2020  38.2% 2.45 | ex best 10 days  34.3% 2.29 | +73% +15% +60% +34% +4% +62% +67%
+prior best unlevered (fixed slices)  37.5% 2.92  -7.3% | IS  42.3% 3.10  -4.9% | OOS  31.5% 2.67  -7.3% | ex-2020  32.2% 2.83 | ex best 10 days  30.6% 2.66 | +81% +17% +44% +40% +17% +39% +40%
+facts for 339 of 381 tickers
+check: our market cap / buyback panel's, median 1.06, p10 0.79 p90 1.41
+
+shares leg (pullback10, trade return): VP (discount 10%) quantiles [-0.17, 0.49, 0.8, 1.13, 2.13], missing 36%
+  all            n  171 | median +15.04% | win  82% | p10 -3.55% p90 +20.05% | sum +19.61, top 10% of trades =  19% of it, sum ex top 10% +15.92 | IS median +15.39% n 124 | OOS median +13.59% n 47
+  VP >= 1        n   35 | median +15.29% | win  83% | p10 -2.56% p90 +20.00% | sum +4.58, top 10% of trades =  13% of it, sum ex top 10% +3.96 | IS median +15.49% n 27 | OOS median +12.15% n 8
+  VP < 1         n   75 | median +13.07% | win  81% | p10 -5.77% p90 +20.00% | sum +7.60, top 10% of trades =  19% of it, sum ex top 10% +6.16 | IS median +13.07% n 51 | OOS median +12.37% n 24
+  VP >= 0.5      n   81 | median +13.69% | win  83% | p10 -2.97% p90 +20.00% | sum +9.19, top 10% of trades =  18% of it, sum ex top 10% +7.57 | IS median +15.28% n 61 | OOS median +11.48% n 20
+  VP < 0.5       n   29 | median +13.42% | win  79% | p10 -10.58% p90 +20.00% | sum +2.99, top 10% of trades =  15% of it, sum ex top 10% +2.55 | IS median +13.07% n 17 | OOS median +14.69% n 12
+  FCF > 0        n   98 | median +13.98% | win  82% | p10 -3.56% p90 +20.00% | sum +11.19, top 10% of trades =  16% of it, sum ex top 10% +9.36 | IS median +15.49% n 67 | OOS median +11.65% n 31
+  FCF <= 0       n   12 | median +9.98% | win  83% | p10 -9.29% p90 +20.00% | sum +0.99, top 10% of trades =  23% of it, sum ex top 10% +0.76 | IS median +9.97% n 11 | OOS median +22.43% n 1
+  no DCF data    n   61 | median +20.00% | win  84% | p10 -3.06% p90 +20.94% | sum +7.43, top 10% of trades =  19% of it, sum ex top 10% +6.02 | IS median +20.00% n 46 | OOS median +17.86% n 15
+  VP >= 1 at 8%  n   63 | median +12.92% | win  84% | p10 -2.60% p90 +20.00% | sum +7.18, top 10% of trades =  17% of it, sum ex top 10% +5.97 | IS median +14.76% n 48 | OOS median +11.32% n 15
+  VP >= 1 at 12% n   19 | median +13.71% | win  74% | p10 -3.63% p90 +20.24% | sum +2.19, top 10% of trades =   9% of it, sum ex top 10% +1.98 | IS median +15.29% n 15 | OOS median +10.51% n 4
+
+buyback day trade (open to close): VP (discount 10%) quantiles [-0.05, 0.48, 0.88, 1.45, 2.5], missing 39%
+  all            n  513 | median +0.35% | win  57% | p10 -3.18% p90 +4.38% | sum +2.45, top 10% of trades = 153% of it, sum ex top 10% -1.31 | IS median +0.23% n 245 | OOS median +0.45% n 268
+  VP >= 1        n  138 | median +0.28% | win  57% | p10 -4.05% p90 +4.83% | sum +0.59, top 10% of trades = 186% of it, sum ex top 10% -0.51 | IS median +0.29% n 76 | OOS median +0.22% n 62
+  VP < 1         n  177 | median +0.61% | win  59% | p10 -2.71% p90 +4.39% | sum +0.88, top 10% of trades = 148% of it, sum ex top 10% -0.42 | IS median +0.65% n 75 | OOS median +0.57% n 102
+  VP >= 0.5      n  232 | median +0.35% | win  56% | p10 -3.61% p90 +4.34% | sum +0.64, top 10% of trades = 255% of it, sum ex top 10% -0.98 | IS median +0.23% n 105 | OOS median +0.45% n 127
+  VP < 0.5       n   83 | median +0.81% | win  63% | p10 -2.81% p90 +6.04% | sum +0.84, top 10% of trades =  95% of it, sum ex top 10% +0.04 | IS median +1.11% n 46 | OOS median +0.65% n 37
+  FCF > 0        n  293 | median +0.46% | win  58% | p10 -3.38% p90 +4.36% | sum +1.15, top 10% of trades = 179% of it, sum ex top 10% -0.90 | IS median +0.47% n 137 | OOS median +0.46% n 156
+  FCF <= 0       n   22 | median +0.27% | win  55% | p10 -5.24% p90 +9.89% | sum +0.33, top 10% of trades =  84% of it, sum ex top 10% +0.05 | IS median +0.27% n 14 | OOS median -0.24% n 8
+  no DCF data    n  198 | median +0.13% | win  55% | p10 -2.98% p90 +3.94% | sum +0.98, top 10% of trades = 128% of it, sum ex top 10% -0.27 | IS median +0.04% n 94 | OOS median +0.36% n 104
+  VP >= 1 at 8%  n  192 | median +0.22% | win  55% | p10 -3.62% p90 +4.46% | sum +0.60, top 10% of trades = 237% of it, sum ex top 10% -0.82 | IS median +0.23% n 93 | OOS median +0.11% n 99
+  VP >= 1 at 12% n   94 | median +0.33% | win  56% | p10 -3.94% p90 +5.34% | sum +0.63, top 10% of trades = 138% of it, sum ex top 10% -0.24 | IS median +0.21% n 49 | OOS median +0.45% n 45
+
+main mix (fixed weights; no-data trades kept in every gate) | full CAGR / Sharpe / DD | IS | OOS | ex-2020 | ex best 10 days | CAGR by year
+  main mix as is                               126 sh / 513 bb |  67.5% 2.98 -12.5% | IS  77.7% 3.11 | OOS  55.3% 2.80 | ex-2020  57.4% 2.81 | ex best 10 days  55.1% | +160% +26% +70% +90% +36% +70% +62%
+  shares gated VP >= 1                          79 sh / 513 bb |  66.0% 2.91 -12.0% | IS  75.8% 3.03 | OOS  54.2% 2.75 | ex-2020  56.2% 2.76 | ex best 10 days  53.2% | +156% +24% +68% +90% +36% +68% +62%
+  buyback gated VP >= 1                        126 sh / 336 bb |  66.2% 2.95 -12.3% | IS  75.6% 3.06 | OOS  55.0% 2.81 | ex-2020  55.4% 2.76 | ex best 10 days  54.0% | +168% +24% +63% +89% +33% +73% +62%
+  both gated VP >= 1                            79 sh / 336 bb |  64.8% 2.88 -12.1% | IS  73.7% 2.98 | OOS  54.0% 2.76 | ex-2020  54.2% 2.71 | ex best 10 days  52.1% | +163% +22% +61% +89% +32% +71% +62%
+  shares gated VP >= 0.5                       106 sh / 513 bb |  66.8% 2.94 -12.0% | IS  76.7% 3.07 | OOS  54.9% 2.77 | ex-2020  56.6% 2.76 | ex best 10 days  54.4% | +161% +23% +69% +90% +36% +69% +63%
+  buyback gated VP >= 0.5                      126 sh / 430 bb |  65.9% 2.95 -11.8% | IS  75.4% 3.06 | OOS  54.4% 2.80 | ex-2020  55.0% 2.75 | ex best 10 days  53.7% | +168% +25% +62% +87% +36% +68% +61%
+  both gated VP >= 0.5                         106 sh / 430 bb |  65.2% 2.91 -11.5% | IS  74.4% 3.02 | OOS  54.0% 2.77 | ex-2020  54.2% 2.70 | ex best 10 days  52.9% | +169% +23% +61% +87% +36% +67% +62%
+  shares gated FCF > 0                         115 sh / 513 bb |  67.1% 2.95 -12.5% | IS  76.8% 3.07 | OOS  55.2% 2.80 | ex-2020  57.0% 2.79 | ex best 10 days  54.6% | +159% +24% +70% +90% +36% +70% +62%
+  buyback gated FCF > 0                        126 sh / 491 bb |  67.1% 2.98 -11.8% | IS  76.0% 3.07 | OOS  56.3% 2.86 | ex-2020  56.4% 2.79 | ex best 10 days  54.8% | +168% +24% +66% +86% +36% +71% +64%
+  both gated FCF > 0                           115 sh / 491 bb |  66.7% 2.96 -11.8% | IS  75.2% 3.04 | OOS  56.3% 2.86 | ex-2020  56.0% 2.77 | ex best 10 days  54.3% | +166% +22% +67% +86% +36% +71% +64%
+  shares gated VP >= 1 at 8%                    96 sh / 513 bb |  66.3% 2.92 -12.0% | IS  76.3% 3.05 | OOS  54.3% 2.76 | ex-2020  56.2% 2.76 | ex best 10 days  53.8% | +159% +23% +68% +90% +36% +66% +63%
+  buyback gated VP >= 1 at 8%                  126 sh / 390 bb |  65.7% 2.94 -12.4% | IS  75.8% 3.07 | OOS  53.6% 2.77 | ex-2020  54.8% 2.74 | ex best 10 days  53.5% | +169% +25% +61% +88% +35% +68% +59%
+  both gated VP >= 1 at 8%                      96 sh / 390 bb |  64.6% 2.89 -12.1% | IS  74.5% 3.01 | OOS  52.6% 2.73 | ex-2020  53.6% 2.69 | ex best 10 days  52.2% | +168% +23% +60% +88% +35% +65% +60%
+  shares gated VP < 1                          115 sh / 513 bb |  67.3% 2.94 -12.5% | IS  77.3% 3.07 | OOS  55.4% 2.78 | ex-2020  57.2% 2.79 | ex best 10 days  54.5% | +161% +26% +70% +89% +36% +71% +62%
+  buyback gated VP < 1                         126 sh / 375 bb |  66.0% 2.91 -11.9% | IS  79.2% 3.14 | OOS  50.5% 2.60 | ex-2020  55.1% 2.71 | ex best 10 days  53.6% | +169% +28% +66% +92% +39% +52% +61%
+  both gated VP < 1                            115 sh / 375 bb |  65.9% 2.88 -11.9% | IS  78.8% 3.10 | OOS  50.6% 2.58 | ex-2020  54.9% 2.69 | ex best 10 days  53.0% | +170% +28% +66% +90% +39% +53% +60%
