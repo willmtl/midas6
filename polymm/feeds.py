@@ -7,6 +7,7 @@ Every event is a tuple (t_ms, src, payload) with t_ms = local receive time:
   ("tr", [up, price, size, side, exch_ts])  trade in Up-token terms; side = taker side (SELL hits bids)
   ("bn", [sym, bid, ask])  Binance best bid/ask, only when it changes
   ("bf", [sym, bid, ask])  same for Binance USD-M perpetuals (usually lead spot)
+  ("ex", [exch, asset, bid, ask])  USD spot best bid/ask on Coinbase, Kraken, Bitstamp (inputs of Chainlink's median)
   ("res", {"slug", "up_won"})  official resolution, read from gamma after the window closes
 """
 import asyncio
@@ -126,6 +127,51 @@ async def _bn(q, stop, base=BN_WS, src="bn"):
             await asyncio.sleep(2)
 
 
+def _cb(d):
+    if d.get("type") == "ticker":
+        yield d["product_id"].split("-")[0].lower(), d["best_bid"], d["best_ask"]
+
+
+def _kr(d):
+    if d.get("channel") == "ticker":
+        for x in d["data"]:
+            yield x["symbol"].split("/")[0].lower(), x["bid"], x["ask"]
+
+
+def _bs(d):
+    if d.get("event") == "data" and d["data"].get("bids") and d["data"].get("asks"):
+        yield d["channel"][11:-3], d["data"]["bids"][0][0], d["data"]["asks"][0][0]
+
+
+EXCH = {  # name: (url, subscribe messages, parser)
+    "coinbase": ("wss://ws-feed.exchange.coinbase.com", lambda a: [{"type": "subscribe", "channels": ["ticker"],
+                 "product_ids": [x.upper() + "-USD" for x in a]}], _cb),
+    "kraken": ("wss://ws.kraken.com/v2", lambda a: [{"method": "subscribe", "params": {"channel": "ticker",
+               "event_trigger": "bbo", "symbol": [x.upper() + "/USD" for x in a]}}], _kr),
+    "bitstamp": ("wss://ws.bitstamp.net", lambda a: [{"event": "bts:subscribe", "data": {"channel": f"order_book_{x}usd"}}
+                 for x in a], _bs),
+}
+
+
+async def _ex(q, stop, name):
+    url, sub, parse = EXCH[name]
+    while not stop.is_set():
+        try:
+            w = await WS.connect(url)
+            for m in sub(ASSETS):
+                await w.send(json.dumps(m))
+            last = {}
+            while not stop.is_set():
+                for a, b, k in parse(json.loads(await asyncio.wait_for(w.recv(), 30))):
+                    v = (float(b), float(k))
+                    if last.get(a) != v:
+                        last[a] = v
+                        await q.put((now_ms(), "ex", [name, a, *v]))
+        except (OSError, ConnectionError, asyncio.TimeoutError, asyncio.IncompleteReadError, ValueError, KeyError) as e:
+            print(name, "reconnect:", e, flush=True)
+            await asyncio.sleep(2)
+
+
 async def _markets(q, stop, assets, durs):
     """Discovers current + next windows every 15 s; restarts the PM socket when the token set changes."""
     known, pending, conn, conn_stop = {}, set(), None, None
@@ -183,4 +229,5 @@ async def _pm_loop(ids, tok, q, stop):
 
 def start(q, stop, assets=tuple(ASSETS), durs=tuple(DURS)):
     """Starts all feeds writing into asyncio.Queue q; returns the tasks."""
-    return [asyncio.create_task(_bn(q, stop)), asyncio.create_task(_bn(q, stop, BF_WS, "bf")), asyncio.create_task(_markets(q, stop, assets, durs))]
+    return [asyncio.create_task(_bn(q, stop)), asyncio.create_task(_bn(q, stop, BF_WS, "bf")), *(asyncio.create_task(_ex(q, stop, n)) for n in EXCH),
+            asyncio.create_task(_markets(q, stop, assets, durs))]

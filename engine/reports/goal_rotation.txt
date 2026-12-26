@@ -1,0 +1,47 @@
+shell shorts book: peak gross 1.66 since 2020 (sleeve scaled to 1 at that peak)
+VIX / VIX3M > 0.95 on 20% of days, > 1.0 7%, > 1.05 3%; missing 0%
+main: 0.673 2.971 0.774 3.101 0.553 2.801 2.713  (full CAGR, Sharpe, IS CAGR, Sharpe, OOS CAGR, Sharpe, ex best 10 Sharpe)
+candidate                                 | full CAGR Sharpe DD | IS CAGR Sharpe | OOS CAGR Sharpe | ex10 | goal | strict | boot | weights
+
+phase share of days: growth 40%, cyclical 19%, safety 41%; XLY/XLP weak 43%, HYG/IEF weak 34%, CPER/GLD weak 62%
+safety days by year: 2020:66% 2021:8% 2022:88% 2023:24% 2024:22% 2025:50% 2026:34%
+cyclical days by year: 2020:16% 2021:50% 2022:1% 2023:16% 2024:12% 2025:3% 2026:33%
+
+== 2. overlays x m on rotation risk-off days
+overlays x0 on safety (2 of 3)            |  75.6% 2.85 -17.2% |  88.0% 3.10 |  60.8% 2.52 | 2.59 | no  | no  | nan% | 1.00 0.54 0.00 0.00 0.00 0.00 0.28 0.30 0.58
+overlays x0 on XLY/XLP weak               |  61.7% 2.96 -11.8% |  66.6% 3.10 |  55.7% 2.78 | 2.71 | no  | no  | nan% | 1.00 0.30 0.00 0.00 0.00 0.00 0.16 0.18 0.42
+overlays x0 on HYG/IEF weak               |  59.4% 2.98 -12.0% |  63.2% 3.11 |  54.6% 2.82 | 2.74 | no  | no  | nan% | 1.00 0.22 0.00 0.00 0.00 0.00 0.14 0.18 0.42
+overlays x0 on CPER/GLD weak              |  58.2% 2.74 -12.2% |  74.8% 3.10 |  39.3% 2.22 | 2.46 | no  | no  | nan% | 1.00 0.46 0.00 0.00 0.00 0.22 0.26 0.26 0.70
+overlays x0.5 on safety (2 of 3)          |  74.8% 2.91 -16.6% |  88.1% 3.10 |  59.0% 2.64 | 2.65 | no  | no  | nan% | 1.00 0.46 0.00 0.10 0.00 0.00 0.26 0.26 0.52
+overlays x0.5 on XLY/XLP weak             |  69.0% 2.97 -13.4% |  78.4% 3.10 |  57.7% 2.80 | 2.72 | no  | no  | nan% | 1.00 0.36 0.00 0.08 0.00 0.00 0.20 0.22 0.50
+overlays x0.5 on HYG/IEF weak             |  68.1% 2.98 -14.1% |  77.0% 3.11 |  57.2% 2.80 | 2.72 | no  | no  | nan% | 1.00 0.30 0.00 0.06 0.00 0.00 0.22 0.22 0.46
+overlays x0.5 on CPER/GLD weak            |  69.0% 2.92 -14.0% |  83.7% 3.10 |  51.9% 2.69 | 2.66 | no  | no  | nan% | 1.00 0.44 0.00 0.12 0.00 0.00 0.24 0.26 0.62
+VIX/VIX3M > 1.05 x0.5 (candidate)         |  69.2% 2.99 -13.0% |  79.0% 3.10 |  57.4% 2.84 | 2.73 | YES | YES |  68% | 0.86 0.24 0.00 0.04 0.00 0.00 0.20 0.20 0.44
+candidate + safety x0                     |  74.3% 2.86 -17.1% |  85.8% 3.10 |  60.5% 2.53 | 2.59 | no  | no  | nan% | 1.00 0.54 0.00 0.00 0.00 0.00 0.28 0.28 0.56
+candidate + safety x0.5                   |  73.6% 2.92 -16.4% |  86.1% 3.10 |  58.8% 2.66 | 2.66 | no  | no  | nan% | 1.00 0.46 0.00 0.10 0.00 0.00 0.24 0.26 0.50
+
+== 3. idle collateral parked in the phase ETF (main weights, on top of bills)
+main strategy                             |  67.3% 2.97 -12.5% |  77.4% 3.10 |  55.3% 2.80 | 2.71 | YES | YES |   0%
+f=0.25 rotation QQQ / cyclicals / TLT     |  68.5% 2.82 -12.7% |  79.0% 3.01 |  56.0% 2.57 | 2.56 | no  | no  | nan%
+f=0.25 rotation, safety = bills           |  69.8% 2.89 -12.9% |  81.1% 3.11 |  56.2% 2.59 | 2.63 | no  | no  | nan%
+f=0.25 control: always QQQ                |  75.1% 2.77 -13.8% |  85.8% 2.90 |  62.3% 2.60 | 2.50 | no  | no  | nan%
+f=0.5 rotation QQQ / cyclicals / TLT      |  69.4% 2.58 -13.1% |  80.1% 2.77 |  56.5% 2.31 | 2.30 | no  | no  | nan%
+f=0.5 rotation, safety = bills            |  72.0% 2.75 -13.3% |  84.6% 3.03 |  57.0% 2.36 | 2.48 | no  | no  | nan%
+f=0.5 control: always QQQ                 |  82.5% 2.50 -18.8% |  93.6% 2.60 |  69.1% 2.36 | 2.22 | no  | no  | nan%
+f=1.0 rotation QQQ / cyclicals / TLT      |  70.1% 2.07 -26.8% |  81.1% 2.22 |  56.8% 1.85 | 1.79 | no  | no  | nan%
+f=1.0 rotation, safety = bills            |  75.9% 2.40 -18.1% |  91.3% 2.77 |  58.0% 1.95 | 2.13 | no  | no  | nan%
+f=1.0 control: always QQQ                 |  95.8% 2.06 -28.6% | 107.4% 2.11 |  81.9% 1.99 | 1.76 | no  | no  | nan%
+
+== 4. hedge sleeve on safety days (main weights)
+TLT 10% on safety days                    |  66.9% 2.95 -12.4% |  76.6% 3.07 |  55.2% 2.79 | 2.69 | no  | no  | nan%
+TLT 10% always (control)                  |  66.5% 2.93 -13.0% |  76.0% 3.05 |  54.9% 2.77 | 2.67 | no  | no  | nan%
+TLT 20% on safety days                    |  66.5% 2.92 -12.4% |  75.8% 3.03 |  55.2% 2.78 | 2.66 | no  | no  | nan%
+TLT 20% always (control)                  |  65.6% 2.86 -13.4% |  74.6% 2.97 |  54.6% 2.72 | 2.59 | no  | no  | nan%
+TLT 30% on safety days                    |  66.0% 2.87 -12.3% |  74.9% 2.96 |  55.1% 2.76 | 2.61 | no  | no  | nan%
+TLT 30% always (control)                  |  64.6% 2.77 -13.9% |  73.2% 2.87 |  54.2% 2.65 | 2.50 | no  | no  | nan%
+GLD 10% on safety days                    |  68.7% 2.99 -12.7% |  78.4% 3.10 |  56.9% 2.84 | 2.73 | YES | YES |  74%
+GLD 10% always (control)                  |  69.6% 3.00 -11.7% |  78.7% 3.10 |  58.5% 2.87 | 2.74 | YES | YES |  76%
+GLD 20% on safety days                    |  70.0% 2.99 -13.0% |  79.5% 3.09 |  58.5% 2.86 | 2.73 | YES | no  |  67%
+GLD 20% always (control)                  |  71.7% 3.00 -10.9% |  79.9% 3.09 |  61.7% 2.88 | 2.74 | YES | no  |  63%
+GLD 30% on safety days                    |  71.3% 2.98 -13.2% |  80.5% 3.07 |  60.1% 2.85 | 2.72 | YES | no  |  55%
+GLD 30% always (control)                  |  73.9% 2.97 -10.7% |  81.2% 3.05 |  65.0% 2.85 | 2.71 | no  | no  | nan%
