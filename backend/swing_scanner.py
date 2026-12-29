@@ -11,9 +11,9 @@ RSI first < 25 is back in: under the cash switch at 10 positions it earns 18.4% 
   -50% or more: RSI first below 25
   SPY/QQQ -30% or more: 2nd dip below RSI 30
 WATCH = a 2nd-dip divergence in the last 10 sessions, still waiting for the 4%+ day (check near 15:50).
-BUY lines show the signal day's volume vs its prior 50-day average; 4%-day signals under 1.3x are marked LOW VOL (display only, nothing
-is filtered): on ST 1999+ the 4% day with volume >= 1.3x earned +5.5% / +5.6% per trade (1999-2020 / 2021+) vs +2.8% / +1.7% under
-1.3x (engine/RESEARCH_LOG.md 2026-12-22, daysize / predloss). Not yet confirmed on the PIT list (TODO there).
+BUY lines show the signal day's volume vs its prior 50-day average; 4%-day signals under 1.3x are marked LOW VOL here and
+skipped by the live sleeve since 2026-12-29: on ST 1999+ the 4% day with volume >= 1.3x earned +5.5% / +5.6% per trade (1999-2020 / 2021+) vs +2.8% / +1.7% under
+1.3x (engine/RESEARCH_LOG.md 2026-12-22, daysize / predloss; top-100 check 2026-12-29).
 Stocks firing also get their own 30d ATM IV vs its peak 5-45 sessions earlier (ThetaData EOD chains, through yesterday; needs
 THETADATA_API_KEY): not lower = the better half (2nd dip < 30 + 4% day 2020+: 73/41% +10/+20 vs 58/24% when lower).
 Universe: ST + this year's point-in-time top 100 (pit_top; needs the DB, else ST only).
@@ -102,6 +102,7 @@ def pit_universe(top, start="2016-01-01"):
 
 
 VOL_MIN = 1.3
+VOL_SKIP_FROM = pd.Timestamp("2026-12-29")   # low-volume trades triggered before this day may already be held: keep listing their exits
 
 
 def vol_ratio(V, d):
@@ -114,12 +115,21 @@ def vol_ratio(V, d):
     return float(V.iloc[i] / base.mean()) if len(base) >= 20 and base.mean() > 0 else None
 
 
+def low_vol(k, vr):
+    """4%-day BUY signal on volume under VOL_MIN (unknown volume is not low)"""
+    return k.startswith("BUY") and "4% day" in k and vr is not None and vr < VOL_MIN
+
+
+def skip_low_vol(k, V, d, trigger):
+    """live sleeve: drop this signal of day d? trigger = the day of its pullback close, None while waiting"""
+    return low_vol(k, vol_ratio(V, d)) and (trigger is None or trigger >= VOL_SKIP_FROM)
+
+
 def vol_note(k, vr):
     """text for a scanner line: volume ratio, and LOW VOL on 4%-day BUY signals under VOL_MIN"""
     if vr is None:
         return "vol n/a"
-    low = k.startswith("BUY") and "4% day" in k and vr < VOL_MIN
-    return f"vol {vr:.2f}x" + (f"  LOW VOL (<{VOL_MIN}x, weaker)" if low else "")
+    return f"vol {vr:.2f}x" + (f"  LOW VOL (<{VOL_MIN}x, weaker: the live sleeve skips it)" if low_vol(k, vr) else "")
 
 
 def scan(t, C, back, day=.04, day30=None, L35=35, L30=30, a=5, b=30, w=10, volk=1.5):

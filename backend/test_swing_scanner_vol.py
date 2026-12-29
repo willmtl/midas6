@@ -27,6 +27,16 @@ class VolNoteTest(unittest.TestCase):
         self.assertNotIn("LOW VOL", S.vol_note("WATCH 2nd dip, waiting for 4% day", 0.8))
         self.assertEqual(S.vol_note("BUY 2nd dip < 30 + 4% day", None), "vol n/a")
 
+    def test_live_sleeve_skips_low_volume(self):
+        K, before, after = "BUY 2nd dip < 35 + 4% day", S.VOL_SKIP_FROM - pd.Timedelta(days=1), S.VOL_SKIP_FROM
+        low = self.V.copy(); low.iloc[-1] = 129.0; edge = self.V.copy(); edge.iloc[-1] = 130.0
+        self.assertTrue(S.skip_low_vol(K, low, self.d, None))               # still waiting for its pullback
+        self.assertTrue(S.skip_low_vol(K, low, self.d, after))
+        self.assertFalse(S.skip_low_vol(K, low, self.d, before))            # already bought: its exit must stay listed
+        self.assertFalse(S.skip_low_vol(K, edge, self.d, None))             # exactly 1.3x passes
+        self.assertFalse(S.skip_low_vol("BUY RSI first < 25", low, self.d, None))
+        self.assertFalse(S.skip_low_vol(K, low.iloc[-10:], self.d, None))   # too little history: not low
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -18873,3 +18873,10 @@ Report `engine/reports/studies_2026-12-29.md`, scripts and raw results `engine/e
 - QQQ morning lean in the stack: 41.5 / 2.24 to 44.4 / 2.33, loses without its best 5% of days. Paper only.
 - Live wheel on real quotes: 2011-19 10.0 / 1.03 / -16, 2020-25 28.3 / 1.46 / -17. Earnings skip supported. The modelled 25-28% for 2003-19 looks too high.
 - Refuted: earnings seasonality, previous-day range, Congress votes, month seasonality, 9Sig crash exits, dealer gamma, asymmetric beta, SPY crash warning, VIX brake (withdrawn) and VIX allocation.
+
+## 2026-12-29 Live 4% sleeve skips signals under 1.3x volume
+`swing_sleeve_live.py` and `plan_live.py` now drop 4%-day BUY signals whose volume is under 1.3x the prior 50-day average (`swing_scanner.skip_low_vol`). Trades whose pullback close came before 2026-12-29 stay listed until they exit. The scanner still shows every signal.
+- Top 100 by prior-year dollar volume with $5B+ revenue, pullback entry, +20% / 21 sessions, mean per trade after 0.5% round trip, 2009-20 | 2021-26: no filter +3.0% (n 149) | +8.5% (98); >= 1.3x +4.6% (113) | +10.5% (70); >= 1.5x +5.2% (88) | +11.0% (57).
+- Next to the saved final wheel, 2020-03 to 2026-12-18 (CAGR / Sharpe / DD): wheel alone 31.3 / 1.83 / -9.6; + sleeve 36.5 / 1.82 / -10.8; + sleeve >= 1.3x 36.4 / 1.87 / -9.8; >= 1.5x 35.8 / 1.88 / -9.4. Sharpe gain 1.3x vs none +0.04, 90% range -0.05 to +0.13: could be chance.
+- Rebuilt main-model copy: 67.0 / 2.62 without the filter, 66.2 / 2.63 with it: slightly less CAGR, same Sharpe.
+- Limits: most delisted names have no prices; margin next to an assigned wheel not modelled.

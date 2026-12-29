@@ -3,7 +3,7 @@ no shorting, overlays at half size after a prior close with VIX/VIX3M > 1.05. Co
 NO orders (IBKR read-only, used only for net liquidation and QQQ 1-minute bars).
   open  (before 09:30 ET): backwardation gate (FRED VIXCLS / VXVCLS at the prior close > 1.05 -> overlays x0.5); buyback day trades
         (new 8-K buyback authorization >= 5% of market cap, cap >= $1B, filed since the prior session: market-on-open buy,
-        market-on-close sell, 24% of equity split equally); swing trades (pullback10 entries of the 4% rule and the filtered
+        market-on-close sell, 24% of equity split equally); swing trades (pullback10 entries of the 4% rule on volume >= 1.3x and the filtered
         3%-day variant: shares leg 4.3% of equity each, cap 20 open, plus a 30d 0.85/0.20-delta bull call spread from a 4% budget
         (--gross 1.25, needs margin: 5.3% / 32% buyback / 8% bull call / BTC 24-24-48%, stack 100% capped at 125% gross);
         the stack's sleeve 6% each while fewer than 5 are open, halved by the guard; exit +20% limit, else at the close of the
@@ -33,7 +33,7 @@ import exchange_calendars as xc
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "backend"))
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "rotation.settings")
-from swing_scanner import ST, scan, pit_top  # noqa: E402
+from swing_scanner import ST, scan, pit_top, skip_low_vol  # noqa: E402
 
 NY = "America/New_York"
 LOG = pathlib.Path(__file__).parent / "state/plan.log"
@@ -174,6 +174,8 @@ def swing(D, top, q):
                 continue
             s = C.index.get_loc(pd.Timestamp(d)); c = C.values
             j = next((j for j in range(s + 1, min(s + 11, len(c))) if c[j] <= .97 * c[s]), None)
+            if skip_low_vol(k, b.Volume, d, None if j is None else C.index[j]):
+                continue
             out.append((t, k, s, j, b))
     return out
 
