@@ -1,0 +1,91 @@
+=== WHEEL: 13 rules, tune 2020-22, held 2023-25 ===
+replay vs saved wheel: daily return correlation 0.885
+                                       tune CAGR  tune Sh  tune DD  held CAGR  held Sh  held DD  all CAGR  all Sh  all DD
+SAVED wheel file                           35.26     1.81    -9.11      24.94     1.69    -9.56     29.90    1.74   -9.56
+hold QQQ                                    8.26     0.42   -35.12      33.63     1.55   -22.77     20.50    0.86  -35.12
+BASE replay                                32.36     1.48   -16.14      24.48     1.56   -10.11     28.29    1.49  -16.14
+puts only after close below prior low       7.31     1.31    -9.81      19.03     1.30   -14.39     13.12    1.19  -14.39
+no puts after close below                  30.29     1.39   -19.14      23.88     1.52    -9.36     26.99    1.43  -19.14
+no puts after close above                  22.15     1.01   -17.50      24.83     1.60    -9.38     23.50    1.22  -17.50
+puts only after inside                     20.37     0.94   -18.78      23.74     1.55    -9.25     22.07    1.15  -18.78
+0.30 delta after below                     24.33     1.14   -15.84      24.87     1.57   -10.24     24.61    1.30  -15.84
+0.12 delta after below                     31.52     1.45   -16.14      25.20     1.60    -9.76     28.26    1.50  -16.14
+0.30 delta after above                     23.72     1.03   -15.89      24.84     1.57   -10.23     24.29    1.22  -15.89
+0.12 delta after above                     11.79     0.85   -19.52      24.61     1.61    -9.23     18.14    1.24  -19.52
+calls only after below                     34.56     1.47   -13.87      22.57     1.36   -16.65     28.32    1.41  -16.65
+no calls after below                       24.55     1.14   -19.18      28.95     1.62   -13.02     26.77    1.34  -19.18
+roll only after below                      20.20     0.91   -17.67      16.27     1.26   -12.17     18.19    0.99  -17.67
+wait if below at the sale                  27.98     1.38   -14.63      24.25     1.55   -10.73     26.07    1.45  -14.63
+wait if above at the sale                  28.91     1.36   -13.74      22.88     1.46   -12.86     25.81    1.39  -13.74
+beat base on CAGR and Sharpe in both periods: []
+beat base in tune only: []
+calls only after below: share of 100 shifted copies at least as good: tune CAGR/Sharpe, held CAGR/Sharpe = [ 1.  1. 77. 69.] | median copy [22.54  0.99 25.15  1.43]
+
+=== LIVE STACK, saved returns ===
+stack's average next day after below: tune 2020-22 26.5bp (Sharpe 3.53, n 184), held 2023-26 21.7bp (Sharpe 2.99, n 237)
+stack's average next day after above: tune 2020-22 7.4bp (Sharpe 1.40, n 246), held 2023-26 10.6bp (Sharpe 2.17, n 355)
+stack's average next day after inside: tune 2020-22 20.7bp (Sharpe 2.74, n 285), held 2023-26 11.3bp (Sharpe 1.76, n 403)
+                           tune 2020-22 CAGR  tune 2020-22 Sharpe  tune 2020-22 DD  held 2023-26 CAGR  held 2023-26 Sharpe  held 2023-26 DD
+plain stack                            53.63                 2.57            -7.27              38.94                 2.20           -10.98
+0% invested after below                28.11                 1.79            -8.98              21.69                 1.61           -14.09
+50% invested after below               40.46                 2.32            -7.77              30.16                 2.03           -11.35
+0% invested after above                42.04                 2.35            -8.79              26.29                 1.77            -8.00
+50% invested after above               47.84                 2.53            -7.12              32.55                 2.06            -9.48
+0% invested after inside               22.75                 1.70            -8.29              23.54                 1.88           -10.38
+50% invested after inside              37.58                 2.38            -6.94              31.18                 2.20           -10.68
+--- sizing up after a close below the prior low (idea added after seeing the table above) ---
+tune 2020-22 below minus rest 12.0bp t 1.21
+   QQQ itself: below 23.7bp rest -1.9bp
+held 2023-26 below minus rest 10.8bp t 1.31
+   QQQ itself: below 20.9bp rest 7.0bp
+1.25 after below [ 59.11   2.57  -7.54  42.15   2.17 -12.72] | same average size every day [ 57.42   2.56  -7.74  41.19   2.18 -11.63]
+   shifted copies at least as good, tune CAGR/Sharpe, held CAGR/Sharpe %: [np.float64(10.0), np.float64(21.3), np.float64(7.6), np.float64(32.2)]
+1.5 after below [ 64.68   2.55  -8.82  45.36   2.12 -14.43] | same average size every day [ 61.29   2.56  -8.21  43.47   2.16 -12.28]
+   shifted copies at least as good, tune CAGR/Sharpe, held CAGR/Sharpe %: [np.float64(8.4), np.float64(22.1), np.float64(8.7), np.float64(32.5)]
+base [ 53.63   2.57  -7.27  38.94   2.2  -10.98]
+
+=== 4% RULE, scanner's fixed list, tune 2005-15, held 2016-26 ===
+                                                            tune trades  tune avg%  tune CAGR  tune Sh  tune DD  held trades  held avg%  held CAGR  held Sh  held DD
+plain 4% rule                                                     132.0       3.10       4.64     0.30   -25.18        134.0       9.92       8.06     0.52   -14.39
+only if stock closed below its prior range before the buy          95.0       4.37       5.92     0.40   -21.79         97.0       9.13       7.29     0.49   -14.39
+skip if stock closed below its prior range before the buy          37.0      -0.17       1.81     0.10   -30.06         37.0      12.00       5.50     0.42    -9.47
+skip if stock closed above its prior range before the buy         132.0       3.10       4.64     0.30   -25.18        134.0       9.92       8.06     0.52   -14.39
+only if stock closed inside its prior range before the buy         37.0      -0.17       1.81     0.10   -30.06         37.0      12.00       5.50     0.42    -9.47
+skip if stock closed inside its prior range before the buy         95.0       4.37       5.92     0.40   -21.79         97.0       9.13       7.29     0.49   -14.39
+only if signal day closed below the prior range                    32.0       8.24       5.57     0.51   -16.38         16.0       2.43       3.03     0.16   -10.40
+skip if signal day closed below the prior range                   100.0       1.45       3.53     0.23   -33.93        118.0      10.94       8.48     0.61   -11.59
+only if signal day closed above the prior range                    77.0       2.48       4.21     0.34   -22.47        104.0      11.86      10.24     0.76   -13.31
+skip if signal day closed above the prior range                    55.0       3.97       2.65     0.17   -21.28         30.0       3.22       3.69     0.21   -12.89
+only if signal day closed inside the prior range                   23.0      -1.97       0.57    -0.05   -27.06         14.0       4.12       3.38     0.21    -7.72
+skip if signal day closed inside the prior range                  109.0       4.17       6.30     0.42   -20.58        120.0      10.60      10.21     0.69   -13.31
+only if QQQ closed below its prior range before the buy            73.0       4.63       5.03     0.36   -17.76         82.0       9.45       6.28     0.42   -14.75
+skip if QQQ closed below its prior range before the buy            59.0       1.21       3.27     0.22   -26.57         52.0      10.67       6.88     0.52   -13.31
+skip if QQQ closed above its prior range before the buy           128.0       3.19       4.55     0.30   -25.18        124.0      10.49       7.60     0.49   -14.39
+only if QQQ closed inside its prior range before the buy           55.0       1.28       3.17     0.22   -26.57         42.0      12.53       6.41     0.48   -13.31
+skip if QQQ closed inside its prior range before the buy           77.0       4.40       5.12     0.36   -17.76         92.0       8.73       6.74     0.45   -14.75
+
+beat the plain rule on CAGR and Sharpe in both periods: ['skip if signal day closed inside the prior range']
+skip if signal day closed inside the prior range | random filters of the same size at least as good, each %: [2.  2.  0.  1.7] all four at once: 0.0
+
+=== 4% RULE, about 290 other stocks ===
+                                                            tune trades  tune avg%  tune CAGR  tune Sh  tune DD  held trades  held avg%  held CAGR  held Sh  held DD
+plain 4% rule                                                     597.0       0.77       4.63     0.25   -48.37        741.0       7.62      16.54     0.56   -41.61
+only if stock closed below its prior range before the buy         457.0       0.96       1.92     0.15   -63.22        538.0       7.01      14.51     0.53   -39.82
+skip if stock closed below its prior range before the buy         140.0       0.14       5.79     0.35   -35.98        203.0       9.25       9.17     0.44   -34.27
+skip if stock closed above its prior range before the buy         597.0       0.77       4.63     0.25   -48.37        741.0       7.62      16.54     0.56   -41.61
+only if stock closed inside its prior range before the buy        140.0       0.14       5.79     0.35   -35.98        203.0       9.25       9.17     0.44   -34.27
+skip if stock closed inside its prior range before the buy        457.0       0.96       1.92     0.15   -63.22        538.0       7.01      14.51     0.53   -39.82
+only if signal day closed below the prior range                   184.0       3.09       2.72     0.18   -57.28        252.0       5.25       6.17     0.27   -41.71
+skip if signal day closed below the prior range                   413.0      -0.27       3.53     0.21   -35.84        489.0       8.84      15.81     0.64   -41.58
+only if signal day closed above the prior range                   329.0       0.18       1.50     0.10   -46.02        393.0       9.02      16.45     0.72   -40.58
+skip if signal day closed above the prior range                   268.0       1.48       2.82     0.18   -43.43        348.0       6.04       7.79     0.32   -52.69
+only if signal day closed inside the prior range                   84.0      -2.04       1.61     0.09   -36.85         96.0       8.12       7.68     0.39   -26.20
+skip if signal day closed inside the prior range                  513.0       1.23       7.29     0.35   -39.18        645.0       7.55      14.59     0.52   -41.56
+only if QQQ closed below its prior range before the buy           333.0       1.19       6.03     0.34   -35.58        340.0       6.42       3.54     0.16   -45.17
+skip if QQQ closed below its prior range before the buy           264.0       0.23       2.06     0.15   -53.88        401.0       8.64      19.36     0.68   -41.42
+only if QQQ closed above its prior range before the buy            45.0      -0.39       1.81     0.10   -27.06         84.0       8.15      15.47     0.82   -17.25
+skip if QQQ closed above its prior range before the buy           552.0       0.86       3.60     0.21   -43.44        657.0       7.55       8.07     0.33   -41.56
+only if QQQ closed inside its prior range before the buy          219.0       0.35       1.44     0.11   -43.30        317.0       8.77      12.08     0.51   -41.42
+skip if QQQ closed inside its prior range before the buy          378.0       1.01       6.27     0.32   -47.34        424.0       6.76       9.84     0.40   -46.47
+
+beat the plain rule on CAGR and Sharpe in both periods: []

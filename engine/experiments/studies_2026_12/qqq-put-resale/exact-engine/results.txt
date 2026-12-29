@@ -1,0 +1,65 @@
+== check ('2020-03-02', '2025-12-15') sessions 1456 signal days 9.0 % blocked 30.5 %
+QQQ total return                              20.53  0.86  -35.12  assigned  rolled  puts  calls 
+      by year {2020: 46.0, 2021: 27.4, 2022: -32.6, 2023: 54.9, 2024: 25.6, 2025: 20.5}
+LIVE $1M (down+intra +roll, earnings skip)    28.29  1.46  -17.30  assigned 15 rolled 44 puts 120 calls 24
+      by year {2020: 62.4, 2021: 19.1, 2022: 14.9, 2023: 24.3, 2024: 11.6, 2025: 36.6}
+LIVE without earnings skip                    28.93  1.43  -16.78  assigned 15 rolled 55 puts 141 calls 25
+      by year {2020: 64.2, 2021: 15.5, 2022: 10.4, 2023: 40.2, 2024: 13.2, 2025: 30.5}
+LIVE from $200,000                            27.18  1.46  -17.18  assigned 15 rolled 44 puts 120 calls 24
+LIVE, shorts marked at quoted ask             28.21  1.51  -17.31  assigned 15 rolled 44 puts 120 calls 24
+LIVE, mid fills                               28.51  1.48  -17.10  assigned 15 rolled 44 puts 120 calls 24
+never sell calls                              23.58  1.02  -35.33  assigned 1 rolled 1 puts 2 calls 0
+calls only at/above cost                      20.02  1.01  -30.74  assigned 8 rolled 32 puts 89 calls 23
+sell shares after assignment                   9.72  1.02  -11.91  assigned 24 rolled 82 puts 240 calls 0
+no roll                                       24.29  1.21  -17.26  assigned 16 rolled 0 puts 92 calls 29
+CAGR 2020 2022 32.5
+CAGR 2023 None 24.4
+beta 0.53 alpha %/yr 13.6 t 2.7
+LIVE minus QQQ %/yr 4.7 90% [-5.6 15.5]
+first trades [('2020-03-03', 'sold P', '195.0', '2.03', '2020-03-13'), ('2020-03-10', 'rolled'), ('2020-03-11', 'sold P', '179.0', '2.51', '2020-03-20'), ('2020-03-20', 'assigned'), ('2020-09-09', 'sold C', '278.0', '6.48', '2020-09-18'), ('2020-09-18', 'sold C', '267.0', '4.76', '2020-09-25')]
+== early ('2011-04-01', '2019-12-31') sessions 2202 signal days 8.9 % blocked 34.7 %
+QQQ total return                              17.41  1.03  -22.79  assigned  rolled  puts  calls 
+      by year {2011: -2.2, 2012: 18.1, 2013: 36.6, 2014: 19.2, 2015: 9.4, 2016: 7.1, 2017: 32.7, 2018: -0.1, 2019: 39.0}
+LIVE $1M (down+intra +roll, earnings skip)    10.01  1.03  -15.86  assigned 17 rolled 99 puts 235 calls 30
+      by year {2011: 6.3, 2012: 1.6, 2013: 21.4, 2014: 0.4, 2015: 15.0, 2016: 6.4, 2017: 25.3, 2018: -6.4, 2019: 21.8}
+LIVE without earnings skip                     7.11  0.63  -17.30  assigned 22 rolled 117 puts 281 calls 39
+      by year {2011: -6.3, 2012: 4.4, 2013: 24.4, 2014: 2.4, 2015: 9.5, 2016: 0.2, 2017: 25.7, 2018: -6.8, 2019: 13.7}
+LIVE from $200,000                             9.98  1.04  -15.61  assigned 17 rolled 99 puts 235 calls 30
+LIVE, shorts marked at quoted ask             10.00  1.05  -15.61  assigned 17 rolled 99 puts 235 calls 30
+LIVE, mid fills                               10.49  1.07  -15.78  assigned 17 rolled 99 puts 235 calls 30
+never sell calls                              16.63  0.99  -23.11  assigned 1 rolled 3 puts 6 calls 0
+calls only at/above cost                      11.51  0.87  -17.07  assigned 14 rolled 60 puts 161 calls 46
+sell shares after assignment                   6.05  1.08   -8.81  assigned 26 rolled 146 puts 353 calls 0
+no roll                                        8.89  0.79  -17.03  assigned 21 rolled 0 puts 166 calls 39
+LIVE started 2011-10-03                       10.65  1.08  -15.86  assigned 16 rolled 90 puts 218 calls 29
+   QQQ                                        20.20  1.21  -22.79  assigned  rolled  puts  calls 
+LIVE started 2012-04-02                       10.15  1.02  -15.87  assigned 14 rolled 84 puts 201 calls 27
+   QQQ                                        17.10  1.06  -22.79  assigned  rolled  puts  calls 
+LIVE started 2013-01-02                       11.41  1.12  -15.84  assigned 12 rolled 75 puts 183 calls 18
+   QQQ                                        19.17  1.17  -22.79  assigned  rolled  puts  calls 
+LIVE started 2014-01-02                        9.99  0.98  -15.87  assigned 12 rolled 67 puts 170 calls 17
+   QQQ                                        17.25  1.04  -22.79  assigned  rolled  puts  calls 
+LIVE started 2015-01-02                       11.89  1.10  -15.85  assigned 10 rolled 52 puts 139 calls 13
+   QQQ                                        16.75  0.99  -22.79  assigned  rolled  puts  calls 
+LIVE started 2016-01-04                       11.57  1.07  -15.83  assigned 8 rolled 38 puts 111 calls 10
+   QQQ                                        19.20  1.12  -22.79  assigned  rolled  puts  calls 
+beta 0.33 alpha %/yr 3.8 t 1.41
+LIVE minus QQQ %/yr -7.5 90% [-13.   -2.3]
+first trades [('2011-04-04', 'sold P', '56.0', '0.11', '2011-04-08'), ('2011-04-06', 'rolled'), ('2011-05-02', 'sold P', '58.0', '0.13', '2011-05-06'), ('2011-05-16', 'sold P', '56.0', '0.14', '2011-05-21'), ('2011-05-20', 'sold P', '56.0', '0.12', '2011-05-27'), ('2011-05-25', 'rolled')]
+== full ('2011-04-01', '2025-12-15') sessions 3698 signal days 8.8 % blocked 33.2 %
+QQQ total return                              18.56  0.92  -35.12  assigned  rolled  puts  calls 
+      by year {2011: -2.2, 2012: 18.1, 2013: 36.6, 2014: 19.2, 2015: 9.4, 2016: 7.1, 2017: 32.7, 2018: -0.1, 2019: 39.0, 2020: 48.6, 2021: 27.4, 2022: -32.6, 2023: 54.9, 2024: 25.6, 2025: 20.5}
+LIVE $1M (down+intra +roll, earnings skip)    14.96  1.01  -25.86  assigned 32 rolled 144 puts 357 calls 54
+      by year {2011: 6.3, 2012: 1.6, 2013: 21.4, 2014: 0.4, 2015: 15.0, 2016: 6.4, 2017: 25.3, 2018: -6.4, 2019: 21.8, 2020: 29.0, 2021: 19.1, 2022: 14.9, 2023: 24.4, 2024: 11.6, 2025: 37.1}
+LIVE without earnings skip                    13.37  0.86  -26.35  assigned 37 rolled 174 puts 427 calls 64
+      by year {2011: -6.3, 2012: 4.4, 2013: 24.4, 2014: 2.4, 2015: 9.5, 2016: 0.2, 2017: 25.7, 2018: -6.8, 2019: 13.7, 2020: 30.5, 2021: 15.5, 2022: 10.6, 2023: 40.2, 2024: 13.2, 2025: 30.6}
+LIVE from $200,000                            14.87  1.01  -25.86  assigned 32 rolled 144 puts 357 calls 54
+LIVE, shorts marked at quoted ask             14.93  1.04  -25.71  assigned 32 rolled 144 puts 357 calls 54
+LIVE, mid fills                               15.33  1.03  -25.89  assigned 32 rolled 144 puts 357 calls 54
+never sell calls                              17.79  0.89  -35.58  assigned 1 rolled 3 puts 6 calls 0
+calls only at/above cost                      12.87  0.78  -30.73  assigned 22 rolled 93 puts 252 calls 69
+sell shares after assignment                   7.15  0.93  -11.90  assigned 51 rolled 230 puts 598 calls 0
+no roll                                       13.40  0.88  -25.76  assigned 37 rolled 0 puts 261 calls 68
+beta 0.51 alpha %/yr 4.5 t 1.66
+LIVE minus QQQ %/yr -4.1 90% [-9.4  1.1]
+first trades [('2011-04-04', 'sold P', '56.0', '0.11', '2011-04-08'), ('2011-04-06', 'rolled'), ('2011-05-02', 'sold P', '58.0', '0.13', '2011-05-06'), ('2011-05-16', 'sold P', '56.0', '0.14', '2011-05-21'), ('2011-05-20', 'sold P', '56.0', '0.12', '2011-05-27'), ('2011-05-25', 'rolled')]

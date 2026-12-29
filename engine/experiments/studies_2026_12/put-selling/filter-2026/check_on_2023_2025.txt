@@ -1,0 +1,19 @@
+Sessions 2020-03-02 to 2025-12-12; judged from 2023-01-03. Days with quotes there: SPY 100%, QQQ 100%; signal known 100%, on 35%. Quotes: close
+
+CAGR % / Sharpe / worst drop %        earlier years              |  judged period
+hold QQQ (price only)                7.6 /  0.39 /  -35.6  |    32.9 /  1.52 /  -22.9
+wheel, mid fills                    34.1 /  1.54 /  -17.0  |    23.8 /  1.59 /   -9.3
+wheel + call filter, mid fills      37.7 /  1.65 /  -14.2  |    27.9 /  1.69 /  -10.8
+   calls sold in the judged period: 6 -> 5; dropped [('04-22', 419.0), ('09-09', 455.0)]; new [('05-02', 427.0)]
+wheel, bid/ask fills                33.6 /  1.53 /  -17.2  |    23.8 /  1.57 /   -9.6
+wheel + call filter, bid/ask fills  37.3 /  1.65 /  -13.9  |    28.0 /  1.68 /  -10.9
+
+VERDICT: INCONCLUSIVE, fewer than 3 calls dropped
+
+For information, not part of the verdict
+  fresh start 2023-01-03:  wheel   23.4 /  1.59 /   -8.8   with filter   28.1 /  1.68 /  -10.9
+  fresh start 2023-02-01:  wheel   23.8 /  1.59 /   -8.9   with filter   27.0 /  1.71 /   -9.9
+  fresh start 2023-03-02:  wheel   23.9 /  1.54 /   -9.1   with filter   26.6 /  1.68 /   -9.8
+  fresh start 2023-03-30:  wheel   23.6 /  1.52 /   -9.5   with filter   26.4 /  1.66 /  -10.1
+  fresh start 2023-04-28:  wheel   22.1 /  1.55 /   -8.2   with filter   27.0 /  1.66 /  -10.2
+  100 copies of the filter with scrambled dates: 2 did at least as well on CAGR and Sharpe (fresh start)

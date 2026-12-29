@@ -1,0 +1,52 @@
+BUYBACK DAY TRADE ALONE, not the full strategy
+events 665 | price status: {'ok': 584, 'no Yahoo prices': 71, 'open-to-close mismatch > 1 pp': 7, 'Yahoo history misses the date': 3}
+Yahoo vs saved oc: n 591, median abs diff 0.000 pp; mismatch > 1 pp: 7
+Yahoo vs saved gap on matched: median abs diff 0.000 pp, > 1 pp apart: 1
+company ID confirmed for 665 events; no sector ETF from SIC: 164
+
+=== 365 + 355 combined (skipped minus kept; negative = the filter skips worse trades)
+ 2016-2019: known 90 of 149
+   skipped n  34 mean +0.19% med +0.06% w/o best 5 -0.34%
+   kept    n  56 mean +1.06% med +0.85% w/o best 5 +0.55%
+   difference -0.88 pp, 95% CI by filing day [-1.83, +0.09]
+ 2020-2023: known 152 of 248
+   skipped n  59 mean -0.11% med +0.11% w/o best 5 -0.60%
+   kept    n  93 mean +0.06% med -0.00% w/o best 5 -0.50%
+   difference -0.17 pp, 95% CI by filing day [-1.27, +0.89]
+ 2024+: known 183 of 268
+   skipped n  52 mean +0.05% med -0.41% w/o best 5 -0.56%
+   kept    n 131 mean +0.68% med +0.40% w/o best 5 +0.26%
+   difference -0.62 pp, 95% CI by filing day [-1.57, +0.37]
+
+=== 355 alone: run-up >= 8% (skipped minus kept; negative = the filter skips worse trades)
+ 2016-2019: known 123 of 149
+   skipped n  16 mean +0.45% med +0.42% w/o best 5 -0.64%
+   kept    n 107 mean +0.97% med +0.76% w/o best 5 +0.61%
+   difference -0.52 pp, 95% CI by filing day [-1.69, +0.72]
+ 2020-2023: known 217 of 248
+   skipped n  27 mean -0.58% med -0.51% w/o best 5 -1.71%
+   kept    n 190 mean +0.42% med +0.34% w/o best 5 +0.12%
+   difference -1.00 pp, 95% CI by filing day [-2.30, +0.33]
+ 2024+: known 244 of 268
+   skipped n  32 mean +0.68% med +0.48% w/o best 5 -0.26%
+   kept    n 212 mean +0.38% med +0.21% w/o best 5 +0.12%
+   difference +0.31 pp, 95% CI by filing day [-0.74, +1.49]
+
+=== 365 alone: sector-driven gap (skipped minus kept; negative = the filter skips worse trades)
+ 2016-2019: known 90 of 149
+   skipped n  24 mean +0.18% med +0.23% w/o best 5 -0.42%
+   kept    n  66 mean +0.93% med +0.78% w/o best 5 +0.49%
+   difference -0.75 pp, 95% CI by filing day [-1.76, +0.23]
+ 2020-2023: known 152 of 248
+   skipped n  46 mean +0.05% med +0.08% w/o best 5 -0.50%
+   kept    n 106 mean -0.03% med +0.02% w/o best 5 -0.53%
+   difference +0.08 pp, 95% CI by filing day [-1.04, +1.17]
+ 2024+: known 183 of 268
+   skipped n  37 mean -0.41% med -0.95% w/o best 5 -1.06%
+   kept    n 146 mean +0.73% med +0.45% w/o best 5 +0.36%
+   difference -1.14 pp, 95% CI by filing day [-2.13, -0.08]
+
+=== placebo: combined rule vs 5,000 random skips of the same count (events with both features known)
+ 2016-2019: skips 34 of 90; no skip total +66.0%, rule +59.6%, random median +41.1%; percentile 95.5 (compounded: 95.2)
+ 2020-2023: skips 59 of 152; no skip total -1.1%, rule +5.5%, random median -0.4%; percentile 60.9 (compounded: 58.7)
+ 2024+: skips 52 of 183; no skip total +91.4%, rule +88.6%, random median +65.2%; percentile 84.9 (compounded: 83.3)

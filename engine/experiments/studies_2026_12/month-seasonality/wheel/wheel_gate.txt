@@ -1,0 +1,34 @@
+wheel mean month % 2011-19 {1: 1.6, 2: 2.16, 3: -0.29, 4: 1.23, 5: 0.52, 6: 0.03, 7: 0.75, 8: -1.36, 9: 1.5, 10: -0.07, 11: 1.37, 12: 0.13}
+wheel mean month % 2020-25 {1: 0.34, 2: 1.01, 3: 2.94, 4: 1.76, 5: 5.2, 6: 3.78, 7: 2.53, 8: 1.5, 9: -1.41, 10: 2.51, 11: 2.31, 12: 0.59}
+correlation of month means -0.37
+
+CAGR / Sharpe / worst drop. earnings pause off(0) or approximated(1)
+0 live wheel, no month rule                              7.0% / 0.59 / -16.8% (23 assigned) |  26.0% / 1.24 / -15.3% (21 assigned)
+0 no new puts: Sep                                       6.5% / 0.55 / -16.0% (22 assigned) |  25.5% / 1.21 / -15.3% (20 assigned)
+0 half-size puts: Sep                                    6.4% / 0.54 / -17.2% (23 assigned) |  25.7% / 1.22 / -15.3% (21 assigned)
+0 no new puts: Feb/Jun/Sep                               6.1% / 0.53 / -16.2% (20 assigned) |  23.8% / 1.21 / -12.3% (19 assigned)
+0 half-size puts: Feb/Jun/Sep                            6.2% / 0.53 / -17.4% (23 assigned) |  23.8% / 1.20 / -15.1% (21 assigned)
+0 no new puts: Feb/Jun/Sep below 10-month avg            6.3% / 0.54 / -16.8% (21 assigned) |  27.7% / 1.35 / -13.9% (20 assigned)
+0 half-size puts: Feb/Jun/Sep below 10-month avg         6.6% / 0.56 / -16.8% (23 assigned) |  26.1% / 1.26 / -15.1% (21 assigned)
+0 no new puts: worst 3 of 2011-19 [8, 3, 10]             4.9% / 0.44 / -16.4% (21 assigned) |  18.2% / 1.09 / -13.4% (18 assigned)
+0 half-size puts: worst 3 of 2011-19 [8, 3, 10]          5.6% / 0.50 / -16.0% (23 assigned) |  18.6% / 1.20 / -10.4% (21 assigned)
+1 live wheel, no month rule                              4.8% / 0.46 / -16.0% (15 assigned) |  24.9% / 1.33 / -11.3% (15 assigned)
+1 no new puts: Sep                                       5.5% / 0.53 / -16.0% (14 assigned) |  21.7% / 1.24 / -11.3% (13 assigned)
+1 half-size puts: Sep                                    4.4% / 0.43 / -16.0% (15 assigned) |  23.0% / 1.30 / -11.3% (15 assigned)
+1 no new puts: Feb/Jun/Sep                               5.0% / 0.48 / -16.0% (13 assigned) |  20.9% / 1.23 / -10.9% (12 assigned)
+1 half-size puts: Feb/Jun/Sep                            4.0% / 0.40 / -16.0% (15 assigned) |  22.8% / 1.32 / -10.7% (15 assigned)
+1 no new puts: Feb/Jun/Sep below 10-month avg            4.4% / 0.42 / -16.0% (15 assigned) |  25.0% / 1.40 / -10.7% (13 assigned)
+1 half-size puts: Feb/Jun/Sep below 10-month avg         4.5% / 0.44 / -16.0% (15 assigned) |  24.9% / 1.38 / -10.7% (15 assigned)
+1 no new puts: worst 3 of 2011-19 [8, 3, 10]             6.0% / 0.68 / -16.0% (11 assigned) |  13.2% / 0.86 / -11.9% (13 assigned)
+1 half-size puts: worst 3 of 2011-19 [8, 3, 10]          4.9% / 0.54 / -16.0% (15 assigned) |  19.5% / 1.22 / -11.3% (15 assigned)
+
+all 220 sets of three no-put months: beat plain wheel Sharpe 2011-19 55, 2020-25 47; CAGR 2020-25 25; median 2020-25 23.2% / 1.16
+best set of 2011-19 (1, 7, 8) [  9.07   0.94 -12.76] -> 2020-25 [ 26.08   1.28 -15.14] | Sharpe rank correlation 0.02 | Feb/Jun/Sep percentile in 2020-25 68
+days flagged Feb/Jun/Sep below average, months: {'2011-19': ['2011-09', '2015-09', '2016-02', '2019-02', '2019-06'], '2020-25': ['2022-02', '2022-06', '2022-09']}
+
+repo saved wheel equity, 2020-03 to 2026-12, T-bills in flagged months:
+  no month rule                                  31.3% / 1.64 /  -9.6%
+  Sep                                            31.6% / 1.70 /  -9.4%
+  Feb/Jun/Sep                                    26.2% / 1.54 / -10.2%
+  Feb/Jun/Sep below 10-month avg                 31.7% / 1.70 /  -9.6%
+  worst 3 of 2011-19 [8, 3, 10]                  23.2% / 1.39 / -12.3%

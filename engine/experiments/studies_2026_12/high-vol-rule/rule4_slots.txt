@@ -1,0 +1,12 @@
+top100   5 slots of 6.0%  excess Sharpe +0.05 +1.11  wheel+  36.9/1.84/-10.7
+top100   10 slots of 3.0%  excess Sharpe +0.06 +1.23  wheel+  35.6/1.85/-10.0
+top100   20 slots of 1.5%  excess Sharpe +0.10 +1.25  wheel+  34.1/1.82/ -9.8
+top100   50 slots of 0.6%  excess Sharpe +0.14 +1.25  wheel+  32.6/1.83/ -9.6
+101-500  5 slots of 6.0%  excess Sharpe -0.01 +0.22  wheel+  31.5/1.54/-17.0
+101-500  10 slots of 3.0%  excess Sharpe -0.04 +0.23  wheel+  31.0/1.55/-17.6
+101-500  20 slots of 1.5%  excess Sharpe -0.06 +0.49  wheel+  31.8/1.63/-15.7
+101-500  50 slots of 0.6%  excess Sharpe -0.01 +0.79  wheel+  32.5/1.72/-12.3
+outside  5 slots of 6.0%  excess Sharpe +0.07 -0.09  wheel+  29.2/1.33/-18.5
+outside  10 slots of 3.0%  excess Sharpe +0.03 +0.02  wheel+  29.9/1.42/-17.6
+outside  20 slots of 1.5%  excess Sharpe -0.07 +0.36  wheel+  31.9/1.55/-16.6
+outside  50 slots of 0.6%  excess Sharpe -0.03 +0.51  wheel+  32.7/1.65/-13.6

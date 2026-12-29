@@ -1,0 +1,47 @@
+sample 665 events 2016-10-04..2026-09-08; IS<=2020 178, OOS 2021+ 487
+panel date fd before filing for all rows: True; age days median 47, max 5517
+report split: IS <=2020
+  all                                n 178 days 155 mean +0.50% med +0.56% win 61% w/o best 5 +0.28%  95% CI [+0.08, +0.91]
+  size >= 10%                        n  83 days  78 mean +0.40% med +0.46% win 61% w/o best 5 +0.07%  95% CI [-0.23, +1.00]
+  size 5-10%                         n  95 days  88 mean +0.59% med +0.68% win 60% w/o best 5 +0.19%  95% CI [+0.01, +1.16]
+  gap > 4%                           n  21 days  20 mean -0.25% med -0.14% win 48% w/o best 5 -1.93%  95% CI [-2.25, +1.66]
+  gap <= 4%                          n 154 days 136 mean +0.61% med +0.57% win 63% w/o best 5 +0.36%  95% CI [+0.22, +0.99]
+  gap <= 0                           n  67 days  62 mean +0.62% med +0.68% win 61% w/o best 5 +0.17%  95% CI [-0.01, +1.29]
+  gap > 0                            n 108 days 103 mean +0.43% med +0.47% win 61% w/o best 5 +0.12%  95% CI [-0.12, +0.96]
+report split: OOS 2021+
+  all                                n 487 days 350 mean +0.47% med +0.34% win 55% w/o best 5 +0.34%  95% CI [+0.18, +0.78]
+  size >= 10%                        n 239 days 199 mean +0.56% med +0.34% win 56% w/o best 5 +0.33%  95% CI [+0.17, +0.98]
+  size 5-10%                         n 248 days 206 mean +0.38% med +0.34% win 54% w/o best 5 +0.15%  95% CI [-0.05, +0.81]
+  gap > 4%                           n  57 days  53 mean +0.92% med +0.56% win 54% w/o best 5 -0.08%  95% CI [-0.62, +2.42]
+  gap <= 4%                          n 417 days 309 mean +0.39% med +0.33% win 55% w/o best 5 +0.26%  95% CI [+0.11, +0.67]
+  gap <= 0                           n 183 days 151 mean +0.47% med +0.33% win 54% w/o best 5 +0.16%  95% CI [-0.03, +0.97]
+  gap > 0                            n 291 days 229 mean +0.45% med +0.38% win 56% w/o best 5 +0.26%  95% CI [+0.07, +0.84]
+brief split: IS 2020-2023
+  all                                n 248 days 194 mean +0.28% med +0.33% win 54% w/o best 5 +0.05%  95% CI [-0.16, +0.72]
+  size >= 10%                        n 130 days 112 mean +0.32% med +0.27% win 53% w/o best 5 -0.03%  95% CI [-0.26, +0.90]
+  size 5-10%                         n 118 days 106 mean +0.25% med +0.36% win 54% w/o best 5 -0.23%  95% CI [-0.37, +0.90]
+  gap > 4%                           n  28 days  27 mean -0.37% med -0.92% win 36% w/o best 5 -2.45%  95% CI [-2.42, +1.79]
+  gap <= 4%                          n 212 days 168 mean +0.34% med +0.37% win 57% w/o best 5 +0.11%  95% CI [-0.07, +0.78]
+  gap <= 0                           n  95 days  79 mean +0.33% med +0.19% win 51% w/o best 5 -0.21%  95% CI [-0.37, +1.07]
+  gap > 0                            n 145 days 123 mean +0.21% med +0.39% win 57% w/o best 5 -0.11%  95% CI [-0.33, +0.76]
+brief split: OOS 2024+
+  all                                n 268 days 180 mean +0.47% med +0.29% win 56% w/o best 5 +0.26%  95% CI [+0.07, +0.87]
+  size >= 10%                        n 125 days 101 mean +0.65% med +0.44% win 60% w/o best 5 +0.25%  95% CI [+0.10, +1.22]
+  size 5-10%                         n 143 days 112 mean +0.31% med +0.15% win 52% w/o best 5 -0.03%  95% CI [-0.23, +0.86]
+  gap > 4%                           n  33 days  30 mean +1.35% med +1.53% win 64% w/o best 5 -0.34%  95% CI [-0.73, +3.25]
+  gap <= 4%                          n 229 days 160 mean +0.33% med +0.17% win 54% w/o best 5 +0.13%  95% CI [-0.03, +0.68]
+  gap <= 0                           n  99 days  81 mean +0.45% med +0.43% win 56% w/o best 5 +0.05%  95% CI [-0.17, +1.09]
+  gap > 0                            n 163 days 122 mean +0.47% med +0.17% win 55% w/o best 5 +0.14%  95% CI [-0.06, +1.00]
+stale market cap: rows older than 200 days 33 | over 1 year 28 | over 3 years 21
+IS <=2020
+  panel row <= 200 days              n 171 days 148 mean +0.47% med +0.46% win 60% w/o best 5 +0.24%  95% CI [+0.04, +0.89]
+  panel row > 200 days               n   7 days   7 mean +1.18% med +1.38% win 71% w/o best 5 -0.24%  95% CI [+0.43, +1.92]
+OOS 2021+
+  panel row <= 200 days              n 461 days 333 mean +0.46% med +0.34% win 55% w/o best 5 +0.32%  95% CI [+0.15, +0.77]
+  panel row > 200 days               n  26 days  26 mean +0.69% med +0.50% win 58% w/o best 5 -0.37%  95% CI [-0.43, +1.94]
+2020-2023
+  panel row <= 200 days              n 236 days 184 mean +0.25% med +0.34% win 54% w/o best 5 +0.00%  95% CI [-0.19, +0.70]
+  panel row > 200 days               n  12 days  12 mean +1.05% med +0.02% win 50% w/o best 5 -0.91%  95% CI [-0.58, +3.22]
+2024+
+  panel row <= 200 days              n 253 days 172 mean +0.48% med +0.25% win 55% w/o best 5 +0.26%  95% CI [+0.06, +0.90]
+  panel row > 200 days               n  15 days  15 mean +0.34% med +0.96% win 60% w/o best 5 -0.97%  95% CI [-1.05, +1.61]

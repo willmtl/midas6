@@ -1,0 +1,28 @@
+DIFFERENCE IN MEAN RETURN PER TRADE, months resampled as blocks
+126d return (skip 0): above trade median n 130/130 diff   7.3  90%   3.1 to   9.2  P(<=0)  0% | by period [3.2 6.7 6.8]
+126d return (skip 0): beats QQQ          n  33/227 diff   3.7  90%   0.0 to   8.2  P(<=0)  5% | by period [1.7 1.  3. ]
+252d return (skip 0): above trade median n 130/130 diff   5.4  90%   0.2 to   7.7  P(<=0)  4% | by period [1.8 5.6 5.6]
+252d return (skip 0): beats QQQ          n  45/215 diff   3.9  90%   0.4 to   8.2  P(<=0)  4% | by period [4.6 0.2 7.6]
+252d return (skip 21): above trade median n 130/130 diff   4.3  90%   0.4 to   6.6  P(<=0)  3% | by period [2.2 4.2 5.7]
+252d return (skip 21): beats QQQ         n  72/188 diff   2.6  90%  -0.6 to   6.9  P(<=0)  9% | by period [1.7 1.3 8.9]
+189d return (skip 0): above trade median n 130/130 diff   6.3  90%   1.3 to   8.8  P(<=0)  2% | by period [2.4 6.1 5.2]
+189d return (skip 0): beats QQQ          n  56/204 diff   6.4  90%   3.3 to   9.5  P(<=0)  0% | by period [6.6 2.6 7.4]
+12m strength top half (as found)         n 106/154 diff   4.4  90%   0.6 to   6.8  P(<=0)  3% | by period [3.3 4.3 3.7]
+12m strength top third                   n  66/194 diff   2.4  90%  -1.4 to   5.6  P(<=0) 13% | by period [1.5 2.5 6.6]
+IWM lags QQQ over 10d                    n 198/ 62 diff   4.7  90%  -1.5 to   8.8  P(<=0) 12% | by period [1.9 5.6 5.1]
+IWM lags QQQ over 20d                    n 204/ 56 diff   5.3  90%  -0.5 to   9.1  P(<=0)  7% | by period [4.4 6.7 7.7]
+IWM lags QQQ over 40d                    n 196/ 64 diff   4.1  90%  -2.7 to   8.5  P(<=0) 18% | by period [6.2 4.3 0.9]
+IWM lags QQQ over 63d                    n 201/ 59 diff   3.7  90%  -2.9 to   8.2  P(<=0) 20% | by period [4.2 4.5 0.5]
+QQQ itself >= 10% off its high           n 164/ 96 diff   8.3  90%   2.1 to  12.2  P(<=0)  1% | by period [4.5 6.5 9. ]
+12m strength top half, within QQQ dd split n 106/154 diff   4.4  90%   0.8 to   6.7  P(<=0)  3% | by period [3.3 4.3 3.7]
+within same month, strong minus weak: 4.7 months 21
+
+SLEEVE ONLY, 5 slots x 6% of equity (return is on the whole account): %/yr and Sharpe by period, avg exposure
+live, first come                      0.38% / 0.12 / dd  -4.3 |  2.80% / 0.64 / dd  -5.7 |  3.12% / 1.12 / dd  -2.5 | trades 134, exposure 3.5%, yield on money used 50%/yr
+live, strongest 12m first on ties     0.40% / 0.12 / dd  -5.0 |  2.78% / 0.63 / dd  -5.9 |  3.35% / 1.19 / dd  -2.5 | trades 135, exposure 3.5%, yield on money used 51%/yr
+weak names half size                  0.27% / 0.12 / dd  -3.5 |  1.95% / 0.69 / dd  -3.1 |  2.37% / 1.16 / dd  -1.6 | trades 134, exposure 2.3%, yield on money used 55%/yr
+strong 1.5x, weak 0.5x                0.35% / 0.12 / dd  -4.8 |  2.49% / 0.70 / dd  -4.5 |  3.18% / 1.16 / dd  -2.0 | trades 134, exposure 2.8%, yield on money used 59%/yr
+strong only                           0.57% / 0.24 / dd  -4.8 |  2.08% / 0.71 / dd  -3.2 |  2.96% / 1.40 / dd  -1.5 | trades 62, exposure 1.6%, yield on money used 98%/yr
+strong only at 2x                     1.14% / 0.24 / dd  -9.4 |  4.16% / 0.71 / dd  -6.2 |  5.92% / 1.40 / dd  -3.1 | trades 62, exposure 3.1%, yield on money used 98%/yr
+skip when IWM leads QQQ               0.63% / 0.21 / dd  -4.7 |  1.66% / 0.47 / dd  -5.7 |  2.46% / 1.28 / dd  -1.6 | trades 88, exposure 2.3%, yield on money used 57%/yr
+everything 1.25x (size control)       0.47% / 0.12 / dd  -5.4 |  3.50% / 0.64 / dd  -7.1 |  3.90% / 1.12 / dd  -3.1 | trades 134, exposure 4.4%, yield on money used 50%/yr

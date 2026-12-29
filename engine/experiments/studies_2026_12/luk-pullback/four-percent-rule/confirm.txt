@@ -1,0 +1,23 @@
+
+ranks 101-200: 239 trades, 61 months; strong minus weak 5.2, 90% 1.4 to 7.2, P(<=0) 2%
+  2010-16 strong n  18 mean   9.1 median  10.9 big loss  6% | weak n  46 mean   2.4 median   3.0 big loss 17%
+  2017-23 strong n  49 mean  11.0 median  18.0 big loss  8% | weak n  82 mean   7.8 median   9.1 big loss 11%
+  2024-26 strong n  19 mean  10.8 median  17.0 big loss  5% | weak n  25 mean   2.5 median   2.1 big loss 20%
+
+ranks 201-300: 245 trades, 64 months; strong minus weak 3.2, 90% -1.7 to 6.1, P(<=0) 15%
+  2010-16 strong n  32 mean   5.1 median   1.7 big loss  9% | weak n  47 mean   2.8 median   3.2 big loss 15%
+  2017-23 strong n  59 mean  11.7 median  19.9 big loss  5% | weak n  78 mean   7.2 median   8.7 big loss  8%
+  2024-26 strong n   7 mean   8.1 median  11.2 big loss 14% | weak n  22 mean   8.7 median  13.9 big loss  9%
+
+ranks 101-300: 484 trades, 86 months; strong minus weak 4.3, 90% 0.5 to 5.9, P(<=0) 3%
+  2010-16 strong n  50 mean   6.5 median   6.0 big loss  8% | weak n  93 mean   2.6 median   3.2 big loss 16%
+  2017-23 strong n 103 mean  11.6 median  19.9 big loss  7% | weak n 165 mean   7.4 median   8.7 big loss  9%
+  2024-26 strong n  26 mean  10.1 median  12.3 big loss  8% | weak n  47 mean   5.4 median   6.8 big loss 15%
+
+original 260 trades, luck test over the 6 filters together:
+  3m top half            t 3.12  adjusted p 0.05
+  3m bottom fifth        t 3.25  adjusted p 0.04
+  12m top half           t 2.94  adjusted p 0.07
+  strong sector          t 1.12  adjusted p 0.88
+  doubled before         t 0.69  adjusted p 0.99
+  IWM lags               t 3.10  adjusted p 0.05

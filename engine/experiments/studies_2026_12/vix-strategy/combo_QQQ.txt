@@ -1,0 +1,34 @@
+
+=== QQQ REAL quotes: weeks 768, VIX>25 99  | 2011..2019 | 2019..2026 | 2011..2026
+  HOLD                                            15.3  0.89   -23 |  22.8  0.86   -35 |  18.8  0.86   -35 
+  sized only, cap 1.0                             14.6  0.94   -18 |  19.5  0.92   -27 |  16.9  0.92   -27 avg expo 0.92
+  sized + puts VIX>25, cap 1.0                    15.1  0.95   -18 |  21.4  0.95   -25 |  18.1  0.95   -25 avg expo 0.91, puts open 18% of days, avg collateral then 30%
+  sized + puts any VIX, cap 1.0                   15.2  0.95   -19 |  21.0  0.92   -28 |  17.9  0.93   -28 
+  sized + puts VIX<=25 only, cap 1.0              14.6  0.93   -19 |  19.2  0.88   -29 |  16.7  0.90   -29 
+    adding puts: +1.12%/yr, Sharpe +0.023 (90% range -0.02..+0.06); random-date puts as good: 0.00; gain vs hold Sharpe +0.09
+  sized only, cap 1.5                             17.5  0.89   -21 |  22.6  0.95   -29 |  19.9  0.92   -29 avg expo 1.17
+  sized + puts VIX>25, cap 1.5                    18.3  0.92   -21 |  24.5  0.98   -27 |  21.2  0.95   -27 avg expo 1.17, puts open 18% of days, avg collateral then 30%
+  sized + puts any VIX, cap 1.5                   18.4  0.92   -22 |  24.3  0.96   -30 |  21.2  0.93   -30 
+  sized + puts VIX<=25 only, cap 1.5              17.9  0.90   -22 |  22.4  0.92   -32 |  20.0  0.91   -32 
+    adding puts: +1.22%/yr, Sharpe +0.027 (90% range -0.00..+0.06); random-date puts as good: 0.00; gain vs hold Sharpe +0.09
+       2011  2012  2013  2014  2015  2016  2017  2018  2019  2020  2021  2022  2023  2024  2025
+combo  -0.7  22.6  49.6  19.4   7.7   6.6  48.7  -0.8  39.7  36.7  26.4 -21.3  58.1  26.0  21.0
+sized  -3.7  22.4  49.6  19.4   6.9   6.2  48.7  -1.7  39.1  30.5  25.9 -24.0  58.1  26.0  19.0
+hold    1.0  18.1  36.6  19.2   9.4   7.1  32.7  -0.1  39.0  48.4  27.4 -32.6  54.9  25.6  20.5
+
+=== QQQ MODELLED options: weeks 529, VIX>25 151  | 2001..2007-07 | 2007-07..2011-03-23 | 2001..2011-03-23
+  HOLD                                            -4.5 -0.10   -69 |   4.8  0.27   -53 |  -1.2  0.03   -69 
+  sized only, cap 1.0                              2.5  0.08   -44 |   7.9  0.44   -39 |   4.5  0.22   -44 avg expo 0.82
+  sized + puts VIX>25, cap 1.0                     5.3  0.22   -38 |   8.4  0.43   -44 |   6.4  0.30   -44 avg expo 0.81, puts open 34% of days, avg collateral then 38%
+  sized + puts any VIX, cap 1.0                    2.6  0.10   -48 |   8.1  0.41   -45 |   4.6  0.22   -48 
+  sized + puts VIX<=25 only, cap 1.0               0.4 -0.01   -50 |   7.8  0.43   -39 |   3.1  0.15   -50 
+    adding puts: +2.43%/yr, Sharpe +0.085 (90% range -0.03..+0.19); random-date puts as good: 0.01; gain vs hold Sharpe +0.27
+  sized only, cap 1.5                              2.3  0.08   -44 |   8.4  0.44   -39 |   4.5  0.22   -44 avg expo 0.98
+  sized + puts VIX>25, cap 1.5                     5.2  0.22   -38 |   9.1  0.44   -44 |   6.6  0.30   -44 avg expo 0.98, puts open 34% of days, avg collateral then 38%
+  sized + puts any VIX, cap 1.5                    2.7  0.12   -48 |   8.6  0.42   -45 |   4.9  0.23   -48 
+  sized + puts VIX<=25 only, cap 1.5               0.3  0.00   -51 |   8.6  0.44   -39 |   3.3  0.16   -51 
+    adding puts: +2.57%/yr, Sharpe +0.085 (90% range -0.01..+0.19); random-date puts as good: 0.00; gain vs hold Sharpe +0.27
+       2001  2002  2003  2004  2005  2006  2007  2008  2009  2010  2011
+combo -15.6 -15.9  46.6  10.9  -4.5  11.5  22.7 -31.9  49.4  20.2   3.4
+sized -20.4 -21.9  40.2  10.9  -4.5  11.5  21.7 -28.2  41.6  18.5   3.4
+hold  -40.3 -37.4  49.7  10.5   1.6   7.1  19.0 -41.7  54.7  20.1   1.9

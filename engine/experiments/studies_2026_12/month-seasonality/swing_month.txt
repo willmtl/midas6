@@ -1,0 +1,54 @@
+PIT rows by entry type {'k0': 315, 'pullback10': 180}
+months, mean trade % (n)  <=2012 | 2013+ | PIT 2017+
+   1   +3.28 ( 45) |  +4.47 ( 43) |  +4.40 (  5)
+   2   +4.25 ( 39) |  +4.92 ( 45) |  +0.02 ( 11)
+   3  +12.58 ( 86) | +11.45 (224) | +12.16 ( 65)
+   4  +10.00 ( 27) | +15.52 (139) | +15.79 ( 47)
+   5   -0.51 ( 40) |  +5.52 ( 44) |  +7.28 ( 10)
+   6   -2.01 ( 69) |  +8.71 ( 22) | +20.95 (  2)
+   7   +4.78 (115) |  +6.37 ( 23) | +12.18 (  8)
+   8   +4.60 (144) |  +2.81 ( 17) |  +2.79 (  5)
+   9   -0.08 (106) |  +0.29 ( 19) |  -6.33 (  1)
+  10   +0.64 (215) |  +6.73 ( 52) |  +9.93 ( 10)
+  11   +1.04 ( 63) |  +3.10 ( 52) |  -0.95 (  8)
+  12   +0.98 ( 28) |  +0.38 ( 25) |  +4.50 (  8)
+corr of month means  A-B 0.64  A-PIT 0.24
+worst 3 entry months to 2012: [6, 5, 9]
+
+<=2012: all n 977 mean 3.01% t 2.2
+  skip Sep                                   kept  871 +3.39% | dropped  106 -0.08% | gap +3.46 t +0.5
+  skip Feb/Jun/Sep                           kept  763 +3.83% | dropped  214 +0.09% | gap +3.74 t +1.0
+  skip Feb/Jun/Sep if S&P below 10mo avg     kept  827 +3.69% | dropped  150 -0.71% | gap +4.40 t +0.9
+  skip worst 3 of <=2012 [6, 5, 9]           kept  762 +4.08% | dropped  215 -0.78% | gap +4.86 t +1.3
+  Nov-Apr only                               kept  288 +6.11% | dropped  689 +1.72% | gap +4.39 t +1.9
+  stock's own months above its average       kept  440 +3.43% | dropped  443 +2.82% | gap +0.61 t +0.3
+
+2013+: all n 705 mean 8.92% t 5.6
+  skip Sep                                   kept  686 +9.16% | dropped   19 +0.29% | gap +8.87 t +2.7
+  skip Feb/Jun/Sep                           kept  619 +9.49% | dropped   86 +4.87% | gap +4.62 t +1.7
+  skip Feb/Jun/Sep if S&P below 10mo avg     kept  661 +9.02% | dropped   44 +7.39% | gap +1.64 t +0.6
+  skip worst 3 of <=2012 [6, 5, 9]           kept  620 +9.44% | dropped   85 +5.18% | gap +4.26 t +1.8
+  Nov-Apr only                               kept  528 +10.05% | dropped  177 +5.56% | gap +4.49 t +2.2
+  stock's own months above its average       kept  327 +8.83% | dropped  316 +9.05% | gap -0.22 t -0.2
+
+PIT 2017+: all n 180 mean 10.57% t 5.5
+  skip Sep                                   n/a
+  skip Feb/Jun/Sep                           kept  166 +11.24% | dropped   14 +2.55% | gap +8.69 t +1.6
+  skip Feb/Jun/Sep if S&P below 10mo avg     n/a
+  skip worst 3 of <=2012 [6, 5, 9]           kept  167 +10.74% | dropped   13 +8.34% | gap +2.40 t +0.8
+  Nov-Apr only                               kept  144 +10.99% | dropped   36 +8.86% | gap +2.13 t +0.8
+
+sleeve alone (100% in 5 slots), CAGR / Sharpe / worst drop:  <=2012 | 2013+
+  all trades                                  10.7% / 0.50 / -59.9% |   9.0% / 0.52 / -39.7%
+  skip Sep                                    10.6% / 0.50 / -52.8% |   9.3% / 0.54 / -39.7%
+  skip Feb/Jun/Sep                            11.6% / 0.55 / -50.0% |   8.8% / 0.54 / -33.0%
+  skip Feb/Jun/Sep if S&P below 10mo avg      11.5% / 0.54 / -50.0% |   8.8% / 0.52 / -39.7%
+  skip worst 3 of <=2012 [6, 5, 9]            12.5% / 0.58 / -51.5% |   6.1% / 0.41 / -39.7%
+  Nov-Apr only                                 7.8% / 0.47 / -51.5% |   4.4% / 0.33 / -39.7%
+  stock's own months above its average         9.1% / 0.51 / -44.5% |   7.3% / 0.51 / -34.8%
+220 sets of 3 skipped months, 2013+ mean trade: median 9.37, best 10.13; Feb/Jun/Sep percentile 57, picked percentile 54
+
+half size instead of skipping, 2013+ sleeve
+  skip Feb/Jun/Sep                            10.6% / 0.53 / -53.3% |   8.9% / 0.54 / -36.4%
+  Nov-Apr only                                10.5% / 0.56 / -51.5% |   6.2% / 0.42 / -39.7%
+Nov-Apr, 2013+, without Mar/Apr 2020 and Apr 2025: kept  231 +3.84% | dropped  177 +5.56% | gap -1.72 t -1.1 | share of trades in those 3 months 42%

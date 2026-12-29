@@ -1,0 +1,17 @@
+
+=== SPY REAL quotes: weeks 706, VIX>25 79  | 2012..2019 | 2019..2026 | 2012..2026
+  HOLD                                            13.0  0.98   -19 |  17.3  0.77   -34 |  15.2  0.83   -34 
+  sized only, cap 1.0                             12.1  0.99   -16 |  13.7  0.81   -20 |  12.9  0.88   -20 avg expo 0.91
+  sized + puts VIX>25, cap 1.0                    12.4  1.01   -16 |  14.7  0.78   -28 |  13.6  0.87   -28 avg expo 0.91, puts open 15% of days, avg collateral then 35%
+  sized + puts any VIX, cap 1.0                   12.5  0.99   -18 |  14.7  0.77   -28 |  13.6  0.85   -28 
+  sized + puts VIX<=25 only, cap 1.0              12.4  0.99   -17 |  13.7  0.78   -21 |  13.0  0.87   -21 
+    adding puts: +0.75%/yr, Sharpe -0.017 (90% range -0.10..+0.06); random-date puts as good: 0.84; gain vs hold Sharpe +0.04
+  sized only, cap 1.5                             13.5  0.87   -19 |  15.2  0.80   -20 |  14.4  0.83   -20 avg expo 1.16
+  sized + puts VIX>25, cap 1.5                    13.8  0.89   -19 |  16.3  0.79   -29 |  15.1  0.83   -29 avg expo 1.16, puts open 15% of days, avg collateral then 35%
+  sized + puts any VIX, cap 1.5                   13.9  0.88   -21 |  16.4  0.78   -29 |  15.2  0.82   -29 
+  sized + puts VIX<=25 only, cap 1.5              13.7  0.87   -21 |  15.3  0.78   -22 |  14.5  0.82   -22 
+    adding puts: +0.77%/yr, Sharpe -0.001 (90% range -0.06..+0.05); random-date puts as good: 0.67; gain vs hold Sharpe +0.00
+       2012  2013  2014  2015  2016  2017  2018  2019  2020  2021  2022  2023  2024  2025
+combo  12.6  35.8  10.5  -2.7  14.0  32.7  -5.9  28.4  10.7  28.4 -13.8  25.0  25.5  15.4
+sized  12.6  35.8  10.4  -3.4  13.6  32.7  -6.6  27.9   8.2  28.2 -15.6  25.0  25.5  13.7
+hold   13.1  32.3  13.5   1.2  12.0  21.7  -4.6  31.2  18.3  28.7 -18.2  26.2  24.9  17.3

@@ -1,0 +1,94 @@
+SPY {'cagr': 15.11, 'sharpe': 0.65, 'maxdd': -33.7, 'beta': 1.0, 'alpha': 0.0, 'alpha_t': nan} | T-bills cagr 2.83
+best Sharpe (1, 0.1, 0, 'gex>1/3', 'bills') trades 844 win% 95.0 worst% of strike -1.95 {'cagr': 6.15, 'sharpe': 1.73, 'maxdd': -1.93, 'beta': 0.02, 'alpha': 2.94, 'alpha_t': 4.1} sharpe diff 90% CI, P>0 (array([0.25, 2.22]), np.float64(0.99))
+   by year {2020: np.float64(6.6), 2021: np.float64(3.9), 2022: np.float64(3.6), 2023: np.float64(10.3), 2024: np.float64(5.2), 2025: np.float64(7.1)}
+best CAGR (1, 0.5, 0, 'gex>1/3', 'spy') trades 844 win% 70.1 worst% of strike -3.06 {'cagr': 11.81, 'sharpe': 0.53, 'maxdd': -33.37, 'beta': 0.88, 'alpha': -1.63, 'alpha_t': -0.81} sharpe diff 90% CI, P>0 (array([-0.28,  0.07]), np.float64(0.15))
+   by year {2020: np.float64(2.3), 2021: np.float64(26.2), 2022: np.float64(-12.6), 2023: np.float64(20.6), 2024: np.float64(23.4), 2025: np.float64(15.6)}
+closest to post (1, 0.16, 0, 'always', 'bills') trades 1224 win% 89.5 worst% of strike -3.77 {'cagr': 7.69, 'sharpe': 1.02, 'maxdd': -7.7, 'beta': 0.11, 'alpha': 3.2, 'alpha_t': 2.09} sharpe diff 90% CI, P>0 (array([-0.21,  1.1 ]), np.float64(0.86))
+   by year {2020: np.float64(7.7), 2021: np.float64(7.7), 2022: np.float64(3.0), 2023: np.float64(13.0), 2024: np.float64(7.5), 2025: np.float64(6.9)}
+   SPY by year {2020: np.float64(18.4), 2021: np.float64(28.7), 2022: np.float64(-18.2), 2023: np.float64(26.2), 2024: np.float64(24.9), 2025: np.float64(17.3)}
+
+All 180 on held-back years (descriptive): beat SPY sharpe 24 cagr 0 both 0 rank corr train/test sharpe 0.02
+    dte  delta  tp50     filter   idle  cagr  sharpe  maxdd  beta  alpha  alpha_t
+5     1   0.10     0    gex>1/3  bills  6.15    1.73  -1.93  0.02   2.94     4.10
+14    1   0.16     0    gex>1/3  bills  7.25    1.63  -2.49  0.03   3.78     3.86
+3     1   0.10     0  above200d  bills  6.07    1.48  -2.08  0.02   2.79     3.65
+23    1   0.30     0    gex>1/3  bills  9.18    1.43  -3.58  0.07   5.08     3.31
+12    1   0.16     0  above200d  bills  6.92    1.35  -2.89  0.04   3.36     3.20
+0     1   0.10     0     always  bills  6.92    1.22  -6.11  0.06   3.10     2.57
+     dte  delta  tp50     filter idle   cagr  sharpe  maxdd  beta  alpha  alpha_t
+105    5   0.50     1    gex>1/3  spy  13.62    0.63 -33.31  0.86   0.10     0.06
+69     5   0.16     1    gex>1/3  spy  13.37    0.66 -32.52  0.72   1.51     0.51
+87     5   0.30     1    gex>1/3  spy  12.77    0.61 -33.03  0.79   0.19     0.08
+31     1   0.50     0  above200d  spy  12.21    0.56 -33.43  0.87  -1.23    -0.60
+     dte  delta  tp50  filter   idle   cagr  sharpe  maxdd  beta  alpha  alpha_t
+0      1   0.10     0  always  bills   6.92    1.22  -6.11  0.06   3.10     2.57
+9      1   0.16     0  always  bills   7.69    1.02  -7.70  0.11   3.20     2.09
+18     1   0.30     0  always  bills   8.75    0.79 -13.36  0.23   2.81     1.37
+27     1   0.50     0  always  bills   8.26    0.54 -21.23  0.38   0.63     0.23
+36     5   0.10     0  always  bills   4.19    0.26 -12.50  0.16  -0.72    -0.42
+45     5   0.10     1  always  bills   5.70    0.40 -12.41  0.25  -0.33    -0.17
+54     5   0.16     0  always  bills   4.52    0.26 -15.41  0.24  -1.32    -0.68
+63     5   0.16     1  always  bills   6.24    0.40 -15.41  0.35  -0.95    -0.47
+72     5   0.30     0  always  bills   5.94    0.34 -20.23  0.39  -1.78    -0.79
+81     5   0.30     1  always  bills   8.63    0.51 -20.23  0.51  -0.70    -0.35
+90     5   0.50     0  always  bills   9.15    0.51 -25.95  0.59  -1.00    -0.45
+99     5   0.50     1  always  bills   9.95    0.52 -25.95  0.69  -1.39    -0.85
+108   21   0.10     0  always  bills   7.01    0.53 -16.64  0.27   0.68     0.32
+117   21   0.10     1  always  bills   4.06    0.17 -24.01  0.38  -3.29    -1.40
+126   21   0.16     0  always  bills   7.39    0.49 -19.76  0.35   0.05     0.02
+135   21   0.16     1  always  bills   6.13    0.33 -25.51  0.44  -2.16    -0.93
+144   21   0.30     0  always  bills   8.33    0.48 -24.36  0.50  -0.73    -0.30
+153   21   0.30     1  always  bills   5.10    0.23 -27.18  0.59  -4.80    -2.22
+162   21   0.50     0  always  bills  10.23    0.54 -28.25  0.65  -0.64    -0.29
+171   21   0.50     1  always  bills  10.58    0.54 -29.40  0.73  -1.21    -0.71
+8 that beat SPY sharpe in 2012-19, on 2020-25:
+     dte  delta  tp50     filter   idle   cagr  sharpe  maxdd  beta  alpha  alpha_t    n  sharpe_train  cagr_train
+5      1   0.10     0    gex>1/3  bills   6.15    1.73  -1.93  0.02   2.94     4.10  466          1.37        1.93
+14     1   0.16     0    gex>1/3  bills   7.25    1.63  -2.49  0.03   3.78     3.86  463          1.29        2.37
+36     5   0.10     0     always  bills   4.19    0.26 -12.50  0.16  -0.72    -0.42  418          1.13        3.78
+52     5   0.10     1      iv>rv  bills   4.90    0.31 -12.41  0.23  -0.86    -0.46  769          1.07        4.16
+78     5   0.30     0    gex>1/3    spy  10.23    0.49 -33.03  0.74  -1.49    -0.52  326          1.08       11.16
+80     5   0.30     0      iv>rv    spy   8.13    0.46 -21.16  0.50  -0.84    -0.31  356          1.08        8.48
+139   21   0.16     1  above200d    spy  10.79    0.54 -30.34  0.69  -0.55    -0.19  224          1.11        8.77
+141   21   0.16     1    gex>1/3    spy   8.69    0.45 -30.24  0.62  -1.61    -0.57  211          1.15        9.36
+159   21   0.30     1    gex>1/3    spy   9.47    0.47 -31.69  0.72  -2.04    -0.89  190          1.13       10.97
+SPY {'cagr': np.float64(15.11), 'sharpe': np.float64(0.65), 'dd': np.float64(-33.7)}
+
+ (1, 0.1, 0, 'gex>1/3', 'bills') {'cagr': np.float64(6.15), 'sharpe': np.float64(1.73), 'dd': np.float64(-1.9)} median bid $ 0.21 mean premium % strike 0.05 sum pnl % strike 19.0 worst 3 [-1.95 -1.76 -1.47] on ['2020-02-24', '2024-12-18', '2025-10-10']
+   fill 0.01 worse {'cagr': np.float64(5.81), 'sharpe': np.float64(1.55), 'dd': np.float64(-1.9)}
+   fill 0.02 worse {'cagr': np.float64(5.48), 'sharpe': np.float64(1.38), 'dd': np.float64(-1.9)}
+   fill 0.05 worse {'cagr': np.float64(4.47), 'sharpe': np.float64(0.86), 'dd': np.float64(-1.9)}
+   2020-22 {'cagr': np.float64(4.7), 'sharpe': np.float64(2.36), 'dd': np.float64(-1.9)} 2023-25 {'cagr': np.float64(7.66), 'sharpe': np.float64(1.25), 'dd': np.float64(-1.8)}
+ excess per yr % 3.2
+   blend SPY 0.5 {'cagr': np.float64(11.13), 'sharpe': np.float64(0.78), 'dd': np.float64(-18.7)} vs SPY+bills {'cagr': np.float64(9.39), 'sharpe': np.float64(0.65), 'dd': np.float64(-17.9)} | 2012-19 {'cagr': np.float64(8.29), 'sharpe': np.float64(1.15), 'dd': np.float64(-9.8)} SPY+bills {'cagr': np.float64(7.64), 'sharpe': np.float64(1.07), 'dd': np.float64(-9.8)}
+   blend SPY 0.7 {'cagr': np.float64(12.85), 'sharpe': np.float64(0.71), 'dd': np.float64(-24.9)} vs SPY+bills {'cagr': np.float64(11.79), 'sharpe': np.float64(0.65), 'dd': np.float64(-24.5)} | 2012-19 {'cagr': np.float64(10.82), 'sharpe': np.float64(1.11), 'dd': np.float64(-13.7)} SPY+bills {'cagr': np.float64(10.42), 'sharpe': np.float64(1.07), 'dd': np.float64(-13.7)}
+
+ (1, 0.16, 0, 'gex>1/3', 'bills') {'cagr': np.float64(7.25), 'sharpe': np.float64(1.63), 'dd': np.float64(-2.5)} median bid $ 0.35 mean premium % strike 0.084 sum pnl % strike 25.2 worst 3 [-2.21 -2.05 -1.89] on ['2020-02-24', '2024-12-18', '2025-10-10']
+   fill 0.01 worse {'cagr': np.float64(6.91), 'sharpe': np.float64(1.51), 'dd': np.float64(-2.5)}
+   fill 0.02 worse {'cagr': np.float64(6.57), 'sharpe': np.float64(1.39), 'dd': np.float64(-2.5)}
+   fill 0.05 worse {'cagr': np.float64(5.56), 'sharpe': np.float64(1.02), 'dd': np.float64(-2.6)}
+   2020-22 {'cagr': np.float64(5.51), 'sharpe': np.float64(1.94), 'dd': np.float64(-2.3)} 2023-25 {'cagr': np.float64(9.06), 'sharpe': np.float64(1.38), 'dd': np.float64(-2.5)}
+ excess per yr % 4.25
+   blend SPY 0.5 {'cagr': np.float64(11.69), 'sharpe': np.float64(0.82), 'dd': np.float64(-18.9)} vs SPY+bills {'cagr': np.float64(9.39), 'sharpe': np.float64(0.65), 'dd': np.float64(-17.9)} | 2012-19 {'cagr': np.float64(8.52), 'sharpe': np.float64(1.17), 'dd': np.float64(-9.9)} SPY+bills {'cagr': np.float64(7.64), 'sharpe': np.float64(1.07), 'dd': np.float64(-9.8)}
+   blend SPY 0.7 {'cagr': np.float64(13.18), 'sharpe': np.float64(0.72), 'dd': np.float64(-25.0)} vs SPY+bills {'cagr': np.float64(11.79), 'sharpe': np.float64(0.65), 'dd': np.float64(-24.5)} | 2012-19 {'cagr': np.float64(10.95), 'sharpe': np.float64(1.12), 'dd': np.float64(-13.8)} SPY+bills {'cagr': np.float64(10.42), 'sharpe': np.float64(1.07), 'dd': np.float64(-13.7)}
+
+ (1, 0.1, 0, 'always', 'bills') {'cagr': np.float64(6.92), 'sharpe': np.float64(1.22), 'dd': np.float64(-6.1)} median bid $ 0.23 mean premium % strike 0.06 sum pnl % strike 23.5 worst 3 [-3.11 -2.89 -2.2 ] on ['2025-04-04', '2025-04-03', '2020-03-09']
+   fill 0.01 worse {'cagr': np.float64(6.42), 'sharpe': np.float64(1.08), 'dd': np.float64(-6.1)}
+   fill 0.02 worse {'cagr': np.float64(5.92), 'sharpe': np.float64(0.93), 'dd': np.float64(-6.1)}
+   fill 0.05 worse {'cagr': np.float64(4.45), 'sharpe': np.float64(0.5), 'dd': np.float64(-6.2)}
+   2020-22 {'cagr': np.float64(5.78), 'sharpe': np.float64(1.59), 'dd': np.float64(-3.9)} 2023-25 {'cagr': np.float64(8.09), 'sharpe': np.float64(0.89), 'dd': np.float64(-6.1)}
+ excess per yr % 3.95
+   blend SPY 0.5 {'cagr': np.float64(11.48), 'sharpe': np.float64(0.78), 'dd': np.float64(-19.1)} vs SPY+bills {'cagr': np.float64(9.39), 'sharpe': np.float64(0.65), 'dd': np.float64(-17.9)} | 2012-19 {'cagr': np.float64(8.23), 'sharpe': np.float64(1.11), 'dd': np.float64(-11.4)} SPY+bills {'cagr': np.float64(7.64), 'sharpe': np.float64(1.07), 'dd': np.float64(-9.8)}
+   blend SPY 0.7 {'cagr': np.float64(13.05), 'sharpe': np.float64(0.71), 'dd': np.float64(-25.2)} vs SPY+bills {'cagr': np.float64(11.79), 'sharpe': np.float64(0.65), 'dd': np.float64(-24.5)} | 2012-19 {'cagr': np.float64(10.77), 'sharpe': np.float64(1.09), 'dd': np.float64(-14.6)} SPY+bills {'cagr': np.float64(10.42), 'sharpe': np.float64(1.07), 'dd': np.float64(-13.7)}
+
+ (1, 0.16, 0, 'always', 'bills') {'cagr': np.float64(7.69), 'sharpe': np.float64(1.02), 'dd': np.float64(-7.7)} median bid $ 0.39 mean premium % strike 0.101 sum pnl % strike 28.1 worst 3 [-3.77 -3.52 -3.4 ] on ['2025-04-04', '2025-04-03', '2020-03-09']
+   fill 0.01 worse {'cagr': np.float64(7.19), 'sharpe': np.float64(0.92), 'dd': np.float64(-7.7)}
+   fill 0.02 worse {'cagr': np.float64(6.69), 'sharpe': np.float64(0.82), 'dd': np.float64(-7.8)}
+   fill 0.05 worse {'cagr': np.float64(5.21), 'sharpe': np.float64(0.52), 'dd': np.float64(-8.2)}
+   2020-22 {'cagr': np.float64(6.14), 'sharpe': np.float64(1.1), 'dd': np.float64(-7.5)} 2023-25 {'cagr': np.float64(9.29), 'sharpe': np.float64(0.93), 'dd': np.float64(-7.7)}
+ excess per yr % 4.73
+   blend SPY 0.5 {'cagr': np.float64(11.84), 'sharpe': np.float64(0.77), 'dd': np.float64(-20.2)} vs SPY+bills {'cagr': np.float64(9.39), 'sharpe': np.float64(0.65), 'dd': np.float64(-17.9)} | 2012-19 {'cagr': np.float64(8.34), 'sharpe': np.float64(1.09), 'dd': np.float64(-12.2)} SPY+bills {'cagr': np.float64(7.64), 'sharpe': np.float64(1.07), 'dd': np.float64(-9.8)}
+   blend SPY 0.7 {'cagr': np.float64(13.26), 'sharpe': np.float64(0.71), 'dd': np.float64(-25.8)} vs SPY+bills {'cagr': np.float64(11.79), 'sharpe': np.float64(0.65), 'dd': np.float64(-24.5)} | 2012-19 {'cagr': np.float64(10.84), 'sharpe': np.float64(1.08), 'dd': np.float64(-15.1)} SPY+bills {'cagr': np.float64(10.42), 'sharpe': np.float64(1.07), 'dd': np.float64(-13.7)}
+(1, 0.1, 0, 'gex>1/3', 'bills') median strike % below spot 1.21 loss if SPY falls 5/8/12% next day (% of account) [np.float64(3.8), np.float64(6.9), np.float64(10.9)]
+(1, 0.16, 0, 'always', 'bills') median strike % below spot 0.98 loss if SPY falls 5/8/12% next day (% of account) [np.float64(4.1), np.float64(7.1), np.float64(11.1)]
+SPY days <= -5% since 2012 [('2020-03-09', np.float64(-7.8)), ('2020-03-12', np.float64(-9.6)), ('2020-03-16', np.float64(-10.9)), ('2020-03-18', np.float64(-5.1)), ('2020-06-11', np.float64(-5.8)), ('2025-04-04', np.float64(-5.9))]

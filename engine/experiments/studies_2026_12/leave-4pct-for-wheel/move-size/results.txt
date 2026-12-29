@@ -1,0 +1,181 @@
+trades {'top<=2020': 166, 'top 2021+': 107, 'next<=2020': 336, 'next 2021+': 168} episodes {'top<=2020': 28, 'top 2021+': 20, 'next<=2020': 30, 'next 2021+': 13}
+
+highest gain in 21 sessions, % of trades
+       top<=2020  top 2021+  next<=2020  next 2021+
+mfe                                                
+<5          13.0       12.0        15.0        18.0
+5-10        25.0       21.0        12.0        20.0
+10-15       16.0       19.0        19.0        21.0
+15-20       16.0       18.0        16.0        20.0
+20+         30.0       30.0        37.0        21.0
+
+AUC: small move (peak <10%) vs big (20%+). 0.5 = no information, >0.5 = higher value means bigger move
+                    sign  top<=2020  top 2021+  next<=2020  next 2021+ 20+ hi/lo top<=2020 20+ hi/lo top 2021+ 20+ hi/lo next 2021+
+     best gain in 5 days       0.93       0.91        0.91        0.90                53/7               59/16                 43/9
+        QQQ off its high       0.07       0.37        0.10        0.33               10/57               28/31                11/28
+                     VIX       0.90       0.66        0.88        0.79               49/11              nan/30               nan/21
+                     VXN       0.90       0.67        0.89        0.81               49/11               48/25                60/12
+          QQQ 20d return       0.10       0.40        0.15        0.34               12/49               28/43                22/14
+   4% signals in 10 days       0.89       0.68        0.89        0.79               49/10               44/26                60/12
+     best gain in 3 days       0.89       0.87        0.83        0.89               51/10               58/11                 42/9
+  stock's 20d volatility       0.88       0.73        0.88        0.73               48/12               48/17                46/11
+             QQQ vs 200d       0.13       0.38        0.12        0.25               12/48               29/31                10/30
+  stock's 60d volatility       0.87       0.74        0.84        0.63               49/11               43/17                29/15
+  distance up to 50d avg       0.87       0.66        0.86        0.67               47/13               34/28                36/15
+      size of the 4% day       0.84       0.70        0.86        0.80               47/13               37/20                38/11
+       gain after 5 days       0.81       0.86        0.82        0.91               45/16               45/17                 32/8
+   5d gain vs volatility       0.80       0.84        0.83        0.87               46/14               44/19                30/10
+         days since high       0.23       0.35        0.28        0.45               19/42               23/37                18/25
+           last day drop       0.24       0.45        0.23        0.32               22/39               28/34                15/38
+       gain after 3 days       0.72       0.86        0.73        0.89               40/20               49/11                 34/9
+   3d gain vs volatility       0.72       0.80        0.75        0.86               37/23               47/12                 33/8
+       12-month strength       0.71       0.65        0.67        0.56               39/22               41/26                21/21
+           pullback size       0.30       0.46        0.27        0.31               23/37               27/36                13/35
+stock's own part of drop       0.70       0.54        0.63        0.55               34/27               31/29                21/21
+           4% day volume       0.69       0.56        0.57        0.66               35/25               32/28                28/16
+ distance up to 200d avg       0.68       0.48        0.74        0.63               36/24               19/35                25/18
+                    beta       0.36       0.63        0.38        0.52               23/37               36/25                23/20
+        days to pullback       0.38       0.43        0.40        0.29               24/40               27/34                11/38
+     worst dip in 3 days       0.40       0.71        0.49        0.73               25/35               40/16                29/10
+           depth of drop       0.43       0.45        0.39        0.36               23/37               34/27                15/24
+4% day vs own volatility       0.57       0.59        0.62        0.75               33/28               37/24                34/12
+     worst dip in 5 days       0.51       0.79        0.56        0.82               28/33               42/12                 32/3
+
+MEAN % PER TRADE over 21 sessions, freed cash earning 0.08%/session (difference vs +20%): ['top<=2020', 'top 2021+', 'next<=2020', 'next 2021+']
+fixed +5%                                                      |   4.4 (-2.8) |   4.6 (-4.5) |   3.5 (-4.5) |   3.5 (-2.1)
+fixed +7.5%                                                    |   4.3 (-2.9) |   5.7 (-3.4) |   4.7 (-3.4) |   4.2 (-1.4)
+fixed +10%                                                     |   5.0 (-2.1) |   7.1 (-2.0) |   5.8 (-2.3) |   4.9 (-0.7)
+fixed +12.5%                                                   |   5.8 (-1.4) |   7.9 (-1.2) |   6.7 (-1.3) |   5.2 (-0.5)
+fixed +15%                                                     |   6.2 (-0.9) |   8.4 (-0.7) |   7.2 (-0.8) |   5.5 (-0.1)
+fixed +20%                                                     |   7.2 (+0.0) |   9.1 (+0.0) |   8.0 (+0.0) |   5.6 (+0.0)
+fixed +25%                                                     |   7.1 (-0.0) |   9.0 (-0.1) |   8.8 (+0.7) |   6.0 (+0.4)
+fixed +30%                                                     |   6.7 (-0.4) |   9.0 (-0.1) |   8.8 (+0.8) |   6.2 (+0.6)
+fixed +40%                                                     |   6.4 (-0.7) |   9.1 (+0.0) |   8.8 (+0.7) |   6.0 (+0.4)
+fixed no target                                                |   6.4 (-0.8) |   8.9 (-0.2) |   8.5 (+0.5) |   6.1 (+0.4)
+per session held, fixed:  {'5%': {'top<=2020': 0.48, 'top 2021+': 0.46, 'next<=2020': 0.35, 'next 2021+': 0.29}, '10%': {'top<=2020': 0.35, 'top 2021+': 0.47, 'next<=2020': 0.45, 'next 2021+': 0.31}, '15%': {'top<=2020': 0.36, 'top 2021+': 0.47, 'next<=2020': 0.45, 'next 2021+': 0.3}, '20%': {'top<=2020': 0.38, 'top 2021+': 0.47, 'next<=2020': 0.45, 'next 2021+': 0.28}, '30%': {'top<=2020': 0.33, 'top 2021+': 0.44, 'next<=2020': 0.44, 'next 2021+': 0.3}}
+
+ADAPTIVE: variants 724 | difference vs fixed +20%, chosen on top<=2020
+                                                  rule  top<=2020  top 2021+  next<=2020  next 2021+
+      QQQ off its high high (cut -14.6): +5%, else 20%       1.22      -1.11       -0.16        0.33
+      QQQ off its high high (cut -10.9): +5%, else 20%       1.14      -0.69        0.28       -0.04
+        QQQ 20d return high (cut -10.9): +5%, else 20%       0.93      -3.78       -0.54       -2.49
+     4% signals in 10 days low (cut 21): +5%, else 20%       0.89      -2.25       -0.09       -0.11
+           QQQ vs 200d high (cut -6.44): +5%, else 20%       0.84      -1.24       -0.30        0.47
+                     VIX low (cut 41.9): +5%, else 20%       0.83      -4.49       -0.15       -2.15
+                     VXN low (cut 41.6): +5%, else 20%       0.83      -2.27       -0.15       -0.19
+        QQQ 20d return high (cut -5.76): +5%, else 20%       0.79      -3.13       -0.04       -2.17
+best gain in 3 days low (cut 4.98): then +5%, else 20%       0.73      -1.36       -1.15       -0.25
+      size of the 4% day low (cut 5.32): +5%, else 20%       0.69      -0.70       -0.10        0.30
+      4% signals in 10 days low (cut 8): +5%, else 20%       0.67      -0.79        0.06        0.15
+best gain in 5 days low (cut 6.58): then +5%, else 20%       0.66      -1.97       -0.68       -0.65
+
+best that only LOWER the target
+                                                  rule  top<=2020  top 2021+  next<=2020  next 2021+
+      QQQ off its high high (cut -14.6): +5%, else 20%       1.22      -1.11       -0.16        0.33
+      QQQ off its high high (cut -10.9): +5%, else 20%       1.14      -0.69        0.28       -0.04
+        QQQ 20d return high (cut -10.9): +5%, else 20%       0.93      -3.78       -0.54       -2.49
+     4% signals in 10 days low (cut 21): +5%, else 20%       0.89      -2.25       -0.09       -0.11
+           QQQ vs 200d high (cut -6.44): +5%, else 20%       0.84      -1.24       -0.30        0.47
+                     VIX low (cut 41.9): +5%, else 20%       0.83      -4.49       -0.15       -2.15
+                     VXN low (cut 41.6): +5%, else 20%       0.83      -2.27       -0.15       -0.19
+        QQQ 20d return high (cut -5.76): +5%, else 20%       0.79      -3.13       -0.04       -2.17
+best gain in 3 days low (cut 4.98): then +5%, else 20%       0.73      -1.36       -1.15       -0.25
+      size of the 4% day low (cut 5.32): +5%, else 20%       0.69      -0.70       -0.10        0.30
+      4% signals in 10 days low (cut 8): +5%, else 20%       0.67      -0.79        0.06        0.15
+best gain in 5 days low (cut 6.58): then +5%, else 20%       0.66      -1.97       -0.68       -0.65
+
+best volatility-scaled
+                                 rule  top<=2020  top 2021+  next<=2020  next 2021+
+target = 0.5 x volj x sqrt(21), 5-30%      -0.12      -2.29       -1.04       -0.93
+       target = 0.5 x volj x sqrt(21)      -0.13      -2.20       -1.05       -0.96
+   target = 1 x vol x sqrt(21), 5-30%      -0.34      -0.85       -0.52       -0.03
+          target = 1 x vol x sqrt(21)      -0.34      -0.86       -0.52       -0.03
+ target = 2.5 x vol x sqrt(21), 5-30%      -0.35      -0.17        0.79        0.51
+target = 1.25 x vol x sqrt(21), 5-30%      -0.37      -0.08        0.03        0.50
+share beating +20%: {'top<=2020': '8%', 'top 2021+': '13%', 'next<=2020': '28%', 'next 2021+': '45%'} positive in all four: 7
+                                                 rule  top<=2020  top 2021+  next<=2020  next 2021+
+       days since high high (cut 144): +30%, else 20%       0.12       0.04        0.12        0.20
+        days since high high (cut 93): +30%, else 20%       0.12       0.06        0.18        0.24
+         pullback size low (cut -6.3): +30%, else 20%       0.09       0.33        0.40        0.29
+distance up to 50d avg low (cut 17.6): +30%, else 20%       0.04       0.10        0.02        0.03
+          QQQ vs 200d low (cut -9.25): +30%, else 20%       0.01       0.00        0.48        0.64
+distance up to 50d avg low (cut 20.9): +30%, else 20%       0.00       0.08        0.03        0.17
+stock's 20d volatility low (cut 3.16): +30%, else 20%       0.00       0.01        0.01        0.17
+rank corr early top vs late top 0.39
+
+90% ranges for the leaders, difference vs +20%
+QQQ off its high high (cut -14.6): +5%, else 20% {'top<=2020': [0.5, 2.1], 'top 2021+': [-2.6, 0.0], 'next<=2020': [-1.5, 0.9], 'next 2021+': [-1.0, 1.3]}
+QQQ off its high high (cut -10.9): +5%, else 20% {'top<=2020': [0.5, 2.1], 'top 2021+': [-2.1, 0.4], 'next<=2020': [-0.4, 1.2], 'next 2021+': [-0.8, 0.4]}
+QQQ 20d return high (cut -10.9): +5%, else 20% {'top<=2020': [-0.0, 1.8], 'top 2021+': [-6.2, -0.4], 'next<=2020': [-1.9, 0.7], 'next 2021+': [-4.2, -0.3]}
+QQQ off its high high (cut -14.6): +5%, else 20% {'top<=2020': [0.5, 2.1], 'top 2021+': [-2.5, 0.0], 'next<=2020': [-1.5, 0.9], 'next 2021+': [-1.0, 1.3]}
+QQQ off its high high (cut -10.9): +5%, else 20% {'top<=2020': [0.6, 2.0], 'top 2021+': [-2.1, 0.4], 'next<=2020': [-0.4, 1.1], 'next 2021+': [-0.8, 0.4]}
+target = 0.5 x volj x sqrt(21), 5-30% {'top<=2020': [-0.8, 0.7], 'top 2021+': [-4.1, -0.1], 'next<=2020': [-2.0, -0.0], 'next 2021+': [-2.2, 0.8]}
+
+MODEL forecasts the peak gain, refit each year on trades closed before it
+ridge     | top<=2020 n108 AUC 0.86 low forecast->10% -0.7, target=forecast -0.9 | top 2021+ n107 AUC 0.72 low forecast->10% -1.4, target=forecast -1.0 | next<=2020 n237 AUC 0.86 low forecast->10% -1.0, target=forecast -0.4 | next 2021+ n168 AUC 0.76 low forecast->10% -0.2, target=forecast +0.3
+trees     | top<=2020 n108 AUC 0.87 low forecast->10% -0.9, target=forecast -1.2 | top 2021+ n107 AUC 0.67 low forecast->10% -1.8, target=forecast -1.3 | next<=2020 n237 AUC 0.86 low forecast->10% -0.4, target=forecast -1.1 | next 2021+ n168 AUC 0.74 low forecast->10% -0.1, target=forecast -0.2
+ridge+5d  | top<=2020 n108 AUC 0.96 low forecast->10% -0.3, target=forecast -0.4 | top 2021+ n107 AUC 0.92 low forecast->10% -1.5, target=forecast -0.5 | next<=2020 n237 AUC 0.98 low forecast->10% -0.4, target=forecast +0.2 | next 2021+ n168 AUC 0.94 low forecast->10% -0.2, target=forecast +0.3
+trees+5d  | top<=2020 n108 AUC 0.92 low forecast->10% -0.4, target=forecast -1.0 | top 2021+ n107 AUC 0.91 low forecast->10% -0.6, target=forecast -1.1 | next<=2020 n237 AUC 0.93 low forecast->10% -0.4, target=forecast -1.3 | next 2021+ n168 AUC 0.88 low forecast->10% -0.2, target=forecast -0.4
+cuts {'qdd': np.float64(-14.56), 'vxn': np.float64(41.61), 'volj': np.float64(3.7), 'sigday': np.float64(6.24)}
+       set       grp   n  small  mid  big  +5%  +10%  +15%  +20%  +30%  loss10  win
+ top<=2020   0 signs  48   72.9 20.8  6.2  1.8  -0.7  -0.0  -0.1  -0.2    14.6 52.1
+ top<=2020 1-2 signs  50   46.0 36.0 18.0  3.8   2.9   2.3   3.2   3.2    10.0 58.0
+ top<=2020 3-4 signs  68    7.4 36.8 55.9  6.7  10.7  13.5  15.2  14.2     1.5 92.6
+ top 2021+   0 signs  18   66.7 11.1 22.2  1.4   0.8   1.4   2.3   2.5    11.1 50.0
+ top 2021+ 1-2 signs  58   37.9 39.7 22.4  4.6   7.0   7.5   7.4   7.1     6.9 72.4
+ top 2021+ 3-4 signs  31    6.5 45.2 48.4  6.5  11.0  14.0  16.2  16.3     0.0 96.8
+next<=2020   0 signs  85   52.9 40.0  7.1  0.1   0.4   1.2   0.7   0.8    20.0 54.1
+next<=2020 1-2 signs  82   46.3 31.7 22.0  1.6   1.7   2.0   2.4   2.2    18.3 53.7
+next<=2020 3-4 signs 169    5.9 34.9 59.2  6.2  10.4  12.8  14.5  16.1     2.4 91.7
+next 2021+   0 signs  52   51.9 38.5  9.6  1.8   2.4   2.2   1.4   1.2    17.3 51.9
+next 2021+ 1-2 signs  75   38.7 49.3 12.0  3.8   5.2   4.6   4.1   4.6    12.0 73.3
+next 2021+ 3-4 signs  41   17.1 31.7 51.2  5.0   7.7  11.5  13.8  15.7     4.9 87.8
+ ALL 2021+   0 signs  70   55.7 31.4 12.9  1.7   2.0   2.0   1.7   1.5    15.7 51.4
+ ALL 2021+ 1-2 signs 133   38.3 45.1 16.5  4.2   6.0   5.9   5.5   5.7     9.8 72.9
+ ALL 2021+ 3-4 signs  72   12.5 37.5 50.0  5.6   9.2  12.6  14.8  16.0     2.8 91.7
+ALL <=2020   0 signs 133   60.2 33.1  6.8  0.7  -0.0   0.8   0.4   0.4    18.0 53.4
+ALL <=2020 1-2 signs 132   46.2 33.3 20.5  2.5   2.2   2.1   2.7   2.6    15.2 55.3
+ALL <=2020 3-4 signs 237    6.3 35.4 58.2  6.3  10.5  13.0  14.7  15.5     2.1 92.0
+score AUC late 0.77
+high5 top<=2020 AUC for a further +10% from day 5: 0.59 | rest of trade, weak third 2.7 vs strong third 5.5
+high5 top 2021+ AUC for a further +10% from day 5: 0.40 | rest of trade, weak third 6.4 vs strong third 4.8
+high5 next<=2020 AUC for a further +10% from day 5: 0.53 | rest of trade, weak third 6.4 vs strong third 8.4
+high5 next 2021+ AUC for a further +10% from day 5: 0.49 | rest of trade, weak third 2.5 vs strong third 4.3
+gain5 top<=2020 AUC for a further +10% from day 5: 0.39 | rest of trade, weak third 8.9 vs strong third 3.4
+gain5 top 2021+ AUC for a further +10% from day 5: 0.34 | rest of trade, weak third 8.6 vs strong third 3.5
+gain5 next<=2020 AUC for a further +10% from day 5: 0.38 | rest of trade, weak third 13.8 vs strong third 4.2
+gain5 next 2021+ AUC for a further +10% from day 5: 0.44 | rest of trade, weak third 2.8 vs strong third 2.8
+top<=2020 +5% vs +20%: gain on trades peaking <10% +6.4 (n63), cost on trades peaking 20%+ -14.3 (n50) ; top<=2020 +10% vs +20%: gain on trades peaking <10% +0.0 (n63), cost on trades peaking 20%+ -9.2 (n50) ; 
+top 2021+ +5% vs +20%: gain on trades peaking <10% +2.9 (n36), cost on trades peaking 20%+ -14.7 (n32) ; top 2021+ +10% vs +20%: gain on trades peaking <10% +0.0 (n36), cost on trades peaking 20%+ -8.8 (n32) ; 
+next<=2020 +5% vs +20%: gain on trades peaking <10% +4.5 (n93), cost on trades peaking 20%+ -14.4 (n124) ; next<=2020 +10% vs +20%: gain on trades peaking <10% +0.0 (n93), cost on trades peaking 20%+ -9.3 (n124) ; 
+next 2021+ +5% vs +20%: gain on trades peaking <10% +3.8 (n63), cost on trades peaking 20%+ -14.1 (n35) ; next 2021+ +10% vs +20%: gain on trades peaking <10% +0.0 (n63), cost on trades peaking 20%+ -9.3 (n35) ; 
+repo-logged trades (r with the live exit):
+                  n     r   big
+sc        d_in                 
+0 signs   False   7   8.6  28.6
+          True   16   3.4  25.0
+1-2 signs False   9   6.3  22.2
+          True   39   8.4  25.6
+3-4 signs False  45  16.3  62.2
+          True   24  16.7  45.8
+same-month AUC stock's 20d volatility 0.71 months 17
+same-month AUC size of the 4% day 0.7 months 17
+same-month AUC 4% day volume 0.6 months 17
+same-month AUC 12-month strength 0.61 months 17
+same-month AUC beta 0.52 months 17
+hand check GS 2025-04-11 open 487.0 max high 21 603.3699951171875 mfe 23.9 code 23.9 | 20d vol 4.384 4.384 | signal 2025-04-09 11.82 11.82
+today: QQQ off high -11.2 VXN 21.760000228881836
+late 0 (np.float64(1.7), [-0.8, 4.3], 'n70 months31') biggest month {Period('2025-03', 'M'): 9, Period('2022-02', 'M'): 7, Period('2026-03', 'M'): 6}
+late 1-2 (np.float64(5.5), [2.9, 7.8], 'n133 months32') biggest month {Period('2022-03', 'M'): 22, Period('2022-10', 'M'): 20, Period('2022-07', 'M'): 10}
+late 3-4 (np.float64(14.8), [2.7, 16.7], 'n72 months8') biggest month {Period('2025-04', 'M'): 52, Period('2026-11', 'M'): 8, Period('2022-05', 'M'): 5}
+early 0 (np.float64(0.4), [-2.4, 3.1], 'n133 months51') biggest month {Period('2015-09', 'M'): 12, Period('2016-01', 'M'): 11, Period('2016-02', 'M'): 9}
+early 3-4 (np.float64(14.7), [8.0, 19.7], 'n237 months4') biggest month {Period('2020-03', 'M'): 147, Period('2020-04', 'M'): 53, Period('2011-08', 'M'): 36}
+late 3-4 without 2025-04 (np.float64(7.7), [-2.3, 11.7], 'n20 months7')
+late, 3-4 minus 0 signs 13.1 [-1.7 16.3]
+vs wheel, signs 0 2017-20 n 33 trade -2.9 wheel -1.3, trade won 58%
+vs wheel, signs 0 2021+ n 51 trade -0.2 wheel 1.0, trade won 47%
+vs wheel, signs 1-2 2017-20 n 35 trade 1.3 wheel 3.8, trade won 46%
+vs wheel, signs 1-2 2021+ n 119 trade 6.1 wheel 1.3, trade won 69%
+vs wheel, signs 3-4 2017-20 n 200 trade 16.0 wheel 3.8, trade won 90%
+vs wheel, signs 3-4 2021+ n 64 trade 14.8 wheel 2.1, trade won 91%
+last 25 sessions: VXN max 38.529998779296875 QQQ off high min -17.5

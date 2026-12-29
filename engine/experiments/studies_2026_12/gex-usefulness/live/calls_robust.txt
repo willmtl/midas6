@@ -1,0 +1,5 @@
+all skipped (np.float64(0.087), np.float64(0.047)) days 17
+2012-12-28 skip only this day (np.float64(0.014), np.float64(-0.0)) | skip all but this day (np.float64(0.073), np.float64(0.047))
+2012-12-31 skip only this day (np.float64(0.0), np.float64(0.0)) | skip all but this day (np.float64(0.086), np.float64(0.047))
+2014-03-25 skip only this day (np.float64(-0.005), np.float64(-0.0)) | skip all but this day (np.float64(0.092), np.float64(0.047))
+2019-09-04 skip only this day (np.float64(0.077), np.float64(0.047)) | skip all but this day (np.float64(0.011), np.float64(-0.0))

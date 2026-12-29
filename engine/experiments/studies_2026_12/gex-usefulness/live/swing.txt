@@ -1,0 +1,13 @@
+missing {}
+
+S&P gamma low third: trades 144, low share 0.78; mean % low 10.94 (n 113, win 0.83), other 2.53 (n 31, win 0.55)
+  CAGR/Sharpe/maxDD 2012-19 | 2020+ | all
+  every signal       -0.6/-0.09/-13.6 |   8.8/0.72/-12.3 |   3.8/0.43/-13.6
+  skip low gamma     -0.4/-0.18/ -8.3 |   2.4/0.46/ -9.3 |   0.9/0.24/ -9.3
+  skip high gamma    -0.2/-0.02/-11.2 |   7.0/0.65/-11.7 |   3.2/0.41/-14.1
+
+QQQ gamma<0: trades 138, low share 0.82; mean % low 9.21 (n 113, win 0.77), other 10.15 (n 25, win 0.76)
+  CAGR/Sharpe/maxDD 2012-19 | 2020+ | all
+  every signal       -0.6/-0.09/-13.6 |   9.6/0.76/-12.3 |   3.7/0.43/-13.6
+  skip low gamma      0.2/0.13/ -4.0 |   3.0/0.73/ -6.6 |   1.4/0.48/ -6.6
+  skip high gamma    -0.8/-0.14/-12.7 |   7.5/0.63/-12.3 |   2.7/0.34/-15.6

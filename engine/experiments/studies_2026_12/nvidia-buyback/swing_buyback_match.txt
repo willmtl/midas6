@@ -1,0 +1,17 @@
+trades 180 names 92 n 180 mean +10.6% med +13.9% win 81%
+trades whose name has ANY parsed authorization ever 33 names 20
+30 0 | match n 0 | rest n 180 mean +10.6% med +13.9% win 81% | same names only n 33 mean +11.2% med +13.1% win 88%
+30 0.02 | match n 0 | rest n 180 mean +10.6% med +13.9% win 81% | same names only n 33 mean +11.2% med +13.1% win 88%
+30 0.05 | match n 0 | rest n 180 mean +10.6% med +13.9% win 81% | same names only n 33 mean +11.2% med +13.1% win 88%
+90 0 | match n 0 | rest n 180 mean +10.6% med +13.9% win 81% | same names only n 33 mean +11.2% med +13.1% win 88%
+90 0.02 | match n 0 | rest n 180 mean +10.6% med +13.9% win 81% | same names only n 33 mean +11.2% med +13.1% win 88%
+90 0.05 | match n 0 | rest n 180 mean +10.6% med +13.9% win 81% | same names only n 33 mean +11.2% med +13.1% win 88%
+180 0 | match n 2 mean +16.9% med +16.9% win 100% | rest n 178 mean +10.5% med +13.8% win 80% | same names only n 31 mean +10.8% med +12.9% win 87%
+180 0.02 | match n 2 mean +16.9% med +16.9% win 100% | rest n 178 mean +10.5% med +13.8% win 80% | same names only n 31 mean +10.8% med +12.9% win 87%
+180 0.05 | match n 2 mean +16.9% med +16.9% win 100% | rest n 178 mean +10.5% med +13.8% win 80% | same names only n 31 mean +10.8% med +12.9% win 87%
+365 0 | match n 2 mean +16.9% med +16.9% win 100% | rest n 178 mean +10.5% med +13.8% win 80% | same names only n 31 mean +10.8% med +12.9% win 87%
+365 0.02 | match n 2 mean +16.9% med +16.9% win 100% | rest n 178 mean +10.5% med +13.8% win 80% | same names only n 31 mean +10.8% med +12.9% win 87%
+365 0.05 | match n 2 mean +16.9% med +16.9% win 100% | rest n 178 mean +10.5% med +13.8% win 80% | same names only n 31 mean +10.8% med +12.9% win 87%
+t SBUX        7 TSLA        5 CRM         4 BAC         4 INTU        4 LRCX        4 WFC         4 MS          4 GE          4 GOOG        4 ADBE        3 BA          3 FCX         3 FB_old      3 GM          3 INTC        3 META        3 JD          3 GOOGL       3 JPM         3 SCHW        3 TGT         3 SHOP        3 GS          3 NFLX        3 AMZN        2 CHK         2 AXP         2 NOW         2 ORCL        2 AAPL        2 C           2 CCL         2 MMM         2 TXN         2 PFE         2 PDD         2 MA          2 NKE         2 TSM         2 XYZ         2 CSCO        2 CAT         2 CVS         2 ACN         2 AGN         2 FIS         2 LULU        2 XPEV        2 DAL         1 DHR         1 DE          1 AIG         1 APP         1 ABNB        1 AAL         1 ASML        1 COP         1 CMG         1 AVGO        1 DVN         1 DIS         1 MRNA        1 MRK         1 ISRG        1 KO          1 LUV         1 LOW         1 EBAY        1 FI          1 ETN         1 F           1 FISV        1 FDX         1 LMT         1 FISV_old    1 SE          1 PYPL        1 QCOM        1 RAD         1 NVDA        1 MU          1 PANW        1 SNPS        1 TMO         1 TMUS        1 SPOT        1 T           1 W           1 UNP         1 UAL         1 WYNN        1
+       t       d_in         r
+10  NVDA 2018-11-13 -0.229721

@@ -1,0 +1,35 @@
+volume split, live-like 4% rule, pullback entry, 2006-20 | 2021-26
+0-1 | n 19 mean -2.6 win 32 bad 37 | n 3 mean -2.7 win 0 bad 0
+1-1.3 | n 45 mean -2.1 win 47 bad 29 | n 28 mean +7.3 win 68 bad 11
+1.3-1.6 | n 48 mean +6.5 win 73 bad 6 | n 16 mean +9.6 win 94 bad 0
+1.6-99 | n 77 mean +4.5 win 68 bad 14 | n 44 mean +11.2 win 84 bad 5
+0-1.3 | n 64 mean -2.3 win 42 bad 31 | n 31 mean +6.3 win 61 bad 10
+1.3-99 | n 125 mean +5.2 win 70 bad 11 | n 60 mean +10.8 win 87 bad 3
+high minus low volume, months resampled 06-20 [ 2.9  7.  11.1] P<=0 0.004
+high minus low volume, months resampled 21-26 [-2.   3.8  8.8] P<=0 0.134
+high minus low volume, months resampled all [2.6 6.2 9.5] P<=0 0.002
+
+wheel  31.3/1.83/ -9.6  33.2/1.91/ -9.1  28.9/1.73/ -9.6
+base 6% x5             36.9/1.84/-10.7   40.7/1.91/ -9.9   32.0/1.74/-10.7  | sleeve alone excess Sharpe 06-20, 21+: 0.05 1.11
+vol>=1.0 6% x5         37.0/1.84/-10.7   40.9/1.92/ -9.9   32.0/1.74/-10.7  | sleeve alone excess Sharpe 06-20, 21+: 0.12 1.15
+vol>=1.15 6% x5        37.5/1.89/ -9.9   40.1/1.89/ -9.9   34.2/1.91/ -9.4  | sleeve alone excess Sharpe 06-20, 21+: 0.10 1.45
+vol>=1.3 6% x5         36.5/1.88/ -9.9   38.6/1.86/ -9.9   33.7/1.90/ -8.5  | sleeve alone excess Sharpe 06-20, 21+: 0.21 1.36
+vol>=1.5 6% x5         35.5/1.87/ -9.7   37.5/1.87/ -9.7   32.9/1.87/ -8.5  | sleeve alone excess Sharpe 06-20, 21+: 0.11 1.29
+vol>=1.3 8% x5         38.2/1.87/-11.5   40.4/1.84/-11.5   35.4/1.95/ -8.4  | sleeve alone excess Sharpe 06-20, 21+: 0.21 1.36
+low volume only        33.5/1.84/-11.5   36.6/1.99/ -9.5   29.5/1.64/-11.5  | sleeve alone excess Sharpe 06-20, 21+: -0.24 0.63
+
+stack  43.8/2.33/-11.0  46.0/2.50/ -6.0  41.0/2.12/ -8.9
+base 6% x5             50.1/2.35/-11.0   54.5/2.48/ -7.0   44.5/2.17/ -9.0  | sleeve alone excess Sharpe 06-20, 21+: 0.05 1.11
+vol>=1.0 6% x5         50.2/2.35/-11.0   54.7/2.49/ -7.0   44.5/2.17/ -9.0  | sleeve alone excess Sharpe 06-20, 21+: 0.12 1.15
+vol>=1.15 6% x5        50.7/2.40/-11.0   53.8/2.46/ -7.0   46.8/2.31/ -9.3  | sleeve alone excess Sharpe 06-20, 21+: 0.10 1.45
+vol>=1.3 6% x5         49.6/2.38/-11.0   52.1/2.43/ -7.0   46.3/2.30/ -9.3  | sleeve alone excess Sharpe 06-20, 21+: 0.21 1.36
+vol>=1.5 6% x5         48.4/2.36/-11.0   50.8/2.43/ -7.4   45.4/2.26/ -9.3  | sleeve alone excess Sharpe 06-20, 21+: 0.11 1.29
+vol>=1.3 8% x5         51.5/2.37/-11.0   54.2/2.39/ -8.2   48.1/2.34/ -9.5  | sleeve alone excess Sharpe 06-20, 21+: 0.21 1.36
+low volume only        46.2/2.36/-11.0   49.9/2.61/ -6.1   41.7/2.07/ -9.0  | sleeve alone excess Sharpe 06-20, 21+: -0.24 0.63
+/home/user/willmtl/midas6/engine/RESEARCH_LOG.md:14884:TODO (other machine): PIT 2018+ cash-switch portfolio N=10 for {2%, 3%, 4%} x {any, vol >= 1.3x}; adopt only if it beats the
+/home/user/willmtl/midas6/engine/RESEARCH_LOG.md:14919:### 2026-12-22 Scanner shows volume; extra filters on 2% / 3% / 4% up days with volume >= 1.3x (scratchpad smallday.py, ST 1999+)
+/home/user/willmtl/midas6/engine/RESEARCH_LOG.md:14922:Filters at the signal close, on top of volume >= 1.3x (2nd-dip rules, 1.5x std floor; exit +20% / 21d / no stop). Per trade
+/home/user/willmtl/midas6/engine/RESEARCH_LOG.md:15184:Same trades as above, vol >= 1.3x, +20% target / day-21 close. win rate pre-2021 (n) / 2021+ (n) shown to reject one-era filters. "cluster" = BUY signals across the 85 names in the 7 days up to the signal (washout breadth).
+/home/user/willmtl/midas6/engine/reports/stack_sleeve500.md:9:- Filter = volume ≥ 1.3× its 50-day average, close above the prior high, and QQQ below its 20-day mean.
+
+[exited with code 0]

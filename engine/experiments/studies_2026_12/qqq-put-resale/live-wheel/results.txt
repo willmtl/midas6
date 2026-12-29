@@ -1,0 +1,86 @@
+signal days share {'2011-19': np.float64(0.088), '2020-25': np.float64(0.096)} blocked {'2011-19': np.float64(0.42), '2020-25': np.float64(0.44)}
+check vs log 29.09/1.53/-13.77 (to Dec 2026): {'cagr': 26.08, 'sharpe': 1.2, 'dd': -15.25}
+
+ 2011-19 QQQ {'cagr': 17.37, 'sharpe': 0.99, 'dd': -22.79}
+skip0 live       7.0  0.59  -16.8 assigned 23 calls  37 | other starts CAGR [6.9 8.2 8.7] Sharpe [0.57 0.7  0.75]
+skip0 floor     11.4  0.75  -20.6 assigned  9 calls  36 | other starts CAGR [11.4 11.5 12.1] Sharpe [0.74 0.8  0.84]
+skip0 always     4.7  0.52  -13.8 assigned 31 calls  52 | other starts CAGR [4.5 5.4 6. ] Sharpe [0.49 0.63 0.69]
+skip0 recover   10.2  0.88  -20.6 assigned 27 calls   0 | other starts CAGR [ 9.9 10.1 10.3] Sharpe [0.83 0.86 0.88]
+skip0 never     17.0  1.01  -21.8 assigned  1 calls   0 | other starts CAGR [17.  17.4 19. ] Sharpe [1.01 1.08 1.17]
+skip0 dump       4.3  0.57  -17.1 assigned 32 calls   0 | other starts CAGR [3.6 4.  4.3] Sharpe [0.47 0.53 0.57]
+skip1 live       4.8  0.46  -16.0 assigned 15 calls  26 | other starts CAGR [4.7 6.  6.5] Sharpe [0.45 0.61 0.68]
+skip1 floor     10.5  0.74  -20.7 assigned 12 calls  41 | other starts CAGR [10.4 10.6 10.8] Sharpe [0.74 0.82 0.86]
+skip1 always     4.5  0.55  -12.8 assigned 22 calls  38 | other starts CAGR [4.4 4.9 5.5] Sharpe [0.54 0.65 0.73]
+skip1 recover    7.0  0.69  -20.6 assigned 18 calls   0 | other starts CAGR [6.7 6.9 7.2] Sharpe [0.63 0.66 0.69]
+skip1 never     16.9  1.00  -21.8 assigned  1 calls   0 | other starts CAGR [16.4 17.2 19. ] Sharpe [1.   1.06 1.18]
+skip1 dump       4.1  0.64  -11.2 assigned 21 calls   0 | other starts CAGR [3.4 3.8 4.1] Sharpe [0.5  0.58 0.64]
+
+ 2020-25 QQQ {'cagr': 20.37, 'sharpe': 0.75, 'dd': -35.12}
+skip0 live      26.0  1.24  -15.3 assigned 21 calls  34 | other starts CAGR [18.1 18.5 25.3] Sharpe [0.94 0.97 1.19]
+skip0 floor     22.2  0.91  -34.0 assigned  9 calls  26 | other starts CAGR [13.2 14.8 21.5] Sharpe [0.54 0.63 0.87]
+skip0 always     9.8  0.58  -15.7 assigned 27 calls  53 | other starts CAGR [8.  8.8 9.9] Sharpe [0.42 0.5  0.61]
+skip0 recover   11.2  0.51  -33.3 assigned 16 calls   0 | other starts CAGR [ 8.9  9.9 11.1] Sharpe [0.36 0.43 0.49]
+skip0 never     23.9  0.92  -34.5 assigned  1 calls   0 | other starts CAGR [14.6 16.1 23.2] Sharpe [0.58 0.65 0.89]
+skip0 dump      10.3  0.72  -14.4 assigned 32 calls   0 | other starts CAGR [ 9.4  9.9 10.8] Sharpe [0.61 0.7  0.82]
+skip1 live      24.9  1.33  -11.3 assigned 15 calls  20 | other starts CAGR [16.7 17.6 24.2] Sharpe [1.05 1.08 1.27]
+skip1 floor     21.0  0.88  -32.9 assigned  7 calls  21 | other starts CAGR [13.3 14.9 20.3] Sharpe [0.56 0.65 0.85]
+skip1 always     9.9  0.69  -12.4 assigned 18 calls  30 | other starts CAGR [9.2 9.6 9.9] Sharpe [0.6  0.68 0.75]
+skip1 recover    8.6  0.40  -33.2 assigned 15 calls   0 | other starts CAGR [7.4 7.9 8.4] Sharpe [0.32 0.35 0.37]
+skip1 never     23.9  0.92  -34.5 assigned  1 calls   0 | other starts CAGR [14.4 15.8 23.2] Sharpe [0.58 0.64 0.89]
+skip1 dump       7.0  0.48  -14.5 assigned 22 calls   0 | other starts CAGR [6.3 7.3 7.8] Sharpe [0.39 0.51 0.58]
+2011-19 signal 168 days 46 months; call adds % of spot per week -0.389 90% [-0.64 -0.15] QQQ move 0.77
+2011-19 other  1805 days 105 months; call adds % of spot per week -0.155 90% [-0.25 -0.06] QQQ move 0.29
+2020-25 signal 139 days 30 months; call adds % of spot per week 0.073 90% [-0.29  0.4 ] QQQ move -0.01
+2020-25 other  1335 days 72 months; call adds % of spot per week -0.14 90% [-0.26 -0.02] QQQ move 0.41
+2011-19 live noskip {2011: -4.2, 2012: 3.2, 2013: 24.3, 2014: 2.6, 2015: 6.1, 2016: 1.6, 2017: 23.4, 2018: -5.9, 2019: 14.6}
+ live skip {2011: -5.4, 2012: 4.8, 2013: 8.3, 2014: 0.5, 2015: 4.9, 2016: 1.0, 2017: 21.2, 2018: -6.7, 2019: 16.7}
+ QQQ {2011: -2.2, 2012: 18.1, 2013: 36.6, 2014: 19.2, 2015: 9.4, 2016: 7.1, 2017: 32.7, 2018: -0.1, 2019: 39.0}
+ beta 0.55 alpha %/yr -2.4 t -1.03
+ days a put / call was available 0.927 0.896 by year {2011: 0.72, 2012: 0.74, 2013: 0.94, 2014: 0.95, 2015: 0.98, 2016: 1.0, 2017: 1.0, 2018: 0.98, 2019: 0.99}
+2020-25 live noskip {2020: 65.0, 2021: 13.8, 2022: 0.3, 2023: 36.0, 2024: 13.5, 2025: 31.1}
+ live skip {2020: 62.6, 2021: 10.1, 2022: 4.5, 2023: 27.8, 2024: 10.0, 2025: 37.9}
+ QQQ {2020: 46.0, 2021: 27.4, 2022: -32.6, 2023: 54.9, 2024: 25.6, 2025: 19.9}
+ beta 0.59 alpha %/yr 10.7 t 2.7
+ days a put / call was available 0.99 0.988 by year {2020: 0.97, 2021: 0.98, 2022: 1.0, 2023: 1.0, 2024: 1.0, 2025: 0.99}
+2011-19 live mid fills, no fees {'cagr': 7.64, 'sharpe': 0.65, 'dd': -16.21}
+2011-19 never mid fills, no fees {'cagr': 17.05, 'sharpe': 1.01, 'dd': -21.78}
+2020-25 live mid fills, no fees {'cagr': 27.22, 'sharpe': 1.31, 'dd': -13.78}
+2020-25 never mid fills, no fees {'cagr': 23.8, 'sharpe': 0.92, 'dd': -34.51}
+2011 2015 live {'cagr': 6.38, 'sharpe': 0.61, 'dd': -16.05} QQQ {'cagr': 18.36, 'sharpe': 1.08, 'dd': -16.09}
+2015 2020 live {'cagr': 7.53, 'sharpe': 0.57, 'dd': -16.77} QQQ {'cagr': 16.73, 'sharpe': 0.93, 'dd': -22.79}
+2020 2023 live {'cagr': 25.1, 'sharpe': 1.19, 'dd': -15.26} QQQ {'cagr': 8.34, 'sharpe': 0.39, 'dd': -35.12}
+2023 2025 live {'cagr': 25.39, 'sharpe': 1.23, 'dd': -13.86} QQQ {'cagr': 33.89, 'sharpe': 1.32, 'dd': -22.77}
+2011-19 QQQ {'cagr': 17.37, 'sharpe': 0.99, 'dd': -22.79}
+   live skip 0 {'cagr': 7.01, 'sharpe': 0.59, 'dd': -16.77} | half QQQ {'cagr': 12.22, 'sharpe': 0.87, 'dd': -19.27}
+   live skip 1 {'cagr': 4.8, 'sharpe': 0.46, 'dd': -16.05} | half QQQ {'cagr': 11.13, 'sharpe': 0.86, 'dd': -19.15}
+   floor skip 0 {'cagr': 11.4, 'sharpe': 0.75, 'dd': -20.58} | half QQQ {'cagr': 14.41, 'sharpe': 0.9, 'dd': -21.62}
+   floor skip 1 {'cagr': 10.47, 'sharpe': 0.74, 'dd': -20.68} | half QQQ {'cagr': 13.97, 'sharpe': 0.91, 'dd': -21.62}
+   never skip 0 {'cagr': 17.01, 'sharpe': 1.01, 'dd': -21.78} | half QQQ {'cagr': 17.2, 'sharpe': 1.0, 'dd': -22.29}
+   never skip 1 {'cagr': 16.89, 'sharpe': 1.0, 'dd': -21.78} | half QQQ {'cagr': 17.14, 'sharpe': 1.0, 'dd': -22.29}
+   recover skip 0 {'cagr': 10.18, 'sharpe': 0.88, 'dd': -20.58} | half QQQ {'cagr': 13.9, 'sharpe': 1.0, 'dd': -21.62}
+   recover skip 1 {'cagr': 7.02, 'sharpe': 0.69, 'dd': -20.58} | half QQQ {'cagr': 12.31, 'sharpe': 0.96, 'dd': -21.62}
+  live minus never CAGR by start [-10.  -10.1 -10.8 -10.3  -9.8  -9.9 -10.  -10.1 -10.7  -9.   -9.1  -9.2
+  -9.3]
+  live minus QQQ %/yr -10.0 90% [-14.9  -5.2]
+2020-25 QQQ {'cagr': 20.37, 'sharpe': 0.75, 'dd': -35.12}
+   live skip 0 {'cagr': 26.01, 'sharpe': 1.24, 'dd': -15.26} | half QQQ {'cagr': 23.46, 'sharpe': 0.99, 'dd': -25.08}
+   live skip 1 {'cagr': 24.93, 'sharpe': 1.33, 'dd': -11.28} | half QQQ {'cagr': 23.08, 'sharpe': 1.03, 'dd': -20.66}
+   floor skip 0 {'cagr': 22.22, 'sharpe': 0.91, 'dd': -33.96} | half QQQ {'cagr': 21.43, 'sharpe': 0.84, 'dd': -34.18}
+   floor skip 1 {'cagr': 21.01, 'sharpe': 0.88, 'dd': -32.93} | half QQQ {'cagr': 20.89, 'sharpe': 0.83, 'dd': -33.95}
+   never skip 0 {'cagr': 23.94, 'sharpe': 0.92, 'dd': -34.54} | half QQQ {'cagr': 22.19, 'sharpe': 0.84, 'dd': -34.83}
+   never skip 1 {'cagr': 23.94, 'sharpe': 0.92, 'dd': -34.54} | half QQQ {'cagr': 22.19, 'sharpe': 0.84, 'dd': -34.83}
+   recover skip 0 {'cagr': 11.25, 'sharpe': 0.51, 'dd': -33.34} | half QQQ {'cagr': 15.97, 'sharpe': 0.67, 'dd': -34.1}
+   recover skip 1 {'cagr': 8.56, 'sharpe': 0.4, 'dd': -33.22} | half QQQ {'cagr': 14.66, 'sharpe': 0.64, 'dd': -34.1}
+  live minus never CAGR by start [2.1 1.9 1.9 2.  2.  2.  2.  3.3 3.3 3.4 3.4 3.5 3.8]
+  live minus QQQ %/yr 2.9 90% [-5.7 12.8]
+2011-25 QQQ {'cagr': 18.47, 'sharpe': 0.85, 'dd': -35.12}
+   live skip 0 {'cagr': 12.27, 'sharpe': 0.73, 'dd': -26.45} | half QQQ {'cagr': 15.51, 'sharpe': 0.83, 'dd': -27.51}
+   live skip 1 {'cagr': 12.4, 'sharpe': 0.89, 'dd': -16.05} | half QQQ {'cagr': 15.71, 'sharpe': 0.93, 'dd': -20.66}
+   floor skip 0 {'cagr': 13.61, 'sharpe': 0.7, 'dd': -33.96} | half QQQ {'cagr': 16.09, 'sharpe': 0.79, 'dd': -34.18}
+   floor skip 1 {'cagr': 14.53, 'sharpe': 0.8, 'dd': -32.93} | half QQQ {'cagr': 16.63, 'sharpe': 0.85, 'dd': -33.95}
+   never skip 0 {'cagr': 17.91, 'sharpe': 0.86, 'dd': -33.84} | half QQQ {'cagr': 18.2, 'sharpe': 0.85, 'dd': -34.48}
+   never skip 1 {'cagr': 17.84, 'sharpe': 0.85, 'dd': -33.84} | half QQQ {'cagr': 18.16, 'sharpe': 0.85, 'dd': -34.48}
+   recover skip 0 {'cagr': 10.38, 'sharpe': 0.64, 'dd': -33.34} | half QQQ {'cagr': 14.56, 'sharpe': 0.8, 'dd': -34.1}
+   recover skip 1 {'cagr': 7.69, 'sharpe': 0.51, 'dd': -33.22} | half QQQ {'cagr': 13.24, 'sharpe': 0.77, 'dd': -34.1}
+  live minus never CAGR by start [-5.6 -5.7 -6.1 -5.7 -5.4 -5.5 -5.5 -5.5 -5.8 -4.8 -4.9 -4.9 -4.9]
+  live minus QQQ %/yr -6.4 90% [-10.8  -1.9]

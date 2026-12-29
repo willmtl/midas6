@@ -1,0 +1,342 @@
+TQQQ vs QQQ overlap: same state 97.6%, same rest-of-day sign 99.0%
+TQQQ file vs Yahoo QQQ hourly overlap: same state 97.0%, same sign 99.1%, days 664
+
+FULL 10:00  days=2679  2016-01-05..2026-10-05
+  ALL                          n= 2679 rest-up  55.0% (53.1-56.9) mean +0.019% t=+0.98 closes on current side of open 66.4%
+  broke both                   n=    9 rest-up  66.7% (35.4-87.9) mean +0.564% t=+1.53 closes on current side of open 66.7%
+  broke high, back inside      n=  330 rest-up  56.7% (51.3-61.9) mean +0.006% t=+0.13 closes on current side of open 69.7%
+  broke high, holding above    n=  748 rest-up  56.3% (52.7-59.8) mean +0.051% t=+1.69 closes on current side of open 70.3%
+  broke low, back inside       n=  248 rest-up  53.6% (47.4-59.7) mean -0.003% t=-0.05 closes on current side of open 62.5%
+  broke low, holding below     n=  460 rest-up  53.0% (48.5-57.6) mean +0.004% t=+0.08 closes on current side of open 69.1%
+  stayed inside                n=  884 rest-up  54.5% (51.2-57.8) mean +0.005% t=+0.12 closes on current side of open 61.4%
+
+FULL 10:30  days=2679  2016-01-05..2026-10-05
+  ALL                          n= 2679 rest-up  55.1% (53.2-57.0) mean +0.018% t=+0.99 closes on current side of open 70.8%
+  broke both                   n=   38 rest-up  57.9% (42.2-72.1) mean -0.053% t=-0.37 closes on current side of open 89.5%
+  broke high, back inside      n=  381 rest-up  55.1% (50.1-60.0) mean +0.031% t=+0.70 closes on current side of open 68.8%
+  broke high, holding above    n=  764 rest-up  58.2% (54.7-61.7) mean +0.034% t=+1.27 closes on current side of open 75.3%
+  broke low, back inside       n=  319 rest-up  54.2% (48.7-59.6) mean -0.007% t=-0.13 closes on current side of open 66.1%
+  broke low, holding below     n=  471 rest-up  53.1% (48.6-57.5) mean -0.005% t=-0.11 closes on current side of open 74.7%
+  stayed inside                n=  706 rest-up  53.3% (49.6-56.9) mean +0.024% t=+0.61 closes on current side of open 65.7%
+
+FULL 11:30  days=2679  2016-01-05..2026-10-05
+  ALL                          n= 2679 rest-up  56.0% (54.1-57.8) mean +0.017% t=+1.07 closes on current side of open 76.2%
+  broke both                   n=   97 rest-up  58.8% (48.8-68.0) mean +0.070% t=+0.93 closes on current side of open 86.6%
+  broke high, back inside      n=  403 rest-up  55.3% (50.5-60.1) mean +0.002% t=+0.06 closes on current side of open 71.7%
+  broke high, holding above    n=  802 rest-up  60.5% (57.0-63.8) mean +0.051% t=+2.44 closes on current side of open 80.9%
+  broke low, back inside       n=  363 rest-up  50.7% (45.6-55.8) mean -0.059% t=-1.21 closes on current side of open 75.2%
+  broke low, holding below     n=  499 rest-up  52.9% (48.5-57.2) mean +0.004% t=+0.10 closes on current side of open 77.0%
+  stayed inside                n=  515 rest-up  55.5% (51.2-59.8) mean +0.031% t=+0.70 closes on current side of open 70.3%
+
+FULL 12:30  days=2679  2016-01-05..2026-10-05
+  ALL                          n= 2679 rest-up  55.0% (53.1-56.9) mean +0.011% t=+0.76 closes on current side of open 79.4%
+  broke both                   n=  145 rest-up  58.6% (50.5-66.3) mean +0.068% t=+1.30 closes on current side of open 93.1%
+  broke high, back inside      n=  391 rest-up  55.8% (50.8-60.6) mean +0.038% t=+1.16 closes on current side of open 73.1%
+  broke high, holding above    n=  831 rest-up  57.8% (54.4-61.1) mean +0.022% t=+1.20 closes on current side of open 83.4%
+  broke low, back inside       n=  354 rest-up  51.7% (46.5-56.9) mean -0.047% t=-1.12 closes on current side of open 72.9%
+  broke low, holding below     n=  515 rest-up  52.4% (48.1-56.7) mean -0.027% t=-0.75 closes on current side of open 84.1%
+  stayed inside                n=  443 rest-up  53.5% (48.8-58.1) mean +0.037% t=+0.83 closes on current side of open 72.7%
+
+FULL 13:30  days=2679  2016-01-05..2026-10-05
+  ALL                          n= 2679 rest-up  54.5% (52.6-56.4) mean +0.010% t=+0.80 closes on current side of open 82.4%
+  broke both                   n=  159 rest-up  58.5% (50.7-65.9) mean +0.033% t=+0.74 closes on current side of open 93.1%
+  broke high, back inside      n=  404 rest-up  55.7% (50.8-60.5) mean +0.006% t=+0.18 closes on current side of open 79.2%
+  broke high, holding above    n=  831 rest-up  57.2% (53.8-60.5) mean +0.032% t=+1.97 closes on current side of open 85.3%
+  broke low, back inside       n=  373 rest-up  53.6% (48.5-58.6) mean -0.020% t=-0.57 closes on current side of open 77.5%
+  broke low, holding below     n=  517 rest-up  50.1% (45.8-54.4) mean -0.019% t=-0.57 closes on current side of open 84.7%
+  stayed inside                n=  395 rest-up  52.9% (48.0-57.8) mean +0.024% t=+0.68 closes on current side of open 76.7%
+
+FULL 14:30  days=2679  2016-01-05..2026-10-05
+  ALL                          n= 2679 rest-up  53.5% (51.6-55.4) mean +0.008% t=+0.80 closes on current side of open 86.7%
+  broke both                   n=  196 rest-up  57.1% (50.1-63.9) mean +0.000% t=+0.01 closes on current side of open 93.9%
+  broke high, back inside      n=  391 rest-up  55.8% (50.8-60.6) mean +0.021% t=+0.79 closes on current side of open 82.9%
+  broke high, holding above    n=  855 rest-up  54.4% (51.0-57.7) mean +0.025% t=+1.85 closes on current side of open 89.6%
+  broke low, back inside       n=  385 rest-up  52.2% (47.2-57.2) mean -0.010% t=-0.35 closes on current side of open 81.8%
+  broke low, holding below     n=  514 rest-up  51.9% (47.6-56.2) mean -0.006% t=-0.19 closes on current side of open 89.5%
+  stayed inside                n=  338 rest-up  50.6% (45.3-55.9) mean -0.004% t=-0.11 closes on current side of open 81.1%
+
+QQQ to Feb 2023 10:30  days=1779  2016-01-05..2023-02-17
+  ALL                          n= 1779 rest-up  55.0% (52.7-57.3) mean +0.013% t=+0.56 closes on current side of open 69.0%
+  broke both                   n=   26 rest-up  61.5% (42.5-77.6) mean -0.022% t=-0.12 closes on current side of open 92.3%
+  broke high, back inside      n=  240 rest-up  53.3% (47.0-59.5) mean +0.015% t=+0.26 closes on current side of open 67.9%
+  broke high, holding above    n=  514 rest-up  59.9% (55.6-64.1) mean +0.044% t=+1.35 closes on current side of open 72.4%
+  broke low, back inside       n=  221 rest-up  54.3% (47.7-60.7) mean +0.014% t=+0.20 closes on current side of open 63.8%
+  broke low, holding below     n=  300 rest-up  54.0% (48.3-59.6) mean +0.006% t=+0.09 closes on current side of open 72.3%
+  stayed inside                n=  478 rest-up  51.0% (46.6-55.5) mean -0.016% t=-0.35 closes on current side of open 65.1%
+
+TQQQ/3 after 10:30  days=900  2023-02-22..2026-10-05
+  ALL                          n=  900 rest-up  55.3% (52.1-58.6) mean +0.027% t=+0.98 closes on current side of open 74.4%
+  broke both                   n=   12 rest-up  50.0% (25.4-74.6) mean -0.122% t=-0.48 closes on current side of open 83.3%
+  broke high, back inside      n=  141 rest-up  58.2% (49.9-66.0) mean +0.057% t=+0.92 closes on current side of open 70.2%
+  broke high, holding above    n=  250 rest-up  54.8% (48.6-60.9) mean +0.012% t=+0.27 closes on current side of open 81.2%
+  broke low, back inside       n=   98 rest-up  54.1% (44.2-63.6) mean -0.056% t=-0.79 closes on current side of open 71.4%
+  broke low, holding below     n=  171 rest-up  51.5% (44.0-58.8) mean -0.025% t=-0.43 closes on current side of open 78.9%
+  stayed inside                n=  228 rest-up  57.9% (51.4-64.1) mean +0.107% t=+1.57 closes on current side of open 67.1%
+
+QQQ to Feb 2023 12:30  days=1779  2016-01-05..2023-02-17
+  ALL                          n= 1779 rest-up  55.5% (53.2-57.8) mean +0.013% t=+0.70 closes on current side of open 78.8%
+  broke both                   n=   99 rest-up  63.6% (53.8-72.4) mean +0.111% t=+2.10 closes on current side of open 93.9%
+  broke high, back inside      n=  259 rest-up  52.5% (46.4-58.5) mean +0.029% t=+0.65 closes on current side of open 72.2%
+  broke high, holding above    n=  551 rest-up  58.1% (53.9-62.1) mean +0.023% t=+0.98 closes on current side of open 82.9%
+  broke low, back inside       n=  241 rest-up  54.8% (48.5-60.9) mean -0.024% t=-0.43 closes on current side of open 71.8%
+  broke low, holding below     n=  334 rest-up  54.2% (48.8-59.5) mean -0.017% t=-0.35 closes on current side of open 83.2%
+  stayed inside                n=  295 rest-up  52.9% (47.2-58.5) mean +0.010% t=+0.18 closes on current side of open 72.5%
+
+TQQQ/3 after 12:30  days=900  2023-02-22..2026-10-05
+  ALL                          n=  900 rest-up  53.9% (50.6-57.1) mean +0.007% t=+0.32 closes on current side of open 80.6%
+  broke both                   n=   46 rest-up  47.8% (34.1-61.9) mean -0.023% t=-0.19 closes on current side of open 91.3%
+  broke high, back inside      n=  132 rest-up  62.1% (53.6-69.9) mean +0.057% t=+1.22 closes on current side of open 75.0%
+  broke high, holding above    n=  280 rest-up  57.1% (51.3-62.8) mean +0.020% t=+0.69 closes on current side of open 84.3%
+  broke low, back inside       n=  113 rest-up  45.1% (36.3-54.3) mean -0.097% t=-1.68 closes on current side of open 75.2%
+  broke low, holding below     n=  181 rest-up  49.2% (42.0-56.4) mean -0.045% t=-1.00 closes on current side of open 85.6%
+  stayed inside                n=  148 rest-up  54.7% (46.7-62.5) mean +0.092% t=+1.09 closes on current side of open 73.0%
+
+'broke high, back inside' at 10:30, by year
+2016 n= 35 rest-up 54% vs all days 50%
+2017 n= 44 rest-up 57% vs all days 63%
+2018 n= 30 rest-up 57% vs all days 50%
+2019 n= 24 rest-up 50% vs all days 55%
+2020 n= 31 rest-up 52% vs all days 57%
+2021 n= 42 rest-up 50% vs all days 56%
+2022 n= 31 rest-up 52% vs all days 52%
+2023 n= 38 rest-up 45% vs all days 57%
+2024 n= 38 rest-up 68% vs all days 55%
+2025 n= 37 rest-up 62% vs all days 57%
+2026 n= 31 rest-up 58% vs all days 53%
+
+if still inside at time t: chance the range holds to the close, and chance of closing inside
+10:00 n=884 never breaks 30.9%  closes inside 61.9%
+10:30 n=706 never breaks 38.7%  closes inside 67.0%
+11:30 n=515 never breaks 53.0%  closes inside 75.5%
+12:30 n=443 never breaks 61.6%  closes inside 81.3%
+13:30 n=395 never breaks 69.1%  closes inside 85.1%
+14:30 n=338 never breaks 80.8%  closes inside 89.9%
+
+closes on its current side of the open, matched on size of move so far (10:30)
+           mean                  size              
+state3   inside  other outside inside other outside
+mv                                                 
+smallest  0.534  0.537   0.557    232   203     235
+small     0.621  0.672   0.693    198   189     283
+big       0.786  0.727   0.788    168   176     325
+biggest   0.787  0.841   0.878    108   170     392
+
+
+===== YAHOO DAILY 1999-2026 AND HOURLY 2024-2026 =====
+DAILY 1999-03-11 to 2026-12-28 6993
+
+[tradable at the open] open vs prior range -> open-to-close
+     state     n    up%  ci_lo  ci_hi  mean%  median%
+0     ALL  6993  52.32  51.15  53.49  -0.00     0.06
+1   above  1506  51.93  49.40  54.44  -0.03     0.06
+2   below   952  52.73  49.56  55.89   0.12     0.07
+3  inside  4535  52.37  50.92  53.82  -0.02     0.06
+
+ era to 2009 
+     state     n    up%  ci_lo  ci_hi  mean%  median%
+0     ALL  2721  50.28  48.40  52.15  -0.04     0.02
+1   above   437  49.43  44.77  54.10  -0.15     0.00
+2   below   329  49.54  44.18  54.92   0.23     0.00
+3  inside  1955  50.59  48.37  52.80  -0.06     0.03
+
+ era 2010-19 
+     state     n    up%  ci_lo  ci_hi  mean%  median%
+0     ALL  2516  53.38  51.43  55.32   0.02     0.07
+1   above   632  53.01  49.11  56.87   0.03     0.08
+2   below   351  53.56  48.33  58.71   0.09     0.07
+3  inside  1533  53.49  50.99  55.97  -0.00     0.06
+
+ era 2020+ 
+     state     n    up%  ci_lo  ci_hi  mean%  median%
+0     ALL  1756  53.99  51.65  56.31   0.03     0.11
+1   above   437  52.86  48.18  57.50   0.00     0.06
+2   below   272  55.51  49.57  61.30   0.04     0.12
+3  inside  1047  54.06  51.03  57.06   0.04     0.11
+
+[hindsight] how the day ended vs prior range -> open-to-close
+                        state     n    up%  ci_lo  ci_hi  mean%  median%
+0                        ALL  6993  52.32  51.15  53.49  -0.00     0.06
+1                 broke both   733  39.15  35.69  42.74  -0.18    -0.38
+2    broke high, back inside   972  35.39  32.45  38.45  -0.28    -0.19
+3  broke high, holding above  2082  89.10  87.69  90.36   0.87     0.66
+4     broke low, back inside  1007  64.35  61.34  67.25   0.39     0.26
+5   broke low, holding below  1453   9.08   7.71  10.67  -1.27    -1.04
+6              stayed inside   746  52.68  49.09  56.24   0.05     0.05
+
+opened inside, traded through prior high: 2175 of 4535; closed back inside or beyond the other side 45.6% CI 43.5-47.7
+
+opened inside, traded through prior low: 2052 of 4535; closed back inside or beyond the other side 50.7% CI 48.5-52.8
+
+HOURLY 2024-01-31 to 2026-12-23 719 days
+
+[tradable at 10:30] -> checkpoint to close
+                        state    n    up%  ci_lo  ci_hi  mean%  median%
+0                        ALL  719  55.22  51.56  58.81  -0.00     0.07
+1                 broke both   11  63.64  35.38  84.83   0.15     0.09
+2    broke high, back inside  106  64.15  54.67  72.64   0.12     0.21
+3  broke high, holding above  203  55.67  48.79  62.33  -0.04     0.08
+4     broke low, back inside   73  49.32  38.17  60.53  -0.14     0.00
+5   broke low, holding below  144  50.00  41.94  58.06  -0.04    -0.01
+6              stayed inside  182  55.49  48.23  62.53   0.05     0.07
+ with morning direction
+                                state    n     up%  ...   ci_hi  mean%  median%
+0                                ALL  719   55.22  ...   58.81  -0.00     0.07
+1                  broke both | down    8   50.00  ...   78.48   0.01    -0.01
+2                    broke both | up    3  100.00  ...  100.00   0.55     0.42
+3     broke high, back inside | down   74   63.51  ...   73.56   0.09     0.19
+4       broke high, back inside | up   32   65.62  ...   79.59   0.19     0.33
+5   broke high, holding above | down   47   34.04  ...   48.33  -0.25    -0.11
+6     broke high, holding above | up  156   62.18  ...   69.41   0.03     0.16
+7      broke low, back inside | down   32   50.00  ...   66.37  -0.19    -0.01
+8        broke low, back inside | up   41   48.78  ...   63.52  -0.10     0.00
+9    broke low, holding below | down  109   48.62  ...   57.89  -0.08    -0.02
+10     broke low, holding below | up   35   54.29  ...   69.53   0.07     0.07
+11              stayed inside | down   86   53.49  ...   63.65  -0.00     0.07
+12                stayed inside | up   96   57.29  ...   66.72   0.10     0.07
+
+[13 rows x 7 columns]
+ chance the day closes on the side of its open it is on now
+                            size   mean
+state                                 
+broke both                   11  0.909
+broke high, back inside     106  0.726
+broke high, holding above   203  0.803
+broke low, back inside       73  0.712
+broke low, holding below    144  0.826
+stayed inside               182  0.703
+
+[tradable at 11:30] -> checkpoint to close
+                        state    n    up%  ci_lo  ci_hi  mean%  median%
+0                        ALL  719  55.77  52.12  59.36   0.01     0.06
+1                 broke both   27  51.85  33.99  69.26  -0.01     0.05
+2    broke high, back inside  106  65.09  55.64  73.50   0.02     0.11
+3  broke high, holding above  215  59.53  52.86  65.87   0.04     0.09
+4     broke low, back inside   88  46.59  36.53  56.94  -0.12    -0.03
+5   broke low, holding below  149  50.34  42.40  58.25  -0.04     0.00
+6              stayed inside  134  55.22  46.78  63.38   0.09     0.06
+ with morning direction
+                                state    n    up%  ci_lo  ci_hi  mean%  median%
+0                                ALL  719  55.77  52.12  59.36   0.01     0.06
+1                  broke both | down   21  47.62  28.34  67.63  -0.05    -0.07
+2                    broke both | up    6  66.67  30.00  90.32   0.14     0.08
+3     broke high, back inside | down   74  63.51  52.13  73.56  -0.05     0.09
+4       broke high, back inside | up   32  68.75  51.43  82.05   0.18     0.20
+5   broke high, holding above | down   43  44.19  30.43  58.89  -0.07    -0.03
+6     broke high, holding above | up  172  63.37  55.95  70.21   0.06     0.12
+7      broke low, back inside | down   37  43.24  28.67  59.09  -0.20    -0.04
+8        broke low, back inside | up   51  49.02  35.86  62.32  -0.06    -0.01
+9    broke low, holding below | down  118  48.31  39.49  57.23  -0.06    -0.03
+10     broke low, holding below | up   31  58.06  40.77  73.58   0.02     0.08
+11              stayed inside | down   56  64.29  51.19  75.54   0.07     0.18
+12                stayed inside | up   78  48.72  37.95  59.61   0.10    -0.03
+ chance the day closes on the side of its open it is on now
+                            size   mean
+state                                 
+broke both                   27  0.815
+broke high, back inside     106  0.811
+broke high, holding above   215  0.809
+broke low, back inside       88  0.761
+broke low, holding below    149  0.826
+stayed inside               134  0.679
+
+[tradable at 12:30] -> checkpoint to close
+                        state    n    up%  ci_lo  ci_hi  mean%  median%
+0                        ALL  719  52.57  48.92  56.20  -0.01     0.03
+1                 broke both   36  44.44  29.54  60.42  -0.12    -0.07
+2    broke high, back inside  106  65.09  55.64  73.50   0.07     0.14
+3  broke high, holding above  224  55.36  48.81  61.72   0.01     0.04
+4     broke low, back inside   84  45.24  35.04  55.86  -0.13    -0.02
+5   broke low, holding below  151  46.36  38.59  54.30  -0.06    -0.04
+6              stayed inside  118  51.69  42.77  60.51   0.08     0.02
+ with morning direction
+                                state    n    up%  ci_lo  ci_hi  mean%  median%
+0                                ALL  719  52.57  48.92  56.20  -0.01     0.03
+1                  broke both | down   22  36.36  19.73  57.05  -0.26    -0.10
+2                    broke both | up   14  57.14  32.59  78.62   0.11     0.17
+3     broke high, back inside | down   73  65.75  54.33  75.61   0.05     0.13
+4       broke high, back inside | up   33  63.64  46.62  77.81   0.11     0.16
+5   broke high, holding above | down   40  42.50  28.51  57.81  -0.05    -0.05
+6     broke high, holding above | up  184  58.15  50.93  65.04   0.03     0.07
+7      broke low, back inside | down   29  55.17  37.55  71.59  -0.03     0.04
+8        broke low, back inside | up   55  40.00  28.12  53.19  -0.18    -0.13
+9    broke low, holding below | down  122  44.26  35.76  53.12  -0.08    -0.07
+10     broke low, holding below | up   29  55.17  37.55  71.59   0.04     0.06
+11              stayed inside | down   48  58.33  44.28  71.15   0.02     0.08
+12                stayed inside | up   70  47.14  35.90  58.68   0.12    -0.09
+ chance the day closes on the side of its open it is on now
+                            size   mean
+state                                 
+broke both                   36  0.944
+broke high, back inside     106  0.783
+broke high, holding above   224  0.862
+broke low, back inside       84  0.738
+broke low, holding below    151  0.887
+stayed inside               118  0.686
+
+[tradable at 13:30] -> checkpoint to close
+                        state    n    up%  ci_lo  ci_hi  mean%  median%
+0                        ALL  719  52.29  48.64  55.92  -0.01     0.01
+1                 broke both   39  48.72  33.86  63.80  -0.06    -0.02
+2    broke high, back inside  106  60.38  50.86  69.17   0.05     0.10
+3  broke high, holding above  229  54.59  48.11  60.91   0.02     0.04
+4     broke low, back inside   81  46.91  36.43  57.67  -0.11    -0.06
+5   broke low, holding below  160  49.38  41.73  57.05  -0.02    -0.00
+6              stayed inside  104  49.04  39.64  58.51  -0.00    -0.01
+ with morning direction
+                                state    n    up%  ci_lo  ci_hi  mean%  median%
+0                                ALL  719  52.29  48.64  55.92  -0.01     0.01
+1                  broke both | down   24  45.83  27.89  64.93  -0.14    -0.02
+2                    broke both | up   15  53.33  30.12  75.19   0.06     0.01
+3     broke high, back inside | down   75  57.33  46.05  67.90   0.01     0.06
+4       broke high, back inside | up   31  67.74  50.14  81.43   0.12     0.20
+5   broke high, holding above | down   32  46.88  30.87  63.55  -0.15    -0.02
+6     broke high, holding above | up  197  55.84  48.86  62.59   0.04     0.06
+7      broke low, back inside | down   27  48.15  30.74  66.01  -0.15    -0.01
+8        broke low, back inside | up   54  46.30  33.69  59.39  -0.09    -0.09
+9    broke low, holding below | down  132  51.52  43.07  59.88  -0.01     0.02
+10     broke low, holding below | up   28  39.29  23.57  57.59  -0.07    -0.05
+11              stayed inside | down   48  52.08  38.33  65.53  -0.00     0.00
+12                stayed inside | up   56  46.43  34.02  59.30  -0.00    -0.01
+ chance the day closes on the side of its open it is on now
+                            size   mean
+state                                 
+broke both                   39  0.974
+broke high, back inside     106  0.887
+broke high, holding above   229  0.882
+broke low, back inside       81  0.840
+broke low, holding below    160  0.881
+stayed inside               104  0.827
+
+[tradable at 14:30] -> checkpoint to close
+                        state    n    up%  ci_lo  ci_hi  mean%  median%
+0                        ALL  719  50.07  46.42  53.71  -0.02     0.00
+1                 broke both   46  45.65  32.15  59.82  -0.05    -0.03
+2    broke high, back inside  112  60.71  51.46  69.26   0.05     0.09
+3  broke high, holding above  228  52.19  45.73  58.59   0.00     0.01
+4     broke low, back inside   91  45.05  35.24  55.27  -0.04    -0.02
+5   broke low, holding below  153  48.37  40.58  56.23  -0.03    -0.02
+6              stayed inside   89  41.57  31.89  51.95  -0.07    -0.07
+ with morning direction
+                                state    n    up%  ci_lo  ci_hi  mean%  median%
+0                                ALL  719  50.07  46.42  53.71  -0.02     0.00
+1                  broke both | down   30  36.67  21.87  54.49  -0.14    -0.17
+2                    broke both | up   16  62.50  38.64  81.52   0.11     0.07
+3     broke high, back inside | down   82  58.54  47.73  68.58   0.02     0.07
+4       broke high, back inside | up   30  66.67  48.78  80.77   0.13     0.12
+5   broke high, holding above | down   29  44.83  28.41  62.45  -0.02    -0.03
+6     broke high, holding above | up  199  53.27  46.34  60.07   0.01     0.01
+7      broke low, back inside | down   31  58.06  40.77  73.58   0.02     0.04
+8        broke low, back inside | up   60  38.33  27.09  50.98  -0.07    -0.07
+9    broke low, holding below | down  128  49.22  40.71  57.78  -0.03    -0.02
+10     broke low, holding below | up   25  44.00  26.67  62.93  -0.02    -0.08
+11              stayed inside | down   41  51.22  36.48  65.75  -0.04     0.01
+12                stayed inside | up   48  33.33  21.68  47.46  -0.09    -0.09
+ chance the day closes on the side of its open it is on now
+                            size   mean
+state                                 
+broke both                   46  0.978
+broke high, back inside     112  0.848
+broke high, holding above   228  0.921
+broke low, back inside       91  0.824
+broke low, holding below    153  0.915
+stayed inside                89  0.775

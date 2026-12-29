@@ -1,0 +1,37 @@
+companies with a payment filed as negative: [('ConocoPhillips', 'PaymentsForRepurchaseOfCommonStock', 1), ('EATON CORPORATION plc', 'PaymentsForRepurchaseOfCommonStock', 1), ('GENERAL ELECTRIC COMPANY', 'PaymentsForRepurchaseOfCommonStock', 5), ('SOUTHWEST AIRLINES CO', 'PaymentsForRepurchaseOfCommonStock', 4), ('Starbucks Corporation', 'PaymentsForRepurchaseOfCommonStock', 1)]
+trades 180 | status: {'ok': 121, 'buyback tag older than the latest cash-flow statement': 27, 'no buyback tag in USD': 23, 'no share count': 6, 'no Yahoo price': 2, 'no fiscal-year value': 1}
+unknown names: {'buyback tag older than the latest cash-flow statement': ['AXP', 'BA', 'CHK', 'DIS', 'FCX', 'FI', 'FISV', 'FISV_old', 'GE', 'GM', 'JD', 'MS', 'MU', 'NFLX', 'PANW'], 'no Yahoo price': ['AGN'], 'no buyback tag in USD': ['ASML', 'CRM', 'PDD', 'RAD', 'SE', 'SHOP', 'SPOT', 'TSLA', 'TSM', 'XPEV', 'XYZ'], 'no fiscal-year value': ['GE'], 'no share count': ['GOOG', 'GOOGL', 'JD']}
+share source: {'dei': 102, 'diluted': 19} | dei replaced: []
+
+HAND CHECK (last trade of each)
+ NVDA cutoff 2018-10-29: FY to 2018-01-28 0.91B + YTD 2018-07-29 0.66B - 0.76B = 0.81B; 0.608B sh (dei) x $198.29 = 121B; yield 0.67%
+ AAPL cutoff 2025-03-27: FY to 2024-09-28 94.95B + YTD 2024-12-28 23.61B - 20.14B = 98.42B; 15.022B sh (dei) x $221.53 = 3328B; yield 2.96%
+ GOOG cutoff 2025-03-27: FY to 2024-12-31 62.22B = 62.22B; 12.419B sh (diluted) x $167.14 = 2076B; yield 3.00%
+ GOOGL cutoff 2025-03-27: FY to 2024-12-31 62.22B = 62.22B; 12.419B sh (diluted) x $165.06 = 2050B; yield 3.04%
+ JPM cutoff 2022-02-27: FY to 2021-12-31 18.41B = 18.41B; 2.953B sh (dei) x $147.97 = 437B; yield 4.21%
+ BAC cutoff 2025-03-27: FY to 2024-12-31 13.10B = 13.10B; 7.605B sh (dei) x $42.82 = 326B; yield 4.02%
+ META cutoff 2020-03-22: FY to 2019-12-31 4.20B = 4.20B; 2.874B sh (diluted) x $149.73 = 430B; yield 0.98%
+heavy cut (IS top tercile of known): trailing 12-month buybacks >= 5.22% of market value; known 121 of 180 (IS 89 of 136, OOS 32 of 44); explicit zeros 11
+
+=== IS to 2023
+  heavy    n  30 mean +16.64% med +20.00% win 100% w/o best 5 +15.96%
+  other    n  59 mean +10.18% med +11.70% win 85% w/o best 5 +9.17%
+  unknown  n  47 mean +5.94% med +11.41% win 62% w/o best 5 +3.96%
+  heavy minus other +6.46 pp, 95% CI by entry month (22 months) [+2.82, +10.12]; heavy names {'SBUX': 4, 'WFC': 4, 'LRCX': 3, 'INTC': 3, 'BAC': 3, 'CSCO': 2, 'JPM': 2, 'GS': 2}
+  1.5x on 30 heavy, all trades (n 136): equal weight +10.141%, sized +10.787%, random median +10.144%, percentile 99.9
+  1.5x on 30 heavy, known only (n 89): equal weight +12.360%, sized +12.977%, random median +12.365%, percentile 99.9
+
+=== OOS 2024+
+  heavy    n   2 mean +16.61% med +16.61% win 100% w/o best 5 +nan%
+  other    n  30 mean +12.13% med +14.51% win 83% w/o best 5 +10.13%
+  unknown  n  12 mean +10.50% med +15.66% win 75% w/o best 5 +3.32%
+  heavy minus other +4.48 pp, 95% CI by entry month (7 months) [+1.59, +5.88]; heavy names {'PYPL': 1, 'ADBE': 1}
+  1.5x on 2 heavy, all trades (n 44): equal weight +11.888%, sized +11.993%, random median +11.887%, percentile 69.4
+  1.5x on 2 heavy, known only (n 32): equal weight +12.407%, sized +12.534%, random median +12.419%, percentile 67.4
+
+=== concentration (description only)
+ heavy trades by entry year: {2018: 2, 2019: 2, 2020: 21, 2022: 3, 2023: 2, 2025: 2} | other: {2018: 2, 2019: 1, 2020: 27, 2021: 8, 2022: 18, 2023: 3, 2025: 25, 2026: 5}
+ same company listed more than once on one entry day: 8 extra rows of 180
+  IS, one row per company-day: heavy n 30 +16.64% win 100%, other n 56 +9.83% win 84%, diff +6.81 pp, CI [+2.92, +10.48] over 22 months
+  IS 2020 only, one row per company-day: heavy n 21 +18.68% win 100%, other n 24 +14.77% win 96%, diff +3.91 pp, CI [-0.85, +4.88] over 3 months
+  IS without 2020, one row per company-day: heavy n 9 +11.88% win 100%, other n 32 +6.13% win 75%, diff +5.75 pp, CI [-0.06, +11.68] over 19 months

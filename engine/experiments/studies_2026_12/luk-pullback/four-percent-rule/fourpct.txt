@@ -1,0 +1,35 @@
+each period: n, mean %, median %, big win/big loss, mean without best 5%
+
+ENTRIES
+live                                           |   81    1.7    1.9   12%/ 12%    0.8 |  135   10.5   13.0   39%/  7%    9.9 |   44   11.9   13.7   36%/  2%   11.3 | all n 260 mean   8.0 per-session 0.43 worst -44 months 63
+next open                                      |  150   -0.2   -1.0   12%/ 17%   -1.3 |  251    7.9    9.5   26%/  5%    7.2 |   63    3.7    3.7   11%/  5%    2.8 | all n 464 mean   4.7 per-session 0.24 worst -45 months 90
+reclaim 9EMA after dip                         |  128   -0.1   -0.4   14%/ 17%   -1.1 |  226    6.6    8.2   17%/  6%    5.9 |   52    4.6    2.2   25%/ 10%    3.5 | all n 406 mean   4.2 per-session 0.21 worst -59 months 84
+reclaim 21EMA after dip                        |   87    1.4    1.8   13%/ 11%    0.5 |  157    5.7    6.6   10%/  7%    4.9 |   40    3.3    1.4   12%/  8%    2.4 | all n 284 mean   4.0 per-session 0.20 worst -57 months 74
+live dip, then close > 9EMA                    |   48    1.9   -0.1   12%/  8%    1.1 |   88    5.7    8.2   17%/  6%    5.0 |   25    9.1   11.4   36%/  0%    8.6 | all n 161 mean   5.1 per-session 0.26 worst -54 months 50
+live dip, then close > prior high              |   68   -0.3   -1.2   12%/ 18%   -1.3 |  113    7.3   10.4   26%/  7%    6.5 |   33   10.7   12.8   33%/  0%   10.1 | all n 214 mean   5.4 per-session 0.28 worst -58 months 59
+
+STOCK SELECTION on live trades
+3m strength: top half                          |    4   -1.2    0.4   25%/ 25%    nan |   24   16.7   19.9   62%/  4%   16.4 |                                    | all n  28 mean  14.1 per-session 0.88 worst -25 months 6
+3m strength: bottom half                       |   77    1.9    2.0   12%/ 12%    0.9 |  111    9.2   12.1   33%/  7%    8.5 |   44   11.9   13.7   36%/  2%   11.3 | all n 232 mean   7.3 per-session 0.39 worst -44 months 61
+3m strength: bottom fifth                      |   46    0.5   -0.5   11%/ 15%   -0.4 |   52    7.3    9.0   35%/ 12%    6.4 |   23   11.2   11.4   43%/  0%   10.7 | all n 121 mean   5.4 per-session 0.29 worst -34 months 54
+12m strength: top half                         |   29    3.8    4.1   21%/ 17%    3.2 |   62   12.9   15.2   44%/  6%   12.3 |   15   14.3   19.9   53%/  7%   13.6 | all n 106 mean  10.6 per-session 0.61 worst -23 months 32
+12m strength: bottom half                      |   52    0.6    0.5    8%/ 10%   -0.6 |   73    8.6   11.3   34%/  7%    7.8 |   29   10.6   12.6   28%/  0%   10.2 | all n 154 mean   6.2 per-session 0.32 worst -44 months 52
+sector in top 3                                |    3   -0.2   -9.8   33%/ 33%    nan |   21   12.1   14.8   43%/  5%   11.7 |    4    8.8    6.4   25%/  0%    nan | all n  28 mean  10.3 per-session 0.59 worst -20 months 12
+sector not in top 3                            |   78    1.8    2.0   12%/ 12%    0.8 |  114   10.3   12.8   38%/  7%    9.6 |   40   12.2   14.4   38%/  2%   11.6 | all n 232 mean   7.7 per-session 0.42 worst -44 months 60
+doubled in 6m within past year (fake-out risk) |   10    3.7    1.6   30%/ 20%    1.6 |   15    5.3    4.9   33%/ 13%    4.2 |    4   17.8   19.9   75%/  0%    nan | all n  29 mean   6.5 per-session 0.39 worst -23 months 20
+never doubled                                  |   71    1.5    1.9   10%/ 11%    0.4 |  120   11.2   13.7   39%/  6%   10.6 |   40   11.3   13.4   32%/  2%   10.6 | all n 231 mean   8.2 per-session 0.44 worst -44 months 54
+IWM lags QQQ                                   |   68    2.4    2.4   15%/ 10%    1.6 |  104   12.1   15.2   43%/  5%   11.5 |   32   13.9   16.0   41%/  3%   13.3 | all n 204 mean   9.2 per-session 0.51 worst -44 months 42
+IWM leads QQQ                                  |   13   -1.9   -1.8    0%/ 23%   -3.4 |   31    5.4    6.5   23%/ 13%    4.2 |   12    6.3    3.1   25%/  0%    5.0 | all n  56 mean   3.9 per-session 0.19 worst -23 months 29
+
+STOPS AND EXITS on live trades
+live exit                                      |   81    1.7    1.9   12%/ 12%    0.8 |  135   10.5   13.0   39%/  7%    9.9 |   44   11.9   13.7   36%/  2%   11.3 | all n 260 mean   8.0 per-session 0.43 worst -44 months 63
+stop under entry-signal day low                |   81    0.9   -1.3    7%/  0%   -0.2 |  135    1.3   -2.1   13%/  1%    0.2 |   44    2.9   -1.9   18%/  0%    2.0 | all n 260 mean   1.4 per-session 0.27 worst -16 months 63
+stop -5%                                       |   81    0.3   -5.1    9%/  0%   -0.8 |  135    3.8   -5.1   22%/  1%    2.8 |   44    6.1    4.6   30%/  2%    5.3 | all n 260 mean   3.1 per-session 0.30 worst -16 months 63
+stop -10%                                      |   81   -0.2   -2.2   11%/ 36%   -1.3 |  135    6.7   10.5   33%/ 29%    5.9 |   44    9.1   12.0   32%/ 18%    8.4 | all n 260 mean   5.0 per-session 0.33 worst -16 months 63
+stop -15%                                      |   81    1.0    1.2   12%/ 21%   -0.0 |  135    7.7   12.1   36%/ 19%    6.9 |   44   10.8   13.4   34%/  7%   10.2 | all n 260 mean   6.1 per-session 0.37 worst -18 months 63
+sell on close back under 9EMA                  |   81    1.9    1.9    9%/  6%    0.9 |  135    5.7    3.2   22%/  1%    4.9 |   44    4.2    2.6    5%/  0%    3.4 | all n 260 mean   4.3 per-session 0.44 worst -30 months 63
+sell on close back under 21EMA                 |   81    1.5    2.6    9%/ 10%    0.5 |  135    8.7    6.9   30%/  4%    7.9 |   44    7.9    5.1   20%/  0%    7.2 | all n 260 mean   6.3 per-session 0.47 worst -34 months 63
+no target, close under 9EMA or 42 sessions     |   81    1.5    1.5    4%/  6%    0.4 |  135    4.6    3.2    6%/  1%    3.4 |   44    3.8    2.6    2%/  0%    3.1 | all n 260 mean   3.5 per-session 0.31 worst -31 months 63
+no target, close under 21EMA or 42 sessions    |   81    0.7    2.6    2%/ 11%   -0.2 |  135    7.9    6.7   12%/  4%    6.6 |   44    8.7    4.7   20%/  0%    7.5 | all n 260 mean   5.8 per-session 0.31 worst -46 months 63
+no target, 21 sessions                         |   81    1.7    1.9    9%/ 12%    0.4 |  135    9.5   12.1   18%/  7%    8.5 |   44   12.1   12.9   30%/  2%   11.3 | all n 260 mean   7.5 per-session 0.36 worst -44 months 63
+target 30%                                     |   81    1.7    1.9    9%/ 12%    0.4 |  135    9.9   12.1   19%/  7%    8.8 |   44   12.3   12.9   30%/  2%   11.4 | all n 260 mean   7.7 per-session 0.38 worst -44 months 63

@@ -1,0 +1,34 @@
+cols ['wheel alone', 'A+3D base (mid)', 'A+3D take 3x, wait'] 2020-03-02 00:00:00 2026-12-18 00:00:00
+live-like signals 602 filled 345
+all                | n 189 mean  +2.7 win  60 bad  18 sd 14.4 mo 52 | n  91 mean  +9.2 win  78 bad   5 sd 10.8 mo 27
+1y vol <40%        | n 124 mean  +4.7 win  69 bad  10 sd 12.6 mo 35 | n  53 mean  +8.3 win  77 bad   6 sd 10.4 mo 17
+40-60%             | n  76 mean  +1.7 win  54 bad  30 sd 17.4 mo 29 | n  29 mean +11.6 win  79 bad   3 sd  9.9 mo 17
+60%+               | n   4 mean  -2.7 win  25 bad  25 sd 11.7 mo 4 | n  10 mean  +8.5 win  80 bad  10 sd 14.9 mo 6
+panic week (10+)   | n 130 mean  +3.4 win  65 bad  18 sd 15.6 mo 21 | n  73 mean  +9.8 win  79 bad   5 sd 10.8 mo 17
+not panic          | n  67 mean  +1.4 win  54 bad  19 sd 12.3 mo 42 | n  19 mean  +6.9 win  74 bad   5 sd 10.2 mo 14
+panic 25+          | n 106 mean  +4.4 win  68 bad  17 sd 15.9 mo 12 | n  63 mean +11.2 win  86 bad   5 sd 10.1 mo 13
+volume>=1.3x       | n 133 mean  +4.6 win  68 bad  14 sd 13.7 mo 38 | n  66 mean +11.1 win  88 bad   3 sd  9.0 mo 23
+
+wheel  CAGR/Sharpe/DD all | to 2023 | 2024+:   31.3/1.83/ -9.6   33.2/1.91/ -9.1   28.9/1.73/ -9.6
+panic all lists K20 hedged       35.6/1.79/-11.5   37.1/1.84/-11.2   33.7/1.73/-11.5  corr 0.17  alone xs pre/2021+ 0.62 0.55  maxinv 0.65
+panic members K20 hedged         32.6/1.84/ -9.8   33.3/1.85/ -9.8   31.8/1.83/ -9.2  corr 0.13  alone xs pre/2021+ 0.37 0.49  maxinv 0.25
+panic members K20 unhedged       34.1/1.77/-13.2   35.0/1.75/-13.2   32.9/1.81/ -9.8  corr 0.36  alone xs pre/2021+ 0.27 0.81  maxinv 0.25
+panic25 members hedged           32.2/1.84/ -9.7   33.1/1.85/ -9.7   31.2/1.83/ -9.2  corr 0.13  alone xs pre/2021+ 0.29 0.80  maxinv 0.18
+4% live-like                     36.9/1.84/-10.7   40.7/1.91/ -9.9   32.0/1.74/-10.7  corr 0.41  alone xs pre/2021+ 0.05 1.11  maxinv 0.34
+4% live-like vol<60              36.4/1.82/-11.5   40.2/1.89/ -9.9   31.5/1.73/-11.5  corr 0.43  alone xs pre/2021+ 0.06 1.11  maxinv 0.34
+4% live-like vol<40              34.3/1.76/-10.7   37.6/1.81/ -9.9   30.2/1.71/-10.7  corr 0.47  alone xs pre/2021+ 0.27 0.75  maxinv 0.34
+4% live-like panic only          35.9/1.82/ -9.9   39.3/1.87/ -9.9   31.7/1.75/ -9.8  corr 0.41  alone xs pre/2021+ 0.04 1.03  maxinv 0.34
+4% live-like non-panic           32.7/1.87/-10.3   35.2/1.97/ -9.6   29.5/1.73/-10.3  corr 0.12  alone xs pre/2021+ 0.11 0.72  maxinv 0.21
+repo cluster book K20 hedged     35.6/1.91/-11.3   37.7/1.96/-11.3   33.1/1.85/ -8.9  corr 0.12  alone xs pre/2021+ 0.22 0.77  maxinv -0.00
+
+stack  CAGR/Sharpe/DD all | to 2023 | 2024+:   43.8/2.33/-11.0   46.0/2.50/ -6.0   41.0/2.12/ -8.9
+panic all lists K20 hedged       48.6/2.31/-11.2   50.4/2.42/ -6.9   46.4/2.17/ -9.1  corr 0.07  alone xs pre/2021+ 0.62 0.55  maxinv 0.65
+panic members K20 hedged         45.3/2.34/-11.0   46.2/2.45/ -6.6   44.2/2.22/ -8.7  corr 0.06  alone xs pre/2021+ 0.37 0.49  maxinv 0.25
+panic members K20 unhedged       47.0/2.28/-11.0   48.1/2.34/ -7.5   45.4/2.21/ -8.7  corr 0.23  alone xs pre/2021+ 0.27 0.81  maxinv 0.25
+panic25 members hedged           44.9/2.35/-11.0   45.9/2.46/ -6.3   43.5/2.22/ -8.9  corr 0.07  alone xs pre/2021+ 0.29 0.80  maxinv 0.18
+4% live-like                     50.1/2.35/-11.0   54.5/2.48/ -7.0   44.5/2.17/ -9.0  corr 0.26  alone xs pre/2021+ 0.05 1.11  maxinv 0.34
+4% live-like vol<60              49.5/2.33/-11.0   53.9/2.47/ -7.0   43.9/2.15/ -9.0  corr 0.29  alone xs pre/2021+ 0.06 1.11  maxinv 0.34
+4% live-like vol<40              47.2/2.26/-11.0   51.0/2.37/ -7.0   42.5/2.12/ -9.3  corr 0.34  alone xs pre/2021+ 0.27 0.75  maxinv 0.34
+4% live-like panic only          49.0/2.33/-11.0   52.9/2.44/ -7.0   44.2/2.17/ -8.9  corr 0.26  alone xs pre/2021+ 0.04 1.03  maxinv 0.34
+4% live-like non-panic           45.4/2.37/-11.0   48.3/2.57/ -6.0   41.6/2.13/ -9.0  corr 0.07  alone xs pre/2021+ 0.11 0.72  maxinv 0.21
+repo cluster book K20 hedged     48.6/2.42/-11.0   51.0/2.56/ -8.2   45.6/2.24/ -8.9  corr 0.06  alone xs pre/2021+ 0.22 0.77  maxinv -0.00

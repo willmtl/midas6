@@ -152,3 +152,10 @@ None is PROVEN (better CAGR and Sharpe in IS, OOS, without top 10 days and witho
 - **ITB while lumber PPI falls (28): REFUTED.** Leg minus stack OOS -7.1 bp/day; in-sample pick OOS -1.3 CAGR / -0.04 Sharpe.
 - **CALM while egg prices jump (84): FRAGILE, margin only.** No-margin best ties OOS Sharpe; 5-10% margin passes all tests, 6 episodes.
 - **BTC/ETH rotation (87): REFUTED as a rotation.** It is extra crypto beta; best no-margin (5% from overlays) 67.6 / 2.70, fails without its 10 best days.
+
+## Paper-only leads from the late-December studies (2026-12-29, `engine/reports/studies_2026-12-29.md`)
+None is proven; none is in the live strategy.
+- **QQQ morning lean, full long and half short, in the stack:** 41.5 / 2.24 to 44.4 / 2.33. Loses without its best 5% of days; the short side is modelled.
+- **Skip the wheel's call when next-day SPY puts are cheap:** better in 2020-22 and 2023-25, worse Sharpe and drawdown in 2016-20. Not tested on 2026.
+- **Buyback skip (8% run-up or sector-driven gap):** 67.0 to 69.8 on a main-model copy; beats 85% of random skips since 2024; gone without its 10 best days.
+- **10 slots of 4% trades during a crash exit:** 47.9 / 2.30 to 48.9 / 2.33, three selloffs only.

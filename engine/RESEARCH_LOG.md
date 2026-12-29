@@ -18861,3 +18861,15 @@ unverified), 15:50 entry before, exit on/after; control = 3,190 other session pa
 - Realized / per-session implied median 0.87 vs 0.79 control: OPEC moves a bit bigger, still below price.
 - Long straddle median -0.56% IS (= control) / -1.06% OOS (control -0.66%); without top 5 -0.79 / -1.50%.
 - Short iron fly 1.0x median -0.47% / -0.68% of spot (control -0.43 / -0.64%): a USO round trip costs about 0.4-0.6% of spot. Refuted.
+
+## 2026-12-29 Sixteen studies on the live strategies and new ideas: nothing adopted, one dating error found
+Report `engine/reports/studies_2026-12-29.md`, scripts and raw results `engine/experiments/studies_2026_12/`. CAGR / Sharpe / drawdown. Free end-of-day option quotes to Dec 2025; "copy" = main model rebuilt without the bull call sleeve.
+- **DATING ERROR, not fixed yet:** eight experiment scripts book the 4% shares sleeve one session late and `call_leverage.py` holds trades one session too long. Copy 67.8 / 2.80 late vs 67.0 / 2.62 on the right dates; without the sleeve 63.9 / 2.67. Live code is not affected. The 60.3 / 2.66 baseline, the 58.1% mix and tests judged on them still carry the error.
+- Leaving a 4% trade for the wheel at any VXN level or rise: refuted. 58 early-exit rules and 2 models: none reliable after 2023. Smaller targets lose. Skipping trades with no strength sign withdrawn (shuffled signs match 34%).
+- High-volatility universe (~3,000 versions) refuted; top 100 stays. Volume >= 1.3x and 12-month strength filters do not beat luck in the copy.
+- 9/21-day pullbacks: 1,728 portfolios, none robust; stops and moving-average exits hurt the 4% rule.
+- Buyback skip after an 8% run-up or a sector-driven gap: copy 67.0 to 69.8, 2024+ 57.3 to 58.6, gone without its 10 best days. FRAGILE, paper only. The saved 4% trade list has 8 duplicate rows.
+- SPY put selling: 180 variants, none beats SPY on both. Skipping the wheel's call when next-day puts are cheap: better in 2020-22 and 2023-25, worse Sharpe and drawdown in 2016-20. Untested on 2026.
+- QQQ morning lean in the stack: 41.5 / 2.24 to 44.4 / 2.33, loses without its best 5% of days. Paper only.
+- Live wheel on real quotes: 2011-19 10.0 / 1.03 / -16, 2020-25 28.3 / 1.46 / -17. Earnings skip supported. The modelled 25-28% for 2003-19 looks too high.
+- Refuted: earnings seasonality, previous-day range, Congress votes, month seasonality, 9Sig crash exits, dealer gamma, asymmetric beta, SPY crash warning, VIX brake (withdrawn) and VIX allocation.

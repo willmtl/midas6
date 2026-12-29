@@ -1,0 +1,170 @@
+base: rest of trade from the first open after entry day
+pullback10 early 118 mean 10.6 fell% 14.0
+pullback10 late 52 mean 9.34 fell% 27.0
+k0 early 214 mean 7.09 fell% 26.0
+k0 late 84 mean 5.37 fell% 31.0
+
+"rest" = average return still to come after the signal (positive = selling cost you that). wheel-keep > 0 = switching won
+                                                    rule  PB_early_n  PB_early_ep  PB_early_rest PB_early_ci  PB_early_fell%  PB_early_wheel-keep  PB_late_n  PB_late_ep  PB_late_rest  PB_late_ci  PB_late_fell%  PB_late_wheel-keep
+                 volume fades: 3d avg < 0.6x its 50d avg        15.0          8.0           -0.5  -4.4..+5.9            53.3                  0.4       19.0         5.0           4.8  -4.4..+7.4           21.1                -5.4
+                          day 15 and gain still under 5%        35.0         11.0            0.2  -3.2..+3.8            54.3                 -0.1       15.0        11.0           3.4  -0.5..+7.0           26.7                -3.4
+                           exhaustion: 2-day RSI over 95        47.0         14.0            1.0  -1.8..+3.5            38.3                 -0.7       32.0         9.0           5.3  -1.4..+7.0           12.5                -4.5
+                   up day on volume < 0.6x avg, trade up        30.0          9.0            1.0  -2.7..+5.2            43.3                 -1.8       27.0         5.0           6.4  -0.3..+7.8           14.8                -7.0
+                                stall: 5d range under 4%        10.0          8.0            1.2  -1.9..+3.8            40.0                 -1.0       13.0         6.0           1.8  -4.2..+3.8           15.4                -1.2
+                         day 15 and gain still under 10%        66.0         15.0            1.2  -2.4..+4.0            40.9                 -1.1       29.0        10.0           3.6  -0.6..+5.6           24.1                -3.6
+                 volume fades: 3d avg < 0.7x its 50d avg        41.0         13.0            1.7  -2.1..+5.6            36.6                 -2.1       37.0         7.0           6.1  -2.2..+7.9           18.9                -6.3
+                          exhaustion: 14-day RSI over 60        24.0         11.0            2.3  +0.4..+3.8            29.2                 -1.9       14.0         4.0           3.4  -0.8..+4.6           14.3                -3.5
+                                stall: 5d range under 6%        49.0         15.0            2.6  -0.7..+7.1            40.8                 -2.5       34.0         9.0           5.9  -1.5..+8.0           20.6                -6.1
+                      no new closing high for 7 sessions        56.0         13.0            3.0  +0.2..+5.8            37.5                 -2.5       29.0        11.0           6.4  +1.8..+9.5           24.1                -6.9
+              exhaustion: above the upper Bollinger band        31.0         15.0            3.0  +1.3..+4.9            29.0                 -2.5       11.0         5.0           3.0  -2.5..+6.2           18.2                -5.2
+                          exhaustion: 14-day RSI over 65         7.0          4.0            3.2  +1.6..+5.2            28.6                 -3.0        NaN         NaN           NaN         NaN            NaN                 NaN
+                           exhaustion: 2-day RSI over 98        20.0          9.0            3.5  +1.1..+5.2            25.0                 -3.0       14.0         5.0           5.6  +2.2..+6.4            7.1                -5.9
+                 volume fades: 3d avg < 0.8x its 50d avg        68.0         13.0            3.5  -0.0..+6.4            30.9                 -3.6       40.0         8.0           8.3 -1.0..+10.8           15.0                -8.2
+                     stall: 5d move under 2% from day 10        87.0         16.0            3.8  -2.3..+8.0            34.5                 -3.6       43.0        10.0           3.8  -1.4..+5.3           23.3                -3.6
+                     stall: 5d move under 1% from day 10        65.0         13.0            3.8  -1.0..+7.0            35.4                 -3.6       31.0         8.0           2.7  -3.8..+4.3           29.0                -3.2
+no new closing high for 7 sessions, trade up 5%+ at best        34.0         10.0            3.9  +1.5..+5.6            23.5                 -3.4       11.0         8.0           6.7 +1.2..+11.9           27.3                -9.3
+                       gave back 25% of a 15%+ peak gain        28.0          6.0            4.2  -1.0..+6.5            32.1                 -3.5       10.0         5.0           5.0  +1.5..+7.4           20.0                -5.1
+                       gave back 33% of a 15%+ peak gain        25.0          6.0            4.5  -0.5..+6.9            32.0                 -3.9        9.0         5.0           5.3  +1.0..+8.2           22.2                -5.9
+                                      same, trade up 5%+        28.0          7.0            4.5  +0.6..+5.9            21.4                 -4.0        9.0         4.0           3.9  +2.0..+7.7           33.3                -2.3
+            volume fades: 3d avg < 0.6x the first 3 days        47.0          9.0            4.9  -2.5..+8.2            29.8                 -4.7       17.0         6.0           5.2  +0.5..+6.7           17.6                -4.6
+                          day 10 and gain still under 2%        29.0          8.0            5.0 -2.4..+11.4            44.8                 -4.7       14.0        11.0           6.7 +1.7..+11.8           35.7                -6.2
+                   up day on volume < 0.8x avg, trade up        74.0         15.0            5.4  +2.0..+7.9            21.6                 -5.3       39.0         8.0           8.3 +0.1..+10.5           23.1                -7.5
+   failed new high: 5d high, closes down in bottom third        46.0         14.0            5.5  +0.1..+8.1            23.9                 -4.8       13.0         4.0           5.3  +1.9..+8.1           15.4                -4.5
+            volume fades: 3d avg < 0.8x the first 3 days        82.0         16.0            5.7  +0.5..+8.4            22.0                 -5.2       38.0        11.0           6.9  +1.0..+8.7           26.3                -6.8
+            volume fades: 3d avg < 0.7x the first 3 days        65.0         12.0            5.8  -0.4..+8.7            24.6                 -5.5       29.0        11.0           6.5  +1.3..+8.2           20.7                -6.2
+                      stall: 5d move under 1% from day 5        75.0         15.0            5.9  +0.6..+9.6            32.0                 -5.4       41.0        10.0           7.3  -0.0..+9.1           17.1                -7.2
+                          day 10 and gain still under 5%        49.0         14.0            6.0  +0.7..+9.6            34.7                 -5.5       22.0        10.0           6.9 +2.3..+11.0           27.3                -6.6
+                       gave back 25% of a 10%+ peak gain        67.0         10.0            6.0  -0.9..+8.4            25.4                 -4.9       24.0         7.0           6.6  +3.0..+8.1           16.7                -6.8
+                      no new closing high for 5 sessions        78.0         14.0            6.3 +0.6..+10.2            28.2                 -5.6       44.0        11.0           7.9  +2.7..+9.5           22.7                -7.6
+                       gave back 33% of a 10%+ peak gain        62.0         10.0            6.5  -0.6..+9.1            21.0                 -5.5       18.0         7.0           6.3  +3.1..+8.1           22.2                -6.3
+                           behind its sector by 3% in 5d        72.0         15.0            6.6 +1.7..+11.0            20.8                 -6.2       37.0        11.0           7.3  +3.3..+9.2           24.3                -6.8
+                      stall: 5d move under 2% from day 5        97.0         15.0            6.6 +1.6..+10.5            25.8                 -6.0       47.0        10.0           9.7 +0.2..+12.0           14.9                -9.6
+                           behind its sector by 5% in 5d        54.0         14.0            6.8 +1.5..+11.2            25.9                 -6.5       21.0         9.0           6.0  +3.3..+9.9           28.6                -6.2
+                            up-volume share of 5d < 0.25        52.0         14.0            7.0 +3.0..+11.7            30.8                 -6.6       26.0        10.0           9.5 +1.9..+12.0           26.9                -9.2
+                               exhaustion: up day of 5%+        91.0         12.0            7.1  +2.3..+9.1            19.8                 -5.6       17.0         6.0           6.6  +3.1..+9.3           11.8                -7.5
+                                  3 down closes in a row        56.0         12.0            7.1 +1.1..+13.7            35.7                 -7.0       32.0        10.0          11.0 +2.9..+13.9           18.8               -10.6
+no new closing high for 5 sessions, trade up 5%+ at best        53.0         11.0            7.2 -0.6..+11.0            20.8                 -6.7       22.0         8.0           4.4  +1.7..+7.7           31.8                -4.6
+                               exhaustion: up day of 7%+        64.0         10.0            7.5  -0.3..+9.3            17.2                 -5.9        9.0         6.0           6.9 +3.6..+11.8           11.1                -7.4
+                        gave back 25% of a 5%+ peak gain        96.0         15.0            7.8 +1.4..+10.5            19.8                 -6.3       44.0         7.0           9.3 +4.4..+11.0           22.7                -8.9
+                        gave back 33% of a 5%+ peak gain        91.0         15.0            7.8 +0.8..+10.8            18.7                 -6.5       41.0         7.0           9.5 +4.2..+11.3           19.5                -9.2
+                             up-volume share of 5d < 0.4        87.0         15.0            7.9 +1.2..+12.0            26.4                 -7.2       41.0        10.0          10.7 +2.0..+13.3           17.1               -10.7
+                                  behind QQQ by 3% in 5d        80.0         14.0            8.6 +0.8..+14.1            23.8                 -7.7       37.0        11.0           7.4  +2.8..+9.5           21.6                -6.9
+no new closing high for 3 sessions, trade up 5%+ at best        65.0         15.0            8.7 +0.6..+12.7            20.0                 -8.1       32.0         8.0           7.3  +1.9..+9.0           21.9                -7.4
+                   gaps up 2%+ and closes below the open        75.0         11.0            8.9 +1.5..+12.1            20.0                 -7.6       35.0         8.0          11.6 +1.9..+13.0            8.6               -10.7
+                     behind its sector by 8% since entry        23.0          6.0            9.1 -1.6..+14.1            39.1                 -8.4       13.0         7.0           7.0 +2.9..+13.8            7.7                -4.3
+                     behind its sector by 5% since entry        42.0         10.0            9.2 +1.2..+14.8            33.3                 -8.5       20.0        10.0           8.0 +4.0..+13.6           25.0                -5.6
+                      no new closing high for 3 sessions        93.0         16.0            9.5 +1.2..+14.9            22.6                 -8.7       49.0        11.0          10.5 +1.9..+13.1           18.4               -10.1
+                     behind its sector by 3% since entry        60.0         14.0            9.7 +2.8..+14.5            20.0                 -9.0       29.0        10.0          10.2 +5.0..+13.3           17.2                -8.2
+                                  behind QQQ by 5% in 5d        63.0         15.0            9.8 +2.0..+14.8            23.8                 -9.1       24.0        11.0           5.9  +3.5..+9.8           29.2                -5.5
+                           day 5 and gain still under 5%        79.0         15.0           10.0 +4.0..+13.7            15.2                 -8.9       40.0         9.0          11.8 -0.7..+15.0           15.0               -12.1
+                           day 5 and gain still under 2%        64.0         15.0           10.7 +4.1..+14.9            14.1                 -9.5       31.0         9.0          13.6 +1.2..+15.9            9.7               -12.6
+                        gave back 75% of a 5%+ peak gain        58.0         13.0           10.7 +1.4..+14.4            19.0                 -9.0       21.0         7.0          10.9 +5.3..+14.6           19.0               -12.6
+                       gave back 75% of a 10%+ peak gain        30.0          7.0           11.2 -0.1..+15.8            20.0                -10.1        4.0         3.0           4.8  +nan..+nan           25.0                -0.9
+                    heavy down day <= -2% on 1.5x volume        55.0         12.0           13.2 -0.0..+16.4            14.5                -10.4       16.0        10.0           5.7 +2.6..+10.1           18.8                -2.8
+                         churn: 1.5x volume, move < 0.5%        14.0          7.0           13.4 +3.6..+17.0             7.1                -12.3        5.0         4.0           3.2  -2.1..+7.3           40.0                -2.1
+                    heavy down day <= -3% on 1.5x volume        50.0         10.0           13.5 -1.2..+17.0            14.0                -10.5       15.0         9.0           6.0 +2.7..+10.4           20.0                -2.8
+                       gave back 75% of a 15%+ peak gain         NaN          NaN            NaN         NaN             NaN                  NaN        NaN         NaN           NaN         NaN            NaN                 NaN
+                                                    rule  NO_early_n  NO_early_ep  NO_early_rest NO_early_ci  NO_early_fell%  NO_early_wheel-keep  NO_late_n  NO_late_ep  NO_late_rest  NO_late_ci  NO_late_fell%  NO_late_wheel-keep
+                 volume fades: 3d avg < 0.6x its 50d avg          38           10            0.4  -1.9..+3.6            42.1                 -0.6       30.0        11.0           1.4  -2.4..+2.9           40.0                -0.2
+                          day 15 and gain still under 5%         106           15            3.9  +1.6..+5.9            31.1                 -3.5       46.0        17.0           0.3  -1.6..+2.7           52.2                 0.2
+                           exhaustion: 2-day RSI over 95         105           15            1.8  +0.1..+3.7            38.1                 -1.4       58.0        17.0           1.0  -0.9..+2.1           43.1                -0.2
+                   up day on volume < 0.6x avg, trade up          61           13           -0.1  -2.5..+3.6            49.2                 -0.2       38.0        10.0           3.3  +1.6..+4.5           31.6                -2.0
+                                stall: 5d range under 4%          39           13            2.2  -1.1..+4.2            35.9                 -1.9       28.0        15.0          -0.0  -1.4..+1.1           60.7                 0.3
+                         day 15 and gain still under 10%         146           15            3.1  +0.9..+5.2            33.6                 -2.8       65.0        19.0           0.6  -1.1..+2.2           52.3                -0.3
+                 volume fades: 3d avg < 0.7x its 50d avg          94           15            1.0  -1.7..+4.0            44.7                 -1.2       60.0        19.0           1.9  +0.2..+2.8           40.0                -1.3
+                          exhaustion: 14-day RSI over 60          48           15            1.4  -0.8..+3.2            33.3                 -1.0       33.0        12.0           0.3  -1.5..+1.5           42.4                 0.1
+                                stall: 5d range under 6%         100           18            1.8  -0.4..+5.3            40.0                 -1.5       58.0        19.0           0.9  -2.3..+2.5           41.4                -0.2
+                      no new closing high for 7 sessions         127           15            3.7  +2.4..+5.2            27.6                 -2.9       58.0        18.0           1.8  -0.5..+3.1           43.1                -0.5
+              exhaustion: above the upper Bollinger band          49           16            0.7  -1.3..+2.9            42.9                 -0.6       30.0        15.0          -0.5  -2.7..+1.3           53.3                 0.0
+                          exhaustion: 14-day RSI over 65          20            9            2.4  +1.0..+4.1            15.0                 -2.0        8.0         6.0          -0.3  -2.6..+1.3           37.5                -0.9
+                           exhaustion: 2-day RSI over 98          38           11            1.8  +0.6..+3.0            31.6                 -1.4       31.0         9.0          -0.0  -2.7..+2.5           45.2                 0.5
+                 volume fades: 3d avg < 0.8x its 50d avg         145           14            3.1  +0.4..+6.0            29.7                 -3.0       70.0        19.0           3.3  +0.7..+4.7           35.7                -2.7
+                     stall: 5d move under 2% from day 10         170           16            3.7  +1.0..+6.4            32.9                 -3.3       69.0        20.0           0.6  -0.7..+2.1           49.3                 0.2
+                     stall: 5d move under 1% from day 10         125           17            2.9  +0.2..+4.9            35.2                 -2.6       54.0        19.0           0.4  -0.8..+1.6           51.9                 0.3
+no new closing high for 7 sessions, trade up 5%+ at best          58           10            2.4  +1.0..+3.4            31.0                 -1.7       24.0        12.0          -1.1  -4.0..+1.6           62.5                 2.9
+                       gave back 25% of a 15%+ peak gain          59            9            3.6  -1.4..+4.7            27.1                 -2.9       11.0         7.0           0.5  -2.4..+3.7           36.4                 0.8
+                       gave back 33% of a 15%+ peak gain          52            9            4.8  +0.4..+5.9            23.1                 -4.1        9.0         5.0           0.1  -3.6..+3.5           44.4                 2.8
+                                      same, trade up 5%+          55           10            2.8  -2.8..+5.1            29.1                 -2.9       15.0        10.0           0.9  -1.7..+2.7           60.0                -0.1
+            volume fades: 3d avg < 0.6x the first 3 days          90           12            3.9  -2.2..+6.7            28.9                 -3.8       39.0        12.0           2.2  -1.4..+3.4           35.9                -0.7
+                          day 10 and gain still under 2%          84           15            4.1  +2.2..+5.7            28.6                 -3.1       34.0        11.0           2.2  +0.4..+4.5           38.2                -0.9
+                   up day on volume < 0.8x avg, trade up         144           16            3.4  +0.0..+5.7            29.9                 -3.0       66.0        17.0           2.3  +0.1..+3.4           42.4                -1.4
+   failed new high: 5d high, closes down in bottom third         105           14            4.1  -0.0..+6.4            33.3                 -3.6       36.0        17.0           0.9  -1.0..+3.1           50.0                 1.3
+            volume fades: 3d avg < 0.8x the first 3 days         171           14            6.1  +0.4..+9.9            22.2                 -5.6       69.0        18.0           4.6  +0.8..+6.6           24.6                -3.9
+            volume fades: 3d avg < 0.7x the first 3 days         137           13            4.9  -1.1..+8.2            26.3                 -4.6       58.0        16.0           4.0  +0.8..+5.7           24.1                -3.2
+                      stall: 5d move under 1% from day 5         164           17            4.5  +0.5..+7.5            31.1                 -3.9       69.0        20.0           2.5  -0.2..+3.9           39.1                -2.1
+                          day 10 and gain still under 5%         114           14            4.6  +2.2..+6.9            28.9                 -3.8       50.0        15.0           1.7  -0.1..+3.1           40.0                -0.7
+                       gave back 25% of a 10%+ peak gain         113           12            5.0  -0.8..+6.7            23.9                 -4.0       33.0        12.0           0.5  -2.3..+2.7           42.4                 0.3
+                      no new closing high for 5 sessions         170           16            5.7  +0.9..+9.8            29.4                 -4.8       69.0        18.0           3.5  -0.0..+5.1           37.7                -2.4
+                       gave back 33% of a 10%+ peak gain         102           10            5.4  -1.4..+7.3            23.5                 -4.5       29.0        12.0           0.3  -2.3..+2.5           48.3                 0.8
+                           behind its sector by 3% in 5d         146           16            6.1 +1.2..+10.1            29.5                 -5.4       55.0        17.0           3.1  +0.2..+4.8           41.8                -2.2
+                      stall: 5d move under 2% from day 5         193           16            5.7  +0.8..+9.8            26.9                 -5.0       77.0        19.0           4.3  +0.4..+6.2           29.9                -3.9
+                           behind its sector by 5% in 5d         100           16            5.6  +1.4..+8.7            30.0                 -5.1       33.0        14.0           1.6  -1.2..+5.0           57.6                -0.4
+                            up-volume share of 5d < 0.25         109           15            5.3  +2.5..+9.1            35.8                 -4.4       52.0        16.0           4.5  +1.0..+6.2           30.8                -4.1
+                               exhaustion: up day of 5%+         145           11            6.6  +0.3..+9.4            26.9                 -5.1       33.0        12.0           1.0  -1.8..+2.9           45.5                 1.1
+                                  3 down closes in a row         115           14            6.6 +3.1..+10.8            29.6                 -5.5       59.0        17.0           4.0  +0.1..+6.2           35.6                -3.6
+no new closing high for 5 sessions, trade up 5%+ at best          97           12            5.5  -0.5..+8.7            30.9                 -4.6       31.0        14.0          -0.1  -3.0..+2.3           54.8                 2.2
+                               exhaustion: up day of 7%+         103           10            6.9  +0.2..+8.4            20.4                 -5.4       16.0         9.0           1.3  -1.5..+4.9           43.8                 0.8
+                        gave back 25% of a 5%+ peak gain         172           16            6.1  +0.0..+9.3            27.3                 -4.9       67.0        16.0           0.8  -1.3..+2.1           43.3                -0.2
+                        gave back 33% of a 5%+ peak gain         166           16            6.4  -0.0..+9.6            25.9                 -5.2       62.0        15.0           0.7  -1.7..+2.2           46.8                 0.0
+                             up-volume share of 5d < 0.4         173           15            7.2 +1.0..+12.2            28.3                 -6.3       74.0        19.0           3.9  +0.6..+5.4           36.5                -2.7
+                                  behind QQQ by 3% in 5d         160           17            7.7 +1.0..+12.2            24.4                 -6.8       61.0        18.0           3.2  +0.5..+4.8           37.7                -1.9
+no new closing high for 3 sessions, trade up 5%+ at best         129           13            7.2 +0.3..+11.1            27.1                 -6.6       44.0        15.0          -0.1  -2.6..+1.9           40.9                 1.0
+                   gaps up 2%+ and closes below the open         126           13            6.5  +1.7..+9.2            27.0                 -5.3       51.0        13.0           4.2  -1.7..+6.1           25.5                -3.6
+                     behind its sector by 8% since entry          47           12            4.9  +1.2..+8.8            42.6                 -3.9       17.0        10.0           6.9 +1.2..+13.3           29.4                -3.2
+                     behind its sector by 5% since entry          83           15            5.8 +0.9..+10.2            32.5                 -5.0       31.0        13.0           3.1  -0.1..+6.5           38.7                -0.6
+                      no new closing high for 3 sessions         197           16            7.9 +1.4..+13.1            24.4                 -6.9       81.0        19.0           4.8  +0.9..+6.7           28.4                -4.0
+                     behind its sector by 3% since entry         118           16            7.6 +1.4..+11.9            28.0                 -6.4       50.0        14.0           4.8  +1.2..+6.7           32.0                -2.6
+                                  behind QQQ by 5% in 5d         121           15            8.5 +1.6..+13.0            24.0                 -7.5       42.0        15.0           2.3  -0.5..+5.1           47.6                -0.7
+                           day 5 and gain still under 5%         155           15            8.9 +1.7..+14.5            27.1                 -7.6       67.0        14.0           5.4  +1.9..+7.0           26.9                -5.2
+                           day 5 and gain still under 2%         115           15            9.7 +1.8..+15.3            25.2                 -8.3       57.0        13.0           6.4  +2.2..+8.0           21.1                -5.9
+                        gave back 75% of a 5%+ peak gain         113           12            8.7 +0.5..+12.6            21.2                 -7.1       39.0        11.0           2.7  +0.0..+4.5           48.7                -2.0
+                       gave back 75% of a 10%+ peak gain          55            7           10.0 -1.3..+12.8            25.5                 -8.9       13.0         8.0           2.3  -3.3..+7.1           53.8                -0.3
+                    heavy down day <= -2% on 1.5x volume          90           13            9.3 +1.3..+12.9            21.1                 -7.0       25.0        10.0           5.8  +3.5..+8.2           32.0                -4.0
+                         churn: 1.5x volume, move < 0.5%          22           10            8.5 +0.2..+11.6            27.3                 -7.1        7.0         5.0          -2.8  -5.1..+1.0           71.4                 3.3
+                    heavy down day <= -3% on 1.5x volume          79           12            9.8 +1.5..+13.4            20.3                 -7.5       23.0         9.0           6.2  +3.9..+9.2           34.8                -4.3
+                       gave back 75% of a 15%+ peak gain          19            4            9.1 -2.2..+10.9            21.1                 -8.2        NaN         NaN           NaN         NaN            NaN                 NaN
+PB_early rules 57 rest<0: 1 wheel beat keep: 1
+PB_late rules 56 rest<0: 0 wheel beat keep: 0
+NO_early rules 58 rest<0: 1 wheel beat keep: 0
+NO_late rules 57 rest<0: 8 wheel beat keep: 19
+rank corr early vs late, pullback: 0.52
+next-open: 0.49
+ridge PB 2020-22 AUC(rest is a loss) 0.36, same-day AUC 0.34 | sell when forecast < 0%: 73 of 105 trades, rest of trade +11.6%, wheel-keep -9.6 ; sell when forecast < 1%: 87 of 105 trades, rest of trade +9.6%, wheel-keep -7.8 | {'worst third': 11.1, 'mid': 2.2, 'best third': 4.0}
+ridge PB 2023-26 AUC(rest is a loss) 0.54, same-day AUC 0.56 | sell when forecast < 0%: 38 of 52 trades, rest of trade +4.3%, wheel-keep -3.9 ; sell when forecast < 1%: 41 of 52 trades, rest of trade +5.3%, wheel-keep -5.1 | {'worst third': 4.0, 'mid': 5.7, 'best third': 11.1}
+ridge NO 2020-22 AUC(rest is a loss) 0.34, same-day AUC 0.34 | sell when forecast < 0%: 139 of 173 trades, rest of trade +8.7%, wheel-keep -6.8 ; sell when forecast < 1%: 158 of 173 trades, rest of trade +7.5%, wheel-keep -6.0 | {'worst third': 9.8, 'mid': 2.5, 'best third': 2.1}
+ridge NO 2023-26 AUC(rest is a loss) 0.59, same-day AUC 0.54 | sell when forecast < 0%: 51 of 84 trades, rest of trade +1.1%, wheel-keep -0.7 ; sell when forecast < 1%: 67 of 84 trades, rest of trade +1.1%, wheel-keep -0.6 | {'worst third': 0.5, 'mid': 1.3, 'best third': 5.3}
+trees PB 2020-22 AUC(rest is a loss) 0.38, same-day AUC 0.34 | sell when forecast < 0%: 46 of 105 trades, rest of trade +12.5%, wheel-keep -9.9 ; sell when forecast < 1%: 66 of 105 trades, rest of trade +11.1%, wheel-keep -9.2 | {'worst third': 9.3, 'mid': 4.2, 'best third': 3.8}
+trees PB 2023-26 AUC(rest is a loss) 0.49, same-day AUC 0.46 | sell when forecast < 0%: 11 of 52 trades, rest of trade +3.1%, wheel-keep -3.0 ; sell when forecast < 1%: 40 of 52 trades, rest of trade +4.7%, wheel-keep -4.4 | {'worst third': 4.5, 'mid': 6.0, 'best third': 10.3}
+trees NO 2020-22 AUC(rest is a loss) 0.36, same-day AUC 0.34 | sell when forecast < 0%: 88 of 173 trades, rest of trade +11.0%, wheel-keep -9.0 ; sell when forecast < 1%: 128 of 173 trades, rest of trade +9.1%, wheel-keep -7.3 | {'worst third': 7.7, 'mid': 4.9, 'best third': 1.8}
+trees NO 2023-26 AUC(rest is a loss) 0.57, same-day AUC 0.47 | sell when forecast < 0%: 15 of 84 trades, rest of trade +2.1%, wheel-keep -2.4 ; sell when forecast < 1%: 57 of 84 trades, rest of trade +1.9%, wheel-keep -1.5 | {'worst third': 0.9, 'mid': 2.0, 'best third': 4.1}
+rest of trade by day held
+          mean  median  <lambda_0>  count
+k                                        
+(0, 3]     9.9    11.8        18.5    508
+(3, 6]     9.2    10.1        18.2    477
+(6, 10]    6.0     7.0        25.8    598
+(10, 15]   4.2     4.7        28.6    703
+(15, 21]   1.3     1.3        36.8    590
+
+rest of trade vs an ordinary trade on the same day (negative = weaker than usual); rules negative in all four sets:
+set                                         k0_early  k0_late  pu_early  pu_late  k0_early_hi95  k0_late_hi95  pu_early_hi95  pu_late_hi95
+rule                                                                                                                                      
+volume fades: 3d avg < 0.6x its 50d avg         -2.3     -0.1      -3.5     -0.7            0.9           1.6            2.5           2.0
+exhaustion: 2-day RSI over 95                   -2.2     -1.2      -3.1     -0.6           -0.1           0.0           -0.5           1.0
+stall: 5d range under 4%                        -2.2     -1.4      -2.7     -3.4           -0.2          -0.1            0.5          -0.5
+volume fades: 3d avg < 0.7x its 50d avg         -2.7     -0.3      -2.5     -0.4           -0.0           0.6            1.5           1.5
+stall: 5d range under 6%                        -3.2     -1.7      -2.0     -1.4           -0.1           0.1            2.0           0.7
+exhaustion: above the upper Bollinger band      -2.3     -2.1      -0.6     -2.9           -0.1          -0.5            1.0           0.3
+up day on volume < 0.8x avg, trade up           -1.4     -0.8      -0.6     -0.5            1.2           0.5            2.2           1.6
+gave back 25% of a 15%+ peak gain               -0.8     -0.4      -0.3     -2.0            0.2           2.4            2.5           1.0
+exhaustion: 14-day RSI over 60                  -1.7     -1.2      -0.2     -1.1            0.3           0.2            1.1           0.5
+negative in all four 9 of 58 ; of those with 95% bound < 0 in all four 0
+
+whole-trade result per rule, freed cash idle | early / late (hold rule in brackets)
+volume fades: 3d avg < 0.6x its 50d avg | 10.6 (10.5), 15/118 sold, worst5% -11 (-13) | 10.0 (11.9), 19/52 sold, worst5% -4 (-5) | 8.1 (8.1), 38/214 sold, worst5% -11 (-11) | 4.0 (4.6), 30/84 sold, worst5% -9 (-10)
+day 15 and gain still under 5% | 10.3 (10.5), 35/118 sold, worst5% -8 (-13) | 11.0 (11.9), 15/52 sold, worst5% -6 (-5) | 6.2 (8.1), 106/214 sold, worst5% -13 (-11) | 4.5 (4.6), 46/84 sold, worst5% -12 (-10)
+exhaustion: 2-day RSI over 95 | 10.1 (10.5), 47/118 sold, worst5% -11 (-13) | 8.4 (11.9), 32/52 sold, worst5% -4 (-5) | 7.2 (8.1), 105/214 sold, worst5% -11 (-11) | 3.9 (4.6), 58/84 sold, worst5% -9 (-10)
+no new closing high for 7 sessions, trade up 5%+ at best | 9.3 (10.5), 34/118 sold, worst5% -13 (-13) | 10.6 (11.9), 11/52 sold, worst5% -5 (-5) | 7.4 (8.1), 58/214 sold, worst5% -9 (-11) | 4.9 (4.6), 24/84 sold, worst5% -9 (-10)
+gave back 33% of a 10%+ peak gain | 7.0 (10.5), 62/118 sold, worst5% -13 (-13) | 9.6 (11.9), 18/52 sold, worst5% -5 (-5) | 5.4 (8.1), 102/214 sold, worst5% -9 (-11) | 4.5 (4.6), 29/84 sold, worst5% -10 (-10)
+
+hand check BA 2024-02-14 signal 2024-02-16 day 3 vol3/50 by hand 0.587 code 0.587 sell open 203.55 entry open 205.95 sold % by hand -1.17 code -1.17 trade r -12.0 rest by hand -11.0 code -11.0

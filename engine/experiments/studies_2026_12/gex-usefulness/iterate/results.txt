@@ -1,0 +1,111 @@
+entries spy 7 0.1 676 of 711
+entries spy 7 0.16 675 of 711
+entries spy 7 0.3 675 of 711
+entries spy 30 0.1 652 of 711
+entries spy 30 0.16 654 of 711
+entries spy 30 0.3 655 of 711
+entries spy 45 0.1 598 of 711
+entries spy 45 0.16 608 of 711
+entries spy 45 0.3 609 of 711
+entries qqq 7 0.1 672 of 711
+entries qqq 7 0.16 676 of 711
+entries qqq 7 0.3 676 of 711
+entries qqq 30 0.1 652 of 711
+entries qqq 30 0.16 655 of 711
+entries qqq 30 0.3 655 of 711
+entries qqq 45 0.1 599 of 711
+entries qqq 45 0.16 607 of 711
+entries qqq 45 0.3 610 of 711
+variants 190
+     tr_cagr  tr_sh  tr_dd  te_cagr  te_sh  te_dd  26_cagr  26_sh  26_dd
+SPY    11.37   0.86 -19.35    17.30   0.77 -33.72     9.70   0.42 -11.62
+QQQ    14.71   0.90 -22.80    22.78   0.86 -35.12    11.14   0.40 -19.90
+
+TOP 12 by train Sharpe
+                                              tr_cagr  tr_sh  tr_dd  te_cagr  te_sh  te_dd  26_cagr  26_sh  26_dd                   fam
+puts if, else shares|spy|7d 0.10|high gamma     12.12   1.13 -12.99    10.59   0.54 -30.51      NaN    NaN    NaN  puts if, else shares
+puts if, else shares|spy|7d 0.16|high gamma     12.08   1.10 -13.80    11.75   0.60 -30.96      NaN    NaN    NaN  puts if, else shares
+puts if, else shares|spy|7d 0.30|high gamma     12.39   1.09 -15.30    12.02   0.60 -31.72      NaN    NaN    NaN  puts if, else shares
+puts if, else shares|qqq|7d 0.16|high gamma     14.45   1.09 -14.68    15.47   0.71 -30.29      NaN    NaN    NaN  puts if, else shares
+puts if, else shares|qqq|7d 0.10|high gamma     14.36   1.09 -13.91    14.31   0.67 -30.45      NaN    NaN    NaN  puts if, else shares
+puts if, else shares|qqq|7d 0.30|high gamma     14.34   1.04 -17.35    16.52   0.74 -31.59      NaN    NaN    NaN  puts if, else shares
+puts if, else shares|spy|45d 0.10|high gamma     9.88   0.94 -13.97    12.35   0.69 -28.04      NaN    NaN    NaN  puts if, else shares
+puts if, else shares|spy|45d 0.16|high gamma    10.18   0.94 -14.97    12.94   0.71 -29.19      NaN    NaN    NaN  puts if, else shares
+puts if, else shares|qqq|45d 0.10|high gamma    11.62   0.93 -15.19    15.69   0.80 -21.76      NaN    NaN    NaN  puts if, else shares
+puts if, else shares|qqq|45d 0.16|low gamma     11.95   0.93 -14.36    16.25   0.77 -27.02      NaN    NaN    NaN  puts if, else shares
+puts if, else shares|spy|45d 0.30|high gamma    10.46   0.92 -16.90    13.81   0.73 -30.37      NaN    NaN    NaN  puts if, else shares
+puts only|qqq|30d 0.16|half, full if VIX>25      2.23   0.92  -2.82     5.89   0.77  -7.49      NaN    NaN    NaN             puts only
+
+best with train CAGR > SPY
+                                             tr_cagr  tr_sh  tr_dd  te_cagr  te_sh  te_dd  26_cagr  26_sh  26_dd                   fam
+puts if, else shares|spy|7d 0.10|high gamma    12.12   1.13 -12.99    10.59   0.54 -30.51      NaN    NaN    NaN  puts if, else shares
+puts if, else shares|spy|7d 0.16|high gamma    12.08   1.10 -13.80    11.75   0.60 -30.96      NaN    NaN    NaN  puts if, else shares
+puts if, else shares|spy|7d 0.30|high gamma    12.39   1.09 -15.30    12.02   0.60 -31.72      NaN    NaN    NaN  puts if, else shares
+puts if, else shares|qqq|7d 0.16|high gamma    14.45   1.09 -14.68    15.47   0.71 -30.29      NaN    NaN    NaN  puts if, else shares
+puts if, else shares|qqq|7d 0.10|high gamma    14.36   1.09 -13.91    14.31   0.67 -30.45      NaN    NaN    NaN  puts if, else shares
+puts if, else shares|qqq|7d 0.30|high gamma    14.34   1.04 -17.35    16.52   0.74 -31.59      NaN    NaN    NaN  puts if, else shares
+
+best per family
+                                                        tr_cagr  tr_sh  tr_dd  te_cagr  te_sh  te_dd  26_cagr  26_sh  26_dd                   fam
+puts if, else shares|spy|7d 0.10|high gamma               12.12   1.13 -12.99    10.59   0.54 -30.51      NaN    NaN    NaN  puts if, else shares
+puts if, else shares|spy|7d 0.16|high gamma               12.08   1.10 -13.80    11.75   0.60 -30.96      NaN    NaN    NaN  puts if, else shares
+puts only|qqq|30d 0.16|half, full if VIX>25                2.23   0.92  -2.82     5.89   0.77  -7.49      NaN    NaN    NaN             puts only
+puts only|qqq|30d 0.30|half, full if VIX>25                3.07   0.91  -3.62     7.58   0.79  -9.97      NaN    NaN    NaN             puts only
+share timing|qqq|cut 0.50|hold if high gamma, else 0.5     9.39   0.88 -12.64    14.40   0.74 -26.46     5.67   0.19 -12.65          share timing
+share timing|qqq|cut 0.20|hold if low gamma, else 0.5     11.48   0.88 -19.10    15.69   0.73 -25.45    14.00   0.57 -14.29          share timing
+condor|spy|1d 0.16|gamma pct >= 0.50                       0.09  -0.05 -12.65     5.35   0.27 -24.71      NaN    NaN    NaN                condor
+condor|spy|1d 0.16|gamma pct >= 0.67                      -0.67  -0.21 -15.41     9.61   0.76 -14.11      NaN    NaN    NaN                condor
+
+share of variants beating SPY test Sharpe 0.216 both 15 rank corr train/test 0.41
+
+puts only: mean by rule
+                             tr_cagr  tr_sh  te_cagr  te_sh  te_dd
+qqq always                      3.75   0.78     8.22   0.76 -12.44
+qqq half, full if VIX>25        2.30   0.82     7.02   0.83  -8.53
+qqq half, full if low gamma     2.96   0.77     6.73   0.70  -8.72
+qqq only low gamma              2.16   0.66     5.22   0.54  -6.40
+qqq skip low gamma              2.10   0.62     5.65   0.68  -8.48
+spy always                      2.96   0.66     6.02   0.48 -18.07
+spy half, full if VIX>25        1.88   0.70     5.53   0.55 -12.42
+spy half, full if low gamma     2.38   0.67     5.24   0.46 -12.68
+spy only low gamma              1.79   0.58     4.42   0.41  -7.44
+spy skip low gamma              1.68   0.49     4.30   0.41 -11.80
+                          tr_cagr  tr_sh  te_cagr  te_sh  te_dd
+qqq VIX>25                  13.22   0.84    15.59   0.71 -35.86
+qqq high gamma              12.30   0.94    16.10   0.76 -26.57
+qqq low gamma                9.04   0.71    16.87   0.81 -26.41
+qqq low gamma and VIX>25    13.22   0.84    18.38   0.81 -36.04
+spy VIX>25                  10.21   0.80    11.07   0.60 -27.69
+spy high gamma              10.56   0.97    12.53   0.66 -30.01
+spy low gamma                7.14   0.68    12.22   0.70 -25.15
+spy low gamma and VIX>25    10.21   0.80    13.21   0.69 -27.58
+                                                        tr_cagr  tr_sh  tr_dd  te_cagr  te_sh  te_dd  26_cagr  26_sh  26_dd           fam
+share timing|qqq|cut 0.50|hold if high gamma, else 0.5     9.39   0.88 -12.64    14.40   0.74 -26.46     5.67   0.19 -12.65  share timing
+share timing|qqq|cut 0.20|hold if low gamma, else 0.5     11.48   0.88 -19.10    15.69   0.73 -25.45    14.00   0.57 -14.29  share timing
+share timing|qqq|cut 0.33|hold if high gamma, else 0.5    10.51   0.87 -12.75    18.63   0.89 -33.57     3.21   0.04 -17.64  share timing
+share timing|spy|cut 0.50|hold if high gamma, else 0.5     7.31   0.84 -10.51    11.05   0.68 -19.93     4.32   0.09  -7.31  share timing
+share timing|spy|cut 0.33|hold if high gamma, else 0.5     8.09   0.83 -11.43    14.27   0.83 -22.26     3.52   0.02  -9.41  share timing
+share timing|qqq|cut 0.50|hold if low gamma, else 0.5     12.01   0.81 -22.71    20.23   0.84 -32.43    12.81   0.47 -17.67  share timing
+share timing|spy|cut 0.20|hold if low gamma, else 0.5      8.61   0.80 -17.13    11.40   0.59 -31.53    10.09   0.50  -9.10  share timing
+share timing|qqq|cut 0.20|hold if high gamma, else 0.5    10.18   0.79 -15.79    19.40   0.87 -39.53     4.64   0.13 -16.12  share timing
+share timing|qqq|cut 0.33|hold if low gamma, else 0.5     10.75   0.78 -22.15    16.19   0.71 -26.07    15.10   0.57 -15.59  share timing
+share timing|spy|cut 0.20|hold if high gamma, else 0.5     7.95   0.76 -13.14    15.50   0.85 -27.62     5.79   0.22  -9.56  share timing
+share timing|spy|cut 0.50|hold if low gamma, else 0.5      9.00   0.74 -19.38    15.38   0.74 -32.09    11.57   0.54 -10.61  share timing
+share timing|spy|cut 0.33|hold if low gamma, else 0.5      8.09   0.71 -19.06    12.36   0.61 -32.09    12.05   0.59  -9.45  share timing
+share timing|qqq|cut 0.20|hold if low gamma, else 0        8.02   0.69 -15.60     8.16   0.40 -23.17    16.09   0.71 -10.91  share timing
+share timing|qqq|cut 0.50|hold if low gamma, else 0        9.26   0.66 -22.74    17.28   0.74 -29.86    14.36   0.53 -15.43  share timing
+share timing|qqq|cut 0.33|hold if high gamma, else 0       6.05   0.60 -10.38    13.63   0.73 -33.10    -5.25  -0.73 -18.47  share timing
+share timing|spy|cut 0.20|hold if low gamma, else 0        5.80   0.60 -14.96     5.34   0.25 -29.33    10.21   0.54  -8.16  share timing
+share timing|spy|cut 0.50|hold if low gamma, else 0        6.69   0.57 -19.41    13.24   0.65 -30.46    13.43   0.65  -9.73  share timing
+share timing|spy|cut 0.33|hold if high gamma, else 0       4.72   0.57 -11.73    10.60   0.70 -23.82    -2.82  -0.95 -10.44  share timing
+share timing|qqq|cut 0.33|hold if low gamma, else 0        6.71   0.53 -21.77     9.29   0.43 -23.54    18.80   0.73 -11.63  share timing
+share timing|qqq|cut 0.20|hold if high gamma, else 0       5.51   0.49 -13.47    15.30   0.75 -44.34    -2.25  -0.27 -15.37  share timing
+share timing|spy|cut 0.50|hold if high gamma, else 0       3.15   0.48  -9.34     4.34   0.22 -14.73    -1.37  -1.17  -5.08  share timing
+share timing|spy|cut 0.20|hold if high gamma, else 0       4.52   0.48 -14.44    13.11   0.79 -33.55     1.63  -0.17  -7.82  share timing
+share timing|qqq|cut 0.50|hold if high gamma, else 0       3.81   0.47 -13.51     5.45   0.27 -22.33    -0.89  -0.60  -8.46  share timing
+share timing|spy|cut 0.33|hold if low gamma, else 0        4.85   0.46 -18.79     7.27   0.35 -30.46    14.32   0.74  -8.71  share timing
+                                      tr_cagr  tr_sh  tr_dd  te_cagr  te_sh  te_dd  26_cagr  26_sh  26_dd     fam
+condor|spy|1d 0.16|gamma pct >= 0.50     0.09  -0.05 -12.65     5.35   0.27 -24.71      NaN    NaN    NaN  condor
+condor|spy|1d 0.16|gamma pct >= 0.67    -0.67  -0.21 -15.41     9.61   0.76 -14.11      NaN    NaN    NaN  condor
+condor|spy|1d 0.16|gamma pct >= 0.33    -3.11  -0.43 -25.99     2.33   0.06 -37.33      NaN    NaN    NaN  condor
+condor|spy|1d 0.16|gamma pct >= 0.00   -10.82  -1.00 -56.68    -8.07  -0.43 -58.98      NaN    NaN    NaN  condor

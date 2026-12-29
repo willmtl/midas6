@@ -1,0 +1,89 @@
+raw-price rows 541 misdated dropped 8 | recomputed vs stored: corr 1.0000, med abs diff 0.00 bp
+
+SIZE, company >= $1B, net 10bp vs SPY
+0.0%-1.5%                  ALL n   37 mean -0.12% med -0.25% win 46% CI95 [-1.20,+0.83] ex-best5 -0.86%
+                            IS n    9 mean -0.19% med -0.27% win 44% CI95 [-1.00,+0.67] ex-best5 -1.30%
+                           OOS n   28 mean -0.10% med -0.13% win 46% CI95 [-1.41,+1.10] ex-best5 -1.12%
+1.5%-3.0%                  ALL n  123 mean +0.31% med +0.14% win 53% CI95 [-0.34,+0.91] ex-best5 -0.06%
+                            IS n   38 mean +0.05% med +0.16% win 55% CI95 [-0.76,+0.83] ex-best5 -0.60%
+                           OOS n   85 mean +0.43% med +0.14% win 52% CI95 [-0.44,+1.27] ex-best5 -0.11%
+3.0%-5.0%                  ALL n  183 mean -0.45% med -0.13% win 46% CI95 [-0.91,-0.04] ex-best5 -0.64%
+                            IS n   61 mean -0.05% med +0.16% win 52% CI95 [-0.52,+0.41] ex-best5 -0.37%
+                           OOS n  122 mean -0.64% med -0.20% win 43% CI95 [-1.28,-0.04] ex-best5 -0.94%
+5.0%-10.0%                 ALL n  343 mean +0.44% med +0.40% win 56% CI95 [+0.09,+0.79] ex-best5 +0.27%
+                            IS n   95 mean +0.59% med +0.68% win 60% CI95 [+0.04,+1.18] ex-best5 +0.19%
+                           OOS n  248 mean +0.38% med +0.34% win 54% CI95 [-0.03,+0.83] ex-best5 +0.15%
+10.0%-900.0%               ALL n  322 mean +0.52% med +0.35% win 57% CI95 [+0.19,+0.88] ex-best5 +0.35%
+                            IS n   83 mean +0.40% med +0.46% win 61% CI95 [-0.24,+0.99] ex-best5 +0.07%
+                           OOS n  239 mean +0.56% med +0.34% win 56% CI95 [+0.17,+0.98] ex-best5 +0.33%
+<5%                        ALL n  343 mean -0.14% med -0.01% win 49% CI95 [-0.48,+0.18] ex-best5 -0.28%
+                            IS n  108 mean -0.03% med +0.14% win 53% CI95 [-0.40,+0.35] ex-best5 -0.27%
+                           OOS n  235 mean -0.19% med -0.09% win 47% CI95 [-0.64,+0.30] ex-best5 -0.40%
+>=5%                       ALL n  665 mean +0.48% med +0.39% win 57% CI95 [+0.22,+0.73] ex-best5 +0.38%
+                            IS n  178 mean +0.50% med +0.56% win 61% CI95 [+0.09,+0.91] ex-best5 +0.28%
+                           OOS n  487 mean +0.47% med +0.34% win 55% CI95 [+0.17,+0.78] ex-best5 +0.34%
+big minus small 0.62% CI [0.20,1.06]
+
+COMPANY SIZE, auth >=5%
+$1-5B                      ALL n  305 mean +0.77% med +0.56% win 58% CI95 [+0.35,+1.18] ex-best5 +0.56%
+                            IS n   82 mean +0.76% med +0.82% win 67% CI95 [+0.10,+1.40] ex-best5 +0.29%
+                           OOS n  223 mean +0.77% med +0.40% win 55% CI95 [+0.25,+1.28] ex-best5 +0.49%
+$5-50B                     ALL n  306 mean +0.30% med +0.32% win 57% CI95 [-0.04,+0.62] ex-best5 +0.18%
+                            IS n   80 mean +0.47% med +0.35% win 60% CI95 [-0.16,+1.05] ex-best5 +0.13%
+                           OOS n  226 mean +0.24% med +0.27% win 56% CI95 [-0.16,+0.63] ex-best5 +0.08%
+$50-100000B                ALL n   54 mean -0.14% med -0.47% win 44% CI95 [-0.65,+0.41] ex-best5 -0.54%
+                            IS n   16 mean -0.67% med -0.62% win 31% CI95 [-1.52,+0.08] ex-best5 -1.45%
+                           OOS n   38 mean +0.08% med -0.01% win 50% CI95 [-0.59,+0.75] ex-best5 -0.48%
+
+MOST LIKE NVIDIA: company >= $50B/$200B, auth <5%
+>=50B,<5%                  ALL n   51 mean +0.14% med +0.07% win 51% CI95 [-0.42,+0.67] ex-best5 -0.24%
+                            IS n   14 mean -0.31% med -0.21% win 43% CI95 [-1.10,+0.43] ex-best5 -1.11%
+                           OOS n   37 mean +0.31% med +0.28% win 54% CI95 [-0.39,+1.01] ex-best5 -0.22%
+>=200B,any                 ALL n   15 mean +0.56% med +0.80% win 60% CI95 [-0.57,+1.68] ex-best5 -0.56%
+                            IS n 5
+                           OOS n   10 mean +0.86% med +1.02% win 70% CI95 [-0.84,+2.35] ex-best5 -1.07%
+
+HOLD after filing-session close, y5/y21 vs SPY (no cost)
+y5 <5%                     ALL n  342 mean -0.57% med -0.60% win 44% CI95 [-1.02,-0.09] ex-best5 -0.75%
+                            IS n  107 mean -0.70% med -0.86% win 40% CI95 [-1.44,+0.07] ex-best5 -1.11%
+                           OOS n  235 mean -0.51% med -0.43% win 45% CI95 [-1.08,+0.08] ex-best5 -0.77%
+y5 >=5%                    ALL n  649 mean -0.33% med -0.26% win 46% CI95 [-0.68,+0.01] ex-best5 -0.42%
+                            IS n  175 mean -0.21% med -0.43% win 45% CI95 [-0.71,+0.29] ex-best5 -0.46%
+                           OOS n  474 mean -0.37% med -0.20% win 47% CI95 [-0.84,+0.06] ex-best5 -0.50%
+y5 >=5%, >=$50B            ALL n   52 mean -0.35% med -0.33% win 42% CI95 [-1.33,+0.60] ex-best5 -1.01%
+                            IS n   15 mean +0.75% med +0.77% win 53% CI95 [-0.39,+1.86] ex-best5 -0.52%
+                           OOS n   37 mean -0.79% med -0.80% win 38% CI95 [-2.07,+0.51] ex-best5 -1.74%
+y21 <5%                    ALL n  342 mean -0.09% med -0.59% win 47% CI95 [-0.94,+0.74] ex-best5 -0.48%
+                            IS n  107 mean -0.09% med +0.27% win 51% CI95 [-1.56,+1.29] ex-best5 -0.93%
+                           OOS n  235 mean -0.08% med -0.83% win 46% CI95 [-1.13,+0.99] ex-best5 -0.65%
+y21 >=5%                   ALL n  648 mean -0.39% med -0.68% win 46% CI95 [-1.06,+0.30] ex-best5 -0.65%
+                            IS n  175 mean -0.44% med -0.65% win 46% CI95 [-1.45,+0.50] ex-best5 -0.92%
+                           OOS n  473 mean -0.37% med -0.78% win 47% CI95 [-1.21,+0.47] ex-best5 -0.72%
+y21 >=5%, >=$50B           ALL n   52 mean -0.29% med -0.30% win 48% CI95 [-2.49,+2.02] ex-best5 -2.00%
+                            IS n   15 mean +0.99% med +1.10% win 67% CI95 [-0.95,+3.19] ex-best5 -1.16%
+                           OOS n   37 mean -0.81% med -1.31% win 41% CI95 [-4.06,+2.35] ex-best5 -3.24%
+     ticker      filed          auth        sz        oc       y21
+2      MSFT 2016-10-20  4.000000e+10  0.100315 -0.007136  0.009970
+193     PFE 2019-01-29  1.280000e+10  0.050246  0.010513 -0.005177
+197     CVX 2019-02-01  2.500000e+10  0.106998  0.012215  0.011906
+247    MVBF 2019-08-12  5.000000e+06  0.000002 -0.008941  0.208107
+359    ADBE 2020-12-10  1.500000e+10  0.071838 -0.003974 -0.044939
+505    TECH 2022-02-01  4.000000e+08  0.001313  0.028737  0.054410
+520     PEP 2022-02-10  1.000000e+10  0.048085  0.023009 -0.024384
+586    AVGO 2022-05-26  1.000000e+10  0.036399  0.019680 -0.075128
+623    CCRN 2022-08-16  1.000000e+08  0.000121  0.059459  0.361580
+859    ADBE 2024-03-14  2.500000e+10  0.107686 -0.013626 -0.020620
+899     JPM 2024-06-28  3.000000e+10  0.061231  0.013399  0.025745
+973    QCOM 2024-11-06  1.500000e+10  0.067602 -0.045067 -0.085612
+1087    JPM 2025-07-01  5.000000e+10  0.073345 -0.005338 -0.011054
+1241   AVGO 2026-03-04  1.000000e+10  0.006419  0.008988 -0.022265
+1294    JPM 2026-06-24  5.000000e+10  0.057535  0.006717  0.056380
+              n         m           a           z
+entry                                            
+k0          315  0.070656  2017-03-16  2026-08-03
+pullback10  180  0.105684  2017-03-28  2026-07-30
+rule
+BUY 2nd dip < 35 + 4% day    429
+BUY 2nd dip < 30 + 4% day     66
+Name: count, dtype: int64
+150 2020-03-10 2026-07-30

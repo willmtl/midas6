@@ -1,0 +1,4 @@
+rule,cagr,sharpe,maxdd
+baseline,10.391,0.769,-24.1
+no new put if vote hurts,9.9,0.736,-24.318
+no new put after any vote,9.572,0.713,-24.318

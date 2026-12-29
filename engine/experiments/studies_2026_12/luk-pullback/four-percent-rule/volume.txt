@@ -1,0 +1,18 @@
+
+ranks 1-100: 260 trades, corr(strength, volume ratio) -0.04
+  volume >= 1.3x     kept 191  diff 8.4, 90% 3.5 to 11.3, P(<=0) 0%
+  strong 12m         kept 106  diff 4.4, 90% 0.7 to 6.9, P(<=0) 3%
+  both vs the rest   kept  81  diff 5.7, 90% 0.9 to 8.0, P(<=0) 3%
+  strong + volume      2010-16 n  18 mean   6.7 | 2017-23 n  50 mean  13.2 | 2024-26 n  13 mean  14.3 | all mean 11.9 median 14.8 big loss 5%
+  strong, low volume   2010-16 n  11 mean  -0.8 | 2017-23 n  12 mean  11.4 | 2024-26 n   2 mean  14.0 | all mean 6.3 median 9.0 big loss 24%
+  weak + volume        2010-16 n  33 mean   2.7 | 2017-23 n  54 mean  11.3 | 2024-26 n  23 mean  12.6 | all mean 9.0 median 9.9 big loss 2%
+  weak, low volume     2010-16 n  19 mean  -3.2 | 2017-23 n  19 mean   0.8 | 2024-26 n   6 mean   2.8 | all mean -0.6 median -2.1 big loss 18%
+
+ranks 101-300: 484 trades, corr(strength, volume ratio) -0.02
+  volume >= 1.3x     kept 331  diff 4.9, 90% 0.2 to 7.2, P(<=0) 4%
+  strong 12m         kept 179  diff 4.3, 90% 0.5 to 5.9, P(<=0) 3%
+  both vs the rest   kept 123  diff 6.7, 90% 0.5 to 8.1, P(<=0) 4%
+  strong + volume      2010-16 n  25 mean   8.6 | 2017-23 n  76 mean  13.6 | 2024-26 n  22 mean  11.5 | all mean 12.2 median 19.9 big loss 5%
+  strong, low volume   2010-16 n  25 mean   4.4 | 2017-23 n  27 mean   6.0 | 2024-26 n   4 mean   2.3 | all mean 5.0 median 3.9 big loss 12%
+  weak + volume        2010-16 n  58 mean   3.5 | 2017-23 n 115 mean   7.9 | 2024-26 n  35 mean   8.6 | all mean 6.8 median 8.2 big loss 10%
+  weak, low volume     2010-16 n  35 mean   1.2 | 2017-23 n  50 mean   6.3 | 2024-26 n  12 mean  -4.0 | all mean 3.2 median 3.7 big loss 18%
